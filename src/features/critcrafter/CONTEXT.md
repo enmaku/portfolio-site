@@ -50,7 +50,7 @@ _Avoid_: "The build" (that is the **Pathbuilder export** body); hand-editing fix
 
 ### Stat
 
-A derived number with a **Breakdown**: `{ value, breakdown[], actions? }`. The function guarantees the amounts sum to the value; where Pathbuilder's own total disagrees, Pathbuilder wins and an "Other (from Pathbuilder)" line carries the difference.
+A derived number with a **Breakdown**: `{ value, breakdown[], actions? }`. The function guarantees the amounts sum to the value; where Pathbuilder's own total disagrees, Pathbuilder wins and an "Other (from Pathbuilder)" line carries the difference. That applies only to totals the **Pathbuilder export** carries: anything the function derives on its own (such as every **pet** number) follows the published PF2e rules, even where Pathbuilder's screens show something else.
 
 ### Breakdown
 

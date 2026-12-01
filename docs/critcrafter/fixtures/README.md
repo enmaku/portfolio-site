@@ -28,6 +28,11 @@ Committed exports are the `{ success, build }` body with the character name repl
 | `yggostrus.json` | Dragonet Summoner 1 | `Homing Drake` pseudo-caster beside the real one. |
 | `many-pets-oracle.json` | Anadi Oracle 7 | Three animal companions (`pets[]`) and a familiar (`familiars[]`): the pet golden. Character name replaced by `Fixture`; pet names kept as exported because they drive name-parsing tests. Pathbuilder's own pet stat screens are not yet captured. |
 | `summoner-dragon-eidolon.json` | Human Summoner 1 | Dragon eidolon: `pets[]` and `familiars[]` are both empty; the eidolon shows only in `specials` and `feats`, so eidolons are not exported. |
+| `summoner-eidolon-format-test.json` | Human Summoner 1 | Dragon eidolon test build at level 1; Pathbuilder's eidolon screen is recorded on the "Capture a construct-companion export" ticket (#509). |
+| `summoner-eidolon-level5.json` | Human Summoner 5 | The same build at level 5 with the eidolon's level 5 attribute boosts chosen in Pathbuilder (Str, Dex, Con, Wis): the export carries no boosts and no eidolon. Eidolon screen at levels 5 and 11 recorded on #526. |
+| `inventor-construct-test.json` | Human Inventor 1 | Construct Innovation with no initial modification: empty `inventorMods`, no construct in `pets[]`. Level 1 construct screen on #509. |
+| `inventor-advanced-construct.json` | Human Inventor 5 | Advanced Construct Companion (class feat 4) and the Projectile Launcher initial modification, exported as `inventorMods: [{ref: "Initial Modification", selection: "Projectile Launcher", level: 1}]`. Construct screen recorded on #526. |
+| `witch-familiar-perception.json` | Human Witch 2 | Int +4, Wis +0, familiar with Tough and Flier: familiar Perception (+6) differs from the master's (+4). Exported familiar `name` is just `Familiar`, `specific` is null, and the patron's familiar ability is not in `abilities`. Familiar screen recorded on #526. |
 
 None of these has been hand-verified against Pathbuilder's own screen except the two Dwarf Fighter HP totals. The derived-stat goldens (`functions/critcrafter/derived/index.test.js`) are additionally cross-checked against the totals Pathbuilder precomputes in each export (every weapon `attack`, worn-armor `acTotal`); skills, saves, Perception, class DC and spell numbers have no such reference and still wait for a screen check.
 
