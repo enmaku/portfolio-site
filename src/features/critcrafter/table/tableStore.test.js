@@ -121,7 +121,7 @@ test('rest goes through the store and persists', () => {
   const { store } = openFresh()
   store.applyHp('damage', 20)
   store.rest('8h')
-  assert.equal(store.hp, 23)
+  assert.equal(store.hp, 22)
 })
 
 test('shield row and live AC follow raise/lower', () => {

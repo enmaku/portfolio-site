@@ -12,7 +12,7 @@ const store = useCritcrafterTableStore()
 
 const RESTS = [
   { kind: 'refocus', label: 'Refocus', icon: 'self_improvement', text: 'Spend 10 minutes: regain 1 focus point.' },
-  { kind: '8h', label: '8 h', icon: 'bedtime', text: 'Regain Con modifier + 1 HP, refill spell slots and focus, clear temp HP.' },
+  { kind: '8h', label: '8 h', icon: 'bedtime', text: 'Regain Con modifier (minimum 1) × level HP, refill spell slots and focus, clear temp HP.' },
   { kind: '24h', label: '24 h', icon: 'hotel', text: 'Regain twice that HP, refill spell slots and focus, clear temp HP.' },
   { kind: 'extended', label: 'Extended', icon: 'night_shelter', text: 'A week of downtime: full HP, refill spell slots and focus, clear temp HP.' },
 ]

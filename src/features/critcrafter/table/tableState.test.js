@@ -327,6 +327,7 @@ test('focus and consumable boxes cycle to their maxima then reset', () => {
 
 function worn() {
   const sh = sheet()
+  sh.header.level = 5
   let s = initialState(sh)
   s = applyHp(sh, s, 'damage', 30).state
   s = applyHp(sh, s, 'temp', 6).state
@@ -353,11 +354,11 @@ test('refocus never goes below zero', () => {
   assert.equal(rest(sh, initialState(sh), 'refocus').focusUsed, 0)
 })
 
-test('8 h rest: regain Con mod + 1 HP, refill slots and focus, clear temp HP', () => {
+test('8 h rest: regain Con mod × level HP, refill slots and focus, clear temp HP', () => {
   const { sh, s } = worn()
   assert.equal(s.hp, 10)
   const r = rest(sh, s, '8h')
-  assert.equal(r.hp, 13)
+  assert.equal(r.hp, 20)
   assert.deepEqual(r.slots, {})
   assert.equal(r.focusUsed, 0)
   assert.equal(r.tempHp, 0)
@@ -365,7 +366,7 @@ test('8 h rest: regain Con mod + 1 HP, refill slots and focus, clear temp HP', (
 
 test('24 h rest regains twice as much; HP never exceeds max', () => {
   const { sh, s } = worn()
-  assert.equal(rest(sh, s, '24h').hp, 16)
+  assert.equal(rest(sh, s, '24h').hp, 30)
   const nearly = applyHp(sh, initialState(sh), 'damage', 2).state
   assert.equal(rest(sh, nearly, '24h').hp, 40)
 })
@@ -375,10 +376,13 @@ test('extended rest restores full HP', () => {
   assert.equal(rest(sh, s, 'extended').hp, 40)
 })
 
-test('rests heal at least 1 HP even with a very negative Con', () => {
-  const { sh, s } = worn()
-  sh.stats.abilities.find((a) => a.id === 'con').mod = -3
-  assert.equal(rest(sh, s, '8h').hp, 11)
+test('rests count a Con mod below 1 as 1, then multiply by level', () => {
+  for (const mod of [0, -3]) {
+    const { sh, s } = worn()
+    sh.stats.abilities.find((a) => a.id === 'con').mod = mod
+    assert.equal(rest(sh, s, '8h').hp, 15, `Con ${mod}`)
+    assert.equal(rest(sh, s, '24h').hp, 20, `Con ${mod}`)
+  }
 })
 
 test('rests never repair shields and never reset consumables', () => {

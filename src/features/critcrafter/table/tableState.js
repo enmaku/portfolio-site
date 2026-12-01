@@ -338,12 +338,12 @@ export function cycleConsumable(sheet, s, key) {
 
 /**
  * @param {'refocus' | '8h' | '24h' | 'extended'} kind
- * Refocus: +1 focus. 8 h: Con mod + 1 HP (at least 1). 24 h: twice that. Extended: full HP.
+ * Refocus: +1 focus. 8 h: Con mod (at least 1) × level HP. 24 h: twice that. Extended: full HP.
  * 8 h or longer refills slots and focus and clears temp HP. Never touches shields or consumables.
  */
 export function rest(sheet, s, kind) {
   if (kind === 'refocus') return { ...s, focusUsed: Math.max(0, s.focusUsed - 1) }
-  const perNight = Math.max(1, conMod(sheet) + 1)
+  const perNight = Math.max(1, conMod(sheet)) * sheet.header.level
   const max = maxHp(sheet)
   let hp
   if (kind === '8h') hp = s.hp + perNight
