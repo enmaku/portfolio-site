@@ -37,7 +37,50 @@
           </div>
         </div>
 
-        <div v-if="periodCaption" class="text-caption text-grey-6">{{ periodCaption }}</div>
+        <div v-if="periodCaption" class="tt-stats-period-nav">
+          <div class="tt-stats-period-nav__side tt-stats-period-nav__side--start">
+            <q-btn
+              v-if="steppable"
+              flat
+              round
+              class="tt-stats-period-nav__btn"
+              icon="chevron_left"
+              aria-label="Previous period"
+              data-testid="tt-stats-period-prev"
+              @click="periodOffset -= 1"
+            />
+          </div>
+          <div
+            class="tt-stats-period-nav__label text-caption text-grey-6"
+            data-testid="tt-stats-period-label"
+          >
+            {{ periodCaption }}
+          </div>
+          <div class="tt-stats-period-nav__side">
+            <q-btn
+              v-if="steppable && periodOffset < 0"
+              flat
+              round
+              class="tt-stats-period-nav__btn"
+              icon="chevron_right"
+              aria-label="Next period"
+              data-testid="tt-stats-period-next"
+              @click="periodOffset += 1"
+            />
+            <q-btn
+              v-if="steppable && periodOffset < 0"
+              flat
+              round
+              class="tt-stats-period-nav__btn"
+              icon="last_page"
+              aria-label="Current period"
+              data-testid="tt-stats-period-current"
+              @click="periodOffset = 0"
+            >
+              <q-tooltip>Current period</q-tooltip>
+            </q-btn>
+          </div>
+        </div>
 
         <div class="tt-stats-kpis">
           <div class="tt-stats-kpi">
@@ -120,13 +163,17 @@
 </template>
 
 <script setup>
-import { computed, inject, ref } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
 import { useTimeTrackerSettingsStore } from '../../../stores/timeTrackerSettings.js'
 import { TIME_TRACKER_WORKSPACE_KEY } from '../composables/trackerSurfaces.js'
 import { formatDurationMs, formatUsd, formatUsdFromCents } from '../formatDisplay.js'
 import { defaultOwnerPrefs } from '../sessionPrefs.js'
 import { buildStatisticsReport } from '../statistics/buildStatisticsReport.js'
-import { fixedBucketUnitForPreset, resolveStatisticsPeriod } from '../statistics/resolveStatisticsPeriod.js'
+import {
+  fixedBucketUnitForPreset,
+  isSteppableStatisticsPreset,
+  resolveStatisticsPeriod,
+} from '../statistics/resolveStatisticsPeriod.js'
 import { chooseBucketUnit } from '../statistics/statisticsBucketization.js'
 import { statsRowColor } from '../statistics/statsChartColors.js'
 import TimeTrackerStatsBar from './TimeTrackerStatsBar.vue'
@@ -153,6 +200,12 @@ const preset = computed({
 })
 
 const customStart = ref('')
+// Whole periods back from the current one (0 = current, -1 = previous).
+const periodOffset = ref(0)
+const steppable = computed(() => isSteppableStatisticsPreset(preset.value))
+watch(preset, () => {
+  periodOffset.value = 0
+})
 const customEnd = ref('')
 
 const periodOptions = [
@@ -185,6 +238,7 @@ const resolvedPeriod = computed(() => {
     customStartMs,
     customEndMs,
     earliestEntryStartMs: earliestEntryStartMs.value,
+    offset: periodOffset.value,
   })
 })
 
@@ -233,7 +287,9 @@ const periodCaption = computed(() => {
   if (!period.ok) return 'Choose a valid start and end date.'
   if (!Number.isFinite(period.startMs) || !Number.isFinite(period.endMs)) return 'All recorded time'
   const formatter = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-  return `${formatter.format(period.startMs)} – ${formatter.format(period.endMs)}`
+  const start = formatter.format(period.startMs)
+  const end = formatter.format(period.endMs)
+  return start === end ? start : `${start} – ${end}`
 })
 
 function clientName(clientId) {
@@ -291,6 +347,39 @@ function formatHeadlineRate(value) {
   gap: 16px;
   padding: 16px;
   min-width: 0;
+}
+
+/* Equal side columns keep the label centered whether or not the
+   current-period button is showing. */
+.tt-stats-period-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 4px;
+  min-height: 48px;
+  margin: -8px 0;
+}
+
+/* 48px is the minimum comfortable touch target. */
+.tt-stats-period-nav__btn {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  font-size: 18px;
+}
+
+.tt-stats-period-nav__side {
+  display: flex;
+  align-items: center;
+}
+
+.tt-stats-period-nav__side--start {
+  justify-content: flex-end;
+}
+
+.tt-stats-period-nav__label {
+  text-align: center;
 }
 
 .tt-stats-kpis {

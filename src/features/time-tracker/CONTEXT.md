@@ -162,7 +162,7 @@ _Avoid_: Dashboard; analytics suite; reports outside Time Tracker; invoice manag
 
 ### Statistics period
 
-The date range for a **statistics** report: weekly (current calendar week, Monday–Sunday), monthly (current calendar month, default), yearly (current calendar year), custom range (inclusive start and end dates), or all time. Boundaries use the device local timezone. A **time entry** is in scope when its start falls inside the range; its full duration counts toward hours (not prorated to the overlap). Filters which **time entries** contribute hours and which **per-job** **earnings** and **hourly** line amounts are in scope.
+The date range for a **statistics** report: weekly (current calendar week, Monday–Sunday), monthly (current calendar month, default), yearly (current calendar year), custom range (inclusive start and end dates), or all time. Every preset except custom range and all time has previous/next arrows that step by whole periods of the same kind (calendar presets by calendar unit, rolling presets by their own length); on a past period, next and a jump-to-current button appear (both are hidden on the period containing now), and changing preset returns to the current period. Boundaries use the device local timezone. A **time entry** is in scope when its start falls inside the range; its full duration counts toward hours (not prorated to the overlap). Filters which **time entries** contribute hours and which **per-job** **earnings** and **hourly** line amounts are in scope.
 
 _Avoid_: Fiscal quarter presets in v1; separate “billing period” unrelated to the chosen range; prorating **time entry** duration across period boundaries.
 

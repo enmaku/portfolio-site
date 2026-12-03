@@ -31,6 +31,36 @@ export const STATISTICS_PERIOD_PRESET_IDS = [
 ]
 
 /**
+ * Whether a preset has a fixed length that previous/next can step through.
+ *
+ * @param {string} preset
+ */
+export function isSteppableStatisticsPreset(preset) {
+  return preset !== 'all' && preset !== 'custom' && STATISTICS_PERIOD_PRESET_IDS.includes(preset)
+}
+
+/**
+ * Moves `now` by `offset` whole periods of `preset` (negative is the past).
+ *
+ * @param {string} preset
+ * @param {number} now
+ * @param {number} offset
+ */
+function shiftAnchor(preset, now, offset) {
+  if (preset === 'last24h') return now + offset * DAY_MS
+  const date = new Date(now)
+  if (preset === 'year') {
+    date.setFullYear(date.getFullYear() + offset, 0, 1)
+  } else if (preset === 'day' || preset === 'week' || preset === 'last7d' || preset === 'last30d') {
+    const days = { day: 1, week: 7, last7d: 7, last30d: 30 }[preset]
+    date.setDate(date.getDate() + offset * days)
+  } else {
+    date.setMonth(date.getMonth() + offset, 1)
+  }
+  return date.getTime()
+}
+
+/**
  * @param {unknown} value
  * @returns {string}
  */
@@ -47,12 +77,19 @@ export function normalizeStatisticsPreset(value) {
  *   customStartMs?: number | null,
  *   customEndMs?: number | null,
  *   earliestEntryStartMs?: number | null,
+ *   offset?: number,
  * }} input
+ *
+ * `offset` steps fixed-length presets by whole periods (-1 is the previous
+ * one); it is ignored for `all` and `custom`.
  */
 export function resolveStatisticsPeriod(input) {
-  const now = Number(input?.now ?? Date.now())
-  const date = new Date(now)
   const preset = input?.preset ?? 'month'
+  const offset = Math.trunc(Number(input?.offset ?? 0)) || 0
+  const baseNow = Number(input?.now ?? Date.now())
+  const now =
+    offset && isSteppableStatisticsPreset(preset) ? shiftAnchor(preset, baseNow, offset) : baseNow
+  const date = new Date(now)
 
   if (preset === 'all') {
     const earliest = input?.earliestEntryStartMs
