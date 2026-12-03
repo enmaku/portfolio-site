@@ -74,13 +74,13 @@ A group on the Actions screen by origin: Class, Ancestry, General, Archetype, Fa
 
 ### Pet
 
-Umbrella term (Pathbuilder's word) for any creature that belongs to a character: familiar, animal companion, eidolon, construct companion. Shown on the **Pets** tab, which appears only when the character has at least one.
+Umbrella term (Pathbuilder's word) for any lasting creature that belongs to a character: familiar (including the Pet general feat's pet), animal companion, eidolon, construct companion, follower, swarm, undead horde. Shown on the **Pets** tab, which appears only when the character has at least one. Summoned creatures, thralls, bonded animals, hirelings and other temporary or non-derived creatures are not pets.
 
 _Avoid_: "Companion" as the umbrella (it is one kind of pet).
 
 ### Derived pet
 
-A pet the **Pathbuilder export** does not carry: eidolons and construct companions. Detected from a special on the character (such as a Dragon Eidolon) and shown as a card named by its kind, since the export holds no name.
+A pet the **Pathbuilder export** does not carry: eidolons, construct companions, followers, swarms and undead hordes. Detected from a special or feat on the character (such as a Dragon Eidolon) and shown as a card named by its kind, since the export holds no name.
 
 _Avoid_: Calling it an exported pet.
 
