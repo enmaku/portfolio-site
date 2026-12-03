@@ -256,7 +256,7 @@ What those matches show: Indomitable's attributes, +3 doubled to +6 and growth (
 - Wolf 16: +26, +27, +18, +24, +27. Also resistance 5 to acid, and magical and air traits.
 - Mature Wolf 6 (in the fixture, no screen): AC 22, HP 60, +12, 2d8+3, Fort +13, Ref +14, Will +12, Perception +12, Speed 40; skills +12, +11, +8, +12, +12.
 
-Pathbuilder export strings, and `incredibleType` persisting, are settled by #525. Only Unseen's export value remains unseen.
+Pathbuilder export strings, and `incredibleType` persisting, are settled by #525. Unseen cannot be exported at all (section 5, #529).
 
 ## 5. Notes for #524 (tests and goldens)
 
@@ -264,7 +264,16 @@ Pathbuilder export strings, and `incredibleType` persisting, are settled by #525
 - The two `animal-companions-*.json` fixtures are now committed on `feature/critcrafter-viewer-v1`. There is no level 12 export for the level 12 captures: use a synthetic build.
 - Goldens that must not follow the screen: Horse 16 unspecialized, Mature Bear Survival, heavy-barding Speed (CritCrafter exception), swim and fly Racer.
 - Synthetic builds for rules no fixture covers: swim Racer on an animal with a swim Speed; Bully on a Savage companion; mindless undead Mature; goblin dog size; Animal Trainer; legacy champion mount HP; Summoner with a raised save from a non-class feat; Summoner Dedication below and at 5; legacy dragon eidolon (`yggostrus.json`); construct with Durable Construction, and a Reanimator or Surgeon construct; alchemical, kineticist, spellslime and pet-feat familiars; a rest with a construct pet (HP unchanged).
-- Export strings still unexamined: pet-feat pet; familiar with Skilled or Resistance; `inventorMods` for later modifications; Offensive Boost choice; Reanimator and Surgeon characters; Summoner Dedication; Unseen. A single short capture ticket covers them; no screen comparison is required.
+- Export strings for the routes no earlier fixture covered were captured on #529 (Pathbuilder 112.0, remaster mode, new test characters; fixtures in `docs/critcrafter/fixtures/pathbuilder-exports/` on `feature/critcrafter-viewer-v1`):
+  - **Pet general feat** (`pet-feat-familiar.json`): exported exactly like a familiar, `familiars: [{type: "Familiar", name: "Familiar", equipment: [], specific: null, abilities: ["Tough", "Climber"]}]`. The only way to tell it apart is `feats` containing `["Pet", null, "General Feat", 3, ...]`. Pathbuilder offers it the full familiar-ability list, labelled "Familiar Ability".
+  - **Skilled and Resistance** (`witch-familiar-skilled-resistance.json`): `abilities: ["Skilled", "Resistance", "Greater Resistance"]`. The chosen skill (Diplomacy) and damage types (fire, cold) are not in the export anywhere. A card can name the ability but cannot compute the skill or say which resistances.
+  - **Later construct modifications** (`inventor-construct-modifications.json`): `inventorMods` gets one row per slot, `{ref: "Initial Modification", selection: "Wonder Gears", level: 1}`, `{ref: "Breakthrough Modification", selection: "Durable Construction", level: 7}`, `{ref: "Revolutionary Modification", selection: "Resistant Coating", level: 15}`. No sub-choices exist in Pathbuilder for these three.
+  - **Offensive Boost**: not labelled. The choice is a bare `specials` entry in the form `Jolt (Electricity)` (options: Ignition (Fire), Jolt (Electricity), Momentum (Bludgeoning), Saws (Slashing), Spike (Piercing), Vitriol (Acid)). No `Offensive Boost` string appears.
+  - Advancement feats: `Advanced Construct Companion` and `Incredible Construct Companion` as `Class Feat` rows (levels 4 and 8).
+  - **Clockwork Reanimator** (`clockwork-reanimator-construct.json`): `pets: []`, `inventorMods: []`; only `feats` rows `Clockwork Reanimator Dedication` and `Advanced Reanimated Companion` (Pathbuilder also lists Incredible and Paragon Reanimated Companion). Pathbuilder's Pets screen shows a Prototype Construct with no modification slots.
+  - **Lepidstadt Surgeon is called Lightning Surgeon in Pathbuilder's remaster data** (`lightning-surgeon-construct.json`): `feats` rows `Lightning Surgeon Dedication`, `Rise, My Creature!`, `Let My Creature Live!` (later: `Behold My Creation!`, `A Miracle of Science!`); nothing else. Pathbuilder shows an Advanced Construct after Let My Creature Live!.
+  - **Summoner Dedication** (`summoner-dedication-eidolon.json`): `pets: []`; `specials` gets `Manifest Eidolon` and the type as `Beast Eidolon`; `feats` has `Summoner Dedication` and `Expert Combat Eidolon`; no `spellCasters` entry without the spellcasting feats. The detector that reads `<Type> Eidolon` from `specials` works for the dedication too; `Summoner Dedication` in `feats` is what marks the +3 key attribute and dedication ranks.
+  - **Unseen**: not offered. Pathbuilder's remaster advancement picker is a fixed list (Nimble, Savage, Indomitable, Genie-Touched (Djinni), (Efreeti), (Marid), (Shaitan)), and `incredibleType` is read from that list by index, so Unseen can never appear in a remaster export. Unseen exists only in the legacy data set; legacy mode was not switched on (it is an app-wide setting), so a legacy export is still unseen.
 - Fixtures already include `taraan-skyseeker.json`, a dual-class two-caster familiar, useful for the "highest attribute" choice.
 
 ## 6. Pet kinds the map has not considered
