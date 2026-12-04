@@ -84,6 +84,12 @@ A pet the **Pathbuilder export** does not carry: eidolons, construct companions,
 
 _Avoid_: Calling it an exported pet.
 
+### Legacy
+
+Pre-Remaster rules printings (OGL books such as Secrets of Magic). The corpus prefers remaster entries; a pet the function can tell was built from legacy rules (today only an eidolon) is computed with the legacy numbers and labelled legacy.
+
+_Avoid_: "Old rules", "1e".
+
 ### Companion advancement
 
 A step that improves an animal companion beyond young: Mature, then an incredible type (such as Nimble or Savage), then specializations.
