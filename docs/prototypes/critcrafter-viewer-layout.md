@@ -78,7 +78,7 @@ Built into the same page. The chosen HP design (option A) is the only one kept; 
 - **HP**: the topper shows `current / max`; tapping it opens a keypad bottom sheet with Damage, Heal and Temp HP. Apply closes the sheet. Damage hits temp HP first; temp HP does not stack (highest wins); HP floors at 0. Healing is entered as plain healing (Treat Wounds is an ordinary action, not a rest).
 - **Shield HP**: shown in the shield row (`HP n/max`, red and BROKEN at or below BT). While the shield is raised, the keypad adds Damage Shield and Repair Shield (exact HP change, repair capped at max); tapping a raised shield row opens the keypad on Damage Shield. Row height is constant across lowered/raised.
 - **Conditions**: none in v1 (no dying, wounded, doomed or drained tracking; the viewer shows HP only).
-- **Rests** (Stats tab, one row): Refocus (10 min, +1 focus point, toast), Rest 8 h (regain Con modifier + 1 HP), Rest 24 h (2 × (Con modifier + 1)), Extended rest (1 week downtime, full HP). Every 8 h or longer rest refills spell slots and the focus pool, clears temp HP. Rests never repair shields: repairing is an action with a skill check, so shield HP only changes through Damage Shield / Repair Shield on the keypad. Rest dialogs describe their effect; no per-rest prompts. Consumables are never reset by rests; daily-use abilities are not tracked in v1.
+- **Rests** (Stats tab, one row): Refocus (10 min, +1 focus point, toast), Rest 8 h (regain Con modifier (minimum 1) × level HP), Rest 24 h (twice that), Extended rest (1 week downtime, full HP). Every 8 h or longer rest refills spell slots and the focus pool, clears temp HP. Rests never repair shields: repairing is an action with a skill check, so shield HP only changes through Damage Shield / Repair Shield on the keypad. Rest dialogs describe their effect; no per-rest prompts. Consumables are never reset by rests; daily-use abilities are not tracked in v1.
 - **Hands**: shields get their own Gear group between Weapons and Armor. A shield takes one hand while equipped; a buckler is strapped on and takes a hand only while raised. Equipping or raising a shield puts weapons away (earliest first) until it fits; equipping a weapon or widening a grip drops other weapons, then the shield (a buckler is lowered). Toast uses the gear icon.
 - **Sheet must carry**: max HP, per-shield max HP, Hardness, BT, buckler flag, shield AC bonus. **Store adds**: current HP, temp HP, per-shield current HP, keyed by Pathbuilder id.
 
@@ -111,3 +111,39 @@ Specified only; the viewer is not built yet.
 - **Privacy**: committed exports are stripped of names and free-text fields, the rest byte-for-byte.
 - **Missing exports**: still needed are a nonzero-HP-bonus character (Toughness plus a per-level source, Con not 10, with Pathbuilder's shown max HP recorded), a pet or companion, an eidolon, runes on gear, and a high-rank caster. A checklist in `docs/critcrafter/` lists what each proves; cases that never arrive get synthetic builds in the function tests. Max-HP formula is verified against two real Pathbuilder exports: a Toughness-only Dwarf Fighter (L5, Con +3, `bonushp: 0`, `bonushpPerLevel: 1`) shows 80 HP, and the same character with Barbarian Dedication and Barbarian Resiliency (`bonushp: 6`) shows 86 HP. Both fit `ancestryhp + (classhp + conMod) × level + bonushp + bonushpPerLevel × level`; the old doc 08 form that multiplied `bonushp` by level gives 110 for the second and is wrong. Both exports are kept as the max-HP goldens, with names stripped, and no export is a ship-blocker any longer.
 - **Wiring**: add one glob, `src/features/critcrafter/**/*.test.js`, to the `npm test` script; the spec handoff must list this.
+
+## Pets tab (answer to "Prototype: the Pets tab layout", map: *CritCrafter Pets tab: wayfinder map*)
+
+Four variants were built on a throwaway dev route (`/projects/critcrafter-pets-prototype?variant=A|B|C|D&char=oracle|summoner|inventor|mix`), hand-fed from the Pathbuilder Pets-screen ground truth. **D won**: variant B's pet topper and sub-tabs, with a dropdown pet picker in place of the chip row. A (one long sectioned stat block) and C (dense text stat block) were rejected.
+
+### Shell
+
+- A **sixth bottom-bar item, Pets** (icon `pets`), last in the bar, shown only when the character has at least one pet (animal companion, familiar, eidolon or construct card).
+- The scrolling area holds, top to bottom: the **pet picker**, the **pet topper**, a **Stats / Attacks / Abilities** segmented control, and that segment's content.
+
+### Pet picker
+
+- A **dropdown** (labelled "Pet") above the pet topper. Option text is "title · kind subtitle" (for example `Giant Widow (Nyame) · Young Scorpion`); derived pets use the kind label ("Eidolon", "Construct companion").
+- **Hidden entirely when the character has exactly one pet.** This replaces the map's earlier "horizontally scrolling chip row" wording.
+- A summoner who also has a familiar lists the eidolon first.
+
+### Pet topper (per selected pet; not pinned, scrolls with the tab)
+
+- Title (nickname rule from the names decision) and a "kind · subtitle" caption.
+- Four headline numbers: **HP** (tap opens the existing keypad), **AC**, **Perception**, **Speed** (long movement lists abbreviated, for example `30 ft+`).
+- **Eidolon**: no HP tracker of its own; the HP slot shows the character's live `current / max` with a "shared" caption and opens the character's keypad. AC shows the first preset's value; the presets are laid out on the Stats segment.
+- Pet HP (answer to "Table state for pet HP"): pets whose sheet `hp` is a number and not shared track current HP and temp HP; the HP slot shows `current / max` with the character topper's "+n temp" caption, and a pet with `hp: null` shows "—", not tappable. The keypad is the existing sheet with Damage, Heal and Temp HP (no shield modes), headed "<title> · HP n / max · Temp n"; temp HP absorbs first and does not stack, HP floors at 0 with no dying state. Every character rest also rests these pets (same healing rule with the pet's Con, minimum 1, familiars 1 × level; 8 h or longer clears temp HP); Refocus does not touch them. A pet with `repairOnly` (construct companion, or a familiar with the Construct ability) regains nothing from 8 h or 24 h rests (temp HP still clears; Extended still restores full HP), and its keypad labels the Heal mode **Repair** ("Construct companion corrections").
+
+### Segments
+
+- **Stats**: card grid of Fort, Ref, Will, then the six ability modifiers (animal companion and construct only; familiars have none), with size and senses as a caption below. Under them, a **Skills** section, closed by default (animal companion and familiar only): all 16 standard skills, plus the character's Lores for familiars; companion rows as on the Skills tab (rank ladder and bonus), familiar rows bonus only. A table-derived pet ends the segment with one muted source and licence line. The eidolon shows its "base, before attribute boosts" note and both presets side by side for the numbers that differ (remaster: Brazen / Slinking; a legacy eidolon uses its type's own preset names); a preset whose key attribute is Dex shows two attack lines, "Finesse Strikes" and "Other Strikes", a Str-key preset one "Strikes" line ("Eidolon corrections from the rules survey"). A construct shows its note only when it lists a situational modification ("Construct companion corrections").
+- **Attacks**: one row per strike (name, damage text and traits, attack bonus right-aligned, tappable to explain). Familiars have none ("No attacks"). The eidolon shows "Strike damage arrives with the full derived card".
+- **Abilities**: one card per ability with a source tag (Familiar / Master / Companion), then evolution feats for the eidolon. Equipment (for example a Hosteling Statuette) shows as plain text.
+
+### Tap-to-explain
+
+Tapping HP max, AC, Perception, a save, a skill bonus or an attack bonus opens the existing bottom sheet with a breakdown line list computed by the sheet function. Familiar numbers explain themselves as "equals your own". Familiar AC follows the character's current armor, without the shield, and opens the same armor breakdown. Speed, size, senses and ability modifiers are not tappable.
+
+### Not settled by this prototype
+
+The prototype page shows no skills; their placement above, and which numbers are tappable, were settled afterwards by the ticket "Pets in the sheet: schema shape and keys". The breakdown lines each number carries are left to the function-design work.
