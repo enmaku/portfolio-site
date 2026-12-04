@@ -106,7 +106,7 @@ Two hands. Equipping or raising a shield puts weapons away (earliest first) unti
 
 ### Rest
 
-Refocus, 8 h, 24 h or Extended, applied immediately with a toast (no per-rest prompt). 8 h regains Con modifier (minimum 1) × level HP, 24 h twice that, Extended all HP. Every 8 h or longer rest refills slots and focus and clears temp HP; rests never repair shields or reset consumables. A rest also rests every **pet** with its own HP: same healing rule with the pet's Constitution, temp HP cleared.
+Refocus, 8 h, 24 h or Extended, applied immediately with a toast (no per-rest prompt). 8 h regains Con modifier (minimum 1) × level HP, 24 h twice that, Extended all HP. Every 8 h or longer rest refills slots and focus and clears temp HP; rests never repair shields or reset consumables. A rest also rests every **pet** with its own HP: same healing rule with the pet's Constitution, temp HP cleared. A construct companion or construct familiar can't be healed like a living creature, only repaired: 8 h and 24 h rests only clear its temp HP, and Extended still restores all HP.
 
 ### Recent
 
