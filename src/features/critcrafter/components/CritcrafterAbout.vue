@@ -1,7 +1,7 @@
 <script setup>
 /** "About and rules text licence" link plus dialog; shown on the landing and loaded viewer. */
 import { ref } from 'vue'
-import { ASSUMPTIONS, LICENCE_SECTIONS } from '../about/aboutContent.js'
+import { ASSUMPTIONS, PET_ASSUMPTIONS, LICENCE_SECTIONS } from '../about/aboutContent.js'
 
 const open = ref(false)
 </script>
@@ -16,6 +16,10 @@ const open = ref(false)
           <div class="text-subtitle2 q-mt-md">Rules assumptions</div>
           <ul class="q-pl-md q-my-sm">
             <li v-for="a in ASSUMPTIONS" :key="a" class="text-body2">{{ a }}</li>
+          </ul>
+          <div class="text-subtitle2 q-mt-md">Pet assumptions</div>
+          <ul class="q-pl-md q-my-sm" data-testid="cc-about-pets">
+            <li v-for="a in PET_ASSUMPTIONS" :key="a" class="text-body2">{{ a }}</li>
           </ul>
           <div class="text-subtitle2 q-mt-md" data-testid="cc-licence-title">Rules text licence</div>
           <div v-for="s in LICENCE_SECTIONS" :key="s.title" class="q-mt-sm">

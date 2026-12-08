@@ -6,6 +6,7 @@ import {
   extractConstruct,
   extractEidolon,
   extractLegacyEidolons,
+  oglTitles,
   refreshSection15,
 } from './critcrafter-pets-extract-lib.mjs'
 
@@ -337,6 +338,19 @@ test('Section 15 block is replaced between its markers from the distinct OGL tit
   assert.doesNotMatch(out, /old/)
   assert.ok(out.startsWith('intro\n'))
   assert.ok(out.endsWith('rest\n'))
+})
+
+test('Section 15 collapses spelling variants of one book to the most frequent spelling', () => {
+  const rows = [
+    { license: 'OGL', title: 'Pathfinder: Secrets of Magic' },
+    { license: 'OGL', title: 'Pathfinder Secrets of Magic' },
+    { license: 'OGL', title: 'Pathfinder Secrets of Magic' },
+    { license: 'OGL', title: 'Pathfinder #149: Against the Scarlet Triad' },
+    { license: 'ORC', title: 'Pathfinder Player Core' },
+  ]
+  assert.deepEqual(oglTitles(rows), ['Pathfinder #149: Against the Scarlet Triad', 'Pathfinder Secrets of Magic'])
+  const doc = '<!-- pets-section-15:start -->\n<!-- pets-section-15:end -->'
+  assert.doesNotMatch(refreshSection15(doc, ['Pathfinder: Secrets of Magic', 'Pathfinder Secrets of Magic']), /Pathfinder: Secrets/)
 })
 
 test('buildTables is deterministic and gives every row a review verdict and lists gap rows', () => {

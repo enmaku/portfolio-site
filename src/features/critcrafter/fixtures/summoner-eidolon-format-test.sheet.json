@@ -1900,6 +1900,337 @@
     },
     "rituals": []
   },
+  "pets": [
+    {
+      "key": "pets:eidolon#1",
+      "kind": "eidolon",
+      "title": "Eidolon",
+      "subtitle": "Dragon",
+      "repairOnly": false,
+      "hp": null,
+      "sharedHp": true,
+      "ac": null,
+      "acFromMaster": false,
+      "perception": {
+        "value": 3,
+        "breakdown": [
+          {
+            "label": "Wisdom",
+            "amount": 0,
+            "type": "ability"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 1,
+            "type": "level"
+          }
+        ]
+      },
+      "saves": {
+        "fortitude": {
+          "value": 6,
+          "breakdown": [
+            {
+              "label": "Constitution",
+              "amount": 1,
+              "type": "ability"
+            },
+            {
+              "label": "Expert",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 1,
+              "type": "level"
+            }
+          ]
+        },
+        "reflex": null,
+        "will": {
+          "value": 5,
+          "breakdown": [
+            {
+              "label": "Wisdom",
+              "amount": 0,
+              "type": "ability"
+            },
+            {
+              "label": "Expert",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 1,
+              "type": "level"
+            }
+          ]
+        }
+      },
+      "abilityMods": [
+        {
+          "id": "con",
+          "mod": 1
+        },
+        {
+          "id": "int",
+          "mod": 1
+        },
+        {
+          "id": "wis",
+          "mod": 0
+        },
+        {
+          "id": "cha",
+          "mod": 1
+        }
+      ],
+      "speeds": [
+        {
+          "type": "land",
+          "feet": 25
+        }
+      ],
+      "size": "Medium",
+      "senses": [
+        "darkvision"
+      ],
+      "skills": [],
+      "attacks": [],
+      "abilities": [
+        {
+          "key": "petAbilities:glider-form#1",
+          "name": "Glider Form",
+          "kind": "feat",
+          "traits": [],
+          "cost": null,
+          "level": 1,
+          "rules": {
+            "html": "<p>Glider Form text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Glider%20Form",
+          "tag": "evolution"
+        }
+      ],
+      "equipment": [],
+      "presets": [
+        {
+          "label": "Brazen",
+          "abilityMods": [
+            {
+              "id": "str",
+              "mod": 4
+            },
+            {
+              "id": "dex",
+              "mod": 2
+            }
+          ],
+          "ac": {
+            "value": 17,
+            "breakdown": [
+              {
+                "label": "Base",
+                "amount": 10,
+                "type": "base"
+              },
+              {
+                "label": "Dexterity (cap +3)",
+                "amount": 2,
+                "type": "ability"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              },
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              },
+              {
+                "label": "Eidolon item bonus (Brazen)",
+                "amount": 2,
+                "type": "item"
+              }
+            ]
+          },
+          "reflex": {
+            "value": 5,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 2,
+                "type": "ability"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              },
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              }
+            ]
+          },
+          "attacks": [
+            {
+              "label": "Strikes",
+              "bonus": {
+                "value": 7,
+                "breakdown": [
+                  {
+                    "label": "Strength",
+                    "amount": 4,
+                    "type": "ability"
+                  },
+                  {
+                    "label": "Trained",
+                    "amount": 2,
+                    "type": "proficiency"
+                  },
+                  {
+                    "label": "Level",
+                    "amount": 1,
+                    "type": "level"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "label": "Slinking",
+          "abilityMods": [
+            {
+              "id": "str",
+              "mod": 2
+            },
+            {
+              "id": "dex",
+              "mod": 4
+            }
+          ],
+          "ac": {
+            "value": 18,
+            "breakdown": [
+              {
+                "label": "Base",
+                "amount": 10,
+                "type": "base"
+              },
+              {
+                "label": "Dexterity (cap +4)",
+                "amount": 4,
+                "type": "ability"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              },
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              },
+              {
+                "label": "Eidolon item bonus (Slinking)",
+                "amount": 1,
+                "type": "item"
+              }
+            ]
+          },
+          "reflex": {
+            "value": 7,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 4,
+                "type": "ability"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              },
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              }
+            ]
+          },
+          "attacks": [
+            {
+              "label": "Finesse Strikes",
+              "bonus": {
+                "value": 7,
+                "breakdown": [
+                  {
+                    "label": "Dexterity",
+                    "amount": 4,
+                    "type": "ability"
+                  },
+                  {
+                    "label": "Trained",
+                    "amount": 2,
+                    "type": "proficiency"
+                  },
+                  {
+                    "label": "Level",
+                    "amount": 1,
+                    "type": "level"
+                  }
+                ]
+              }
+            },
+            {
+              "label": "Other Strikes",
+              "bonus": {
+                "value": 5,
+                "breakdown": [
+                  {
+                    "label": "Strength",
+                    "amount": 2,
+                    "type": "ability"
+                  },
+                  {
+                    "label": "Trained",
+                    "amount": 2,
+                    "type": "proficiency"
+                  },
+                  {
+                    "label": "Level",
+                    "amount": 1,
+                    "type": "level"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "note": "Numbers are base, before attribute boosts (boosts at levels 5, 10, 15 and 20 are not in the export).",
+      "credit": {
+        "source": "Pathfinder Impossible Magic",
+        "license": "ORC"
+      }
+    }
+  ],
   "actions": {
     "groups": [
       {

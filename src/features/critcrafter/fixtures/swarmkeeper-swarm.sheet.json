@@ -1739,6 +1739,123 @@
     "focus": null,
     "rituals": []
   },
+  "pets": [
+    {
+      "key": "pets:swarm#1",
+      "kind": "swarm",
+      "title": "Swarm",
+      "subtitle": null,
+      "repairOnly": false,
+      "hp": null,
+      "sharedHp": false,
+      "ac": null,
+      "acFromMaster": false,
+      "perception": null,
+      "saves": {
+        "fortitude": null,
+        "reflex": null,
+        "will": null
+      },
+      "abilityMods": [],
+      "speeds": [],
+      "size": null,
+      "senses": [],
+      "skills": [],
+      "attacks": [],
+      "abilities": [
+        {
+          "key": "petAbilities:swarmkeeper-dedication#1",
+          "name": "Swarmkeeper Dedication",
+          "kind": "feat",
+          "traits": [],
+          "cost": {
+            "kind": "reaction"
+          },
+          "level": 2,
+          "rules": {
+            "html": "<p>Swarmkeeper Dedication text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Swarmkeeper%20Dedication",
+          "tag": null
+        },
+        {
+          "key": "petAbilities:swarm-forth#1",
+          "name": "Swarm Forth",
+          "kind": "feature",
+          "traits": [],
+          "cost": null,
+          "level": 1,
+          "rules": {
+            "html": "<p>Swarm Forth text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Swarm%20Forth",
+          "tag": null
+        },
+        {
+          "key": "petAbilities:bite-and-sting#1",
+          "name": "Bite and Sting",
+          "kind": "feature",
+          "traits": [],
+          "cost": null,
+          "level": 4,
+          "rules": {
+            "html": "<p>Bite and Sting text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Bite%20and%20Sting",
+          "tag": null
+        },
+        {
+          "key": "petAbilities:mobile-swarm#1",
+          "name": "Mobile Swarm",
+          "kind": "feat",
+          "traits": [],
+          "cost": {
+            "kind": "reaction"
+          },
+          "level": 2,
+          "rules": {
+            "html": "<p>Mobile Swarm text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Mobile%20Swarm",
+          "tag": null
+        },
+        {
+          "key": "petAbilities:pyre-ant-sting#1",
+          "name": "Pyre Ant Sting",
+          "kind": "feat",
+          "traits": [],
+          "cost": {
+            "kind": "reaction"
+          },
+          "level": 4,
+          "rules": {
+            "html": "<p>Pyre Ant Sting text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Pyre%20Ant%20Sting",
+          "tag": null
+        }
+      ],
+      "equipment": [],
+      "presets": [],
+      "note": "No numbers in v1. The swarm uses your defenses and damage to it goes to you. Resistance to physical damage 8, weakness to area and splash damage 8.",
+      "credit": null
+    }
+  ],
   "actions": {
     "groups": [
       {

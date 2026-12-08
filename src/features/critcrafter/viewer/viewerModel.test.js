@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { visibleTabs, TABS, resolveSheetFunctionUrl, hasSpells } from './viewerModel.js'
+import { visibleTabs, TABS, resolveSheetFunctionUrl, hasSpells, hasPets } from './viewerModel.js'
 import { minimalSheet } from '../test/minimalSheet.js'
 
 const fixtures = new URL('../fixtures/', import.meta.url)
@@ -49,7 +49,8 @@ test('every committed sheet fixture yields a tab list that starts with Stats', (
   for (const f of files) {
     const tabs = visibleTabs(load(f))
     assert.equal(tabs[0].key, 'stats', f)
-    assert.ok(tabs.length === 4 || tabs.length === 5, f)
+    assert.ok(tabs.length >= 4 && tabs.length <= 6, f)
+    assert.equal(tabs.some((t) => t.key === 'pets'), hasPets(load(f)), f)
   }
 })
 

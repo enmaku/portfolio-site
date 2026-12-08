@@ -1739,6 +1739,354 @@
     "focus": null,
     "rituals": []
   },
+  "pets": [
+    {
+      "key": "pets:construct-companion#1",
+      "kind": "construct",
+      "title": "Construct companion",
+      "subtitle": "Inventor",
+      "repairOnly": true,
+      "hp": {
+        "value": 190,
+        "breakdown": [
+          {
+            "label": "Construct HP",
+            "amount": 10,
+            "type": "base"
+          },
+          {
+            "label": "Base HP (6 x level 15)",
+            "amount": 90,
+            "type": "base"
+          },
+          {
+            "label": "Constitution (+5 x level 15)",
+            "amount": 75,
+            "type": "ability"
+          },
+          {
+            "label": "Durable Construction (level)",
+            "amount": 15,
+            "type": "untyped"
+          }
+        ]
+      },
+      "sharedHp": false,
+      "ac": {
+        "value": 33,
+        "breakdown": [
+          {
+            "label": "Base",
+            "amount": 10,
+            "type": "base"
+          },
+          {
+            "label": "Dexterity",
+            "amount": 6,
+            "type": "ability"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 15,
+            "type": "level"
+          }
+        ]
+      },
+      "acFromMaster": false,
+      "perception": {
+        "value": 23,
+        "breakdown": [
+          {
+            "label": "Wisdom",
+            "amount": 4,
+            "type": "ability"
+          },
+          {
+            "label": "Expert",
+            "amount": 4,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 15,
+            "type": "level"
+          }
+        ]
+      },
+      "saves": {
+        "fortitude": {
+          "value": 24,
+          "breakdown": [
+            {
+              "label": "Constitution",
+              "amount": 5,
+              "type": "ability"
+            },
+            {
+              "label": "Expert",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 15,
+              "type": "level"
+            }
+          ]
+        },
+        "reflex": {
+          "value": 25,
+          "breakdown": [
+            {
+              "label": "Dexterity",
+              "amount": 6,
+              "type": "ability"
+            },
+            {
+              "label": "Expert",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 15,
+              "type": "level"
+            }
+          ]
+        },
+        "will": {
+          "value": 23,
+          "breakdown": [
+            {
+              "label": "Wisdom",
+              "amount": 4,
+              "type": "ability"
+            },
+            {
+              "label": "Expert",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 15,
+              "type": "level"
+            }
+          ]
+        }
+      },
+      "abilityMods": [
+        {
+          "id": "str",
+          "mod": 6
+        },
+        {
+          "id": "dex",
+          "mod": 6
+        },
+        {
+          "id": "con",
+          "mod": 5
+        },
+        {
+          "id": "int",
+          "mod": -4
+        },
+        {
+          "id": "wis",
+          "mod": 4
+        },
+        {
+          "id": "cha",
+          "mod": 0
+        }
+      ],
+      "speeds": [
+        {
+          "type": "land",
+          "feet": 25
+        }
+      ],
+      "size": "Small, Medium or Large",
+      "senses": [],
+      "skills": [],
+      "attacks": [
+        {
+          "key": "petAttacks:fist#1",
+          "name": "Fist",
+          "traits": [
+            "magical"
+          ],
+          "bonus": {
+            "value": 23,
+            "breakdown": [
+              {
+                "label": "Strength",
+                "amount": 6,
+                "type": "ability"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              },
+              {
+                "label": "Level",
+                "amount": 15,
+                "type": "level"
+              }
+            ]
+          },
+          "damage": "2d8+8 bludgeoning plus 1d6 electricity"
+        },
+        {
+          "key": "petAttacks:spike#1",
+          "name": "Spike",
+          "traits": [
+            "agile",
+            "finesse",
+            "magical"
+          ],
+          "bonus": {
+            "value": 23,
+            "breakdown": [
+              {
+                "label": "Strength",
+                "amount": 6,
+                "type": "ability"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              },
+              {
+                "label": "Level",
+                "amount": 15,
+                "type": "level"
+              }
+            ]
+          },
+          "damage": "2d6+8 piercing or slashing plus 1d6 electricity"
+        }
+      ],
+      "abilities": [
+        {
+          "key": "petAbilities:construct-innovation#1",
+          "name": "Construct Innovation",
+          "kind": "feat",
+          "traits": [],
+          "cost": {
+            "kind": "actions",
+            "min": 1
+          },
+          "level": 0,
+          "rules": {
+            "html": "<p>Construct Innovation text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Construct%20Innovation",
+          "tag": "construct"
+        },
+        {
+          "key": "petAbilities:advanced-construct-companion#1",
+          "name": "Advanced Construct Companion",
+          "kind": "feat",
+          "traits": [],
+          "cost": {
+            "kind": "reaction"
+          },
+          "level": 8,
+          "rules": {
+            "html": "<p>Advanced Construct Companion text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Advanced%20Construct%20Companion",
+          "tag": "construct"
+        },
+        {
+          "key": "petAbilities:incredible-construct-companion#1",
+          "name": "Incredible Construct Companion",
+          "kind": "feat",
+          "traits": [],
+          "cost": {
+            "kind": "reaction"
+          },
+          "level": 0,
+          "rules": {
+            "html": "<p>Incredible Construct Companion text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Incredible%20Construct%20Companion",
+          "tag": "construct"
+        },
+        {
+          "key": "petAbilities:wonder-gears#1",
+          "name": "Wonder Gears",
+          "kind": "feat",
+          "traits": [],
+          "cost": null,
+          "rules": null,
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Wonder%20Gears",
+          "tag": "construct"
+        },
+        {
+          "key": "petAbilities:durable-construction#1",
+          "name": "Durable Construction",
+          "kind": "feat",
+          "traits": [],
+          "cost": null,
+          "rules": null,
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Durable%20Construction",
+          "tag": "construct"
+        },
+        {
+          "key": "petAbilities:resistant-coating#1",
+          "name": "Resistant Coating",
+          "kind": "feat",
+          "traits": [],
+          "cost": null,
+          "rules": null,
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Resistant%20Coating",
+          "tag": "construct"
+        },
+        {
+          "key": "petAbilities:jolt-electricity#1",
+          "name": "Jolt (Electricity)",
+          "kind": "feat",
+          "traits": [],
+          "cost": null,
+          "level": 3,
+          "rules": {
+            "html": "<p>Jolt (Electricity) text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Jolt%20(Electricity)",
+          "tag": "construct"
+        }
+      ],
+      "equipment": [],
+      "presets": [],
+      "note": "Situational modifications are listed as text and not included in the numbers",
+      "credit": {
+        "source": "Pathfinder Guns & Gears",
+        "license": "ORC"
+      }
+    }
+  ],
   "actions": {
     "groups": [
       {
