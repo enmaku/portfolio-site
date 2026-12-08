@@ -26,7 +26,7 @@ Committed exports are the `{ success, build }` body with the character name repl
 | `solanum-calabash.json` | Leshy Magus 1 | Prepared caster with focus. |
 | `taraan-skyseeker.json` | Tengu Cleric / Witch 2 | Dual class, `Cleric Font`, familiar, `mods` (Diplomacy, Religion), item potency and resilient values. |
 | `yggostrus.json` | Dragonet Summoner 1 | `Homing Drake` pseudo-caster beside the real one. |
-| `many-pets-oracle.json` | Anadi Oracle 7 | Three animal companions (`pets[]`) and a familiar (`familiars[]`): the pet golden. Character name replaced by `Fixture`; pet names kept as exported because they drive name-parsing tests. Pathbuilder's own pet stat screens are not yet captured. |
+| `many-pets-oracle.json` | Anadi Oracle 7 | Three animal companions (`pets[]`) and a familiar (`familiars[]`): the pet golden. Character name replaced by `Fixture`; pet names kept as exported because they drive name-parsing tests. Pathbuilder's Pets screens for it are recorded on #510 (capture-backed: all three companions and the familiar). |
 | `summoner-dragon-eidolon.json` | Human Summoner 1 | Dragon eidolon: `pets[]` and `familiars[]` are both empty; the eidolon shows only in `specials` and `feats`, so eidolons are not exported. |
 | `summoner-eidolon-format-test.json` | Human Summoner 1 | Dragon eidolon test build at level 1; Pathbuilder's eidolon screen is recorded on the "Capture a construct-companion export" ticket (#509). |
 | `summoner-eidolon-level5.json` | Human Summoner 5 | The same build at level 5 with the eidolon's level 5 attribute boosts chosen in Pathbuilder (Str, Dex, Con, Wis): the export carries no boosts and no eidolon. Eidolon screen at levels 5 and 11 recorded on #526. |
@@ -45,13 +45,15 @@ Committed exports are the `{ success, build }` body with the character name repl
 | `animal-companions-incredible.json` | Human Druid 16 | Four animal companions: Nimble Horse (Large light barding, no specialization), Savage Beetle (light barding, `Racer (Swimming)` and `Ambusher`), Indomitable Bear (`Bully`, `Daredevil`), Genie-Touched (Djinni) Wolf (`Tracker`, `Wrecker`). `mature` stays true on incredible companions. Pathbuilder screens at levels 12 and 16 recorded on #525. |
 | `animal-companions-mature.json` | Human Druid 6 | The same build as Mature companions: `incredible` false while `incredibleType` keeps its old selection; one nickname (`Dusty - Mature Horse`), three without. Pathbuilder screens recorded on #525. |
 
-None of these has been hand-verified against Pathbuilder's own screen except the two Dwarf Fighter HP totals. The derived-stat goldens (`functions/critcrafter/derived/index.test.js`) are additionally cross-checked against the totals Pathbuilder precomputes in each export (every weapon `attack`, worn-armor `acTotal`); skills, saves, Perception, class DC and spell numbers have no such reference and still wait for a screen check.
+**Rules for this table.** Every committed export has exactly one row here and exactly one generated sheet fixture; tests fail when either is missing (the README row is the tripwire for a new export). Every pet golden is tagged by provenance: `capture: <ticket>` (a Pathbuilder screen agrees with the rules), `rules` (hand-worked from rules text, no capture) or `deviates: <Pathbuilder value>` (the rules decide and the screen differs). Pet rows record which pets in the export are capture-backed; the worked-numbers doc (`pet-goldens.md`, a build output of the Pets split in `SPEC.md`) holds the arithmetic.
+
+Apart from the Pets-screen captures named in the rows above and the two Dwarf Fighter HP totals, none of these has been hand-verified against Pathbuilder's own screen. The derived-stat goldens (`functions/critcrafter/derived/index.test.js`) are additionally cross-checked against the totals Pathbuilder precomputes in each export (every weapon `attack`, worn-armor `acTotal`); skills, saves, Perception, class DC and spell numbers have no such reference and still wait for a screen check.
 
 ## Missing exports and synthetic fallbacks
 
 Real exports still wanted. Until each arrives, a hand-built synthetic build in the function tests covers it.
 
-- [x] Pet or companion: `many-pets-oracle.json` and Taraan's familiar. Old fallback: a build with a populated `pets` entry (expect no stat block, only familiar abilities as actions).
-- [x] Eidolon (not in `pets`): `summoner-dragon-eidolon.json`. Old fallback: a Summoner with eidolon-related `specials`; expect it ignored without failing.
+- [x] Pet or companion: `many-pets-oracle.json` and Taraan's familiar. Pets now have a full spec (see `SPEC.md`, Pets tab); synthetic variants stay in test code.
+- [x] Eidolon (not in `pets`): `summoner-dragon-eidolon.json`. Eidolons are derived pets (cards computed from `specials` and `feats`).
 - [ ] Runes on gear. Fallback: weapon and armor potency, striking and resilient values set; check attack, damage dice and AC breakdown lines.
 - [ ] High-rank caster. Fallback: a caster with `perDay` populated up to rank 9 and spells at ranks 8 and 9; check slot keys `slots:<casterKey>:<rank>`.

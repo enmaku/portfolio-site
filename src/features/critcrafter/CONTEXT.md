@@ -84,6 +84,16 @@ A pet the **Pathbuilder export** does not carry: eidolons, construct companions,
 
 _Avoid_: Calling it an exported pet.
 
+### Pet base table
+
+The committed, licence-tagged tables of base numbers for animal companions, eidolons and construct companions, extracted once from a third-party Paizo-text source. Not part of the **rules corpus**: the corpus holds no pet numbers. A pet whose numbers come from one shows a source and licence line.
+
+_Avoid_: "Pet data" or "corpus pets".
+
+### Repair-only pet
+
+A pet that regains Hit Points only through repair (a construct companion, or a familiar with the Construct ability), so ordinary 8 h and 24 h rests do not heal it; an Extended rest does. Its HP keypad says Repair, not Heal.
+
 ### Legacy
 
 Pre-Remaster rules printings (OGL books such as Secrets of Magic). The corpus prefers remaster entries; a pet the function can tell was built from legacy rules (today only an eidolon) is computed with the legacy numbers and labelled legacy.

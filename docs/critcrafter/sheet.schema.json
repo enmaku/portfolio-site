@@ -24,16 +24,107 @@
     "gear": { "$ref": "#/$defs/gear" },
     "spells": { "$ref": "#/$defs/spells" },
     "actions": { "$ref": "#/$defs/groupedEntries" },
-    "features": { "$ref": "#/$defs/groupedEntries" }
+    "features": { "$ref": "#/$defs/groupedEntries" },
+    "pets": {
+      "type": "array",
+      "description": "Optional (additive, schemaVersion stays 1). The function always sends it, [] when the character has no pet. The viewer shows the Pets tab only when it has an entry. Display order: eidolon, construct, animal companion, follower, swarm, horde, familiar (a Pet-feat pet sorts with familiars); export order within a kind. Keys are 'pets:<normalised title>#<nth>' (for example pets:giant-widow-nyame#1, pets:eidolon#1, pets:follower-2#1); rows inside pets use 'petAbilities:', 'petAttacks:' and 'petSkills:' keys numbered across all pets. Every field of a pet is always present, null or empty when it does not apply.",
+      "items": { "$ref": "#/$defs/pet" }
+    }
   },
   "$defs": {
     "warning": {
       "type": "object",
       "required": ["code", "path", "detail"],
       "properties": {
-        "code": { "type": "string", "description": "Stable machine code, e.g. name_unmatched, breakdown_residual, caster_dropped, mods_unknown_label, mods_unknown_type, max_hp_mismatch, focus_multiple_traditions, other_spells_no_dc, familiar_unparsed, armor_ac_unknown, shield_bonus_unknown, weapon_hands_assumed." },
+        "code": { "type": "string", "description": "Stable machine code, e.g. name_unmatched, breakdown_residual, caster_dropped, mods_unknown_label, mods_unknown_type, max_hp_mismatch, focus_multiple_traditions, other_spells_no_dc, familiar_unparsed, armor_ac_unknown, shield_bonus_unknown, weapon_hands_assumed; pets: eidolon_unrecognized, pet_animal_unknown, pet_advancement_unsupported, eidolon_type_unsupported, pet_type_unexpected, pet_unparsed, barding_unknown, construct_mod_unknown, pet_feat_unassigned." },
         "path": { "type": "string", "description": "Sheet path the warning is about, e.g. 'skills[3].bonus'." },
         "detail": { "type": "string", "description": "Human-readable. May contain names from the export, so it is never logged." }
+      }
+    },
+
+    "pet": {
+      "type": "object",
+      "description": "One pet card, one shape for all seven kinds. follower, swarm and horde cards carry no numbers (hp, ac, perception, saves null; lists empty) and only abilities, note and subtitle. An eidolon sends ac and saves.reflex null and omits Str and Dex from abilityMods: those numbers live in presets.",
+      "required": ["key", "kind", "title", "subtitle", "repairOnly", "hp", "sharedHp", "ac", "acFromMaster", "perception", "saves", "abilityMods", "speeds", "size", "senses", "skills", "attacks", "abilities", "equipment", "presets", "note", "credit"],
+      "properties": {
+        "key": { "type": "string" },
+        "kind": { "enum": ["familiar", "animalCompanion", "eidolon", "construct", "follower", "swarm", "horde"] },
+        "title": { "type": "string", "description": "The exported name minus an exactly-redundant ' - <Maturity> <animal>' suffix; familiar names verbatim; the kind label for derived pets ('Eidolon', 'Construct companion', 'Follower', 'Follower 2'); the kind when the name is empty." },
+        "subtitle": { "type": ["string", "null"], "description": "Young Scorpion, a familiar's specific type, 'Pet', 'Dragon', 'Dragon (legacy)', or a construct route ('Inventor', 'Clockwork Reanimator', 'Lightning Surgeon')." },
+        "repairOnly": { "type": "boolean", "description": "True for construct companions and Construct-ability familiars: 8 h and 24 h rests do not heal them, an Extended rest does, and the keypad labels Heal as Repair." },
+        "hp": { "oneOf": [{ "$ref": "#/$defs/stat" }, { "type": "null" }], "description": "Null when the card has no numbers; such a pet has no HP tracker." },
+        "sharedHp": { "type": "boolean", "description": "True for eidolons: they share the character's HP pool and have no tracker of their own." },
+        "ac": { "oneOf": [{ "$ref": "#/$defs/stat" }, { "type": "null" }], "description": "Null for familiars (acFromMaster), for eidolons (see presets), for cards with no numbers, and when a companion's barding is unmatched." },
+        "acFromMaster": { "type": "boolean", "description": "True for familiars whose AC is the character's current armor AC without the shield; the viewer recombines it live and opens the same armor breakdown. A Spellslime familiar sends its own ac and false." },
+        "perception": { "oneOf": [{ "$ref": "#/$defs/stat" }, { "type": "null" }] },
+        "saves": {
+          "type": "object",
+          "required": ["fortitude", "reflex", "will"],
+          "properties": {
+            "fortitude": { "oneOf": [{ "$ref": "#/$defs/stat" }, { "type": "null" }] },
+            "reflex": { "oneOf": [{ "$ref": "#/$defs/stat" }, { "type": "null" }] },
+            "will": { "oneOf": [{ "$ref": "#/$defs/stat" }, { "type": "null" }] }
+          }
+        },
+        "abilityMods": { "type": "array", "description": "Empty for familiars. Plain numbers, not tappable.", "items": { "$ref": "#/$defs/petAbilityMod" } },
+        "speeds": { "type": "array", "items": { "type": "object", "required": ["type", "feet"], "properties": { "type": { "type": "string", "description": "land, fly, swim, climb, burrow." }, "feet": { "type": "integer" } } } },
+        "size": { "type": ["string", "null"], "description": "A range such as 'Medium or Large' where growth or a choice is open." },
+        "senses": { "type": "array", "items": { "type": "string" } },
+        "skills": { "type": "array", "description": "Animal companions: all 16 standard skills (rank ladder). Familiars: all 16 plus the character's Lores, rank null. Eidolons and constructs: [] in v1.", "items": { "$ref": "#/$defs/petSkill" } },
+        "attacks": { "type": "array", "description": "Animal companion and construct Strikes. Familiars: []. Eidolons: [] (their attack modifiers live in presets).", "items": { "$ref": "#/$defs/petAttack" } },
+        "abilities": { "type": "array", "description": "Common entry shape plus a tag. Familiar abilities carry full text here as well as in the Actions screen's Familiar group. Table-derived text uses the same rules block with aonUrl null.", "items": { "$ref": "#/$defs/petAbility" } },
+        "equipment": { "type": "array", "description": "Plain text only; never managed.", "items": { "type": "object", "required": ["name", "qty"], "properties": { "name": { "type": "string" }, "qty": { "type": "integer" } } } },
+        "presets": { "type": "array", "description": "Eidolon only: the two stat presets side by side (Brazen and Slinking, or a legacy type's own names) for the numbers that differ. [] otherwise.", "items": { "$ref": "#/$defs/petPreset" } },
+        "note": { "type": ["string", "null"], "description": "Function-written text, for example 'base, before attribute boosts', 'numbers not available', 'Pathbuilder merges the Pet feat's pet into this familiar; only one is exported', 'Choices for Skilled and Resistance aren't in the export', or 'Situational modifications are listed as text and not included in the numbers'." },
+        "credit": { "oneOf": [{ "type": "null" }, { "type": "object", "required": ["source", "license"], "properties": { "source": { "type": "string" }, "license": { "enum": ["ORC", "OGL"] } } }], "description": "One muted source and licence line for numbers that came from a pet base table; null for familiars and cards with no numbers." }
+      }
+    },
+
+    "petAbilityMod": {
+      "type": "object",
+      "required": ["id", "mod"],
+      "properties": { "id": { "enum": ["str", "dex", "con", "int", "wis", "cha"] }, "mod": { "type": "integer" } }
+    },
+
+    "petSkill": {
+      "type": "object",
+      "required": ["key", "name", "rank", "bonus"],
+      "properties": {
+        "key": { "type": "string" },
+        "name": { "type": "string" },
+        "rank": { "oneOf": [{ "$ref": "#/$defs/rank" }, { "type": "null" }] },
+        "bonus": { "$ref": "#/$defs/stat" }
+      }
+    },
+
+    "petAttack": {
+      "type": "object",
+      "required": ["key", "name", "traits", "bonus", "damage"],
+      "properties": {
+        "key": { "type": "string" },
+        "name": { "type": "string" },
+        "traits": { "type": "array", "items": { "type": "string" } },
+        "bonus": { "oneOf": [{ "$ref": "#/$defs/stat" }, { "type": "null" }] },
+        "damage": { "type": ["string", "null"], "description": "A ready-made string such as '1d6+3 piercing plus 1d4 poison'; no breakdown." }
+      }
+    },
+
+    "petAbility": {
+      "allOf": [
+        { "$ref": "#/$defs/entry" },
+        { "type": "object", "required": ["tag"], "properties": { "tag": { "enum": ["familiar", "master", "companion", "evolution", "construct", null], "description": "Source tag; null for an unrecognised name." } } }
+      ]
+    },
+
+    "petPreset": {
+      "type": "object",
+      "required": ["label", "abilityMods", "ac", "reflex", "attacks"],
+      "properties": {
+        "label": { "type": "string" },
+        "abilityMods": { "type": "array", "description": "Str and Dex only.", "items": { "$ref": "#/$defs/petAbilityMod" } },
+        "ac": { "$ref": "#/$defs/stat" },
+        "reflex": { "$ref": "#/$defs/stat" },
+        "attacks": { "type": "array", "description": "A Str-key preset has one line 'Strikes'; a Dex-key preset two, 'Finesse Strikes' (Dex) and 'Other Strikes' (Str).", "items": { "type": "object", "required": ["label", "bonus"], "properties": { "label": { "type": "string" }, "bonus": { "$ref": "#/$defs/stat" } } } }
       }
     },
 

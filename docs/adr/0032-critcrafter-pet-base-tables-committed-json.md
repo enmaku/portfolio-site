@@ -1,0 +1,7 @@
+# CritCrafter pet numbers come from committed ORC/OGL tables, not the corpus or Pathbuilder
+
+The Pathbuilder export holds no pet numbers, and the **rules corpus** holds no structured pet stats (animal companion base stats absent, eidolon types as prose only, construct stats absent). So the sheet function computes every pet number from **pet base tables**: JSON committed under `functions/critcrafter/data/pets/` and bundled with the function, extracted once by a hand-run script from the Foundry module `TikaelSol/PF2e-Animal-Companions` (pinned commit) and Pf2eTools (legacy eidolons), each row carrying its source book and ORC or OGL tag. Chosen because it is the one structured, per-row-licensed source that reproduces Pathbuilder's Pets screens, it keeps the function offline and deterministic, and it never copies Pathbuilder or Archives of Nethys data.
+
+**Considered:** widening the corpus ingest (the packs hold no pet stats to ingest); hand-transcribing Paizo books (error-prone, kept only as a last resort, so gap rows get a "numbers not available" card); reading Pathbuilder's own data files (no licence); showing pets without numbers.
+
+Hard to undo because every pet golden, the licence notice and the function's computation depend on the table shape. Gaps (Cu Sith, Giant Dragonfly, Unicorn, the Feybound animals) close only when the module adds them and the script is re-run. Details: the Pets tab section of `docs/critcrafter/SPEC.md`.
