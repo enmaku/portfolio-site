@@ -19,7 +19,7 @@ import {
 } from '../viewer/petsModel.js'
 
 const props = defineProps({ sheet: { type: Object, required: true } })
-const emit = defineEmits(['open-hp'])
+const emit = defineEmits(['open-hp', 'open-pet-hp'])
 const table = useCritcrafterTableStore()
 
 const pets = computed(() => orderPets(props.sheet.pets ?? []))
@@ -31,7 +31,7 @@ watch(pets, (list) => {
 const pet = computed(() => pets.value.find((p) => p.key === selectedKey.value) ?? pets.value[0])
 
 const liveAc = computed(() => (table.table ? familiarLiveAc(props.sheet, table.table) : props.sheet.header.unarmoredAc))
-const topper = computed(() => petTopper(pet.value, { liveAc: liveAc.value }))
+const topper = computed(() => petTopper(pet.value, { liveAc: liveAc.value, track: table.petTrack(pet.value.key) }))
 const segments = computed(() => petSegments(pet.value))
 const segment = ref('stats')
 watch([segments, selectedKey], () => {
@@ -70,11 +70,17 @@ const abilities = computed(() => petAbilitiesView(pet.value))
             <div class="text-caption">HP · {{ topper.hp.caption }}</div>
           </div>
           <div v-else data-testid="cc-pet-hp">
-            <div class="text-h5">
-              <StatNumber v-if="topper.hp.mode === 'pet'" :target="topper.hp.target" />
-              <template v-else>{{ topper.hp.text }}</template>
-            </div>
-            <div class="text-caption">HP</div>
+            <template v-if="topper.hp.mode === 'pet'">
+              <div class="text-h5">
+                <span role="button" tabindex="0" data-testid="cc-pet-hp-current" @click="emit('open-pet-hp', pet.key)" @keydown.enter="emit('open-pet-hp', pet.key)">{{ topper.hp.current }}</span>
+                / <StatNumber :target="topper.hp.target" />
+              </div>
+              <div class="text-caption">HP<span v-if="topper.hp.temp"> · +{{ topper.hp.temp }} temp</span></div>
+            </template>
+            <template v-else>
+              <div class="text-h5">{{ topper.hp.text }}</div>
+              <div class="text-caption">HP</div>
+            </template>
           </div>
         </div>
         <div class="col">

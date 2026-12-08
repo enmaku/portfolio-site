@@ -29,13 +29,24 @@ watch(
 )
 const keypadOpen = ref(false)
 const keypadMode = ref('damage')
+/** Key of the pet whose HP the keypad edits, or null for the character. */
+const keypadPet = ref(null)
 function openKeypad(mode = 'damage') {
+  keypadPet.value = null
   keypadMode.value = mode
   keypadOpen.value = true
 }
-function applyHp(mode, amount) {
-  table.applyHp(mode, amount)
+function openPetKeypad(key) {
+  if (!table.petTrack(key)) return
+  keypadPet.value = key
+  keypadMode.value = 'damage'
+  keypadOpen.value = true
 }
+function applyHp(mode, amount) {
+  if (keypadPet.value) table.applyPetHp(keypadPet.value, mode, amount)
+  else table.applyHp(mode, amount)
+}
+const keypadTrack = computed(() => (keypadPet.value ? table.petTrack(keypadPet.value) : null))
 
 const tabs = computed(() => visibleTabs(props.sheet))
 const tab = ref('stats')
@@ -55,14 +66,15 @@ const screen = computed(() => SCREENS[tab.value])
     <CritcrafterHpKeypad
       v-model="keypadOpen"
       :mode="keypadMode"
-      :hp="table.hp"
-      :max-hp="table.maxHp"
-      :temp-hp="table.tempHp"
-      :shield="table.shield"
+      :hp="keypadTrack ? keypadTrack.hp : table.hp"
+      :max-hp="keypadTrack ? keypadTrack.max : table.maxHp"
+      :temp-hp="keypadTrack ? keypadTrack.tempHp : table.tempHp"
+      :shield="keypadTrack ? null : table.shield"
+      :heal-label="keypadTrack?.repair ? 'Repair' : 'Heal'"
       @apply="applyHp"
     />
     <div class="cc-scroll col scroll q-px-sm q-pb-sm" data-testid="cc-screen">
-      <component :is="screen" :sheet="sheet" @open-hp="openKeypad()" />
+      <component :is="screen" :sheet="sheet" @open-hp="openKeypad()" @open-pet-hp="openPetKeypad" />
     </div>
     <CritcrafterBottomBar v-model="tab" :tabs="tabs" />
     <CritcrafterSheetHost />

@@ -64,15 +64,25 @@ const hasNumbers = (p) =>
 
 /**
  * Topper for one pet. `ctx.liveAc` is the character's current armor AC without the shield, a Stat.
- * `hp.mode`: 'shared' (eidolon: opens the character's HP), 'pet' (own HP, `target` is its max),
+ * `ctx.track` is the pet's table state (`petTrack`). `hp.mode`: 'shared' (eidolon: opens the
+ * character's HP), 'pet' (own HP: `current`/`max`/`temp`, `healLabel`, `target` is its max stat),
  * 'none' (no numbers: a dash, not tappable).
  * @param {any} pet
  * @param {{ liveAc: any }} ctx
  */
-export function petTopper(pet, { liveAc }) {
+export function petTopper(pet, { liveAc, track = null }) {
   let hp
   if (pet.sharedHp) hp = { mode: 'shared', caption: 'shared' }
-  else if (pet.hp) hp = { mode: 'pet', target: { label: 'HP max', stat: pet.hp, signed: false } }
+  else if (pet.hp) {
+    hp = {
+      mode: 'pet',
+      current: track?.hp ?? pet.hp.value,
+      max: pet.hp.value,
+      temp: track?.tempHp ?? 0,
+      healLabel: (track?.repair ?? pet.repairOnly) ? 'Repair' : 'Heal',
+      target: { label: 'HP max', stat: pet.hp, signed: false },
+    }
+  }
   else hp = { mode: 'none', text: '—' }
 
   let acStat = pet.ac

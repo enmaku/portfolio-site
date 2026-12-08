@@ -14,6 +14,8 @@ const props = defineProps({
   tempHp: { type: Number, default: 0 },
   /** Shield row data (store.shield) or null. */
   shield: { type: Object, default: null },
+  /** Label for the heal mode ('Repair' for a repair-only pet). */
+  healLabel: { type: String, default: 'Heal' },
 })
 const emit = defineEmits(['update:modelValue', 'apply'])
 
@@ -23,7 +25,7 @@ const digits = ref('')
 const modes = computed(() => {
   const m = [
     { key: 'damage', label: 'Damage' },
-    { key: 'heal', label: 'Heal' },
+    { key: 'heal', label: props.healLabel },
     { key: 'temp', label: 'Temp HP' },
   ]
   if (props.shield?.raised && props.shield.max !== null) {
