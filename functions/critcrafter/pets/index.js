@@ -97,6 +97,7 @@ function buildPets({ build, derived, resolver, warn }) {
   for (const subject of subjects) {
     const builder = builderFor(subject.kind)
     if (!builder) continue
+    env.cardIndex = pets.length // the index this card will have in pets[], for warning paths
     const partial = builder.build(subject, env)
     if (!partial) continue
     const card = { ...blankCard(subject.kind), ...partial }

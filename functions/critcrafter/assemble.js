@@ -51,6 +51,7 @@ function collectRequests(build) {
   for (const w of arr(build.weapons)) add(str(w && w.name), HINTS.item)
   for (const a of arr(build.armor)) add(str(a && a.name), HINTS.item)
   for (const n of bardingNames(build)) add(n, HINTS.item) // animal companion barding
+  for (const m of arr(build.inventorMods)) add(cleanText(m && m.selection), HINTS.feat) // construct modifications
   for (const c of arr(build.spellCasters)) {
     for (const g of [...arr(c && c.spells), ...arr(c && c.prepared)]) for (const n of arr(g && g.list)) add(cleanText(n), HINTS.spell)
   }

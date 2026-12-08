@@ -157,7 +157,11 @@ test('attacks: companion rows, familiar "No attacks", eidolon placeholder', () =
   assert.ok(v.rows[0].damage)
   assert.equal(v.rows[0].bonus.stat.value, pet('animalCompanion').attacks[0].bonus.value)
   assert.equal(petAttacksView(pet('familiar')).empty, 'No attacks')
-  assert.equal(petAttacksView(pet('eidolon')).empty, 'Strike damage arrives with the full derived card')
+  assert.equal(petAttacksView(pet('eidolon')).empty, 'Strike bonuses are shown per preset on the Stats segment')
+})
+
+test('petSegments tolerates a missing pet (empty pets list)', () => {
+  assert.deepEqual(petSegments(undefined), [])
 })
 
 test('abilities: source tags as labels, untagged has none, equipment as plain text', () => {
