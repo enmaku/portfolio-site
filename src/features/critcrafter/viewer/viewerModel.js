@@ -5,7 +5,13 @@ export const TABS = [
   { key: 'gear', label: 'Gear', icon: 'backpack' },
   { key: 'spells', label: 'Spells', icon: 'auto_awesome' },
   { key: 'actions', label: 'Actions', icon: 'bolt' },
+  { key: 'pets', label: 'Pets', icon: 'pets' },
 ]
+
+/** @param {any} sheet */
+export function hasPets(sheet) {
+  return Array.isArray(sheet?.pets) && sheet.pets.length > 0
+}
 
 /** @param {any} sheet */
 export function hasSpells(sheet) {
@@ -14,11 +20,12 @@ export function hasSpells(sheet) {
 }
 
 /**
- * Tabs the bar shows for this sheet: Spells is hidden when there are no spells, rituals or focus.
+ * Tabs the bar shows for this sheet: Spells is hidden when there are no spells, rituals or focus,
+ * Pets when the character has no pet.
  * @param {any} sheet
  */
 export function visibleTabs(sheet) {
-  return TABS.filter((t) => t.key !== 'spells' || hasSpells(sheet))
+  return TABS.filter((t) => (t.key !== 'spells' || hasSpells(sheet)) && (t.key !== 'pets' || hasPets(sheet)))
 }
 
 const FUNCTION_NAME = 'critcrafterSheet'
