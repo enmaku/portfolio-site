@@ -1800,6 +1800,121 @@
     "focus": null,
     "rituals": []
   },
+  "pets": [
+    {
+      "key": "pets:undead-horde#1",
+      "kind": "horde",
+      "title": "Undead horde",
+      "subtitle": null,
+      "repairOnly": false,
+      "hp": null,
+      "sharedHp": false,
+      "ac": null,
+      "acFromMaster": false,
+      "perception": null,
+      "saves": {
+        "fortitude": null,
+        "reflex": null,
+        "will": null
+      },
+      "abilityMods": [],
+      "speeds": [],
+      "size": null,
+      "senses": [],
+      "skills": [],
+      "attacks": [],
+      "abilities": [
+        {
+          "key": "petAbilities:necrologist-dedication#1",
+          "name": "Necrologist Dedication",
+          "kind": "feat",
+          "traits": [],
+          "cost": {
+            "kind": "reaction"
+          },
+          "level": 2,
+          "rules": {
+            "html": "<p>Necrologist Dedication text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Necrologist%20Dedication",
+          "tag": null
+        },
+        {
+          "key": "petAbilities:shambling-march#1",
+          "name": "Shambling March",
+          "kind": "feat",
+          "traits": [],
+          "cost": null,
+          "level": 5,
+          "rules": {
+            "html": "<p>Shambling March text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Shambling%20March",
+          "tag": null
+        },
+        {
+          "key": "petAbilities:preserve-the-horde#1",
+          "name": "Preserve the Horde",
+          "kind": "feat",
+          "traits": [],
+          "cost": {
+            "kind": "reaction"
+          },
+          "level": 8,
+          "rules": {
+            "html": "<p>Preserve the Horde text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Preserve%20the%20Horde",
+          "tag": null
+        },
+        {
+          "key": "petAbilities:raise-the-horde#1",
+          "name": "Raise the Horde",
+          "kind": "feature",
+          "traits": [],
+          "cost": null,
+          "level": 0,
+          "rules": {
+            "html": "<p>Raise the Horde text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Raise%20the%20Horde",
+          "tag": null
+        },
+        {
+          "key": "petAbilities:mobbing-assault#1",
+          "name": "Mobbing Assault",
+          "kind": "feature",
+          "traits": [],
+          "cost": null,
+          "level": 0,
+          "rules": {
+            "html": "<p>Mobbing Assault text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Mobbing%20Assault",
+          "tag": null
+        }
+      ],
+      "equipment": [],
+      "presets": [],
+      "note": "No numbers in v1. The horde is Huge, mindless and undead with Speed 20, and uses your AC, saves and defenses. Resistance 12 to physical damage, weakness 12 to area and splash damage.",
+      "credit": null
+    }
+  ],
   "actions": {
     "groups": [
       {

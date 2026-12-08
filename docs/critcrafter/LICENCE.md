@@ -10,7 +10,7 @@ The Section 15 list in the notice is a baseline (Pathfinder Core Rulebook, Secon
 
 ## Pet base tables: Section 15 list (generated)
 
-The OGL-tagged pet base-table rows (`functions/critcrafter/data/pets/`) come from these books. `scripts/critcrafter-pets-extract.mjs` rewrites the list between the markers from the distinct OGL `title`s whenever it runs; no test enforces it. Merge any title not already in the notice's Section 15 line into `aboutContent.js` (the launch-hardening ticket). The per-row tag review is `pets-licence-review.md`.
+The OGL-tagged pet base-table rows (`functions/critcrafter/data/pets/`) come from these books. `scripts/critcrafter-pets-extract.mjs` rewrites the list between the markers from the distinct OGL `title`s whenever it runs, collapsing spelling variants of one book (for example "Pathfinder: Secrets of Magic" and "Pathfinder Secrets of Magic") to the most frequent spelling. `aboutContent.test.js` fails when this list and `PET_OGL_BOOKS` in `aboutContent.js` (which feeds the notice's Section 15 line) disagree, so after a re-run merge any new title into `PET_OGL_BOOKS`. The per-row tag review is `pets-licence-review.md`.
 
 <!-- pets-section-15:start -->
 - Pathfinder #149: Against the Scarlet Triad
@@ -27,7 +27,6 @@ The OGL-tagged pet base-table rows (`functions/critcrafter/data/pets/`) come fro
 - Pathfinder Rage of Elements
 - Pathfinder Secrets of Magic
 - Pathfinder The Fall of Plaguestone
-- Pathfinder: Secrets of Magic
 <!-- pets-section-15:end -->
 
 ## Counsel caveat (open)

@@ -1764,6 +1764,321 @@
     "focus": null,
     "rituals": []
   },
+  "pets": [
+    {
+      "key": "pets:construct-companion#1",
+      "kind": "construct",
+      "title": "Construct companion",
+      "subtitle": "Inventor",
+      "repairOnly": true,
+      "hp": {
+        "value": 55,
+        "breakdown": [
+          {
+            "label": "Construct HP",
+            "amount": 10,
+            "type": "base"
+          },
+          {
+            "label": "Base HP (6 x level 5)",
+            "amount": 30,
+            "type": "base"
+          },
+          {
+            "label": "Constitution (+3 x level 5)",
+            "amount": 15,
+            "type": "ability"
+          }
+        ]
+      },
+      "sharedHp": false,
+      "ac": {
+        "value": 21,
+        "breakdown": [
+          {
+            "label": "Base",
+            "amount": 10,
+            "type": "base"
+          },
+          {
+            "label": "Dexterity",
+            "amount": 4,
+            "type": "ability"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 5,
+            "type": "level"
+          }
+        ]
+      },
+      "acFromMaster": false,
+      "perception": {
+        "value": 11,
+        "breakdown": [
+          {
+            "label": "Wisdom",
+            "amount": 2,
+            "type": "ability"
+          },
+          {
+            "label": "Expert",
+            "amount": 4,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 5,
+            "type": "level"
+          }
+        ]
+      },
+      "saves": {
+        "fortitude": {
+          "value": 12,
+          "breakdown": [
+            {
+              "label": "Constitution",
+              "amount": 3,
+              "type": "ability"
+            },
+            {
+              "label": "Expert",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "reflex": {
+          "value": 13,
+          "breakdown": [
+            {
+              "label": "Dexterity",
+              "amount": 4,
+              "type": "ability"
+            },
+            {
+              "label": "Expert",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "will": {
+          "value": 11,
+          "breakdown": [
+            {
+              "label": "Wisdom",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Expert",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        }
+      },
+      "abilityMods": [
+        {
+          "id": "str",
+          "mod": 4
+        },
+        {
+          "id": "dex",
+          "mod": 4
+        },
+        {
+          "id": "con",
+          "mod": 3
+        },
+        {
+          "id": "int",
+          "mod": -4
+        },
+        {
+          "id": "wis",
+          "mod": 2
+        },
+        {
+          "id": "cha",
+          "mod": 0
+        }
+      ],
+      "speeds": [
+        {
+          "type": "land",
+          "feet": 25
+        }
+      ],
+      "size": "Small, Medium or Large",
+      "senses": [],
+      "skills": [],
+      "attacks": [
+        {
+          "key": "petAttacks:fist#1",
+          "name": "Fist",
+          "traits": [],
+          "bonus": {
+            "value": 11,
+            "breakdown": [
+              {
+                "label": "Strength",
+                "amount": 4,
+                "type": "ability"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              },
+              {
+                "label": "Level",
+                "amount": 5,
+                "type": "level"
+              }
+            ]
+          },
+          "damage": "2d8+4 bludgeoning"
+        },
+        {
+          "key": "petAttacks:spike#1",
+          "name": "Spike",
+          "traits": [
+            "agile",
+            "finesse"
+          ],
+          "bonus": {
+            "value": 11,
+            "breakdown": [
+              {
+                "label": "Strength",
+                "amount": 4,
+                "type": "ability"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              },
+              {
+                "label": "Level",
+                "amount": 5,
+                "type": "level"
+              }
+            ]
+          },
+          "damage": "2d6+4 piercing or slashing"
+        },
+        {
+          "key": "petAttacks:projectile-launcher#1",
+          "name": "Projectile Launcher",
+          "traits": [
+            "propulsive",
+            "range increment 30 feet"
+          ],
+          "bonus": {
+            "value": 11,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 4,
+                "type": "ability"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              },
+              {
+                "label": "Level",
+                "amount": 5,
+                "type": "level"
+              }
+            ]
+          },
+          "damage": "2d4+2 bludgeoning"
+        }
+      ],
+      "abilities": [
+        {
+          "key": "petAbilities:construct-innovation#1",
+          "name": "Construct Innovation",
+          "kind": "feat",
+          "traits": [],
+          "cost": {
+            "kind": "actions",
+            "min": 1
+          },
+          "level": 0,
+          "rules": {
+            "html": "<p>Construct Innovation text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Construct%20Innovation",
+          "tag": "construct"
+        },
+        {
+          "key": "petAbilities:advanced-construct-companion#1",
+          "name": "Advanced Construct Companion",
+          "kind": "feat",
+          "traits": [],
+          "cost": {
+            "kind": "reaction"
+          },
+          "level": 8,
+          "rules": {
+            "html": "<p>Advanced Construct Companion text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Advanced%20Construct%20Companion",
+          "tag": "construct"
+        },
+        {
+          "key": "petAbilities:projectile-launcher#1",
+          "name": "Projectile Launcher",
+          "kind": "feat",
+          "traits": [],
+          "cost": null,
+          "rules": null,
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Projectile%20Launcher",
+          "tag": "construct"
+        }
+      ],
+      "equipment": [],
+      "presets": [],
+      "note": null,
+      "credit": {
+        "source": "Pathfinder Guns & Gears",
+        "license": "ORC"
+      }
+    }
+  ],
   "actions": {
     "groups": [
       {

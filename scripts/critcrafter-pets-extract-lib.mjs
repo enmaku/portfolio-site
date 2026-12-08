@@ -643,7 +643,23 @@ export function buildReview(rowsByKind, { books = {}, pf2eTools = null } = {}) {
 
 /** Distinct OGL titles across the table rows, sorted (the licence notice's Section 15 list). */
 export function oglTitles(rows) {
-  return [...new Set(rows.filter((r) => r.license === 'OGL').map((r) => r.title))].sort()
+  return dedupeTitles(rows.filter((r) => r.license === 'OGL').map((r) => r.title))
+}
+
+/**
+ * Distinct titles, sorted, with spelling variants of one book collapsed ("Pathfinder Secrets of Magic" and
+ * "Pathfinder: Secrets of Magic" match once the leading Pathfinder and punctuation go). The most frequent spelling wins; ties go to the sorted-first.
+ */
+export function dedupeTitles(titles) {
+  const counts = new Map()
+  for (const t of titles) counts.set(t, (counts.get(t) ?? 0) + 1)
+  const byBook = new Map()
+  for (const t of [...counts.keys()].sort()) {
+    const k = t.toLowerCase().replace(/^pathfinder\b/, '').replace(/[^a-z0-9]+/g, '')
+    const best = byBook.get(k)
+    if (best === undefined || counts.get(t) > counts.get(best)) byBook.set(k, t)
+  }
+  return [...byBook.values()].sort()
 }
 
 export const SECTION15_START = '<!-- pets-section-15:start -->'
@@ -653,7 +669,7 @@ export function refreshSection15(doc, titles) {
   const a = doc.indexOf(SECTION15_START)
   const b = doc.indexOf(SECTION15_END)
   if (a < 0 || b < a) throw new Error('LICENCE.md has no pets-section-15 markers')
-  const list = [...new Set(titles)].sort().map((t) => `- ${t}`).join('\n')
+  const list = dedupeTitles(titles).map((t) => `- ${t}`).join('\n')
   return `${doc.slice(0, a + SECTION15_START.length)}\n${list}\n${doc.slice(b)}`
 }
 

@@ -1867,6 +1867,460 @@
     },
     "rituals": []
   },
+  "pets": [
+    {
+      "key": "pets:familiar#1",
+      "kind": "familiar",
+      "title": "Familiar",
+      "subtitle": "Familiar",
+      "repairOnly": false,
+      "hp": {
+        "value": 14,
+        "breakdown": [
+          {
+            "label": "Familiar HP (5 × level)",
+            "amount": 10,
+            "type": "base"
+          },
+          {
+            "label": "Tough (2 × level)",
+            "amount": 4,
+            "type": "untyped"
+          }
+        ]
+      },
+      "sharedHp": false,
+      "ac": null,
+      "acFromMaster": true,
+      "perception": {
+        "value": 6,
+        "breakdown": [
+          {
+            "label": "Level",
+            "amount": 2,
+            "type": "level"
+          },
+          {
+            "label": "Witch (int)",
+            "amount": 4,
+            "type": "ability"
+          }
+        ]
+      },
+      "saves": {
+        "fortitude": {
+          "value": 6,
+          "breakdown": [
+            {
+              "label": "Equals your Fortitude save",
+              "amount": 0,
+              "type": "untyped"
+            },
+            {
+              "label": "Constitution",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 2,
+              "type": "level"
+            }
+          ]
+        },
+        "reflex": {
+          "value": 6,
+          "breakdown": [
+            {
+              "label": "Equals your Reflex save",
+              "amount": 0,
+              "type": "untyped"
+            },
+            {
+              "label": "Dexterity",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 2,
+              "type": "level"
+            }
+          ]
+        },
+        "will": {
+          "value": 6,
+          "breakdown": [
+            {
+              "label": "Equals your Will save",
+              "amount": 0,
+              "type": "untyped"
+            },
+            {
+              "label": "Wisdom",
+              "amount": 0,
+              "type": "ability"
+            },
+            {
+              "label": "Expert",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 2,
+              "type": "level"
+            }
+          ]
+        }
+      },
+      "abilityMods": [],
+      "speeds": [
+        {
+          "type": "land",
+          "feet": 25
+        },
+        {
+          "type": "fly",
+          "feet": 25
+        }
+      ],
+      "size": "Tiny",
+      "senses": [
+        "low-light vision"
+      ],
+      "skills": [
+        {
+          "key": "petSkills:acrobatics#1",
+          "name": "Acrobatics",
+          "rank": null,
+          "bonus": {
+            "value": 6,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 2,
+                "type": "level"
+              },
+              {
+                "label": "Witch (int)",
+                "amount": 4,
+                "type": "ability"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:arcana#1",
+          "name": "Arcana",
+          "rank": null,
+          "bonus": {
+            "value": 2,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 2,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:athletics#1",
+          "name": "Athletics",
+          "rank": null,
+          "bonus": {
+            "value": 2,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 2,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:crafting#1",
+          "name": "Crafting",
+          "rank": null,
+          "bonus": {
+            "value": 2,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 2,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:deception#1",
+          "name": "Deception",
+          "rank": null,
+          "bonus": {
+            "value": 2,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 2,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:diplomacy#1",
+          "name": "Diplomacy",
+          "rank": null,
+          "bonus": {
+            "value": 2,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 2,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:intimidation#1",
+          "name": "Intimidation",
+          "rank": null,
+          "bonus": {
+            "value": 2,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 2,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:medicine#1",
+          "name": "Medicine",
+          "rank": null,
+          "bonus": {
+            "value": 2,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 2,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:nature#1",
+          "name": "Nature",
+          "rank": null,
+          "bonus": {
+            "value": 2,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 2,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:occultism#1",
+          "name": "Occultism",
+          "rank": null,
+          "bonus": {
+            "value": 2,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 2,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:performance#1",
+          "name": "Performance",
+          "rank": null,
+          "bonus": {
+            "value": 2,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 2,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:religion#1",
+          "name": "Religion",
+          "rank": null,
+          "bonus": {
+            "value": 2,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 2,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:society#1",
+          "name": "Society",
+          "rank": null,
+          "bonus": {
+            "value": 2,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 2,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:stealth#1",
+          "name": "Stealth",
+          "rank": null,
+          "bonus": {
+            "value": 6,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 2,
+                "type": "level"
+              },
+              {
+                "label": "Witch (int)",
+                "amount": 4,
+                "type": "ability"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:survival#1",
+          "name": "Survival",
+          "rank": null,
+          "bonus": {
+            "value": 2,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 2,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:thievery#1",
+          "name": "Thievery",
+          "rank": null,
+          "bonus": {
+            "value": 2,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 2,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:alcohol-lore#1",
+          "name": "Alcohol Lore",
+          "rank": null,
+          "bonus": {
+            "value": 2,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 2,
+                "type": "level"
+              }
+            ]
+          }
+        }
+      ],
+      "attacks": [],
+      "abilities": [
+        {
+          "key": "petAbilities:tough#1",
+          "name": "Tough",
+          "kind": "feature",
+          "traits": [],
+          "cost": null,
+          "rules": {
+            "html": "<p>Tough text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Tough",
+          "tag": "familiar"
+        },
+        {
+          "key": "petAbilities:flier#1",
+          "name": "Flier",
+          "kind": "feature",
+          "traits": [],
+          "cost": null,
+          "rules": {
+            "html": "<p>Flier text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Flier",
+          "tag": "familiar"
+        },
+        {
+          "key": "petAbilities:familiar-of-flowing-script#1",
+          "name": "Familiar of Flowing Script",
+          "kind": "feature",
+          "traits": [],
+          "cost": null,
+          "level": 1,
+          "rules": {
+            "html": "<p>Familiar of Flowing Script text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Familiar%20of%20Flowing%20Script",
+          "tag": "familiar"
+        }
+      ],
+      "equipment": [],
+      "presets": [],
+      "note": null,
+      "credit": null
+    }
+  ],
   "actions": {
     "groups": [
       {
@@ -1922,10 +2376,7 @@
             "name": "Tough",
             "kind": "action",
             "traits": [],
-            "cost": {
-              "kind": "actions",
-              "min": 3
-            },
+            "cost": null,
             "rules": {
               "html": "<p>Tough text.</p>",
               "license": "ORC",
@@ -1939,10 +2390,7 @@
             "name": "Flier",
             "kind": "action",
             "traits": [],
-            "cost": {
-              "kind": "actions",
-              "min": 3
-            },
+            "cost": null,
             "rules": {
               "html": "<p>Flier text.</p>",
               "license": "ORC",
@@ -3429,21 +3877,6 @@
         "defaultOpen": true,
         "entries": [
           {
-            "key": "features:familiar-of-flowing-script#1",
-            "name": "Familiar of Flowing Script",
-            "kind": "feature",
-            "traits": [],
-            "cost": null,
-            "level": 1,
-            "rules": {
-              "html": "<p>Familiar of Flowing Script text.</p>",
-              "license": "ORC",
-              "remaster": true,
-              "source": "Test Book"
-            },
-            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Familiar%20of%20Flowing%20Script"
-          },
-          {
             "key": "features:witch-spellcasting#1",
             "name": "Witch Spellcasting",
             "kind": "feature",
@@ -3479,6 +3912,28 @@
               "source": "Test Book"
             },
             "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Hobnobber"
+          }
+        ]
+      },
+      {
+        "id": "familiar",
+        "label": "Familiar",
+        "defaultOpen": true,
+        "entries": [
+          {
+            "key": "features:familiar-of-flowing-script#1",
+            "name": "Familiar of Flowing Script",
+            "kind": "feature",
+            "traits": [],
+            "cost": null,
+            "level": 1,
+            "rules": {
+              "html": "<p>Familiar of Flowing Script text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Familiar%20of%20Flowing%20Script"
           }
         ]
       }

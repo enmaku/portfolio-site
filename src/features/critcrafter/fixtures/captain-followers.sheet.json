@@ -1739,6 +1739,202 @@
     "focus": null,
     "rituals": []
   },
+  "pets": [
+    {
+      "key": "pets:follower#1",
+      "kind": "follower",
+      "title": "Follower",
+      "subtitle": null,
+      "repairOnly": false,
+      "hp": null,
+      "sharedHp": false,
+      "ac": null,
+      "acFromMaster": false,
+      "perception": null,
+      "saves": {
+        "fortitude": null,
+        "reflex": null,
+        "will": null
+      },
+      "abilityMods": [],
+      "speeds": [],
+      "size": null,
+      "senses": [],
+      "skills": [],
+      "attacks": [],
+      "abilities": [
+        {
+          "key": "petAbilities:additional-follower#1",
+          "name": "Additional Follower",
+          "kind": "feat",
+          "traits": [],
+          "cost": null,
+          "level": 9,
+          "rules": {
+            "html": "<p>Additional Follower text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Additional%20Follower",
+          "tag": null
+        },
+        {
+          "key": "petAbilities:experienced-follower#1",
+          "name": "Experienced Follower",
+          "kind": "feat",
+          "traits": [],
+          "cost": {
+            "kind": "reaction"
+          },
+          "level": 0,
+          "rules": {
+            "html": "<p>Experienced Follower text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Experienced%20Follower",
+          "tag": null
+        },
+        {
+          "key": "petAbilities:veteran-follower#1",
+          "name": "Veteran Follower",
+          "kind": "feat",
+          "traits": [],
+          "cost": {
+            "kind": "reaction"
+          },
+          "level": 6,
+          "rules": {
+            "html": "<p>Veteran Follower text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Veteran%20Follower",
+          "tag": null
+        },
+        {
+          "key": "petAbilities:direct-follower#1",
+          "name": "Direct Follower",
+          "kind": "feature",
+          "traits": [],
+          "cost": null,
+          "level": 0,
+          "rules": {
+            "html": "<p>Direct Follower text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Direct%20Follower",
+          "tag": null
+        }
+      ],
+      "equipment": [],
+      "presets": [],
+      "note": "No numbers in v1.",
+      "credit": null
+    },
+    {
+      "key": "pets:follower-2#1",
+      "kind": "follower",
+      "title": "Follower 2",
+      "subtitle": null,
+      "repairOnly": false,
+      "hp": null,
+      "sharedHp": false,
+      "ac": null,
+      "acFromMaster": false,
+      "perception": null,
+      "saves": {
+        "fortitude": null,
+        "reflex": null,
+        "will": null
+      },
+      "abilityMods": [],
+      "speeds": [],
+      "size": null,
+      "senses": [],
+      "skills": [],
+      "attacks": [],
+      "abilities": [
+        {
+          "key": "petAbilities:additional-follower#2",
+          "name": "Additional Follower",
+          "kind": "feat",
+          "traits": [],
+          "cost": null,
+          "level": 9,
+          "rules": {
+            "html": "<p>Additional Follower text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Additional%20Follower",
+          "tag": null
+        },
+        {
+          "key": "petAbilities:experienced-follower#2",
+          "name": "Experienced Follower",
+          "kind": "feat",
+          "traits": [],
+          "cost": {
+            "kind": "reaction"
+          },
+          "level": 0,
+          "rules": {
+            "html": "<p>Experienced Follower text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Experienced%20Follower",
+          "tag": null
+        },
+        {
+          "key": "petAbilities:veteran-follower#2",
+          "name": "Veteran Follower",
+          "kind": "feat",
+          "traits": [],
+          "cost": {
+            "kind": "reaction"
+          },
+          "level": 6,
+          "rules": {
+            "html": "<p>Veteran Follower text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Veteran%20Follower",
+          "tag": null
+        },
+        {
+          "key": "petAbilities:direct-follower#2",
+          "name": "Direct Follower",
+          "kind": "feature",
+          "traits": [],
+          "cost": null,
+          "level": 0,
+          "rules": {
+            "html": "<p>Direct Follower text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Direct%20Follower",
+          "tag": null
+        }
+      ],
+      "equipment": [],
+      "presets": [],
+      "note": "No numbers in v1.",
+      "credit": null
+    }
+  ],
   "actions": {
     "groups": [
       {

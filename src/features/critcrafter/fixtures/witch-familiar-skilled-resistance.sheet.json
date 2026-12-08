@@ -1790,6 +1790,450 @@
     "focus": null,
     "rituals": []
   },
+  "pets": [
+    {
+      "key": "pets:familiar#1",
+      "kind": "familiar",
+      "title": "Familiar",
+      "subtitle": "Familiar",
+      "repairOnly": false,
+      "hp": {
+        "value": 5,
+        "breakdown": [
+          {
+            "label": "Familiar HP (5 × level)",
+            "amount": 5,
+            "type": "base"
+          }
+        ]
+      },
+      "sharedHp": false,
+      "ac": null,
+      "acFromMaster": true,
+      "perception": {
+        "value": 4,
+        "breakdown": [
+          {
+            "label": "Level",
+            "amount": 1,
+            "type": "level"
+          },
+          {
+            "label": "Familiar minimum",
+            "amount": 3,
+            "type": "base"
+          }
+        ]
+      },
+      "saves": {
+        "fortitude": {
+          "value": 4,
+          "breakdown": [
+            {
+              "label": "Equals your Fortitude save",
+              "amount": 0,
+              "type": "untyped"
+            },
+            {
+              "label": "Constitution",
+              "amount": 1,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 1,
+              "type": "level"
+            }
+          ]
+        },
+        "reflex": {
+          "value": 4,
+          "breakdown": [
+            {
+              "label": "Equals your Reflex save",
+              "amount": 0,
+              "type": "untyped"
+            },
+            {
+              "label": "Dexterity",
+              "amount": 1,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 1,
+              "type": "level"
+            }
+          ]
+        },
+        "will": {
+          "value": 5,
+          "breakdown": [
+            {
+              "label": "Equals your Will save",
+              "amount": 0,
+              "type": "untyped"
+            },
+            {
+              "label": "Wisdom",
+              "amount": 0,
+              "type": "ability"
+            },
+            {
+              "label": "Expert",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 1,
+              "type": "level"
+            }
+          ]
+        }
+      },
+      "abilityMods": [],
+      "speeds": [
+        {
+          "type": "land",
+          "feet": 25
+        }
+      ],
+      "size": "Tiny",
+      "senses": [
+        "low-light vision"
+      ],
+      "skills": [
+        {
+          "key": "petSkills:acrobatics#1",
+          "name": "Acrobatics",
+          "rank": null,
+          "bonus": {
+            "value": 4,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              },
+              {
+                "label": "Familiar minimum",
+                "amount": 3,
+                "type": "base"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:arcana#1",
+          "name": "Arcana",
+          "rank": null,
+          "bonus": {
+            "value": 1,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:athletics#1",
+          "name": "Athletics",
+          "rank": null,
+          "bonus": {
+            "value": 1,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:crafting#1",
+          "name": "Crafting",
+          "rank": null,
+          "bonus": {
+            "value": 1,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:deception#1",
+          "name": "Deception",
+          "rank": null,
+          "bonus": {
+            "value": 1,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:diplomacy#1",
+          "name": "Diplomacy",
+          "rank": null,
+          "bonus": {
+            "value": 1,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:intimidation#1",
+          "name": "Intimidation",
+          "rank": null,
+          "bonus": {
+            "value": 1,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:medicine#1",
+          "name": "Medicine",
+          "rank": null,
+          "bonus": {
+            "value": 1,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:nature#1",
+          "name": "Nature",
+          "rank": null,
+          "bonus": {
+            "value": 1,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:occultism#1",
+          "name": "Occultism",
+          "rank": null,
+          "bonus": {
+            "value": 1,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:performance#1",
+          "name": "Performance",
+          "rank": null,
+          "bonus": {
+            "value": 1,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:religion#1",
+          "name": "Religion",
+          "rank": null,
+          "bonus": {
+            "value": 1,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:society#1",
+          "name": "Society",
+          "rank": null,
+          "bonus": {
+            "value": 1,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:stealth#1",
+          "name": "Stealth",
+          "rank": null,
+          "bonus": {
+            "value": 4,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              },
+              {
+                "label": "Familiar minimum",
+                "amount": 3,
+                "type": "base"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:survival#1",
+          "name": "Survival",
+          "rank": null,
+          "bonus": {
+            "value": 1,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:thievery#1",
+          "name": "Thievery",
+          "rank": null,
+          "bonus": {
+            "value": 1,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:alcohol-lore#1",
+          "name": "Alcohol Lore",
+          "rank": null,
+          "bonus": {
+            "value": 1,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 1,
+                "type": "level"
+              }
+            ]
+          }
+        }
+      ],
+      "attacks": [],
+      "abilities": [
+        {
+          "key": "petAbilities:skilled#1",
+          "name": "Skilled",
+          "kind": "feature",
+          "traits": [],
+          "cost": null,
+          "rules": {
+            "html": "<p>Skilled text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Skilled",
+          "tag": "familiar"
+        },
+        {
+          "key": "petAbilities:resistance#1",
+          "name": "Resistance",
+          "kind": "feature",
+          "traits": [],
+          "cost": null,
+          "rules": {
+            "html": "<p>Resistance text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Resistance",
+          "tag": "familiar"
+        },
+        {
+          "key": "petAbilities:greater-resistance#1",
+          "name": "Greater Resistance",
+          "kind": "feature",
+          "traits": [],
+          "cost": null,
+          "rules": {
+            "html": "<p>Greater Resistance text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Greater%20Resistance",
+          "tag": "familiar"
+        }
+      ],
+      "equipment": [],
+      "presets": [],
+      "note": "Choices for Skilled and Resistance aren't in the export",
+      "credit": null
+    }
+  ],
   "actions": {
     "groups": [
       {
@@ -1823,31 +2267,11 @@
         "defaultOpen": true,
         "entries": [
           {
-            "key": "actions:greater-resistance#1",
-            "name": "Greater Resistance",
-            "kind": "action",
-            "traits": [],
-            "cost": {
-              "kind": "actions",
-              "min": 1
-            },
-            "rules": {
-              "html": "<p>Greater Resistance text.</p>",
-              "license": "ORC",
-              "remaster": true,
-              "source": "Test Book"
-            },
-            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Greater%20Resistance"
-          },
-          {
             "key": "actions:skilled#1",
             "name": "Skilled",
             "kind": "action",
             "traits": [],
-            "cost": {
-              "kind": "actions",
-              "min": 2
-            },
+            "cost": null,
             "rules": {
               "html": "<p>Skilled text.</p>",
               "license": "ORC",
@@ -1861,10 +2285,7 @@
             "name": "Resistance",
             "kind": "action",
             "traits": [],
-            "cost": {
-              "kind": "actions",
-              "min": 2
-            },
+            "cost": null,
             "rules": {
               "html": "<p>Resistance text.</p>",
               "license": "ORC",
@@ -1872,6 +2293,20 @@
               "source": "Test Book"
             },
             "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Resistance"
+          },
+          {
+            "key": "actions:greater-resistance#1",
+            "name": "Greater Resistance",
+            "kind": "action",
+            "traits": [],
+            "cost": null,
+            "rules": {
+              "html": "<p>Greater Resistance text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Greater%20Resistance"
           }
         ]
       },
