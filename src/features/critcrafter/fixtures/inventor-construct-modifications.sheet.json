@@ -2036,8 +2036,16 @@
           "name": "Wonder Gears",
           "kind": "feat",
           "traits": [],
-          "cost": null,
-          "rules": null,
+          "cost": {
+            "kind": "reaction"
+          },
+          "level": 2,
+          "rules": {
+            "html": "<p>Wonder Gears text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
           "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Wonder%20Gears",
           "tag": "construct"
         },
@@ -2046,8 +2054,16 @@
           "name": "Durable Construction",
           "kind": "feat",
           "traits": [],
-          "cost": null,
-          "rules": null,
+          "cost": {
+            "kind": "reaction"
+          },
+          "level": 0,
+          "rules": {
+            "html": "<p>Durable Construction text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
           "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Durable%20Construction",
           "tag": "construct"
         },
@@ -2057,7 +2073,13 @@
           "kind": "feat",
           "traits": [],
           "cost": null,
-          "rules": null,
+          "level": 7,
+          "rules": {
+            "html": "<p>Resistant Coating text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
           "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Resistant%20Coating",
           "tag": "construct"
         },

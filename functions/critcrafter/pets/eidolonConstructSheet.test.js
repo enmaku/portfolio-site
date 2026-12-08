@@ -69,3 +69,34 @@ test('order: eidolon before construct', async () => {
   const sheet = await sheetFor({ ...b, specials: [...b.specials, 'Dragon Eidolon'], class: 'Summoner' })
   assert.deepEqual(sheet.pets.map((p) => p.kind), ['eidolon', 'construct'])
 })
+
+test('warning paths use the card real position: a construct after an eidolon warns at pets[1]', async () => {
+  const b = loadBuild('inventor-advanced-construct')
+  const sheet = await sheetFor({
+    ...b,
+    class: 'Summoner',
+    specials: [...b.specials, 'Elemental Eidolon'],
+    inventorMods: [{ ref: 'Initial Modification', selection: 'Frobnicator', level: 1 }],
+  })
+  assert.deepEqual(sheet.pets.map((p) => p.kind), ['eidolon', 'construct'])
+  const paths = Object.fromEntries(petWarnings(sheet).map((w) => [w.code, w.path]))
+  assert.equal(paths.eidolon_type_unsupported, 'pets[0]')
+  assert.equal(paths.construct_mod_unknown, 'pets[1].abilities')
+})
+
+test('construct modification abilities are prefetched and resolve to corpus text', async () => {
+  const b = loadBuild('inventor-construct-modifications')
+  const sheet = await sheetFor(b)
+  const construct = sheet.pets.find((p) => p.kind === 'construct')
+  for (const name of ['Wonder Gears', 'Durable Construction', 'Resistant Coating']) {
+    const mod = construct.abilities.find((a) => a.name === name)
+    assert.ok(mod, `${name} ability present`)
+    assert.notEqual(mod.rules, null, `${name} has rules text`)
+  }
+})
+
+test('detection: one eidolon type with and without a variant is one subject', () => {
+  const { detectPets } = require('./detect')
+  const subjects = detectPets(syntheticBuild({ class: 'Summoner', specials: ['Dragon Eidolon', 'Dragon Eidolon (Arcane)'] }), () => {})
+  assert.equal(subjects.filter((s) => s.kind === 'eidolon').length, 1)
+})

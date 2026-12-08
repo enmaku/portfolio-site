@@ -2065,7 +2065,13 @@
           "kind": "feat",
           "traits": [],
           "cost": null,
-          "rules": null,
+          "level": 9,
+          "rules": {
+            "html": "<p>Projectile Launcher text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
           "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Projectile%20Launcher",
           "tag": "construct"
         }

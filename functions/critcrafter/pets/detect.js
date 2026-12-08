@@ -76,8 +76,8 @@ function detectPets(build, warn) {
   for (const special of specials) {
     const m = EIDOLON_SPECIAL.exec(special)
     if (!m || /^manifest$/i.test(m[1].trim())) continue
-    if (seenEidolon.has(nameKey(special))) continue
-    seenEidolon.add(nameKey(special))
+    if (seenEidolon.has(nameKey(m[1]))) continue
+    seenEidolon.add(nameKey(m[1]))
     subjects.push({ kind: 'eidolon', special, typeName: m[1].trim(), variant: m[2] ? m[2].trim() : null })
   }
 

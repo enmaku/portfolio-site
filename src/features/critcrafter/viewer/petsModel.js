@@ -102,6 +102,7 @@ export function petTopper(pet, { liveAc, track = null }) {
 /** Segments the pet shows: no-number cards (follower, swarm, horde) only have Abilities. @param {any} pet */
 export function petSegments(pet) {
   const segs = []
+  if (!pet) return segs
   if (hasNumbers(pet)) segs.push({ id: 'stats', label: 'Stats' }, { id: 'attacks', label: 'Attacks' })
   if (pet.abilities.length > 0 || pet.equipment.length > 0) segs.push({ id: 'abilities', label: 'Abilities' })
   return segs
@@ -145,7 +146,7 @@ export function petAttacksView(pet) {
     bonus: a.bonus ? { label: `${a.name} attack`, stat: a.bonus, signed: true } : null,
   }))
   if (rows.length > 0) return { rows, empty: null }
-  return { rows, empty: pet.kind === 'eidolon' ? 'Strike damage arrives with the full derived card' : 'No attacks' }
+  return { rows, empty: pet.kind === 'eidolon' ? 'Strike bonuses are shown per preset on the Stats segment' : 'No attacks' }
 }
 
 /** Abilities segment: cards with a source tag label, then plain-text equipment. @param {any} pet */
