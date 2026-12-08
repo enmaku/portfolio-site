@@ -49,6 +49,12 @@ Committed exports are the `{ success, build }` body with the character name repl
 
 Apart from the Pets-screen captures named in the rows above and the two Dwarf Fighter HP totals, none of these has been hand-verified against Pathbuilder's own screen. The derived-stat goldens (`functions/critcrafter/derived/index.test.js`) are additionally cross-checked against the totals Pathbuilder precomputes in each export (every weapon `attack`, worn-armor `acTotal`); skills, saves, Perception, class DC and spell numbers have no such reference and still wait for a screen check.
 
+## Sample pet sheets
+
+`src/features/critcrafter/fixtures/pets/sample-<kind>.sheet.json` holds one hand-built sheet per pet kind (`familiar`, `animalCompanion`, `eidolon`, `construct`, `follower`, `swarm`, `horde`). They exist so the schema tests and the viewer's pure-model tests (`petsModel`, screen model, table state) have schema-valid `pets[]` data before the sheet function computes any pet. The numbers are plausible, not rules-checked, and mean nothing as goldens: pet goldens live in the function tests and the worked-numbers doc.
+
+They are never regenerated from exports: `npm run critcrafter:regen-fixtures` reads only the top level of `fixtures/` and never touches `fixtures/pets/`, and the one-export-one-fixture tripwire does not count them. Edit them by hand when the `pets[]` schema changes. `src/features/critcrafter/petsSchema.test.js` validates each against [sheet.schema.json](../sheet.schema.json), checks the sum invariant over pet Stats, and fails if a kind is missing.
+
 ## Missing exports and synthetic fallbacks
 
 Real exports still wanted. Until each arrives, a hand-built synthetic build in the function tests covers it.

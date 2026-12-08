@@ -1,0 +1,673 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "corpus": {
+    "sha": "sample-pets"
+  },
+  "warnings": [],
+  "header": {
+    "name": "Sample Companion Owner",
+    "level": 3,
+    "ancestry": "Human",
+    "classLine": "Sample",
+    "hp": {
+      "value": 38,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 38,
+          "type": "base"
+        }
+      ]
+    },
+    "perception": {
+      "value": 7,
+      "breakdown": [
+        {
+          "label": "Wisdom",
+          "amount": 2,
+          "type": "ability"
+        },
+        {
+          "label": "Trained",
+          "amount": 2,
+          "type": "proficiency"
+        },
+        {
+          "label": "Level",
+          "amount": 3,
+          "type": "level"
+        }
+      ]
+    },
+    "speed": {
+      "value": 25,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 25,
+          "type": "base"
+        }
+      ]
+    },
+    "unarmoredAc": {
+      "value": 16,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 10,
+          "type": "base"
+        },
+        {
+          "label": "Dexterity",
+          "amount": 3,
+          "type": "ability"
+        },
+        {
+          "label": "Level",
+          "amount": 3,
+          "type": "level"
+        }
+      ]
+    }
+  },
+  "stats": {
+    "abilities": [
+      {
+        "id": "str",
+        "score": 12,
+        "mod": 1
+      }
+    ],
+    "saves": [
+      {
+        "id": "fortitude",
+        "name": "Fortitude",
+        "rank": "T",
+        "bonus": {
+          "value": 7,
+          "breakdown": [
+            {
+              "label": "Constitution",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 3,
+              "type": "level"
+            }
+          ]
+        }
+      }
+    ],
+    "classDc": {
+      "value": 15,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 10,
+          "type": "base"
+        },
+        {
+          "label": "Trained",
+          "amount": 2,
+          "type": "proficiency"
+        },
+        {
+          "label": "Level",
+          "amount": 3,
+          "type": "level"
+        }
+      ]
+    }
+  },
+  "skills": [],
+  "gear": {
+    "bulk": {
+      "value": 0,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 0,
+          "type": "base"
+        }
+      ],
+      "encumberedAt": 6,
+      "max": 11
+    },
+    "weapons": [],
+    "shields": [],
+    "armor": [],
+    "consumables": [],
+    "gear": []
+  },
+  "spells": {
+    "casters": [],
+    "focus": null,
+    "rituals": []
+  },
+  "actions": {
+    "groups": []
+  },
+  "features": {
+    "groups": []
+  },
+  "pets": [
+    {
+      "key": "pets:rex#1",
+      "kind": "animalCompanion",
+      "title": "Rex",
+      "subtitle": "Young Wolf",
+      "repairOnly": false,
+      "hp": {
+        "value": 28,
+        "breakdown": [
+          {
+            "label": "Ancestry HP",
+            "amount": 8,
+            "type": "base"
+          },
+          {
+            "label": "Con 2 plus 6 per level",
+            "amount": 8,
+            "type": "base"
+          },
+          {
+            "label": "Level 3",
+            "amount": 6,
+            "type": "level"
+          },
+          {
+            "label": "Companion HP per level",
+            "amount": 6,
+            "type": "base"
+          }
+        ]
+      },
+      "sharedHp": false,
+      "ac": {
+        "value": 18,
+        "breakdown": [
+          {
+            "label": "Base",
+            "amount": 10,
+            "type": "base"
+          },
+          {
+            "label": "Dexterity",
+            "amount": 3,
+            "type": "ability"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 3,
+            "type": "level"
+          }
+        ]
+      },
+      "acFromMaster": false,
+      "perception": {
+        "value": 7,
+        "breakdown": [
+          {
+            "label": "Wisdom",
+            "amount": 2,
+            "type": "ability"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 3,
+            "type": "level"
+          }
+        ]
+      },
+      "saves": {
+        "fortitude": {
+          "value": 7,
+          "breakdown": [
+            {
+              "label": "Constitution",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 3,
+              "type": "level"
+            }
+          ]
+        },
+        "reflex": {
+          "value": 8,
+          "breakdown": [
+            {
+              "label": "Dexterity",
+              "amount": 3,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 3,
+              "type": "level"
+            }
+          ]
+        },
+        "will": {
+          "value": 6,
+          "breakdown": [
+            {
+              "label": "Wisdom",
+              "amount": 1,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 3,
+              "type": "level"
+            }
+          ]
+        }
+      },
+      "abilityMods": [
+        {
+          "id": "str",
+          "mod": 2
+        },
+        {
+          "id": "dex",
+          "mod": 3
+        },
+        {
+          "id": "con",
+          "mod": 2
+        },
+        {
+          "id": "int",
+          "mod": -4
+        },
+        {
+          "id": "wis",
+          "mod": 1
+        },
+        {
+          "id": "cha",
+          "mod": 0
+        }
+      ],
+      "speeds": [
+        {
+          "type": "land",
+          "feet": 40
+        }
+      ],
+      "size": "Small",
+      "senses": [
+        "low-light vision",
+        "scent (imprecise) 30 feet"
+      ],
+      "skills": [
+        {
+          "key": "petSkills:acrobatics#1",
+          "name": "Acrobatics",
+          "rank": "T",
+          "bonus": {
+            "value": 8,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 3,
+                "type": "ability"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              },
+              {
+                "label": "Level",
+                "amount": 3,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:arcana#2",
+          "name": "Arcana",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 0,
+                "type": "ability"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:athletics#3",
+          "name": "Athletics",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 0,
+                "type": "ability"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:crafting#4",
+          "name": "Crafting",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 0,
+                "type": "ability"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:deception#5",
+          "name": "Deception",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 0,
+                "type": "ability"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:diplomacy#6",
+          "name": "Diplomacy",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 0,
+                "type": "ability"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:intimidation#7",
+          "name": "Intimidation",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 0,
+                "type": "ability"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:medicine#8",
+          "name": "Medicine",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 0,
+                "type": "ability"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:nature#9",
+          "name": "Nature",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 0,
+                "type": "ability"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:occultism#10",
+          "name": "Occultism",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 0,
+                "type": "ability"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:performance#11",
+          "name": "Performance",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 0,
+                "type": "ability"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:religion#12",
+          "name": "Religion",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 0,
+                "type": "ability"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:society#13",
+          "name": "Society",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 0,
+                "type": "ability"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:stealth#14",
+          "name": "Stealth",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 0,
+                "type": "ability"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:survival#15",
+          "name": "Survival",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 0,
+                "type": "ability"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:thievery#16",
+          "name": "Thievery",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 0,
+                "type": "ability"
+              }
+            ]
+          }
+        }
+      ],
+      "attacks": [
+        {
+          "key": "petAttacks:jaws#1",
+          "name": "Jaws",
+          "traits": [
+            "Agile",
+            "Finesse"
+          ],
+          "bonus": {
+            "value": 8,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 3,
+                "type": "ability"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              },
+              {
+                "label": "Level",
+                "amount": 3,
+                "type": "level"
+              }
+            ]
+          },
+          "damage": "1d8+2 piercing"
+        }
+      ],
+      "abilities": [
+        {
+          "key": "petAbilities:support-benefit#1",
+          "name": "Support Benefit",
+          "kind": "feature",
+          "traits": [],
+          "cost": {
+            "kind": null
+          },
+          "rules": {
+            "html": "<p>Until the start of your next turn, the target of your companion&#39;s Support action deals 1d6 extra damage.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Pathfinder Player Core"
+          },
+          "aonUrl": null,
+          "tag": "companion"
+        },
+        {
+          "key": "petAbilities:knockdown#1",
+          "name": "Knockdown",
+          "kind": "action",
+          "traits": [],
+          "cost": {
+            "kind": "actions",
+            "min": 1
+          },
+          "rules": {
+            "html": "<p>The wolf Trips a creature it hit with its jaws.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Pathfinder Player Core"
+          },
+          "aonUrl": null,
+          "tag": "companion"
+        }
+      ],
+      "equipment": [
+        {
+          "name": "Light barding",
+          "qty": 1
+        }
+      ],
+      "presets": [],
+      "note": null,
+      "credit": {
+        "source": "Pathfinder Player Core",
+        "license": "ORC"
+      }
+    }
+  ]
+}

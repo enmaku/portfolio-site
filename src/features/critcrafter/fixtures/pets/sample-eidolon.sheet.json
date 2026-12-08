@@ -1,0 +1,489 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "corpus": {
+    "sha": "sample-pets"
+  },
+  "warnings": [],
+  "header": {
+    "name": "Sample Summoner",
+    "level": 3,
+    "ancestry": "Human",
+    "classLine": "Sample",
+    "hp": {
+      "value": 38,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 38,
+          "type": "base"
+        }
+      ]
+    },
+    "perception": {
+      "value": 7,
+      "breakdown": [
+        {
+          "label": "Wisdom",
+          "amount": 2,
+          "type": "ability"
+        },
+        {
+          "label": "Trained",
+          "amount": 2,
+          "type": "proficiency"
+        },
+        {
+          "label": "Level",
+          "amount": 3,
+          "type": "level"
+        }
+      ]
+    },
+    "speed": {
+      "value": 25,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 25,
+          "type": "base"
+        }
+      ]
+    },
+    "unarmoredAc": {
+      "value": 16,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 10,
+          "type": "base"
+        },
+        {
+          "label": "Dexterity",
+          "amount": 3,
+          "type": "ability"
+        },
+        {
+          "label": "Level",
+          "amount": 3,
+          "type": "level"
+        }
+      ]
+    }
+  },
+  "stats": {
+    "abilities": [
+      {
+        "id": "str",
+        "score": 12,
+        "mod": 1
+      }
+    ],
+    "saves": [
+      {
+        "id": "fortitude",
+        "name": "Fortitude",
+        "rank": "T",
+        "bonus": {
+          "value": 7,
+          "breakdown": [
+            {
+              "label": "Constitution",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 3,
+              "type": "level"
+            }
+          ]
+        }
+      }
+    ],
+    "classDc": {
+      "value": 15,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 10,
+          "type": "base"
+        },
+        {
+          "label": "Trained",
+          "amount": 2,
+          "type": "proficiency"
+        },
+        {
+          "label": "Level",
+          "amount": 3,
+          "type": "level"
+        }
+      ]
+    }
+  },
+  "skills": [],
+  "gear": {
+    "bulk": {
+      "value": 0,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 0,
+          "type": "base"
+        }
+      ],
+      "encumberedAt": 6,
+      "max": 11
+    },
+    "weapons": [],
+    "shields": [],
+    "armor": [],
+    "consumables": [],
+    "gear": []
+  },
+  "spells": {
+    "casters": [],
+    "focus": null,
+    "rituals": []
+  },
+  "actions": {
+    "groups": []
+  },
+  "features": {
+    "groups": []
+  },
+  "pets": [
+    {
+      "key": "pets:eidolon#1",
+      "kind": "eidolon",
+      "title": "Eidolon",
+      "subtitle": "Dragon",
+      "repairOnly": false,
+      "hp": null,
+      "sharedHp": true,
+      "ac": null,
+      "acFromMaster": false,
+      "perception": {
+        "value": 6,
+        "breakdown": [
+          {
+            "label": "Wisdom",
+            "amount": 1,
+            "type": "ability"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 3,
+            "type": "level"
+          }
+        ]
+      },
+      "saves": {
+        "fortitude": {
+          "value": 7,
+          "breakdown": [
+            {
+              "label": "Constitution",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 3,
+              "type": "level"
+            }
+          ]
+        },
+        "reflex": null,
+        "will": {
+          "value": 8,
+          "breakdown": [
+            {
+              "label": "Wisdom",
+              "amount": 1,
+              "type": "ability"
+            },
+            {
+              "label": "Expert",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 3,
+              "type": "level"
+            }
+          ]
+        }
+      },
+      "abilityMods": [
+        {
+          "id": "con",
+          "mod": 2
+        },
+        {
+          "id": "int",
+          "mod": 0
+        },
+        {
+          "id": "wis",
+          "mod": 1
+        },
+        {
+          "id": "cha",
+          "mod": 1
+        }
+      ],
+      "speeds": [
+        {
+          "type": "land",
+          "feet": 25
+        }
+      ],
+      "size": "Medium or Large",
+      "senses": [
+        "darkvision"
+      ],
+      "skills": [],
+      "attacks": [],
+      "abilities": [
+        {
+          "key": "petAbilities:dragon-breath#1",
+          "name": "Dragon Breath",
+          "kind": "action",
+          "traits": [],
+          "cost": {
+            "kind": "actions",
+            "min": 2
+          },
+          "rules": {
+            "html": "<p>The eidolon exhales a cone of energy.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Pathfinder Player Core"
+          },
+          "aonUrl": null,
+          "tag": "evolution"
+        }
+      ],
+      "equipment": [],
+      "presets": [
+        {
+          "label": "Brazen",
+          "abilityMods": [
+            {
+              "id": "str",
+              "mod": 4
+            },
+            {
+              "id": "dex",
+              "mod": 1
+            }
+          ],
+          "ac": {
+            "value": 20,
+            "breakdown": [
+              {
+                "label": "Base",
+                "amount": 10,
+                "type": "base"
+              },
+              {
+                "label": "Dexterity cap",
+                "amount": 1,
+                "type": "ability"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              },
+              {
+                "label": "Level",
+                "amount": 3,
+                "type": "level"
+              },
+              {
+                "label": "Armor",
+                "amount": 4,
+                "type": "item"
+              }
+            ]
+          },
+          "reflex": {
+            "value": 6,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 1,
+                "type": "ability"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              },
+              {
+                "label": "Level",
+                "amount": 3,
+                "type": "level"
+              }
+            ]
+          },
+          "attacks": [
+            {
+              "label": "Strikes",
+              "bonus": {
+                "value": 9,
+                "breakdown": [
+                  {
+                    "label": "Strength",
+                    "amount": 4,
+                    "type": "ability"
+                  },
+                  {
+                    "label": "Trained",
+                    "amount": 2,
+                    "type": "proficiency"
+                  },
+                  {
+                    "label": "Level",
+                    "amount": 3,
+                    "type": "level"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "label": "Slinking",
+          "abilityMods": [
+            {
+              "id": "str",
+              "mod": 2
+            },
+            {
+              "id": "dex",
+              "mod": 4
+            }
+          ],
+          "ac": {
+            "value": 18,
+            "breakdown": [
+              {
+                "label": "Base",
+                "amount": 10,
+                "type": "base"
+              },
+              {
+                "label": "Dexterity",
+                "amount": 3,
+                "type": "ability"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              },
+              {
+                "label": "Level",
+                "amount": 3,
+                "type": "level"
+              }
+            ]
+          },
+          "reflex": {
+            "value": 9,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 4,
+                "type": "ability"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              },
+              {
+                "label": "Level",
+                "amount": 3,
+                "type": "level"
+              }
+            ]
+          },
+          "attacks": [
+            {
+              "label": "Finesse Strikes",
+              "bonus": {
+                "value": 9,
+                "breakdown": [
+                  {
+                    "label": "Dexterity",
+                    "amount": 4,
+                    "type": "ability"
+                  },
+                  {
+                    "label": "Trained",
+                    "amount": 2,
+                    "type": "proficiency"
+                  },
+                  {
+                    "label": "Level",
+                    "amount": 3,
+                    "type": "level"
+                  }
+                ]
+              }
+            },
+            {
+              "label": "Other Strikes",
+              "bonus": {
+                "value": 7,
+                "breakdown": [
+                  {
+                    "label": "Strength",
+                    "amount": 2,
+                    "type": "ability"
+                  },
+                  {
+                    "label": "Trained",
+                    "amount": 2,
+                    "type": "proficiency"
+                  },
+                  {
+                    "label": "Level",
+                    "amount": 3,
+                    "type": "level"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "note": "base, before attribute boosts",
+      "credit": {
+        "source": "Pathfinder Secrets of Magic",
+        "license": "OGL"
+      }
+    }
+  ]
+}
