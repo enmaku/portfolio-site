@@ -5,6 +5,7 @@ const { deriveStats } = require('./derived')
 const { CORE_SKILLS } = require('./derived/skills')
 const { nameKey } = require('./nameKey')
 const { buildPets } = require('./pets')
+const { bardingNames } = require('./pets/animalCompanion')
 const {
   cleanText, isCustomName, aonSearchUrl, rulesOf, costOf, costRank, formatPrice, bulkOf, defenseText, areaText, createKeyer, makeEntry,
 } = require('./entries')
@@ -49,6 +50,7 @@ function collectRequests(build) {
   for (const e of equipmentItems(build)) add(e.name, HINTS.item)
   for (const w of arr(build.weapons)) add(str(w && w.name), HINTS.item)
   for (const a of arr(build.armor)) add(str(a && a.name), HINTS.item)
+  for (const n of bardingNames(build)) add(n, HINTS.item) // animal companion barding
   for (const c of arr(build.spellCasters)) {
     for (const g of [...arr(c && c.spells), ...arr(c && c.prepared)]) for (const n of arr(g && g.list)) add(cleanText(n), HINTS.spell)
   }

@@ -309,7 +309,7 @@ function advance(c, level, flags) {
       case 'auspice':
         bump({ int: 2, wis: 1 }); raise('religion', 4)
         st.hpBonus.push({ label: 'Auspice', amount: level >= 20 ? 30 : level >= 18 ? 25 : 20 })
-        st.baseSpeeds.fly = Math.max(st.baseSpeeds.fly || 0, baseLand || 0)
+        st.baseSpeeds.fly = Math.max(st.baseSpeeds.fly || 0, baseLand || Math.max(...Object.values(st.baseSpeeds)))
         break
       case 'peerlessmascot': {
         bump({ int: 2, wis: 1 })

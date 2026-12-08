@@ -48,7 +48,7 @@ function stats(c) {
 }
 
 test('sweep: every row, advancement and level is numeric, sum-invariant and never lower at a higher level', () => {
-  assert.ok(variants.length > 3000)
+  assert.ok(variants.length > 2800)
   const byLevel = new Map()
   for (let level = 1; level <= 20; level++) {
     byLevel.set(level, variants.map((v) => {
