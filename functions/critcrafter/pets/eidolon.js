@@ -213,47 +213,55 @@ function buildCard({ row, legacy, build, level, feats, ctx, number }) {
   })
 }
 
-function buildEidolonCards(build, opts = {}) {
-  const ctx = createBuilderContext(opts)
-  const level = Number(build.level) || 1
-  const feats = featList(build)
-  const specials = specialList(build)
-  const legacy = specials.some((s) => has(LEGACY_SIGNALS, s)) && isSummonerClass(build)
-
+/** The eidolon-shaped special names of the export (Manifest Eidolon excluded), one per distinct type. */
+function eidolonTypes(build) {
   const types = []
-  for (const s of specials) {
-    const m = EIDOLON_SHAPE.exec(s.replace(/ /g, ' '))
+  for (const s of specialList(build)) {
+    const m = EIDOLON_SHAPE.exec(s.replace(/\u00a0/g, ' '))
     if (!m || sameName(m[1], 'Manifest')) continue
     if (!types.some((t) => sameName(t, m[1]))) types.push(m[1].trim())
   }
+  return types
+}
 
+/**
+ * One card for one eidolon type name, or null (with `eidolon_unrecognized`) when the name is in no table.
+ * `number` only feeds the default key; the registry plug-in (kinds/eidolon.js) ignores it.
+ */
+function buildEidolonFor(build, type, opts = {}, number = 1) {
+  const ctx = opts.ctx || createBuilderContext(opts)
+  const level = Number(build.level) || 1
+  const legacy = specialList(build).some((s) => has(LEGACY_SIGNALS, s)) && isSummonerClass(build)
+  const picked = pickRow(type, legacy)
+  if (!picked) {
+    ctx.warn('eidolon_unrecognized', 'specials', `"${type} Eidolon" names no eidolon type in the base table`)
+    return { card: null, warnings: ctx.warnings }
+  }
+  if (has(UNSUPPORTED_TYPES, picked.row.name)) {
+    ctx.warn('eidolon_type_unsupported', `pets[${ctx.startIndex + number - 1}]`, `${picked.row.name} presets differ in more than Str and Dex; no numbers are shown`)
+    const card = baseCard({
+      key: `pets:eidolon#${number}`,
+      kind: 'eidolon',
+      title: 'Eidolon',
+      subtitle: `${picked.row.name.replace(/\s+Eidolon$/i, '')}${picked.legacy ? ' (legacy)' : ''}`,
+      sharedHp: true,
+      abilities: evolutionFeatsOf(build).map((n) => ctx.ability(n, 'evolution')),
+      note: 'numbers not available for this eidolon type',
+    })
+    return { card, warnings: ctx.warnings }
+  }
+  const card = buildCard({ ...picked, build, level, feats: featList(build), ctx, number })
+  return { card, warnings: ctx.warnings }
+}
+
+function buildEidolonCards(build, opts = {}) {
+  const ctx = createBuilderContext(opts)
   const cards = []
-  for (const type of types) {
-    const picked = pickRow(type, legacy)
-    if (!picked) {
-      ctx.warn('eidolon_unrecognized', 'specials', `"${type} Eidolon" names no eidolon type in the base table`)
-      continue
-    }
-    const number = cards.length + 1
-    if (has(UNSUPPORTED_TYPES, picked.row.name)) {
-      const index = ctx.startIndex + cards.length
-      ctx.warn('eidolon_type_unsupported', `pets[${index}]`, `${picked.row.name} presets differ in more than Str and Dex; no numbers are shown`)
-      cards.push(
-        baseCard({
-          key: `pets:eidolon#${number}`,
-          kind: 'eidolon',
-          title: 'Eidolon',
-          subtitle: `${picked.row.name.replace(/\s+Eidolon$/i, '')}${picked.legacy ? ' (legacy)' : ''}`,
-          sharedHp: true,
-          abilities: evolutionFeatsOf(build).map((n) => ctx.ability(n, 'evolution')),
-          note: 'numbers not available for this eidolon type',
-        }),
-      )
-      continue
-    }
-    cards.push(buildCard({ ...picked, build, level, feats, ctx, number }))
+  for (const type of eidolonTypes(build)) {
+    const { card } = buildEidolonFor(build, type, { ctx }, cards.length + 1)
+    if (card) cards.push(card)
   }
   return { cards, warnings: ctx.warnings }
 }
 
-module.exports = { buildEidolonCards, EVOLUTION_FEATS, LEGACY_SIGNALS }
+module.exports = { buildEidolonCards, buildEidolonFor, eidolonTypes, EVOLUTION_FEATS, LEGACY_SIGNALS }

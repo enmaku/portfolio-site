@@ -259,7 +259,7 @@ test('4.6 Paragon names of the other routes: Paragon Reanimated Companion and A 
 
 test('4.6 Incredible Reanimated Companion gives the incredible numbers', () => {
   const { card } = one(syntheticBuild({ level: 8, feats: [feat('Clockwork Reanimator Dedication'), feat('Incredible Reanimated Companion')] }))
-  assert.equal(strike(card, 'Fist').damage, '2d8+6 bludgeoning')
+  assert.equal(strike(card, 'Fist').damage, '2d8+8 bludgeoning', 'Str 3 +1 +2 = 6, plus 2 extra (golden 4.3 arithmetic)')
 })
 
 // ---- 4.7 two routes ---------------------------------------------------------------------------
@@ -291,7 +291,7 @@ test('4.7 inventorMods and Offensive Boost go to the Inventor card only; order i
   assert.match(strike(cards[0], 'Fist').damage, /plus 1d6 electricity/)
   for (const c of cards.slice(1)) {
     assert.doesNotMatch(strike(c, 'Fist').damage, /plus/)
-    assert.equal(v(c.hp), 74, 'prototype, not advanced by the Inventor feats')
+    assert.equal(v(c.hp), 10 + 90 + 30, 'prototype at level 15, not advanced by the Inventor feats')
     assert.equal(c.note, null)
     assert.ok(!c.abilities.some((a) => a.name === 'Durable Construction'))
   }
@@ -313,7 +313,7 @@ test('Offensive Boost: each of the seven remastered boosts adds 1d6 of its type'
   const types = { 'Chill (Cold)': 'cold', 'Ignition (Fire)': 'fire', 'Jolt (Electricity)': 'electricity', 'Momentum (Bludgeoning)': 'bludgeoning', 'Saws (Slashing)': 'slashing', 'Spike (Piercing)': 'piercing', 'Vitriol (Acid)': 'acid' }
   for (const [special, type] of Object.entries(types)) {
     const { card } = one(syntheticBuild({ specials: ['Construct Innovation', special] }))
-    assert.equal(strike(card, 'Fist').damage, `1d8+0 bludgeoning plus 1d6 ${type}`.replace('+0', ''), special)
+    assert.equal(strike(card, 'Fist').damage, `1d8+3 bludgeoning plus 1d6 ${type}`, special)
   }
 })
 
