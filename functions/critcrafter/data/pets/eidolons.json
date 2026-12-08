@@ -1,0 +1,918 @@
+{
+  "meta": {
+    "generator": "scripts/critcrafter-pets-extract.mjs",
+    "pins": {
+      "module": {
+        "repo": "TikaelSol/PF2e-Animal-Companions",
+        "sha": "d73c3f6ed507c582a454217c713b3466019f57d6"
+      },
+      "foundry": {
+        "repo": "foundryvtt/pf2e",
+        "sha": "a70593f7d52ba6357c3bdc05c09dcb9d4f2765dc"
+      },
+      "pf2eTools": {
+        "repo": "Pf2eTools/Pf2eTools",
+        "sha": "9fab2be36f4e8f036e868b67c055ebee68d2acc9"
+      }
+    }
+  },
+  "rows": [
+    {
+      "key": "aberrant-eidolon",
+      "name": "Aberrant Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "tradition": "occult",
+      "traits": "aberration, eidolon",
+      "homePlane": "Dimension of Dreams or the Universe",
+      "sizes": [
+        "Small",
+        "Medium"
+      ],
+      "sizeText": "Medium or Small",
+      "abilities": {
+        "con": 2,
+        "int": 1,
+        "wis": 1,
+        "cha": -1
+      },
+      "presets": [
+        {
+          "name": "Brazen",
+          "key": "str",
+          "str": 4,
+          "dex": 2,
+          "con": 2,
+          "int": 1,
+          "wis": 1,
+          "cha": -1,
+          "acItem": 2,
+          "dexCap": 3
+        },
+        {
+          "name": "Slinking",
+          "key": "dex",
+          "str": 2,
+          "dex": 4,
+          "con": 2,
+          "int": 1,
+          "wis": 1,
+          "cha": -1,
+          "acItem": 1,
+          "dexCap": 4
+        }
+      ],
+      "skills": [
+        "Athletics",
+        "Occultism"
+      ],
+      "senses": {
+        "vision": "darkvision",
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      },
+      "foundryOverrides": []
+    },
+    {
+      "key": "angel-eidolon",
+      "name": "Angel Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "tradition": "divine",
+      "traits": "angel, celestial, eidolon, holy",
+      "homePlane": "Elysium, Heaven, or Nirvana",
+      "sizes": [
+        "Small",
+        "Medium"
+      ],
+      "sizeText": "Medium or Small",
+      "abilities": {
+        "con": 1,
+        "int": -1,
+        "wis": 1,
+        "cha": 2
+      },
+      "presets": [
+        {
+          "name": "Brazen",
+          "key": "str",
+          "str": 4,
+          "dex": 2,
+          "con": 1,
+          "int": -1,
+          "wis": 1,
+          "cha": 2,
+          "acItem": 2,
+          "dexCap": 3
+        },
+        {
+          "name": "Slinking",
+          "key": "dex",
+          "str": 2,
+          "dex": 4,
+          "con": 1,
+          "int": -1,
+          "wis": 1,
+          "cha": 2,
+          "acItem": 1,
+          "dexCap": 4
+        }
+      ],
+      "skills": [
+        "Diplomacy",
+        "Religion"
+      ],
+      "senses": {
+        "vision": "darkvision",
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      },
+      "foundryOverrides": []
+    },
+    {
+      "key": "anger-phantom-eidolon",
+      "name": "Anger Phantom Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "tradition": "occult",
+      "traits": "eidolon, ethereal, phantom",
+      "homePlane": "Ethereal Plane",
+      "sizes": [
+        "Small",
+        "Medium"
+      ],
+      "sizeText": "Medium or Small",
+      "abilities": {
+        "con": 3,
+        "int": 0,
+        "wis": -1,
+        "cha": 1
+      },
+      "presets": [
+        {
+          "name": "Brazen",
+          "key": "str",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": 0,
+          "wis": -1,
+          "cha": 1,
+          "acItem": 2,
+          "dexCap": 3
+        },
+        {
+          "name": "Slinking",
+          "key": "dex",
+          "str": 2,
+          "dex": 4,
+          "con": 3,
+          "int": 0,
+          "wis": -1,
+          "cha": 1,
+          "acItem": 1,
+          "dexCap": 4
+        }
+      ],
+      "skills": [
+        "Intimidation",
+        "Occultism"
+      ],
+      "senses": {
+        "vision": "darkvision",
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      },
+      "foundryOverrides": []
+    },
+    {
+      "key": "beast-eidolon",
+      "name": "Beast Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "tradition": "primal",
+      "traits": "beast, eidolon",
+      "homePlane": "the Universe",
+      "sizes": [
+        "Medium"
+      ],
+      "sizeText": "Medium",
+      "abilities": {
+        "con": 3,
+        "int": -1,
+        "wis": 1,
+        "cha": 0
+      },
+      "presets": [
+        {
+          "name": "Brazen",
+          "key": "str",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": -1,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 2,
+          "dexCap": 3
+        },
+        {
+          "name": "Slinking",
+          "key": "dex",
+          "str": 2,
+          "dex": 4,
+          "con": 3,
+          "int": -1,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 1,
+          "dexCap": 4
+        }
+      ],
+      "skills": [
+        "Intimidation",
+        "Nature"
+      ],
+      "senses": {
+        "vision": "low-light-vision",
+        "text": "low-light vision"
+      },
+      "speeds": {
+        "land": 25
+      },
+      "foundryOverrides": []
+    },
+    {
+      "key": "construct-eidolon",
+      "name": "Construct Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "remaster": false,
+      "tradition": "arcane",
+      "traits": "astral, construct, eidolon",
+      "homePlane": "Astral Plane",
+      "sizes": [
+        "Medium"
+      ],
+      "sizeText": "Medium",
+      "abilities": {
+        "con": 3,
+        "int": 1,
+        "wis": 0,
+        "cha": -1
+      },
+      "presets": [
+        {
+          "name": "Brazen",
+          "key": "str",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": 1,
+          "wis": 0,
+          "cha": -1,
+          "acItem": 2,
+          "dexCap": 3
+        },
+        {
+          "name": "Slinking",
+          "key": "dex",
+          "str": 2,
+          "dex": 4,
+          "con": 3,
+          "int": 1,
+          "wis": 0,
+          "cha": -1,
+          "acItem": 1,
+          "dexCap": 4
+        }
+      ],
+      "skills": [
+        "Arcana",
+        "Crafting"
+      ],
+      "senses": {
+        "vision": "darkvision",
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      },
+      "foundryOverrides": [],
+      "moduleTag": {
+        "title": "Pathfinder Impossible Magic",
+        "license": "ORC"
+      }
+    },
+    {
+      "key": "demon-eidolon",
+      "name": "Demon Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "tradition": "divine",
+      "traits": "demon, eidolon, fiend, unholy",
+      "homePlane": "The Outer Rifts",
+      "sizes": [
+        "Small",
+        "Medium"
+      ],
+      "sizeText": "Medium or Small",
+      "abilities": {
+        "con": 3,
+        "int": 0,
+        "wis": -1,
+        "cha": 1
+      },
+      "presets": [
+        {
+          "name": "Brazen",
+          "key": "str",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": 0,
+          "wis": -1,
+          "cha": 1,
+          "acItem": 2,
+          "dexCap": 3
+        },
+        {
+          "name": "Slinking",
+          "key": "dex",
+          "str": 2,
+          "dex": 4,
+          "con": 3,
+          "int": 0,
+          "wis": -1,
+          "cha": 1,
+          "acItem": 1,
+          "dexCap": 4
+        }
+      ],
+      "skills": [
+        "Intimidation",
+        "Religion"
+      ],
+      "senses": {
+        "vision": "darkvision",
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      },
+      "foundryOverrides": []
+    },
+    {
+      "key": "devotion-phantom-eidolon",
+      "name": "Devotion Phantom Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "tradition": "occult",
+      "traits": "eidolon, ethereal, phantom",
+      "homePlane": "Ethereal Plane",
+      "sizes": [
+        "Small",
+        "Medium"
+      ],
+      "sizeText": "Medium or Small",
+      "abilities": {
+        "con": 3,
+        "int": 0,
+        "wis": 0,
+        "cha": 0
+      },
+      "presets": [
+        {
+          "name": "Brazen",
+          "key": "str",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": 0,
+          "wis": 0,
+          "cha": 0,
+          "acItem": 2,
+          "dexCap": 3
+        },
+        {
+          "name": "Slinking",
+          "key": "dex",
+          "str": 2,
+          "dex": 4,
+          "con": 3,
+          "int": 0,
+          "wis": 0,
+          "cha": 0,
+          "acItem": 1,
+          "dexCap": 4
+        }
+      ],
+      "skills": [
+        "Medicine",
+        "Occultism"
+      ],
+      "senses": {
+        "vision": "darkvision",
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      },
+      "foundryOverrides": []
+    },
+    {
+      "key": "dragon-eidolon",
+      "name": "Dragon Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "tradition": "choose arcane, divine, occult, or primal",
+      "traits": "astral, dragon, eidolon, and the trait matching the eidolon's tradition",
+      "homePlane": "Astral Plane",
+      "sizes": [
+        "Medium"
+      ],
+      "sizeText": "Medium",
+      "abilities": {
+        "con": 1,
+        "int": 1,
+        "wis": 0,
+        "cha": 1
+      },
+      "presets": [
+        {
+          "name": "Brazen",
+          "key": "str",
+          "str": 4,
+          "dex": 2,
+          "con": 1,
+          "int": 1,
+          "wis": 0,
+          "cha": 1,
+          "acItem": 2,
+          "dexCap": 3
+        },
+        {
+          "name": "Slinking",
+          "key": "dex",
+          "str": 2,
+          "dex": 4,
+          "con": 1,
+          "int": 1,
+          "wis": 0,
+          "cha": 1,
+          "acItem": 1,
+          "dexCap": 4
+        }
+      ],
+      "skills": [
+        "Intimidation and the skill matching the eidolon's tradition (Arcana for arcane",
+        "Religion for divine",
+        "Occultism for occult",
+        "or Nature for primal)"
+      ],
+      "senses": {
+        "vision": "darkvision",
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      },
+      "foundryOverrides": [],
+      "moduleTag": {
+        "title": "Pathfinder Secrets of Magic",
+        "license": "OGL"
+      }
+    },
+    {
+      "key": "elemental-eidolon",
+      "name": "Elemental Eidolon",
+      "title": "Pathfinder Rage of Elements",
+      "license": "OGL",
+      "remaster": true,
+      "tradition": "primal",
+      "traits": "eidolon, elemental, and one more (see Elemental Core, below)",
+      "homePlane": ": elemental plane matching their Elemental Core",
+      "sizes": [
+        "Medium"
+      ],
+      "sizeText": "Medium",
+      "abilities": null,
+      "presets": [
+        {
+          "name": "Adaptable Elemental",
+          "key": "dex",
+          "str": 1,
+          "dex": 4,
+          "con": 3,
+          "int": 0,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 1,
+          "dexCap": 4
+        },
+        {
+          "name": "Primordial Elemental",
+          "key": "str",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": -1,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 2,
+          "dexCap": 3
+        }
+      ],
+      "skills": [
+        "Nature",
+        "Survival"
+      ],
+      "senses": {
+        "vision": "darkvision",
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      },
+      "foundryOverrides": []
+    },
+    {
+      "key": "fey-eidolon",
+      "name": "Fey Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "tradition": "primal (but see Fey Gift Spells below)",
+      "traits": "eidolon, fey",
+      "homePlane": "First World",
+      "sizes": [
+        "Small",
+        "Medium"
+      ],
+      "sizeText": "Small or Medium",
+      "abilities": {
+        "con": 0,
+        "int": 1,
+        "wis": -1,
+        "cha": 3
+      },
+      "presets": [
+        {
+          "name": "Brazen",
+          "key": "str",
+          "str": 4,
+          "dex": 2,
+          "con": 0,
+          "int": 1,
+          "wis": -1,
+          "cha": 3,
+          "acItem": 2,
+          "dexCap": 3
+        },
+        {
+          "name": "Slinking",
+          "key": "dex",
+          "str": 2,
+          "dex": 4,
+          "con": 0,
+          "int": 1,
+          "wis": -1,
+          "cha": 3,
+          "acItem": 1,
+          "dexCap": 4
+        }
+      ],
+      "skills": [
+        "Deception",
+        "Nature"
+      ],
+      "senses": {
+        "vision": "low-light-vision",
+        "text": "low-light vision"
+      },
+      "speeds": {
+        "land": 25
+      },
+      "foundryOverrides": [],
+      "moduleTag": {
+        "title": "Pathfinder Secrets of Magic",
+        "license": "OGL"
+      }
+    },
+    {
+      "key": "ooze-eidolon",
+      "name": "Ooze Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "tradition": "arcane",
+      "traits": "eidolon, ooze",
+      "homePlane": "the Universe",
+      "sizes": [
+        "Medium"
+      ],
+      "sizeText": "Medium",
+      "abilities": {
+        "con": 3,
+        "int": -1,
+        "wis": 1,
+        "cha": 0
+      },
+      "presets": [
+        {
+          "name": "Brazen",
+          "key": "str",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": -1,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 2,
+          "dexCap": 3
+        },
+        {
+          "name": "Slinking",
+          "key": "dex",
+          "str": 2,
+          "dex": 4,
+          "con": 3,
+          "int": -1,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 1,
+          "dexCap": 4
+        }
+      ],
+      "skills": [
+        "Arcana",
+        "Athletics"
+      ],
+      "senses": {
+        "vision": "normal",
+        "text": "motion sense (precise) 60 feet, no vision"
+      },
+      "speeds": {
+        "land": 20
+      },
+      "foundryOverrides": [
+        {
+          "field": "speed",
+          "module": 25,
+          "foundry": 20
+        },
+        {
+          "field": "senses",
+          "module": "normal",
+          "foundry": "motion sense (precise) 60 feet, no vision"
+        }
+      ]
+    },
+    {
+      "key": "plant-eidolon",
+      "name": "Plant Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "tradition": "primal",
+      "traits": "eidolon, plant",
+      "homePlane": "the Universe",
+      "sizes": [
+        "Medium"
+      ],
+      "sizeText": "Medium",
+      "abilities": {
+        "con": 3,
+        "int": -1,
+        "wis": 1,
+        "cha": 0
+      },
+      "presets": [
+        {
+          "name": "Brazen",
+          "key": "str",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": -1,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 2,
+          "dexCap": 3
+        },
+        {
+          "name": "Slinking",
+          "key": "dex",
+          "str": 2,
+          "dex": 4,
+          "con": 3,
+          "int": -1,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 1,
+          "dexCap": 4
+        }
+      ],
+      "skills": [
+        "Nature",
+        "Survival"
+      ],
+      "senses": {
+        "vision": "low-light-vision",
+        "text": "low-light vision"
+      },
+      "speeds": {
+        "land": 25
+      },
+      "foundryOverrides": []
+    },
+    {
+      "key": "psychopomp-eidolon",
+      "name": "Psychopomp Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "remaster": false,
+      "tradition": "divine",
+      "traits": "eidolon, monitor, psychopomp",
+      "homePlane": "The Boneyard",
+      "sizes": [
+        "Medium"
+      ],
+      "sizeText": "Medium",
+      "abilities": {
+        "con": 3,
+        "int": 0,
+        "wis": 1,
+        "cha": -1
+      },
+      "presets": [
+        {
+          "name": "Brazen",
+          "key": "str",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": 0,
+          "wis": 1,
+          "cha": -1,
+          "acItem": 2,
+          "dexCap": 3
+        },
+        {
+          "name": "Slinking",
+          "key": "dex",
+          "str": 2,
+          "dex": 4,
+          "con": 3,
+          "int": 0,
+          "wis": 1,
+          "cha": -1,
+          "acItem": 1,
+          "dexCap": 4
+        }
+      ],
+      "skills": [
+        "Intimidation",
+        "Religion"
+      ],
+      "senses": {
+        "vision": "darkvision",
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      },
+      "foundryOverrides": [],
+      "moduleTag": {
+        "title": "Pathfinder Impossible Magic",
+        "license": "ORC"
+      }
+    },
+    {
+      "key": "swarm-eidolon",
+      "name": "Swarm Eidolon",
+      "title": "Pathfinder Battlecry!",
+      "license": "ORC",
+      "remaster": true,
+      "tradition": "primal",
+      "traits": "animal, eidolon, swarm",
+      "homePlane": "the Universe",
+      "sizes": [
+        "Medium",
+        "Large"
+      ],
+      "sizeText": "Medium (condensed) and Large (dispersed)",
+      "abilities": null,
+      "presets": [
+        {
+          "name": "Brazen Swarm",
+          "key": "str",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": 0,
+          "wis": 0,
+          "cha": 0,
+          "acItem": 2,
+          "dexCap": 3
+        },
+        {
+          "name": "Slinking Swarm",
+          "key": "dex",
+          "str": 2,
+          "dex": 4,
+          "con": 3,
+          "int": 0,
+          "wis": 1,
+          "cha": -1,
+          "acItem": 1,
+          "dexCap": 4
+        }
+      ],
+      "skills": [
+        "Nature",
+        "Survival"
+      ],
+      "senses": {
+        "vision": "low-light-vision",
+        "text": "low-light vision"
+      },
+      "speeds": {
+        "land": 25
+      },
+      "foundryOverrides": []
+    },
+    {
+      "key": "undead-eidolon",
+      "name": "Undead Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "tradition": "divine",
+      "traits": "eidolon, undead",
+      "homePlane": "Ethereal Plane or Void",
+      "sizes": [
+        "Small",
+        "Medium"
+      ],
+      "sizeText": "Medium or Small",
+      "abilities": {
+        "con": 3,
+        "int": -1,
+        "wis": 1,
+        "cha": 0
+      },
+      "presets": [
+        {
+          "name": "Brazen",
+          "key": "str",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": -1,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 2,
+          "dexCap": 3
+        },
+        {
+          "name": "Slinking",
+          "key": "dex",
+          "str": 2,
+          "dex": 4,
+          "con": 3,
+          "int": -1,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 1,
+          "dexCap": 4
+        }
+      ],
+      "skills": [
+        "Intimidation",
+        "Religion"
+      ],
+      "senses": {
+        "vision": "darkvision",
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      },
+      "foundryOverrides": []
+    }
+  ]
+}
