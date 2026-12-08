@@ -342,7 +342,7 @@ for (const name of EXPORT_NAMES) {
     walk(sheet)
     const sectionKeys = keys.filter((k) => !k.startsWith('skillactions:'))
     assert.equal(new Set(sectionKeys).size, sectionKeys.length, 'entry keys are unique')
-    for (const k of keys) assert.match(k, /^[a-z]+(:[a-z0-9-]+)+#\d+$/, k)
+    for (const k of keys) assert.match(k, /^[a-zA-Z]+(:[a-z0-9-]+)+#\d+$/, k) // sections such as petAbilities are camelCase
     const again = await sheetFor(loadBuild(name), syntheticCorpus([loadBuild(name)]))
     assert.equal(JSON.stringify(again), JSON.stringify(sheet))
   })

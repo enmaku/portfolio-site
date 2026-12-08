@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "corpus": {
+    "sha": "sample-pets"
+  },
+  "warnings": [],
+  "header": {
+    "name": "Sample Familiar Owner",
+    "level": 3,
+    "ancestry": "Human",
+    "classLine": "Sample",
+    "hp": {
+      "value": 38,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 38,
+          "type": "base"
+        }
+      ]
+    },
+    "perception": {
+      "value": 7,
+      "breakdown": [
+        {
+          "label": "Wisdom",
+          "amount": 2,
+          "type": "ability"
+        },
+        {
+          "label": "Trained",
+          "amount": 2,
+          "type": "proficiency"
+        },
+        {
+          "label": "Level",
+          "amount": 3,
+          "type": "level"
+        }
+      ]
+    },
+    "speed": {
+      "value": 25,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 25,
+          "type": "base"
+        }
+      ]
+    },
+    "unarmoredAc": {
+      "value": 16,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 10,
+          "type": "base"
+        },
+        {
+          "label": "Dexterity",
+          "amount": 3,
+          "type": "ability"
+        },
+        {
+          "label": "Level",
+          "amount": 3,
+          "type": "level"
+        }
+      ]
+    }
+  },
+  "stats": {
+    "abilities": [
+      {
+        "id": "str",
+        "score": 12,
+        "mod": 1
+      }
+    ],
+    "saves": [
+      {
+        "id": "fortitude",
+        "name": "Fortitude",
+        "rank": "T",
+        "bonus": {
+          "value": 7,
+          "breakdown": [
+            {
+              "label": "Constitution",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 3,
+              "type": "level"
+            }
+          ]
+        }
+      }
+    ],
+    "classDc": {
+      "value": 15,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 10,
+          "type": "base"
+        },
+        {
+          "label": "Trained",
+          "amount": 2,
+          "type": "proficiency"
+        },
+        {
+          "label": "Level",
+          "amount": 3,
+          "type": "level"
+        }
+      ]
+    }
+  },
+  "skills": [],
+  "gear": {
+    "bulk": {
+      "value": 0,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 0,
+          "type": "base"
+        }
+      ],
+      "encumberedAt": 6,
+      "max": 11
+    },
+    "weapons": [],
+    "shields": [],
+    "armor": [],
+    "consumables": [],
+    "gear": []
+  },
+  "spells": {
+    "casters": [],
+    "focus": null,
+    "rituals": []
+  },
+  "actions": {
+    "groups": []
+  },
+  "features": {
+    "groups": []
+  },
+  "pets": [
+    {
+      "key": "pets:familiar#1",
+      "kind": "familiar",
+      "title": "Pip",
+      "subtitle": "Pet",
+      "repairOnly": false,
+      "hp": {
+        "value": 20,
+        "breakdown": [
+          {
+            "label": "Familiar HP",
+            "amount": 5,
+            "type": "base"
+          },
+          {
+            "label": "Per level",
+            "amount": 15,
+            "type": "base"
+          }
+        ]
+      },
+      "sharedHp": false,
+      "ac": null,
+      "acFromMaster": true,
+      "perception": {
+        "value": 6,
+        "breakdown": [
+          {
+            "label": "Charisma",
+            "amount": 3,
+            "type": "ability"
+          },
+          {
+            "label": "Level",
+            "amount": 3,
+            "type": "level"
+          }
+        ]
+      },
+      "saves": {
+        "fortitude": {
+          "value": 6,
+          "breakdown": [
+            {
+              "label": "Master Fortitude",
+              "amount": 6,
+              "type": "base"
+            }
+          ]
+        },
+        "reflex": {
+          "value": 5,
+          "breakdown": [
+            {
+              "label": "Master Reflex",
+              "amount": 5,
+              "type": "base"
+            }
+          ]
+        },
+        "will": {
+          "value": 7,
+          "breakdown": [
+            {
+              "label": "Master Will",
+              "amount": 7,
+              "type": "base"
+            }
+          ]
+        }
+      },
+      "abilityMods": [],
+      "speeds": [
+        {
+          "type": "land",
+          "feet": 25
+        },
+        {
+          "type": "fly",
+          "feet": 25
+        }
+      ],
+      "size": "Tiny",
+      "senses": [],
+      "skills": [
+        {
+          "key": "petSkills:acrobatics#1",
+          "name": "Acrobatics",
+          "rank": null,
+          "bonus": {
+            "value": 6,
+            "breakdown": [
+              {
+                "label": "Charisma",
+                "amount": 3,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 3,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:stealth#2",
+          "name": "Stealth",
+          "rank": null,
+          "bonus": {
+            "value": 6,
+            "breakdown": [
+              {
+                "label": "Charisma",
+                "amount": 3,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 3,
+                "type": "level"
+              }
+            ]
+          }
+        },
+        {
+          "key": "petSkills:lore-demons#1",
+          "name": "Demon Lore",
+          "rank": null,
+          "bonus": {
+            "value": 4,
+            "breakdown": [
+              {
+                "label": "Intelligence",
+                "amount": 1,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 3,
+                "type": "level"
+              }
+            ]
+          }
+        }
+      ],
+      "attacks": [],
+      "abilities": [
+        {
+          "key": "petAbilities:flier#1",
+          "name": "Flier",
+          "kind": "feature",
+          "traits": [],
+          "cost": {
+            "kind": null
+          },
+          "rules": {
+            "html": "<p>The familiar can fly with a Speed of 25 feet.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Pathfinder Player Core"
+          },
+          "aonUrl": null,
+          "tag": "familiar"
+        },
+        {
+          "key": "petAbilities:tough#1",
+          "name": "Tough",
+          "kind": "feature",
+          "traits": [],
+          "cost": {
+            "kind": null
+          },
+          "rules": {
+            "html": "<p>The familiar&#39;s maximum HP is 5 per level.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Pathfinder Player Core"
+          },
+          "aonUrl": null,
+          "tag": "familiar"
+        },
+        {
+          "key": "petAbilities:mystery#1",
+          "name": "Mystery Trick",
+          "kind": "other",
+          "traits": [],
+          "cost": {
+            "kind": null
+          },
+          "rules": null,
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Mystery+Trick",
+          "tag": null
+        }
+      ],
+      "equipment": [],
+      "presets": [],
+      "note": "Choices for Skilled and Resistance aren’t in the export",
+      "credit": null
+    }
+  ]
+}

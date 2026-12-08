@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "corpus": {
+    "sha": "sample-pets"
+  },
+  "warnings": [],
+  "header": {
+    "name": "Sample Inventor",
+    "level": 3,
+    "ancestry": "Human",
+    "classLine": "Sample",
+    "hp": {
+      "value": 38,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 38,
+          "type": "base"
+        }
+      ]
+    },
+    "perception": {
+      "value": 7,
+      "breakdown": [
+        {
+          "label": "Wisdom",
+          "amount": 2,
+          "type": "ability"
+        },
+        {
+          "label": "Trained",
+          "amount": 2,
+          "type": "proficiency"
+        },
+        {
+          "label": "Level",
+          "amount": 3,
+          "type": "level"
+        }
+      ]
+    },
+    "speed": {
+      "value": 25,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 25,
+          "type": "base"
+        }
+      ]
+    },
+    "unarmoredAc": {
+      "value": 16,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 10,
+          "type": "base"
+        },
+        {
+          "label": "Dexterity",
+          "amount": 3,
+          "type": "ability"
+        },
+        {
+          "label": "Level",
+          "amount": 3,
+          "type": "level"
+        }
+      ]
+    }
+  },
+  "stats": {
+    "abilities": [
+      {
+        "id": "str",
+        "score": 12,
+        "mod": 1
+      }
+    ],
+    "saves": [
+      {
+        "id": "fortitude",
+        "name": "Fortitude",
+        "rank": "T",
+        "bonus": {
+          "value": 7,
+          "breakdown": [
+            {
+              "label": "Constitution",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 3,
+              "type": "level"
+            }
+          ]
+        }
+      }
+    ],
+    "classDc": {
+      "value": 15,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 10,
+          "type": "base"
+        },
+        {
+          "label": "Trained",
+          "amount": 2,
+          "type": "proficiency"
+        },
+        {
+          "label": "Level",
+          "amount": 3,
+          "type": "level"
+        }
+      ]
+    }
+  },
+  "skills": [],
+  "gear": {
+    "bulk": {
+      "value": 0,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 0,
+          "type": "base"
+        }
+      ],
+      "encumberedAt": 6,
+      "max": 11
+    },
+    "weapons": [],
+    "shields": [],
+    "armor": [],
+    "consumables": [],
+    "gear": []
+  },
+  "spells": {
+    "casters": [],
+    "focus": null,
+    "rituals": []
+  },
+  "actions": {
+    "groups": []
+  },
+  "features": {
+    "groups": []
+  },
+  "pets": [
+    {
+      "key": "pets:construct-companion#1",
+      "kind": "construct",
+      "title": "Construct companion",
+      "subtitle": "Inventor",
+      "repairOnly": true,
+      "hp": {
+        "value": 23,
+        "breakdown": [
+          {
+            "label": "Construct base",
+            "amount": 8,
+            "type": "base"
+          },
+          {
+            "label": "Per level",
+            "amount": 12,
+            "type": "base"
+          },
+          {
+            "label": "Level",
+            "amount": 3,
+            "type": "level"
+          }
+        ]
+      },
+      "sharedHp": false,
+      "ac": {
+        "value": 17,
+        "breakdown": [
+          {
+            "label": "Base",
+            "amount": 10,
+            "type": "base"
+          },
+          {
+            "label": "Dexterity",
+            "amount": 2,
+            "type": "ability"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 3,
+            "type": "level"
+          }
+        ]
+      },
+      "acFromMaster": false,
+      "perception": {
+        "value": 6,
+        "breakdown": [
+          {
+            "label": "Wisdom",
+            "amount": 1,
+            "type": "ability"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 3,
+            "type": "level"
+          }
+        ]
+      },
+      "saves": {
+        "fortitude": {
+          "value": 8,
+          "breakdown": [
+            {
+              "label": "Constitution",
+              "amount": 3,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 3,
+              "type": "level"
+            }
+          ]
+        },
+        "reflex": {
+          "value": 7,
+          "breakdown": [
+            {
+              "label": "Dexterity",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 3,
+              "type": "level"
+            }
+          ]
+        },
+        "will": {
+          "value": 6,
+          "breakdown": [
+            {
+              "label": "Wisdom",
+              "amount": 1,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 3,
+              "type": "level"
+            }
+          ]
+        }
+      },
+      "abilityMods": [
+        {
+          "id": "str",
+          "mod": 3
+        },
+        {
+          "id": "dex",
+          "mod": 2
+        },
+        {
+          "id": "con",
+          "mod": 3
+        },
+        {
+          "id": "int",
+          "mod": -2
+        },
+        {
+          "id": "wis",
+          "mod": 1
+        },
+        {
+          "id": "cha",
+          "mod": -2
+        }
+      ],
+      "speeds": [
+        {
+          "type": "land",
+          "feet": 25
+        }
+      ],
+      "size": "Medium",
+      "senses": [
+        "darkvision"
+      ],
+      "skills": [],
+      "attacks": [
+        {
+          "key": "petAttacks:fist#1",
+          "name": "Fist",
+          "traits": [
+            "Agile"
+          ],
+          "bonus": {
+            "value": 8,
+            "breakdown": [
+              {
+                "label": "Strength",
+                "amount": 3,
+                "type": "ability"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              },
+              {
+                "label": "Level",
+                "amount": 3,
+                "type": "level"
+              }
+            ]
+          },
+          "damage": "1d6+3 bludgeoning"
+        }
+      ],
+      "abilities": [
+        {
+          "key": "petAbilities:construct-traits#1",
+          "name": "Construct Traits",
+          "kind": "feature",
+          "traits": [],
+          "cost": {
+            "kind": null
+          },
+          "rules": {
+            "html": "<p>Immune to bleed, death effects, disease, doomed, drained, fatigued, healing, necromancy, nonlethal attacks, paralyzed, poison, sickened, unconscious, vitality.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Pathfinder Player Core"
+          },
+          "aonUrl": null,
+          "tag": "construct"
+        }
+      ],
+      "equipment": [],
+      "presets": [],
+      "note": "Situational modifications are listed as text and not included in the numbers",
+      "credit": {
+        "source": "Pathfinder Rage of Elements",
+        "license": "ORC"
+      }
+    }
+  ]
+}

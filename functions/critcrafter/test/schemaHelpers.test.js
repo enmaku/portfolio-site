@@ -36,3 +36,19 @@ test('sum invariant passes on a consistent sheet and names the offending path ot
   assert.equal(v[0].path, 'header.speed')
   assert.throws(() => assertSumInvariant(sheet), /header\.speed/)
 })
+
+test('function-side helpers accept every sample pet sheet and the sum invariant covers pet Stats', () => {
+  const fs = require('node:fs')
+  const path = require('node:path')
+  const dir = path.join(__dirname, '../../../src/features/critcrafter/fixtures/pets')
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.sheet.json'))
+  assert.equal(files.length, 7)
+  for (const f of files) {
+    const sheet = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))
+    assertValidSheet(sheet)
+    assertSumInvariant(sheet)
+  }
+  const sheet = JSON.parse(fs.readFileSync(path.join(dir, 'sample-animalCompanion.sheet.json'), 'utf8'))
+  sheet.pets[0].ac.value += 1
+  assert.throws(() => assertSumInvariant(sheet), /pets\[0\]\.ac/)
+})

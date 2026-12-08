@@ -1,17 +1,26 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { visibleTabs, TABS, resolveSheetFunctionUrl, hasSpells } from './viewerModel.js'
+import { visibleTabs, TABS, resolveSheetFunctionUrl, hasSpells, hasPets } from './viewerModel.js'
 import { minimalSheet } from '../test/minimalSheet.js'
 
 const fixtures = new URL('../fixtures/', import.meta.url)
 const load = (f) => JSON.parse(readFileSync(new URL(f, fixtures), 'utf8'))
 
-test('the five tabs are Stats, Skills, Gear, Spells, Actions in order', () => {
+test('the six tabs are Stats, Skills, Gear, Spells, Actions, Pets in order', () => {
   assert.deepEqual(
     TABS.map((t) => t.key),
-    ['stats', 'skills', 'gear', 'spells', 'actions'],
+    ['stats', 'skills', 'gear', 'spells', 'actions', 'pets'],
   )
+})
+
+test('Pets is hidden when the sheet has no pets, and shown last when it has one', () => {
+  const sheet = minimalSheet()
+  assert.equal(visibleTabs(sheet).some((t) => t.key === 'pets'), false)
+  sheet.pets = []
+  assert.equal(visibleTabs(sheet).some((t) => t.key === 'pets'), false)
+  sheet.pets = [{ key: 'pets:x#1' }]
+  assert.equal(visibleTabs(sheet).at(-1).key, 'pets')
 })
 
 test('Spells is hidden when the sheet has no casters, focus or rituals', () => {
@@ -40,7 +49,8 @@ test('every committed sheet fixture yields a tab list that starts with Stats', (
   for (const f of files) {
     const tabs = visibleTabs(load(f))
     assert.equal(tabs[0].key, 'stats', f)
-    assert.ok(tabs.length === 4 || tabs.length === 5, f)
+    assert.ok(tabs.length >= 4 && tabs.length <= 6, f)
+    assert.equal(tabs.some((t) => t.key === 'pets'), hasPets(load(f)), f)
   }
 })
 

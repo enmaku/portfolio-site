@@ -4,6 +4,8 @@
 const { deriveStats } = require('./derived')
 const { CORE_SKILLS } = require('./derived/skills')
 const { nameKey } = require('./nameKey')
+const { buildPets } = require('./pets')
+const { bardingNames } = require('./pets/animalCompanion')
 const {
   cleanText, isCustomName, aonSearchUrl, rulesOf, costOf, costRank, formatPrice, bulkOf, defenseText, areaText, createKeyer, makeEntry,
 } = require('./entries')
@@ -48,6 +50,8 @@ function collectRequests(build) {
   for (const e of equipmentItems(build)) add(e.name, HINTS.item)
   for (const w of arr(build.weapons)) add(str(w && w.name), HINTS.item)
   for (const a of arr(build.armor)) add(str(a && a.name), HINTS.item)
+  for (const n of bardingNames(build)) add(n, HINTS.item) // animal companion barding
+  for (const m of arr(build.inventorMods)) add(cleanText(m && m.selection), HINTS.feat) // construct modifications
   for (const c of arr(build.spellCasters)) {
     for (const g of [...arr(c && c.spells), ...arr(c && c.prepared)]) for (const n of arr(g && g.list)) add(cleanText(n), HINTS.spell)
   }
@@ -134,6 +138,10 @@ function assembleSheet(build, { resolver, corpusSha, now = () => new Date() }) {
 
   const entryFor = (section, name, kind, hit, extra) => makeEntry({ key: keyFor(section, name), name, kind, hit, extra })
 
+  // -- pets (functions/critcrafter/pets): detected and built first so the Actions groups can follow them
+  const pets = buildPets({ build, derived, resolver, warn })
+  const hasFamiliar = pets.some((p) => p.kind === 'familiar')
+
   // -- header, stats, skills
   const header = {
     name: str(build.name) || 'Unnamed character',
@@ -208,7 +216,9 @@ function assembleSheet(build, { resolver, corpusSha, now = () => new Date() }) {
     seenSpecial.add(k)
     const hit = resolver.resolve(name, HINTS.special)
     if (!hit) continue // framework specials, stray tokens and custom content are dropped
-    place(groupOfSpecial(hit.entry.data), makeEntry({ key: keyFor('features', name), name, kind: 'feature', hit }), hit)
+    // A patron's "Familiar of ..." ability belongs to the familiar once the character has one.
+    const group = hasFamiliar && /^familiar of /i.test(name) ? 'familiar' : groupOfSpecial(hit.entry.data)
+    place(group, makeEntry({ key: keyFor('features', name), name, kind: 'feature', hit }), hit)
   }
 
   const familiarSeen = new Set()
@@ -406,6 +416,7 @@ function assembleSheet(build, { resolver, corpusSha, now = () => new Date() }) {
     skills,
     gear,
     spells: { casters, focus, rituals },
+    pets,
     actions: grouped(actionGroups, sortActions),
     features: grouped(featureGroups, sortFeatures),
   }

@@ -1,0 +1,1843 @@
+{
+  "meta": {
+    "generator": "scripts/critcrafter-pets-extract.mjs",
+    "pins": {
+      "module": {
+        "repo": "TikaelSol/PF2e-Animal-Companions",
+        "sha": "d73c3f6ed507c582a454217c713b3466019f57d6"
+      },
+      "foundry": {
+        "repo": "foundryvtt/pf2e",
+        "sha": "a70593f7d52ba6357c3bdc05c09dcb9d4f2765dc"
+      },
+      "pf2eTools": {
+        "repo": "Pf2eTools/Pf2eTools",
+        "sha": "9fab2be36f4e8f036e868b67c055ebee68d2acc9"
+      }
+    }
+  },
+  "animals": {
+    "Air Elemental": {
+      "source": "RoE",
+      "hp": 4,
+      "abilities": {
+        "str": 1,
+        "dex": 2,
+        "con": 1,
+        "int": -4,
+        "wis": 1,
+        "cha": 1
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "fly": 50
+      },
+      "skill": "stealth",
+      "senses": [],
+      "attacks": [
+        {
+          "name": "gust",
+          "range": "melee",
+          "traits": [
+            "finesse"
+          ],
+          "damage": "1d6 bludgeoning"
+        }
+      ],
+      "sameBook": true
+    },
+    "Ape": {
+      "source": "PC1",
+      "hp": 8,
+      "abilities": {
+        "str": 3,
+        "dex": 1,
+        "con": 2,
+        "int": -4,
+        "wis": 2,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 25,
+        "climb": 25
+      },
+      "skill": "intimidation",
+      "senses": [
+        "low-light vision"
+      ],
+      "attacks": [
+        {
+          "name": "fist",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 bludgeoning"
+        }
+      ],
+      "sameBook": true
+    },
+    "Arboreal Sapling": {
+      "source": "PC1",
+      "hp": 8,
+      "abilities": {
+        "str": 3,
+        "dex": 1,
+        "con": 2,
+        "int": -4,
+        "wis": 2,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 25
+      },
+      "skill": "stealth",
+      "senses": [
+        "low-light vision"
+      ],
+      "attacks": [
+        {
+          "name": "branch",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 bludgeoning"
+        }
+      ],
+      "sameBook": true
+    },
+    "Augdunar": {
+      "source": "LOHh",
+      "hp": 10,
+      "abilities": {
+        "str": 3,
+        "dex": 1,
+        "con": 3,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Medium"
+      ],
+      "speeds": {
+        "land": 25
+      },
+      "skill": "athletics",
+      "senses": [
+        "low-light vision",
+        "scent (imprecise) 30 feet"
+      ],
+      "attacks": [
+        {
+          "name": "hoof",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 bludgeoning"
+        }
+      ],
+      "sameBook": false
+    },
+    "Bacallia": {
+      "source": "LOSK",
+      "hp": 8,
+      "abilities": {
+        "str": 2,
+        "dex": 2,
+        "con": 2,
+        "int": -4,
+        "wis": 1,
+        "cha": 1
+      },
+      "sizes": [
+        "Medium"
+      ],
+      "speeds": {
+        "land": 40
+      },
+      "skill": "survival",
+      "senses": [
+        "low-light vision"
+      ],
+      "attacks": [
+        {
+          "name": "foot",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 bludgeoning"
+        }
+      ],
+      "sameBook": true
+    },
+    "Badger": {
+      "source": "PC1",
+      "hp": 8,
+      "abilities": {
+        "str": 2,
+        "dex": 2,
+        "con": 2,
+        "int": -4,
+        "wis": 2,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 25,
+        "burrow": 10,
+        "climb": 10
+      },
+      "skill": "survival",
+      "senses": [
+        "low-light vision",
+        "scent (imprecise, 30 feet)"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 piercing"
+        },
+        {
+          "name": "claw",
+          "range": "melee",
+          "traits": [
+            "agile"
+          ],
+          "damage": "1d6 slashing"
+        }
+      ],
+      "sameBook": true
+    },
+    "Bat": {
+      "source": "PC1",
+      "hp": 6,
+      "abilities": {
+        "str": 2,
+        "dex": 3,
+        "con": 2,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 15,
+        "fly": 30
+      },
+      "skill": "stealth",
+      "senses": [
+        "echolocation 20 feet (the bat can use hearing as a precise sense within this range)",
+        "low-light vision"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [
+            "finesse"
+          ],
+          "damage": "1d6 piercing"
+        },
+        {
+          "name": "wing",
+          "range": "melee",
+          "traits": [
+            "agile",
+            "finesse"
+          ],
+          "damage": "1d4 slashing"
+        }
+      ],
+      "sameBook": true
+    },
+    "Bear": {
+      "source": "PC1",
+      "hp": 8,
+      "abilities": {
+        "str": 3,
+        "dex": 2,
+        "con": 2,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 35
+      },
+      "skill": "intimidation",
+      "senses": [
+        "low-light vision",
+        "scent (imprecise, 30 feet)"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 piercing"
+        },
+        {
+          "name": "claw",
+          "range": "melee",
+          "traits": [
+            "agile"
+          ],
+          "damage": "1d6 slashing"
+        }
+      ],
+      "sameBook": true
+    },
+    "Beetle": {
+      "source": "LOTGB",
+      "hp": 8,
+      "abilities": {
+        "str": 3,
+        "dex": 1,
+        "con": 3,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Medium",
+        "Large"
+      ],
+      "speeds": {
+        "land": 35
+      },
+      "skill": "survival",
+      "senses": [
+        "low-light vision"
+      ],
+      "attacks": [
+        {
+          "name": "mandible",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 piercing"
+        },
+        {
+          "name": "foot",
+          "range": "melee",
+          "traits": [
+            "agile"
+          ],
+          "damage": "1d6 bludgeoning"
+        }
+      ],
+      "sameBook": false
+    },
+    "Bird": {
+      "source": "PC1",
+      "hp": 4,
+      "abilities": {
+        "str": 2,
+        "dex": 3,
+        "con": 1,
+        "int": -4,
+        "wis": 2,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {},
+      "skill": "stealth",
+      "senses": [
+        "low-light vision"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [
+            "finesse"
+          ],
+          "damage": "1d6 piercing"
+        },
+        {
+          "name": "talon",
+          "range": "melee",
+          "traits": [
+            "agile",
+            "finesse"
+          ],
+          "damage": "1d4 slashing"
+        }
+      ],
+      "sameBook": true
+    },
+    "Boar": {
+      "source": "PC1",
+      "hp": 8,
+      "abilities": {
+        "str": 3,
+        "dex": 1,
+        "con": 2,
+        "int": -4,
+        "wis": 2,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 35
+      },
+      "skill": "survival",
+      "senses": [
+        "low-light vision",
+        "scent (imprecise, 30 feet)"
+      ],
+      "attacks": [
+        {
+          "name": "tusk",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 piercing"
+        }
+      ],
+      "sameBook": true
+    },
+    "Camel": {
+      "source": "AoA5",
+      "hp": 8,
+      "abilities": {
+        "str": 3,
+        "dex": 2,
+        "con": 2,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Medium",
+        "Large"
+      ],
+      "speeds": {
+        "land": 35
+      },
+      "skill": "survival",
+      "senses": [
+        "low-light vision",
+        "scent (imprecise, 30 feet)"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d6 piercing"
+        }
+      ],
+      "sameBook": false
+    },
+    "Capybara": {
+      "source": "LOTGB",
+      "hp": 6,
+      "abilities": {
+        "str": 2,
+        "dex": 2,
+        "con": 2,
+        "int": -4,
+        "wis": 2,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 35
+      },
+      "skill": "survival",
+      "senses": [
+        "low-light vision",
+        "scent (imprecise, 30 feet)"
+      ],
+      "attacks": [
+        {
+          "name": "head",
+          "range": "melee",
+          "traits": [
+            "agile"
+          ],
+          "damage": "1d6 bludgeoning"
+        }
+      ],
+      "sameBook": false
+    },
+    "Cat": {
+      "source": "PC1",
+      "hp": 4,
+      "abilities": {
+        "str": 2,
+        "dex": 3,
+        "con": 1,
+        "int": -4,
+        "wis": 2,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 35
+      },
+      "skill": "stealth",
+      "senses": [
+        "low-light vision",
+        "scent (imprecise, 30 feet)"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [
+            "finesse"
+          ],
+          "damage": "1d6 piercing"
+        },
+        {
+          "name": "claw",
+          "range": "melee",
+          "traits": [
+            "agile",
+            "finesse"
+          ],
+          "damage": "1d4 slashing"
+        }
+      ],
+      "sameBook": true
+    },
+    "Cave Gecko": {
+      "source": "EC4",
+      "hp": 6,
+      "abilities": {
+        "str": 2,
+        "dex": 3,
+        "con": 1,
+        "int": -4,
+        "wis": 2,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 25,
+        "climb": 25
+      },
+      "skill": "stealth",
+      "senses": [
+        "low-light vision",
+        "scent (imprecise, 30 feet)"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [
+            "finesse"
+          ],
+          "damage": "1d6 piercing"
+        }
+      ],
+      "sameBook": false
+    },
+    "Cave Pterosaur": {
+      "source": "EC4",
+      "hp": 4,
+      "abilities": {
+        "str": 2,
+        "dex": 3,
+        "con": 1,
+        "int": -4,
+        "wis": 2,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 10,
+        "fly": 60
+      },
+      "skill": "thievery",
+      "senses": [
+        "darkvision"
+      ],
+      "attacks": [
+        {
+          "name": "beak",
+          "range": "melee",
+          "traits": [
+            "finesse"
+          ],
+          "damage": "1d6 piercing"
+        },
+        {
+          "name": "talon",
+          "range": "melee",
+          "traits": [
+            "agile",
+            "finesse"
+          ],
+          "damage": "1d4 slashing"
+        }
+      ],
+      "sameBook": false
+    },
+    "Cragstone Bear": {
+      "source": "LOSK",
+      "hp": 8,
+      "abilities": {
+        "str": 3,
+        "dex": 1,
+        "con": 3,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 35
+      },
+      "skill": "survival",
+      "senses": [
+        "darkvision",
+        "tremorsense (imprecise, 20 feet)"
+      ],
+      "attacks": [
+        {
+          "name": "slam",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 bludgeoning"
+        }
+      ],
+      "sameBook": true
+    },
+    "Crocodile": {
+      "source": "PC1",
+      "hp": 6,
+      "abilities": {
+        "str": 0,
+        "dex": 0,
+        "con": 0,
+        "int": 0,
+        "wis": 0,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 20,
+        "swim": 25
+      },
+      "skill": "stealth",
+      "senses": [
+        "low-light vision"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 piercing"
+        },
+        {
+          "name": "tail",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d6 bludgeoning"
+        }
+      ],
+      "sameBook": true
+    },
+    "Draft Lizard": {
+      "source": "LOHh",
+      "hp": 8,
+      "abilities": {
+        "str": 3,
+        "dex": 2,
+        "con": 2,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Medium"
+      ],
+      "speeds": {
+        "land": 25
+      },
+      "skill": "athletics",
+      "senses": [
+        "darkvision",
+        "scent (imprecise) 30 feet"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 piercing"
+        },
+        {
+          "name": "tail",
+          "range": "melee",
+          "traits": [
+            "finesse"
+          ],
+          "damage": "1d6 bludgeoning"
+        }
+      ],
+      "sameBook": false
+    },
+    "Dromaeosaur": {
+      "source": "PC1",
+      "hp": 6,
+      "abilities": {
+        "str": 0,
+        "dex": 0,
+        "con": 0,
+        "int": 0,
+        "wis": 0,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 50
+      },
+      "skill": "stealth",
+      "senses": [
+        "low-light vision",
+        "scent (imprecise, 30 feet)"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [
+            "finesse"
+          ],
+          "damage": "1d8 piercing"
+        },
+        {
+          "name": "talon",
+          "range": "melee",
+          "traits": [
+            "agile",
+            "finesse"
+          ],
+          "damage": "1d6 slashing"
+        }
+      ],
+      "sameBook": true
+    },
+    "Earth Elemental": {
+      "source": "RoE",
+      "hp": 10,
+      "abilities": {
+        "str": 2,
+        "dex": 0,
+        "con": 3,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 20,
+        "burrow": 10
+      },
+      "skill": "survival",
+      "senses": [
+        "darkvision"
+      ],
+      "attacks": [
+        {
+          "name": "fist",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 bludgeoning"
+        }
+      ],
+      "sameBook": true
+    },
+    "Fire Elemental": {
+      "source": "RoE",
+      "hp": 4,
+      "abilities": {
+        "str": 2,
+        "dex": 2,
+        "con": 1,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 25
+      },
+      "skill": "intimidation",
+      "senses": [
+        "darkvision"
+      ],
+      "attacks": [
+        {
+          "name": "tendril",
+          "range": "melee",
+          "traits": [
+            "agile",
+            "finesse"
+          ],
+          "damage": "1d6 fire"
+        }
+      ],
+      "sameBook": true
+    },
+    "Goat": {
+      "source": "LOHh",
+      "hp": 8,
+      "abilities": {
+        "str": 3,
+        "dex": 2,
+        "con": 2,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Medium"
+      ],
+      "speeds": {
+        "land": 35,
+        "climb": 15
+      },
+      "skill": "acrobatics",
+      "senses": [
+        "scent (imprecise) 30 feet"
+      ],
+      "attacks": [
+        {
+          "name": "headbutt",
+          "range": "melee",
+          "traits": [
+            "shove"
+          ],
+          "damage": "1d8 bludgeoning"
+        }
+      ],
+      "sameBook": false
+    },
+    "Gray Bladeling": {
+      "source": "LOSK",
+      "hp": 10,
+      "abilities": {
+        "str": 2,
+        "dex": 1,
+        "con": 2,
+        "int": -4,
+        "wis": 0,
+        "cha": 1
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 20
+      },
+      "skill": "athletics",
+      "senses": [
+        "darkvision",
+        "lifesense (imprecise) 30 feet"
+      ],
+      "attacks": [
+        {
+          "name": "blade",
+          "range": "melee",
+          "traits": [
+            "agile",
+            "finesse"
+          ],
+          "damage": "1d8 slashing"
+        }
+      ],
+      "sameBook": true
+    },
+    "Horse": {
+      "source": "PC1",
+      "hp": 8,
+      "abilities": {
+        "str": 3,
+        "dex": 2,
+        "con": 2,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Medium",
+        "Large"
+      ],
+      "speeds": {
+        "land": 40
+      },
+      "skill": "survival",
+      "senses": [
+        "low-light vision",
+        "scent (imprecise, 30 feet)"
+      ],
+      "attacks": [
+        {
+          "name": "hoof",
+          "range": "melee",
+          "traits": [
+            "agile"
+          ],
+          "damage": "1d6 bludgeoning"
+        }
+      ],
+      "sameBook": true
+    },
+    "Hyena": {
+      "source": "AoA5",
+      "hp": 6,
+      "abilities": {
+        "str": 2,
+        "dex": 3,
+        "con": 2,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 40
+      },
+      "skill": "intimidation",
+      "senses": [
+        "low-light vision",
+        "scent (imprecise, 30 feet)"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [
+            "finesse"
+          ],
+          "damage": "1d8 piercing"
+        }
+      ],
+      "sameBook": false
+    },
+    "Keulia": {
+      "source": "LOSK",
+      "hp": 4,
+      "abilities": {
+        "str": 2,
+        "dex": 2,
+        "con": 3,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 30,
+        "burrow": 10
+      },
+      "skill": "thievery",
+      "senses": [
+        "low-light vision"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d6 piercing"
+        }
+      ],
+      "sameBook": true
+    },
+    "Metal Elemental": {
+      "source": "RoE",
+      "hp": 8,
+      "abilities": {
+        "str": 2,
+        "dex": 1,
+        "con": 2,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 25
+      },
+      "skill": "intimidation",
+      "senses": [
+        "darkvision"
+      ],
+      "attacks": [
+        {
+          "name": "spike",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 piercing"
+        }
+      ],
+      "sameBook": true
+    },
+    "Monitor Lizard": {
+      "source": "EC4",
+      "hp": 8,
+      "abilities": {
+        "str": 3,
+        "dex": 2,
+        "con": 2,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Medium"
+      ],
+      "speeds": {
+        "land": 30
+      },
+      "skill": "survival",
+      "senses": [
+        "low-light vision",
+        "scent (imprecise, 30 feet)"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 piercing"
+        }
+      ],
+      "sameBook": false
+    },
+    "Moth": {
+      "source": "LOTGB",
+      "hp": 6,
+      "abilities": {
+        "str": 2,
+        "dex": 3,
+        "con": 1,
+        "int": -4,
+        "wis": 2,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 15,
+        "fly": 30
+      },
+      "skill": "stealth",
+      "senses": [
+        "darkvision",
+        "scent (imprecise, 30 feet)"
+      ],
+      "attacks": [
+        {
+          "name": "proboscis",
+          "range": "melee",
+          "traits": [
+            "finesse"
+          ],
+          "damage": "1d6 piercing"
+        }
+      ],
+      "sameBook": false
+    },
+    "Pangolin": {
+      "source": "LOTGB",
+      "hp": 8,
+      "abilities": {
+        "str": 3,
+        "dex": 2,
+        "con": 2,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Medium"
+      ],
+      "speeds": {
+        "land": 25
+      },
+      "skill": "survival",
+      "senses": [
+        "low-light vision"
+      ],
+      "attacks": [
+        {
+          "name": "body",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 bludgeoning"
+        },
+        {
+          "name": "claw",
+          "range": "melee",
+          "traits": [
+            "agile"
+          ],
+          "damage": "1d6 slashing"
+        }
+      ],
+      "sameBook": false
+    },
+    "Riding Drake": {
+      "source": "PC1",
+      "hp": 8,
+      "abilities": {
+        "str": 2,
+        "dex": 1,
+        "con": 2,
+        "int": -4,
+        "wis": 1,
+        "cha": 2
+      },
+      "sizes": [
+        "Large"
+      ],
+      "speeds": {
+        "land": 45
+      },
+      "skill": "intimidation",
+      "senses": [
+        "darkvision"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 piercing"
+        },
+        {
+          "name": "tail",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d6 bludgeoning"
+        }
+      ],
+      "sameBook": true
+    },
+    "Scorpion": {
+      "source": "PC1",
+      "hp": 6,
+      "abilities": {
+        "str": 3,
+        "dex": 3,
+        "con": 1,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 30
+      },
+      "skill": "stealth",
+      "senses": [
+        "darkvision"
+      ],
+      "attacks": [
+        {
+          "name": "stinger",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d6 piercing plus poison (see Special)"
+        },
+        {
+          "name": "pincer",
+          "range": "melee",
+          "traits": [
+            "agile"
+          ],
+          "damage": "1d6 slashing"
+        }
+      ],
+      "sameBook": true
+    },
+    "Severed Head": {
+      "source": "LOSK",
+      "hp": 4,
+      "abilities": {
+        "str": 2,
+        "dex": 1,
+        "con": 3,
+        "int": -5,
+        "wis": 0,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 15,
+        "fly": 25
+      },
+      "skill": "none (mindless)",
+      "senses": [
+        "darkvision"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [
+            "finesse"
+          ],
+          "damage": "1d6 piercing"
+        }
+      ],
+      "sameBook": true
+    },
+    "Shadow Hound": {
+      "source": "SoM",
+      "hp": 4,
+      "abilities": {
+        "str": 2,
+        "dex": 3,
+        "con": 1,
+        "int": -4,
+        "wis": 1,
+        "cha": 1
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 30
+      },
+      "skill": "intimidation",
+      "senses": [
+        "darkvision",
+        "scent (imprecise, 30 feet)"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [
+            "finesse"
+          ],
+          "damage": "1d8 piercing"
+        }
+      ],
+      "sameBook": false
+    },
+    "Shark": {
+      "source": "PC1",
+      "hp": 6,
+      "abilities": {
+        "str": 3,
+        "dex": 2,
+        "con": 2,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "swim": 40
+      },
+      "skill": "stealth",
+      "senses": [
+        "blood scent",
+        "scent (imprecise, 60 feet)"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 piercing"
+        }
+      ],
+      "sameBook": true
+    },
+    "Snake": {
+      "source": "PC1",
+      "hp": 6,
+      "abilities": {
+        "str": 3,
+        "dex": 3,
+        "con": 1,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 20,
+        "climb": 20,
+        "swim": 20
+      },
+      "skill": "stealth",
+      "senses": [
+        "low-light vision",
+        "scent (imprecise, 30 feet)"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 piercing"
+        }
+      ],
+      "sameBook": true
+    },
+    "Terror Bird": {
+      "source": "LOTGB",
+      "hp": 8,
+      "abilities": {
+        "str": 3,
+        "dex": 2,
+        "con": 2,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Large"
+      ],
+      "speeds": {
+        "land": 40
+      },
+      "skill": "survival",
+      "senses": [
+        "low-light vision"
+      ],
+      "attacks": [
+        {
+          "name": "beak",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 piercing"
+        },
+        {
+          "name": "talon",
+          "range": "melee",
+          "traits": [
+            "agile"
+          ],
+          "damage": "1d6 piercing"
+        }
+      ],
+      "sameBook": false
+    },
+    "Vulture": {
+      "source": "AoA5",
+      "hp": 6,
+      "abilities": {
+        "str": 2,
+        "dex": 2,
+        "con": 2,
+        "int": -4,
+        "wis": 2,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 10,
+        "fly": 45
+      },
+      "skill": "survival",
+      "senses": [
+        "low-light vision",
+        "scent (imprecise, 30 feet)"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [
+            "finesse"
+          ],
+          "damage": "1d8 piercing"
+        }
+      ],
+      "sameBook": false
+    },
+    "Water Elemental": {
+      "source": "RoE",
+      "hp": 6,
+      "abilities": {
+        "str": 2,
+        "dex": 2,
+        "con": 1,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 15,
+        "swim": 35
+      },
+      "skill": "survival",
+      "senses": [
+        "darkvision"
+      ],
+      "attacks": [
+        {
+          "name": "wave",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 bludgeoning"
+        }
+      ],
+      "sameBook": true
+    },
+    "Water Wraith": {
+      "source": "LOIL",
+      "hp": 6,
+      "abilities": {
+        "str": 3,
+        "dex": 2,
+        "con": 2,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 20,
+        "swim": 25
+      },
+      "skill": "survival",
+      "senses": [],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 piercing"
+        },
+        {
+          "name": "claw",
+          "range": "melee",
+          "traits": [
+            "agile"
+          ],
+          "damage": "1d6 slashing"
+        }
+      ],
+      "sameBook": true
+    },
+    "Wolf": {
+      "source": "PC1",
+      "hp": 6,
+      "abilities": {
+        "str": 2,
+        "dex": 3,
+        "con": 2,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 40
+      },
+      "skill": "survival",
+      "senses": [
+        "low-light vision",
+        "scent (imprecise, 30 feet)"
+      ],
+      "attacks": [
+        {
+          "name": "jaws",
+          "range": "melee",
+          "traits": [
+            "finesse"
+          ],
+          "damage": "1d8 piercing"
+        }
+      ],
+      "sameBook": true
+    },
+    "Wood Elemental": {
+      "source": "RoE",
+      "hp": 8,
+      "abilities": {
+        "str": 2,
+        "dex": 1,
+        "con": 2,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "sizes": [
+        "Small"
+      ],
+      "speeds": {
+        "land": 25,
+        "climb": 25
+      },
+      "skill": "survival",
+      "senses": [
+        "darkvision"
+      ],
+      "attacks": [
+        {
+          "name": "branch",
+          "range": "melee",
+          "traits": [],
+          "damage": "1d8 bludgeoning"
+        }
+      ],
+      "sameBook": true
+    }
+  },
+  "foundryEidolons": {
+    "Aberrant Eidolon": {
+      "tradition": "occult",
+      "traits": "aberration, eidolon",
+      "sizeText": "Medium or Small",
+      "attributes": {
+        "con": 2,
+        "int": 1,
+        "wis": 1,
+        "cha": -1
+      },
+      "presets": [],
+      "skills": "Athletics, Occultism",
+      "senses": "darkvision",
+      "speed": "25 feet",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC"
+    },
+    "Angel Eidolon": {
+      "tradition": "divine",
+      "traits": "angel, celestial, eidolon, holy",
+      "sizeText": "Medium or Small",
+      "attributes": {
+        "con": 1,
+        "int": -1,
+        "wis": 1,
+        "cha": 2
+      },
+      "presets": [],
+      "skills": "Diplomacy, Religion",
+      "senses": "darkvision",
+      "speed": "25 feet",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC"
+    },
+    "Anger Phantom Eidolon": {
+      "tradition": "occult",
+      "traits": "eidolon, ethereal, phantom",
+      "sizeText": "Medium or Small",
+      "attributes": {
+        "con": 3,
+        "int": 0,
+        "wis": -1,
+        "cha": 1
+      },
+      "presets": [],
+      "skills": "Intimidation, Occultism",
+      "senses": "darkvision",
+      "speed": "25 feet",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC"
+    },
+    "Beast Eidolon": {
+      "tradition": "primal",
+      "traits": "beast, eidolon",
+      "sizeText": "Medium",
+      "attributes": {
+        "con": 3,
+        "int": -1,
+        "wis": 1,
+        "cha": 0
+      },
+      "presets": [],
+      "skills": "Intimidation, Nature",
+      "senses": "low-light vision",
+      "speed": "25 feet",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC"
+    },
+    "Construct Eidolon": {
+      "tradition": "arcane",
+      "traits": "astral, construct, eidolon",
+      "sizeText": "Medium",
+      "attributes": {
+        "con": 3,
+        "int": 1,
+        "wis": 0,
+        "cha": -1
+      },
+      "presets": [],
+      "skills": "Arcana, Crafting",
+      "senses": "darkvision",
+      "speed": "25 feet",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL"
+    },
+    "Demon Eidolon": {
+      "tradition": "divine",
+      "traits": "demon, eidolon, fiend, unholy",
+      "sizeText": "Medium or Small",
+      "attributes": {
+        "con": 3,
+        "int": 0,
+        "wis": -1,
+        "cha": 1
+      },
+      "presets": [],
+      "skills": "Intimidation, Religion",
+      "senses": "darkvision",
+      "speed": "25 feet",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC"
+    },
+    "Devotion Phantom Eidolon": {
+      "tradition": "occult",
+      "traits": "eidolon, ethereal, phantom",
+      "sizeText": "Medium or Small",
+      "attributes": {
+        "con": 3,
+        "int": 0,
+        "wis": 0,
+        "cha": 0
+      },
+      "presets": [],
+      "skills": "Medicine, Occultism",
+      "senses": "darkvision",
+      "speed": "25 feet",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC"
+    },
+    "Dragon Eidolon": {
+      "tradition": "choose arcane, divine, occult, or primal",
+      "traits": "astral, dragon, eidolon, and the trait matching the eidolon's tradition",
+      "sizeText": "Medium",
+      "attributes": {
+        "con": 1,
+        "int": 1,
+        "wis": 0,
+        "cha": 1
+      },
+      "presets": [],
+      "skills": "Intimidation and the skill matching the eidolon's tradition (Arcana for arcane, Religion for divine, Occultism for occult, or Nature for primal)",
+      "senses": "darkvision",
+      "speed": "25 feet",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC"
+    },
+    "Elemental Eidolon": {
+      "tradition": "primal",
+      "traits": "eidolon, elemental, and one more (see Elemental Core, below)",
+      "sizeText": "Medium",
+      "attributes": null,
+      "presets": [
+        {
+          "name": "Adaptable Elemental",
+          "str": 1,
+          "dex": 4,
+          "con": 3,
+          "int": 0,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 1,
+          "dexCap": 4
+        },
+        {
+          "name": "Primordial Elemental",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": -1,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 2,
+          "dexCap": 3
+        }
+      ],
+      "skills": "Nature, Survival",
+      "senses": "darkvision",
+      "speed": "25 feet",
+      "title": "Pathfinder Rage of Elements",
+      "license": "OGL"
+    },
+    "Fey Eidolon": {
+      "tradition": "primal (but see Fey Gift Spells below)",
+      "traits": "eidolon, fey",
+      "sizeText": "Small or Medium",
+      "attributes": {
+        "con": 0,
+        "int": 1,
+        "wis": -1,
+        "cha": 3
+      },
+      "presets": [],
+      "skills": "Deception, Nature",
+      "senses": "low-light vision",
+      "speed": "25 feet",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC"
+    },
+    "Ooze Eidolon": {
+      "tradition": "arcane",
+      "traits": "eidolon, ooze",
+      "sizeText": "Medium",
+      "attributes": {
+        "con": 3,
+        "int": -1,
+        "wis": 1,
+        "cha": 0
+      },
+      "presets": [],
+      "skills": "Arcana, Athletics",
+      "senses": "motion sense (precise) 60 feet, no vision",
+      "speed": "20 feet",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC"
+    },
+    "Plant Eidolon": {
+      "tradition": "primal",
+      "traits": "eidolon, plant",
+      "sizeText": "Medium",
+      "attributes": {
+        "con": 3,
+        "int": -1,
+        "wis": 1,
+        "cha": 0
+      },
+      "presets": [],
+      "skills": "Nature, Survival",
+      "senses": "low-light vision",
+      "speed": "25 feet",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC"
+    },
+    "Psychopomp Eidolon": {
+      "tradition": "divine",
+      "traits": "eidolon, monitor, psychopomp",
+      "sizeText": "Medium",
+      "attributes": {
+        "con": 3,
+        "int": 0,
+        "wis": 1,
+        "cha": -1
+      },
+      "presets": [],
+      "skills": "Intimidation, Religion",
+      "senses": "darkvision",
+      "speed": "25 feet",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL"
+    },
+    "Swarm Eidolon": {
+      "tradition": "primal",
+      "traits": "animal, eidolon, swarm",
+      "sizeText": "Medium (condensed) and Large (dispersed)",
+      "attributes": null,
+      "presets": [
+        {
+          "name": "Brazen Swarm",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": 0,
+          "wis": 0,
+          "cha": 0,
+          "acItem": 2,
+          "dexCap": 3
+        },
+        {
+          "name": "Slinking Swarm",
+          "str": 2,
+          "dex": 4,
+          "con": 3,
+          "int": 0,
+          "wis": 1,
+          "cha": -1,
+          "acItem": 1,
+          "dexCap": 4
+        }
+      ],
+      "skills": "Nature, Survival",
+      "senses": "low-light vision",
+      "speed": "25 feet",
+      "title": "Pathfinder Battlecry!",
+      "license": "ORC"
+    },
+    "Undead Eidolon": {
+      "tradition": "divine",
+      "traits": "eidolon, undead",
+      "sizeText": "Medium or Small",
+      "attributes": {
+        "con": 3,
+        "int": -1,
+        "wis": 1,
+        "cha": 0
+      },
+      "presets": [],
+      "skills": "Intimidation, Religion",
+      "senses": "darkvision",
+      "speed": "25 feet",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC"
+    }
+  }
+}

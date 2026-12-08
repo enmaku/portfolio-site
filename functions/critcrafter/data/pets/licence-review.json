@@ -1,0 +1,1867 @@
+{
+  "meta": {
+    "generator": "scripts/critcrafter-pets-extract.mjs",
+    "pins": {
+      "module": {
+        "repo": "TikaelSol/PF2e-Animal-Companions",
+        "sha": "d73c3f6ed507c582a454217c713b3466019f57d6"
+      },
+      "foundry": {
+        "repo": "foundryvtt/pf2e",
+        "sha": "a70593f7d52ba6357c3bdc05c09dcb9d4f2765dc"
+      },
+      "pf2eTools": {
+        "repo": "Pf2eTools/Pf2eTools",
+        "sha": "9fab2be36f4e8f036e868b67c055ebee68d2acc9"
+      }
+    }
+  },
+  "rows": [
+    {
+      "kind": "animalCompanion",
+      "name": "Air Elemental",
+      "title": "Pathfinder Rage of Elements",
+      "license": "OGL",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "OGL",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (RoE)",
+          "license": "OGL",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (RoE)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Ankylosaurus",
+      "title": "Pathfinder #177: Burning Tundra",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Antelope",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Ape",
+      "title": "Pathfinder Player Core",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (PC1)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (PC1)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Arboreal Sapling",
+      "title": "Pathfinder Player Core",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (PC1)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (PC1)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Augdunar",
+      "title": "Pathfinder Lost Omens: Highhelm",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Bacallia",
+      "title": "Pathfinder Lost Omens Shining Kingdoms",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (LOSK)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (LOSK)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Badger",
+      "title": "Pathfinder Player Core",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (PC1)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (PC1)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Bat",
+      "title": "Pathfinder Player Core",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (PC1)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (PC1)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Bear",
+      "title": "Pathfinder Player Core",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (PC1)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (PC1)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Beetle",
+      "title": "Pathfinder Lost Omens: Grand Bazaar",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Bird",
+      "title": "Pathfinder Player Core",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (PC1)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (PC1)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Blood Wolf",
+      "title": "Pathfinder #151: The Show Must go on",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Boar",
+      "title": "Pathfinder Player Core",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (PC1)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (PC1)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Camel",
+      "title": "Pathfinder #149: Against the Scarlet Triad",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Capybara",
+      "title": "Pathfinder Lost Omens: Grand Bazaar",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Cat",
+      "title": "Pathfinder Player Core",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (PC1)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (PC1)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Cave Gecko",
+      "title": "Pathfinder #154: Siege of the Dinosaurs",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Cave Pterosaur",
+      "title": "Pathfinder #154: Siege of the Dinosaurs",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Cephalopod",
+      "title": "Pathfinder Lost Omens High Seas",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Chetamog",
+      "title": "Pathfinder #201: Pactbreaker",
+      "license": "ORC",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Combat Squox",
+      "title": "Starfinder Alien Core",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Cragstone Bear",
+      "title": "Pathfinder Lost Omens Shining Kingdoms",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (LOSK)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (LOSK)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Crocodile",
+      "title": "Pathfinder Player Core",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (PC1)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (PC1)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Draft Lizard",
+      "title": "Pathfinder Lost Omens: Highhelm",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Dromaeosaur",
+      "title": "Pathfinder Player Core",
+      "license": "ORC",
+      "remaster": false,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (PC1)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (PC1)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Durian Crab",
+      "title": "Pathfinder Lost Omens: Tian Xia Character Guide",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Earth Elemental",
+      "title": "Pathfinder Rage of Elements",
+      "license": "OGL",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "OGL",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (RoE)",
+          "license": "OGL",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (RoE)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Elephant",
+      "title": "Pathfinder #177: Burning Tundra",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Elk",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Fiery Leopard",
+      "title": "Pathfinder The Fall of Plaguestone",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "OGL",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Fire Elemental",
+      "title": "Pathfinder Rage of Elements",
+      "license": "OGL",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "OGL",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (RoE)",
+          "license": "OGL",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (RoE)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Flying Squirrel",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Ghost",
+      "title": "Pathfinder Book of the Dead",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "OGL",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Giant Eel",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Giant Frog",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Giant Wasp",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Gibtas",
+      "title": "Pathfinder #164: Hands of the Devil",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Giraffe",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Goat",
+      "title": "Pathfinder Lost Omens: Highhelm",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Goblin Dog",
+      "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Gray Bladeling",
+      "title": "Pathfinder Lost Omens Shining Kingdoms",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (LOSK)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (LOSK)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Griffon",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Hermit Krait",
+      "title": "Pathfinder Lost Omens: Tian Xia Character Guide",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Hippocampus",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Hippogriff",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Horse",
+      "title": "Pathfinder Player Core",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (PC1)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (PC1)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Hyena",
+      "title": "Pathfinder #149: Against the Scarlet Triad",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Iridescent Salamander",
+      "title": "Pathfinder Lost Omens High Seas",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Isgeri Boarhound",
+      "title": "Pathfinder Adventure Path #222: Hellbreakers",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Kangaroo",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Keulia",
+      "title": "Pathfinder Lost Omens Shining Kingdoms",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (LOSK)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (LOSK)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Knurled Worm",
+      "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Legchair",
+      "title": "Pathfinder Lost Omens: Grand Bazaar",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Metal Elemental",
+      "title": "Pathfinder Rage of Elements",
+      "license": "OGL",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "OGL",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (RoE)",
+          "license": "OGL",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (RoE)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Mole",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Mongoose",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Monitor Lizard",
+      "title": "Pathfinder #154: Siege of the Dinosaurs",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Moth",
+      "title": "Pathfinder Lost Omens: Grand Bazaar",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Oozeform Chair",
+      "title": "Pathfinder Treasure Vault (Remastered)",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Orca",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Pangolin",
+      "title": "Pathfinder Lost Omens: Grand Bazaar",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Pufferfish",
+      "title": "Pathfinder Lost Omens High Seas",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Ravenous Drake",
+      "title": "Starfinder Alien Core",
+      "license": "ORC",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Regal Toad",
+      "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Rhinoceros",
+      "title": "Pathfinder #177: Burning Tundra",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Riding Dragonet",
+      "title": "Pathfinder Lost Omens Draconic Codex",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Riding Drake",
+      "title": "Pathfinder Player Core",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (PC1)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (PC1)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Riding Tarantula",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Roc",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Rootball Chair",
+      "title": "Pathfinder Treasure Vault (Remastered)",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Salamander",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Scorpion",
+      "title": "Pathfinder Player Core",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (PC1)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (PC1)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Severed Head",
+      "title": "Pathfinder Lost Omens Shining Kingdoms",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (LOSK)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (LOSK)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Shadow Hound",
+      "title": "Pathfinder: Secrets of Magic",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Shark",
+      "title": "Pathfinder Player Core",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (PC1)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (PC1)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Shotalashu",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Silt Frog",
+      "title": "Pathfinder Lost Omens High Seas",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Skeletal Bird of Prey",
+      "title": "Pathfinder #181: Zombie Feast",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Skeletal Constrictor",
+      "title": "Pathfinder #181: Zombie Feast",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Skeletal Mount",
+      "title": "Pathfinder Book of the Dead",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "OGL",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Skeletal Servant",
+      "title": "Pathfinder Book of the Dead",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "OGL",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Snake",
+      "title": "Pathfinder Player Core",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (PC1)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (PC1)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Sundaflora",
+      "title": "Pathfinder Lost Omens: Tian Xia Character Guide",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Terror Bird",
+      "title": "Pathfinder Lost Omens: Grand Bazaar",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Thorngrip Shuffler",
+      "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Thruneosaurus Rex",
+      "title": "Pathfinder Adventure Path #223: Hell's Destiny",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Tikar Urchinpad",
+      "title": "Pathfinder Lost Omens: Tian Xia Character Guide",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Triceratops",
+      "title": "Pathfinder #177: Burning Tundra",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Tyrannosaurus",
+      "title": "Pathfinder #177: Burning Tundra",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Ulgrem-Lurann",
+      "title": "Pathfinder Lost Omens: Monsters of Myth",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "OGL",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Umbrella Mushroom",
+      "title": "Pathfinder: Howl of the Wild",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Undead Hand",
+      "title": "Pathfinder #181: Zombie Feast",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Vampiric Animal",
+      "title": "Pathfinder Book of the Dead",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "OGL",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Vulture",
+      "title": "Pathfinder #149: Against the Scarlet Triad",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "War Pig",
+      "title": "Pathfinder Adventure Path #208: Hoof, Cinder, and Storm",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Water Elemental",
+      "title": "Pathfinder Rage of Elements",
+      "license": "OGL",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "OGL",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (RoE)",
+          "license": "OGL",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (RoE)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Water Wraith",
+      "title": "Pathfinder Lost Omens: Impossible Lands",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "OGL",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (LOIL)",
+          "license": "OGL",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (LOIL)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Wolf",
+      "title": "Pathfinder Player Core",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "ORC",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (PC1)",
+          "license": "ORC",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (PC1)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Wood Elemental",
+      "title": "Pathfinder Rage of Elements",
+      "license": "OGL",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "OGL",
+          "agrees": true
+        },
+        {
+          "source": "Pf2eTools row (RoE)",
+          "license": "OGL",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Pf2eTools row (RoE)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Wyvern",
+      "title": "Pathfinder #209: Destroyer's Doom",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Yzobu",
+      "title": "Pathfinder Lost Omens: Tian Xia Character Guide",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Yzobu (Infernal Inheritance)",
+      "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Zombie",
+      "title": "Pathfinder Book of the Dead",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "OGL",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence)"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Zombie Carrion Bird",
+      "title": "Pathfinder #181: Zombie Feast",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "animalCompanion",
+      "name": "Zombie Mount",
+      "title": "Pathfinder #181: Zombie Feast",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "module tag only; book not in Pf2eTools sources.json, no Foundry row"
+    },
+    {
+      "kind": "eidolon",
+      "name": "Aberrant Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Foundry Aberrant Eidolon class feature",
+          "license": "ORC",
+          "title": "Pathfinder Impossible Magic",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Foundry Aberrant Eidolon class feature"
+    },
+    {
+      "kind": "eidolon",
+      "name": "Angel Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Foundry Angel Eidolon class feature",
+          "license": "ORC",
+          "title": "Pathfinder Impossible Magic",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Foundry Angel Eidolon class feature"
+    },
+    {
+      "kind": "eidolon",
+      "name": "Anger Phantom Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Foundry Anger Phantom Eidolon class feature",
+          "license": "ORC",
+          "title": "Pathfinder Impossible Magic",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Foundry Anger Phantom Eidolon class feature"
+    },
+    {
+      "kind": "eidolon",
+      "name": "Beast Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Foundry Beast Eidolon class feature",
+          "license": "ORC",
+          "title": "Pathfinder Impossible Magic",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Foundry Beast Eidolon class feature"
+    },
+    {
+      "kind": "eidolon",
+      "name": "Construct Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "OGL",
+          "agrees": true
+        },
+        {
+          "source": "Foundry Construct Eidolon class feature",
+          "license": "OGL",
+          "title": "Pathfinder Secrets of Magic",
+          "agrees": true
+        },
+        {
+          "source": "module tag",
+          "license": "ORC",
+          "title": "Pathfinder Impossible Magic",
+          "agrees": false
+        }
+      ],
+      "verdict": "corrected",
+      "note": "module tag \"Pathfinder Impossible Magic\" / ORC replaced by Foundry's publication"
+    },
+    {
+      "kind": "eidolon",
+      "name": "Demon Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Foundry Demon Eidolon class feature",
+          "license": "ORC",
+          "title": "Pathfinder Impossible Magic",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Foundry Demon Eidolon class feature"
+    },
+    {
+      "kind": "eidolon",
+      "name": "Devotion Phantom Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Foundry Devotion Phantom Eidolon class feature",
+          "license": "ORC",
+          "title": "Pathfinder Impossible Magic",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Foundry Devotion Phantom Eidolon class feature"
+    },
+    {
+      "kind": "eidolon",
+      "name": "Dragon Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Foundry Dragon Eidolon class feature",
+          "license": "ORC",
+          "title": "Pathfinder Impossible Magic",
+          "agrees": true
+        },
+        {
+          "source": "module tag",
+          "license": "OGL",
+          "title": "Pathfinder Secrets of Magic",
+          "agrees": false
+        }
+      ],
+      "verdict": "corrected",
+      "note": "module tag \"Pathfinder Secrets of Magic\" / OGL replaced by Foundry's publication"
+    },
+    {
+      "kind": "eidolon",
+      "name": "Elemental Eidolon",
+      "title": "Pathfinder Rage of Elements",
+      "license": "OGL",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "OGL",
+          "agrees": true
+        },
+        {
+          "source": "Foundry Elemental Eidolon class feature",
+          "license": "OGL",
+          "title": "Pathfinder Rage of Elements",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Pf2eTools sources.json (book licence); Foundry Elemental Eidolon class feature"
+    },
+    {
+      "kind": "eidolon",
+      "name": "Fey Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Foundry Fey Eidolon class feature",
+          "license": "ORC",
+          "title": "Pathfinder Impossible Magic",
+          "agrees": true
+        },
+        {
+          "source": "module tag",
+          "license": "OGL",
+          "title": "Pathfinder Secrets of Magic",
+          "agrees": false
+        }
+      ],
+      "verdict": "corrected",
+      "note": "module tag \"Pathfinder Secrets of Magic\" / OGL replaced by Foundry's publication"
+    },
+    {
+      "kind": "eidolon",
+      "name": "Ooze Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Foundry Ooze Eidolon class feature",
+          "license": "ORC",
+          "title": "Pathfinder Impossible Magic",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Foundry Ooze Eidolon class feature"
+    },
+    {
+      "kind": "eidolon",
+      "name": "Plant Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Foundry Plant Eidolon class feature",
+          "license": "ORC",
+          "title": "Pathfinder Impossible Magic",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Foundry Plant Eidolon class feature"
+    },
+    {
+      "kind": "eidolon",
+      "name": "Psychopomp Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "remaster": false,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "OGL",
+          "agrees": true
+        },
+        {
+          "source": "Foundry Psychopomp Eidolon class feature",
+          "license": "OGL",
+          "title": "Pathfinder Secrets of Magic",
+          "agrees": true
+        },
+        {
+          "source": "module tag",
+          "license": "ORC",
+          "title": "Pathfinder Impossible Magic",
+          "agrees": false
+        }
+      ],
+      "verdict": "corrected",
+      "note": "module tag \"Pathfinder Impossible Magic\" / ORC replaced by Foundry's publication"
+    },
+    {
+      "kind": "eidolon",
+      "name": "Swarm Eidolon",
+      "title": "Pathfinder Battlecry!",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Foundry Swarm Eidolon class feature",
+          "license": "ORC",
+          "title": "Pathfinder Battlecry!",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Foundry Swarm Eidolon class feature"
+    },
+    {
+      "kind": "eidolon",
+      "name": "Undead Eidolon",
+      "title": "Pathfinder Impossible Magic",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Foundry Undead Eidolon class feature",
+          "license": "ORC",
+          "title": "Pathfinder Impossible Magic",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Foundry Undead Eidolon class feature"
+    },
+    {
+      "kind": "legacyEidolon",
+      "name": "Elemental Eidolon",
+      "title": "Pathfinder Rage of Elements",
+      "license": "OGL",
+      "remaster": null,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "tag from Pf2eTools sources.json only"
+    },
+    {
+      "kind": "legacyEidolon",
+      "name": "Undead Eidolon",
+      "title": "Pathfinder Book of the Dead",
+      "license": "OGL",
+      "remaster": null,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "tag from Pf2eTools sources.json only"
+    },
+    {
+      "kind": "legacyEidolon",
+      "name": "Angel Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "remaster": null,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "tag from Pf2eTools sources.json only"
+    },
+    {
+      "kind": "legacyEidolon",
+      "name": "Anger Phantom Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "remaster": null,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "tag from Pf2eTools sources.json only"
+    },
+    {
+      "kind": "legacyEidolon",
+      "name": "Beast Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "remaster": null,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "tag from Pf2eTools sources.json only"
+    },
+    {
+      "kind": "legacyEidolon",
+      "name": "Construct Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "remaster": null,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "tag from Pf2eTools sources.json only"
+    },
+    {
+      "kind": "legacyEidolon",
+      "name": "Demon Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "remaster": null,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "tag from Pf2eTools sources.json only"
+    },
+    {
+      "kind": "legacyEidolon",
+      "name": "Devotion Phantom Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "remaster": null,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "tag from Pf2eTools sources.json only"
+    },
+    {
+      "kind": "legacyEidolon",
+      "name": "Dragon Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "remaster": null,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "tag from Pf2eTools sources.json only"
+    },
+    {
+      "kind": "legacyEidolon",
+      "name": "Fey Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "remaster": null,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "tag from Pf2eTools sources.json only"
+    },
+    {
+      "kind": "legacyEidolon",
+      "name": "Plant Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "remaster": null,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "tag from Pf2eTools sources.json only"
+    },
+    {
+      "kind": "legacyEidolon",
+      "name": "Psychopomp Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "remaster": null,
+      "checks": [],
+      "verdict": "single-source",
+      "note": "tag from Pf2eTools sources.json only"
+    },
+    {
+      "kind": "construct",
+      "name": "Prototype Construct",
+      "title": "Pathfinder Guns & Gears",
+      "license": "ORC",
+      "remaster": true,
+      "checks": [
+        {
+          "source": "Pf2eTools sources.json (book licence)",
+          "license": "OGL",
+          "agrees": false
+        },
+        {
+          "source": "Foundry Prototype Companion feat",
+          "license": "ORC",
+          "title": "Pathfinder Guns & Gears",
+          "agrees": true
+        }
+      ],
+      "verdict": "confirmed",
+      "note": "Foundry Prototype Companion feat (advisory: Pf2eTools sources.json (book licence) says OGL, an earlier edition of the book)"
+    }
+  ]
+}

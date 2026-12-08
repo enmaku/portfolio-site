@@ -8,6 +8,27 @@ The consolidated "Rules text licence" notice carries: the ORC notice, the OGL 1.
 
 The Section 15 list in the notice is a baseline (Pathfinder Core Rulebook, Second Edition). The owner or counsel should confirm it is the complete list required for the OGL-tagged legacy entries shipped.
 
+## Pet base tables: Section 15 list (generated)
+
+The OGL-tagged pet base-table rows (`functions/critcrafter/data/pets/`) come from these books. `scripts/critcrafter-pets-extract.mjs` rewrites the list between the markers from the distinct OGL `title`s whenever it runs, collapsing spelling variants of one book (for example "Pathfinder: Secrets of Magic" and "Pathfinder Secrets of Magic") to the most frequent spelling. `aboutContent.test.js` fails when this list and `PET_OGL_BOOKS` in `aboutContent.js` (which feeds the notice's Section 15 line) disagree, so after a re-run merge any new title into `PET_OGL_BOOKS`. The per-row tag review is `pets-licence-review.md`.
+
+<!-- pets-section-15:start -->
+- Pathfinder #149: Against the Scarlet Triad
+- Pathfinder #151: The Show Must go on
+- Pathfinder #154: Siege of the Dinosaurs
+- Pathfinder #164: Hands of the Devil
+- Pathfinder #177: Burning Tundra
+- Pathfinder #181: Zombie Feast
+- Pathfinder Book of the Dead
+- Pathfinder Lost Omens: Grand Bazaar
+- Pathfinder Lost Omens: Highhelm
+- Pathfinder Lost Omens: Impossible Lands
+- Pathfinder Lost Omens: Monsters of Myth
+- Pathfinder Rage of Elements
+- Pathfinder Secrets of Magic
+- Pathfinder The Fall of Plaguestone
+<!-- pets-section-15:end -->
+
 ## Counsel caveat (open)
 
 Counsel has not reviewed: (1) the ORC share-alike boundary for rewritten or derived text, and (2) Archives of Nethys' compilation layer (alias pairs fetched server-side at ingest). The notice says so explicitly. The caveat ships with the notice and is removed only when a review is recorded here.
