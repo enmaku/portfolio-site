@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "corpus": {
+    "sha": "sample-pets"
+  },
+  "warnings": [],
+  "header": {
+    "name": "Sample Captain",
+    "level": 3,
+    "ancestry": "Human",
+    "classLine": "Sample",
+    "hp": {
+      "value": 38,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 38,
+          "type": "base"
+        }
+      ]
+    },
+    "perception": {
+      "value": 7,
+      "breakdown": [
+        {
+          "label": "Wisdom",
+          "amount": 2,
+          "type": "ability"
+        },
+        {
+          "label": "Trained",
+          "amount": 2,
+          "type": "proficiency"
+        },
+        {
+          "label": "Level",
+          "amount": 3,
+          "type": "level"
+        }
+      ]
+    },
+    "speed": {
+      "value": 25,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 25,
+          "type": "base"
+        }
+      ]
+    },
+    "unarmoredAc": {
+      "value": 16,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 10,
+          "type": "base"
+        },
+        {
+          "label": "Dexterity",
+          "amount": 3,
+          "type": "ability"
+        },
+        {
+          "label": "Level",
+          "amount": 3,
+          "type": "level"
+        }
+      ]
+    }
+  },
+  "stats": {
+    "abilities": [
+      {
+        "id": "str",
+        "score": 12,
+        "mod": 1
+      }
+    ],
+    "saves": [
+      {
+        "id": "fortitude",
+        "name": "Fortitude",
+        "rank": "T",
+        "bonus": {
+          "value": 7,
+          "breakdown": [
+            {
+              "label": "Constitution",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 3,
+              "type": "level"
+            }
+          ]
+        }
+      }
+    ],
+    "classDc": {
+      "value": 15,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 10,
+          "type": "base"
+        },
+        {
+          "label": "Trained",
+          "amount": 2,
+          "type": "proficiency"
+        },
+        {
+          "label": "Level",
+          "amount": 3,
+          "type": "level"
+        }
+      ]
+    }
+  },
+  "skills": [],
+  "gear": {
+    "bulk": {
+      "value": 0,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 0,
+          "type": "base"
+        }
+      ],
+      "encumberedAt": 6,
+      "max": 11
+    },
+    "weapons": [],
+    "shields": [],
+    "armor": [],
+    "consumables": [],
+    "gear": []
+  },
+  "spells": {
+    "casters": [],
+    "focus": null,
+    "rituals": []
+  },
+  "actions": {
+    "groups": []
+  },
+  "features": {
+    "groups": []
+  },
+  "pets": [
+    {
+      "key": "pets:follower#1",
+      "kind": "follower",
+      "title": "Follower",
+      "subtitle": null,
+      "repairOnly": false,
+      "hp": null,
+      "sharedHp": false,
+      "ac": null,
+      "acFromMaster": false,
+      "perception": null,
+      "saves": {
+        "fortitude": null,
+        "reflex": null,
+        "will": null
+      },
+      "abilityMods": [],
+      "speeds": [],
+      "size": null,
+      "senses": [],
+      "skills": [],
+      "attacks": [],
+      "abilities": [
+        {
+          "key": "petAbilities:follower-feat#1",
+          "name": "Veteran Follower",
+          "kind": "feat",
+          "traits": [],
+          "cost": {
+            "kind": null
+          },
+          "rules": {
+            "html": "<p>Your follower gains better proficiency.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Pathfinder Player Core"
+          },
+          "aonUrl": null,
+          "tag": null
+        }
+      ],
+      "equipment": [],
+      "presets": [],
+      "note": "numbers not available",
+      "credit": null
+    }
+  ]
+}
