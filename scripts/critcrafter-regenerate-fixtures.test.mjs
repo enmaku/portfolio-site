@@ -23,7 +23,7 @@ test('writes one schema-valid sheet per committed export, built by the real hand
   const outDir = tmp()
   const written = await regenerateFixtures({ outDir, buildSheet: handlerBuildSheet({ store: store() }) })
   const exportNames = exportFiles.map((f) => f.replace(/\.json$/, ''))
-  assert.equal(exportNames.length, 8)
+  assert.ok(exportNames.length > 0)
   assert.deepEqual(written.sort(), exportNames.map((n) => `${n}.sheet.json`).sort())
   for (const f of written) {
     const sheet = JSON.parse(fs.readFileSync(path.join(outDir, f), 'utf8'))

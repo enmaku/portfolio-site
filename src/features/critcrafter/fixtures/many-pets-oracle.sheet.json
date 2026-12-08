@@ -1,0 +1,5701 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "corpus": {
+    "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "warnings": [
+    {
+      "code": "other_spells_no_dc",
+      "path": "spells.casters[1]",
+      "detail": "\"Other Spells (Staves etc)\" has no reliable proficiency, so no spell attack or DC"
+    }
+  ],
+  "header": {
+    "name": "Fixture",
+    "level": 7,
+    "ancestry": "Anadi",
+    "heritage": "Polychromatic Anadi",
+    "classLine": "Oracle",
+    "background": "Academic (Nature)",
+    "deity": "Grandmother Spider",
+    "size": "Small",
+    "languages": [
+      "Anadi",
+      "Chthonian",
+      "Common",
+      "Diabolic",
+      "Draconic",
+      "Dwarven",
+      "Elven",
+      "Gnomish",
+      "Goblin",
+      "Halfling",
+      "Necril",
+      "Orcish",
+      "Bellflower code"
+    ],
+    "hp": {
+      "value": 64,
+      "breakdown": [
+        {
+          "label": "Ancestry HP",
+          "amount": 8,
+          "type": "base"
+        },
+        {
+          "label": "Class HP (8 x level 7)",
+          "amount": 56,
+          "type": "base"
+        },
+        {
+          "label": "Constitution (+0 x level 7)",
+          "amount": 0,
+          "type": "ability"
+        }
+      ]
+    },
+    "perception": {
+      "value": 11,
+      "breakdown": [
+        {
+          "label": "Wisdom",
+          "amount": 2,
+          "type": "ability"
+        },
+        {
+          "label": "Trained",
+          "amount": 2,
+          "type": "proficiency"
+        },
+        {
+          "label": "Level",
+          "amount": 7,
+          "type": "level"
+        }
+      ]
+    },
+    "speed": {
+      "value": 25,
+      "breakdown": [
+        {
+          "label": "Base speed",
+          "amount": 25,
+          "type": "base"
+        }
+      ]
+    },
+    "unarmoredAc": {
+      "value": 22,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 10,
+          "type": "base"
+        },
+        {
+          "label": "Dexterity",
+          "amount": 2,
+          "type": "ability"
+        },
+        {
+          "label": "Trained",
+          "amount": 2,
+          "type": "proficiency"
+        },
+        {
+          "label": "Level",
+          "amount": 7,
+          "type": "level"
+        },
+        {
+          "label": "Item bonus",
+          "amount": 1,
+          "type": "item"
+        }
+      ]
+    }
+  },
+  "stats": {
+    "abilities": [
+      {
+        "id": "str",
+        "score": 10,
+        "mod": 0
+      },
+      {
+        "id": "dex",
+        "score": 14,
+        "mod": 2
+      },
+      {
+        "id": "con",
+        "score": 10,
+        "mod": 0
+      },
+      {
+        "id": "int",
+        "score": 18,
+        "mod": 4
+      },
+      {
+        "id": "wis",
+        "score": 14,
+        "mod": 2
+      },
+      {
+        "id": "cha",
+        "score": 19,
+        "mod": 4
+      }
+    ],
+    "saves": [
+      {
+        "id": "fortitude",
+        "name": "Fortitude",
+        "rank": "T",
+        "bonus": {
+          "value": 10,
+          "breakdown": [
+            {
+              "label": "Constitution",
+              "amount": 0,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 7,
+              "type": "level"
+            },
+            {
+              "label": "Item Bonus",
+              "amount": 1,
+              "type": "item"
+            }
+          ]
+        }
+      },
+      {
+        "id": "reflex",
+        "name": "Reflex",
+        "rank": "T",
+        "bonus": {
+          "value": 12,
+          "breakdown": [
+            {
+              "label": "Dexterity",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 7,
+              "type": "level"
+            },
+            {
+              "label": "Item Bonus",
+              "amount": 1,
+              "type": "item"
+            }
+          ]
+        }
+      },
+      {
+        "id": "will",
+        "name": "Will",
+        "rank": "M",
+        "bonus": {
+          "value": 16,
+          "breakdown": [
+            {
+              "label": "Wisdom",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Master",
+              "amount": 6,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 7,
+              "type": "level"
+            },
+            {
+              "label": "Item Bonus",
+              "amount": 1,
+              "type": "item"
+            }
+          ]
+        }
+      }
+    ],
+    "classDc": {
+      "value": 23,
+      "breakdown": [
+        {
+          "label": "Base",
+          "amount": 10,
+          "type": "base"
+        },
+        {
+          "label": "Charisma",
+          "amount": 4,
+          "type": "ability"
+        },
+        {
+          "label": "Trained",
+          "amount": 2,
+          "type": "proficiency"
+        },
+        {
+          "label": "Level",
+          "amount": 7,
+          "type": "level"
+        }
+      ]
+    }
+  },
+  "skills": [
+    {
+      "key": "skills:acrobatics#1",
+      "name": "Acrobatics",
+      "ability": "dex",
+      "rank": "U",
+      "bonus": {
+        "value": 2,
+        "breakdown": [
+          {
+            "label": "Dexterity",
+            "amount": 2,
+            "type": "ability"
+          },
+          {
+            "label": "Untrained",
+            "amount": 0,
+            "type": "proficiency"
+          }
+        ],
+        "actions": [
+          {
+            "key": "skillactions:acrobatics:maneuver-in-flight#1",
+            "name": "Maneuver in Flight",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Maneuver in Flight text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Maneuver%20in%20Flight"
+          },
+          {
+            "key": "skillactions:acrobatics:balance#1",
+            "name": "Balance",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Balance text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Balance"
+          },
+          {
+            "key": "skillactions:acrobatics:squeeze#1",
+            "name": "Squeeze",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Squeeze text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Squeeze"
+          },
+          {
+            "key": "skillactions:acrobatics:tumble-through#1",
+            "name": "Tumble Through",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Tumble Through text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Tumble%20Through"
+          }
+        ]
+      },
+      "lore": false
+    },
+    {
+      "key": "skills:arcana#1",
+      "name": "Arcana",
+      "ability": "int",
+      "rank": "U",
+      "bonus": {
+        "value": 4,
+        "breakdown": [
+          {
+            "label": "Intelligence",
+            "amount": 4,
+            "type": "ability"
+          },
+          {
+            "label": "Untrained",
+            "amount": 0,
+            "type": "proficiency"
+          }
+        ],
+        "actions": [
+          {
+            "key": "skillactions:arcana:borrow-an-arcane-spell#1",
+            "name": "Borrow an Arcane Spell",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Borrow an Arcane Spell text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Borrow%20an%20Arcane%20Spell"
+          },
+          {
+            "key": "skillactions:arcana:decipher-writing#1",
+            "name": "Decipher Writing",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Decipher Writing text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Decipher%20Writing"
+          },
+          {
+            "key": "skillactions:arcana:learn-a-spell#1",
+            "name": "Learn a Spell",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Learn a Spell text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Learn%20a%20Spell"
+          },
+          {
+            "key": "skillactions:arcana:recall-knowledge#1",
+            "name": "Recall Knowledge",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Recall Knowledge text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Recall%20Knowledge"
+          },
+          {
+            "key": "skillactions:arcana:identify-magic#1",
+            "name": "Identify Magic",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Identify Magic text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Identify%20Magic"
+          }
+        ]
+      },
+      "lore": false
+    },
+    {
+      "key": "skills:athletics#1",
+      "name": "Athletics",
+      "ability": "str",
+      "rank": "U",
+      "bonus": {
+        "value": 0,
+        "breakdown": [
+          {
+            "label": "Strength",
+            "amount": 0,
+            "type": "ability"
+          },
+          {
+            "label": "Untrained",
+            "amount": 0,
+            "type": "proficiency"
+          }
+        ],
+        "actions": [
+          {
+            "key": "skillactions:athletics:disarm#1",
+            "name": "Disarm",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Disarm text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Disarm"
+          },
+          {
+            "key": "skillactions:athletics:high-jump#1",
+            "name": "High Jump",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>High Jump text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=High%20Jump"
+          },
+          {
+            "key": "skillactions:athletics:long-jump#1",
+            "name": "Long Jump",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Long Jump text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Long%20Jump"
+          },
+          {
+            "key": "skillactions:athletics:force-open#1",
+            "name": "Force Open",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Force Open text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Force%20Open"
+          },
+          {
+            "key": "skillactions:athletics:grapple#1",
+            "name": "Grapple",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Grapple text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Grapple"
+          },
+          {
+            "key": "skillactions:athletics:reposition#1",
+            "name": "Reposition",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Reposition text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Reposition"
+          },
+          {
+            "key": "skillactions:athletics:swim#1",
+            "name": "Swim",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Swim text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Swim"
+          },
+          {
+            "key": "skillactions:athletics:trip#1",
+            "name": "Trip",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Trip text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Trip"
+          },
+          {
+            "key": "skillactions:athletics:climb#1",
+            "name": "Climb",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Climb text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Climb"
+          },
+          {
+            "key": "skillactions:athletics:shove#1",
+            "name": "Shove",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Shove text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Shove"
+          }
+        ]
+      },
+      "lore": false
+    },
+    {
+      "key": "skills:crafting#1",
+      "name": "Crafting",
+      "ability": "int",
+      "rank": "T",
+      "bonus": {
+        "value": 13,
+        "breakdown": [
+          {
+            "label": "Intelligence",
+            "amount": 4,
+            "type": "ability"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          }
+        ],
+        "actions": [
+          {
+            "key": "skillactions:crafting:repair#1",
+            "name": "Repair",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Repair text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Repair"
+          },
+          {
+            "key": "skillactions:crafting:identify-alchemy#1",
+            "name": "Identify Alchemy",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Identify Alchemy text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Identify%20Alchemy"
+          },
+          {
+            "key": "skillactions:crafting:craft#1",
+            "name": "Craft",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Craft text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Craft"
+          },
+          {
+            "key": "skillactions:crafting:earn-income#1",
+            "name": "Earn Income",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Earn Income text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Earn%20Income"
+          }
+        ]
+      },
+      "lore": false
+    },
+    {
+      "key": "skills:deception#1",
+      "name": "Deception",
+      "ability": "cha",
+      "rank": "T",
+      "bonus": {
+        "value": 13,
+        "breakdown": [
+          {
+            "label": "Charisma",
+            "amount": 4,
+            "type": "ability"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          }
+        ],
+        "actions": [
+          {
+            "key": "skillactions:deception:create-a-diversion#1",
+            "name": "Create a Diversion",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Create a Diversion text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Create%20a%20Diversion"
+          },
+          {
+            "key": "skillactions:deception:lie#1",
+            "name": "Lie",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Lie text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Lie"
+          },
+          {
+            "key": "skillactions:deception:feint#1",
+            "name": "Feint",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Feint text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Feint"
+          },
+          {
+            "key": "skillactions:deception:impersonate#1",
+            "name": "Impersonate",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Impersonate text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Impersonate"
+          }
+        ]
+      },
+      "lore": false
+    },
+    {
+      "key": "skills:diplomacy#1",
+      "name": "Diplomacy",
+      "ability": "cha",
+      "rank": "E",
+      "bonus": {
+        "value": 16,
+        "breakdown": [
+          {
+            "label": "Charisma",
+            "amount": 4,
+            "type": "ability"
+          },
+          {
+            "label": "Expert",
+            "amount": 4,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          },
+          {
+            "label": "Item Bonus",
+            "amount": 1,
+            "type": "item"
+          }
+        ],
+        "actions": [
+          {
+            "key": "skillactions:diplomacy:gather-information#1",
+            "name": "Gather Information",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Gather Information text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Gather%20Information"
+          },
+          {
+            "key": "skillactions:diplomacy:make-an-impression#1",
+            "name": "Make an Impression",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Make an Impression text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Make%20an%20Impression"
+          },
+          {
+            "key": "skillactions:diplomacy:request#1",
+            "name": "Request",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Request text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Request"
+          }
+        ]
+      },
+      "lore": false
+    },
+    {
+      "key": "skills:intimidation#1",
+      "name": "Intimidation",
+      "ability": "cha",
+      "rank": "T",
+      "bonus": {
+        "value": 13,
+        "breakdown": [
+          {
+            "label": "Charisma",
+            "amount": 4,
+            "type": "ability"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          }
+        ],
+        "actions": [
+          {
+            "key": "skillactions:intimidation:coerce#1",
+            "name": "Coerce",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Coerce text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Coerce"
+          },
+          {
+            "key": "skillactions:intimidation:demoralize#1",
+            "name": "Demoralize",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Demoralize text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Demoralize"
+          }
+        ]
+      },
+      "lore": false
+    },
+    {
+      "key": "skills:medicine#1",
+      "name": "Medicine",
+      "ability": "wis",
+      "rank": "E",
+      "bonus": {
+        "value": 13,
+        "breakdown": [
+          {
+            "label": "Wisdom",
+            "amount": 2,
+            "type": "ability"
+          },
+          {
+            "label": "Expert",
+            "amount": 4,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          }
+        ],
+        "actions": [
+          {
+            "key": "skillactions:medicine:treat-poison#1",
+            "name": "Treat Poison",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Treat Poison text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Treat%20Poison"
+          },
+          {
+            "key": "skillactions:medicine:treat-wounds#1",
+            "name": "Treat Wounds",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Treat Wounds text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Treat%20Wounds"
+          },
+          {
+            "key": "skillactions:medicine:treat-disease#1",
+            "name": "Treat Disease",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Treat Disease text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Treat%20Disease"
+          },
+          {
+            "key": "skillactions:medicine:administer-first-aid#1",
+            "name": "Administer First Aid",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Administer First Aid text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Administer%20First%20Aid"
+          }
+        ]
+      },
+      "lore": false
+    },
+    {
+      "key": "skills:nature#1",
+      "name": "Nature",
+      "ability": "wis",
+      "rank": "E",
+      "bonus": {
+        "value": 13,
+        "breakdown": [
+          {
+            "label": "Wisdom",
+            "amount": 2,
+            "type": "ability"
+          },
+          {
+            "label": "Expert",
+            "amount": 4,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          }
+        ],
+        "actions": [
+          {
+            "key": "skillactions:nature:learn-a-spell#1",
+            "name": "Learn a Spell",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Learn a Spell text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Learn%20a%20Spell"
+          },
+          {
+            "key": "skillactions:nature:recall-knowledge#1",
+            "name": "Recall Knowledge",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Recall Knowledge text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Recall%20Knowledge"
+          },
+          {
+            "key": "skillactions:nature:command-an-animal#1",
+            "name": "Command an Animal",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Command an Animal text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Command%20an%20Animal"
+          },
+          {
+            "key": "skillactions:nature:identify-magic#1",
+            "name": "Identify Magic",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Identify Magic text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Identify%20Magic"
+          }
+        ]
+      },
+      "lore": false
+    },
+    {
+      "key": "skills:occultism#1",
+      "name": "Occultism",
+      "ability": "int",
+      "rank": "U",
+      "bonus": {
+        "value": 4,
+        "breakdown": [
+          {
+            "label": "Intelligence",
+            "amount": 4,
+            "type": "ability"
+          },
+          {
+            "label": "Untrained",
+            "amount": 0,
+            "type": "proficiency"
+          }
+        ],
+        "actions": [
+          {
+            "key": "skillactions:occultism:learn-a-spell#1",
+            "name": "Learn a Spell",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Learn a Spell text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Learn%20a%20Spell"
+          },
+          {
+            "key": "skillactions:occultism:recall-knowledge#1",
+            "name": "Recall Knowledge",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Recall Knowledge text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Recall%20Knowledge"
+          },
+          {
+            "key": "skillactions:occultism:identify-magic#1",
+            "name": "Identify Magic",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Identify Magic text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Identify%20Magic"
+          }
+        ]
+      },
+      "lore": false
+    },
+    {
+      "key": "skills:performance#1",
+      "name": "Performance",
+      "ability": "cha",
+      "rank": "T",
+      "bonus": {
+        "value": 13,
+        "breakdown": [
+          {
+            "label": "Charisma",
+            "amount": 4,
+            "type": "ability"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          }
+        ],
+        "actions": [
+          {
+            "key": "skillactions:performance:perform#1",
+            "name": "Perform",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Perform text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Perform"
+          },
+          {
+            "key": "skillactions:performance:earn-income#1",
+            "name": "Earn Income",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Earn Income text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Earn%20Income"
+          }
+        ]
+      },
+      "lore": false
+    },
+    {
+      "key": "skills:religion#1",
+      "name": "Religion",
+      "ability": "wis",
+      "rank": "T",
+      "bonus": {
+        "value": 11,
+        "breakdown": [
+          {
+            "label": "Wisdom",
+            "amount": 2,
+            "type": "ability"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          }
+        ],
+        "actions": [
+          {
+            "key": "skillactions:religion:learn-a-spell#1",
+            "name": "Learn a Spell",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Learn a Spell text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Learn%20a%20Spell"
+          },
+          {
+            "key": "skillactions:religion:recall-knowledge#1",
+            "name": "Recall Knowledge",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Recall Knowledge text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Recall%20Knowledge"
+          },
+          {
+            "key": "skillactions:religion:identify-magic#1",
+            "name": "Identify Magic",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Identify Magic text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Identify%20Magic"
+          }
+        ]
+      },
+      "lore": false
+    },
+    {
+      "key": "skills:society#1",
+      "name": "Society",
+      "ability": "int",
+      "rank": "E",
+      "bonus": {
+        "value": 15,
+        "breakdown": [
+          {
+            "label": "Intelligence",
+            "amount": 4,
+            "type": "ability"
+          },
+          {
+            "label": "Expert",
+            "amount": 4,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          }
+        ],
+        "actions": [
+          {
+            "key": "skillactions:society:decipher-writing#1",
+            "name": "Decipher Writing",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Decipher Writing text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Decipher%20Writing"
+          },
+          {
+            "key": "skillactions:society:recall-knowledge#1",
+            "name": "Recall Knowledge",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Recall Knowledge text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Recall%20Knowledge"
+          },
+          {
+            "key": "skillactions:society:subsist#1",
+            "name": "Subsist",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Subsist text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Subsist"
+          },
+          {
+            "key": "skillactions:society:create-forgery#1",
+            "name": "Create Forgery",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Create Forgery text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Create%20Forgery"
+          }
+        ]
+      },
+      "lore": false
+    },
+    {
+      "key": "skills:stealth#1",
+      "name": "Stealth",
+      "ability": "dex",
+      "rank": "T",
+      "bonus": {
+        "value": 11,
+        "breakdown": [
+          {
+            "label": "Dexterity",
+            "amount": 2,
+            "type": "ability"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          }
+        ],
+        "actions": [
+          {
+            "key": "skillactions:stealth:hide#1",
+            "name": "Hide",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Hide text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Hide"
+          },
+          {
+            "key": "skillactions:stealth:conceal-an-object#1",
+            "name": "Conceal an Object",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Conceal an Object text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Conceal%20an%20Object"
+          },
+          {
+            "key": "skillactions:stealth:sneak#1",
+            "name": "Sneak",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Sneak text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Sneak"
+          }
+        ]
+      },
+      "lore": false
+    },
+    {
+      "key": "skills:survival#1",
+      "name": "Survival",
+      "ability": "wis",
+      "rank": "T",
+      "bonus": {
+        "value": 11,
+        "breakdown": [
+          {
+            "label": "Wisdom",
+            "amount": 2,
+            "type": "ability"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          }
+        ],
+        "actions": [
+          {
+            "key": "skillactions:survival:cover-tracks#1",
+            "name": "Cover Tracks",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Cover Tracks text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Cover%20Tracks"
+          },
+          {
+            "key": "skillactions:survival:sense-direction#1",
+            "name": "Sense Direction",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Sense Direction text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Sense%20Direction"
+          },
+          {
+            "key": "skillactions:survival:subsist#1",
+            "name": "Subsist",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Subsist text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Subsist"
+          },
+          {
+            "key": "skillactions:survival:track#1",
+            "name": "Track",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Track text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Track"
+          }
+        ]
+      },
+      "lore": false
+    },
+    {
+      "key": "skills:thievery#1",
+      "name": "Thievery",
+      "ability": "dex",
+      "rank": "T",
+      "bonus": {
+        "value": 11,
+        "breakdown": [
+          {
+            "label": "Dexterity",
+            "amount": 2,
+            "type": "ability"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          }
+        ],
+        "actions": [
+          {
+            "key": "skillactions:thievery:disable-a-device#1",
+            "name": "Disable a Device",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Disable a Device text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Disable%20a%20Device"
+          },
+          {
+            "key": "skillactions:thievery:palm-an-object#1",
+            "name": "Palm an Object",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Palm an Object text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Palm%20an%20Object"
+          },
+          {
+            "key": "skillactions:thievery:pick-a-lock#1",
+            "name": "Pick a Lock",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Pick a Lock text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Pick%20a%20Lock"
+          },
+          {
+            "key": "skillactions:thievery:steal#1",
+            "name": "Steal",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Steal text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Steal"
+          }
+        ]
+      },
+      "lore": false
+    },
+    {
+      "key": "skills:academia-lore#1",
+      "name": "Academia Lore",
+      "ability": "int",
+      "rank": "T",
+      "bonus": {
+        "value": 13,
+        "breakdown": [
+          {
+            "label": "Intelligence",
+            "amount": 4,
+            "type": "ability"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          }
+        ]
+      },
+      "lore": true
+    },
+    {
+      "key": "skills:anadi-lore#1",
+      "name": "Anadi Lore",
+      "ability": "int",
+      "rank": "T",
+      "bonus": {
+        "value": 13,
+        "breakdown": [
+          {
+            "label": "Intelligence",
+            "amount": 4,
+            "type": "ability"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          }
+        ]
+      },
+      "lore": true
+    },
+    {
+      "key": "skills:poisons-venoms-lore#1",
+      "name": "Poisons & Venoms Lore",
+      "ability": "int",
+      "rank": "M",
+      "bonus": {
+        "value": 17,
+        "breakdown": [
+          {
+            "label": "Intelligence",
+            "amount": 4,
+            "type": "ability"
+          },
+          {
+            "label": "Master",
+            "amount": 6,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          }
+        ]
+      },
+      "lore": true
+    }
+  ],
+  "gear": {
+    "bulk": {
+      "value": 24,
+      "breakdown": [
+        {
+          "label": "Storied Skin",
+          "amount": 1,
+          "type": "base"
+        },
+        {
+          "label": "Warding Tattoo",
+          "amount": 1,
+          "type": "base"
+        },
+        {
+          "label": "Spacious Pouch I",
+          "amount": 1,
+          "type": "base"
+        },
+        {
+          "label": "Rations x2",
+          "amount": 2,
+          "type": "base"
+        },
+        {
+          "label": "Soap",
+          "amount": 1,
+          "type": "base"
+        },
+        {
+          "label": "Blowgun Darts x10",
+          "amount": 10,
+          "type": "base"
+        },
+        {
+          "label": "Spider Venom x5",
+          "amount": 5,
+          "type": "base"
+        },
+        {
+          "label": "Explorer's Clothing",
+          "amount": 1,
+          "type": "base"
+        },
+        {
+          "label": "Explorer's Clothing",
+          "amount": 1,
+          "type": "base"
+        },
+        {
+          "label": "Light items (19 L)",
+          "amount": 1,
+          "type": "base"
+        }
+      ],
+      "encumberedAt": 5,
+      "max": 10
+    },
+    "weapons": [
+      {
+        "key": "weapons:blowgun#1",
+        "name": "Blowgun",
+        "kind": "weapon",
+        "traits": [
+          "agile"
+        ],
+        "cost": null,
+        "rules": {
+          "html": "<p>Blowgun text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Blowgun",
+        "qty": 1,
+        "bulk": "L",
+        "price": "1 gp",
+        "hands": 1,
+        "versatile": null,
+        "attack": {
+          "value": 11,
+          "breakdown": [
+            {
+              "label": "Dexterity",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 7,
+              "type": "level"
+            }
+          ]
+        },
+        "damage": {
+          "dice": "1d1 P",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Pathbuilder damage bonus",
+                "amount": 0,
+                "type": "untyped"
+              }
+            ]
+          }
+        },
+        "range": null,
+        "reach": 5
+      },
+      {
+        "key": "weapons:exquisite-sword-cane#1",
+        "name": "Exquisite Sword Cane",
+        "kind": "weapon",
+        "traits": [
+          "agile"
+        ],
+        "cost": null,
+        "rules": {
+          "html": "<p>Exquisite Sword Cane text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Exquisite%20Sword%20Cane",
+        "qty": 1,
+        "bulk": "L",
+        "price": "1 gp",
+        "hands": 1,
+        "versatile": null,
+        "attack": {
+          "value": 12,
+          "breakdown": [
+            {
+              "label": "Dexterity",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 7,
+              "type": "level"
+            },
+            {
+              "label": "Potency rune",
+              "amount": 1,
+              "type": "item"
+            }
+          ]
+        },
+        "damage": {
+          "dice": "1d6 P",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Pathbuilder damage bonus",
+                "amount": 0,
+                "type": "untyped"
+              }
+            ]
+          }
+        },
+        "range": null,
+        "reach": 5
+      },
+      {
+        "key": "weapons:exquisite-sword-cane-sheath#1",
+        "name": "Exquisite Sword Cane Sheath",
+        "kind": "weapon",
+        "traits": [
+          "agile"
+        ],
+        "cost": null,
+        "rules": {
+          "html": "<p>Exquisite Sword Cane Sheath text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Exquisite%20Sword%20Cane%20Sheath",
+        "qty": 1,
+        "bulk": "L",
+        "price": "1 gp",
+        "hands": 1,
+        "versatile": null,
+        "attack": {
+          "value": 12,
+          "breakdown": [
+            {
+              "label": "Dexterity",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 7,
+              "type": "level"
+            },
+            {
+              "label": "Potency rune",
+              "amount": 1,
+              "type": "item"
+            }
+          ]
+        },
+        "damage": {
+          "dice": "1d4 B",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Pathbuilder damage bonus",
+                "amount": 0,
+                "type": "untyped"
+              }
+            ]
+          }
+        },
+        "range": null,
+        "reach": 5
+      },
+      {
+        "key": "weapons:dagger#1",
+        "name": "Dagger",
+        "kind": "weapon",
+        "traits": [
+          "agile"
+        ],
+        "cost": null,
+        "rules": {
+          "html": "<p>Dagger text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Dagger",
+        "qty": 1,
+        "bulk": "L",
+        "price": "1 gp",
+        "hands": 1,
+        "versatile": null,
+        "attack": {
+          "value": 11,
+          "breakdown": [
+            {
+              "label": "Dexterity",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 7,
+              "type": "level"
+            }
+          ]
+        },
+        "damage": {
+          "dice": "1d4 P",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Pathbuilder damage bonus",
+                "amount": 0,
+                "type": "untyped"
+              }
+            ]
+          }
+        },
+        "range": null,
+        "reach": 5
+      }
+    ],
+    "shields": [],
+    "armor": [
+      {
+        "key": "armor:explorer-s-clothing#1",
+        "name": "Explorer's Clothing",
+        "kind": "armor",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Explorer's Clothing text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Explorer's%20Clothing",
+        "qty": 1,
+        "bulk": 1,
+        "price": "5 gp",
+        "acTotal": {
+          "value": 22,
+          "breakdown": [
+            {
+              "label": "Base",
+              "amount": 10,
+              "type": "base"
+            },
+            {
+              "label": "Dexterity",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 7,
+              "type": "level"
+            },
+            {
+              "label": "Item bonus",
+              "amount": 1,
+              "type": "item"
+            }
+          ]
+        },
+        "wornInExport": true
+      },
+      {
+        "key": "armor:explorer-s-clothing#2",
+        "name": "Explorer's Clothing",
+        "kind": "armor",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Explorer's Clothing text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Explorer's%20Clothing",
+        "qty": 1,
+        "bulk": 1,
+        "price": "5 gp",
+        "acTotal": {
+          "value": 23,
+          "breakdown": [
+            {
+              "label": "Base",
+              "amount": 10,
+              "type": "base"
+            },
+            {
+              "label": "Dexterity (cap +3)",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Trained",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 7,
+              "type": "level"
+            },
+            {
+              "label": "Item bonus",
+              "amount": 1,
+              "type": "item"
+            },
+            {
+              "label": "Potency rune",
+              "amount": 1,
+              "type": "item"
+            }
+          ]
+        },
+        "wornInExport": false
+      }
+    ],
+    "consumables": [
+      {
+        "key": "consumables:familiar-tattoo#1",
+        "name": "Familiar Tattoo",
+        "kind": "consumable",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Familiar Tattoo text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Familiar%20Tattoo",
+        "qty": 1,
+        "bulk": "L",
+        "price": null
+      },
+      {
+        "key": "consumables:motivating-treat-bag#1",
+        "name": "Motivating Treat Bag",
+        "kind": "consumable",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Motivating Treat Bag text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Motivating%20Treat%20Bag",
+        "qty": 1,
+        "bulk": 0,
+        "price": null
+      },
+      {
+        "key": "consumables:spacious-pouch-i#1",
+        "name": "Spacious Pouch I",
+        "kind": "consumable",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Spacious Pouch I text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Spacious%20Pouch%20I",
+        "qty": 1,
+        "bulk": 1,
+        "price": null
+      },
+      {
+        "key": "consumables:rope#1",
+        "name": "Rope",
+        "kind": "consumable",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Rope text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Rope",
+        "qty": 1,
+        "bulk": 0,
+        "price": null
+      },
+      {
+        "key": "consumables:soap#1",
+        "name": "Soap",
+        "kind": "consumable",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Soap text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Soap",
+        "qty": 1,
+        "bulk": 1,
+        "price": null
+      },
+      {
+        "key": "consumables:basic-crafter-s-book#1",
+        "name": "Basic Crafter's Book",
+        "kind": "consumable",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Basic Crafter's Book text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Basic%20Crafter's%20Book",
+        "qty": 1,
+        "bulk": 0,
+        "price": null
+      },
+      {
+        "key": "consumables:spider-venom#1",
+        "name": "Spider Venom",
+        "kind": "consumable",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Spider Venom text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Spider%20Venom",
+        "qty": 5,
+        "bulk": 1,
+        "price": null
+      }
+    ],
+    "gear": [
+      {
+        "key": "gear:glasses-of-sociability#1",
+        "name": "Glasses of Sociability",
+        "kind": "equipment",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Glasses of Sociability text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Glasses%20of%20Sociability",
+        "qty": 1,
+        "bulk": 0,
+        "price": null
+      },
+      {
+        "key": "gear:storied-skin#1",
+        "name": "Storied Skin",
+        "kind": "equipment",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Storied Skin text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Storied%20Skin",
+        "qty": 1,
+        "bulk": 1,
+        "price": null
+      },
+      {
+        "key": "gear:reading-glyphs#1",
+        "name": "Reading Glyphs",
+        "kind": "equipment",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Reading Glyphs text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Reading%20Glyphs",
+        "qty": 1,
+        "bulk": "L",
+        "price": null
+      },
+      {
+        "key": "gear:warding-tattoo#1",
+        "name": "Warding Tattoo",
+        "kind": "equipment",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Warding Tattoo text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Warding%20Tattoo",
+        "qty": 1,
+        "bulk": 1,
+        "price": null
+      },
+      {
+        "key": "gear:flask-of-fellowship#1",
+        "name": "Flask of Fellowship",
+        "kind": "equipment",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Flask of Fellowship text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Flask%20of%20Fellowship",
+        "qty": 1,
+        "bulk": "L",
+        "price": null
+      },
+      {
+        "key": "gear:magnet-coin#1",
+        "name": "Magnet Coin",
+        "kind": "equipment",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Magnet Coin text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Magnet%20Coin",
+        "qty": 1,
+        "bulk": 0,
+        "price": null
+      },
+      {
+        "key": "gear:bedroll#1",
+        "name": "Bedroll",
+        "kind": "equipment",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Bedroll text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Bedroll",
+        "qty": 1,
+        "bulk": 0,
+        "price": null
+      },
+      {
+        "key": "gear:flint-and-steel#1",
+        "name": "Flint and Steel",
+        "kind": "equipment",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Flint and Steel text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Flint%20and%20Steel",
+        "qty": 1,
+        "bulk": "L",
+        "price": null
+      },
+      {
+        "key": "gear:rations#1",
+        "name": "Rations",
+        "kind": "equipment",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Rations text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Rations",
+        "qty": 2,
+        "bulk": 1,
+        "price": null
+      },
+      {
+        "key": "gear:waterskin#1",
+        "name": "Waterskin",
+        "kind": "equipment",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Waterskin text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Waterskin",
+        "qty": 1,
+        "bulk": 0,
+        "price": null
+      },
+      {
+        "key": "gear:alchemist-s-toolkit#1",
+        "name": "Alchemist's Toolkit",
+        "kind": "equipment",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Alchemist's Toolkit text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Alchemist's%20Toolkit",
+        "qty": 1,
+        "bulk": "L",
+        "price": null
+      },
+      {
+        "key": "gear:blowgun-darts#1",
+        "name": "Blowgun Darts",
+        "kind": "equipment",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Blowgun Darts text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Blowgun%20Darts",
+        "qty": 10,
+        "bulk": 1,
+        "price": null
+      },
+      {
+        "key": "gear:antidote-lesser#1",
+        "name": "Antidote (Lesser)",
+        "kind": "equipment",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Antidote (Lesser) text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Antidote%20(Lesser)",
+        "qty": 5,
+        "bulk": "L",
+        "price": null
+      },
+      {
+        "key": "gear:giant-centipede-venom#1",
+        "name": "Giant Centipede Venom",
+        "kind": "equipment",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Giant Centipede Venom text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Giant%20Centipede%20Venom",
+        "qty": 5,
+        "bulk": 0,
+        "price": null
+      },
+      {
+        "key": "gear:giant-scorpion-venom#1",
+        "name": "Giant Scorpion Venom",
+        "kind": "equipment",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Giant Scorpion Venom text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Giant%20Scorpion%20Venom",
+        "qty": 5,
+        "bulk": "L",
+        "price": null
+      },
+      {
+        "key": "gear:cloak-of-gnawing-leaves#1",
+        "name": "Cloak of Gnawing Leaves",
+        "kind": "equipment",
+        "traits": [],
+        "cost": null,
+        "rules": {
+          "html": "<p>Cloak of Gnawing Leaves text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Cloak%20of%20Gnawing%20Leaves",
+        "qty": 1,
+        "bulk": 0,
+        "price": null
+      }
+    ]
+  },
+  "spells": {
+    "casters": [
+      {
+        "key": "caster:oracle#1",
+        "name": "Oracle",
+        "tradition": "divine",
+        "kind": "spontaneous",
+        "attack": {
+          "value": 15,
+          "breakdown": [
+            {
+              "label": "Charisma",
+              "amount": 4,
+              "type": "ability"
+            },
+            {
+              "label": "Expert",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 7,
+              "type": "level"
+            }
+          ]
+        },
+        "dc": {
+          "value": 25,
+          "breakdown": [
+            {
+              "label": "Base",
+              "amount": 10,
+              "type": "base"
+            },
+            {
+              "label": "Charisma",
+              "amount": 4,
+              "type": "ability"
+            },
+            {
+              "label": "Expert",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 7,
+              "type": "level"
+            }
+          ]
+        },
+        "slots": {
+          "1": 4,
+          "2": 4,
+          "3": 4,
+          "4": 3
+        },
+        "ranks": [
+          {
+            "rank": 0,
+            "entries": [
+              {
+                "key": "spells:read-the-air#1",
+                "name": "Read the Air",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Read the Air text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Read%20the%20Air",
+                "rank": 0,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              },
+              {
+                "key": "spells:torturous-trauma#1",
+                "name": "Torturous Trauma",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Torturous Trauma text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Torturous%20Trauma",
+                "rank": 0,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              },
+              {
+                "key": "spells:glamorize#1",
+                "name": "Glamorize",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Glamorize text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Glamorize",
+                "rank": 0,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              },
+              {
+                "key": "spells:shield#1",
+                "name": "Shield",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Shield text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Shield",
+                "rank": 0,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              },
+              {
+                "key": "spells:stabilize#1",
+                "name": "Stabilize",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Stabilize text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Stabilize",
+                "rank": 0,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              },
+              {
+                "key": "spells:void-warp#1",
+                "name": "Void Warp",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Void Warp text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Void%20Warp",
+                "rank": 0,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              },
+              {
+                "key": "spells:slashing-gust#1",
+                "name": "Slashing Gust",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Slashing Gust text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Slashing%20Gust",
+                "rank": 0,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              }
+            ]
+          },
+          {
+            "rank": 1,
+            "entries": [
+              {
+                "key": "spells:fated-healing#1",
+                "name": "Fated Healing",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Fated Healing text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Fated%20Healing",
+                "rank": 1,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              },
+              {
+                "key": "spells:heal#1",
+                "name": "Heal",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Heal text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Heal",
+                "rank": 1,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              },
+              {
+                "key": "spells:summon-undead#1",
+                "name": "Summon Undead",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Summon Undead text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Summon%20Undead",
+                "rank": 1,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              },
+              {
+                "key": "spells:admonishing-ray#1",
+                "name": "Admonishing Ray",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Admonishing Ray text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Admonishing%20Ray",
+                "rank": 1,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              },
+              {
+                "key": "spells:grim-tendrils#1",
+                "name": "Grim Tendrils",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Grim Tendrils text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Grim%20Tendrils",
+                "rank": 1,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              }
+            ]
+          },
+          {
+            "rank": 2,
+            "entries": [
+              {
+                "key": "spells:boneshaker#1",
+                "name": "Boneshaker",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Boneshaker text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Boneshaker",
+                "rank": 2,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              },
+              {
+                "key": "spells:cleanse-affliction#1",
+                "name": "Cleanse Affliction",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Cleanse Affliction text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Cleanse%20Affliction",
+                "rank": 2,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              },
+              {
+                "key": "spells:sudden-blight#1",
+                "name": "Sudden Blight",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Sudden Blight text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Sudden%20Blight",
+                "rank": 2,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              },
+              {
+                "key": "spells:heal#2",
+                "name": "Heal",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Heal text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Heal",
+                "rank": 2,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              },
+              {
+                "key": "spells:false-vitality#1",
+                "name": "False Vitality",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>False Vitality text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=False%20Vitality",
+                "rank": 2,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              }
+            ]
+          },
+          {
+            "rank": 3,
+            "entries": [
+              {
+                "key": "spells:organsight#1",
+                "name": "Organsight",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Organsight text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Organsight",
+                "rank": 3,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              },
+              {
+                "key": "spells:flense#1",
+                "name": "Flense",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "count": 2,
+                "rules": {
+                  "html": "<p>Flense text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Flense",
+                "rank": 3,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              },
+              {
+                "key": "spells:positive-attunement#1",
+                "name": "Positive Attunement",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Positive Attunement text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Positive%20Attunement",
+                "rank": 3,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              },
+              {
+                "key": "spells:ghostly-weapon#1",
+                "name": "Ghostly Weapon",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Ghostly Weapon text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Ghostly%20Weapon",
+                "rank": 3,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              }
+            ]
+          },
+          {
+            "rank": 4,
+            "entries": [
+              {
+                "key": "spells:heal#3",
+                "name": "Heal",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Heal text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Heal",
+                "rank": 4,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              },
+              {
+                "key": "spells:sacred-beasts#1",
+                "name": "Sacred Beasts",
+                "kind": "spell",
+                "traits": [],
+                "cost": {
+                  "kind": "actions",
+                  "min": 2
+                },
+                "rules": {
+                  "html": "<p>Sacred Beasts text.</p>",
+                  "license": "ORC",
+                  "remaster": true,
+                  "source": "Test Book"
+                },
+                "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Sacred%20Beasts",
+                "rank": 4,
+                "defense": null,
+                "range": "30 feet",
+                "area": null,
+                "duration": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "caster:other-spells-staves-etc#1",
+        "name": "Other Spells (Staves etc)",
+        "tradition": "arcane",
+        "kind": "prepared",
+        "attack": null,
+        "dc": null,
+        "slots": {
+          "1": 1
+        },
+        "ranks": []
+      }
+    ],
+    "focus": {
+      "pool": 2,
+      "attack": {
+        "value": 15,
+        "breakdown": [
+          {
+            "label": "Charisma",
+            "amount": 4,
+            "type": "ability"
+          },
+          {
+            "label": "Expert",
+            "amount": 4,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          }
+        ]
+      },
+      "dc": {
+        "value": 25,
+        "breakdown": [
+          {
+            "label": "Base",
+            "amount": 10,
+            "type": "base"
+          },
+          {
+            "label": "Charisma",
+            "amount": 4,
+            "type": "ability"
+          },
+          {
+            "label": "Expert",
+            "amount": 4,
+            "type": "proficiency"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          }
+        ]
+      },
+      "cantrips": [],
+      "spells": [
+        {
+          "key": "focus:soul-siphon#1",
+          "name": "Soul Siphon",
+          "kind": "spell",
+          "traits": [],
+          "cost": {
+            "kind": "actions",
+            "min": 2
+          },
+          "rules": {
+            "html": "<p>Soul Siphon text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Soul%20Siphon",
+          "rank": 3,
+          "defense": null,
+          "range": "30 feet",
+          "area": null,
+          "duration": null
+        },
+        {
+          "key": "focus:withering-grasp#1",
+          "name": "Withering Grasp",
+          "kind": "spell",
+          "traits": [],
+          "cost": {
+            "kind": "actions",
+            "min": 2
+          },
+          "rules": {
+            "html": "<p>Withering Grasp text.</p>",
+            "license": "ORC",
+            "remaster": true,
+            "source": "Test Book"
+          },
+          "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Withering%20Grasp",
+          "rank": 3,
+          "defense": null,
+          "range": "30 feet",
+          "area": null,
+          "duration": null
+        }
+      ]
+    },
+    "rituals": [
+      {
+        "key": "rituals:blight#1",
+        "name": "Blight",
+        "kind": "ritual",
+        "traits": [],
+        "cost": {
+          "kind": "actions",
+          "min": 2
+        },
+        "rules": {
+          "html": "<p>Blight text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Blight",
+        "rank": 2,
+        "defense": null,
+        "range": "30 feet",
+        "area": null,
+        "duration": null
+      },
+      {
+        "key": "rituals:corpse-communion#1",
+        "name": "Corpse Communion",
+        "kind": "ritual",
+        "traits": [],
+        "cost": {
+          "kind": "actions",
+          "min": 2
+        },
+        "rules": {
+          "html": "<p>Corpse Communion text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Corpse%20Communion",
+        "rank": 0,
+        "defense": null,
+        "range": "30 feet",
+        "area": null,
+        "duration": null
+      },
+      {
+        "key": "rituals:create-undead#1",
+        "name": "Create Undead",
+        "kind": "ritual",
+        "traits": [],
+        "cost": {
+          "kind": "actions",
+          "min": 2
+        },
+        "rules": {
+          "html": "<p>Create Undead text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Create%20Undead",
+        "rank": 1,
+        "defense": null,
+        "range": "30 feet",
+        "area": null,
+        "duration": null
+      },
+      {
+        "key": "rituals:garden-of-death#1",
+        "name": "Garden of Death",
+        "kind": "ritual",
+        "traits": [],
+        "cost": {
+          "kind": "actions",
+          "min": 2
+        },
+        "rules": {
+          "html": "<p>Garden of Death text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Garden%20of%20Death",
+        "rank": 3,
+        "defense": null,
+        "range": "30 feet",
+        "area": null,
+        "duration": null
+      },
+      {
+        "key": "rituals:recall-past-life#1",
+        "name": "Recall Past Life",
+        "kind": "ritual",
+        "traits": [],
+        "cost": {
+          "kind": "actions",
+          "min": 2
+        },
+        "rules": {
+          "html": "<p>Recall Past Life text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Recall%20Past%20Life",
+        "rank": 0,
+        "defense": null,
+        "range": "30 feet",
+        "area": null,
+        "duration": null
+      },
+      {
+        "key": "rituals:reincarnate#1",
+        "name": "Reincarnate",
+        "kind": "ritual",
+        "traits": [],
+        "cost": {
+          "kind": "actions",
+          "min": 2
+        },
+        "rules": {
+          "html": "<p>Reincarnate text.</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Test Book"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Reincarnate",
+        "rank": 3,
+        "defense": null,
+        "range": "30 feet",
+        "area": null,
+        "duration": null
+      }
+    ]
+  },
+  "actions": {
+    "groups": [
+      {
+        "id": "class",
+        "label": "Class",
+        "defaultOpen": true,
+        "entries": [
+          {
+            "key": "features:change-shape-anadi#1",
+            "name": "Change Shape (Anadi)",
+            "kind": "feature",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "level": 0,
+            "rules": {
+              "html": "<p>Change Shape (Anadi) text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Change%20Shape%20(Anadi)"
+          },
+          {
+            "key": "features:signature-spells#1",
+            "name": "Signature Spells",
+            "kind": "feature",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "level": 1,
+            "rules": {
+              "html": "<p>Signature Spells text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Signature%20Spells"
+          },
+          {
+            "key": "feats:wisdom-from-another-life#1",
+            "name": "Wisdom from Another Life",
+            "kind": "feat",
+            "traits": [],
+            "cost": {
+              "kind": "reaction"
+            },
+            "level": 4,
+            "rules": {
+              "html": "<p>Wisdom from Another Life text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Wisdom%20from%20Another%20Life"
+          },
+          {
+            "key": "feats:whispers-of-weakness#1",
+            "name": "Whispers of Weakness",
+            "kind": "feat",
+            "traits": [],
+            "cost": {
+              "kind": "reaction"
+            },
+            "level": 4,
+            "rules": {
+              "html": "<p>Whispers of Weakness text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Whispers%20of%20Weakness"
+          },
+          {
+            "key": "feats:additional-companion#2",
+            "name": "Additional Companion",
+            "kind": "feat",
+            "traits": [],
+            "cost": {
+              "kind": "reaction"
+            },
+            "level": 6,
+            "rules": {
+              "html": "<p>Additional Companion text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Additional%20Companion"
+          }
+        ]
+      },
+      {
+        "id": "ancestry",
+        "label": "Ancestry",
+        "defaultOpen": true,
+        "entries": [
+          {
+            "key": "feats:anadi-lore#1",
+            "name": "Anadi Lore",
+            "kind": "feat",
+            "traits": [],
+            "cost": {
+              "kind": "reaction"
+            },
+            "level": 1,
+            "rules": {
+              "html": "<p>Anadi Lore text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Anadi%20Lore"
+          },
+          {
+            "key": "feats:reincarnation-feat#1",
+            "name": "Reincarnation Feat",
+            "kind": "feat",
+            "traits": [],
+            "cost": {
+              "kind": "reaction"
+            },
+            "level": 8,
+            "count": 2,
+            "rules": {
+              "html": "<p>Reincarnation Feat text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Reincarnation%20Feat"
+          }
+        ]
+      },
+      {
+        "id": "general",
+        "label": "General",
+        "defaultOpen": true,
+        "entries": [
+          {
+            "key": "feats:nudge-the-scales#1",
+            "name": "Nudge the Scales",
+            "kind": "feat",
+            "traits": [],
+            "cost": {
+              "kind": "reaction"
+            },
+            "level": 6,
+            "rules": {
+              "html": "<p>Nudge the Scales text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Nudge%20the%20Scales"
+          },
+          {
+            "key": "feats:impressive-performance#1",
+            "name": "Impressive Performance",
+            "kind": "feat",
+            "traits": [],
+            "cost": {
+              "kind": "reaction"
+            },
+            "level": 2,
+            "rules": {
+              "html": "<p>Impressive Performance text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Impressive%20Performance"
+          },
+          {
+            "key": "feats:multilingual#1",
+            "name": "Multilingual",
+            "kind": "feat",
+            "traits": [],
+            "cost": {
+              "kind": "reaction"
+            },
+            "level": 2,
+            "count": 2,
+            "rules": {
+              "html": "<p>Multilingual text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Multilingual"
+          },
+          {
+            "key": "feats:adaptive-mask-familiar#1",
+            "name": "Adaptive Mask Familiar",
+            "kind": "feat",
+            "traits": [],
+            "cost": {
+              "kind": "reaction"
+            },
+            "level": 2,
+            "rules": {
+              "html": "<p>Adaptive Mask Familiar text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Adaptive%20Mask%20Familiar"
+          },
+          {
+            "key": "feats:group-impression#1",
+            "name": "Group Impression",
+            "kind": "feat",
+            "traits": [],
+            "cost": {
+              "kind": "reaction"
+            },
+            "level": 6,
+            "rules": {
+              "html": "<p>Group Impression text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Group%20Impression"
+          },
+          {
+            "key": "feats:weapon-proficiency#1",
+            "name": "Weapon Proficiency",
+            "kind": "feat",
+            "traits": [],
+            "cost": {
+              "kind": "reaction"
+            },
+            "level": 8,
+            "rules": {
+              "html": "<p>Weapon Proficiency text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Weapon%20Proficiency"
+          },
+          {
+            "key": "feats:spirit-speaker#1",
+            "name": "Spirit Speaker",
+            "kind": "feat",
+            "traits": [],
+            "cost": {
+              "kind": "reaction"
+            },
+            "level": 4,
+            "rules": {
+              "html": "<p>Spirit Speaker text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Spirit%20Speaker"
+          },
+          {
+            "key": "feats:breath-control#1",
+            "name": "Breath Control",
+            "kind": "feat",
+            "traits": [],
+            "cost": {
+              "kind": "reaction"
+            },
+            "level": 4,
+            "rules": {
+              "html": "<p>Breath Control text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Breath%20Control"
+          }
+        ]
+      },
+      {
+        "id": "archetype",
+        "label": "Archetype",
+        "defaultOpen": true,
+        "entries": [
+          {
+            "key": "feats:beastmaster-dedication#1",
+            "name": "Beastmaster Dedication",
+            "kind": "feat",
+            "traits": [],
+            "cost": {
+              "kind": "reaction"
+            },
+            "level": 2,
+            "rules": {
+              "html": "<p>Beastmaster Dedication text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Beastmaster%20Dedication"
+          },
+          {
+            "key": "feats:additional-companion#1",
+            "name": "Additional Companion",
+            "kind": "feat",
+            "traits": [],
+            "cost": {
+              "kind": "reaction"
+            },
+            "level": 4,
+            "rules": {
+              "html": "<p>Additional Companion text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Additional%20Companion"
+          }
+        ]
+      },
+      {
+        "id": "familiar",
+        "label": "Familiar",
+        "defaultOpen": true,
+        "entries": [
+          {
+            "key": "actions:share-senses#1",
+            "name": "Share Senses",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Share Senses text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Share%20Senses"
+          },
+          {
+            "key": "actions:tattoo-transformation#1",
+            "name": "Tattoo Transformation",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Tattoo Transformation text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Tattoo%20Transformation"
+          },
+          {
+            "key": "actions:darkvision#1",
+            "name": "Darkvision",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Darkvision text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Darkvision"
+          },
+          {
+            "key": "actions:manual-dexterity#1",
+            "name": "Manual Dexterity",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Manual Dexterity text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Manual%20Dexterity"
+          }
+        ]
+      },
+      {
+        "id": "basic",
+        "label": "Basic actions",
+        "defaultOpen": false,
+        "entries": [
+          {
+            "key": "actions:aid#1",
+            "name": "Aid",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Aid text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Aid"
+          },
+          {
+            "key": "actions:cast-a-spell#1",
+            "name": "Cast a Spell",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Cast a Spell text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Cast%20a%20Spell"
+          },
+          {
+            "key": "actions:escape#1",
+            "name": "Escape",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Escape text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Escape"
+          },
+          {
+            "key": "actions:sense-motive#1",
+            "name": "Sense Motive",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Sense Motive text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Sense%20Motive"
+          },
+          {
+            "key": "actions:stride#1",
+            "name": "Stride",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Stride text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Stride"
+          },
+          {
+            "key": "actions:strike#1",
+            "name": "Strike",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Strike text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Strike"
+          },
+          {
+            "key": "actions:grab-an-edge#1",
+            "name": "Grab an Edge",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Grab an Edge text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Grab%20an%20Edge"
+          },
+          {
+            "key": "actions:point-out#1",
+            "name": "Point Out",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Point Out text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Point%20Out"
+          },
+          {
+            "key": "actions:avert-gaze#1",
+            "name": "Avert Gaze",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Avert Gaze text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Avert%20Gaze"
+          },
+          {
+            "key": "actions:drop-prone#1",
+            "name": "Drop Prone",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Drop Prone text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Drop%20Prone"
+          },
+          {
+            "key": "actions:leap#1",
+            "name": "Leap",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Leap text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Leap"
+          },
+          {
+            "key": "actions:release#1",
+            "name": "Release",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Release text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Release"
+          },
+          {
+            "key": "actions:seek#1",
+            "name": "Seek",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Seek text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Seek"
+          },
+          {
+            "key": "actions:step#1",
+            "name": "Step",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Step text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Step"
+          },
+          {
+            "key": "actions:take-cover#1",
+            "name": "Take Cover",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Take Cover text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Take%20Cover"
+          },
+          {
+            "key": "actions:arrest-a-fall#1",
+            "name": "Arrest a Fall",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Arrest a Fall text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Arrest%20a%20Fall"
+          },
+          {
+            "key": "actions:dismiss#1",
+            "name": "Dismiss",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Dismiss text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Dismiss"
+          },
+          {
+            "key": "actions:sustain#1",
+            "name": "Sustain",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Sustain text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Sustain"
+          },
+          {
+            "key": "actions:crawl#1",
+            "name": "Crawl",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Crawl text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Crawl"
+          },
+          {
+            "key": "actions:delay#1",
+            "name": "Delay",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Delay text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Delay"
+          },
+          {
+            "key": "actions:interact#1",
+            "name": "Interact",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Interact text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Interact"
+          },
+          {
+            "key": "actions:raise-a-shield#1",
+            "name": "Raise a Shield",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Raise a Shield text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Raise%20a%20Shield"
+          },
+          {
+            "key": "actions:ready#1",
+            "name": "Ready",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Ready text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Ready"
+          },
+          {
+            "key": "actions:stand#1",
+            "name": "Stand",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Stand text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Stand"
+          },
+          {
+            "key": "actions:mount#1",
+            "name": "Mount",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Mount text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Mount"
+          }
+        ]
+      },
+      {
+        "id": "exploration",
+        "label": "Exploration",
+        "defaultOpen": false,
+        "entries": [
+          {
+            "key": "actions:avoid-notice#1",
+            "name": "Avoid Notice",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Avoid Notice text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Avoid%20Notice"
+          },
+          {
+            "key": "actions:defend#1",
+            "name": "Defend",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Defend text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Defend"
+          },
+          {
+            "key": "actions:detect-magic#1",
+            "name": "Detect Magic",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Detect Magic text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Detect%20Magic"
+          },
+          {
+            "key": "actions:hustle#1",
+            "name": "Hustle",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Hustle text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Hustle"
+          },
+          {
+            "key": "actions:search#1",
+            "name": "Search",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Search text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Search"
+          },
+          {
+            "key": "actions:refocus#1",
+            "name": "Refocus",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Refocus text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Refocus"
+          },
+          {
+            "key": "actions:follow-the-expert#1",
+            "name": "Follow the Expert",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Follow the Expert text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Follow%20the%20Expert"
+          },
+          {
+            "key": "actions:investigate#1",
+            "name": "Investigate",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Investigate text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Investigate"
+          },
+          {
+            "key": "actions:repeat-a-spell#1",
+            "name": "Repeat a Spell",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Repeat a Spell text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Repeat%20a%20Spell"
+          },
+          {
+            "key": "actions:scout#1",
+            "name": "Scout",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Scout text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Scout"
+          }
+        ]
+      },
+      {
+        "id": "skill",
+        "label": "Skill actions",
+        "defaultOpen": false,
+        "entries": [
+          {
+            "key": "actions:maneuver-in-flight#1",
+            "name": "Maneuver in Flight",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Maneuver in Flight text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Maneuver%20in%20Flight"
+          },
+          {
+            "key": "actions:disarm#1",
+            "name": "Disarm",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Disarm text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Disarm"
+          },
+          {
+            "key": "actions:high-jump#1",
+            "name": "High Jump",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>High Jump text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=High%20Jump"
+          },
+          {
+            "key": "actions:long-jump#1",
+            "name": "Long Jump",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Long Jump text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Long%20Jump"
+          },
+          {
+            "key": "actions:repair#1",
+            "name": "Repair",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Repair text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Repair"
+          },
+          {
+            "key": "actions:create-a-diversion#1",
+            "name": "Create a Diversion",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Create a Diversion text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Create%20a%20Diversion"
+          },
+          {
+            "key": "actions:lie#1",
+            "name": "Lie",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Lie text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Lie"
+          },
+          {
+            "key": "actions:gather-information#1",
+            "name": "Gather Information",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Gather Information text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Gather%20Information"
+          },
+          {
+            "key": "actions:make-an-impression#1",
+            "name": "Make an Impression",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Make an Impression text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Make%20an%20Impression"
+          },
+          {
+            "key": "actions:coerce#1",
+            "name": "Coerce",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Coerce text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Coerce"
+          },
+          {
+            "key": "actions:treat-poison#1",
+            "name": "Treat Poison",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Treat Poison text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Treat%20Poison"
+          },
+          {
+            "key": "actions:treat-wounds#1",
+            "name": "Treat Wounds",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Treat Wounds text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Treat%20Wounds"
+          },
+          {
+            "key": "actions:cover-tracks#1",
+            "name": "Cover Tracks",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Cover Tracks text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Cover%20Tracks"
+          },
+          {
+            "key": "actions:sense-direction#1",
+            "name": "Sense Direction",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 1
+            },
+            "rules": {
+              "html": "<p>Sense Direction text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Sense%20Direction"
+          },
+          {
+            "key": "actions:balance#1",
+            "name": "Balance",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Balance text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Balance"
+          },
+          {
+            "key": "actions:squeeze#1",
+            "name": "Squeeze",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Squeeze text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Squeeze"
+          },
+          {
+            "key": "actions:borrow-an-arcane-spell#1",
+            "name": "Borrow an Arcane Spell",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Borrow an Arcane Spell text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Borrow%20an%20Arcane%20Spell"
+          },
+          {
+            "key": "actions:decipher-writing#1",
+            "name": "Decipher Writing",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Decipher Writing text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Decipher%20Writing"
+          },
+          {
+            "key": "actions:learn-a-spell#1",
+            "name": "Learn a Spell",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Learn a Spell text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Learn%20a%20Spell"
+          },
+          {
+            "key": "actions:recall-knowledge#1",
+            "name": "Recall Knowledge",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Recall Knowledge text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Recall%20Knowledge"
+          },
+          {
+            "key": "actions:force-open#1",
+            "name": "Force Open",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Force Open text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Force%20Open"
+          },
+          {
+            "key": "actions:grapple#1",
+            "name": "Grapple",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Grapple text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Grapple"
+          },
+          {
+            "key": "actions:reposition#1",
+            "name": "Reposition",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Reposition text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Reposition"
+          },
+          {
+            "key": "actions:swim#1",
+            "name": "Swim",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Swim text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Swim"
+          },
+          {
+            "key": "actions:trip#1",
+            "name": "Trip",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Trip text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Trip"
+          },
+          {
+            "key": "actions:identify-alchemy#1",
+            "name": "Identify Alchemy",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Identify Alchemy text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Identify%20Alchemy"
+          },
+          {
+            "key": "actions:request#1",
+            "name": "Request",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Request text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Request"
+          },
+          {
+            "key": "actions:demoralize#1",
+            "name": "Demoralize",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Demoralize text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Demoralize"
+          },
+          {
+            "key": "actions:treat-disease#1",
+            "name": "Treat Disease",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Treat Disease text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Treat%20Disease"
+          },
+          {
+            "key": "actions:perform#1",
+            "name": "Perform",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Perform text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Perform"
+          },
+          {
+            "key": "actions:subsist#1",
+            "name": "Subsist",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Subsist text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Subsist"
+          },
+          {
+            "key": "actions:hide#1",
+            "name": "Hide",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Hide text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Hide"
+          },
+          {
+            "key": "actions:disable-a-device#1",
+            "name": "Disable a Device",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 2
+            },
+            "rules": {
+              "html": "<p>Disable a Device text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Disable%20a%20Device"
+          },
+          {
+            "key": "actions:tumble-through#1",
+            "name": "Tumble Through",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Tumble Through text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Tumble%20Through"
+          },
+          {
+            "key": "actions:identify-magic#1",
+            "name": "Identify Magic",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Identify Magic text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Identify%20Magic"
+          },
+          {
+            "key": "actions:climb#1",
+            "name": "Climb",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Climb text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Climb"
+          },
+          {
+            "key": "actions:shove#1",
+            "name": "Shove",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Shove text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Shove"
+          },
+          {
+            "key": "actions:craft#1",
+            "name": "Craft",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Craft text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Craft"
+          },
+          {
+            "key": "actions:earn-income#1",
+            "name": "Earn Income",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Earn Income text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Earn%20Income"
+          },
+          {
+            "key": "actions:feint#1",
+            "name": "Feint",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Feint text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Feint"
+          },
+          {
+            "key": "actions:impersonate#1",
+            "name": "Impersonate",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Impersonate text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Impersonate"
+          },
+          {
+            "key": "actions:administer-first-aid#1",
+            "name": "Administer First Aid",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Administer First Aid text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Administer%20First%20Aid"
+          },
+          {
+            "key": "actions:command-an-animal#1",
+            "name": "Command an Animal",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Command an Animal text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Command%20an%20Animal"
+          },
+          {
+            "key": "actions:create-forgery#1",
+            "name": "Create Forgery",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Create Forgery text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Create%20Forgery"
+          },
+          {
+            "key": "actions:conceal-an-object#1",
+            "name": "Conceal an Object",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Conceal an Object text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Conceal%20an%20Object"
+          },
+          {
+            "key": "actions:sneak#1",
+            "name": "Sneak",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Sneak text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Sneak"
+          },
+          {
+            "key": "actions:track#1",
+            "name": "Track",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Track text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Track"
+          },
+          {
+            "key": "actions:palm-an-object#1",
+            "name": "Palm an Object",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Palm an Object text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Palm%20an%20Object"
+          },
+          {
+            "key": "actions:pick-a-lock#1",
+            "name": "Pick a Lock",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Pick a Lock text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Pick%20a%20Lock"
+          },
+          {
+            "key": "actions:steal#1",
+            "name": "Steal",
+            "kind": "action",
+            "traits": [],
+            "cost": {
+              "kind": "actions",
+              "min": 3
+            },
+            "rules": {
+              "html": "<p>Steal text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Steal"
+          }
+        ]
+      }
+    ]
+  },
+  "features": {
+    "groups": [
+      {
+        "id": "class",
+        "label": "Class",
+        "defaultOpen": true,
+        "entries": [
+          {
+            "key": "features:decay#1",
+            "name": "Decay",
+            "kind": "feature",
+            "traits": [],
+            "cost": null,
+            "level": 0,
+            "rules": {
+              "html": "<p>Decay text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Decay"
+          },
+          {
+            "key": "features:curse-of-living-death#1",
+            "name": "Curse of Living Death",
+            "kind": "feature",
+            "traits": [],
+            "cost": null,
+            "level": 1,
+            "rules": {
+              "html": "<p>Curse of Living Death text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Curse%20of%20Living%20Death"
+          },
+          {
+            "key": "features:revelation-spells#1",
+            "name": "Revelation Spells",
+            "kind": "feature",
+            "traits": [],
+            "cost": null,
+            "level": 2,
+            "rules": {
+              "html": "<p>Revelation Spells text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Revelation%20Spells"
+          },
+          {
+            "key": "feats:domain-acumen#1",
+            "name": "Domain Acumen",
+            "kind": "feat",
+            "traits": [],
+            "cost": null,
+            "level": 3,
+            "rules": {
+              "html": "<p>Domain Acumen text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Domain%20Acumen"
+          },
+          {
+            "key": "features:bones-mystery#1",
+            "name": "Bones Mystery",
+            "kind": "feature",
+            "traits": [],
+            "cost": null,
+            "level": 3,
+            "rules": {
+              "html": "<p>Bones Mystery text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Bones%20Mystery"
+          },
+          {
+            "key": "features:fangs-anadi#1",
+            "name": "Fangs (Anadi)",
+            "kind": "feature",
+            "traits": [],
+            "cost": null,
+            "level": 3,
+            "rules": {
+              "html": "<p>Fangs (Anadi) text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Fangs%20(Anadi)"
+          },
+          {
+            "key": "features:expert-spellcaster#1",
+            "name": "Expert Spellcaster",
+            "kind": "feature",
+            "traits": [],
+            "cost": null,
+            "level": 3,
+            "rules": {
+              "html": "<p>Expert Spellcaster text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Expert%20Spellcaster"
+          },
+          {
+            "key": "features:mysterious-resolve#1",
+            "name": "Mysterious Resolve",
+            "kind": "feature",
+            "traits": [],
+            "cost": null,
+            "level": 3,
+            "rules": {
+              "html": "<p>Mysterious Resolve text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Mysterious%20Resolve"
+          },
+          {
+            "key": "features:oracular-curse#1",
+            "name": "Oracular Curse",
+            "kind": "feature",
+            "traits": [],
+            "cost": null,
+            "level": 4,
+            "rules": {
+              "html": "<p>Oracular Curse text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Oracular%20Curse"
+          },
+          {
+            "key": "features:oracle-spellcasting#1",
+            "name": "Oracle Spellcasting",
+            "kind": "feature",
+            "traits": [],
+            "cost": null,
+            "level": 4,
+            "rules": {
+              "html": "<p>Oracle Spellcasting text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Oracle%20Spellcasting"
+          },
+          {
+            "key": "features:call-companion#1",
+            "name": "Call Companion",
+            "kind": "feature",
+            "traits": [],
+            "cost": null,
+            "level": 4,
+            "rules": {
+              "html": "<p>Call Companion text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Call%20Companion"
+          },
+          {
+            "key": "feats:empathy-incarnate#1",
+            "name": "Empathy Incarnate",
+            "kind": "feat",
+            "traits": [],
+            "cost": null,
+            "level": 7,
+            "rules": {
+              "html": "<p>Empathy Incarnate text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Empathy%20Incarnate"
+          }
+        ]
+      },
+      {
+        "id": "ancestry",
+        "label": "Ancestry",
+        "defaultOpen": true,
+        "entries": [
+          {
+            "key": "feats:skittertalk#1",
+            "name": "Skittertalk",
+            "kind": "feat",
+            "traits": [],
+            "cost": null,
+            "level": 1,
+            "rules": {
+              "html": "<p>Skittertalk text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Skittertalk"
+          },
+          {
+            "key": "feats:polychromatic-anadi#1",
+            "name": "Polychromatic Anadi",
+            "kind": "feat",
+            "traits": [],
+            "cost": null,
+            "level": 9,
+            "rules": {
+              "html": "<p>Polychromatic Anadi text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Polychromatic%20Anadi"
+          },
+          {
+            "key": "feats:reassuring-presence#1",
+            "name": "Reassuring Presence",
+            "kind": "feat",
+            "traits": [],
+            "cost": null,
+            "level": 9,
+            "rules": {
+              "html": "<p>Reassuring Presence text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Reassuring%20Presence"
+          }
+        ]
+      },
+      {
+        "id": "general",
+        "label": "General",
+        "defaultOpen": true,
+        "entries": [
+          {
+            "key": "feats:mask-familiar#1",
+            "name": "Mask Familiar",
+            "kind": "feat",
+            "traits": [],
+            "cost": null,
+            "level": 3,
+            "rules": {
+              "html": "<p>Mask Familiar text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Mask%20Familiar"
+          },
+          {
+            "key": "feats:recognize-spell#1",
+            "name": "Recognize Spell",
+            "kind": "feat",
+            "traits": [],
+            "cost": null,
+            "level": 5,
+            "rules": {
+              "html": "<p>Recognize Spell text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Recognize%20Spell"
+          },
+          {
+            "key": "feats:additional-lore#1",
+            "name": "Additional Lore",
+            "kind": "feat",
+            "traits": [],
+            "cost": null,
+            "level": 5,
+            "rules": {
+              "html": "<p>Additional Lore text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Additional%20Lore"
+          },
+          {
+            "key": "feats:phonetic-training#1",
+            "name": "Phonetic Training",
+            "kind": "feat",
+            "traits": [],
+            "cost": null,
+            "level": 7,
+            "rules": {
+              "html": "<p>Phonetic Training text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Phonetic%20Training"
+          }
+        ]
+      },
+      {
+        "id": "archetype",
+        "label": "Archetype",
+        "defaultOpen": true,
+        "entries": [
+          {
+            "key": "feats:linguist-dedication#1",
+            "name": "Linguist Dedication",
+            "kind": "feat",
+            "traits": [],
+            "cost": null,
+            "level": 9,
+            "rules": {
+              "html": "<p>Linguist Dedication text.</p>",
+              "license": "ORC",
+              "remaster": true,
+              "source": "Test Book"
+            },
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Linguist%20Dedication"
+          }
+        ]
+      }
+    ]
+  }
+}
