@@ -42,6 +42,8 @@ function syntheticCorpus(builds) {
       const len = name.length
       if (types[0] === 'spell') {
         add('spell', name, { spell: { rank: len % 4, defense: null, duration: null, area: null, range: '30 feet', time: '2', traditions: [], ritual: false } })
+      } else if (types[0] === 'familiarAbility') {
+        add('familiarAbility', name, { actionType: 'passive' })
       } else if (types[0] === 'action') {
         add('action', name, { actionType: 'action', actions: (len % 3) + 1 })
       } else if (types[0] === 'heritage') {
