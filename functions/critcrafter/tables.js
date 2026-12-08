@@ -51,7 +51,7 @@ const HINTS = {
   heritage: ['heritage'],
   item: ['equipment'],
   spell: ['spell'],
-  familiar: ['action', 'feat'],
+  familiar: ['familiarAbility', 'action', 'feat'],
 }
 
 module.exports = { GROUPS, BASIC_ACTIONS, EXPLORATION_ACTIONS, SKILL_ACTIONS, HINTS }
