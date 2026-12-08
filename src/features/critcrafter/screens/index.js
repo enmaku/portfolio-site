@@ -1,5 +1,6 @@
 import ActionsScreen from './ActionsScreen.vue'
 import GearScreen from './GearScreen.vue'
+import PetsScreen from './PetsScreen.vue'
 import SkillsScreen from './SkillsScreen.vue'
 import SpellsScreen from './SpellsScreen.vue'
 import StatsScreen from './StatsScreen.vue'
@@ -14,4 +15,5 @@ export const SCREENS = {
   gear: GearScreen,
   spells: SpellsScreen,
   actions: ActionsScreen,
+  pets: PetsScreen,
 }
