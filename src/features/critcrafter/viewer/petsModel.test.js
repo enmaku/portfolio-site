@@ -198,3 +198,24 @@ test('familiarLiveAc follows worn armor and ignores a raised shield', () => {
   assert.equal(ac.value, 21)
   assert.equal(ac.breakdown.reduce((n, b) => n + b.amount, 0), 21)
 })
+
+test('tracked pet topper shows current HP, temp HP and max from table state', () => {
+  const t = petTopper(pet('animalCompanion'), { liveAc: null, track: { hp: 11, max: 28, tempHp: 4, repair: false } })
+  assert.equal(t.hp.mode, 'pet')
+  assert.equal(t.hp.current, 11)
+  assert.equal(t.hp.max, 28)
+  assert.equal(t.hp.temp, 4)
+  assert.equal(t.hp.healLabel, 'Heal')
+  assert.equal(t.hp.target.stat.value, 28)
+})
+
+test('a repair-only pet labels Heal as Repair', () => {
+  const t = petTopper(pet('construct'), { liveAc: null, track: { hp: 5, max: 23, tempHp: 0, repair: true } })
+  assert.equal(t.hp.healLabel, 'Repair')
+})
+
+test('a pet with HP but no tracking entry falls back to the sheet max', () => {
+  const t = petTopper(pet('animalCompanion'), { liveAc: null })
+  assert.equal(t.hp.current, 28)
+  assert.equal(t.hp.temp, 0)
+})

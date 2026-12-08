@@ -24,6 +24,8 @@ export const useCritcrafterTableStore = defineStore('critcrafterTable', {
     ac: (s) => (s.sheet && s.table ? T.liveAc(s.sheet, s.table) : null),
     /** Shield row data, or null when no shield is equipped. */
     shield: (s) => (s.sheet && s.table ? T.shieldView(s.sheet, s.table) : null),
+    /** Pet HP tracking `{ hp, max, tempHp, repair }`, or null for a pet with no HP of its own. */
+    petTrack: (s) => (key) => (s.sheet && s.table ? T.petTrack(s.sheet, s.table, key) : null),
     handsUsed: (s) => (s.sheet && s.table ? T.handsUsed(s.sheet, s.table) : 0),
   },
 
@@ -48,6 +50,14 @@ export const useCritcrafterTableStore = defineStore('critcrafterTable', {
 
     applyHp(mode, amount) {
       return this._commit(T.applyHp(this.sheet, this.table, mode, amount))
+    },
+    applyPetHp(key, mode, amount) {
+      return this._commit(T.applyPetHp(this.sheet, this.table, key, mode, amount))
+    },
+    /** Clear every tracked delta (pets included) and forget the stored record. */
+    resetTracking() {
+      this._storage.clear(this.id)
+      this.table = T.resetState(this.sheet)
     },
     rest(kind) {
       return this._commit(T.rest(this.sheet, this.table, kind))

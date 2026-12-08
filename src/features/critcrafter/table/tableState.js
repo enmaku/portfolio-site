@@ -13,6 +13,7 @@
  *   held: string[], grips: Record<string, number>,
  *   armor: string | null, shield: string | null, shieldRaised: boolean,
  *   shieldHp: Record<string, number>,
+ *   pets: Record<string, { hp: number, tempHp: number }>,
  * }} TableState
  */
 
@@ -63,7 +64,59 @@ export function initialState(sheet) {
     shield: shield ? shield.key : null,
     shieldRaised: false,
     shieldHp: {},
+    pets: Object.fromEntries(trackedPets(sheet).map((p) => [p.key, { hp: p.hp.value, tempHp: 0 }])),
   }
+}
+
+/** Reset tracking: every delta gone, pets included. */
+export const resetState = (sheet) => initialState(sheet)
+
+// --- pets ----------------------------------------------------------------------------------------
+
+/** Pets with their own HP (animal companion, familiar, construct); the eidolon shares the character's. */
+function trackedPets(sheet) {
+  return (sheet.pets ?? []).filter((p) => p.hp && !p.sharedHp)
+}
+const trackedPet = (sheet, key) => trackedPets(sheet).find((p) => p.key === key)
+
+/** What the keypad and card need for a pet, or null when it has no HP of its own to track. */
+export function petTrack(sheet, s, key) {
+  const p = trackedPet(sheet, key)
+  const cur = s.pets?.[key]
+  if (!p || !cur) return null
+  return { hp: cur.hp, max: p.hp.value, tempHp: cur.tempHp, repair: p.repairOnly === true }
+}
+
+/** @param {'damage' | 'heal' | 'temp'} mode Same rules as the character's HP, on one pet. */
+export function applyPetHp(sheet, s, key, mode, amount) {
+  const p = trackedPet(sheet, key)
+  const n = typeof amount === 'number' && Number.isFinite(amount) ? Math.trunc(amount) : 0
+  const cur = s.pets?.[key]
+  if (!p || !cur || n <= 0) return result(sheet, s)
+  const max = p.hp.value
+  let next = cur
+  if (mode === 'damage') {
+    const absorbed = Math.min(cur.tempHp, n)
+    next = { hp: Math.max(0, cur.hp - (n - absorbed)), tempHp: cur.tempHp - absorbed }
+  } else if (mode === 'heal') next = { ...cur, hp: Math.min(max, cur.hp + n) }
+  else if (mode === 'temp') next = { ...cur, tempHp: Math.max(cur.tempHp, n) }
+  return result(sheet, { ...s, pets: { ...s.pets, [key]: next } })
+}
+
+/** Rest every tracked pet: HP per night is Con (min 1) x level, familiars 1 x level; repair-only pets skip 8 h and 24 h. */
+function restPets(sheet, s, kind) {
+  const level = sheet.header.level
+  const pets = {}
+  for (const p of trackedPets(sheet)) {
+    const cur = s.pets[p.key]
+    const max = p.hp.value
+    const perNight = (p.kind === 'familiar' ? 1 : Math.max(1, conMod(sheet))) * level
+    let hp = cur.hp
+    if (kind === 'extended') hp = max
+    else if (!p.repairOnly) hp = Math.min(max, hp + (kind === '24h' ? 2 : 1) * perNight)
+    pets[p.key] = { hp, tempHp: 0 }
+  }
+  return pets
 }
 
 // --- hands ---------------------------------------------------------------------------------
@@ -183,6 +236,15 @@ export function resolveState(sheet, stored) {
     }
   }
 
+  for (const p of trackedPets(sheet)) {
+    const cur = isObj(stored.pets) && isObj(stored.pets[p.key]) ? stored.pets[p.key] : {}
+    const pmax = p.hp.value
+    s.pets[p.key] = {
+      hp: 'hp' in cur ? clamp(int(cur.hp, pmax), 0, pmax) : pmax,
+      tempHp: Math.max(0, int(cur.tempHp, 0)),
+    }
+  }
+
   const notes = []
   return normalize(sheet, fitForWeapon(sheet, normalize(sheet, s), null, notes))
 }
@@ -192,8 +254,20 @@ export function toStored(sheet, s) {
   const def = initialState(sheet)
   const out = {}
   for (const k of Object.keys(def)) {
+    if (k === 'pets') continue
     if (JSON.stringify(s[k]) !== JSON.stringify(def[k])) out[k] = s[k]
   }
+  // Pets: one entry per pet key, only the fields that differ from full HP and no temp HP.
+  const pets = {}
+  for (const [key, cur] of Object.entries(s.pets ?? {})) {
+    const d = def.pets[key]
+    if (!d) continue
+    const delta = {}
+    if (cur.hp !== d.hp) delta.hp = cur.hp
+    if (cur.tempHp !== d.tempHp) delta.tempHp = cur.tempHp
+    if (Object.keys(delta).length) pets[key] = delta
+  }
+  if (Object.keys(pets).length) out.pets = pets
   return out
 }
 
@@ -350,5 +424,5 @@ export function rest(sheet, s, kind) {
   else if (kind === '24h') hp = s.hp + 2 * perNight
   else if (kind === 'extended') hp = max
   else return s
-  return normalize(sheet, { ...s, hp: Math.min(max, hp), tempHp: 0, focusUsed: 0, slots: {} })
+  return normalize(sheet, { ...s, hp: Math.min(max, hp), tempHp: 0, focusUsed: 0, slots: {}, pets: restPets(sheet, s, kind) })
 }
