@@ -62,7 +62,7 @@ const screen = computed(() => SCREENS[tab.value])
       @apply="applyHp"
     />
     <div class="cc-scroll col scroll q-px-sm q-pb-sm" data-testid="cc-screen">
-      <component :is="screen" :sheet="sheet" />
+      <component :is="screen" :sheet="sheet" @open-hp="openKeypad()" />
     </div>
     <CritcrafterBottomBar v-model="tab" :tabs="tabs" />
     <CritcrafterSheetHost />
