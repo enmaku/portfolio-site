@@ -17,8 +17,25 @@ test('there is one sheet fixture per committed Pathbuilder export', () => {
     .readdirSync(exportsDir)
     .filter((f) => f.endsWith('.json'))
     .map((f) => f.replace(/\.json$/, '.sheet.json'))
-  assert.equal(exports.length, 8)
+  assert.ok(exports.length > 0)
   assert.deepEqual([...sheetFiles].sort(), exports.sort())
+})
+
+test('the fixtures README has exactly one row per committed export (the tripwire for a new export)', () => {
+  const readme = fs.readFileSync(path.join(exportsDir, '../README.md'), 'utf8')
+  const rowFiles = [...readme.matchAll(/^\|\s*`([^`|]+\.json)`\s*\|/gm)].map((m) => m[1])
+  const exports = fs.readdirSync(exportsDir).filter((f) => f.endsWith('.json'))
+  assert.deepEqual(
+    exports.filter((f) => !rowFiles.includes(f)),
+    [],
+    'exports without a README row',
+  )
+  assert.deepEqual(
+    rowFiles.filter((f) => !exports.includes(f)),
+    [],
+    'README rows without an export',
+  )
+  assert.equal(new Set(rowFiles).size, rowFiles.length, 'a README row is duplicated')
 })
 
 for (const f of sheetFiles) {

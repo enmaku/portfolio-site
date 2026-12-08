@@ -26,7 +26,7 @@ Committed exports are the `{ success, build }` body with the character name repl
 | `solanum-calabash.json` | Leshy Magus 1 | Prepared caster with focus. |
 | `taraan-skyseeker.json` | Tengu Cleric / Witch 2 | Dual class, `Cleric Font`, familiar, `mods` (Diplomacy, Religion), item potency and resilient values. |
 | `yggostrus.json` | Dragonet Summoner 1 | `Homing Drake` pseudo-caster beside the real one. |
-| `many-pets-oracle.json` | Anadi Oracle 7 | Three animal companions (`pets[]`) and a familiar (`familiars[]`): the pet golden. Character name replaced by `Fixture`; pet names kept as exported because they drive name-parsing tests. Pathbuilder's Pets screens for it are recorded on #510 (capture-backed: all three companions and the familiar). |
+| `many-pets-oracle.json` | Anadi Oracle 7 | Three animal companions (`pets[]`) and a familiar (`familiars[]`): the pet golden. Character name replaced by `Fixture`; pet names kept as exported because they drive name-parsing tests. Provenance `capture: #510`: Pathbuilder's Pets screens for all three companions and the familiar are recorded there. |
 | `summoner-dragon-eidolon.json` | Human Summoner 1 | Dragon eidolon: `pets[]` and `familiars[]` are both empty; the eidolon shows only in `specials` and `feats`, so eidolons are not exported. |
 | `summoner-eidolon-format-test.json` | Human Summoner 1 | Dragon eidolon test build at level 1; Pathbuilder's eidolon screen is recorded on the "Capture a construct-companion export" ticket (#509). |
 | `summoner-eidolon-level5.json` | Human Summoner 5 | The same build at level 5 with the eidolon's level 5 attribute boosts chosen in Pathbuilder (Str, Dex, Con, Wis): the export carries no boosts and no eidolon. Eidolon screen at levels 5 and 11 recorded on #526. |

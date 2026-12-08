@@ -9,16 +9,12 @@ function loadBuild(name) {
   return JSON.parse(fs.readFileSync(path.join(exportsDir, `${name}.json`), 'utf8')).build
 }
 
-const EXPORT_NAMES = [
-  'anya',
-  'cy-an-copperbottom',
-  'dwarf-fighter-barbarian-resiliency',
-  'dwarf-fighter-toughness',
-  'lithrei-woeborn',
-  'solanum-calabash',
-  'taraan-skyseeker',
-  'yggostrus',
-]
+/** Every committed export, read from the exports directory so a new export is covered automatically. */
+const EXPORT_NAMES = fs
+  .readdirSync(exportsDir)
+  .filter((f) => f.endsWith('.json'))
+  .map((f) => f.replace(/\.json$/, ''))
+  .sort()
 
 /** A level-1, all-untrained, all-10s build. Override any top-level key (shallow, except where noted). */
 function syntheticBuild(overrides = {}) {
