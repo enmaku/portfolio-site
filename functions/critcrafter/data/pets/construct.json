@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "generator": "scripts/critcrafter-pets-extract.mjs",
+    "pins": {
+      "module": {
+        "repo": "TikaelSol/PF2e-Animal-Companions",
+        "sha": "d73c3f6ed507c582a454217c713b3466019f57d6"
+      },
+      "foundry": {
+        "repo": "foundryvtt/pf2e",
+        "sha": "a70593f7d52ba6357c3bdc05c09dcb9d4f2765dc"
+      },
+      "pf2eTools": {
+        "repo": "Pf2eTools/Pf2eTools",
+        "sha": "9fab2be36f4e8f036e868b67c055ebee68d2acc9"
+      }
+    }
+  },
+  "rows": [
+    {
+      "key": "prototype-construct",
+      "name": "Prototype Construct",
+      "title": "Pathfinder Guns & Gears",
+      "license": "ORC",
+      "remaster": true,
+      "featureTag": {
+        "title": "Pathfinder Guns & Gears",
+        "license": "ORC"
+      },
+      "hp": 10,
+      "sizes": [
+        "Small",
+        "Medium"
+      ],
+      "speeds": {
+        "land": 25
+      },
+      "senses": {
+        "vision": "normal",
+        "text": null
+      },
+      "abilities": {
+        "str": 3,
+        "dex": 3,
+        "con": 2,
+        "int": -4,
+        "wis": 1,
+        "cha": 0
+      },
+      "attacks": [
+        {
+          "name": "Unarmed Strike 1",
+          "actions": 1,
+          "traits": [],
+          "range": "melee",
+          "damage": "1d8 bludgeoning"
+        },
+        {
+          "name": "Unarmed Strike 2",
+          "actions": 1,
+          "traits": [
+            "finesse",
+            "agile"
+          ],
+          "range": "melee",
+          "damage": "1d6 slashing or piercing"
+        }
+      ],
+      "immunities": [
+        "bleed",
+        "death-effects",
+        "disease",
+        "doomed",
+        "drained",
+        "fatigued",
+        "healing",
+        "void",
+        "nonlethal-attacks",
+        "paralyzed",
+        "poison",
+        "sickened",
+        "unconscious"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "meta": {
+    "generator": "scripts/critcrafter-pets-extract.mjs",
+    "pins": {
+      "module": {
+        "repo": "TikaelSol/PF2e-Animal-Companions",
+        "sha": "d73c3f6ed507c582a454217c713b3466019f57d6"
+      },
+      "foundry": {
+        "repo": "foundryvtt/pf2e",
+        "sha": "a70593f7d52ba6357c3bdc05c09dcb9d4f2765dc"
+      },
+      "pf2eTools": {
+        "repo": "Pf2eTools/Pf2eTools",
+        "sha": "9fab2be36f4e8f036e868b67c055ebee68d2acc9"
+      }
+    }
+  },
+  "rows": [
+    {
+      "name": "Cu Sith",
+      "reason": "Feybound animal released after the pinned module commit; the sheet function shows the minimal card until the module adds it and the script is re-run"
+    },
+    {
+      "name": "Giant Dragonfly",
+      "reason": "Feybound animal released after the pinned module commit; the sheet function shows the minimal card until the module adds it and the script is re-run"
+    },
+    {
+      "name": "Unicorn",
+      "reason": "Feybound animal released after the pinned module commit; the sheet function shows the minimal card until the module adds it and the script is re-run"
+    }
+  ],
+  "aliases": [
+    {
+      "alias": "Boarhound",
+      "target": "Isgeri Boarhound"
+    }
+  ],
+  "excluded": [
+    {
+      "name": "Giant Rock Tuatara",
+      "reason": "no source book on the module row, so no licence tag can be reviewed",
+      "moduleTag": {
+        "title": "",
+        "license": "OGL"
+      }
+    },
+    {
+      "name": "Jimothy",
+      "reason": "source \"Paizo CUP\" is Paizo's Community Use Policy, not ORC or OGL",
+      "moduleTag": {
+        "title": "Paizo CUP",
+        "license": "ORC"
+      }
+    }
+  ]
+}

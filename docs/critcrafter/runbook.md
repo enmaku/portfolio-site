@@ -86,6 +86,14 @@ The function holds a warm-instance in-memory cache of corpus entries, cleared wh
 - Ceiling on cost and abuse: App Check plus `maxInstances` (about 10). There is no per-IP rate limit and no billing budget or alert in v1 (owner decision). Revisit if Firebase usage in the console ever looks unusual.
 - Cost reference: an ingest is about 20k writes and 20k reads, cents. Normal viewer use is expected to be insignificant.
 
+## Procedure: pet base tables
+
+Not part of the ingest and never run in CI. The pet base tables under `functions/critcrafter/data/pets/` are written by `npm run critcrafter:pets-extract` (`scripts/critcrafter-pets-extract.mjs`) from three pinned upstream commits (the pins are constants at the top of the script): the TikaelSol Foundry module, the Foundry pf2e summoner class features, and Pf2eTools. The run also writes `docs/critcrafter/pets-licence-review.md` and refreshes the Section 15 block in `LICENCE.md`.
+
+1. Re-run (fetches the pinned sources into the gitignored `.tmp-critcrafter-pets/`; needs network): `npm run critcrafter:pets-extract`. `-- --check` exits 1 if any committed file would change; use it to prove the tables reproduce.
+2. To pick up a new animal (for example a gap row such as Cu Sith), change the module pin to the commit that has it, re-run, read the diff and the review table, then run `node --experimental-test-module-mocks --test functions/critcrafter/petTables.test.js scripts/critcrafter-pets-extract-lib.test.mjs`. A new row with a `mismatch` verdict, or a new Pf2eTools disagreement, fails the tests until it is read and accepted in the test's known-differences list.
+3. Never edit the JSON by hand. The only hand-held data are in the script's lib: the Psychopomp correction, the gap-row names and the Boarhound alias.
+
 ## Monitoring
 
 Monitoring is the function's structured logs plus two saved queries in Logs Explorer (Google Cloud console, project `enmaku-portfolio-site`). There are no dashboards or alert policies.
