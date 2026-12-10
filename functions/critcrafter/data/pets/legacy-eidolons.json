@@ -1,0 +1,649 @@
+{
+  "meta": {
+    "generator": "scripts/critcrafter-pets-extract.mjs",
+    "pins": {
+      "module": {
+        "repo": "TikaelSol/PF2e-Animal-Companions",
+        "sha": "d73c3f6ed507c582a454217c713b3466019f57d6"
+      },
+      "foundry": {
+        "repo": "foundryvtt/pf2e",
+        "sha": "a70593f7d52ba6357c3bdc05c09dcb9d4f2765dc"
+      },
+      "pf2eTools": {
+        "repo": "Pf2eTools/Pf2eTools",
+        "sha": "9fab2be36f4e8f036e868b67c055ebee68d2acc9"
+      }
+    }
+  },
+  "rows": [
+    {
+      "key": "elemental-eidolon",
+      "name": "Elemental Eidolon",
+      "title": "Pathfinder Rage of Elements",
+      "license": "OGL",
+      "source": "RoE",
+      "legacy": true,
+      "tradition": "primal",
+      "traits": "eidolon, elemental",
+      "sizes": [
+        "Medium"
+      ],
+      "presets": [
+        {
+          "name": "Adaptable Elemental",
+          "str": 1,
+          "dex": 4,
+          "con": 3,
+          "int": 0,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 1,
+          "dexCap": 4,
+          "key": "dex"
+        },
+        {
+          "name": "Primordial Elemental",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": -1,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 2,
+          "dexCap": 3,
+          "key": "str"
+        }
+      ],
+      "skills": [
+        "Nature",
+        "Survival"
+      ],
+      "senses": {
+        "vision": null,
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      }
+    },
+    {
+      "key": "undead-eidolon",
+      "name": "Undead Eidolon",
+      "title": "Pathfinder Book of the Dead",
+      "license": "OGL",
+      "source": "BotD",
+      "legacy": true,
+      "tradition": "divine",
+      "traits": "undead, eidolon",
+      "sizes": [
+        "Medium",
+        "Small"
+      ],
+      "presets": [
+        {
+          "name": "Undead Brute",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": -1,
+          "wis": 0,
+          "cha": 1,
+          "acItem": 2,
+          "dexCap": 3,
+          "key": "str"
+        },
+        {
+          "name": "Undead Stalker",
+          "str": 2,
+          "dex": 4,
+          "con": 3,
+          "int": -1,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 1,
+          "dexCap": 4,
+          "key": "dex"
+        }
+      ],
+      "skills": [
+        "Intimidation",
+        "Religion"
+      ],
+      "senses": {
+        "vision": null,
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      }
+    },
+    {
+      "key": "angel-eidolon",
+      "name": "Angel Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "source": "SoM",
+      "legacy": true,
+      "tradition": "divine",
+      "traits": "angel, celestial, eidolon",
+      "sizes": [
+        "Medium",
+        "Small"
+      ],
+      "presets": [
+        {
+          "name": "Angelic Avenger",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": -1,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 2,
+          "dexCap": 3,
+          "key": "str"
+        },
+        {
+          "name": "Angelic Emissary",
+          "str": 1,
+          "dex": 4,
+          "con": 1,
+          "int": 0,
+          "wis": 1,
+          "cha": 2,
+          "acItem": 1,
+          "dexCap": 4,
+          "key": "dex"
+        }
+      ],
+      "skills": [
+        "Diplomacy",
+        "Religion"
+      ],
+      "senses": {
+        "vision": null,
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      }
+    },
+    {
+      "key": "anger-phantom-eidolon",
+      "name": "Anger Phantom Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "source": "SoM",
+      "legacy": true,
+      "tradition": "occult",
+      "traits": "eidolon, ethereal, phantom",
+      "sizes": [
+        "Medium",
+        "Small"
+      ],
+      "presets": [
+        {
+          "name": "Wrathful Berserker",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": -1,
+          "wis": 0,
+          "cha": 1,
+          "acItem": 2,
+          "dexCap": 3,
+          "key": "str"
+        },
+        {
+          "name": "Enraged Assassin",
+          "str": 2,
+          "dex": 4,
+          "con": 3,
+          "int": 0,
+          "wis": -1,
+          "cha": 1,
+          "acItem": 1,
+          "dexCap": 4,
+          "key": "dex"
+        }
+      ],
+      "skills": [
+        "Intimidation",
+        "Occultism"
+      ],
+      "senses": {
+        "vision": null,
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      }
+    },
+    {
+      "key": "beast-eidolon",
+      "name": "Beast Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "source": "SoM",
+      "legacy": true,
+      "tradition": "primal",
+      "traits": "eidolon, beast",
+      "sizes": [
+        "Medium"
+      ],
+      "presets": [
+        {
+          "name": "Brutal Beast",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": -1,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 2,
+          "dexCap": 3,
+          "key": "str"
+        },
+        {
+          "name": "Fleet Beast",
+          "str": 2,
+          "dex": 4,
+          "con": 3,
+          "int": -1,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 1,
+          "dexCap": 4,
+          "key": "dex"
+        }
+      ],
+      "skills": [
+        "Intimidation",
+        "Nature"
+      ],
+      "senses": {
+        "vision": null,
+        "text": "low-light vision"
+      },
+      "speeds": {
+        "land": 25
+      }
+    },
+    {
+      "key": "construct-eidolon",
+      "name": "Construct Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "source": "SoM",
+      "legacy": true,
+      "tradition": "arcane",
+      "traits": "astral, construct, eidolon",
+      "sizes": [
+        "Medium"
+      ],
+      "presets": [
+        {
+          "name": "Warrior Construct",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": 1,
+          "wis": 0,
+          "cha": -1,
+          "acItem": 2,
+          "dexCap": 3,
+          "key": "str"
+        },
+        {
+          "name": "Scout Construct",
+          "str": 2,
+          "dex": 4,
+          "con": 3,
+          "int": 1,
+          "wis": 0,
+          "cha": -1,
+          "acItem": 1,
+          "dexCap": 4,
+          "key": "dex"
+        }
+      ],
+      "skills": [
+        "Arcana",
+        "Crafting"
+      ],
+      "senses": {
+        "vision": null,
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      }
+    },
+    {
+      "key": "demon-eidolon",
+      "name": "Demon Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "source": "SoM",
+      "legacy": true,
+      "tradition": "divine",
+      "traits": "demon, eidolon, fiend",
+      "sizes": [
+        "Medium",
+        "Small"
+      ],
+      "presets": [
+        {
+          "name": "Wrecker Demon",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": 0,
+          "wis": -1,
+          "cha": 1,
+          "acItem": 2,
+          "dexCap": 3,
+          "key": "str"
+        },
+        {
+          "name": "Tempter Demon",
+          "str": 1,
+          "dex": 4,
+          "con": 1,
+          "int": 0,
+          "wis": 0,
+          "cha": 3,
+          "acItem": 1,
+          "dexCap": 4,
+          "key": "dex"
+        }
+      ],
+      "skills": [
+        "Intimidation",
+        "Religion"
+      ],
+      "senses": {
+        "vision": null,
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      }
+    },
+    {
+      "key": "devotion-phantom-eidolon",
+      "name": "Devotion Phantom Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "source": "SoM",
+      "legacy": true,
+      "tradition": "occult",
+      "traits": "eidolon, ethereal, phantom",
+      "sizes": [
+        "Medium",
+        "Small"
+      ],
+      "presets": [
+        {
+          "name": "Stalwart Guardian",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": 0,
+          "wis": 0,
+          "cha": 0,
+          "acItem": 2,
+          "dexCap": 3,
+          "key": "str"
+        },
+        {
+          "name": "Swift Protector",
+          "str": 2,
+          "dex": 4,
+          "con": 3,
+          "int": 0,
+          "wis": 0,
+          "cha": 0,
+          "acItem": 1,
+          "dexCap": 4,
+          "key": "dex"
+        }
+      ],
+      "skills": [
+        "Medicine",
+        "Occultism"
+      ],
+      "senses": {
+        "vision": null,
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      }
+    },
+    {
+      "key": "dragon-eidolon",
+      "name": "Dragon Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "source": "SoM",
+      "legacy": true,
+      "tradition": "arcane",
+      "traits": "astral, dragon, eidolon",
+      "sizes": [
+        "Medium"
+      ],
+      "presets": [
+        {
+          "name": "Marauding Dragon",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": 0,
+          "wis": 0,
+          "cha": 0,
+          "acItem": 2,
+          "dexCap": 3,
+          "key": "str"
+        },
+        {
+          "name": "Cunning Dragon",
+          "str": 1,
+          "dex": 4,
+          "con": 1,
+          "int": 2,
+          "wis": 0,
+          "cha": 1,
+          "acItem": 1,
+          "dexCap": 4,
+          "key": "dex"
+        }
+      ],
+      "skills": [
+        "Arcana",
+        "Intimidation"
+      ],
+      "senses": {
+        "vision": null,
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      }
+    },
+    {
+      "key": "fey-eidolon",
+      "name": "Fey Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "source": "SoM",
+      "legacy": true,
+      "tradition": "primal",
+      "traits": "eidolon, fey",
+      "sizes": [
+        "Medium",
+        "Small"
+      ],
+      "presets": [
+        {
+          "name": "Skirmisher Fey",
+          "str": 2,
+          "dex": 4,
+          "con": 2,
+          "int": 0,
+          "wis": 0,
+          "cha": 1,
+          "acItem": 1,
+          "dexCap": 4,
+          "key": "dex"
+        },
+        {
+          "name": "Trickster Dragon",
+          "str": 1,
+          "dex": 4,
+          "con": 1,
+          "int": 1,
+          "wis": -1,
+          "cha": 3,
+          "acItem": 1,
+          "dexCap": 4,
+          "key": "dex"
+        }
+      ],
+      "skills": [
+        "Deception",
+        "Nature"
+      ],
+      "senses": {
+        "vision": null,
+        "text": "low-light vision"
+      },
+      "speeds": {
+        "land": 25
+      }
+    },
+    {
+      "key": "plant-eidolon",
+      "name": "Plant Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "source": "SoM",
+      "legacy": true,
+      "tradition": "primal",
+      "traits": "eidolon, plant",
+      "sizes": [
+        "Medium"
+      ],
+      "presets": [
+        {
+          "name": "Guardian Plant",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": -1,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 2,
+          "dexCap": 3,
+          "key": "str"
+        },
+        {
+          "name": "Creeping Plant",
+          "str": 1,
+          "dex": 4,
+          "con": 3,
+          "int": -1,
+          "wis": 2,
+          "cha": 0,
+          "acItem": 1,
+          "dexCap": 4,
+          "key": "dex"
+        }
+      ],
+      "skills": [
+        "Nature",
+        "Survival"
+      ],
+      "senses": {
+        "vision": null,
+        "text": "low-light vision"
+      },
+      "speeds": {
+        "land": 25
+      }
+    },
+    {
+      "key": "psychopomp-eidolon",
+      "name": "Psychopomp Eidolon",
+      "title": "Pathfinder Secrets of Magic",
+      "license": "OGL",
+      "source": "SoM",
+      "legacy": true,
+      "tradition": "divine",
+      "traits": "eidolon, monitor, psychopomp",
+      "sizes": [
+        "Medium"
+      ],
+      "presets": [
+        {
+          "name": "Soul Guardian",
+          "str": 4,
+          "dex": 2,
+          "con": 3,
+          "int": 0,
+          "wis": 1,
+          "cha": -1,
+          "acItem": 2,
+          "dexCap": 3,
+          "key": "str"
+        },
+        {
+          "name": "Scribe of the Dead",
+          "str": 1,
+          "dex": 4,
+          "con": 1,
+          "int": 2,
+          "wis": 1,
+          "cha": 0,
+          "acItem": 1,
+          "dexCap": 4,
+          "key": "dex"
+        }
+      ],
+      "skills": [
+        "Intimidation",
+        "Religion"
+      ],
+      "senses": {
+        "vision": null,
+        "text": "darkvision"
+      },
+      "speeds": {
+        "land": 25
+      },
+      "corrections": [
+        {
+          "preset": "Scribe of the Dead",
+          "reason": "hand correction (Psychopomp row), SPEC Pet base tables",
+          "from": {
+            "str": 12,
+            "dex": 18,
+            "con": 16,
+            "int": 8,
+            "wis": 14,
+            "cha": 10
+          },
+          "to": {
+            "str": 12,
+            "dex": 18,
+            "con": 12,
+            "int": 14,
+            "wis": 12,
+            "cha": 10
+          }
+        }
+      ]
+    }
+  ]
+}
