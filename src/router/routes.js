@@ -48,6 +48,13 @@ const routes = [
             { path: '', component: () => import('pages/projects/CritcrafterPetsPrototypePage.vue') },
           ],
         },
+        {
+          path: '/projects/critcrafter-pet-questions-prototype',
+          component: () => import('layouts/projects/ProjectShellLayout.vue'),
+          children: [
+            { path: '', component: () => import('pages/projects/CritcrafterPetQuestionsPrototypePage.vue') },
+          ],
+        },
       ]
     : []),
   {
