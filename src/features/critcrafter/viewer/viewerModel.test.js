@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { visibleTabs, TABS, resolveSheetFunctionUrl, hasSpells, hasPets } from './viewerModel.js'
+import { visibleTabs, TABS, resolveSheetFunctionUrl, hasSpells, hasPets, PETS_TAB_ENABLED } from './viewerModel.js'
 import { minimalSheet } from '../test/minimalSheet.js'
 
 const fixtures = new URL('../fixtures/', import.meta.url)
@@ -14,7 +14,7 @@ test('the six tabs are Stats, Skills, Gear, Spells, Actions, Pets in order', () 
   )
 })
 
-test('Pets is hidden when the sheet has no pets, and shown last when it has one', () => {
+test('Pets is hidden when the sheet has no pets, and shown last when it has one', { skip: !PETS_TAB_ENABLED && 'Pets tab disabled' }, () => {
   const sheet = minimalSheet()
   assert.equal(visibleTabs(sheet).some((t) => t.key === 'pets'), false)
   sheet.pets = []
@@ -50,7 +50,7 @@ test('every committed sheet fixture yields a tab list that starts with Stats', (
     const tabs = visibleTabs(load(f))
     assert.equal(tabs[0].key, 'stats', f)
     assert.ok(tabs.length >= 4 && tabs.length <= 6, f)
-    assert.equal(tabs.some((t) => t.key === 'pets'), hasPets(load(f)), f)
+    assert.equal(tabs.some((t) => t.key === 'pets'), PETS_TAB_ENABLED && hasPets(load(f)), f)
   }
 })
 

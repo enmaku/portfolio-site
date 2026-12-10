@@ -8,6 +8,9 @@ export const TABS = [
   { key: 'pets', label: 'Pets', icon: 'pets' },
 ]
 
+/** Pets tab is switched off for now (not working properly); flip to true to bring the button back. */
+export const PETS_TAB_ENABLED = false
+
 /** @param {any} sheet */
 export function hasPets(sheet) {
   return Array.isArray(sheet?.pets) && sheet.pets.length > 0
@@ -25,7 +28,7 @@ export function hasSpells(sheet) {
  * @param {any} sheet
  */
 export function visibleTabs(sheet) {
-  return TABS.filter((t) => (t.key !== 'spells' || hasSpells(sheet)) && (t.key !== 'pets' || hasPets(sheet)))
+  return TABS.filter((t) => (t.key !== 'spells' || hasSpells(sheet)) && (t.key !== 'pets' || (PETS_TAB_ENABLED && hasPets(sheet))))
 }
 
 const FUNCTION_NAME = 'critcrafterSheet'
