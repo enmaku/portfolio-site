@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { loadSheet, FAILURE_MESSAGES } from './loadSheet.js'
+import { loadSheet, buildSheetFromBody, FAILURE_MESSAGES } from './loadSheet.js'
 import { minimalSheet } from '../test/minimalSheet.js'
 
 const BASE = 'https://fn.example/critcrafterSheet'
@@ -43,7 +43,7 @@ test('happy path: plain GET to Pathbuilder, verbatim POST to the function with A
     fn: async () => res(200, sheet),
   })
   const r = await loadSheet(opts(fetchImpl, { onStep: (s) => steps.push(s) }))
-  assert.deepEqual(r, { ok: true, sheet })
+  assert.deepEqual(r, { ok: true, sheet, body: pbBody })
   assert.deepEqual(steps, ['fetching', 'building'])
   assert.equal(calls[0].url, 'https://pathbuilder2e.com/json.php?id=42')
   assert.equal(calls[0].init, undefined, 'no custom headers or options on the Pathbuilder GET')
@@ -149,7 +149,7 @@ test('hero source: plain GET to SoT, build re-wrapped in the Pathbuilder envelop
   const sheet = minimalSheet()
   const { fetchImpl, calls } = heroRouter({ hero: async () => res(200, heroFile), fn: async () => res(200, sheet) })
   const r = await loadSheet(opts(fetchImpl, { id: undefined, heroUrl: HERO_URL }))
-  assert.deepEqual(r, { ok: true, sheet })
+  assert.deepEqual(r, { ok: true, sheet, body: JSON.stringify({ success: true, build: heroFile.build }) })
   assert.equal(calls.length, 2)
   assert.equal(calls[0].url, HERO_URL)
   assert.equal(calls[0].init, undefined, 'no custom headers on the SoT GET')
@@ -178,4 +178,33 @@ test('hero source failures: unreachable is retryable, 404 or no build is "hero n
     assert.equal(r.retry, false)
     assert.equal(r.tryAnother, true)
   }
+})
+
+test('petAnswers ride along as one extra top-level key; none means the body goes out verbatim', async () => {
+  const sheet = minimalSheet()
+  const petAnswers = { 'pets:eidolon#1': { id: 'eidolon:dragon eidolon', eidolon: { preset: 'Brazen' } } }
+  const { fetchImpl, calls } = router({ pb: async () => res(200, pbBody), fn: async () => res(200, sheet) })
+  await loadSheet(opts(fetchImpl, { petAnswers }))
+  assert.deepEqual(JSON.parse(calls[1].init.body), { success: true, build: { name: 'x' }, petAnswers })
+  const none = router({ pb: async () => res(200, pbBody), fn: async () => res(200, sheet) })
+  await loadSheet(opts(none.fetchImpl, { petAnswers: {} }))
+  assert.equal(none.calls[1].init.body, pbBody)
+})
+
+test('buildSheetFromBody re-posts the in-memory body with new answers and never touches Pathbuilder', async () => {
+  const sheet = minimalSheet()
+  const { fetchImpl, calls } = router({ pb: async () => res(500, ''), fn: async () => res(200, sheet) })
+  const petAnswers = { 'pets:fam#1': { id: 'familiar:', familiar: { skilledSkill: 'Arcana' } } }
+  const r = await buildSheetFromBody({ body: pbBody, petAnswers, fetchImpl, functionUrl: BASE })
+  assert.deepEqual(r, { ok: true, sheet })
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].url, BASE)
+  assert.deepEqual(JSON.parse(calls[0].init.body).petAnswers, petAnswers)
+})
+
+test('buildSheetFromBody reports a failing function as sheet-failed', async () => {
+  const { fetchImpl } = router({ pb: async () => res(200, ''), fn: async () => res(500, { error: { code: 'internal' } }) })
+  const r = await buildSheetFromBody({ body: pbBody, fetchImpl, functionUrl: BASE })
+  assert.equal(r.ok, false)
+  assert.equal(r.state, 'sheet-failed')
 })

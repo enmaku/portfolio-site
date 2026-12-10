@@ -15,7 +15,7 @@ export const FAILURE_MESSAGES = {
 
 /**
  * @typedef {'network' | 'unavailable' | 'not-found' | 'hero-unreachable' | 'hero-not-found' | 'sheet-failed' | 'schema-unsupported'} FailureState
- * @typedef {{ ok: true, sheet: any }} LoadOk
+ * @typedef {{ ok: true, sheet: any, body: string }} LoadOk
  * @typedef {{ ok: false, state: FailureState, retry: boolean, tryAnother: boolean, message: string }} LoadFailure
  */
 
@@ -80,30 +80,23 @@ async function fetchHeroBody(heroUrl, fetchImpl) {
 }
 
 /**
- * Relay: browser GET to Pathbuilder or to a SoT hero file (no custom headers, so no preflight), POST the body verbatim to
- * the sheet function, return the sheet. Nothing is cached.
- * @param {object} p
- * @param {string} [p.id] Normalised Pathbuilder id (Pathbuilder source).
- * @param {string} [p.heroUrl] Full URL of a Strength of Thousands `heroes/<slug>.json` (hero source; wins over `id`).
- * @param {typeof fetch} p.fetchImpl
- * @param {string} p.functionUrl Full URL of the `critcrafterSheet` function.
- * @param {() => Promise<string | null>} [p.getAppCheckToken]
- * @param {(step: 'fetching' | 'building') => void} [p.onStep]
- * @returns {Promise<LoadOk | LoadFailure>}
+ * POST an export body to the sheet function and return the sheet. `petAnswers` (spec #653) rides along as the one
+ * optional extra top-level key; with none the body goes out verbatim. Used by the first load and, with the
+ * in-memory body, by every later answer (no Pathbuilder refetch).
+ * @returns {Promise<{ ok: true, sheet: any } | LoadFailure>}
  */
-export async function loadSheet({ id, heroUrl, fetchImpl, functionUrl, getAppCheckToken, onStep }) {
-  onStep?.('fetching')
-  const source = heroUrl ? await fetchHeroBody(heroUrl, fetchImpl) : await fetchPathbuilderBody(id, fetchImpl)
-  if (!source.ok) return source.failure
-  const body = source.body
-
-  onStep?.('building')
+export async function buildSheetFromBody({ body, petAnswers, fetchImpl, functionUrl, getAppCheckToken }) {
   try {
     /** @type {Record<string, string>} */
     const headers = { 'Content-Type': 'application/json' }
     const token = getAppCheckToken ? await getAppCheckToken().catch(() => null) : null
     if (token) headers['X-Firebase-AppCheck'] = token
-    const res = await fetchImpl(functionUrl, { method: 'POST', headers, body })
+    const withAnswers = petAnswers && Object.keys(petAnswers).length > 0
+    const res = await fetchImpl(functionUrl, {
+      method: 'POST',
+      headers,
+      body: withAnswers ? JSON.stringify({ ...JSON.parse(body), petAnswers }) : body,
+    })
     if (!res.ok) {
       const err = await safeJson(res)
       return fail('sheet-failed', err?.error?.code !== 'invalid_build')
@@ -115,4 +108,28 @@ export async function loadSheet({ id, heroUrl, fetchImpl, functionUrl, getAppChe
   } catch {
     return fail('sheet-failed', true)
   }
+}
+
+/**
+ * Relay: browser GET to Pathbuilder or to a SoT hero file (no custom headers, so no preflight), POST the body verbatim to
+ * the sheet function, return the sheet. Nothing is cached.
+ * @param {object} p
+ * @param {string} [p.id] Normalised Pathbuilder id (Pathbuilder source).
+ * @param {string} [p.heroUrl] Full URL of a Strength of Thousands `heroes/<slug>.json` (hero source; wins over `id`).
+ * @param {typeof fetch} p.fetchImpl
+ * @param {string} p.functionUrl Full URL of the `critcrafterSheet` function.
+ * @param {object} [p.petAnswers] Stored pet answers, posted as the optional `petAnswers` key.
+ * @param {() => Promise<string | null>} [p.getAppCheckToken]
+ * @param {(step: 'fetching' | 'building') => void} [p.onStep]
+ * @returns {Promise<LoadOk | LoadFailure>}
+ */
+export async function loadSheet({ id, heroUrl, petAnswers, fetchImpl, functionUrl, getAppCheckToken, onStep }) {
+  onStep?.('fetching')
+  const source = heroUrl ? await fetchHeroBody(heroUrl, fetchImpl) : await fetchPathbuilderBody(id, fetchImpl)
+  if (!source.ok) return source.failure
+  const body = source.body
+
+  onStep?.('building')
+  const built = await buildSheetFromBody({ body, petAnswers, fetchImpl, functionUrl, getAppCheckToken })
+  return built.ok ? { ...built, body } : built
 }

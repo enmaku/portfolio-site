@@ -86,8 +86,8 @@ libraries. They are not part of the SPA bundle.
 | `json.php?id=N` | — | Server-side JSON viewer |
 | `launch.html?build=N` | — | Share link landing |
 
-The `pdfObject` shape is the *export JSON* described in
-[03-character-model.md](./03-character-model.md) §6, plus print options.
+`pdfObject` is the character data prepared for printing (computed values plus print options). It is **not**
+the `json.php` export JSON described in section 3: do not treat the two as the same shape.
 
 > **Clone note:** this handoff pattern is the easiest part to modernise. A clone can
 > render sheets client-side and skip the localStorage round-trip, but must still be

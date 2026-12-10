@@ -156,3 +156,27 @@ export function petAbilitiesView(pet) {
     equipment: pet.equipment.map((e) => (e.qty > 1 ? `${e.name} ×${e.qty}` : e.name)),
   }
 }
+
+/**
+ * The "Your choices" list for a pet (spec #653): one row per question the function sent, in its order.
+ * No rules here: an answer is shown as the label of the chosen option(s), a finished pick-N as a green check.
+ * @param {any} pet
+ */
+export function petChoiceRows(pet) {
+  return (pet?.questions ?? []).map((q) => {
+    const answered = q.answer != null
+    const labelOf = (v) => q.options.find((o) => o.value === v)?.label ?? String(v)
+    let text = null
+    if (answered) text = Array.isArray(q.answer) ? q.answer.map(labelOf).join(', ') : labelOf(q.answer)
+    return { id: q.id, label: q.label, answered, text, check: answered && q.type === 'pickN' }
+  })
+}
+
+/** True when any question has an answer (shows "Clear answers for this pet"). @param {any} pet */
+export const petHasAnswers = (pet) => (pet?.questions ?? []).some((q) => q.answer != null)
+
+/** The value a pick-N draft holds after tapping `value`: toggles, never past `pick`. @param {string[]} draft */
+export function toggleDraft(draft, value, pick) {
+  if (draft.includes(value)) return draft.filter((v) => v !== value)
+  return draft.length < pick ? [...draft, value] : draft
+}

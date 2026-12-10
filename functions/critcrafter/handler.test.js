@@ -8,15 +8,17 @@ const { createHandler, MAX_REQUEST_BYTES } = require('./handler')
 function setup(over = {}) {
   const log = fakeLog()
   const calls = []
+  const optsSeen = []
   const handler = createHandler({
-    buildSheet: async (build) => {
+    buildSheet: async (build, opts) => {
       calls.push(build)
+      optsSeen.push(opts)
       return { ...minimalSheet(), corpus: { sha: 'c'.repeat(40) }, warnings: [{ code: 'name_unmatched', path: 'a', detail: 'Secret Name' }, { code: 'name_unmatched', path: 'b', detail: 'Other Name' }] }
     },
     log,
     ...over,
   })
-  return { handler, log, calls }
+  return { handler, log, calls, optsSeen }
 }
 
 async function run(handler, reqOpts) {
@@ -142,7 +144,7 @@ test('the success log has only the agreed fields: no body, names or warning deta
   await run(handler, { body: { build: { name: 'Hero Name' } } })
   const entry = log.entries.find((e) => e.message === 'critcrafter.sheet')
   assert.equal(entry.severity, 'INFO')
-  assert.deepEqual(Object.keys(entry.fields).sort(), ['corpusSha', 'durationMs', 'errorCode', 'requestBytes', 'requestId', 'responseBytes', 'warningCounts'])
+  assert.deepEqual(Object.keys(entry.fields).sort(), ['corpusSha', 'durationMs', 'errorCode', 'petAnswerCount', 'requestBytes', 'requestId', 'responseBytes', 'warningCounts'])
   assert.deepEqual(entry.fields.warningCounts, { name_unmatched: 2 })
   assert.equal(entry.fields.corpusSha, 'c'.repeat(40))
   assert.equal(entry.fields.errorCode, null)
@@ -157,4 +159,23 @@ test('caller errors log critcrafter.error with the code at WARNING', async () =>
   const entry = log.entries.find((e) => e.message === 'critcrafter.error')
   assert.equal(entry.severity, 'WARNING')
   assert.equal(entry.fields.errorCode, 'bad_json')
+})
+
+test('petAnswers is handed to the sheet builder and only its count is logged, never an answer', async () => {
+  const { handler, log, optsSeen } = setup()
+  const petAnswers = { 'pets:eidolon#1': { id: 'eidolon:dragon eidolon', eidolon: { preset: 'SecretPreset' } }, 'pets:fam#1': { id: 'x' } }
+  const res = await run(handler, { body: { success: true, build: { name: 'X' }, petAnswers } })
+  assert.equal(res.statusCode, 200)
+  assert.deepEqual(optsSeen, [{ petAnswers }])
+  const entry = log.entries.find((e) => e.message === 'critcrafter.sheet')
+  assert.equal(entry.fields.petAnswerCount, 2)
+  assert.doesNotMatch(JSON.stringify(log.entries), /SecretPreset|eidolon:dragon/)
+})
+
+test('a petAnswers that is not an object is ignored, and absent means a count of 0', async () => {
+  const { handler, log, optsSeen } = setup()
+  await run(handler, { body: { build: { name: 'X' }, petAnswers: 'nope' } })
+  await run(handler, { body: { build: { name: 'X' } } })
+  assert.deepEqual(optsSeen, [{ petAnswers: undefined }, { petAnswers: undefined }])
+  assert.deepEqual(log.entries.filter((e) => e.message === 'critcrafter.sheet').map((e) => e.fields.petAnswerCount), [0, 0])
 })

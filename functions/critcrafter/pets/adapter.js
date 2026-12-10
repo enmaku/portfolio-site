@@ -6,6 +6,8 @@ const { HINTS } = require('../tables')
 function adapterOptions(env) {
   return {
     startIndex: Number.isInteger(env.cardIndex) ? env.cardIndex : 0,
+    petAnswers: env.petAnswers,
+    petKey: env.petKey,
     hit: (name) => env.resolver.resolve(name, HINTS.feat),
     keyer: (section, name) => (section === 'petAttacks' ? env.keys.attack(name) : env.keys.ability(name)),
   }

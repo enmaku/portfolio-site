@@ -12,7 +12,7 @@ function loadBuild(name) {
 /** Every committed export, read from the exports directory so a new export is covered automatically. */
 const EXPORT_NAMES = fs
   .readdirSync(exportsDir)
-  .filter((f) => f.endsWith('.json'))
+  .filter((f) => f.endsWith('.json') && !f.endsWith('.answers.json'))
   .map((f) => f.replace(/\.json$/, ''))
   .sort()
 

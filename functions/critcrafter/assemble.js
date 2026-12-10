@@ -112,7 +112,7 @@ function groupOfSpecial(data) {
 
 // ---- assembly ----------------------------------------------------------------
 
-function assembleSheet(build, { resolver, corpusSha, now = () => new Date() }) {
+function assembleSheet(build, { resolver, corpusSha, now = () => new Date(), petAnswers }) {
   const derived = deriveStats(build, {
     corpus: {
       bulk: (name) => {
@@ -139,7 +139,7 @@ function assembleSheet(build, { resolver, corpusSha, now = () => new Date() }) {
   const entryFor = (section, name, kind, hit, extra) => makeEntry({ key: keyFor(section, name), name, kind, hit, extra })
 
   // -- pets (functions/critcrafter/pets): detected and built first so the Actions groups can follow them
-  const pets = buildPets({ build, derived, resolver, warn })
+  const pets = buildPets({ build, derived, resolver, warn, petAnswers })
   const hasFamiliar = pets.some((p) => p.kind === 'familiar')
 
   // -- header, stats, skills
@@ -423,10 +423,10 @@ function assembleSheet(build, { resolver, corpusSha, now = () => new Date() }) {
 }
 
 /** Prefetch everything the assembly needs, then assemble. */
-async function buildSheetFor(build, { resolver, now }) {
+async function buildSheetFor(build, { resolver, now, petAnswers }) {
   await resolver.prefetch(collectRequests(build))
   await resolver.prefetch(collectEmbeddedRequests(build, resolver))
-  return assembleSheet(build, { resolver, corpusSha: await resolver.corpusSha(), now })
+  return assembleSheet(build, { resolver, corpusSha: await resolver.corpusSha(), now, petAnswers })
 }
 
 module.exports = { assembleSheet, buildSheetFor, collectRequests, SCHEMA_VERSION, aonSearchUrl, isCustomName }

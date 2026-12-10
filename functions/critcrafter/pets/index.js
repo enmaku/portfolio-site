@@ -61,12 +61,14 @@ function blankCard(kind) {
  *   ability(name, { kind, types, tag, option })   a petAbility entry resolved against the corpus
  *   equipment(list)       [[name, qty]] -> [{ name, qty }]
  */
-function makeEnv({ build, derived, resolver, warn }) {
+function makeEnv({ build, derived, resolver, warn, petAnswers }) {
   const skillKey = createKeyer()
   const attackKey = createKeyer()
   const abilityKey = createKeyer()
   return {
     build,
+    petAnswers, // the viewer's stored answers, { [petKey]: record } (see ./answers.js)
+    petKey: null, // the key the card being built will get (set per card)
     level: Number(build.level) || 1,
     derived,
     resolver,
@@ -88,16 +90,24 @@ function makeEnv({ build, derived, resolver, warn }) {
   }
 }
 
+/** The title the card will get, known before the build so stored answers can be found by the card key. */
+function titleHint(subject) {
+  if (subject.kind === 'eidolon') return 'Eidolon'
+  if (subject.kind === 'familiar') return subject.entry.name
+  return null
+}
+
 /** Detect pets and build their cards, in display order. Kinds with no registered builder yield no card. */
-function buildPets({ build, derived, resolver, warn }) {
+function buildPets({ build, derived, resolver, warn, petAnswers }) {
   const subjects = detectPets(build, warn)
-  const env = makeEnv({ build, derived, resolver, warn })
+  const env = makeEnv({ build, derived, resolver, warn, petAnswers })
   const petKey = createKeyer()
   const pets = []
   for (const subject of subjects) {
     const builder = builderFor(subject.kind)
     if (!builder) continue
     env.cardIndex = pets.length // the index this card will have in pets[], for warning paths
+    env.petKey = petKey.peek('pets', cleanText(titleHint(subject)) || KIND_LABEL[subject.kind])
     const partial = builder.build(subject, env)
     if (!partial) continue
     const card = { ...blankCard(subject.kind), ...partial }

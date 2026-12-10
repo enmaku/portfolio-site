@@ -36,9 +36,24 @@
       "type": "object",
       "required": ["code", "path", "detail"],
       "properties": {
-        "code": { "type": "string", "description": "Stable machine code, e.g. name_unmatched, breakdown_residual, caster_dropped, mods_unknown_label, mods_unknown_type, max_hp_mismatch, focus_multiple_traditions, other_spells_no_dc, familiar_unparsed, armor_ac_unknown, shield_bonus_unknown, weapon_hands_assumed; pets: eidolon_unrecognized, pet_animal_unknown, pet_advancement_unsupported, eidolon_type_unsupported, pet_type_unexpected, pet_unparsed, barding_unknown, construct_mod_unknown, pet_feat_unassigned." },
+        "code": { "type": "string", "description": "Stable machine code, e.g. name_unmatched, breakdown_residual, caster_dropped, mods_unknown_label, mods_unknown_type, max_hp_mismatch, focus_multiple_traditions, other_spells_no_dc, familiar_unparsed, armor_ac_unknown, shield_bonus_unknown, weapon_hands_assumed; pets: eidolon_unrecognized, pet_animal_unknown, pet_advancement_unsupported, eidolon_type_unsupported, pet_type_unexpected, pet_unparsed, barding_unknown, construct_mod_unknown, pet_feat_unassigned, pet_answers_stale, pet_answer_invalid." },
         "path": { "type": "string", "description": "Sheet path the warning is about, e.g. 'skills[3].bonus'." },
         "detail": { "type": "string", "description": "Human-readable. May contain names from the export, so it is never logged." }
+      }
+    },
+
+    "petQuestion": {
+      "type": "object",
+      "required": ["id", "path", "label", "prompt", "type", "options", "answer"],
+      "properties": {
+        "id": { "type": "string", "description": "Stable within the pet, e.g. preset, boosts-5, transcend, skilledSkill, fastSpeed." },
+        "path": { "type": "string", "description": "Where the answer lives in the pet's stored answers record, dot separated, e.g. eidolon.boosts.5." },
+        "label": { "type": "string", "description": "Short row label, e.g. 'Level 5 boosts'." },
+        "prompt": { "type": "string" },
+        "type": { "enum": ["pickOne", "pickN"] },
+        "pick": { "type": "integer", "minimum": 1, "description": "pickN only: exactly this many options must be chosen." },
+        "options": { "type": "array", "items": { "type": "object", "required": ["value", "label"], "properties": { "value": { "type": "string" }, "label": { "type": "string" }, "hint": { "type": "string" } } } },
+        "answer": { "description": "The current valid answer: the chosen option value (pickOne), the array of chosen values (pickN), or null when unanswered.", "oneOf": [{ "type": "null" }, { "type": "string" }, { "type": "array", "items": { "type": "string" } }] }
       }
     },
 
@@ -76,7 +91,9 @@
         "equipment": { "type": "array", "description": "Plain text only; never managed.", "items": { "type": "object", "required": ["name", "qty"], "properties": { "name": { "type": "string" }, "qty": { "type": "integer" } } } },
         "presets": { "type": "array", "description": "Eidolon only: the two stat presets side by side (Brazen and Slinking, or a legacy type's own names) for the numbers that differ. [] otherwise.", "items": { "$ref": "#/$defs/petPreset" } },
         "note": { "type": ["string", "null"], "description": "Function-written text, for example 'base, before attribute boosts', 'numbers not available', 'Pathbuilder merges the Pet feat's pet into this familiar; only one is exported', 'Choices for Skilled and Resistance aren't in the export', or 'Situational modifications are listed as text and not included in the numbers'." },
-        "credit": { "oneOf": [{ "type": "null" }, { "type": "object", "required": ["source", "license"], "properties": { "source": { "type": "string" }, "license": { "enum": ["ORC", "OGL"] } } }], "description": "One muted source and licence line for numbers that came from a pet base table; null for familiars and cards with no numbers." }
+        "credit": { "oneOf": [{ "type": "null" }, { "type": "object", "required": ["source", "license"], "properties": { "source": { "type": "string" }, "license": { "enum": ["ORC", "OGL"] } } }], "description": "One muted source and licence line for numbers that came from a pet base table; null for familiars and cards with no numbers." },
+        "answerId": { "type": "string", "description": "Optional (additive). Identity fingerprint of the pet for stored answers: pet kind plus eidolon type, or familiar specific; never the nickname. Present only when the card has questions. The viewer stores it beside the answers and sends it back; the function ignores answers whose fingerprint differs." },
+        "questions": { "type": "array", "description": "Optional (additive). Choices the export leaves out that change this pet's numbers, in display order. Present only when there is something to ask. The viewer renders them generically and stores each answer at `path` inside the pet's answers record; the function applies and validates the answers it is sent back.", "items": { "$ref": "#/$defs/petQuestion" } }
       }
     },
 

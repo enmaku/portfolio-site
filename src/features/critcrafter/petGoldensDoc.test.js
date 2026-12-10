@@ -12,7 +12,7 @@ const doc = fs.readFileSync(path.join(fixturesDocDir, 'pet-goldens.md'), 'utf8')
 test('the pet worked-numbers doc names every committed export', () => {
   const names = fs
     .readdirSync(exportsDir)
-    .filter((f) => f.endsWith('.json'))
+    .filter((f) => f.endsWith('.json') && !f.endsWith('.answers.json'))
     .map((f) => f.replace(/\.json$/, ''))
   assert.ok(names.length > 0)
   assert.deepEqual(
