@@ -132,3 +132,50 @@ test('unknown schemaVersion is a hard reload-to-update state', async () => {
   assert.equal(r.retry, false)
   assert.match(r.message, /reload/i)
 })
+
+const HERO_URL = 'https://sot.example/heroes/anya.json'
+const heroFile = { pathbuilderId: 1, displayName: 'Anya', build: { name: 'Anya', level: 2 } }
+
+function heroRouter({ hero, fn }) {
+  const calls = []
+  const fetchImpl = async (url, init) => {
+    calls.push({ url: String(url), init })
+    return String(url) === HERO_URL ? hero(url, init) : fn(url, init)
+  }
+  return { fetchImpl, calls }
+}
+
+test('hero source: plain GET to SoT, build re-wrapped in the Pathbuilder envelope, Pathbuilder never contacted', async () => {
+  const sheet = minimalSheet()
+  const { fetchImpl, calls } = heroRouter({ hero: async () => res(200, heroFile), fn: async () => res(200, sheet) })
+  const r = await loadSheet(opts(fetchImpl, { id: undefined, heroUrl: HERO_URL }))
+  assert.deepEqual(r, { ok: true, sheet })
+  assert.equal(calls.length, 2)
+  assert.equal(calls[0].url, HERO_URL)
+  assert.equal(calls[0].init, undefined, 'no custom headers on the SoT GET')
+  assert.equal(calls[1].url, BASE)
+  assert.deepEqual(JSON.parse(calls[1].init.body), { success: true, build: heroFile.build })
+  assert.ok(!calls.some((c) => c.url.includes('pathbuilder2e.com')))
+})
+
+test('hero source failures: unreachable is retryable, 404 or no build is "hero not found"', async () => {
+  const unreachable = [
+    async () => {
+      throw new TypeError('Failed to fetch')
+    },
+    async () => res(500, 'x'),
+  ]
+  for (const hero of unreachable) {
+    const { fetchImpl } = heroRouter({ hero, fn: async () => res(200, minimalSheet()) })
+    const r = await loadSheet(opts(fetchImpl, { heroUrl: HERO_URL }))
+    assert.equal(r.state, 'hero-unreachable')
+    assert.equal(r.retry, true)
+  }
+  for (const hero of [async () => res(404, 'nope'), async () => res(200, { displayName: 'x' }), async () => res(200, 'not json')]) {
+    const { fetchImpl } = heroRouter({ hero, fn: async () => res(200, minimalSheet()) })
+    const r = await loadSheet(opts(fetchImpl, { heroUrl: HERO_URL }))
+    assert.equal(r.state, 'hero-not-found')
+    assert.equal(r.retry, false)
+    assert.equal(r.tryAnother, true)
+  }
+})

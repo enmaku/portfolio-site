@@ -1,6 +1,6 @@
 <script setup>
 /**
- * CritCrafter character viewer page (/projects/critcrafter?id=<digits>). Thin: route state and
+ * CritCrafter character viewer page (/projects/critcrafter?id=<digits> or ?hero=<sot-slug>; hero wins). Thin: route state and
  * switching between landing, loading, failure and the loaded viewer. Behaviour lives in
  * src/features/critcrafter/viewer/.
  */
@@ -11,6 +11,7 @@ import CritcrafterLoading from '../../features/critcrafter/components/Critcrafte
 import CritcrafterFailure from '../../features/critcrafter/components/CritcrafterFailure.vue'
 import CritcrafterViewer from '../../features/critcrafter/components/CritcrafterViewer.vue'
 import { parsePathbuilderId } from '../../features/critcrafter/viewer/pathbuilderId.js'
+import { heroStoreKey, parseHeroSlug } from '../../features/critcrafter/viewer/heroSource.js'
 import { useSheetLoader } from '../../features/critcrafter/viewer/useSheetLoader.js'
 
 const route = useRoute()
@@ -18,14 +19,27 @@ const router = useRouter()
 const { phase, step, sheet, failure, load, reset } = useSheetLoader()
 
 const urlId = computed(() => parsePathbuilderId(route.query.id))
-const badUrlId = computed(() => route.query.id != null && urlId.value === null)
-const lastId = ref(null)
+const urlHero = computed(() => parseHeroSlug(route.query.hero))
+const badUrlId = computed(
+  () =>
+    (route.query.hero != null && urlHero.value === null) ||
+    (urlHero.value === null && route.query.id != null && urlId.value === null),
+)
+/** What the current URL asks to load; a hero slug wins over an id. */
+const source = computed(() =>
+  urlHero.value ? { hero: urlHero.value } : urlId.value ? { id: urlId.value } : null,
+)
+const lastSource = ref(null)
+/** Table-state key: the Pathbuilder id, or `sot:<slug>` for a hero. */
+const storeKey = computed(() =>
+  lastSource.value?.hero ? heroStoreKey(lastSource.value.hero) : (lastSource.value?.id ?? null),
+)
 
 watch(
-  urlId,
-  (id) => {
-    lastId.value = id
-    if (id) load(id)
+  () => [urlHero.value, urlId.value],
+  () => {
+    lastSource.value = source.value
+    if (source.value) load(source.value)
     else reset()
   },
   { immediate: true },
@@ -41,7 +55,7 @@ function tryAnother() {
 }
 
 function retry() {
-  if (lastId.value) load(lastId.value)
+  if (lastSource.value) load(lastSource.value)
 }
 </script>
 
@@ -54,7 +68,7 @@ function retry() {
       @retry="retry"
       @try-another="tryAnother"
     />
-    <CritcrafterViewer v-else-if="phase === 'ready'" :sheet="sheet" :id="lastId" />
+    <CritcrafterViewer v-else-if="phase === 'ready'" :sheet="sheet" :id="storeKey" />
     <CritcrafterLanding v-else :bad-id="badUrlId" @open="openId" />
   </q-page>
 </template>

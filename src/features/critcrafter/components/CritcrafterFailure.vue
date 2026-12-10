@@ -20,7 +20,7 @@ defineEmits(['retry', 'try-another'])
       unelevated
       no-caps
       color="primary"
-      label="Try another id"
+      :label="failure.state === 'hero-not-found' ? 'Back' : 'Try another id'"
       @click="$emit('try-another')"
     />
   </div>

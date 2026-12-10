@@ -1,5 +1,6 @@
 import { ref, shallowRef } from 'vue'
 import { getAppCheckToken } from './appCheck.js'
+import { heroJsonUrl } from './heroSource.js'
 import { loadSheet } from './loadSheet.js'
 import { rememberRecent } from './recent.js'
 import { resolveSheetFunctionUrl } from './viewerModel.js'
@@ -15,8 +16,10 @@ export function useSheetLoader() {
   const failure = ref(null)
   let current = 0
 
-  /** @param {string} id Normalised Pathbuilder id. */
-  async function load(id) {
+  /**
+   * @param {{ id?: string, hero?: string }} source Normalised Pathbuilder id, or a validated SoT hero slug.
+   */
+  async function load({ id, hero }) {
     const ticket = ++current
     phase.value = 'loading'
     step.value = 'fetching'
@@ -25,6 +28,7 @@ export function useSheetLoader() {
     const e = import.meta.env ?? {}
     const result = await loadSheet({
       id,
+      heroUrl: hero ? heroJsonUrl(hero, e.VITE_SOT_BASE) : undefined,
       fetchImpl: (...args) => fetch(...args),
       functionUrl: resolveSheetFunctionUrl({
         base: e.VITE_CRITCRAFTER_FUNCTIONS_BASE,
@@ -39,7 +43,7 @@ export function useSheetLoader() {
     if (result.ok) {
       sheet.value = result.sheet
       phase.value = 'ready'
-      rememberRecent(id, String(result.sheet?.header?.name ?? `Character ${id}`))
+      if (id && !hero) rememberRecent(id, String(result.sheet?.header?.name ?? `Character ${id}`))
     } else {
       failure.value = result
       phase.value = 'error'
