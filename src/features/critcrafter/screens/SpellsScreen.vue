@@ -17,8 +17,10 @@ const table = useCritcrafterTableStore()
 const view = computed(() => spellsView(props.sheet.spells))
 const isEmpty = computed(() => view.value.casters.length === 0 && !view.value.focus && view.value.rituals.length === 0)
 const ready = computed(() => table.sheet === props.sheet && table.table !== null)
-const slots = (c, r) => (ready.value ? slotUsage(props.sheet, table.table, c.key, r.rank) : null)
+const slots = (c, r) => (ready.value && !isOther(c) ? slotUsage(props.sheet, table.table, c.key, r.rank) : null)
 const focus = computed(() => (ready.value ? focusUsage(props.sheet, table.table) : null))
+// Other Spells come from wands, staves and scrolls, not slots, so they get no slot boxes or counts.
+const isOther = (c) => /^other spells/i.test(c.name ?? '')
 const tradition = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : '')
 const casterLabel = (c) => (c.tradition ? `${c.name} · ${tradition(c.tradition)}` : c.name)
 </script>
@@ -36,7 +38,7 @@ const casterLabel = (c) => (c.tradition ? `${c.name} · ${tradition(c.tradition)
               <CritcrafterUsageBoxes :used="slots(c, r).used" :max="slots(c, r).max" label="slots" @cycle="table.cycleSlot(slots(c, r).key)" />
             </q-item-section>
             <q-item-section v-else side>
-              <span class="text-caption text-grey-5">{{ r.rank === 0 ? 'at will' : r.slots != null ? `${r.slots} slots` : '' }}</span>
+              <span class="text-caption text-grey-5">{{ r.rank === 0 ? 'at will' : r.slots != null && !isOther(c) ? `${r.slots} slots` : '' }}</span>
             </q-item-section>
           </template>
           <CritcrafterEntryRow v-for="e in r.entries" :key="e.key" :entry="e" @open="openDetail(e)" />
