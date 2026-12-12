@@ -19,7 +19,7 @@ defineEmits(['update:modelValue'])
       :aria-current="modelValue === t.key ? 'page' : undefined"
       @click="$emit('update:modelValue', t.key)"
     >
-      <q-icon :name="t.icon" size="30px" />
+      <q-icon :name="t.icon" size="28px" />
       <span>{{ t.label }}</span>
     </button>
   </nav>
@@ -42,6 +42,7 @@ defineEmits(['update:modelValue'])
   font-weight: 500;
   gap: 4px;
   min-height: 72px;
+  min-width: 0;
 }
 .cc-tab.active {
   color: #fff;
@@ -49,7 +50,7 @@ defineEmits(['update:modelValue'])
 .cc-tab.active .q-icon {
   background: var(--q-primary);
   border-radius: 16px;
-  padding: 4px 18px;
+  padding: 4px 11px;
   box-sizing: content-box;
 }
 </style>
