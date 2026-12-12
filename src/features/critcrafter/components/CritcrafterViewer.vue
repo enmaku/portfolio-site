@@ -6,6 +6,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import { useCritcrafterTableStore } from '../../../stores/critcrafterTable.js'
+import { useCritcrafterViewerStore } from '../../../stores/critcrafterViewer.js'
 import './critcrafter.css'
 import CritcrafterHpKeypad from './CritcrafterHpKeypad.vue'
 import CritcrafterShieldRow from './CritcrafterShieldRow.vue'
@@ -22,9 +23,13 @@ const props = defineProps({
 })
 
 const table = useCritcrafterTableStore()
+const viewer = useCritcrafterViewerStore()
 watch(
   () => [props.sheet, props.id],
-  () => table.open(props.id ?? 'local', props.sheet),
+  () => {
+    viewer.open(props.id ?? 'local')
+    table.open(props.id ?? 'local', props.sheet)
+  },
   { immediate: true },
 )
 const keypadOpen = ref(false)
@@ -49,7 +54,10 @@ function applyHp(mode, amount) {
 const keypadTrack = computed(() => (keypadPet.value ? table.petTrack(keypadPet.value) : null))
 
 const tabs = computed(() => visibleTabs(props.sheet))
-const tab = ref('stats')
+const tab = computed({
+  get: () => viewer.tab,
+  set: (v) => viewer.setTab(v),
+})
 watch(tabs, (t) => {
   if (!t.some((x) => x.key === tab.value)) tab.value = 'stats'
 })

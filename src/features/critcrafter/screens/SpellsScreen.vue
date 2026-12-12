@@ -6,6 +6,7 @@
  */
 import { computed } from 'vue'
 import { useCritcrafterTableStore } from '../../../stores/critcrafterTable.js'
+import { useCritcrafterViewerStore } from '../../../stores/critcrafterViewer.js'
 import CritcrafterEntryRow from '../components/CritcrafterEntryRow.vue'
 import CritcrafterUsageBoxes from '../components/CritcrafterUsageBoxes.vue'
 import { openDetail } from '../detail/sheetStack.js'
@@ -14,6 +15,7 @@ import { spellsView } from '../viewer/screenModel.js'
 
 const props = defineProps({ sheet: { type: Object, required: true } })
 const table = useCritcrafterTableStore()
+const viewer = useCritcrafterViewerStore()
 const view = computed(() => spellsView(props.sheet.spells))
 const isEmpty = computed(() => view.value.casters.length === 0 && !view.value.focus && view.value.rituals.length === 0)
 const ready = computed(() => table.sheet === props.sheet && table.table !== null)
@@ -30,8 +32,8 @@ const casterLabel = (c) => (c.tradition ? `${c.name} · ${tradition(c.tradition)
     <div v-if="isEmpty" class="text-body2 cc-muted" data-testid="cc-empty">No spells in this build</div>
 
     <section v-for="c in view.casters" :key="c.key" data-testid="cc-caster">
-      <q-expansion-item default-opened dark expand-separator class="cc-exp cc-exp--caster" header-class="cc-exp-head" :label="casterLabel(c)">
-        <q-expansion-item v-for="r in c.ranks" :key="r.rank" default-opened dark expand-separator class="cc-exp" header-class="cc-exp-head">
+      <q-expansion-item v-bind="viewer.expand(`spells:${c.key}`, true)" dark expand-separator class="cc-exp cc-exp--caster" header-class="cc-exp-head" :label="casterLabel(c)">
+        <q-expansion-item v-for="r in c.ranks" :key="r.rank" v-bind="viewer.expand(`spells:${c.key}:${r.rank}`, true)" dark expand-separator class="cc-exp" header-class="cc-exp-head">
           <template #header>
             <q-item-section>{{ r.label }}</q-item-section>
             <q-item-section v-if="slots(c, r)" side data-testid="cc-slots">
@@ -47,7 +49,7 @@ const casterLabel = (c) => (c.tradition ? `${c.name} · ${tradition(c.tradition)
     </section>
 
     <section v-if="view.focus" data-testid="cc-focus">
-      <q-expansion-item default-opened dark expand-separator class="cc-exp" header-class="cc-exp-head">
+      <q-expansion-item v-bind="viewer.expand('spells:focus', true)" dark expand-separator class="cc-exp" header-class="cc-exp-head">
         <template #header>
           <q-item-section>Focus ({{ view.focus.pool }} {{ view.focus.pool === 1 ? 'pt' : 'pts' }})</q-item-section>
           <q-item-section v-if="focus && focus.max > 0" side data-testid="cc-focus-boxes">
@@ -59,7 +61,7 @@ const casterLabel = (c) => (c.tradition ? `${c.name} · ${tradition(c.tradition)
     </section>
 
     <section v-if="view.rituals.length" data-testid="cc-rituals">
-      <q-expansion-item default-opened dark expand-separator class="cc-exp" header-class="cc-exp-head" label="Rituals" :caption="String(view.rituals.length)">
+      <q-expansion-item v-bind="viewer.expand('spells:rituals', true)" dark expand-separator class="cc-exp" header-class="cc-exp-head" label="Rituals" :caption="String(view.rituals.length)">
         <CritcrafterEntryRow v-for="e in view.rituals" :key="e.key" :entry="e" @open="openDetail(e)" />
       </q-expansion-item>
     </section>

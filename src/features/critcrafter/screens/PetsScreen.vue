@@ -2,6 +2,7 @@
 /** Pets: picker, per-pet topper, Stats / Attacks / Abilities segments. View logic lives in petsModel. */
 import { computed, inject, ref, watch } from 'vue'
 import { useCritcrafterTableStore } from '../../../stores/critcrafterTable.js'
+import { useCritcrafterViewerStore } from '../../../stores/critcrafterViewer.js'
 import CritcrafterPetQuestions from '../components/CritcrafterPetQuestions.vue'
 import CritcrafterEntryRow from '../components/CritcrafterEntryRow.vue'
 import CritcrafterRankPips from '../components/CritcrafterRankPips.vue'
@@ -24,21 +25,24 @@ import { PET_ANSWERS_KEY } from '../viewer/petAnswers.js'
 const props = defineProps({ sheet: { type: Object, required: true } })
 const emit = defineEmits(['open-hp', 'open-pet-hp'])
 const table = useCritcrafterTableStore()
+const viewer = useCritcrafterViewerStore()
 const answerActions = inject(PET_ANSWERS_KEY, null)
 const answerBusy = computed(() => answerActions?.answering?.value === true)
 
 const pets = computed(() => orderPets(props.sheet.pets ?? []))
 const picker = computed(() => petPicker(pets.value))
-const selectedKey = ref(pets.value[0]?.key ?? null)
+const selectedKey = ref(pets.value.some((p) => p.key === viewer.petKey) ? viewer.petKey : (pets.value[0]?.key ?? null))
 watch(pets, (list) => {
   if (!list.some((p) => p.key === selectedKey.value)) selectedKey.value = list[0]?.key ?? null
 })
+watch(selectedKey, (k) => viewer.setPetKey(k))
 const pet = computed(() => pets.value.find((p) => p.key === selectedKey.value) ?? pets.value[0])
 
 const liveAc = computed(() => (table.table ? familiarLiveAc(props.sheet, table.table) : props.sheet.header.unarmoredAc))
 const topper = computed(() => petTopper(pet.value, { liveAc: liveAc.value, track: table.petTrack(pet.value.key) }))
 const segments = computed(() => petSegments(pet.value))
-const segment = ref('stats')
+const segment = ref(viewer.petSegment)
+watch(segment, (s) => viewer.setPetSegment(s))
 watch([segments, selectedKey], () => {
   if (!segments.value.some((s) => s.id === segment.value)) segment.value = segments.value[0]?.id ?? 'abilities'
 }, { immediate: true })
@@ -152,7 +156,7 @@ const abilities = computed(() => petAbilitiesView(pet.value))
         </div>
       </div>
 
-      <q-expansion-item v-if="stats.skills.length" dark expand-separator label="Skills" class="cc-exp q-mt-sm" header-class="cc-exp-head" data-testid="cc-pet-skills">
+      <q-expansion-item v-if="stats.skills.length" v-bind="viewer.expand('pets:skills', false)" dark expand-separator label="Skills" class="cc-exp q-mt-sm" header-class="cc-exp-head" data-testid="cc-pet-skills">
         <div v-for="s in stats.skills" :key="s.key" class="cc-card q-mb-xs row no-wrap items-center">
           <span class="col ellipsis">{{ s.label }}</span>
           <CritcrafterRankPips v-if="s.ladder" :rank="s.ladder.find((r) => r.current)?.rank" />
