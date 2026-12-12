@@ -8,8 +8,8 @@ export const TABS = [
   { key: 'pets', label: 'Pets', icon: 'pets' },
 ]
 
-/** Pets tab is switched off for now (not working properly); flip to true to bring the button back. */
-export const PETS_TAB_ENABLED = false
+/** Pets tab switch; set to false to hide the button again. */
+export const PETS_TAB_ENABLED = true
 
 /** @param {any} sheet */
 export function hasPets(sheet) {

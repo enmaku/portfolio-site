@@ -9,6 +9,8 @@
 // `keyer` is the sheet-wide row keyer, `startIndex` is the index the first card will have in `pets[]`
 // (used only in warning paths). Cards are returned unkeyed by order: key is `pets:eidolon#<n>`.
 const { line, stat, normaliseRank } = require('../derived/stat')
+const { recordFor, pickOne, pickN, isObject, ATTRIBUTE_OPTIONS, ATTRIBUTE_IDS } = require('./answers')
+const { nameKey } = require('../nameKey')
 const { abilityModLine, abilityMods, rankLines, featList, specialList, sameName, createBuilderContext, baseCard, speedList } = require('./common')
 
 const REMASTER = require('../data/pets/eidolons.json').rows
@@ -17,6 +19,8 @@ const LEGACY = require('../data/pets/legacy-eidolons.json').rows
 /** Specials that mark an eidolon as a legacy (Secrets of Magic) one. */
 const LEGACY_SIGNALS = ['Evolution Feat', 'Unlimited Signature Spells', 'Breath Weapon', 'Spirit Touch', 'Negative Essence']
 const UNSUPPORTED_TYPES = ['Elemental Eidolon', 'Swarm Eidolon']
+const BOOST_LEVELS = [5, 10, 15, 20]
+const TRANSCEND_LEVEL = 17
 
 /** Summoner evolution feats (Foundry pf2e pack a70593f, class/summoner, trait `evolution`). Text unless applied. */
 const EVOLUTION_FEATS = [
@@ -83,6 +87,9 @@ function gearOf(build) {
   }
 }
 
+/** Identity of the eidolon for stored answers: pet kind plus eidolon type, never the nickname. */
+const fingerprint = (row) => `eidolon:${nameKey(row.name)}`
+
 function pickRow(type, legacy) {
   const name = `${type} Eidolon`
   const find = (rows) => rows.find((r) => sameName(r.name, name))
@@ -125,18 +132,126 @@ function applyEvolution(row, feats) {
 
 const signed = (n) => (n >= 0 ? `+${n}` : String(n))
 
-function buildCard({ row, legacy, build, level, feats, ctx, number }) {
+const signedN = (n) => (n >= 0 ? `+${n}` : String(n))
+const modText = (p) => `Str ${signedN(p.str)}, Dex ${signedN(p.dex)}`
+
+/**
+ * Boosts work on the ability score, so the half rule is exact: +2 while the score is below 18, +1 from 18 up
+ * (a modifier of +4 or more needs two boosts for +1). The transcendence adds 1 to the final modifier.
+ */
+function boostedPreset(preset, answers) {
+  const score = Object.fromEntries(ATTRIBUTE_IDS.map((id) => [id, 10 + 2 * preset[id]]))
+  for (const m of BOOST_LEVELS) {
+    for (const id of (answers.boosts && answers.boosts[m]) || []) score[id] += score[id] >= 18 ? 1 : 2
+  }
+  const out = { ...preset }
+  for (const id of ATTRIBUTE_IDS) out[id] = Math.floor((score[id] - 10) / 2)
+  if (answers.transcend) out[answers.transcend] += 1
+  return out
+}
+
+/** The attribute boosts a summoner eidolon gets by `level`: [5, 10, 15, 20] up to the level. */
+const boostLevelsFor = (level) => BOOST_LEVELS.filter((m) => level >= m)
+
+/**
+ * Validate the stored `eidolon` answers against the current pet: preset must be one of the row's presets, a
+ * boost level must be at most the character's level and follow a completed earlier one, the transcendence
+ * needs a Summoner of level 17. Anything else is treated as unanswered with a warning.
+ */
+function validateAnswers(raw, { row, level, summoner }, warn, path) {
+  const out = { preset: null, boosts: {}, transcend: null }
+  if (!isObject(raw)) return out
+  out.preset = pickOne(raw.preset, row.presets.map((p) => p.name), warn, path, 'preset')
+  const rawBoosts = isObject(raw.boosts) ? raw.boosts : {}
+  let chain = true
+  for (const m of BOOST_LEVELS) {
+    if (!(m in rawBoosts) || rawBoosts[m] === null) {
+      chain = false
+      continue
+    }
+    if (m > level || !chain) {
+      warn('pet_answer_invalid', path, `A stored answer for "level ${m} boosts" does not apply and was ignored`)
+      chain = false
+      continue
+    }
+    const v = pickN(rawBoosts[m], ATTRIBUTE_IDS, 4, warn, path, `level ${m} boosts`)
+    if (v) out.boosts[m] = v
+    else chain = false
+  }
+  if (raw.transcend !== undefined && raw.transcend !== null) {
+    if (!summoner || level < TRANSCEND_LEVEL) warn('pet_answer_invalid', path, 'A stored answer for "level 17 transcendence" does not apply and was ignored')
+    else out.transcend = pickOne(raw.transcend, ATTRIBUTE_IDS, warn, path, 'level 17 transcendence')
+  }
+  return out
+}
+
+/** The questions for this eidolon: preset, then the boost levels (next unanswered one only), transcendence. */
+function questionsFor({ row, level, summoner, answers, numbers }) {
+  const qs = []
+  qs.push({
+    id: 'preset',
+    path: 'eidolon.preset',
+    label: 'Preset',
+    prompt: 'Which preset did you choose for your eidolon?',
+    type: 'pickOne',
+    options: row.presets.map((p) => ({ value: p.name, label: p.name, hint: modText(p) })),
+    answer: answers.preset,
+  })
+  if (!numbers) return qs
+  const attribute = (m) => ({
+    id: `boosts-${m}`,
+    path: `eidolon.boosts.${m}`,
+    label: `Level ${m} boosts`,
+    prompt: `Which four attributes did your eidolon boost at level ${m}?`,
+    type: 'pickN',
+    pick: 4,
+    options: ATTRIBUTE_OPTIONS,
+    answer: answers.boosts[m] || null,
+  })
+  let open = false // a first unanswered milestone has been listed
+  for (const m of boostLevelsFor(level)) {
+    if (answers.boosts[m]) qs.push(attribute(m))
+    else if (!open) {
+      qs.push(attribute(m))
+      open = true
+    }
+  }
+  if (summoner && level >= TRANSCEND_LEVEL) {
+    qs.push({
+      id: 'transcend',
+      path: 'eidolon.transcend',
+      label: 'Level 17 transcendence',
+      prompt: 'Which attribute did your eidolon increase with Eidolon Transcendence?',
+      type: 'pickOne',
+      options: ATTRIBUTE_OPTIONS,
+      answer: answers.transcend,
+    })
+  }
+  return qs
+}
+
+function noteFor({ level, answers, summoner }) {
+  const wanted = boostLevelsFor(level).length + (summoner && level >= TRANSCEND_LEVEL ? 1 : 0)
+  const got = Object.keys(answers.boosts).length + (answers.transcend ? 1 : 0)
+  if (got === 0) return 'Numbers are base, before attribute boosts (boosts at levels 5, 10, 15 and 20 are not in the export).'
+  if (got >= wanted) return 'Numbers include the attribute boosts you chose.'
+  return 'Numbers include the attribute boosts you have answered; the other boost levels are not included.'
+}
+
+function buildCard({ row, legacy, build, level, feats, ctx, number, answers }) {
   const summoner = isSummonerClass(build)
   const ranks = summoner ? summonerRanks(level) : dedicationRanks(build, feats)
   const gear = gearOf(build)
   const evo = evolutionFeatsOf(build)
 
   // Dedication: the key attribute is +3 below level 5.
-  const presets = row.presets.map((p) => {
-    const out = { ...p }
-    if (!summoner && level < 5) out[p.key] = Math.min(out[p.key], 3)
-    return out
-  })
+  const presets = row.presets
+    .filter((p) => !answers.preset || p.name === answers.preset)
+    .map((p) => {
+      const out = { ...p }
+      if (!summoner && level < 5) out[p.key] = Math.min(out[p.key], 3)
+      return boostedPreset(out, answers)
+    })
 
   const acOf = (p) => {
     const lines = [
@@ -170,7 +285,7 @@ function buildCard({ row, legacy, build, level, feats, ctx, number }) {
   const will = saveOf('wis', first.wis, ranks.will)
   const perception = perceptionOf(first)
 
-  let note = 'Numbers are base, before attribute boosts (boosts at levels 5, 10, 15 and 20 are not in the export).'
+  let note = noteFor({ level, answers, summoner })
   const second = presets[1]
   if (second) {
     const diffs = []
@@ -210,6 +325,8 @@ function buildCard({ row, legacy, build, level, feats, ctx, number }) {
     })),
     note,
     credit: { source: row.title, license: row.license },
+    answerId: fingerprint(row),
+    questions: questionsFor({ row, level, summoner, answers, numbers: true }),
   })
 }
 
@@ -237,7 +354,14 @@ function buildEidolonFor(build, type, opts = {}, number = 1) {
     ctx.warn('eidolon_unrecognized', 'specials', `"${type} Eidolon" names no eidolon type in the base table`)
     return { card: null, warnings: ctx.warnings }
   }
-  if (has(UNSUPPORTED_TYPES, picked.row.name)) {
+  const summoner = isSummonerClass(build)
+  const answers = validateAnswers(
+    recordFor(opts.petAnswers, opts.petKey, fingerprint(picked.row), ctx.warn, `pets[${ctx.startIndex + number - 1}]`) ?.eidolon,
+    { row: picked.row, level, summoner },
+    ctx.warn,
+    `pets[${ctx.startIndex + number - 1}]`,
+  )
+  if (has(UNSUPPORTED_TYPES, picked.row.name) && !answers.preset) {
     ctx.warn('eidolon_type_unsupported', `pets[${ctx.startIndex + number - 1}]`, `${picked.row.name} presets differ in more than Str and Dex; no numbers are shown`)
     const card = baseCard({
       key: `pets:eidolon#${number}`,
@@ -247,10 +371,12 @@ function buildEidolonFor(build, type, opts = {}, number = 1) {
       sharedHp: true,
       abilities: evolutionFeatsOf(build).map((n) => ctx.ability(n, 'evolution')),
       note: 'numbers not available for this eidolon type',
+      answerId: fingerprint(picked.row),
+      questions: questionsFor({ row: picked.row, level, summoner, answers, numbers: false }),
     })
     return { card, warnings: ctx.warnings }
   }
-  const card = buildCard({ ...picked, build, level, feats: featList(build), ctx, number })
+  const card = buildCard({ ...picked, build, level, feats: featList(build), ctx, number, answers })
   return { card, warnings: ctx.warnings }
 }
 

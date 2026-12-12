@@ -28,7 +28,7 @@ function warningCounts(sheet) {
 
 /**
  * @param {object} deps
- * @param {(build: object) => Promise<object>} deps.buildSheet
+ * @param {(build: object, opts?: { petAnswers?: object }) => Promise<object>} deps.buildSheet
  * @param {(req) => Promise<boolean>} [deps.verifyAppCheck]
  * @param {{info, warn, error}} [deps.log] structured logger (firebase-functions/logger shape)
  */
@@ -86,7 +86,9 @@ function createHandler({ buildSheet, verifyAppCheck, log = { info() {}, warn() {
 
       if (!isPlainObject(parsed) || !isPlainObject(parsed.build)) return fail('invalid_build')
 
-      const sheet = await buildSheet(parsed.build)
+      // Optional pet answers (spec #653): applied by the sheet, never logged (only how many pets have any).
+      const petAnswers = isPlainObject(parsed.petAnswers) ? parsed.petAnswers : undefined
+      const sheet = await buildSheet(parsed.build, { petAnswers })
       const text = JSON.stringify(sheet)
       const responseBytes = Buffer.byteLength(text)
       log.info('critcrafter.sheet', {
@@ -95,6 +97,7 @@ function createHandler({ buildSheet, verifyAppCheck, log = { info() {}, warn() {
         responseBytes,
         durationMs: Date.now() - started,
         corpusSha: (sheet && sheet.corpus && sheet.corpus.sha) || null,
+        petAnswerCount: petAnswers ? Object.keys(petAnswers).length : 0,
         warningCounts: warningCounts(sheet),
         errorCode: null,
       })

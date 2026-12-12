@@ -79,12 +79,19 @@ function areaText(area) {
 /** A key factory: `<section>:<normalised-name>#<nth>`, counting per section and normalised name. */
 function createKeyer() {
   const seen = new Map()
-  return (section, name) => {
-    const base = `${section}:${normaliseName(name) || 'unnamed'}`
+  const baseOf = (section, name) => `${section}:${normaliseName(name) || 'unnamed'}`
+  const keyer = (section, name) => {
+    const base = baseOf(section, name)
     const n = (seen.get(base) || 0) + 1
     seen.set(base, n)
     return `${base}#${n}`
   }
+  /** The key the next call would return, without counting it. */
+  keyer.peek = (section, name) => {
+    const base = baseOf(section, name)
+    return `${base}#${(seen.get(base) || 0) + 1}`
+  }
+  return keyer
 }
 
 /**

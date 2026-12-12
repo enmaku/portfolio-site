@@ -7,6 +7,7 @@
 import { computed } from 'vue'
 import { useQuasar } from 'quasar'
 import { useCritcrafterTableStore } from '../../../stores/critcrafterTable.js'
+import { useCritcrafterViewerStore } from '../../../stores/critcrafterViewer.js'
 import CritcrafterEntryRow from '../components/CritcrafterEntryRow.vue'
 import CritcrafterUsageBoxes from '../components/CritcrafterUsageBoxes.vue'
 import StatNumber from '../detail/StatNumber.vue'
@@ -19,6 +20,7 @@ const props = defineProps({ sheet: { type: Object, required: true } })
 
 const $q = useQuasar()
 const table = useCritcrafterTableStore()
+const viewer = useCritcrafterViewerStore()
 const groups = computed(() => gearGroupsView(props.sheet.gear))
 const state = computed(() => table.table)
 const ready = computed(() => table.sheet === props.sheet && state.value !== null)
@@ -50,7 +52,7 @@ function statText(group, e) {
       <StatNumber :target="{ label: 'Bulk', stat: sheet.gear.bulk, signed: false }">{{ bulkLine(sheet.gear.bulk) }}</StatNumber>
     </div>
     <div v-if="groups.length === 0" class="text-body2 cc-muted" data-testid="cc-empty">No gear in this build</div>
-    <q-expansion-item v-for="g in groups" :key="g.id" default-opened dark expand-separator class="cc-exp" header-class="cc-exp-head" :label="g.label" :caption="caption(g)" data-testid="cc-gear-group">
+    <q-expansion-item v-for="g in groups" :key="g.id" v-bind="viewer.expand(`gear:${g.id}`, true)" dark expand-separator class="cc-exp" header-class="cc-exp-head" :label="g.label" :caption="caption(g)" data-testid="cc-gear-group">
       <CritcrafterEntryRow
         v-for="e in g.entries"
         :key="e.key"
@@ -79,10 +81,11 @@ function statText(group, e) {
               <q-icon name="swap_horiz" size="16px" class="q-mr-xs" />
               <q-icon v-for="i in weapon(e).hands" :key="i" name="pan_tool" size="20px" />
             </button>
-            <span v-else class="cc-hands row no-wrap items-center" data-testid="cc-hands" :aria-label="`${weapon(e).hands} hands`">
+            <span v-else-if="weapon(e).hands" class="cc-hands row no-wrap items-center" data-testid="cc-hands" :aria-label="`${weapon(e).hands} hands`">
               <q-icon v-for="i in weapon(e).hands" :key="i" name="pan_tool" size="20px" />
             </span>
             <button
+              v-if="weapon(e).hands"
               type="button"
               class="cc-equip row items-center justify-center"
               :class="{ 'cc-equip--on': weapon(e).held }"

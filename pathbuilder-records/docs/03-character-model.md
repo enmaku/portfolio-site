@@ -18,7 +18,7 @@ recomputed from the object + the rules tables on every render.
 | `webID` | UUID v4, primary identity |
 | `characterRef` | Short display id |
 | `shareCode` / `editToken` | Tokens minted when sharing a copy (`launch.html?build=N`) |
-| `emailedBuildID` | Server-side id of a saved build (`/app/builds/N`, `json.php?id=N`) |
+| `emailedBuildID` | Server-side id of a shared copy (`launch.html?build=N`). It is served by `POST /app/builds/fetch_emailed.php` as raw saved selections, **not** by `json.php`: `json.php?id=<share id>` 404s. The export id that `json.php?id=N` serves is a separate per-browser slot |
 
 The app supports **multiple simultaneously open builds** ("active builds") in the top
 bar; switching builds swaps the character object and re-renders, it does not reload

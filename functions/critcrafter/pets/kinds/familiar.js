@@ -7,6 +7,8 @@ const { cleanText } = require('../../entries')
 const { nameKey } = require('../../nameKey')
 const { namesOf } = require('../detect')
 const data = require('../familiarData')
+const { CORE_SKILLS } = require('../../derived/skills')
+const { recordFor, pickOne, isObject } = require('../answers')
 
 const FAMILIAR_MINIMUM = 3
 const NOTE_CHOICES = "Choices for Skilled and Resistance aren't in the export"
@@ -61,6 +63,29 @@ function speedsOf(abilityKeys, specific) {
   return out.sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type))
 }
 
+const SPEED_LABEL = { land: 'Land', fly: 'Fly', swim: 'Swim', climb: 'Climb', burrow: 'Burrow' }
+const FAST_FEET = 40
+const SKILL_NAMES = CORE_SKILLS.map(([, name]) => name)
+
+const listNames = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0])
+
+/** Validate the stored familiar answers: Skilled needs the ability, Fast Movement the ability and 2+ Speeds. */
+function validateAnswers(raw, { skilled, fastChoices }, warn, path) {
+  const out = { skilledSkill: null, fastSpeed: null }
+  if (!isObject(raw)) return out
+  const gate = (field, applies, label, values) => {
+    if (raw[field] === undefined || raw[field] === null) return null
+    if (!applies) {
+      warn('pet_answer_invalid', path, `A stored answer for "${label}" does not apply and was ignored`)
+      return null
+    }
+    return pickOne(raw[field], values, warn, path, label)
+  }
+  out.skilledSkill = gate('skilledSkill', skilled, 'Skilled skill', SKILL_NAMES)
+  out.fastSpeed = gate('fastSpeed', fastChoices.length > 1, 'Fast Movement', fastChoices.map((x) => x.type))
+  return out
+}
+
 function build(subject, env) {
   const { build: pb, level, derived } = env
   const names = namesOf(pb)
@@ -72,6 +97,14 @@ function build(subject, env) {
   const abilityKeys = abilityNames.map(nameKey)
   const corgi = nameKey(specific || '') === 'corgi mount' || names.featKeys.includes('corgi mount')
 
+  const fingerprint = `familiar:${petFeat ? 'pet:' : ''}${nameKey(specific || '')}`
+  const path = `pets[${env.cardIndex}]`
+  const baseSpeeds = speedsOf(abilityKeys, table)
+  const skilled = abilityKeys.includes('skilled')
+  const fastMovement = abilityKeys.includes('fast movement')
+  const fastChoices = fastMovement ? baseSpeeds : []
+  const answers = validateAnswers(recordFor(env.petAnswers, env.petKey, fingerprint, env.warn, path)?.familiar, { skilled, fastChoices }, env.warn, path)
+
   const hpLines = [line(`Familiar HP (5 × level)`, 5 * level, 'base')]
   if (abilityKeys.includes('tough')) hpLines.push(line('Tough (2 × level)', 2 * level, 'untyped'))
   if (table && table.hpBonus) hpLines.push(line(table.hpBonus.label, table.hpBonus.amount, 'untyped'))
@@ -79,7 +112,7 @@ function build(subject, env) {
   const attr = attributeLines(pb, { petFeat, ...names })
   const levelLine = line('Level', level, 'level')
   const skills = derived.skills.map((s) => {
-    const boosted = ['Perception', 'Acrobatics', 'Stealth'].includes(s.name) || (table && table.diplomacyFromAttribute && s.name === 'Diplomacy')
+    const boosted = ['Perception', 'Acrobatics', 'Stealth'].includes(s.name) || s.name === answers.skilledSkill || (table && table.diplomacyFromAttribute && s.name === 'Diplomacy')
     return { key: env.keys.skill(s.name), name: s.name, rank: null, bonus: stat(boosted ? [levelLine, ...attr] : [levelLine]) }
   })
 
@@ -89,8 +122,42 @@ function build(subject, env) {
   const senses = ['low-light vision']
   for (const [key, sense] of Object.entries(data.SENSE_ABILITIES)) if (abilityKeys.includes(key)) senses.push(sense)
 
+  const speeds = baseSpeeds.map((sp) => (sp.type === answers.fastSpeed ? { ...sp, feet: Math.max(sp.feet, FAST_FEET) } : sp))
+  const answered = answers.skilledSkill || answers.fastSpeed
   const notes = []
-  if (abilityKeys.some((k) => CHOICES.has(k))) notes.push(NOTE_CHOICES)
+  if (abilityKeys.some((k) => CHOICES.has(k))) {
+    if (!answered) notes.push(NOTE_CHOICES)
+    else {
+      const open = []
+      if (skilled && !answers.skilledSkill) open.push('Skilled')
+      if (fastChoices.length > 1 && !answers.fastSpeed) open.push('Fast Movement')
+      if (abilityKeys.includes('resistance') || abilityKeys.includes('greater resistance')) open.push('Resistance')
+      if (open.length) notes.push(`Choices for ${listNames(open)} aren't in the export`)
+    }
+  }
+  const questions = []
+  if (skilled) {
+    questions.push({
+      id: 'skilledSkill',
+      path: 'familiar.skilledSkill',
+      label: 'Skilled skill',
+      prompt: 'Which skill did you pick for your familiar’s Skilled ability?',
+      type: 'pickOne',
+      options: SKILL_NAMES.map((n) => ({ value: n, label: n })),
+      answer: answers.skilledSkill,
+    })
+  }
+  if (fastChoices.length > 1) {
+    questions.push({
+      id: 'fastSpeed',
+      path: 'familiar.fastSpeed',
+      label: 'Fast Movement',
+      prompt: 'Which Speed does Fast Movement raise to 40 feet?',
+      type: 'pickOne',
+      options: fastChoices.map((x) => ({ value: x.type, label: SPEED_LABEL[x.type], hint: `${x.feet} ft` })),
+      answer: answers.fastSpeed,
+    })
+  }
   if (merged) notes.push(NOTE_MERGED)
 
   const card = {
@@ -101,13 +168,17 @@ function build(subject, env) {
     acFromMaster: true,
     perception: stat([levelLine, ...attr]),
     saves: Object.fromEntries(derived.saves.map((s) => [s.id, saveFromMaster(s)])),
-    speeds: speedsOf(abilityKeys, table),
+    speeds,
     size: corgi ? 'Small' : 'Tiny',
     senses,
     skills,
     abilities,
     equipment: env.equipment(entry.equipment),
     note: notes.length ? notes.join('. ') : null,
+  }
+  if (questions.length) {
+    card.answerId = fingerprint
+    card.questions = questions
   }
   if (table && table.ac) {
     card.ac = stat([line(table.ac.label, table.ac.amount, 'base'), levelLine])

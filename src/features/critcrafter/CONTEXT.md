@@ -28,7 +28,7 @@ The numeric id in `?id=`. Accepted as a bare id or any Pathbuilder URL with `?id
 
 ### Sheet function
 
-`critcrafterSheet`, the Firebase `onRequest` function (App Check verified) that turns a **Pathbuilder export** into a **CritCrafter sheet**: derived stats, name resolution against the **rules corpus**, sheet assembly. Plain CommonJS in `functions/critcrafter/`.
+`critcrafterSheet`, the Firebase `onRequest` function (an open endpoint by owner decision; App Check is off, `verifyAppCheck` can switch it back on) that turns a **Pathbuilder export** into a **CritCrafter sheet**: derived stats, name resolution against the **rules corpus**, sheet assembly. Plain CommonJS in `functions/critcrafter/`.
 
 _Avoid_: "The API"; calling it from code that holds the Pathbuilder id.
 

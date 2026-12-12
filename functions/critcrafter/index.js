@@ -14,7 +14,7 @@ const { buildSheetFor } = require('./assemble')
 function createSheetHandler({ store, verifyAppCheck, log, now }) {
   const resolver = createResolver({ store })
   return createHandler({
-    buildSheet: (build) => buildSheetFor(build, { resolver, now }),
+    buildSheet: (build, opts) => buildSheetFor(build, { resolver, now, petAnswers: opts && opts.petAnswers }),
     verifyAppCheck,
     log,
   })

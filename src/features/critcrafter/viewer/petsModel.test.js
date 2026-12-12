@@ -223,3 +223,34 @@ test('a pet with HP but no tracking entry falls back to the sheet max', () => {
   assert.equal(t.hp.current, 28)
   assert.equal(t.hp.temp, 0)
 })
+
+import { petChoiceRows, petHasAnswers, toggleDraft } from './petsModel.js'
+
+const QUESTIONS = [
+  { id: 'preset', label: 'Preset', type: 'pickOne', options: [{ value: 'Brazen', label: 'Brazen' }], answer: 'Brazen' },
+  { id: 'boosts-5', label: 'Level 5 boosts', type: 'pickN', pick: 4, options: [{ value: 'str', label: 'Strength' }, { value: 'dex', label: 'Dexterity' }], answer: ['str', 'dex'] },
+  { id: 'boosts-10', label: 'Level 10 boosts', type: 'pickN', pick: 4, options: [], answer: null },
+]
+
+test('choice rows: label, the chosen option labels, a check only for an answered pick-N', () => {
+  const rows = petChoiceRows({ questions: QUESTIONS })
+  assert.deepEqual(rows, [
+    { id: 'preset', label: 'Preset', answered: true, text: 'Brazen', check: false },
+    { id: 'boosts-5', label: 'Level 5 boosts', answered: true, text: 'Strength, Dexterity', check: true },
+    { id: 'boosts-10', label: 'Level 10 boosts', answered: false, text: null, check: false },
+  ])
+})
+
+test('a pet without questions has no rows and no answers', () => {
+  assert.deepEqual(petChoiceRows(pet('animalCompanion')), [])
+  assert.equal(petHasAnswers(pet('animalCompanion')), false)
+  assert.equal(petHasAnswers({ questions: QUESTIONS }), true)
+  assert.equal(petHasAnswers({ questions: [QUESTIONS[2]] }), false)
+})
+
+test('pick-N draft toggles and never exceeds the count', () => {
+  let d = []
+  for (const v of ['a', 'b', 'c', 'd', 'e']) d = toggleDraft(d, v, 4)
+  assert.deepEqual(d, ['a', 'b', 'c', 'd'])
+  assert.deepEqual(toggleDraft(d, 'b', 4), ['a', 'c', 'd'])
+})

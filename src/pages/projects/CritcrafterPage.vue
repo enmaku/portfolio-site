@@ -4,7 +4,7 @@
  * switching between landing, loading, failure and the loaded viewer. Behaviour lives in
  * src/features/critcrafter/viewer/.
  */
-import { computed, ref, watch } from 'vue'
+import { computed, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import CritcrafterLanding from '../../features/critcrafter/components/CritcrafterLanding.vue'
 import CritcrafterLoading from '../../features/critcrafter/components/CritcrafterLoading.vue'
@@ -12,11 +12,14 @@ import CritcrafterFailure from '../../features/critcrafter/components/Critcrafte
 import CritcrafterViewer from '../../features/critcrafter/components/CritcrafterViewer.vue'
 import { parsePathbuilderId } from '../../features/critcrafter/viewer/pathbuilderId.js'
 import { heroStoreKey, parseHeroSlug } from '../../features/critcrafter/viewer/heroSource.js'
+import { PET_ANSWERS_KEY } from '../../features/critcrafter/viewer/petAnswers.js'
 import { useSheetLoader } from '../../features/critcrafter/viewer/useSheetLoader.js'
 
 const route = useRoute()
 const router = useRouter()
-const { phase, step, sheet, failure, load, reset } = useSheetLoader()
+const { phase, step, sheet, failure, load, reset, petAnswers } = useSheetLoader()
+/** The Pets tab asks its questions through this (see PetsScreen). */
+provide(PET_ANSWERS_KEY, petAnswers)
 
 const urlId = computed(() => parsePathbuilderId(route.query.id))
 const urlHero = computed(() => parseHeroSlug(route.query.hero))

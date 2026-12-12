@@ -1,6 +1,7 @@
 <script setup>
 /** Stats: Rest row, then Saves, Abilities, DC & attack as card grids in ruled sections, then a collapsed Features expansion. */
 import { computed } from 'vue'
+import { useCritcrafterViewerStore } from '../../../stores/critcrafterViewer.js'
 import StatNumber from '../detail/StatNumber.vue'
 import { openDetail } from '../detail/sheetStack.js'
 import { statsScreenView } from '../detail/statsModel.js'
@@ -8,6 +9,7 @@ import { featureGroups } from '../detail/featuresModel.js'
 import CritcrafterRests from '../components/CritcrafterRests.vue'
 
 const props = defineProps({ sheet: { type: Object, required: true } })
+const viewer = useCritcrafterViewerStore()
 const view = computed(() => statsScreenView(props.sheet))
 const groups = computed(() => featureGroups(props.sheet.features))
 </script>
@@ -42,7 +44,7 @@ const groups = computed(() => featureGroups(props.sheet.features))
 
     <template v-if="groups.length">
       <q-separator dark class="cc-sep" />
-      <q-expansion-item dark expand-separator label="Features" class="cc-exp" header-class="cc-exp-head" data-testid="cc-features">
+      <q-expansion-item v-bind="viewer.expand('stats:features', false)" dark expand-separator label="Features" class="cc-exp" header-class="cc-exp-head" data-testid="cc-features">
         <div v-for="g in groups" :key="g.id" class="q-mb-sm">
           <div class="cc-label q-mt-sm">{{ g.label }}</div>
           <div

@@ -137,6 +137,18 @@ test('an unmatched weapon warns that its hands were assumed', async () => {
   assert.ok(sheet.warnings.some((w) => w.code === 'weapon_hands_assumed' && w.path === 'gear.weapons[0].hands'))
 })
 
+test('an unarmed attack (a beak, claws) takes no hand and raises no hands or name warning', async () => {
+  const sheet = await sheetFor(
+    syntheticBuild({ weapons: [{ name: 'Sharp Beak', qty: 1, prof: 'unarmed', die: 'd6', pot: 0, str: '', damageType: 'P', attack: 5, damageBonus: 0 }] }),
+    [],
+  )
+  const beak = sheet.gear.weapons[0]
+  assert.equal(beak.hands, 0)
+  assert.equal(beak.versatile, null)
+  assert.ok(!sheet.warnings.some((w) => w.path.startsWith('gear.weapons[0]') && ['weapon_hands_assumed', 'name_unmatched'].includes(w.code)))
+  assertValidSheet(sheet)
+})
+
 test('a buckler is flagged by name', async () => {
   const sheet = await sheetFor(syntheticBuild({ armor: [{ name: 'Steel Buckler', qty: 1, prof: 'shield', worn: false }] }), [itemDoc('Steel Buckler', { itemType: 'shield', acBonus: 1, hardness: 3, hp: 20 })])
   assert.equal(sheet.gear.shields[0].buckler, true)

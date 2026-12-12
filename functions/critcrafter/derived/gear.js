@@ -53,6 +53,8 @@ function deriveWeapons(build, ctx) {
       index,
       name: w.name,
       qty: num(w.qty) || 1,
+      // Pathbuilder's own category: a beak, claw, fist or worn handwraps. Body parts take no hand (the Unarmed trait).
+      unarmed: w.prof === 'unarmed',
       attack,
       damage: { dice, bonus: stat([line('Pathbuilder damage bonus', bonus, 'untyped')]) },
     }

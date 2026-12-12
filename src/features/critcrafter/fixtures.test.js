@@ -10,21 +10,22 @@ const fixturesDir = path.join(here, 'fixtures')
 const exportsDir = path.join(here, '../../../docs/critcrafter/fixtures/pathbuilder-exports')
 
 const sheetFiles = fs.readdirSync(fixturesDir).filter((f) => f.endsWith('.sheet.json'))
+const plainSheetFiles = sheetFiles.filter((f) => !f.endsWith('.answers.sheet.json'))
 const load = (f) => JSON.parse(fs.readFileSync(path.join(fixturesDir, f), 'utf8'))
 
 test('there is one sheet fixture per committed Pathbuilder export', () => {
   const exports = fs
     .readdirSync(exportsDir)
-    .filter((f) => f.endsWith('.json'))
+    .filter((f) => f.endsWith('.json') && !f.endsWith('.answers.json'))
     .map((f) => f.replace(/\.json$/, '.sheet.json'))
   assert.ok(exports.length > 0)
-  assert.deepEqual([...sheetFiles].sort(), exports.sort())
+  assert.deepEqual([...plainSheetFiles].sort(), exports.sort())
 })
 
 test('the fixtures README has exactly one row per committed export (the tripwire for a new export)', () => {
   const readme = fs.readFileSync(path.join(exportsDir, '../README.md'), 'utf8')
   const rowFiles = [...readme.matchAll(/^\|\s*`([^`|]+\.json)`\s*\|/gm)].map((m) => m[1])
-  const exports = fs.readdirSync(exportsDir).filter((f) => f.endsWith('.json'))
+  const exports = fs.readdirSync(exportsDir).filter((f) => f.endsWith('.json') && !f.endsWith('.answers.json'))
   assert.deepEqual(
     exports.filter((f) => !rowFiles.includes(f)),
     [],

@@ -79,7 +79,7 @@ export async function regenerateFixtures({
 } = {}) {
   const names = fs
     .readdirSync(exportsDir)
-    .filter((f) => f.endsWith('.json'))
+    .filter((f) => f.endsWith('.json') && !f.endsWith('.answers.json'))
     .sort()
   const sheets = []
   for (const f of names) {
@@ -89,6 +89,14 @@ export async function regenerateFixtures({
       throw new Error(`${f}: generated sheet fails schema: ${JSON.stringify(errors.slice(0, 3))}`)
     }
     sheets.push([f.replace(/\.json$/, '.sheet.json'), sheet])
+    // `<name>.answers.json` beside an export: the same export posted with those petAnswers (spec #653).
+    const sidecar = path.join(exportsDir, f.replace(/\.json$/, '.answers.json'))
+    if (fs.existsSync(sidecar)) {
+      const answered = await buildSheet({ ...JSON.parse(fs.readFileSync(path.join(exportsDir, f), 'utf8')), petAnswers: JSON.parse(fs.readFileSync(sidecar, 'utf8')) })
+      const check = validateSheet(answered)
+      if (!check.valid) throw new Error(`${f} (answered): generated sheet fails schema: ${JSON.stringify(check.errors.slice(0, 3))}`)
+      sheets.push([f.replace(/\.json$/, '.answers.sheet.json'), answered])
+    }
   }
   fs.mkdirSync(outDir, { recursive: true })
   for (const [file, sheet] of sheets) {

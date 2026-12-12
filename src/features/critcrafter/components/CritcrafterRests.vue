@@ -21,20 +21,6 @@ function rest(r) {
   store.rest(r.kind)
   $q.notify({ message: `${r.label}: ${r.text}`, icon: r.icon, timeout: 2500 })
 }
-
-/** Reset tracking (SPEC, Screens and state): confirm, then clear every tracked delta, pets included. */
-function resetTracking() {
-  $q.dialog({
-    dark: true,
-    title: 'Reset tracking?',
-    message: 'Clears HP, slots, focus, consumables, equipment and pet tracking for this character.',
-    cancel: true,
-    persistent: true,
-  }).onOk(() => {
-    store.resetTracking()
-    $q.notify({ message: 'Tracking reset.', icon: 'restart_alt', timeout: 2500 })
-  })
-}
 </script>
 
 <template>
@@ -53,15 +39,5 @@ function resetTracking() {
         @click="rest(r)"
       />
     </div>
-    <q-btn
-      flat
-      no-caps
-      dense
-      class="cc-muted"
-      icon="restart_alt"
-      label="Reset tracking"
-      data-testid="cc-reset-tracking"
-      @click="resetTracking"
-    />
   </div>
 </template>

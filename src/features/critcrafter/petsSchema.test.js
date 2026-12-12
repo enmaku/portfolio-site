@@ -20,11 +20,13 @@ const PET_WARNING_CODES = [
   'barding_unknown',
   'construct_mod_unknown',
   'pet_feat_unassigned',
+  'pet_answers_stale',
+  'pet_answer_invalid',
 ]
 
-const PET_FIELDS = Object.keys(
-  JSON.parse(fs.readFileSync(path.join(docsDir, 'sheet.schema.json'), 'utf8')).$defs.pet.properties,
-)
+const PET_SCHEMA = JSON.parse(fs.readFileSync(path.join(docsDir, 'sheet.schema.json'), 'utf8')).$defs.pet
+const OPTIONAL_PET_FIELDS = ['answerId', 'questions'] // additive (spec #653): present only when there is something to ask
+const PET_FIELDS = Object.keys(PET_SCHEMA.properties).filter((f) => !OPTIONAL_PET_FIELDS.includes(f))
 
 test('there is exactly one sample sheet per pet kind', () => {
   const files = fs
@@ -123,6 +125,22 @@ test('a pet missing any required field is rejected', () => {
   }
 })
 
+test('answerId and questions are the only optional pet fields, and well-formed questions validate', () => {
+  assert.deepEqual(Object.keys(PET_SCHEMA.properties).filter((f) => !PET_SCHEMA.required.includes(f)).sort(), ['answerId', 'questions'])
+  const sheet = loadPetSample('eidolon')
+  sheet.pets[0].answerId = 'eidolon:dragon eidolon'
+  sheet.pets[0].questions = [
+    { id: 'preset', path: 'eidolon.preset', label: 'Preset', prompt: 'Which?', type: 'pickOne', options: [{ value: 'Brazen', label: 'Brazen', hint: 'Str +4' }], answer: null },
+    { id: 'boosts-5', path: 'eidolon.boosts.5', label: 'Level 5 boosts', prompt: 'Which four?', type: 'pickN', pick: 4, options: [{ value: 'str', label: 'Strength' }], answer: ['str'] },
+  ]
+  assert.equal(validateSheet(sheet).valid, true)
+  sheet.pets[0].questions[0].type = 'pickSome'
+  assert.equal(validateSheet(sheet).valid, false)
+  sheet.pets[0].questions[0].type = 'pickOne'
+  delete sheet.pets[0].questions[0].path
+  assert.equal(validateSheet(sheet).valid, false)
+})
+
 const malformed = {
   'an unknown kind': (p) => (p.kind = 'dragon'),
   'a string hp': (p) => (p.hp = 'ten'),
@@ -176,8 +194,8 @@ test('a pets entry that is not an object, or a pets value that is not an array, 
   assert.equal(validateSheet(b).valid, false)
 })
 
-test('all nine pet warning codes are accepted', () => {
-  assert.equal(PET_WARNING_CODES.length, 9)
+test('all eleven pet warning codes are accepted', () => {
+  assert.equal(PET_WARNING_CODES.length, 11)
   const sheet = loadPetSample('animalCompanion')
   sheet.warnings = PET_WARNING_CODES.map((code) => ({ code, path: 'pets[0]', detail: 'x' }))
   const r = validateSheet(sheet)
