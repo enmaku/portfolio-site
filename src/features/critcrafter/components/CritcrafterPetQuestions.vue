@@ -55,7 +55,7 @@ async function clear() {
     dark
     expand-separator
     label="Your choices"
-    :caption="unanswered ? `${unanswered} not answered` : 'All answered'"
+    :caption="unanswered ? `${unanswered} not answered` : undefined"
     class="cc-exp q-mb-sm"
     header-class="cc-exp-head"
     data-testid="cc-pet-choices"
