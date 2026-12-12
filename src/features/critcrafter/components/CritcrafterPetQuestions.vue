@@ -4,7 +4,7 @@
  * Generic: it renders the sheet's `questions[]` and hands answers to the page through the injected actions;
  * it knows no rules about which choices exist. Logic worth testing lives in viewer/petsModel.js.
  */
-import { computed, inject, ref } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
 import { PET_ANSWERS_KEY } from '../viewer/petAnswers.js'
 import { petChoiceRows, toggleDraft } from '../viewer/petsModel.js'
 
@@ -13,6 +13,11 @@ const actions = inject(PET_ANSWERS_KEY, null)
 
 const rows = computed(() => petChoiceRows(props.pet))
 const unanswered = computed(() => rows.value.filter((r) => !r.answered).length)
+// Open while there are choices to make, closed once there are none; the user can still toggle it by hand.
+const expanded = ref(unanswered.value > 0)
+watch(() => unanswered.value > 0, (pending) => {
+  expanded.value = pending
+})
 const openId = ref(null)
 const open = computed({
   get: () => openId.value !== null,
@@ -46,7 +51,7 @@ async function clear() {
 <template>
   <q-expansion-item
     v-if="rows.length && actions"
-    :default-opened="unanswered > 0"
+    v-model="expanded"
     dark
     expand-separator
     label="Your choices"
