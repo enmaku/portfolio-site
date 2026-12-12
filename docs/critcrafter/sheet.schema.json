@@ -317,7 +317,7 @@
       "type": "object",
       "required": ["hands", "versatile", "attack", "damage"],
       "properties": {
-        "hands": { "enum": [1, 2], "description": "Hands used in the base grip." },
+        "hands": { "enum": [0, 1, 2], "description": "Hands used in the base grip; 0 for an unarmed attack (a body part, e.g. a beak or claw), which is never held." },
         "versatile": { "type": ["integer", "null"], "description": "The alternate grip's hands, or null." },
         "attack": { "$ref": "#/$defs/stat" },
         "damage": {

@@ -81,10 +81,11 @@ function statText(group, e) {
               <q-icon name="swap_horiz" size="16px" class="q-mr-xs" />
               <q-icon v-for="i in weapon(e).hands" :key="i" name="pan_tool" size="20px" />
             </button>
-            <span v-else class="cc-hands row no-wrap items-center" data-testid="cc-hands" :aria-label="`${weapon(e).hands} hands`">
+            <span v-else-if="weapon(e).hands" class="cc-hands row no-wrap items-center" data-testid="cc-hands" :aria-label="`${weapon(e).hands} hands`">
               <q-icon v-for="i in weapon(e).hands" :key="i" name="pan_tool" size="20px" />
             </span>
             <button
+              v-if="weapon(e).hands"
               type="button"
               class="cc-equip row items-center justify-center"
               :class="{ 'cc-equip--on': weapon(e).held }"

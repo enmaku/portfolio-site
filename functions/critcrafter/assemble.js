@@ -294,17 +294,18 @@ function assembleSheet(build, { resolver, corpusSha, now = () => new Date(), pet
 
   const weapons = derived.weapons.map((w) => {
     const hit = itemHit(w.name)
-    if (!hit) unmatched(w.name, `gear.weapons[${w.index}]`)
+    // Unarmed attacks (a Tengu's beak, claws, fists) are body parts, not items: no corpus entry is expected and they take no hand.
+    if (!hit && !w.unarmed) unmatched(w.name, `gear.weapons[${w.index}]`)
     const data = hit ? hit.entry.data : null
     const item = (data && data.item) || {}
     const traits = (data && data.traits) || []
     const thrown = traits.map((t) => /^thrown-(\d+)$/.exec(t)).find(Boolean)
     const ranged = Number.isFinite(item.range) && item.range > 0
-    if (!hit) warn('weapon_hands_assumed', `gear.weapons[${w.index}].hands`, `Hands for "${w.name}" are unknown; one hand assumed`)
+    if (!hit && !w.unarmed) warn('weapon_hands_assumed', `gear.weapons[${w.index}].hands`, `Hands for "${w.name}" are unknown; one hand assumed`)
     const twoHandTrait = traits.some((t) => /^two-hand-/.test(t))
     return gearEntry('weapons', w.name, 'weapon', hit, w.qty, {
-      hands: item.usage === 'held-in-two-hands' ? 2 : 1,
-      versatile: twoHandTrait ? 2 : null,
+      hands: w.unarmed ? 0 : item.usage === 'held-in-two-hands' ? 2 : 1,
+      versatile: w.unarmed || !twoHandTrait ? null : 2,
       attack: w.attack,
       damage: w.damage,
       range: ranged ? item.range : thrown ? Number(thrown[1]) : null,

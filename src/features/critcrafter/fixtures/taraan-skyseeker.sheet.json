@@ -17,16 +17,6 @@
     },
     {
       "code": "name_unmatched",
-      "path": "gear.weapons[0]",
-      "detail": "No rules entry found for \"Sharp Beak\""
-    },
-    {
-      "code": "weapon_hands_assumed",
-      "path": "gear.weapons[0].hands",
-      "detail": "Hands for \"Sharp Beak\" are unknown; one hand assumed"
-    },
-    {
-      "code": "name_unmatched",
       "path": "gear.weapons[1]",
       "detail": "No rules entry found for \"Margent\""
     },
@@ -2092,7 +2082,7 @@
         "qty": 1,
         "bulk": null,
         "price": null,
-        "hands": 1,
+        "hands": 0,
         "versatile": null,
         "attack": {
           "value": 6,
