@@ -28,10 +28,10 @@ const casterLabel = (c) => (c.tradition ? `${c.name} · ${tradition(c.tradition)
 </script>
 
 <template>
-  <div data-testid="cc-screen-spells">
+  <div class="cc-spells column no-wrap" data-testid="cc-screen-spells">
     <div v-if="isEmpty" class="text-body2 cc-muted" data-testid="cc-empty">No spells in this build</div>
 
-    <section v-for="c in view.casters" :key="c.key" data-testid="cc-caster">
+    <section v-for="c in view.casters" :key="c.key" :class="{ 'cc-last': isOther(c) }" data-testid="cc-caster">
       <q-expansion-item v-bind="viewer.expand(`spells:${c.key}`, true)" dark expand-separator class="cc-exp cc-exp--caster" header-class="cc-exp-head" :label="casterLabel(c)">
         <q-expansion-item v-for="r in c.ranks" :key="r.rank" v-bind="viewer.expand(`spells:${c.key}:${r.rank}`, true)" dark expand-separator class="cc-exp" header-class="cc-exp-head">
           <template #header>
@@ -69,6 +69,10 @@ const casterLabel = (c) => (c.tradition ? `${c.name} · ${tradition(c.tradition)
 </template>
 
 <style scoped>
+/* Other Spells (wands, staves) go after Focus and Rituals, whatever their place in the export. */
+.cc-last {
+  order: 1;
+}
 .cc-muted {
   color: var(--q-secondary);
 }
