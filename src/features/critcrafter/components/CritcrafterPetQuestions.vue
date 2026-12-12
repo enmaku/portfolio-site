@@ -12,6 +12,7 @@ const props = defineProps({ pet: { type: Object, required: true } })
 const actions = inject(PET_ANSWERS_KEY, null)
 
 const rows = computed(() => petChoiceRows(props.pet))
+const unanswered = computed(() => rows.value.filter((r) => !r.answered).length)
 const openId = ref(null)
 const open = computed({
   get: () => openId.value !== null,
@@ -43,25 +44,36 @@ async function clear() {
 </script>
 
 <template>
-  <div v-if="rows.length && actions" class="cc-card q-mb-sm" data-testid="cc-pet-choices">
-    <div class="cc-label q-mb-xs">Your choices</div>
-    <div
-      v-for="r in rows"
-      :key="r.id"
-      class="cc-choice row no-wrap items-center"
-      role="button"
-      tabindex="0"
-      data-testid="cc-pet-choice"
-      @click="!busy && ask(r.id)"
-      @keydown.enter="!busy && ask(r.id)"
-    >
-      <span class="col ellipsis">{{ r.label }}</span>
-      <q-icon v-if="r.check" name="check_circle" color="positive" size="20px" class="q-mr-xs" />
-      <span v-if="r.answered && !r.check" class="cc-answer ellipsis">{{ r.text }}</span>
-      <span v-else-if="!r.answered" class="cc-unanswered">Not answered</span>
-      <q-icon name="chevron_right" size="20px" />
+  <q-expansion-item
+    v-if="rows.length && actions"
+    :default-opened="unanswered > 0"
+    dark
+    expand-separator
+    label="Your choices"
+    :caption="unanswered ? `${unanswered} not answered` : 'All answered'"
+    class="cc-exp q-mb-sm"
+    header-class="cc-exp-head"
+    data-testid="cc-pet-choices"
+  >
+    <div class="cc-card">
+      <div
+        v-for="r in rows"
+        :key="r.id"
+        class="cc-choice row no-wrap items-center"
+        role="button"
+        tabindex="0"
+        data-testid="cc-pet-choice"
+        @click="!busy && ask(r.id)"
+        @keydown.enter="!busy && ask(r.id)"
+      >
+        <span class="col ellipsis">{{ r.label }}</span>
+        <q-icon v-if="r.check" name="check_circle" color="positive" size="20px" class="q-mr-xs" />
+        <span v-if="r.answered && !r.check" class="cc-answer ellipsis">{{ r.text }}</span>
+        <span v-else-if="!r.answered" class="cc-unanswered">Not answered</span>
+        <q-icon name="chevron_right" size="20px" />
+      </div>
     </div>
-  </div>
+  </q-expansion-item>
 
   <q-dialog v-model="open" position="bottom">
     <q-card v-if="question" dark class="cc-qsheet" data-testid="cc-pet-question">
