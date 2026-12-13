@@ -40,6 +40,7 @@
 
 - [dungeon-runner](https://github.com/enmaku/dungeon-runner) — Replay ingest, BC/PPO training, **gated promotion**, H5 **production latest**. Shared terms: [UBIQUITOUS_LANGUAGE.md](./UBIQUITOUS_LANGUAGE.md) ↔ [dungeon-runner `UBIQUITOUS_LANGUAGE.md`](https://github.com/enmaku/dungeon-runner/blob/main/UBIQUITOUS_LANGUAGE.md). Index: [CROSS_REPO.md](./CROSS_REPO.md).
 - **Dungeon Runner** (this repo) ↔ dungeon-runner: playable **match** and **replay envelope** export here; training pipeline and promote/sync handoff in sibling repo—see [Dungeon Runner](./src/features/dungeon-runner/CONTEXT.md) and [MODEL_RELEASE.md](./scripts/MODEL_RELEASE.md).
+- [wayfinder-code-aquarium](https://github.com/enmaku/wayfinder-code-aquarium) — Standalone PWA at [codeaquarium.com](https://codeaquarium.com/) that draws GitHub `wayfinder:map` issues as an aquarium. No shared code or runtime; linked from the Projects menu (Desktop) only.
 
 ## Architecture
 

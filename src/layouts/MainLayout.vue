@@ -53,7 +53,7 @@
                 <template v-if="section.links.length">
                   <q-item
                     v-for="p in section.links"
-                    :key="p.to"
+                    :key="p.to ?? p.href"
                     v-ripple
                     clickable
                     v-close-popup
@@ -61,11 +61,12 @@
                     :manual-active="p.navigateInTab === true"
                     :active="isProjectNavLinkActive(p)"
                     active-class="projects-nav-link--current"
-                    @click="p.navigateInTab ? undefined : openProjectInNewTab(p.to)"
+                    @click="p.navigateInTab ? undefined : openProjectInNewTab(p)"
                   >
                     <q-item-section avatar>
                       <MeepleIcon v-if="p.icon === MEEPLE_ICON_NAME" />
                       <CritcrafterIcon v-else-if="p.icon === CRITCRAFTER_ICON_NAME" />
+                      <CodeAquariumIcon v-else-if="p.icon === CODE_AQUARIUM_ICON_NAME" />
                       <q-icon v-else :name="p.icon" />
                     </q-item-section>
                     <q-item-section>{{ p.label }}</q-item-section>
@@ -121,7 +122,7 @@
             <template v-if="section.links.length">
               <q-item
                 v-for="p in section.links"
-                :key="p.to"
+                :key="p.to ?? p.href"
                 v-ripple
                 clickable
                 :inset-level="2"
@@ -129,11 +130,12 @@
                 :manual-active="p.navigateInTab === true"
                 :active="isProjectNavLinkActive(p)"
                 active-class="projects-nav-link--current"
-                @click="p.navigateInTab ? undefined : openProjectInNewTab(p.to)"
+                @click="p.navigateInTab ? undefined : openProjectInNewTab(p)"
               >
                 <q-item-section avatar>
                   <MeepleIcon v-if="p.icon === MEEPLE_ICON_NAME" />
                   <CritcrafterIcon v-else-if="p.icon === CRITCRAFTER_ICON_NAME" />
+                  <CodeAquariumIcon v-else-if="p.icon === CODE_AQUARIUM_ICON_NAME" />
                   <q-icon v-else :name="p.icon" />
                 </q-item-section>
                 <q-item-section>{{ p.label }}</q-item-section>
@@ -164,6 +166,8 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import MeepleIcon from '../components/MeepleIcon.vue'
 import CritcrafterIcon from '../components/CritcrafterIcon.vue'
+import CodeAquariumIcon from '../components/CodeAquariumIcon.vue'
+import { CODE_AQUARIUM_ICON_NAME } from '../icons/codeAquarium.js'
 import { CRITCRAFTER_ICON_NAME } from '../icons/critcrafter.js'
 import { MEEPLE_ICON_NAME } from '../icons/meeple.js'
 
@@ -199,6 +203,12 @@ const projectSections = [
         icon: 'public',
         navigateInTab: true,
       },
+      {
+        // Separate site on its own domain (repo: github.com/enmaku/wayfinder-code-aquarium)
+        href: 'https://codeaquarium.com/',
+        label: 'Wayfinder Code Aquarium',
+        icon: CODE_AQUARIUM_ICON_NAME,
+      },
     ],
   },
 ]
@@ -215,8 +225,8 @@ watch(
   },
 )
 
-function openProjectInNewTab (to) {
-  const { href } = router.resolve(to)
+function openProjectInNewTab (link) {
+  const href = link.href ?? router.resolve(link.to).href
   window.open(href, '_blank', 'noopener,noreferrer')
   leftDrawerOpen.value = false
 }

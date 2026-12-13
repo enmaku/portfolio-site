@@ -1,6 +1,6 @@
 # Portfolio Site
 
-Personal site for **David J. Perry**, deployed as [Focus Disorder](https://focusdisorder.com). The app is a Vue/Quasar SPA that combines a photography gallery and about page with four embedded interactive **projects**: Game Timer, Movie Vote, Dungeon Runner, and World Builder.
+Personal site for **David J. Perry**, deployed as [Focus Disorder](https://focusdisorder.com). The app is a Vue/Quasar SPA that combines a photography gallery and about page with four embedded interactive **projects**: Game Timer, Movie Vote, Dungeon Runner, and World Builder. A separate project, [Wayfinder Code Aquarium](https://codeaquarium.com/) ([repo](https://github.com/enmaku/wayfinder-code-aquarium)), lives on its own domain and is linked from the Projects menu.
 
 ## Tech stack
 
@@ -193,6 +193,10 @@ Run World Builder tests and file-size budget checks separately:
 ```bash
 npm run test:world-builder
 ```
+
+## Wayfinder Code Aquarium (separate site)
+
+[Wayfinder Code Aquarium](https://codeaquarium.com/) visualizes GitHub `wayfinder:map` issues as a living aquarium. It is a standalone PWA in its own repo, [wayfinder-code-aquarium](https://github.com/enmaku/wayfinder-code-aquarium), deployed on its own domain. This site only links to it (Projects menu, Desktop section); there is no shared code or runtime.
 
 ## Useful scripts
 
