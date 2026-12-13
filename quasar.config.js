@@ -7,8 +7,13 @@ import { fileURLToPath } from 'node:url'
 /** Public path for assets/router. CI sets `GH_PAGES_BASE` (root `/` for custom domain; `/<repo>/` only for github.io without a custom domain). */
 const pagesBase = process.env.GH_PAGES_BASE || '/'
 
+/** Cloudflare Web Analytics token. CI sets it from the repo variable CF_BEACON_TOKEN; unset = no beacon. */
+const cfBeaconToken = process.env.CF_BEACON_TOKEN || ''
+
 export default defineConfig((/* ctx */) => {
   return {
+    htmlVariables: { cfBeaconToken },
+
     // https://v2.quasar.dev/quasar-cli-vite/prefetch-feature
     // preFetch: true,
 
