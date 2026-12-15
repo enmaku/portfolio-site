@@ -1,0 +1,10 @@
+/* PROTOTYPE: only what Quasar has no component for. Everything else is Quasar. */
+.ep-shield { width:60px; height:70px; clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%); display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer }
+.ep-shield small { font-size:11px; letter-spacing:.08em } .ep-shield b { font-size:24px; line-height:1 }
+.ep-num { min-width:34px; text-align:right; font-weight:600 }
+.ep-vitals { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.ep-hero { grid-column:1/-1; display:flex; gap:16px; align-items:center }
+.ep-vitals--row { grid-template-columns:minmax(280px,1.3fr) 1fr 1fr; align-items:stretch }
+.ep-vitals--row .ep-hero { grid-column:auto }
+.ep-vitals--row .q-item { min-height:26px }
+.ep-hero { flex-wrap:wrap }

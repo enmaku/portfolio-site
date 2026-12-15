@@ -1,0 +1,332 @@
+// PROTOTYPE, THROWAWAY (wayfinder ticket "What does the desktop editor's layout and flow look like").
+// Hand-fed, illustrative data and a toy engine. Not verified PF2e rules. In-memory only.
+import { reactive, computed } from 'vue'
+
+export const ABILS = ['Str', 'Dex', 'Con', 'Int', 'Wis', 'Cha']
+export const SK = { Acrobatics: 'Dex', Arcana: 'Int', Athletics: 'Str', Crafting: 'Int', Deception: 'Cha', Diplomacy: 'Cha', Intimidation: 'Cha', Medicine: 'Wis', Nature: 'Wis', Occultism: 'Int', Performance: 'Cha', Religion: 'Wis', Society: 'Int', Stealth: 'Dex', Survival: 'Wis', Thievery: 'Dex' }
+export const SKILLS = Object.keys(SK)
+const BASE_TRAINED = { Arcana: 2, Crafting: 2, Society: 2 }
+export const RANK_LETTER = { 0: 'U', 2: 'T', 4: 'E', 6: 'M', 8: 'L' }
+
+const T = (text, test) => ({ text, test })
+export const CATALOG = {
+  ancestry: [{ name: 'Human' }, { name: 'Elf' }, { name: 'Dwarf' }],
+  heritage: [{ name: 'Versatile Human' }, { name: 'Skilled Human' }],
+  background: [{ name: 'Scholar' }, { name: 'Acolyte' }],
+  class: [{ name: 'Wizard' }, { name: 'Fighter' }, { name: 'Cleric' }],
+  'ancestry-feat': [
+    { name: 'Adapted Cantrip', fx: 'Adds a cantrip' },
+    { name: 'Clever Improviser', fx: 'Untrained checks gain level-2' },
+    { name: 'Natural Ambition', fx: 'Extra 1st-level class feat' },
+  ],
+  'class-feat': [
+    { name: 'Reach Spell', fx: 'Metamagic' },
+    { name: 'Conceal Spell', fx: 'Metamagic' },
+    { name: 'Widen Spell', fx: 'Metamagic' },
+    { name: 'Steady Spellcasting', fx: 'Reaction', pre: T('Level 4', (c) => c.level >= 4) },
+    { name: 'Counterspell', fx: 'Reaction', pre: T('Prepared spellcaster', () => true) },
+  ],
+  'skill-feat': [
+    { name: 'Assurance', fx: 'Fixed result', pre: T('Trained in a skill', () => true) },
+    { name: 'Battle Medicine', fx: 'Heal in combat', pre: T('Trained in Medicine', (c) => c.rank('Medicine') >= 2) },
+    { name: 'Dubious Knowledge', fx: 'Recall Knowledge', pre: T('Trained in a skill with Recall Knowledge', () => true) },
+    { name: 'Hobnobber', fx: 'Gather Information', pre: T('Trained in Diplomacy', () => false) },
+    { name: 'Student of the Canon', fx: 'Religion', pre: T('A deity grants you a boon', () => null) },
+  ],
+  'general-feat': [
+    { name: 'Toughness', fx: '+1 max HP per level', hp: 1 },
+    { name: 'Fleet', fx: '+5 ft Speed', speed: 5 },
+    { name: 'Diehard', fx: 'Dying 4', pre: T('Toughness', (c) => c.has('Toughness')) },
+  ],
+}
+
+function slot(id, level, kind, cat, label, extra = {}) {
+  return { id, level, kind, cat, label, value: kind === 'boost' ? [] : null, imported: false, ack: false, ...extra }
+}
+function blankSlots(upTo) {
+  const s = [
+    slot('anc', 1, 'pick', 'ancestry', 'Ancestry'),
+    slot('her', 1, 'pick', 'heritage', 'Heritage'),
+    slot('bg', 1, 'pick', 'background', 'Background'),
+    slot('cls', 1, 'pick', 'class', 'Class'),
+    slot('b1', 1, 'boost', null, 'Level 1 ability boosts', { count: 7, distinct: false }),
+    slot('af1', 1, 'feat', 'ancestry-feat', 'Ancestry feat'),
+    slot('cf1', 1, 'feat', 'class-feat', 'Class feat'),
+    slot('cf2', 2, 'feat', 'class-feat', 'Class feat'),
+    slot('sf2', 2, 'feat', 'skill-feat', 'Skill feat'),
+    slot('gf3', 3, 'feat', 'general-feat', 'General feat'),
+    slot('si3', 3, 'skill', null, 'Skill increase'),
+    slot('cf4', 4, 'feat', 'class-feat', 'Class feat'),
+    slot('sf4', 4, 'feat', 'skill-feat', 'Skill feat'),
+    slot('af5', 5, 'feat', 'ancestry-feat', 'Ancestry feat'),
+    slot('b5', 5, 'boost', null, 'Level 5 ability boosts', { count: 4, distinct: true }),
+    slot('si5', 5, 'skill', null, 'Skill increase'),
+  ]
+  return s.filter((x) => x.level <= upTo)
+}
+function fill(slots, vals, imported) {
+  for (const [id, v] of Object.entries(vals)) {
+    const s = slots.find((x) => x.id === id)
+    if (s) { s.value = v; s.imported = imported }
+  }
+}
+
+export const state = reactive({ preset: 'levelup', level: 5, slots: [], overrides: [], diffs: [], history: [], future: [], picking: null, inspect: null, editing: null, hpCur: null, hpTemp: 0, hpDialog: false, gear: [], notice: '' })
+
+export function loadPreset(name) {
+  state.preset = name
+  state.gear = starterGear()
+  state.overrides = []
+  state.diffs = []
+  state.history = []
+  state.future = []
+  state.picking = null
+  state.inspect = null
+  if (name === 'new') {
+    state.level = 1
+    state.slots = blankSlots(5)
+    return
+  }
+  state.level = 5
+  state.slots = blankSlots(5)
+  const upto4 = {
+    anc: 'Human', her: 'Versatile Human', bg: 'Scholar', cls: 'Wizard',
+    b1: ['Int', 'Int', 'Int', 'Int', 'Con', 'Dex', 'Wis'],
+    af1: 'Adapted Cantrip', cf1: 'Reach Spell', cf2: 'Conceal Spell', sf2: 'Assurance',
+    gf3: 'Toughness', si3: 'Arcana', cf4: 'Counterspell', sf4: 'Battle Medicine',
+  }
+  fill(state.slots, upto4, name === 'import')
+  if (name === 'import') {
+    fill(state.slots, { af5: 'Clever Improviser', b5: ['Int', 'Con', 'Dex', 'Wis'], si5: 'Medicine' }, true)
+    const sf4 = state.slots.find((x) => x.id === 'sf4')
+    sf4.value = 'Impulse Junkie (Rage of Elements)'
+    sf4.unsupported = 'Impulse Junkie (Rage of Elements)'
+    state.diffs = [
+      { stat: 'Armor Class', engine: 19, exported: 20, note: 'Pathbuilder has a +1 item bonus the editor cannot identify. Engine value used; a +1 custom modifier on AC carries it.' },
+      { stat: 'Max HP', engine: 53, exported: 53, note: 'Matches.' },
+      { stat: 'Fortitude', engine: 9, exported: 8, note: 'Pathbuilder omits a bump the rules grant at level 5. Rules win.' },
+    ].filter((d) => d.engine !== d.exported)
+    state.overrides = [{ stat: 'Armor Class', delta: 1 }]
+  }
+}
+
+function snap() { return JSON.stringify({ s: state.slots.map((x) => [x.id, x.value, x.imported, x.ack]), o: state.overrides }) }
+function restore(j) {
+  const { s, o } = JSON.parse(j)
+  for (const [id, v, imp, ack] of s) {
+    const x = state.slots.find((y) => y.id === id)
+    x.value = v; x.imported = imp; x.ack = ack
+  }
+  state.overrides = o
+}
+function commit(label) {
+  state.history.push({ label, before: snap() })
+  state.future = []
+}
+export function setPick(sl, v) { commit(`${sl.label}: ${v}`); sl.value = v; sl.imported = false; sl.ack = false; delete sl.unsupported }
+export function toggleBoost(sl, a) {
+  commit(`${sl.label}: ${a}`)
+  const i = sl.value.indexOf(a)
+  if (i >= 0) sl.value.splice(i, 1)
+  else if (sl.value.length < sl.count) sl.value.push(a)
+  sl.imported = false
+}
+export function clearSlot(sl) { commit(`${sl.label}: cleared`); sl.value = sl.kind === 'boost' ? [] : null; sl.imported = false; delete sl.unsupported }
+export function ackSlot(sl) { commit(`${sl.label}: warning acknowledged`); sl.ack = true }
+export function editMod(key) { state.editing = key }
+// One arbitrary modifier per stat (replaces any earlier one); 0 removes it.
+export function setModifier(stat, delta) {
+  commit(delta ? `${stat} modifier ${delta >= 0 ? '+' : ''}${delta}` : `${stat} modifier removed`)
+  state.overrides = state.overrides.filter((o) => o.stat !== stat)
+  if (delta) state.overrides.push({ stat, delta })
+}
+export function undo() {
+  const h = state.history.pop()
+  if (!h) return
+  state.future.push({ label: h.label, before: snap() })
+  restore(h.before)
+}
+export function redo() {
+  const f = state.future.pop()
+  if (!f) return
+  state.history.push({ label: f.label, before: snap() })
+  restore(f.before)
+}
+export function revertTo(i) { while (state.history.length > i) undo() }
+
+/* ---------- toy engine ---------- */
+const mod = (s) => Math.floor((s - 10) / 2)
+const sg = (n) => (n >= 0 ? `+${n}` : `${n}`)
+export const fmt = sg
+export function setLevel(n) { state.level = Math.max(1, Math.min(5, n)) }
+export function setBoosts(sl, arr) { commit(`${sl.label}: ${arr.join(' ')}`); sl.value = [...arr]; sl.imported = false }
+export function inspect(key) { state.inspect = key }
+const activeSlots = () => state.slots.filter((x) => x.level <= state.level)
+
+const WEAPONS = [
+  { name: 'Staff', die: '1d4', type: 'B', traits: ['two-hand d8'], abil: 'Str', melee: true },
+  { name: 'Dagger', die: '1d4', type: 'P', traits: ['agile', 'finesse', 'thrown 10 ft'], abil: 'Dex', melee: true, finesse: true },
+  { name: 'Light crossbow', die: '1d8', type: 'P', traits: ['range 120 ft', 'reload 1'], abil: 'Dex', melee: false },
+]
+// Held / equipped / raised, ported from the mobile viewer's gear rules (two hands, one body armor, one shield).
+export const starterGear = () => [
+  { name: 'Staff', kind: 'weapon', on: true, grip: 2, versatile: true, base: 1, widen: 2, widenNote: 'two-hand d8' },
+  { name: 'Dagger', kind: 'weapon', on: false, grip: 1 },
+  { name: 'Light crossbow', kind: 'weapon', on: false, grip: 2 },
+  { name: "Explorer's clothing", kind: 'armor', on: true, ac: 0, trained: true },
+  { name: 'Leather armor', kind: 'armor', on: false, ac: 1, trained: false, sub: 'Dex cap +4 · untrained for wizards' },
+  { name: 'Steel Shield', kind: 'shield', on: false, raised: false, ac: 2, hardness: 5, hp: 20, maxHp: 20, bt: 10 },
+  { name: 'Buckler', kind: 'shield', buckler: true, on: false, raised: false, ac: 1, hardness: 3, hp: 20, maxHp: 20, bt: 10 },
+]
+export const MAX_HANDS = 2
+const heldWeapons = () => state.gear.filter((g) => g.kind === 'weapon' && g.on)
+const shieldNow = () => state.gear.find((g) => g.kind === 'shield' && g.on)
+export const shieldHands = (g) => (!g || !g.on ? 0 : g.buckler ? (g.raised ? 1 : 0) : 1)
+export const handsInUse = () => heldWeapons().reduce((n, g) => n + g.grip, 0) + shieldHands(shieldNow())
+const released = (names) => { if (names.length) state.notice = `Hands full: put away ${names.join(', ')}` }
+function enforceHands(g) {
+  const dropped = []
+  for (const w of heldWeapons().filter((x) => x !== g)) { if (handsInUse() <= MAX_HANDS) break; w.on = false; dropped.push(w.name) }
+  const sh = shieldNow()
+  if (handsInUse() > MAX_HANDS && sh) { if (sh.buckler) sh.raised = false; else { sh.on = false; sh.raised = false } dropped.push(sh.name + (sh.buckler ? ' (lowered)' : '')) }
+  released(dropped)
+}
+function fitShield() {
+  const dropped = []
+  for (const w of heldWeapons()) { if (handsInUse() <= MAX_HANDS) break; w.on = false; dropped.push(w.name) }
+  released(dropped)
+}
+export function toggleGrip(g) { g.grip = g.grip === 1 ? 2 : 1; if (g.on) enforceHands(g) }
+export function toggleEquip(g) {
+  if (g.kind === 'weapon') { g.on = !g.on; if (g.on) enforceHands(g); return }
+  if (g.kind === 'armor' && !g.on) state.gear.filter((a) => a.kind === 'armor').forEach((a) => (a.on = false))
+  if (g.kind === 'shield') { const was = g.on; state.gear.filter((a) => a.kind === 'shield').forEach((a) => { a.on = false; a.raised = false }); g.on = !was; if (g.on) fitShield(); return }
+  if (g.kind === 'armor' && g.on) return // always wearing something: clothing is the fallback
+  g.on = !g.on
+}
+export function toggleRaise(g) { if (!g.on) return; g.raised = !g.raised; if (g.raised) fitShield() }
+
+const SPELLS = {
+  cantrips: ['Shield', 'Electric Arc', 'Detect Magic', 'Prestidigitation', 'Telekinetic Projectile'],
+  ranks: { 1: ['Magic Missile', 'Grease', 'Sure Strike'], 2: ['Mirror Image', 'Invisibility', 'Web'], 3: ['Fireball', 'Haste'] },
+  slots: { 1: 3, 2: 3, 3: 2 },
+}
+const GEAR = [['Spellbook', 1, '1'], ['Staff', 1, '1'], ['Dagger', 1, 'L'], ['Light crossbow', 1, '1'], ['Backpack', 1, '—'], ['Rations (week)', 1, '1'], ['Lesser healing potion', 2, 'L']]
+const BASIC_ACTIONS = ['Stride', 'Strike', 'Step', 'Interact', 'Seek', 'Raise a Shield', 'Aid', 'Recall Knowledge']
+const FEAT_ACTS = { 'Reach Spell': '1', 'Conceal Spell': '1', 'Widen Spell': '1', Counterspell: 'R', 'Steady Spellcasting': 'R', 'Battle Medicine': '1' }
+
+export const engine = computed(() => {
+  const L = state.level
+  const act = activeSlots()
+  const scoreFor = (a) => {
+    let s = 10
+    for (const sl of act) if (sl.kind === 'boost') for (const p of sl.value || []) if (p === a) s += s >= 18 ? 1 : 2
+    return s
+  }
+  const scores = Object.fromEntries(ABILS.map((a) => [a, scoreFor(a)]))
+  const mods = Object.fromEntries(ABILS.map((a) => [a, mod(scores[a])]))
+  const feats = act.filter((x) => x.kind === 'feat' && x.value).map((x) => x.value)
+  const has = (n) => feats.includes(n)
+  const rank = (sk) => (BASE_TRAINED[sk] || 0) + 2 * act.filter((x) => x.kind === 'skill' && x.value === sk).length
+  const ctx = { level: L, has, rank }
+  const rows = []
+  const byKey = {}
+  const add = (key, label, parts, extra = {}) => {
+    const ov = state.overrides.filter((o) => o.stat === label)
+    const lines = [...parts, ...ov.map((o) => ({ label: 'Custom modifier', v: o.delta, override: true }))]
+    const row = { key, label, value: lines.reduce((t, p) => t + p.v, 0), lines, ...extra }
+    rows.push(row); byKey[key] = row
+    return row
+  }
+  const hasAnc = state.slots.find((x) => x.id === 'anc')?.value
+  const toughness = has('Toughness') ? L : 0
+  add('hp', 'Max HP', [
+    { label: 'Ancestry', v: hasAnc ? 8 : 0 },
+    { label: `Class (6 + Con ${sg(mods.Con)}) x ${L}`, v: (6 + mods.Con) * L },
+    ...(toughness ? [{ label: 'Toughness', v: toughness }] : []),
+  ])
+  {
+    const body = state.gear.find((g) => g.kind === 'armor' && g.on)
+    const sh = state.gear.find((g) => g.kind === 'shield' && g.on && g.raised)
+    const worn = body && body.ac ? body : null
+    const trained = !worn || worn.trained
+    const parts = [{ label: 'Base', v: 10 }, { label: 'Dex', v: worn ? Math.min(mods.Dex, 4) : mods.Dex }, { label: 'Level', v: trained ? L : 0 }, { label: worn ? (trained ? `${worn.name} (trained)` : `${worn.name} (untrained)`) : 'Unarmored (trained)', v: trained ? 2 : 0 }]
+    if (worn) parts.push({ label: 'Armor item bonus', v: worn.ac })
+    if (sh) parts.push({ label: `${sh.name} raised`, v: sh.ac })
+    add('ac', 'Armor Class', parts)
+  }
+  add('fort', 'Fortitude', [{ label: 'Con', v: mods.Con }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 })
+  add('ref', 'Reflex', [{ label: 'Dex', v: mods.Dex }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 })
+  add('will', 'Will', [{ label: 'Wis', v: mods.Wis }, { label: 'Level', v: L }, { label: 'Expert', v: 4 }], { rank: 4 })
+  add('perc', 'Perception', [{ label: 'Wis', v: mods.Wis }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 })
+  add('init', 'Initiative', [{ label: 'Perception', v: mods.Wis + L + 2 }])
+  add('spelldc', 'Spell DC', [{ label: 'Base', v: 10 }, { label: 'Int', v: mods.Int }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 })
+  add('spellatk', 'Spell attack', [{ label: 'Int', v: mods.Int }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 })
+  const skills = SKILLS.map((name) => {
+    const r = rank(name)
+    const row = add('sk:' + name, name, [{ label: SK[name], v: mods[SK[name]] }, { label: 'Level', v: r ? L : 0 }, { label: `Rank ${RANK_LETTER[r]}`, v: r }], { rank: r, abil: SK[name] })
+    return row
+  })
+  const weapons = WEAPONS.map((w) => {
+    const item = state.gear.find((g) => g.name === w.name)
+    const a = w.finesse ? Math.max(mods.Str, mods.Dex) : mods[w.abil]
+    const atk = L + 2 + a
+    const dmgBonus = w.melee ? mods.Str : 0
+    const die = w.name === 'Staff' && item?.grip === 2 ? '1d8' : w.die
+    return { ...w, item, atk, dmg: `${die}${dmgBonus ? sg(dmgBonus) : ''} ${w.type}`, lines: [{ label: w.finesse ? 'Dex or Str' : w.abil, v: a }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }] }
+  })
+  const featList = act.filter((x) => x.kind === 'feat').map((x) => ({ slot: x, name: x.value, cat: x.cat, level: x.level, act: FEAT_ACTS[x.value] || null }))
+  return { scores, mods, rows, byKey, skills, weapons, ctx, spells: SPELLS, gear: GEAR, basic: BASIC_ACTIONS, featList, L }
+})
+
+export function optionsFor(sl, cat) {
+  const pool = cat === 'all' ? Object.entries(CATALOG).filter(([k]) => k.endsWith('feat')).flatMap(([, v]) => v) : CATALOG[sl.cat] || []
+  return pool.map((o) => {
+    let status = 'ok'
+    if (o.pre) {
+      const r = o.pre.test(engine.value.ctx)
+      status = r === true ? 'met' : r === false ? 'unmet' : 'unchecked'
+    }
+    return { ...o, status }
+  })
+}
+export function slotStatus(sl) {
+  if (sl.unsupported) return 'unsupported'
+  const empty = sl.kind === 'boost' ? sl.value.length < sl.count : !sl.value
+  if (empty) return 'todo'
+  if (sl.kind === 'feat') {
+    const o = optionsFor(sl, 'all').find((x) => x.name === sl.value)
+    if (o && (o.status === 'unmet' || o.status === 'unchecked') && !sl.ack) return o.status
+  }
+  return 'ok'
+}
+export function slotText(sl) { return sl.kind === 'boost' ? (sl.value.length ? sl.value.join(' ') : '') : sl.value || '' }
+export const issues = computed(() => activeSlots().filter((s) => ['unmet', 'unchecked'].includes(slotStatus(s))))
+export const todos = computed(() => activeSlots().filter((s) => slotStatus(s) === 'todo'))
+export const STATUS_TEXT = { unmet: 'Prerequisite not met', unchecked: 'Prerequisite not checked', unsupported: 'Unsupported (kept as imported)', todo: 'Choose' }
+export function explain(sl) {
+  const o = optionsFor(sl, 'all').find((x) => x.name === sl.value)
+  if (!o?.pre) return ''
+  return o.status === 'unmet'
+    ? `Requires: ${o.pre.text}. You do not meet it. Allowed, flagged until acknowledged.`
+    : `Requires: ${o.pre.text}. The editor cannot check this; confirm it yourself.`
+}
+
+// HP tracking, mirroring the mobile viewer: damage hits temp first, temp HP does not stack (highest wins), rests apply immediately.
+export const maxHp = () => engine.value.byKey.hp.value
+export const curHp = () => (state.hpCur == null ? maxHp() : Math.min(state.hpCur, maxHp()))
+export function hpDamage(n) { let r = n; const t = Math.min(state.hpTemp, r); state.hpTemp -= t; r -= t; state.hpCur = Math.max(0, curHp() - r) }
+export function hpHeal(n) { state.hpCur = Math.min(maxHp(), curHp() + n) }
+export function hpSetTemp(n) { state.hpTemp = Math.max(state.hpTemp, n) }
+export const RESTS = [
+  { kind: 'refocus', label: 'Refocus', icon: 'self_improvement', text: 'Spend 10 minutes: regain 1 focus point.' },
+  { kind: '8h', label: '8 h', icon: 'bedtime', text: 'Regain Con modifier (minimum 1) × level HP, refill spell slots and focus, clear temp HP.' },
+  { kind: '24h', label: '24 h', icon: 'hotel', text: 'Regain twice that HP, refill spell slots and focus, clear temp HP.' },
+  { kind: 'extended', label: 'Extended', icon: 'night_shelter', text: 'A week of downtime: full HP, refill spell slots and focus, clear temp HP.' },
+]
+export function doRest(kind) {
+  const per = Math.max(1, engine.value.mods.Con) * state.level
+  if (kind === '8h') { hpHeal(per); state.hpTemp = 0 }
+  else if (kind === '24h') { hpHeal(2 * per); state.hpTemp = 0 }
+  else if (kind === 'extended') { state.hpCur = maxHp(); state.hpTemp = 0 }
+}
