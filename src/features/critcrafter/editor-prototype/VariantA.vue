@@ -11,8 +11,8 @@ const plan = ref(true)
 const $q = useQuasar()
 // Wide screens split the reference panel in two; below this it recombines into one tabbed column (tablets, small laptops).
 const split = computed(() => $q.screen.width >= 1600)
-const LEFT = ['Weapons', 'Defense', 'Spells', 'Gear']
-const RIGHT = ['Feats', 'Actions', 'Details']
+const LEFT = ['Weapons', 'Defense', 'Gear']
+const RIGHT = ['Spells', 'Feats', 'Actions', 'Details']
 </script>
 <template>
   <q-layout container view="hHh lpR fFf" class="absolute-full">
