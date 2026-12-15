@@ -1,0 +1,7 @@
+# The CritCrafter desktop editor ships a static rules bundle to the client
+
+The **Desktop editor** needs the whole content boundary (Player Core 1 and 2, GM Core variant rules, Monster Core pet statistics; remaster) on the client, for interactive choice lists, search and prerequisite hints. So the widened ingest also builds a static, versioned bundle, split per category, lazy-loaded and cached in IndexedDB. This supersedes [ADR 0031](0031-critcrafter-rules-corpus-in-firestore.md)'s "never shipped to clients" rule for the editor only: the phone **character viewer** still never looks up rules, and the **sheet function** still resolves names against the Firestore **rules corpus**.
+
+**Considered:** one Firestore or function call per lookup (a round trip per keystroke, unusable for pickers over thousands of feats and spells); a single monolithic client index (the 26 MB raw, 6 MB gzip index ADR 0031 rejected was weighed against phones, which the desktop editor is not, but per-category lazy loading keeps the cost proportional to use).
+
+Hard to undo because the editor's engine, the bundle schema and the ingest output shape all depend on it, and the bundle puts the licence-tagged rules text (ORC and OGL per entry) in public static assets, so each entry keeps its licence tag and the notice ships with the bundle. Two copies of the rules data (corpus and bundle) must come from the same pinned ingest run. Where the numbers are computed (client or server) is a separate decision, made on the rules-engine ticket of the desktop editor map (#639).

@@ -1,6 +1,6 @@
 # CritCrafter
 
-A mobile-first **character viewer** for Pathbuilder 2e characters: a table-play companion for a player who forgot their sheet. It shows a character; it does not create or edit one. Settled spec: [docs/critcrafter/SPEC.md](../../../docs/critcrafter/SPEC.md); operations: [docs/critcrafter/runbook.md](../../../docs/critcrafter/runbook.md). Say "character", never Strength of Thousands' "hero".
+A mobile-first **character viewer** for Pathbuilder 2e characters: a table-play companion for a player who forgot their sheet. The **character viewer** shows a character; it does not create or edit one. Character creation and editing belong to the planned **Desktop editor** (below). Settled spec: [docs/critcrafter/SPEC.md](../../../docs/critcrafter/SPEC.md); operations: [docs/critcrafter/runbook.md](../../../docs/critcrafter/runbook.md). Say "character", never Strength of Thousands' "hero".
 
 ## Language
 
@@ -8,13 +8,29 @@ A mobile-first **character viewer** for Pathbuilder 2e characters: a table-play 
 
 The portfolio **project** at `/projects/critcrafter?id=<Pathbuilder id>`: a phone-framed mobile **project** (**Projects → Mobile**) with a bottom bar cycling Stats, Skills, Gear, Spells and Actions. Shipped name: **CritCrafter** (nav entry, tab title, **shareable route**).
 
-_Avoid_: Character builder or editor; naming the loaded character in the tab title or share card; "hero".
+_Avoid_: Calling the mobile viewer a character builder or editor (that is the **Desktop editor**); naming the loaded character in the tab title or share card; "hero".
 
 ### Character viewer
 
 The CritCrafter surface that renders one **CritCrafter sheet** plus **table state**. Does no rules lookup and no derived-stat math beyond recombining sheet numbers with **table state** (live AC, hands limit, HP, rests).
 
 _Avoid_: Computing bonuses client-side; offline or PWA caching in v1.
+
+### Desktop editor
+
+The planned desktop-layout CritCrafter surface: a full PF2e character creator (create, level up, edit, import a **Pathbuilder export**, produce Pathbuilder-compatible JSON), not a Pathbuilder add-on. Remaster only; MVP content boundary is Player Core and Player Core 2 plus GM Core variant rules, levels 1 to 20, no homebrew. Content outside the boundary that arrives by import is kept as an **Unsupported entry**. Stores pet data Pathbuilder does not export. Decisions: [desktop editor map](https://github.com/enmaku/portfolio-site/issues/639).
+
+_Avoid_: Calling it the viewer; describing it as a Pathbuilder extension or sync.
+
+### Share key
+
+The random key (at least 128 bits, stable for the character's lifetime, regenerable) of a synced **Desktop editor** character. Every synced character is always published at its last saved values; the key is what makes it readable, as `/projects/critcrafter?c=<key>`. Deleting the character deletes its share document. A signed-out draft has no key.
+
+_Avoid_: "Publish" or "unpublish" as user actions; confusing it with the **Pathbuilder id** (`?id=`).
+
+### Unsupported entry
+
+An imported feat, spell, item or other entry outside the **Desktop editor**'s content boundary. Shown by name, carries only the numbers the **Pathbuilder export** gave, cannot be edited or recomputed, is written back unchanged on export, and is flagged as unverified. Never silently dropped.
 
 ### Pathbuilder export
 
