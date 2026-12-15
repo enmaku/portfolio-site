@@ -7,3 +7,4 @@
 .ep-vitals--row { grid-template-columns:minmax(280px,1.3fr) 1fr 1fr; align-items:stretch }
 .ep-vitals--row .ep-hero { grid-column:auto }
 .ep-vitals--row .q-item { min-height:26px }
+.ep-hero { flex-wrap:wrap }

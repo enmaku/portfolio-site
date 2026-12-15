@@ -1,9 +1,11 @@
 <script setup>
 // The always-visible reference sheet pieces. `part` picks one: header | vitals | skills. All Quasar components.
-import { state, engine, fmt, inspect, setLevel, RANK_LETTER, slotText } from './store.js'
+import { useQuasar } from 'quasar'
+import { state, engine, fmt, inspect, curHp, maxHp, RESTS, doRest, setLevel, RANK_LETTER, slotText } from './store.js'
 defineProps({ part: { type: String, required: true } })
 const e = engine
-const hpCur = () => (state.hpCur == null ? e.value.byKey.hp.value : Math.min(state.hpCur, e.value.byKey.hp.value))
+const $q = useQuasar()
+function rest(r) { doRest(r.kind); $q.notify({ message: `${r.label}: ${r.text}`, icon: r.icon, timeout: 2500 }) }
 const slot = (id) => state.slots.find((s) => s.id === id)
 const open = (id) => { state.picking = id }
 </script>
@@ -22,10 +24,13 @@ const open = (id) => { state.picking = id }
   </div>
   <div v-else-if="part === 'vitals'" class="ep-vitals">
     <div class="ep-hero cc-card"><div><div class="bg-primary text-white text-center cursor-pointer q-pa-md" style="border-radius:12px;min-width:96px" @click="inspect('ac')"><div class="cc-label text-white">Armor class</div><div style="font-size:40px;line-height:1;font-weight:600">{{ e.byKey.ac.value }}</div></div></div>
-    <div style="flex:1;min-width:150px">
-      <div class="text-caption text-grey-5 cursor-pointer" @click="inspect('hp')">HP {{ hpCur() }} / {{ e.byKey.hp.value }}</div><q-linear-progress :value="hpCur() / e.byKey.hp.value" size="12px" rounded color="blue-8" track-color="blue-grey-10" class="cursor-pointer" @click="inspect('hp')" />
-      <q-btn-group flat class="q-mt-xs"><q-btn dense outline label="−1" @click="state.hpCur = Math.max(0, hpCur() - 1)" /><q-btn dense outline label="+1" @click="state.hpCur = Math.min(e.byKey.hp.value, hpCur() + 1)" /><q-btn dense outline no-caps label="Rest" @click="state.hpCur = e.byKey.hp.value" /></q-btn-group>
-    </div></div>
+    <div class="col cursor-pointer" style="flex:1;min-width:150px" @click="state.hpDialog = true">
+      <div class="cc-label">Hit points · tap to change</div>
+      <div class="text-h4"><span :class="{ 'text-red-3': curHp() === 0 }">{{ curHp() }}</span><span class="text-h6 text-grey-4"> / {{ maxHp() }}</span><span v-if="state.hpTemp" class="text-subtitle1 text-info"> +{{ state.hpTemp }} temp</span></div>
+      <q-linear-progress :value="curHp() / maxHp()" size="10px" rounded color="blue-8" track-color="blue-grey-10" class="q-mt-xs" />
+    </div>
+    <div class="full-width"><div class="cc-label">Rest</div><div class="row no-wrap cc-rests"><q-btn v-for="r in RESTS" :key="r.kind" unelevated no-caps dense class="cc-step cc-rest col" :label="r.label" @click="rest(r)" /></div></div>
+    </div>
     <q-list dense class="cc-card q-pa-xs">
       <q-item v-for="k in ['fort', 'ref', 'will']" :key="k" clickable dense @click="inspect(k)"><q-item-section avatar><q-avatar size="20px" :color="e.byKey[k].rank > 2 ? 'primary' : 'deep-orange-9'" text-color="white" font-size="11px">{{ RANK_LETTER[e.byKey[k].rank] }}</q-avatar></q-item-section><q-item-section side class="ep-num" :class="e.byKey[k].lines.some((l) => l.override) ? 'text-info' : ''">{{ fmt(e.byKey[k].value) }}</q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section></q-item>
     </q-list>
