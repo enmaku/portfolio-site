@@ -22,6 +22,16 @@ The planned desktop-layout CritCrafter surface: a full PF2e character creator (c
 
 _Avoid_: Calling it the viewer; describing it as a Pathbuilder extension or sync.
 
+### Editor character
+
+The **Desktop editor**'s stored record: a versioned selections-by-slot record (ancestry, class, boosts and skill increases per level, feats per slot, spells, inventory, pets) referencing content by stable bundle entry id. The engine recomputes every number from it; the Pathbuilder-compatible export is only a projection of it. An imported **Pathbuilder export** is kept read-only on it for diffing.
+
+_Avoid_: Calling the stored record "the build" or a Pathbuilder export.
+
+### Override
+
+A delta on one named stat on an **Editor character**, with an optional note, applied after the engine and shown as an "Override" line in the **Breakdown**. Never silently dropped.
+
 ### Share key
 
 The random key (at least 128 bits, stable for the character's lifetime, regenerable) of a synced **Desktop editor** character. Every synced character is always published at its last saved values; the key is what makes it readable, as `/projects/critcrafter?c=<key>`. Deleting the character deletes its share document. A signed-out draft has no key.
