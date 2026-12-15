@@ -3,12 +3,12 @@
 import { ref } from 'vue'
 import { state, engine, fmt, todos, issues, slotStatus, STATUS_TEXT } from './store.js'
 import ReviewPanel from './ReviewPanel.vue'
-const props = defineProps({ tabs: { type: Array, default: () => ['Weapons', 'Defense', 'Gear', 'Spells', 'Feats', 'Actions', 'Details'] } })
+const props = defineProps({ flow: Boolean, tabs: { type: Array, default: () => ['Weapons', 'Defense', 'Gear', 'Spells', 'Feats', 'Actions', 'Details'] } })
 const tab = ref(props.tabs[0])
 const e = engine
 </script>
 <template>
-  <div class="column no-wrap" style="height:100%">
+  <div class="column no-wrap" :style="flow ? '' : 'height:100%'">
     <q-tabs v-model="tab" dense align="left" active-color="primary" indicator-color="primary" narrow-indicator>
       <q-tab v-for="t in tabs" :key="t" :name="t" no-caps :label="t">
         <q-badge v-if="t === 'Feats' && (todos.length || issues.length)" color="warning" text-color="black" floating>{{ todos.length + issues.length }}</q-badge>
@@ -16,7 +16,7 @@ const e = engine
       </q-tab>
     </q-tabs>
     <q-separator />
-    <q-tab-panels v-model="tab" animated class="col bg-transparent" style="overflow:auto">
+    <q-tab-panels v-model="tab" animated :class="flow ? 'bg-transparent' : 'col bg-transparent'" :style="flow ? '' : 'overflow:auto'">
       <q-tab-panel name="Weapons" class="q-pa-sm">
         <div v-for="w in e.weapons" :key="w.name" class="cc-card q-mb-sm"><div class="row items-center"><div class="col text-weight-bold">{{ w.name }}</div><q-chip dense color="primary" text-color="white">Strike {{ fmt(w.atk) }}</q-chip></div><div>Damage {{ w.dmg }}</div><div class="text-caption text-grey-5">{{ w.traits.join(', ') }}</div></div>
         <div class="text-caption text-grey-5">Simple weapons: trained. Unarmed attacks: trained.</div>

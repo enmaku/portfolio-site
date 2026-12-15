@@ -13,13 +13,15 @@ const plan = ref(true)
     <TopBar plan-toggle @plan="plan = !plan" />
     <q-drawer v-model="plan" side="left" bordered :width="260" :breakpoint="0"><q-scroll-area class="fit"><div class="cc-label text-center q-pt-sm">Plan</div><PlanList /></q-scroll-area></q-drawer>
     <q-page-container>
-      <q-page class="row no-wrap q-pa-sm q-gutter-sm">
-        <div class="column q-gutter-sm" style="width:540px;flex:none">
-          <div class="cc-card"><SheetBits part="header" /></div>
-          <div class="cc-card"><SheetBits part="vitals" /></div>
-          <div class="cc-card"><div class="cc-label">Skills</div><SheetBits part="skills" /></div>
-        </div>
-        <div class="col" style="min-width:0;height:calc(100vh - 110px)"><RefTabs /></div>
+      <q-page class="row no-wrap" :style-fn="(off, h) => ({ height: h - off + 'px', overflow: 'hidden' })">
+        <q-scroll-area class="col-auto" style="width:556px;height:100%">
+          <div class="column q-gutter-sm q-pa-sm" style="width:540px">
+            <div class="cc-card"><SheetBits part="header" /></div>
+            <div class="cc-card"><SheetBits part="vitals" /></div>
+            <div class="cc-card"><div class="cc-label">Skills</div><SheetBits part="skills" /></div>
+          </div>
+        </q-scroll-area>
+        <q-scroll-area class="col" style="height:100%"><div class="q-pa-sm"><RefTabs flow /></div></q-scroll-area>
       </q-page>
     </q-page-container>
   </q-layout>
