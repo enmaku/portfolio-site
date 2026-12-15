@@ -20,20 +20,20 @@ const open = (id) => { state.picking = id }
       <q-separator vertical inset /><div class="col text-center"><div class="text-caption text-grey-6">SPEED</div><div class="text-subtitle1">25 ft</div></div><div class="col text-center"><div class="text-caption text-grey-6">SIZE</div><div class="text-subtitle1">Med</div></div>
     </div>
   </div>
-  <div v-else-if="part === 'vitals'" class="row items-start q-col-gutter-md">
-    <div class="col-auto"><div class="ep-shield bg-primary text-white" @click="inspect('ac')"><small>AC</small><b>{{ e.byKey.ac.value }}</b></div></div>
-    <div class="col" style="min-width:150px">
+  <div v-else-if="part === 'vitals'" class="ep-vitals">
+    <div class="ep-hero cc-card"><div><div class="bg-primary text-white text-center cursor-pointer q-pa-md" style="border-radius:12px;min-width:96px" @click="inspect('ac')"><div class="cc-label text-white">Armor class</div><div style="font-size:40px;line-height:1;font-weight:600">{{ e.byKey.ac.value }}</div></div></div>
+    <div style="flex:1;min-width:150px">
       <div class="text-caption text-grey-5 cursor-pointer" @click="inspect('hp')">HP {{ hpCur() }} / {{ e.byKey.hp.value }}</div><q-linear-progress :value="hpCur() / e.byKey.hp.value" size="12px" rounded color="blue-8" track-color="blue-grey-10" class="cursor-pointer" @click="inspect('hp')" />
       <q-btn-group flat class="q-mt-xs"><q-btn dense outline label="−1" @click="state.hpCur = Math.max(0, hpCur() - 1)" /><q-btn dense outline label="+1" @click="state.hpCur = Math.min(e.byKey.hp.value, hpCur() + 1)" /><q-btn dense outline no-caps label="Rest" @click="state.hpCur = e.byKey.hp.value" /></q-btn-group>
-    </div>
-    <q-list dense class="col-auto">
+    </div></div>
+    <q-list dense class="cc-card q-pa-xs">
       <q-item v-for="k in ['fort', 'ref', 'will']" :key="k" clickable dense @click="inspect(k)"><q-item-section avatar><q-avatar size="20px" :color="e.byKey[k].rank > 2 ? 'primary' : 'deep-orange-9'" text-color="white" font-size="11px">{{ RANK_LETTER[e.byKey[k].rank] }}</q-avatar></q-item-section><q-item-section side class="ep-num" :class="e.byKey[k].lines.some((l) => l.override) ? 'text-info' : ''">{{ fmt(e.byKey[k].value) }}</q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section></q-item>
     </q-list>
-    <q-list dense class="col-auto">
+    <q-list dense class="cc-card q-pa-xs">
       <q-item v-for="k in ['perc', 'init', 'spelldc', 'spellatk']" :key="k" clickable dense @click="inspect(k)"><q-item-section side class="ep-num">{{ k === 'spelldc' ? e.byKey[k].value : fmt(e.byKey[k].value) }}</q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section></q-item>
     </q-list>
   </div>
-  <q-list v-else dense>
+  <q-list v-else dense class="cc-list">
     <q-item v-for="sk in e.skills" :key="sk.key" clickable dense @click="inspect(sk.key)">
       <q-item-section avatar><q-avatar size="20px" :color="sk.rank ? 'deep-orange-9' : 'grey-8'" text-color="white" font-size="11px">{{ RANK_LETTER[sk.rank] }}</q-avatar></q-item-section>
       <q-item-section side class="ep-num" :class="sk.lines.some((l) => l.override) ? 'text-info' : ''">{{ fmt(sk.value) }}</q-item-section>

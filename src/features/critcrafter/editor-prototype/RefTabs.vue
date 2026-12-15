@@ -18,18 +18,18 @@ const e = engine
     <q-separator />
     <q-tab-panels v-model="tab" animated class="col bg-transparent" style="overflow:auto">
       <q-tab-panel name="Weapons" class="q-pa-sm">
-        <q-card v-for="w in e.weapons" :key="w.name" flat bordered class="q-mb-sm"><q-card-section class="q-py-sm"><div class="row items-center"><div class="col text-weight-bold">{{ w.name }}</div><q-chip dense color="primary" text-color="white">Strike {{ fmt(w.atk) }}</q-chip></div><div>Damage {{ w.dmg }}</div><div class="text-caption text-grey-5">{{ w.traits.join(', ') }}</div></q-card-section></q-card>
+        <div v-for="w in e.weapons" :key="w.name" class="cc-card q-mb-sm"><div class="row items-center"><div class="col text-weight-bold">{{ w.name }}</div><q-chip dense color="primary" text-color="white">Strike {{ fmt(w.atk) }}</q-chip></div><div>Damage {{ w.dmg }}</div><div class="text-caption text-grey-5">{{ w.traits.join(', ') }}</div></div>
         <div class="text-caption text-grey-5">Simple weapons: trained. Unarmed attacks: trained.</div>
       </q-tab-panel>
       <q-tab-panel name="Defense" class="q-pa-sm">
-        <q-card flat bordered class="q-mb-sm"><q-card-section><b>Unarmored</b> (trained)<div class="text-caption text-grey-5">Base 10 · Item +0 · Dex {{ fmt(e.mods.Dex) }} · Proficiency +{{ 2 + e.L }}</div></q-card-section></q-card>
-        <q-card flat bordered><q-card-section>No shield</q-card-section></q-card>
+        <div class="cc-card q-mb-sm"><b>Unarmored</b> (trained)<div class="text-caption text-grey-5">Base 10 · Item +0 · Dex {{ fmt(e.mods.Dex) }} · Proficiency +{{ 2 + e.L }}</div></div>
+        <div class="cc-card ">No shield</div>
       </q-tab-panel>
       <q-tab-panel name="Gear" class="q-pa-sm"><q-list dense separator><q-item v-for="g in e.gear" :key="g[0]"><q-item-section>{{ g[0] }}</q-item-section><q-item-section side>x{{ g[1] }}</q-item-section><q-item-section side><q-chip dense outline>Bulk {{ g[2] }}</q-chip></q-item-section></q-item></q-list></q-tab-panel>
       <q-tab-panel name="Spells" class="q-pa-sm">
-        <q-card flat bordered class="q-mb-sm"><q-card-section class="q-py-sm"><b>Arcane prepared</b> · DC {{ e.byKey.spelldc.value }} · attack {{ fmt(e.byKey.spellatk.value) }}</q-card-section></q-card>
-        <div class="text-overline text-primary">Cantrips</div><div>{{ e.spells.cantrips.join(', ') }}</div>
-        <template v-for="(list, r) in e.spells.ranks" :key="r"><div class="text-overline text-primary q-mt-sm">Rank {{ r }} · {{ e.spells.slots[r] }} slots</div><div>{{ list.join(', ') }}</div></template>
+        <div class="cc-card q-mb-sm"><b>Arcane prepared</b> · DC {{ e.byKey.spelldc.value }} · attack {{ fmt(e.byKey.spellatk.value) }}</div>
+        <div class="cc-label">Cantrips</div><div>{{ e.spells.cantrips.join(', ') }}</div>
+        <template v-for="(list, r) in e.spells.ranks" :key="r"><div class="cc-label q-mt-sm">Rank {{ r }} · {{ e.spells.slots[r] }} slots</div><div>{{ list.join(', ') }}</div></template>
         <div class="text-caption text-grey-6 q-mt-sm">Illustrative list; the real one comes from the character's spell picks.</div>
       </q-tab-panel>
       <q-tab-panel name="Feats" class="q-pa-sm">
@@ -39,8 +39,8 @@ const e = engine
           <q-item-section side><q-chip dense outline>L{{ f.level }} {{ f.cat.replace('-', ' ') }}</q-chip></q-item-section></q-item></q-list>
       </q-tab-panel>
       <q-tab-panel name="Actions" class="q-pa-sm">
-        <div class="text-overline text-primary">From feats</div><q-list dense><q-item v-for="f in e.featList.filter((x) => x.act)" :key="f.slot.id"><q-item-section>{{ f.name }}</q-item-section><q-item-section side><q-chip dense outline>{{ f.act === 'R' ? 'Reaction' : '1 action' }}</q-chip></q-item-section></q-item></q-list>
-        <div class="text-overline text-primary q-mt-sm">Basic</div><div class="text-grey-5">{{ e.basic.join(' · ') }}</div>
+        <div class="cc-label">From feats</div><q-list dense><q-item v-for="f in e.featList.filter((x) => x.act)" :key="f.slot.id"><q-item-section>{{ f.name }}</q-item-section><q-item-section side><q-chip dense outline>{{ f.act === 'R' ? 'Reaction' : '1 action' }}</q-chip></q-item-section></q-item></q-list>
+        <div class="cc-label q-mt-sm">Basic</div><div class="text-grey-5">{{ e.basic.join(' · ') }}</div>
       </q-tab-panel>
       <q-tab-panel name="Details" class="q-pa-sm"><ReviewPanel /></q-tab-panel>
     </q-tab-panels>

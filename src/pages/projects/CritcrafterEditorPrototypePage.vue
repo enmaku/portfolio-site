@@ -9,6 +9,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import '../../features/critcrafter/components/critcrafter.css'
 import '../../features/critcrafter/editor-prototype/proto.css'
 import { loadPreset, state } from '../../features/critcrafter/editor-prototype/store.js'
 import VariantA from '../../features/critcrafter/editor-prototype/VariantA.vue'

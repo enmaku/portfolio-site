@@ -5,7 +5,7 @@ defineProps({ planToggle: Boolean })
 defineEmits(['plan'])
 </script>
 <template>
-  <q-header bordered class="bg-dark text-white">
+  <q-header elevated>
     <q-toolbar>
       <q-btn v-if="planToggle" flat dense round icon="checklist" aria-label="Plan" @click="$emit('plan')">
         <q-badge v-if="todos.length + issues.length" color="warning" text-color="black" floating>{{ todos.length + issues.length }}</q-badge>
