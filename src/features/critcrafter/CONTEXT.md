@@ -134,9 +134,15 @@ _Avoid_: "Level-up" (the companion's level just follows the character's).
 
 ### Table state
 
-The one exception to "read-only": spell slot and focus usage, consumed counts, equip toggles, shield raised, current HP, temp HP and shield HP, and each **pet**'s own current HP and temp HP (an eidolon has none: it shares the character's pool), kept as deltas in a Pinia store persisted to `localStorage` by **Pathbuilder id**, clamped to the new sheet's maxima on every load. No server side, no cross-device sync, no conditions.
+What changes while playing a character, as opposed to what the character is: spell slot and focus usage, consumed counts, equip toggles, shield raised, current HP, temp HP and shield HP, and each **pet**'s own current HP and temp HP (an eidolon has none: it shares the character's pool). Kept as deltas over the sheet and clamped to its maxima; never part of an **Editor character** or an export. The shipped v1 **character viewer** keeps it per device, without **Conditions**. Planned with the **Desktop editor**: both surfaces track it, **Conditions** are included, and it syncs privately to the owner's account, never through the **Share key**.
 
 _Avoid_: Treating stored state as the source of truth over the sheet; per-day ability tracking.
+
+### Condition
+
+Planned with the **Desktop editor**, for both it and the **character viewer**: a Player Core condition (frightened, drained, off-guard, ...), with its value where it has one, applied to a character or to a **pet** with its own stats. Part of **table state**. Changes by itself only through a **rest**.
+
+_Avoid_: Calling a situational bonus or an **Override** a condition; turn tracking.
 
 ### Live AC
 
