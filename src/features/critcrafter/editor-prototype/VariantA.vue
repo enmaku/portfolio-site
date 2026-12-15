@@ -1,12 +1,18 @@
 <script setup>
 // Variant A, "Planner · sheet · reference": the Pathbuilder arrangement, kept honest. The sheet is always the middle of the screen;
 // a collapsible planner is the left q-drawer; tabbed reference on the right. Choices open in a q-dialog picker over the sheet.
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import { useQuasar } from 'quasar'
 import TopBar from './TopBar.vue'
 import SheetBits from './SheetBits.vue'
 import RefTabs from './RefTabs.vue'
 import PlanList from './PlanList.vue'
 const plan = ref(true)
+const $q = useQuasar()
+// Wide screens split the reference panel in two; below this it recombines into one tabbed column (tablets, small laptops).
+const split = computed(() => $q.screen.width >= 1600)
+const LEFT = ['Weapons', 'Defense', 'Spells', 'Gear']
+const RIGHT = ['Feats', 'Actions', 'Details']
 </script>
 <template>
   <q-layout container view="hHh lpR fFf" class="absolute-full">
@@ -21,7 +27,11 @@ const plan = ref(true)
             <div class="cc-card"><div class="cc-label">Skills</div><SheetBits part="skills" /></div>
           </div>
         </q-scroll-area>
-        <q-scroll-area class="col" style="height:100%"><div class="q-pa-sm"><RefTabs flow /></div></q-scroll-area>
+        <template v-if="split">
+          <q-scroll-area class="col" style="height:100%"><div class="q-pa-sm"><RefTabs :key="'l'" flow :tabs="LEFT" /></div></q-scroll-area>
+          <q-scroll-area class="col" style="height:100%"><div class="q-pa-sm"><RefTabs :key="'r'" flow :tabs="RIGHT" /></div></q-scroll-area>
+        </template>
+        <q-scroll-area v-else class="col" style="height:100%"><div class="q-pa-sm"><RefTabs flow /></div></q-scroll-area>
       </q-page>
     </q-page-container>
   </q-layout>
