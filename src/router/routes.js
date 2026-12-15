@@ -42,6 +42,10 @@ const routes = [
           ],
         },
         {
+          path: '/projects/critcrafter-editor-prototype',
+          component: () => import('pages/projects/CritcrafterEditorPrototypePage.vue'),
+        },
+        {
           path: '/projects/critcrafter-pets-prototype',
           component: () => import('layouts/projects/ProjectShellLayout.vue'),
           children: [
