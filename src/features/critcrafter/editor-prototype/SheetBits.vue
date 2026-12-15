@@ -1,6 +1,6 @@
 <script setup>
 // The always-visible reference sheet pieces. `part` picks one: header | vitals | skills. All Quasar components.
-import { state, engine, fmt, inspect, setLevel, RANK_LETTER, slotText } from './store.js'
+import { state, engine, fmt, inspect, editMod, setLevel, RANK_LETTER, slotText } from './store.js'
 defineProps({ part: { type: String, required: true } })
 const e = engine
 const hpCur = () => (state.hpCur == null ? e.value.byKey.hp.value : Math.min(state.hpCur, e.value.byKey.hp.value))
@@ -21,23 +21,23 @@ const open = (id) => { state.picking = id }
     </div>
   </div>
   <div v-else-if="part === 'vitals'" class="ep-vitals">
-    <div class="ep-hero cc-card"><div><div class="bg-primary text-white text-center cursor-pointer q-pa-md" style="border-radius:12px;min-width:96px" @click="inspect('ac')"><div class="cc-label text-white">Armor class</div><div style="font-size:40px;line-height:1;font-weight:600">{{ e.byKey.ac.value }}</div></div></div>
+    <div class="ep-hero cc-card"><div><div class="bg-primary text-white text-center cursor-pointer q-pa-md" style="border-radius:12px;min-width:96px" @click="inspect('ac')"><div class="cc-label text-white">Armor class <q-btn flat round dense size="xs" icon="edit" color="white" @click.stop="editMod('ac')" /></div><div style="font-size:40px;line-height:1;font-weight:600">{{ e.byKey.ac.value }}</div></div></div>
     <div style="flex:1;min-width:150px">
-      <div class="text-caption text-grey-5 cursor-pointer" @click="inspect('hp')">HP {{ hpCur() }} / {{ e.byKey.hp.value }}</div><q-linear-progress :value="hpCur() / e.byKey.hp.value" size="12px" rounded color="blue-8" track-color="blue-grey-10" class="cursor-pointer" @click="inspect('hp')" />
+      <div class="text-caption text-grey-5 cursor-pointer" @click="inspect('hp')">HP {{ hpCur() }} / {{ e.byKey.hp.value }} <q-btn flat round dense size="xs" icon="edit" color="grey-6" @click.stop="editMod('hp')" /></div><q-linear-progress :value="hpCur() / e.byKey.hp.value" size="12px" rounded color="blue-8" track-color="blue-grey-10" class="cursor-pointer" @click="inspect('hp')" />
       <q-btn-group flat class="q-mt-xs"><q-btn dense outline label="−1" @click="state.hpCur = Math.max(0, hpCur() - 1)" /><q-btn dense outline label="+1" @click="state.hpCur = Math.min(e.byKey.hp.value, hpCur() + 1)" /><q-btn dense outline no-caps label="Rest" @click="state.hpCur = e.byKey.hp.value" /></q-btn-group>
     </div></div>
     <q-list dense class="cc-card q-pa-xs">
-      <q-item v-for="k in ['fort', 'ref', 'will']" :key="k" clickable dense @click="inspect(k)"><q-item-section avatar><q-avatar size="20px" :color="e.byKey[k].rank > 2 ? 'primary' : 'deep-orange-9'" text-color="white" font-size="11px">{{ RANK_LETTER[e.byKey[k].rank] }}</q-avatar></q-item-section><q-item-section side class="ep-num" :class="e.byKey[k].lines.some((l) => l.override) ? 'text-info' : ''">{{ fmt(e.byKey[k].value) }}</q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section></q-item>
+      <q-item v-for="k in ['fort', 'ref', 'will']" :key="k" clickable dense @click="inspect(k)"><q-item-section avatar><q-avatar size="20px" :color="e.byKey[k].rank > 2 ? 'primary' : 'deep-orange-9'" text-color="white" font-size="11px">{{ RANK_LETTER[e.byKey[k].rank] }}</q-avatar></q-item-section><q-item-section side class="ep-num" :class="e.byKey[k].lines.some((l) => l.override) ? 'text-info' : ''">{{ fmt(e.byKey[k].value) }}</q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section><q-item-section side><q-btn flat round dense size="xs" icon="edit" color="grey-6" @click.stop="editMod(k)"><q-tooltip>Edit modifier</q-tooltip></q-btn></q-item-section></q-item>
     </q-list>
     <q-list dense class="cc-card q-pa-xs">
-      <q-item v-for="k in ['perc', 'init', 'spelldc', 'spellatk']" :key="k" clickable dense @click="inspect(k)"><q-item-section side class="ep-num">{{ k === 'spelldc' ? e.byKey[k].value : fmt(e.byKey[k].value) }}</q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section></q-item>
+      <q-item v-for="k in ['perc', 'init', 'spelldc', 'spellatk']" :key="k" clickable dense @click="inspect(k)"><q-item-section side class="ep-num">{{ k === 'spelldc' ? e.byKey[k].value : fmt(e.byKey[k].value) }}</q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section><q-item-section side><q-btn flat round dense size="xs" icon="edit" color="grey-6" @click.stop="editMod(k)"><q-tooltip>Edit modifier</q-tooltip></q-btn></q-item-section></q-item>
     </q-list>
   </div>
   <q-list v-else dense class="cc-list">
     <q-item v-for="sk in e.skills" :key="sk.key" clickable dense @click="inspect(sk.key)">
       <q-item-section avatar><q-avatar size="20px" :color="sk.rank ? 'deep-orange-9' : 'grey-8'" text-color="white" font-size="11px">{{ RANK_LETTER[sk.rank] }}</q-avatar></q-item-section>
       <q-item-section side class="ep-num" :class="sk.lines.some((l) => l.override) ? 'text-info' : ''">{{ fmt(sk.value) }}</q-item-section>
-      <q-item-section>{{ sk.label }}</q-item-section><q-item-section side class="text-caption">{{ sk.abil }}</q-item-section>
+      <q-item-section>{{ sk.label }}</q-item-section><q-item-section side class="text-caption">{{ sk.abil }}</q-item-section><q-item-section side><q-btn flat round dense size="xs" icon="edit" color="grey-6" @click.stop="editMod(sk.key)"><q-tooltip>Edit modifier</q-tooltip></q-btn></q-item-section>
     </q-item>
   </q-list>
 </template>

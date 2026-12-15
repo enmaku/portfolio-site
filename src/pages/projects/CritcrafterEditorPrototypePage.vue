@@ -16,6 +16,7 @@ import VariantA from '../../features/critcrafter/editor-prototype/VariantA.vue'
 import VariantB from '../../features/critcrafter/editor-prototype/VariantB.vue'
 import VariantC from '../../features/critcrafter/editor-prototype/VariantC.vue'
 import PickerModal from '../../features/critcrafter/editor-prototype/PickerModal.vue'
+import EditModDialog from '../../features/critcrafter/editor-prototype/EditModDialog.vue'
 import InspectorPanel from '../../features/critcrafter/editor-prototype/InspectorPanel.vue'
 
 const route = useRoute(); const router = useRouter()
@@ -49,5 +50,6 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     </div>
     <PickerModal v-if="state.picking" :key="state.picking" />
     <InspectorPanel />
+    <EditModDialog />
   </div>
 </template>

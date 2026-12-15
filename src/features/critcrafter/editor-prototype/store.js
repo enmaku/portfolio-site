@@ -71,7 +71,7 @@ function fill(slots, vals, imported) {
   }
 }
 
-export const state = reactive({ preset: 'levelup', level: 5, slots: [], overrides: [], diffs: [], history: [], future: [], picking: null, inspect: null, hpCur: null })
+export const state = reactive({ preset: 'levelup', level: 5, slots: [], overrides: [], diffs: [], history: [], future: [], picking: null, inspect: null, editing: null, hpCur: null })
 
 export function loadPreset(name) {
   state.preset = name
@@ -101,11 +101,11 @@ export function loadPreset(name) {
     sf4.value = 'Impulse Junkie (Rage of Elements)'
     sf4.unsupported = 'Impulse Junkie (Rage of Elements)'
     state.diffs = [
-      { stat: 'Armor Class', engine: 19, exported: 20, note: 'Pathbuilder has a +1 item bonus the editor cannot identify. Engine value used; the +1 override below carries it.' },
+      { stat: 'Armor Class', engine: 19, exported: 20, note: 'Pathbuilder has a +1 item bonus the editor cannot identify. Engine value used; a +1 custom modifier on AC carries it.' },
       { stat: 'Max HP', engine: 53, exported: 53, note: 'Matches.' },
       { stat: 'Fortitude', engine: 9, exported: 8, note: 'Pathbuilder omits a bump the rules grant at level 5. Rules win.' },
     ].filter((d) => d.engine !== d.exported)
-    state.overrides = [{ stat: 'Armor Class', delta: 1, note: 'Ring of protection the editor could not identify' }]
+    state.overrides = [{ stat: 'Armor Class', delta: 1 }]
   }
 }
 
@@ -132,8 +132,13 @@ export function toggleBoost(sl, a) {
 }
 export function clearSlot(sl) { commit(`${sl.label}: cleared`); sl.value = sl.kind === 'boost' ? [] : null; sl.imported = false; delete sl.unsupported }
 export function ackSlot(sl) { commit(`${sl.label}: warning acknowledged`); sl.ack = true }
-export function addOverride(o) { commit(`Override ${o.stat} ${o.delta >= 0 ? '+' : ''}${o.delta}`); state.overrides.push(o) }
-export function removeOverride(i) { commit('Override removed'); state.overrides.splice(i, 1) }
+export function editMod(key) { state.editing = key }
+// One arbitrary modifier per stat (replaces any earlier one); 0 removes it.
+export function setModifier(stat, delta) {
+  commit(delta ? `${stat} modifier ${delta >= 0 ? '+' : ''}${delta}` : `${stat} modifier removed`)
+  state.overrides = state.overrides.filter((o) => o.stat !== stat)
+  if (delta) state.overrides.push({ stat, delta })
+}
 export function undo() {
   const h = state.history.pop()
   if (!h) return
@@ -189,7 +194,7 @@ export const engine = computed(() => {
   const byKey = {}
   const add = (key, label, parts, extra = {}) => {
     const ov = state.overrides.filter((o) => o.stat === label)
-    const lines = [...parts, ...ov.map((o) => ({ label: `Override${o.note ? ` (${o.note})` : ''}`, v: o.delta, override: true }))]
+    const lines = [...parts, ...ov.map((o) => ({ label: 'Custom modifier', v: o.delta, override: true }))]
     const row = { key, label, value: lines.reduce((t, p) => t + p.v, 0), lines, ...extra }
     rows.push(row); byKey[key] = row
     return row

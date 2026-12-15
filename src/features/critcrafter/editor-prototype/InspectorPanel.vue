@@ -1,10 +1,8 @@
 <script setup>
-// Click-any-number breakdown, with the per-stat Override right where you look at the number.
-import { ref, computed } from 'vue'
-import { state, engine, fmt, addOverride } from './store.js'
+// Click-any-number breakdown. Editing a modifier is the pencil icon on the stat itself.
+import { computed } from 'vue'
+import { state, engine, fmt, editMod } from './store.js'
 const row = computed(() => engine.value.byKey[state.inspect])
-const delta = ref(1); const note = ref('')
-function add() { addOverride({ stat: row.value.label, delta: Number(delta.value), note: note.value }); note.value = '' }
 </script>
 <template>
   <q-dialog :model-value="!!row" seamless position="right" @hide="state.inspect = null">
@@ -17,11 +15,7 @@ function add() { addOverride({ stat: row.value.label, delta: Number(delta.value)
         <div v-for="(l, i) in row.lines" :key="i" class="row no-wrap" :class="l.override ? 'text-info' : ''"><span class="ep-num">{{ fmt(l.v) }}</span><span class="q-ml-sm text-grey-5">{{ l.label }}</span></div>
       </q-card-section>
       <q-separator />
-      <q-card-section class="row q-gutter-sm no-wrap items-center">
-        <q-input v-model="delta" type="number" dense outlined style="width:72px" label="Delta" />
-        <q-input v-model="note" dense outlined class="col" label="Override note" />
-        <q-btn color="primary" no-caps label="Override" @click="add" />
-      </q-card-section>
+      <q-card-actions align="right"><q-btn flat no-caps icon="edit" label="Edit modifier" @click="editMod(state.inspect); state.inspect = null" /></q-card-actions>
     </q-card>
   </q-dialog>
 </template>
