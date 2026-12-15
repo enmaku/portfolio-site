@@ -34,12 +34,13 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
 </script>
 <template>
   <div class="column no-wrap" style="height:100vh">
-    <q-bar dense class="bg-amber-10 text-white">
-      <span>PROTOTYPE · illustrative data, toy engine</span><q-space />
-      <q-btn-toggle v-model="char" dense no-caps unelevated toggle-color="primary" color="grey-9" :options="[{ label: 'New (level 1)', value: 'new' }, { label: 'Level up (4 to 5)', value: 'levelup' }, { label: 'Imported (level 5)', value: 'import' }]" />
-      <q-space />
-      <q-btn-toggle v-model="variant" dense no-caps unelevated toggle-color="primary" color="grey-9" :options="[{ label: 'A · Planner · sheet · reference', value: 'A' }, { label: 'B · Full sheet', value: 'B' }, { label: 'C · Sections', value: 'C' }]" />
-    </q-bar>
+    <div class="row items-center q-px-md q-py-sm q-gutter-md no-wrap bg-amber-10 text-white">
+      <div class="text-subtitle2">PROTOTYPE<span class="gt-md"> · illustrative data, toy engine</span></div><q-space />
+      <div class="row items-center q-gutter-sm no-wrap"><span class="text-subtitle2">Character</span>
+        <q-btn-toggle v-model="char" no-caps unelevated size="md" toggle-color="white" toggle-text-color="black" color="grey-10" text-color="white" :options="[{ label: 'New (level 1)', value: 'new' }, { label: 'Level up (4 to 5)', value: 'levelup' }, { label: 'Imported (level 5)', value: 'import' }]" /></div>
+      <div class="row items-center q-gutter-sm no-wrap"><span class="text-subtitle2">Layout</span>
+        <q-btn-toggle v-model="variant" no-caps unelevated size="md" toggle-color="white" toggle-text-color="black" color="grey-10" text-color="white" :options="[{ label: 'A · Planner · sheet · reference', value: 'A' }, { label: 'B · Full sheet', value: 'B' }, { label: 'C · Sections', value: 'C' }]" /></div>
+    </div>
     <div class="col relative-position">
       <VariantA v-if="variant === 'A'" :key="char" />
       <VariantB v-else-if="variant === 'B'" :key="char" />
