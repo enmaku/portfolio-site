@@ -1,45 +1,31 @@
 <script setup>
-// Variant C, "Timeline": levels are columns, each holding that level's choices as chips. A workbench opens below the chosen chip.
-// Undo is a visible history you can click to rewind to. Review (differences, overrides) is a tab beside the sheet.
+// Variant C, "Sections": a vitals strip is always on screen; a left nav switches the main area between Overview, Skills,
+// Feats, Spells, Gear, Details and Plan. Planning is its own section (all levels as columns), not a permanent panel.
 import { ref } from 'vue'
-import { state, slotStatus, slotText, STATUS_TEXT, revertTo } from './store.js'
-import StatBlock from './StatBlock.vue'
-import SlotEditor from './SlotEditor.vue'
-import SyncChip from './SyncChip.vue'
-import ReviewPanel from './ReviewPanel.vue'
-const open = ref(null); const tab = ref('sheet')
-const sel = () => state.slots.find((s) => s.id === open.value)
-const levels = () => [...new Set(state.slots.map((s) => s.level))]
-const cls = (s) => ({ ok: 'ok', todo: '', unmet: 'warn', unchecked: 'warn', unsupported: 'acc' }[slotStatus(s)])
+import TopBar from './TopBar.vue'
+import SheetBits from './SheetBits.vue'
+import RefTabs from './RefTabs.vue'
+import PlanList from './PlanList.vue'
+import { state, todos, issues, engine, fmt, setLevel } from './store.js'
+const sec = ref('Overview')
+const NAV = ['Overview', 'Skills', 'Feats', 'Spells', 'Gear', 'Plan', 'Details']
+const e = engine
 </script>
 <template>
-  <div>
-    <div class="topbar"><h1 style="margin:0">Ysolde Vane · Human Wizard</h1><span class="grow"></span><SyncChip /></div>
-    <div style="display:flex;gap:10px;padding:14px 16px;overflow-x:auto">
-      <div v-for="lv in levels()" :key="lv" class="panel" style="min-width:190px">
-        <h3>Level {{ lv }}</h3>
-        <button v-for="s in state.slots.filter(x => x.level === lv)" :key="s.id" class="opt" :class="[{ sel: open === s.id }]" @click="open = open === s.id ? null : s.id">
-          <span class="chip" :class="cls(s)">{{ slotStatus(s) === 'ok' ? '✓' : slotStatus(s) === 'todo' ? '○' : '!' }}</span>
-          {{ s.label }}<div class="dim">{{ slotText(s) || 'choose' }}<template v-if="s.imported"> · imported</template></div>
-        </button>
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 300px;gap:14px;padding:0 16px;align-items:start">
-      <div class="panel" style="min-height:160px">
-        <template v-if="open && sel()">
-          <h2>L{{ sel().level }} · {{ sel().label }} <span v-if="STATUS_TEXT[slotStatus(sel())]" class="chip warn">{{ STATUS_TEXT[slotStatus(sel())] }}</span></h2>
-          <SlotEditor :sl="sel()" />
-        </template>
-        <div v-else class="dim">Pick a chip in the timeline to edit it here.</div>
-      </div>
-      <div class="panel">
-        <div class="row" style="margin-bottom:8px"><button :class="{ on: tab === 'sheet' }" @click="tab = 'sheet'">Sheet</button><button :class="{ on: tab === 'review' }" @click="tab = 'review'">Review</button></div>
-        <StatBlock v-if="tab === 'sheet'" /><ReviewPanel v-else />
-      </div>
-      <div class="panel">
-        <h2>History (click to rewind)</h2>
-        <div v-if="!state.history.length" class="dim">No changes yet.</div>
-        <button v-for="h in [...state.history].map((x, idx) => [x, idx]).reverse()" :key="h[1]" class="opt" @click="revertTo(h[1])">↶ {{ h[0].label }}</button>
+  <div style="display:contents">
+    <TopBar />
+    <div class="row" style="padding:8px 14px;border-bottom:1px solid var(--line);flex:none;gap:20px"><SheetBits part="vitals" style="max-width:560px" /><div class="row"><button class="ghost" @click="setLevel(state.level - 1)">−</button><div class="abil" style="cursor:default"><small>LEVEL</small><b>{{ state.level }}</b></div><button class="ghost" @click="setLevel(state.level + 1)">+</button></div>
+      <div class="row" style="gap:4px"><div class="abil" v-for="(s, a) in e.scores" :key="a" @click="state.picking = state.level >= 5 ? 'b5' : 'b1'"><small>{{ a.toUpperCase() }}</small><b>{{ fmt(e.mods[a]) }}</b></div></div></div>
+    <div class="main">
+      <div class="sbnav" style="width:150px;padding:8px;border-right:1px solid var(--line);flex:none"><button v-for="n in NAV" :key="n" :class="{ on: sec === n }" @click="sec = n">{{ n }}<span v-if="n === 'Plan' && todos.length + issues.length" class="badge">{{ todos.length + issues.length }}</span></button></div>
+      <div class="scroll grow" style="padding:12px;min-width:0">
+        <div v-if="sec === 'Overview'" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="panel"><h3>Skills</h3><SheetBits part="skills" /></div><RefTabs :tabs="['Weapons', 'Defense', 'Actions']" /></div>
+        <div v-else-if="sec === 'Skills'" class="panel" style="max-width:520px"><h3>Skills</h3><SheetBits part="skills" /></div>
+        <RefTabs v-else-if="sec === 'Feats'" :tabs="['Feats']" />
+        <RefTabs v-else-if="sec === 'Spells'" :tabs="['Spells']" />
+        <RefTabs v-else-if="sec === 'Gear'" :tabs="['Gear']" />
+        <RefTabs v-else-if="sec === 'Details'" :tabs="['Details']" />
+        <div v-else style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px"><div v-for="lv in 5" :key="lv" class="panel"><PlanList :level-only="lv" /></div></div>
       </div>
     </div>
   </div>

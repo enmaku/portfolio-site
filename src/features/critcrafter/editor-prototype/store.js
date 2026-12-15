@@ -3,8 +3,10 @@
 import { reactive, computed } from 'vue'
 
 export const ABILS = ['Str', 'Dex', 'Con', 'Int', 'Wis', 'Cha']
-export const SKILLS = ['Arcana', 'Athletics', 'Crafting', 'Medicine', 'Occultism', 'Society']
+export const SK = { Acrobatics: 'Dex', Arcana: 'Int', Athletics: 'Str', Crafting: 'Int', Deception: 'Cha', Diplomacy: 'Cha', Intimidation: 'Cha', Medicine: 'Wis', Nature: 'Wis', Occultism: 'Int', Performance: 'Cha', Religion: 'Wis', Society: 'Int', Stealth: 'Dex', Survival: 'Wis', Thievery: 'Dex' }
+export const SKILLS = Object.keys(SK)
 const BASE_TRAINED = { Arcana: 2, Crafting: 2, Society: 2 }
+export const RANK_LETTER = { 0: 'U', 2: 'T', 4: 'E', 6: 'M', 8: 'L' }
 
 const T = (text, test) => ({ text, test })
 export const CATALOG = {
@@ -69,7 +71,7 @@ function fill(slots, vals, imported) {
   }
 }
 
-export const state = reactive({ preset: 'levelup', level: 5, slots: [], overrides: [], diffs: [], history: [], future: [] })
+export const state = reactive({ preset: 'levelup', level: 5, slots: [], overrides: [], diffs: [], history: [], future: [], picking: null, inspect: null, hpCur: null })
 
 export function loadPreset(name) {
   state.preset = name
@@ -77,9 +79,11 @@ export function loadPreset(name) {
   state.diffs = []
   state.history = []
   state.future = []
+  state.picking = null
+  state.inspect = null
   if (name === 'new') {
     state.level = 1
-    state.slots = blankSlots(1)
+    state.slots = blankSlots(5)
     return
   }
   state.level = 5
@@ -97,9 +101,9 @@ export function loadPreset(name) {
     sf4.value = 'Impulse Junkie (Rage of Elements)'
     sf4.unsupported = 'Impulse Junkie (Rage of Elements)'
     state.diffs = [
-      { stat: 'Armor Class', engine: 17, exported: 18, note: 'Export has +1 item bonus the editor cannot find (unsupported entry or gear). Engine value is used.' },
-      { stat: 'Max HP', engine: 41, exported: 41, note: 'Matches.' },
-      { stat: 'Fortitude', engine: 10, exported: 9, note: 'Export omits a proficiency bump the rules grant at level 5. Rules win.' },
+      { stat: 'Armor Class', engine: 19, exported: 20, note: 'Pathbuilder has a +1 item bonus the editor cannot identify. Engine value used; the +1 override below carries it.' },
+      { stat: 'Max HP', engine: 53, exported: 53, note: 'Matches.' },
+      { stat: 'Fortitude', engine: 9, exported: 8, note: 'Pathbuilder omits a bump the rules grant at level 5. Rules win.' },
     ].filter((d) => d.engine !== d.exported)
     state.overrides = [{ stat: 'Armor Class', delta: 1, note: 'Ring of protection the editor could not identify' }]
   }
@@ -145,50 +149,84 @@ export function redo() {
 export function revertTo(i) { while (state.history.length > i) undo() }
 
 /* ---------- toy engine ---------- */
-function scoreFor(a) {
-  let s = 10
-  const apply = (sl) => { for (const p of sl.value || []) if (p === a) s += s >= 18 ? 1 : 2 }
-  for (const sl of state.slots) if (sl.kind === 'boost') apply(sl)
-  return s
-}
 const mod = (s) => Math.floor((s - 10) / 2)
 const sg = (n) => (n >= 0 ? `+${n}` : `${n}`)
+export const fmt = sg
+export function setLevel(n) { state.level = Math.max(1, Math.min(5, n)) }
+export function setBoosts(sl, arr) { commit(`${sl.label}: ${arr.join(' ')}`); sl.value = [...arr]; sl.imported = false }
+export function inspect(key) { state.inspect = key }
+const activeSlots = () => state.slots.filter((x) => x.level <= state.level)
+
+const WEAPONS = [
+  { name: 'Staff', die: '1d4', type: 'B', traits: ['two-hand d8'], abil: 'Str', melee: true },
+  { name: 'Dagger', die: '1d4', type: 'P', traits: ['agile', 'finesse', 'thrown 10 ft'], abil: 'Dex', melee: true, finesse: true },
+  { name: 'Light crossbow', die: '1d8', type: 'P', traits: ['range 120 ft', 'reload 1'], abil: 'Dex', melee: false },
+]
+const SPELLS = {
+  cantrips: ['Shield', 'Electric Arc', 'Detect Magic', 'Prestidigitation', 'Telekinetic Projectile'],
+  ranks: { 1: ['Magic Missile', 'Grease', 'Sure Strike'], 2: ['Mirror Image', 'Invisibility', 'Web'], 3: ['Fireball', 'Haste'] },
+  slots: { 1: 3, 2: 3, 3: 2 },
+}
+const GEAR = [['Spellbook', 1, '1'], ['Staff', 1, '1'], ['Dagger', 1, 'L'], ['Light crossbow', 1, '1'], ['Backpack', 1, '—'], ['Rations (week)', 1, '1'], ['Lesser healing potion', 2, 'L']]
+const BASIC_ACTIONS = ['Stride', 'Strike', 'Step', 'Interact', 'Seek', 'Raise a Shield', 'Aid', 'Recall Knowledge']
+const FEAT_ACTS = { 'Reach Spell': '1', 'Conceal Spell': '1', 'Widen Spell': '1', Counterspell: 'R', 'Steady Spellcasting': 'R', 'Battle Medicine': '1' }
 
 export const engine = computed(() => {
   const L = state.level
+  const act = activeSlots()
+  const scoreFor = (a) => {
+    let s = 10
+    for (const sl of act) if (sl.kind === 'boost') for (const p of sl.value || []) if (p === a) s += s >= 18 ? 1 : 2
+    return s
+  }
   const scores = Object.fromEntries(ABILS.map((a) => [a, scoreFor(a)]))
-  const feats = state.slots.filter((x) => x.kind === 'feat' && x.value).map((x) => x.value)
+  const mods = Object.fromEntries(ABILS.map((a) => [a, mod(scores[a])]))
+  const feats = act.filter((x) => x.kind === 'feat' && x.value).map((x) => x.value)
   const has = (n) => feats.includes(n)
-  const rank = (sk) => (BASE_TRAINED[sk] || 0) + 2 * state.slots.filter((x) => x.kind === 'skill' && x.value === sk).length
+  const rank = (sk) => (BASE_TRAINED[sk] || 0) + 2 * act.filter((x) => x.kind === 'skill' && x.value === sk).length
   const ctx = { level: L, has, rank }
   const rows = []
-  const add = (key, label, parts) => {
+  const byKey = {}
+  const add = (key, label, parts, extra = {}) => {
     const ov = state.overrides.filter((o) => o.stat === label)
     const lines = [...parts, ...ov.map((o) => ({ label: `Override${o.note ? ` (${o.note})` : ''}`, v: o.delta, override: true }))]
-    rows.push({ key, label, value: lines.reduce((t, p) => t + p.v, 0), lines })
+    const row = { key, label, value: lines.reduce((t, p) => t + p.v, 0), lines, ...extra }
+    rows.push(row); byKey[key] = row
+    return row
   }
-  const con = mod(scores.Con)
+  const hasAnc = state.slots.find((x) => x.id === 'anc')?.value
   const toughness = has('Toughness') ? L : 0
   add('hp', 'Max HP', [
-    { label: 'Ancestry', v: state.slots.find((x) => x.id === 'anc')?.value ? 8 : 0 },
-    { label: `Class (6 + Con ${sg(con)}) x ${L}`, v: (6 + con) * L },
+    { label: 'Ancestry', v: hasAnc ? 8 : 0 },
+    { label: `Class (6 + Con ${sg(mods.Con)}) x ${L}`, v: (6 + mods.Con) * L },
     ...(toughness ? [{ label: 'Toughness', v: toughness }] : []),
   ])
-  add('ac', 'Armor Class', [
-    { label: 'Base', v: 10 }, { label: 'Dex', v: mod(scores.Dex) }, { label: 'Level', v: L }, { label: 'Unarmored (trained)', v: 2 },
-  ])
-  add('fort', 'Fortitude', [{ label: 'Con', v: con }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }])
-  add('will', 'Will', [{ label: 'Wis', v: mod(scores.Wis) }, { label: 'Level', v: L }, { label: 'Expert', v: 4 }])
-  const arc = rank('Arcana')
-  add('arcana', 'Arcana', [{ label: 'Int', v: mod(scores.Int) }, { label: 'Level', v: arc ? L : 0 }, { label: `Rank ${arc}`, v: arc }])
-  const med = rank('Medicine')
-  add('med', 'Medicine', [{ label: 'Wis', v: mod(scores.Wis) }, { label: 'Level', v: med ? L : 0 }, { label: `Rank ${med}`, v: med }])
-  add('spell', 'Spell DC', [{ label: 'Base', v: 10 }, { label: 'Int', v: mod(scores.Int) }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }])
-  return { scores, rows, ctx }
+  add('ac', 'Armor Class', [{ label: 'Base', v: 10 }, { label: 'Dex', v: mods.Dex }, { label: 'Level', v: L }, { label: 'Unarmored (trained)', v: 2 }])
+  add('fort', 'Fortitude', [{ label: 'Con', v: mods.Con }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 })
+  add('ref', 'Reflex', [{ label: 'Dex', v: mods.Dex }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 })
+  add('will', 'Will', [{ label: 'Wis', v: mods.Wis }, { label: 'Level', v: L }, { label: 'Expert', v: 4 }], { rank: 4 })
+  add('perc', 'Perception', [{ label: 'Wis', v: mods.Wis }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 })
+  add('init', 'Initiative', [{ label: 'Perception', v: mods.Wis + L + 2 }])
+  add('spelldc', 'Spell DC', [{ label: 'Base', v: 10 }, { label: 'Int', v: mods.Int }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 })
+  add('spellatk', 'Spell attack', [{ label: 'Int', v: mods.Int }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 })
+  const skills = SKILLS.map((name) => {
+    const r = rank(name)
+    const row = add('sk:' + name, name, [{ label: SK[name], v: mods[SK[name]] }, { label: 'Level', v: r ? L : 0 }, { label: `Rank ${RANK_LETTER[r]}`, v: r }], { rank: r, abil: SK[name] })
+    return row
+  })
+  const weapons = WEAPONS.map((w) => {
+    const a = w.finesse ? Math.max(mods.Str, mods.Dex) : mods[w.abil]
+    const atk = L + 2 + a
+    const dmgBonus = w.melee ? mods.Str : 0
+    return { ...w, atk, dmg: `${w.die}${dmgBonus ? sg(dmgBonus) : ''} ${w.type}`, lines: [{ label: w.finesse ? 'Dex or Str' : w.abil, v: a }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }] }
+  })
+  const featList = act.filter((x) => x.kind === 'feat').map((x) => ({ slot: x, name: x.value, cat: x.cat, level: x.level, act: FEAT_ACTS[x.value] || null }))
+  return { scores, mods, rows, byKey, skills, weapons, ctx, spells: SPELLS, gear: GEAR, basic: BASIC_ACTIONS, featList, L }
 })
 
-export function optionsFor(sl) {
-  return (CATALOG[sl.cat] || []).map((o) => {
+export function optionsFor(sl, cat) {
+  const pool = cat === 'all' ? Object.entries(CATALOG).filter(([k]) => k.endsWith('feat')).flatMap(([, v]) => v) : CATALOG[sl.cat] || []
+  return pool.map((o) => {
     let status = 'ok'
     if (o.pre) {
       const r = o.pre.test(engine.value.ctx)
@@ -202,25 +240,17 @@ export function slotStatus(sl) {
   const empty = sl.kind === 'boost' ? sl.value.length < sl.count : !sl.value
   if (empty) return 'todo'
   if (sl.kind === 'feat') {
-    const o = optionsFor(sl).find((x) => x.name === sl.value)
+    const o = optionsFor(sl, 'all').find((x) => x.name === sl.value)
     if (o && (o.status === 'unmet' || o.status === 'unchecked') && !sl.ack) return o.status
   }
   return 'ok'
 }
-export function slotText(sl) {
-  if (sl.kind === 'boost') return sl.value.length ? sl.value.join(' ') : ''
-  return sl.value || ''
-}
-export const issues = computed(() => state.slots.filter((s) => ['unmet', 'unchecked'].includes(slotStatus(s))))
-export const todos = computed(() => state.slots.filter((s) => slotStatus(s) === 'todo'))
-export const STATUS_TEXT = {
-  unmet: 'Prerequisite not met',
-  unchecked: 'Prerequisite not checked',
-  unsupported: 'Unsupported (kept as imported)',
-  todo: 'Choose',
-}
+export function slotText(sl) { return sl.kind === 'boost' ? (sl.value.length ? sl.value.join(' ') : '') : sl.value || '' }
+export const issues = computed(() => activeSlots().filter((s) => ['unmet', 'unchecked'].includes(slotStatus(s))))
+export const todos = computed(() => activeSlots().filter((s) => slotStatus(s) === 'todo'))
+export const STATUS_TEXT = { unmet: 'Prerequisite not met', unchecked: 'Prerequisite not checked', unsupported: 'Unsupported (kept as imported)', todo: 'Choose' }
 export function explain(sl) {
-  const o = optionsFor(sl).find((x) => x.name === sl.value)
+  const o = optionsFor(sl, 'all').find((x) => x.name === sl.value)
   if (!o?.pre) return ''
   return o.status === 'unmet'
     ? `Requires: ${o.pre.text}. You do not meet it. Allowed, flagged until acknowledged.`

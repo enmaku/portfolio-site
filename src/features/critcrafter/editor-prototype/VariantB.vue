@@ -1,49 +1,38 @@
 <script setup>
-// Variant B, "One sheet": the character sheet is the editor. Click any choice or empty slot to open an editor drawer.
-// A to-do strip lists open choices; problems are marked inline where they occur.
+// Variant B, "Full sheet": everything a player reads at the table on one screen, no tabs, like the paper sheet.
+// Planning is a slide-over drawer you open when you want it; any item on the sheet is clickable to change it.
 import { ref } from 'vue'
-import { state, slotStatus, slotText, STATUS_TEXT, todos, issues, undo, redo } from './store.js'
-import StatBlock from './StatBlock.vue'
-import SlotEditor from './SlotEditor.vue'
-import SyncChip from './SyncChip.vue'
-import ReviewPanel from './ReviewPanel.vue'
-const open = ref(null)
-const groups = [['pick', 'Identity'], ['boost', 'Ability boosts'], ['feat', 'Feats'], ['skill', 'Skill increases']]
-const sel = () => state.slots.find((s) => s.id === open.value)
+import TopBar from './TopBar.vue'
+import SheetBits from './SheetBits.vue'
+import PlanList from './PlanList.vue'
+import RefTabs from './RefTabs.vue'
+import { state, engine, fmt, slotStatus, STATUS_TEXT } from './store.js'
+const plan = ref(false)
+const e = engine
 </script>
 <template>
-  <div>
-    <div class="topbar">
-      <h1 style="margin:0">Ysolde Vane</h1><span class="dim">Human Wizard · Level {{ state.level }}</span>
-      <span class="grow"></span>
-      <button :disabled="!state.history.length" @click="undo">Undo “{{ state.history.length ? state.history[state.history.length - 1].label : '' }}”</button>
-      <button :disabled="!state.future.length" @click="redo">Redo</button>
-    </div>
-    <div v-if="todos.length || issues.length" class="panel" style="margin:12px 16px 0;border-color:var(--warn)">
-      <span class="warnt">{{ todos.length }} open choices · {{ issues.length }} warnings</span>
-      <button v-for="s in [...todos, ...issues]" :key="s.id" style="margin-left:6px" @click="open = s.id">{{ s.label }} L{{ s.level }}</button>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 340px;gap:14px;padding:14px 16px;align-items:start">
-      <div class="panel">
-        <div v-for="[kind, title] in groups" :key="kind" style="margin-bottom:12px">
-          <h3>{{ title }}</h3>
-          <div v-for="s in state.slots.filter(x => x.kind === kind)" :key="s.id" class="stat" @click="open = s.id" :style="open === s.id ? 'background:#1f2b40' : ''">
-            <span>L{{ s.level }} {{ s.label }} <span v-if="s.imported" class="chip">imported</span>
-              <span v-if="STATUS_TEXT[slotStatus(s)] && slotStatus(s) !== 'todo'" class="chip warn">{{ STATUS_TEXT[slotStatus(s)] }}</span></span>
-            <b :class="{ dim: slotStatus(s) === 'todo' }">{{ slotText(s) || '— choose —' }}</b>
-          </div>
+  <div style="display:contents">
+    <TopBar plan-toggle @plan="plan = !plan" />
+    <div class="main">
+      <div class="scroll grow" style="padding:10px;display:grid;grid-template-columns:420px 1fr 1fr;gap:10px;align-content:start;min-width:0">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="panel"><SheetBits part="header" /></div>
+          <div class="panel"><SheetBits part="vitals" /></div>
+          <div class="panel"><h3>Skills</h3><SheetBits part="skills" /></div>
         </div>
-        <h3>Stats</h3><StatBlock />
-        <div style="margin-top:12px"><ReviewPanel /></div>
-        <div style="margin-top:12px"><SyncChip /></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="panel"><h3>Strikes</h3><div v-for="w in e.weapons" :key="w.name" style="margin-bottom:6px"><div class="row"><b class="grow">{{ w.name }}</b><span class="chip acc">{{ fmt(w.atk) }}</span><span>{{ w.dmg }}</span></div><div class="dim" style="font-size:12px">{{ w.traits.join(', ') }}</div></div></div>
+          <div class="panel"><h3>Spells · DC {{ e.byKey.spelldc.value }} · attack {{ fmt(e.byKey.spellatk.value) }}</h3><div class="dim">Cantrips</div><div>{{ e.spells.cantrips.join(', ') }}</div>
+            <div v-for="(l, r) in e.spells.ranks" :key="r" style="margin-top:6px"><span class="dim">Rank {{ r }} ({{ e.spells.slots[r] }})</span> {{ l.join(', ') }}</div></div>
+          <div class="panel"><h3>Actions</h3><div v-for="f in e.featList.filter((x) => x.act)" :key="f.slot.id" class="srow"><span class="grow">{{ f.name }}</span><span class="chip">{{ f.act === 'R' ? 'Reaction' : '1 action' }}</span></div><div class="dim" style="margin-top:6px">{{ e.basic.join(' · ') }}</div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="panel"><h3>Feats</h3><div v-for="f in e.featList" :key="f.slot.id" class="srow" @click="state.picking = f.slot.id"><span class="grow">{{ f.name || '— not selected —' }}</span><span v-if="slotStatus(f.slot) !== 'ok' && STATUS_TEXT[slotStatus(f.slot)] && slotStatus(f.slot) !== 'todo'" class="chip warn">⚠</span><span class="dim" style="font-size:11px">L{{ f.level }}</span></div></div>
+          <div class="panel"><h3>Gear</h3><div v-for="g in e.gear" :key="g[0]" class="srow"><span class="grow">{{ g[0] }}</span><span class="dim">x{{ g[1] }}</span></div></div>
+          <div class="panel" style="height:260px"><RefTabs :tabs="['Details']" /></div>
+        </div>
       </div>
-      <div class="panel" style="position:sticky;top:10px">
-        <template v-if="open && sel()">
-          <div class="row"><h2 class="grow">L{{ sel().level }} · {{ sel().label }}</h2><button @click="open = null">Close</button></div>
-          <SlotEditor :sl="sel()" />
-        </template>
-        <div v-else class="dim">Click any row to edit it here. Empty rows show “— choose —”.</div>
-      </div>
+      <div v-if="plan" class="scroll" style="width:290px;padding:8px;border-left:2px solid var(--acc);flex:none;background:var(--panel)"><div class="row"><h3 class="grow">Plan</h3><button class="ghost" @click="plan = false">✕</button></div><PlanList /></div>
     </div>
   </div>
 </template>

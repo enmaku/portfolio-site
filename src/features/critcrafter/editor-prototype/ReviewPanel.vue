@@ -6,7 +6,7 @@ function add() { addOverride({ stat: stat.value, delta: Number(delta.value), not
 </script>
 <template>
   <div>
-    <h2>Import differences</h2>
+    <h2 style="margin-bottom:6px">Import differences</h2>
     <div v-if="!state.diffs.length" class="dim">None. (Only present on an imported character.)</div>
     <div v-for="d in state.diffs" :key="d.stat" class="panel" style="margin-bottom:6px">
       <b>{{ d.stat }}</b>: editor {{ d.engine }}, Pathbuilder {{ d.exported }}<div class="dim">{{ d.note }}</div>
