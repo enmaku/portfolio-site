@@ -71,10 +71,11 @@ function fill(slots, vals, imported) {
   }
 }
 
-export const state = reactive({ preset: 'levelup', level: 5, slots: [], overrides: [], diffs: [], history: [], future: [], picking: null, inspect: null, editing: null, hpCur: null, hpTemp: 0, hpDialog: false })
+export const state = reactive({ preset: 'levelup', level: 5, slots: [], overrides: [], diffs: [], history: [], future: [], picking: null, inspect: null, editing: null, hpCur: null, hpTemp: 0, hpDialog: false, gear: [], notice: '' })
 
 export function loadPreset(name) {
   state.preset = name
+  state.gear = starterGear()
   state.overrides = []
   state.diffs = []
   state.history = []
@@ -167,6 +168,44 @@ const WEAPONS = [
   { name: 'Dagger', die: '1d4', type: 'P', traits: ['agile', 'finesse', 'thrown 10 ft'], abil: 'Dex', melee: true, finesse: true },
   { name: 'Light crossbow', die: '1d8', type: 'P', traits: ['range 120 ft', 'reload 1'], abil: 'Dex', melee: false },
 ]
+// Held / equipped / raised, ported from the mobile viewer's gear rules (two hands, one body armor, one shield).
+export const starterGear = () => [
+  { name: 'Staff', kind: 'weapon', on: true, grip: 2, versatile: true, base: 1, widen: 2, widenNote: 'two-hand d8' },
+  { name: 'Dagger', kind: 'weapon', on: false, grip: 1 },
+  { name: 'Light crossbow', kind: 'weapon', on: false, grip: 2 },
+  { name: "Explorer's clothing", kind: 'armor', on: true, ac: 0, trained: true },
+  { name: 'Leather armor', kind: 'armor', on: false, ac: 1, trained: false, sub: 'Dex cap +4 · untrained for wizards' },
+  { name: 'Steel Shield', kind: 'shield', on: false, raised: false, ac: 2, hardness: 5, hp: 20, maxHp: 20, bt: 10 },
+  { name: 'Buckler', kind: 'shield', buckler: true, on: false, raised: false, ac: 1, hardness: 3, hp: 20, maxHp: 20, bt: 10 },
+]
+export const MAX_HANDS = 2
+const heldWeapons = () => state.gear.filter((g) => g.kind === 'weapon' && g.on)
+const shieldNow = () => state.gear.find((g) => g.kind === 'shield' && g.on)
+export const shieldHands = (g) => (!g || !g.on ? 0 : g.buckler ? (g.raised ? 1 : 0) : 1)
+export const handsInUse = () => heldWeapons().reduce((n, g) => n + g.grip, 0) + shieldHands(shieldNow())
+const released = (names) => { if (names.length) state.notice = `Hands full: put away ${names.join(', ')}` }
+function enforceHands(g) {
+  const dropped = []
+  for (const w of heldWeapons().filter((x) => x !== g)) { if (handsInUse() <= MAX_HANDS) break; w.on = false; dropped.push(w.name) }
+  const sh = shieldNow()
+  if (handsInUse() > MAX_HANDS && sh) { if (sh.buckler) sh.raised = false; else { sh.on = false; sh.raised = false } dropped.push(sh.name + (sh.buckler ? ' (lowered)' : '')) }
+  released(dropped)
+}
+function fitShield() {
+  const dropped = []
+  for (const w of heldWeapons()) { if (handsInUse() <= MAX_HANDS) break; w.on = false; dropped.push(w.name) }
+  released(dropped)
+}
+export function toggleGrip(g) { g.grip = g.grip === 1 ? 2 : 1; if (g.on) enforceHands(g) }
+export function toggleEquip(g) {
+  if (g.kind === 'weapon') { g.on = !g.on; if (g.on) enforceHands(g); return }
+  if (g.kind === 'armor' && !g.on) state.gear.filter((a) => a.kind === 'armor').forEach((a) => (a.on = false))
+  if (g.kind === 'shield') { const was = g.on; state.gear.filter((a) => a.kind === 'shield').forEach((a) => { a.on = false; a.raised = false }); g.on = !was; if (g.on) fitShield(); return }
+  if (g.kind === 'armor' && g.on) return // always wearing something: clothing is the fallback
+  g.on = !g.on
+}
+export function toggleRaise(g) { if (!g.on) return; g.raised = !g.raised; if (g.raised) fitShield() }
+
 const SPELLS = {
   cantrips: ['Shield', 'Electric Arc', 'Detect Magic', 'Prestidigitation', 'Telekinetic Projectile'],
   ranks: { 1: ['Magic Missile', 'Grease', 'Sure Strike'], 2: ['Mirror Image', 'Invisibility', 'Web'], 3: ['Fireball', 'Haste'] },
@@ -206,7 +245,16 @@ export const engine = computed(() => {
     { label: `Class (6 + Con ${sg(mods.Con)}) x ${L}`, v: (6 + mods.Con) * L },
     ...(toughness ? [{ label: 'Toughness', v: toughness }] : []),
   ])
-  add('ac', 'Armor Class', [{ label: 'Base', v: 10 }, { label: 'Dex', v: mods.Dex }, { label: 'Level', v: L }, { label: 'Unarmored (trained)', v: 2 }])
+  {
+    const body = state.gear.find((g) => g.kind === 'armor' && g.on)
+    const sh = state.gear.find((g) => g.kind === 'shield' && g.on && g.raised)
+    const worn = body && body.ac ? body : null
+    const trained = !worn || worn.trained
+    const parts = [{ label: 'Base', v: 10 }, { label: 'Dex', v: worn ? Math.min(mods.Dex, 4) : mods.Dex }, { label: 'Level', v: trained ? L : 0 }, { label: worn ? (trained ? `${worn.name} (trained)` : `${worn.name} (untrained)`) : 'Unarmored (trained)', v: trained ? 2 : 0 }]
+    if (worn) parts.push({ label: 'Armor item bonus', v: worn.ac })
+    if (sh) parts.push({ label: `${sh.name} raised`, v: sh.ac })
+    add('ac', 'Armor Class', parts)
+  }
   add('fort', 'Fortitude', [{ label: 'Con', v: mods.Con }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 })
   add('ref', 'Reflex', [{ label: 'Dex', v: mods.Dex }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 })
   add('will', 'Will', [{ label: 'Wis', v: mods.Wis }, { label: 'Level', v: L }, { label: 'Expert', v: 4 }], { rank: 4 })
@@ -220,10 +268,12 @@ export const engine = computed(() => {
     return row
   })
   const weapons = WEAPONS.map((w) => {
+    const item = state.gear.find((g) => g.name === w.name)
     const a = w.finesse ? Math.max(mods.Str, mods.Dex) : mods[w.abil]
     const atk = L + 2 + a
     const dmgBonus = w.melee ? mods.Str : 0
-    return { ...w, atk, dmg: `${w.die}${dmgBonus ? sg(dmgBonus) : ''} ${w.type}`, lines: [{ label: w.finesse ? 'Dex or Str' : w.abil, v: a }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }] }
+    const die = w.name === 'Staff' && item?.grip === 2 ? '1d8' : w.die
+    return { ...w, item, atk, dmg: `${die}${dmgBonus ? sg(dmgBonus) : ''} ${w.type}`, lines: [{ label: w.finesse ? 'Dex or Str' : w.abil, v: a }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }] }
   })
   const featList = act.filter((x) => x.kind === 'feat').map((x) => ({ slot: x, name: x.value, cat: x.cat, level: x.level, act: FEAT_ACTS[x.value] || null }))
   return { scores, mods, rows, byKey, skills, weapons, ctx, spells: SPELLS, gear: GEAR, basic: BASIC_ACTIONS, featList, L }

@@ -9,6 +9,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useQuasar } from 'quasar'
 import '../../features/critcrafter/components/critcrafter.css'
 import '../../features/critcrafter/editor-prototype/proto.css'
 import { loadPreset, state } from '../../features/critcrafter/editor-prototype/store.js'
@@ -25,6 +26,8 @@ const KEYS = ['A', 'B', 'C']
 const variant = computed({ get: () => (KEYS.includes(route.query.variant) ? route.query.variant : 'A'), set: (v) => setQ('variant', v) })
 const char = computed({ get: () => (['new', 'levelup', 'import'].includes(route.query.char) ? route.query.char : 'levelup'), set: (v) => setQ('char', v) })
 watch(char, (c) => loadPreset(c), { immediate: true })
+const $q = useQuasar()
+watch(() => state.notice, (m) => { if (m) { $q.notify({ message: m, icon: 'backpack', timeout: 2200, position: 'top' }); state.notice = '' } })
 function setQ(k, v) { router.replace({ query: { ...route.query, [k]: v } }) }
 function step(d) { variant.value = KEYS[(KEYS.indexOf(variant.value) + d + 3) % 3] }
 function onKey(e) {
