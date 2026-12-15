@@ -6,20 +6,13 @@ function add() { addOverride({ stat: stat.value, delta: Number(delta.value), not
 </script>
 <template>
   <div>
-    <h2 style="margin-bottom:6px">Import differences</h2>
-    <div v-if="!state.diffs.length" class="dim">None. (Only present on an imported character.)</div>
-    <div v-for="d in state.diffs" :key="d.stat" class="panel" style="margin-bottom:6px">
-      <b>{{ d.stat }}</b>: editor {{ d.engine }}, Pathbuilder {{ d.exported }}<div class="dim">{{ d.note }}</div>
-    </div>
-    <h2 style="margin-top:12px">Overrides</h2>
-    <div v-for="(o, i) in state.overrides" :key="i" class="row" style="margin-bottom:4px">
-      <span class="chip acc">{{ o.delta >= 0 ? '+' : '' }}{{ o.delta }}</span><span class="grow">{{ o.stat }} <span class="dim">{{ o.note }}</span></span>
-      <button @click="removeOverride(i)">Remove</button>
-    </div>
-    <div class="row" style="margin-top:6px;flex-wrap:wrap">
-      <select v-model="stat"><option v-for="r in engine.rows" :key="r.key">{{ r.label }}</option></select>
-      <input v-model="delta" type="number" style="width:60px"><input v-model="note" placeholder="note (optional)" class="grow">
-      <button @click="add">Add override</button>
+    <div class="text-subtitle2">Import differences</div>
+    <div v-if="!state.diffs.length" class="text-grey-6 q-mb-sm">None. (Only present on an imported character.)</div>
+    <q-card v-for="d in state.diffs" :key="d.stat" flat bordered class="q-my-sm"><q-card-section class="q-py-sm"><b>{{ d.stat }}</b>: editor {{ d.engine }}, Pathbuilder {{ d.exported }}<div class="text-caption text-grey-5">{{ d.note }}</div></q-card-section></q-card>
+    <div class="text-subtitle2 q-mt-md">Overrides</div>
+    <q-list dense><q-item v-for="(o, i) in state.overrides" :key="i"><q-item-section side><q-chip dense color="info" text-color="black">{{ o.delta >= 0 ? '+' : '' }}{{ o.delta }}</q-chip></q-item-section><q-item-section>{{ o.stat }}<q-item-label caption>{{ o.note }}</q-item-label></q-item-section><q-item-section side><q-btn flat round dense icon="delete" @click="removeOverride(i)" /></q-item-section></q-item></q-list>
+    <div class="row q-gutter-sm q-mt-xs items-center no-wrap">
+      <q-select v-model="stat" dense outlined :options="engine.rows.map((r) => r.label)" style="width:150px" /><q-input v-model="delta" type="number" dense outlined style="width:70px" /><q-input v-model="note" dense outlined class="col" placeholder="note (optional)" /><q-btn color="primary" no-caps label="Add" @click="add" />
     </div>
   </div>
 </template>

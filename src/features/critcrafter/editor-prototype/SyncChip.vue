@@ -1,12 +1,11 @@
 <script setup>
-import { ref } from 'vue'
-const copied = ref(false)
-function copy() { copied.value = true; setTimeout(() => (copied.value = false), 1500) }
+import { useQuasar } from 'quasar'
+const $q = useQuasar()
 </script>
 <template>
-  <span class="row" style="gap:6px">
-    <span class="chip ok">Saved · synced</span>
-    <span class="chip">link key 7f3a…c91</span>
-    <button @click="copy">{{ copied ? 'Link copied' : 'Copy viewer link' }}</button>
-  </span>
+  <div class="row items-center q-gutter-xs no-wrap">
+    <q-chip dense outline color="positive" icon="cloud_done" label="Saved · synced" />
+    <q-chip dense outline label="link key 7f3a…c91" class="gt-md" />
+    <q-btn dense outline no-caps icon="link" label="Copy viewer link" @click="$q.notify({ message: 'Viewer link copied (prototype)', timeout: 1200 })" />
+  </div>
 </template>

@@ -1,5 +1,5 @@
 <script setup>
-// The tabbed reference panel: Weapons, Defense, Gear, Spells, Feats, Actions, Details. This is what you use at the table.
+// The tabbed reference panel: Weapons, Defense, Gear, Spells, Feats, Actions, Details. What you use at the table.
 import { ref } from 'vue'
 import { state, engine, fmt, todos, issues, slotStatus, STATUS_TEXT } from './store.js'
 import ReviewPanel from './ReviewPanel.vue'
@@ -8,36 +8,41 @@ const tab = ref(props.tabs[0])
 const e = engine
 </script>
 <template>
-  <div class="row" style="flex-direction:column;align-items:stretch;gap:8px;height:100%">
-    <div class="tabs"><button v-for="t in tabs" :key="t" class="tab" :class="{ on: tab === t }" @click="tab = t">{{ t }}<span v-if="t === 'Feats' && (todos.length || issues.length)" class="badge">{{ todos.length + issues.length }}</span><span v-if="t === 'Details' && state.diffs.length" class="badge">{{ state.diffs.length }}</span></button></div>
-    <div class="scroll grow">
-      <template v-if="tab === 'Weapons'">
-        <div v-for="w in e.weapons" :key="w.name" class="panel" style="margin-bottom:8px"><div class="row"><b class="grow">{{ w.name }}</b><span class="chip acc">Strike {{ fmt(w.atk) }}</span></div><div>Damage {{ w.dmg }}</div><div class="dim">{{ w.traits.join(', ') }}</div></div>
-        <div class="dim">Simple weapons: trained. Unarmed attacks: trained.</div>
-      </template>
-      <template v-else-if="tab === 'Defense'">
-        <div class="panel"><b>Unarmored</b> (trained)<div class="dim">Base 10 · Item +0 · Dex {{ fmt(e.mods.Dex) }} · Proficiency +{{ 2 + e.L }}</div></div>
-        <div class="panel" style="margin-top:8px">No shield</div>
-      </template>
-      <template v-else-if="tab === 'Gear'">
-        <div v-for="g in e.gear" :key="g[0]" class="srow"><span class="grow">{{ g[0] }}</span><span class="dim">x{{ g[1] }}</span><span class="chip">Bulk {{ g[2] }}</span></div>
-      </template>
-      <template v-else-if="tab === 'Spells'">
-        <div class="panel"><b>Arcane prepared</b> · DC {{ e.byKey.spelldc.value }} · attack {{ fmt(e.byKey.spellatk.value) }}</div>
-        <h3 style="margin-top:10px">Cantrips</h3><div>{{ e.spells.cantrips.join(', ') }}</div>
-        <template v-for="(list, r) in e.spells.ranks" :key="r"><h3 style="margin-top:10px">Rank {{ r }} · {{ e.spells.slots[r] }} slots</h3><div>{{ list.join(', ') }}</div></template>
-        <div class="dim" style="margin-top:8px">Illustrative list; the real one comes from the character's spell picks.</div>
-      </template>
-      <template v-else-if="tab === 'Feats'">
-        <div v-if="todos.length" class="panel warnt" style="margin-bottom:8px">You have {{ todos.length }} unselected choices up to this level in your plan.</div>
-        <div v-for="f in e.featList" :key="f.slot.id" class="srow" @click="state.picking = f.slot.id"><span class="grow">{{ f.name || '— not selected —' }}</span>
-          <span v-if="STATUS_TEXT[slotStatus(f.slot)] && slotStatus(f.slot) !== 'todo'" class="chip warn">{{ STATUS_TEXT[slotStatus(f.slot)] }}</span><span class="chip">L{{ f.level }} {{ f.cat.replace('-', ' ') }}</span></div>
-      </template>
-      <template v-else-if="tab === 'Actions'">
-        <h3>From feats</h3><div v-for="f in e.featList.filter((x) => x.act)" :key="f.slot.id" class="srow"><span class="grow">{{ f.name }}</span><span class="chip">{{ f.act === 'R' ? 'Reaction' : '1 action' }}</span></div>
-        <h3 style="margin-top:10px">Basic</h3><div class="dim">{{ e.basic.join(' · ') }}</div>
-      </template>
-      <template v-else><ReviewPanel /></template>
-    </div>
+  <div class="column no-wrap" style="height:100%">
+    <q-tabs v-model="tab" dense align="left" active-color="primary" indicator-color="primary" narrow-indicator>
+      <q-tab v-for="t in tabs" :key="t" :name="t" no-caps :label="t">
+        <q-badge v-if="t === 'Feats' && (todos.length || issues.length)" color="warning" text-color="black" floating>{{ todos.length + issues.length }}</q-badge>
+        <q-badge v-if="t === 'Details' && state.diffs.length" color="warning" text-color="black" floating>{{ state.diffs.length }}</q-badge>
+      </q-tab>
+    </q-tabs>
+    <q-separator />
+    <q-tab-panels v-model="tab" animated class="col bg-transparent" style="overflow:auto">
+      <q-tab-panel name="Weapons" class="q-pa-sm">
+        <q-card v-for="w in e.weapons" :key="w.name" flat bordered class="q-mb-sm"><q-card-section class="q-py-sm"><div class="row items-center"><div class="col text-weight-bold">{{ w.name }}</div><q-chip dense color="primary" text-color="white">Strike {{ fmt(w.atk) }}</q-chip></div><div>Damage {{ w.dmg }}</div><div class="text-caption text-grey-5">{{ w.traits.join(', ') }}</div></q-card-section></q-card>
+        <div class="text-caption text-grey-5">Simple weapons: trained. Unarmed attacks: trained.</div>
+      </q-tab-panel>
+      <q-tab-panel name="Defense" class="q-pa-sm">
+        <q-card flat bordered class="q-mb-sm"><q-card-section><b>Unarmored</b> (trained)<div class="text-caption text-grey-5">Base 10 · Item +0 · Dex {{ fmt(e.mods.Dex) }} · Proficiency +{{ 2 + e.L }}</div></q-card-section></q-card>
+        <q-card flat bordered><q-card-section>No shield</q-card-section></q-card>
+      </q-tab-panel>
+      <q-tab-panel name="Gear" class="q-pa-sm"><q-list dense separator><q-item v-for="g in e.gear" :key="g[0]"><q-item-section>{{ g[0] }}</q-item-section><q-item-section side>x{{ g[1] }}</q-item-section><q-item-section side><q-chip dense outline>Bulk {{ g[2] }}</q-chip></q-item-section></q-item></q-list></q-tab-panel>
+      <q-tab-panel name="Spells" class="q-pa-sm">
+        <q-card flat bordered class="q-mb-sm"><q-card-section class="q-py-sm"><b>Arcane prepared</b> · DC {{ e.byKey.spelldc.value }} · attack {{ fmt(e.byKey.spellatk.value) }}</q-card-section></q-card>
+        <div class="text-overline text-primary">Cantrips</div><div>{{ e.spells.cantrips.join(', ') }}</div>
+        <template v-for="(list, r) in e.spells.ranks" :key="r"><div class="text-overline text-primary q-mt-sm">Rank {{ r }} · {{ e.spells.slots[r] }} slots</div><div>{{ list.join(', ') }}</div></template>
+        <div class="text-caption text-grey-6 q-mt-sm">Illustrative list; the real one comes from the character's spell picks.</div>
+      </q-tab-panel>
+      <q-tab-panel name="Feats" class="q-pa-sm">
+        <q-banner v-if="todos.length" dense rounded class="bg-warning text-black q-mb-sm">You have {{ todos.length }} unselected choices up to this level in your plan.</q-banner>
+        <q-list dense separator><q-item v-for="f in e.featList" :key="f.slot.id" clickable @click="state.picking = f.slot.id"><q-item-section>{{ f.name || '— not selected —' }}</q-item-section>
+          <q-item-section v-if="STATUS_TEXT[slotStatus(f.slot)] && slotStatus(f.slot) !== 'todo'" side><q-chip dense color="warning" text-color="black" icon="warning">{{ STATUS_TEXT[slotStatus(f.slot)] }}</q-chip></q-item-section>
+          <q-item-section side><q-chip dense outline>L{{ f.level }} {{ f.cat.replace('-', ' ') }}</q-chip></q-item-section></q-item></q-list>
+      </q-tab-panel>
+      <q-tab-panel name="Actions" class="q-pa-sm">
+        <div class="text-overline text-primary">From feats</div><q-list dense><q-item v-for="f in e.featList.filter((x) => x.act)" :key="f.slot.id"><q-item-section>{{ f.name }}</q-item-section><q-item-section side><q-chip dense outline>{{ f.act === 'R' ? 'Reaction' : '1 action' }}</q-chip></q-item-section></q-item></q-list>
+        <div class="text-overline text-primary q-mt-sm">Basic</div><div class="text-grey-5">{{ e.basic.join(' · ') }}</div>
+      </q-tab-panel>
+      <q-tab-panel name="Details" class="q-pa-sm"><ReviewPanel /></q-tab-panel>
+    </q-tab-panels>
   </div>
 </template>

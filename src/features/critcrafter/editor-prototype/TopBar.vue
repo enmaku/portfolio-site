@@ -5,13 +5,18 @@ defineProps({ planToggle: Boolean })
 defineEmits(['plan'])
 </script>
 <template>
-  <div class="topbar">
-    <b style="font-size:17px">Menu</b><span class="dim">Ysolde Vane · Wizard {{ state.level }}</span>
-    <button v-if="planToggle" @click="$emit('plan')">Plan <span v-if="todos.length + issues.length" class="badge">{{ todos.length + issues.length }}</span></button>
-    <span class="grow"></span>
-    <button :disabled="!state.history.length" @click="undo">Undo<template v-if="state.history.length"> “{{ state.history[state.history.length - 1].label }}”</template></button>
-    <button :disabled="!state.future.length" @click="redo">Redo</button>
-    <button>Rest</button><button>Add condition</button>
-    <SyncChip />
-  </div>
+  <q-header bordered class="bg-dark text-white">
+    <q-toolbar>
+      <q-btn v-if="planToggle" flat dense round icon="checklist" aria-label="Plan" @click="$emit('plan')">
+        <q-badge v-if="todos.length + issues.length" color="warning" text-color="black" floating>{{ todos.length + issues.length }}</q-badge>
+        <q-tooltip>Plan</q-tooltip>
+      </q-btn>
+      <q-toolbar-title class="text-subtitle1">Ysolde Vane <span class="text-grey-5">· Wizard {{ state.level }}</span></q-toolbar-title>
+      <q-btn flat dense round icon="undo" :disable="!state.history.length" @click="undo"><q-tooltip>{{ state.history.length ? `Undo “${state.history[state.history.length - 1].label}”` : 'Nothing to undo' }}</q-tooltip></q-btn>
+      <q-btn flat dense round icon="redo" :disable="!state.future.length" @click="redo"><q-tooltip>Redo</q-tooltip></q-btn>
+      <q-btn flat dense no-caps label="Rest" /><q-btn flat dense no-caps label="Add condition" class="q-mr-sm" />
+      <SyncChip />
+    </q-toolbar>
+    <slot />
+  </q-header>
 </template>

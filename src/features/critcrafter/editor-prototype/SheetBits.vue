@@ -1,5 +1,5 @@
 <script setup>
-// The always-visible reference sheet pieces. `part` picks one: header | vitals | skills.
+// The always-visible reference sheet pieces. `part` picks one: header | vitals | skills. All Quasar components.
 import { state, engine, fmt, inspect, setLevel, RANK_LETTER, slotText } from './store.js'
 defineProps({ part: { type: String, required: true } })
 const e = engine
@@ -9,33 +9,35 @@ const open = (id) => { state.picking = id }
 </script>
 <template>
   <div v-if="part === 'header'">
-    <div class="row wrap" style="gap:14px;align-items:flex-end">
-      <div><div class="dim" style="font-size:11px">Character name</div><h1>Ysolde Vane</h1></div>
-      <div class="row"><button class="ghost" @click="setLevel(state.level - 1)">−</button><div class="abil" style="cursor:default"><small>Level</small><b>{{ state.level }}</b></div><button class="ghost" @click="setLevel(state.level + 1)">+</button></div>
-      <div class="abil" style="cursor:default"><small>XP</small><b>0</b></div>
-      <div class="row wrap" style="gap:4px"><button class="ghost" @click="open('anc')">{{ slotText(slot('anc')) || 'Ancestry' }}</button><button class="ghost" @click="open('her')">{{ slotText(slot('her')) || 'Heritage' }}</button><button class="ghost" @click="open('bg')">{{ slotText(slot('bg')) || 'Background' }}</button><button class="ghost" @click="open('cls')">{{ slotText(slot('cls')) || 'Class' }}</button></div>
+    <div class="row items-center no-wrap q-gutter-sm">
+      <div class="col"><div class="text-caption text-grey-6">Character name</div><div class="text-h6">Ysolde Vane</div></div>
+      <q-btn-group flat><q-btn dense flat icon="remove" @click="setLevel(state.level - 1)" /><q-btn dense flat no-caps :label="'Level ' + state.level" /><q-btn dense flat icon="add" @click="setLevel(state.level + 1)" /></q-btn-group>
+      <q-chip dense outline label="XP 0" />
     </div>
-    <div class="row wrap" style="gap:6px;margin-top:8px;align-items:flex-end">
-      <div class="abil" v-for="(s, a) in e.scores" :key="a" @click="open(slot('b5')?.level <= state.level ? 'b5' : 'b1')"><small>{{ a.toUpperCase() }}</small><b>{{ fmt(e.mods[a]) }}</b></div>
-      <div class="abil" style="margin-left:14px;cursor:default"><small>SPEED</small><b>25 ft</b></div><div class="abil" style="cursor:default"><small>SIZE</small><b>Med</b></div>
-    </div>
-  </div>
-  <div v-else-if="part === 'vitals'" class="row" style="align-items:flex-start;gap:14px">
-    <div class="shield" @click="inspect('ac')"><small>AC</small><b>{{ e.byKey.ac.value }}</b></div>
-    <div class="grow" style="min-width:150px">
-      <div class="bar" style="cursor:pointer" @click="inspect('hp')"><i :style="{ width: (hpCur() / e.byKey.hp.value * 100) + '%' }"></i><span>HP {{ hpCur() }}/{{ e.byKey.hp.value }}</span></div>
-      <div class="row" style="margin-top:4px"><button @click="state.hpCur = Math.max(0, hpCur() - 1)">−1</button><button @click="state.hpCur = Math.min(e.byKey.hp.value, hpCur() + 1)">+1</button><button @click="state.hpCur = e.byKey.hp.value">Rest</button></div>
-    </div>
-    <div>
-      <div v-for="k in ['fort', 'ref', 'will']" :key="k" class="srow" :class="{ ov: e.byKey[k].lines.some((l) => l.override) }" @click="inspect(k)"><span class="rank" :class="RANK_LETTER[e.byKey[k].rank]">{{ RANK_LETTER[e.byKey[k].rank] }}</span><span class="v">{{ fmt(e.byKey[k].value) }}</span>{{ e.byKey[k].label }}</div>
-    </div>
-    <div>
-      <div v-for="k in ['perc', 'init', 'spelldc', 'spellatk']" :key="k" class="srow" @click="inspect(k)"><span class="v" style="width:36px">{{ k === 'spelldc' ? e.byKey[k].value : fmt(e.byKey[k].value) }}</span>{{ e.byKey[k].label }}</div>
+    <div class="row q-gutter-xs q-my-xs"><q-btn v-for="[id, fb] in [['anc', 'Ancestry'], ['her', 'Heritage'], ['bg', 'Background'], ['cls', 'Class']]" :key="id" dense flat no-caps color="primary" :label="slotText(slot(id)) || fb" @click="open(id)" /></div>
+    <div class="row no-wrap items-center q-gutter-xs">
+      <q-btn v-for="(s, a) in e.scores" :key="a" flat dense no-caps stack class="col" @click="open(slot('b5')?.level <= state.level ? 'b5' : 'b1')"><div class="text-caption text-grey-6">{{ a.toUpperCase() }}</div><div class="text-subtitle1 text-weight-bold">{{ fmt(e.mods[a]) }}</div><q-tooltip>Score {{ s }} · click to edit boosts</q-tooltip></q-btn>
+      <q-separator vertical inset /><div class="col text-center"><div class="text-caption text-grey-6">SPEED</div><div class="text-subtitle1">25 ft</div></div><div class="col text-center"><div class="text-caption text-grey-6">SIZE</div><div class="text-subtitle1">Med</div></div>
     </div>
   </div>
-  <div v-else>
-    <div v-for="sk in e.skills" :key="sk.key" class="srow" :class="{ ov: sk.lines.some((l) => l.override) }" @click="inspect(sk.key)">
-      <span class="rank" :class="RANK_LETTER[sk.rank]">{{ RANK_LETTER[sk.rank] }}</span><span class="v">{{ fmt(sk.value) }}</span><span class="grow">{{ sk.label }}</span><span class="dim" style="font-size:11px">{{ sk.abil }}</span>
+  <div v-else-if="part === 'vitals'" class="row items-start q-col-gutter-md">
+    <div class="col-auto"><div class="ep-shield bg-primary text-white" @click="inspect('ac')"><small>AC</small><b>{{ e.byKey.ac.value }}</b></div></div>
+    <div class="col" style="min-width:150px">
+      <div class="text-caption text-grey-5 cursor-pointer" @click="inspect('hp')">HP {{ hpCur() }} / {{ e.byKey.hp.value }}</div><q-linear-progress :value="hpCur() / e.byKey.hp.value" size="12px" rounded color="blue-8" track-color="blue-grey-10" class="cursor-pointer" @click="inspect('hp')" />
+      <q-btn-group flat class="q-mt-xs"><q-btn dense outline label="−1" @click="state.hpCur = Math.max(0, hpCur() - 1)" /><q-btn dense outline label="+1" @click="state.hpCur = Math.min(e.byKey.hp.value, hpCur() + 1)" /><q-btn dense outline no-caps label="Rest" @click="state.hpCur = e.byKey.hp.value" /></q-btn-group>
     </div>
+    <q-list dense class="col-auto">
+      <q-item v-for="k in ['fort', 'ref', 'will']" :key="k" clickable dense @click="inspect(k)"><q-item-section avatar><q-avatar size="20px" :color="e.byKey[k].rank > 2 ? 'primary' : 'deep-orange-9'" text-color="white" font-size="11px">{{ RANK_LETTER[e.byKey[k].rank] }}</q-avatar></q-item-section><q-item-section side class="ep-num" :class="e.byKey[k].lines.some((l) => l.override) ? 'text-info' : ''">{{ fmt(e.byKey[k].value) }}</q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section></q-item>
+    </q-list>
+    <q-list dense class="col-auto">
+      <q-item v-for="k in ['perc', 'init', 'spelldc', 'spellatk']" :key="k" clickable dense @click="inspect(k)"><q-item-section side class="ep-num">{{ k === 'spelldc' ? e.byKey[k].value : fmt(e.byKey[k].value) }}</q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section></q-item>
+    </q-list>
   </div>
+  <q-list v-else dense>
+    <q-item v-for="sk in e.skills" :key="sk.key" clickable dense @click="inspect(sk.key)">
+      <q-item-section avatar><q-avatar size="20px" :color="sk.rank ? 'deep-orange-9' : 'grey-8'" text-color="white" font-size="11px">{{ RANK_LETTER[sk.rank] }}</q-avatar></q-item-section>
+      <q-item-section side class="ep-num" :class="sk.lines.some((l) => l.override) ? 'text-info' : ''">{{ fmt(sk.value) }}</q-item-section>
+      <q-item-section>{{ sk.label }}</q-item-section><q-item-section side class="text-caption">{{ sk.abil }}</q-item-section>
+    </q-item>
+  </q-list>
 </template>
