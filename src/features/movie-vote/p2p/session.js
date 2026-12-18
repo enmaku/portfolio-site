@@ -6,20 +6,29 @@
  * `session.testWireAccess.js` for facade contract helpers.
  */
 
-import { ref as vueRef } from 'vue'
+import { computed, ref as vueRef } from 'vue'
 import { Notify } from 'quasar'
 import {
   child,
-  get,
-  onChildAdded,
-  onDisconnect,
-  onValue,
+  get as rawGet,
+  onChildAdded as rawOnChildAdded,
+  onDisconnect as rawOnDisconnect,
+  onValue as rawOnValue,
   ref as dbRef,
-  remove,
+  remove as rawRemove,
 } from 'firebase/database'
 import { useMovieVoteStore } from '../../../stores/movieVote.js'
 import { useMovieVoteRoomSessionStore } from '../../../stores/movieVoteRoomSession.js'
-import { getMovieVoteDatabase, movieVoteRoomRef, setRtdb } from '../firebase/rtdb.js'
+import { getMovieVoteDatabase, movieVoteRoomRef, setRtdb as rawSetRtdb } from '../firebase/rtdb.js'
+import {
+  createMovieVoteDebugLogger,
+  makeDebugLogId,
+  parseDebugLogFlag,
+} from './debugLog.js'
+import {
+  writeDebugLogEntriesToFirestore,
+  writeDebugLogHeaderToFirestore,
+} from './debugLogFirestoreSink.js'
 import { createStarRoomSession } from '../../p2p/starRoomSessionCore.js'
 import {
   HOST_PARTICIPANT_ID,
@@ -71,6 +80,61 @@ import { registerMovieVoteTestWireAccess } from './session.testWireAccess.js'
  * pinged within this window; otherwise the host starts clean (ADR 0030).
  */
 export const HOST_RESUME_MAX_IDLE_MS = 12 * 60 * 60 * 1000
+
+/**
+ * Debug communications log (settings → Debug mode). Every RTDB primitive this module and its
+ * wires use goes through `debugLogger.wrapRtdb`, so all clients in a debug room log every
+ * packet they send and receive to Firestore.
+ */
+const debugLogger = createMovieVoteDebugLogger({
+  sink: writeDebugLogEntriesToFirestore,
+  getContext: () => {
+    // `core` / refs are declared below; this only runs on packets, after module init.
+    const isHost = core?.isHostRole?.() === true
+    const phase = sessionPhase.value
+    return {
+      clientId: getStableClientId(),
+      role: phase === 'idle' ? 'idle' : isHost ? 'host' : 'guest',
+      name: useMovieVoteStore().myParticipantName ?? '',
+      suffix: sessionSuffix.value,
+    }
+  },
+})
+
+const { get, onChildAdded, onDisconnect, onValue, remove, setRtdb } = debugLogger.wrapRtdb({
+  get: rawGet,
+  setRtdb: rawSetRtdb,
+  remove: rawRemove,
+  onValue: rawOnValue,
+  onChildAdded: rawOnChildAdded,
+  onDisconnect: rawOnDisconnect,
+})
+
+if (
+  typeof window !== 'undefined' &&
+  typeof window.addEventListener === 'function' &&
+  typeof document !== 'undefined' &&
+  typeof document.addEventListener === 'function'
+) {
+  window.addEventListener('pagehide', () => {
+    void debugLogger.flush()
+  })
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') void debugLogger.flush()
+  })
+}
+
+/** Log id of the room's active debug log (from RTDB `debugLog`); null when not logging. */
+export const roomDebugLogId = vueRef(/** @type {string | null} */ (null))
+
+/**
+ * Host's debug-mode choice (persisted in the movie vote store until turned off). Applied to
+ * every room this tab hosts while on.
+ */
+export const debugModePreference = computed({
+  get: () => useMovieVoteStore().debugModeEnabled === true,
+  set: (v) => useMovieVoteStore().setDebugModeEnabled(v),
+})
 
 /**
  * @typedef {object} MovieVoteP2PHandlers
@@ -541,6 +605,60 @@ function destroyWireOnly() {
   clearFeatureWireUnsubs()
   resetMovieVoteWireState()
   core.destroyWireOnly()
+  // Packets after this go to pre-roll and flush again if a reconnect re-reads the flag.
+  void debugLogger.deactivate()
+  roomDebugLogId.value = null
+}
+
+/**
+ * Host and guests: follow the room's `debugLog` flag and log while it is set.
+ * @param {string} suffix
+ */
+function wireRoomDebugLogFlag(suffix) {
+  trackFeatureUnsub(
+    onValue(roomChild(suffix, 'debugLog'), (snap) => {
+      const logId = parseDebugLogFlag(snap.val())
+      roomDebugLogId.value = logId || null
+      if (logId) debugLogger.activate(logId)
+      else void debugLogger.deactivate()
+    }),
+  )
+}
+
+/**
+ * Host only: turn on the room's debug log unless one is already active.
+ * @param {string} suffix
+ */
+async function ensureRoomDebugLog(suffix) {
+  const snap = await get(roomChild(suffix, 'debugLog'))
+  if (parseDebugLogFlag(snap.val())) return
+  const enabledAt = Date.now()
+  const logId = makeDebugLogId(suffix, enabledAt)
+  await setRtdb(roomChild(suffix, 'debugLog'), { logId, enabledAt })
+  void writeDebugLogHeaderToFirestore(logId, {
+    suffix,
+    hostClientId: getStableClientId(),
+    hostName: useMovieVoteStore().myParticipantName ?? '',
+    enabledAt,
+  })
+}
+
+/**
+ * Settings toggle. Host in a room: turns the room-wide log on/off for every client.
+ * Idle: remembers the choice for the next hosted room. Guests cannot change it.
+ * @param {boolean} enabled
+ * @returns {Promise<boolean>} false when not allowed (guest)
+ */
+export async function setMovieVoteDebugMode(enabled) {
+  if (sessionPhase.value === 'guest_connected') return false
+  const on = Boolean(enabled)
+  debugModePreference.value = on
+  const suffix = sessionSuffix.value
+  if (core.isHostRole() && sessionPhase.value === 'hosting' && suffix) {
+    if (on) await ensureRoomDebugLog(suffix)
+    else await remove(roomChild(suffix, 'debugLog'))
+  }
+  return true
 }
 
 /**
@@ -705,6 +823,10 @@ async function finishHostSession(suffix) {
   lastSeenSeq = 0
   roomAuthoritySeq.value = 0
   await core.finishHostSession(suffix)
+  wireRoomDebugLogFlag(suffix)
+  if (debugModePreference.value) {
+    await ensureRoomDebugLog(suffix).catch(() => {})
+  }
   guestOnlineWire.wireHostGuestOnline(suffix)
   const store = useMovieVoteStore()
   store.setMyParticipantId(HOST_PARTICIPANT_ID)
@@ -727,6 +849,7 @@ async function establishGuestSession(suffix) {
   await core.establishGuestSession(suffix)
   const stableId = core.getGuestStableId()
   if (!stableId) throw new Error('No active room for that code')
+  wireRoomDebugLogFlag(suffix)
   await guestOnlineWire.markGuestOnline(suffix, stableId)
   guestWelcomeKickWire.wireGuestWelcome(suffix, stableId)
   try {
@@ -739,6 +862,7 @@ async function establishGuestSession(suffix) {
 export async function resumeAsHost(rawSuffix, maxAttempts = 10) {
   core.bumpReconnectGeneration()
   teardownSession()
+  debugLogger.resetPreroll()
 
   const suffix = normalizeRoomSuffixInput(rawSuffix)
   if (!isValidRoomSuffix(suffix)) {
@@ -836,6 +960,7 @@ export async function startAsHost(opts = {}) {
 
   core.bumpReconnectGeneration()
   teardownSession()
+  debugLogger.resetPreroll()
   sessionPhase.value = 'connecting'
 
   const store = useMovieVoteStore()
@@ -882,6 +1007,7 @@ export async function joinRoom(rawSuffix, opts = {}) {
 
   core.bumpReconnectGeneration()
   teardownSession()
+  debugLogger.resetPreroll()
 
   const suffix = normalizeRoomSuffixInput(rawSuffix)
   if (!isValidRoomSuffix(suffix)) {

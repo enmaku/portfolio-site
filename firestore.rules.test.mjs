@@ -282,3 +282,25 @@ test('regenerated capability secret no longer reads invoices', async () => {
   const db = unauthenticatedFirestore()
   await assertFails(getDoc(doc(db, 'timeTrackerOwners/owner-1/invoices/inv1')))
 })
+
+test('movie vote debug log: any client appends entries, nobody edits them', async () => {
+  const db = unauthenticatedFirestore()
+  const entryRef = doc(db, 'movieVoteDebugLogs/ABC123-2026-12-17T19-30-00-000Z/entries/e1')
+  await assertSucceeds(
+    setDoc(entryRef, { dir: 'send', op: 'set', path: '/x', payloadJson: '{}', seq: 1 }),
+  )
+  await assertFails(setDoc(entryRef, { dir: 'recv', payloadJson: '{}' }))
+  await assertFails(
+    setDoc(doc(db, 'movieVoteDebugLogs/ABC123-x/entries/e2'), { dir: 'sideways', payloadJson: '{}' }),
+  )
+  await assertSucceeds(getDocs(collection(db, 'movieVoteDebugLogs/ABC123-2026-12-17T19-30-00-000Z/entries')))
+})
+
+test('movie vote debug log header is create-only and logs are not listable', async () => {
+  const db = unauthenticatedFirestore()
+  const headerRef = doc(db, 'movieVoteDebugLogs/ABC123-hdr')
+  await assertSucceeds(setDoc(headerRef, { suffix: 'ABC123', hostClientId: 'C1', hostName: 'H', enabledAt: 1 }))
+  await assertFails(setDoc(headerRef, { suffix: 'ZZZ' }))
+  await assertFails(setDoc(doc(db, 'movieVoteDebugLogs/ABC123-bad'), { junk: true }))
+  await assertFails(getDocs(collection(db, 'movieVoteDebugLogs')))
+})

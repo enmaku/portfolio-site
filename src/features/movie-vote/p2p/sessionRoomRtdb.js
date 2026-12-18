@@ -6,6 +6,8 @@ export const ROOM_CLAIM_RESET_PATHS = Object.freeze([
   'state',
   'ended',
   'hostVisible',
+  // Debug log flag belongs to one room; a new claim starts with logging off unless the host opts in.
+  'debugLog',
   // Vote generation survives host store loss, so stale guest drafts stay rejectable.
   'resetEpoch',
 ])

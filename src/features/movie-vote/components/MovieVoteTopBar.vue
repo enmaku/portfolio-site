@@ -1,7 +1,12 @@
 <template>
   <div class="mv-top-bar row items-center no-wrap full-width q-px-sm q-pt-sm q-pb-xs">
     <MovieVoteSyncControl />
-    <div class="col text-center text-subtitle1 text-weight-medium ellipsis q-px-xs">Movie Vote</div>
+    <div class="col text-center text-subtitle1 text-weight-medium ellipsis q-px-xs">
+      Movie Vote
+      <q-icon v-if="roomDebugLogId" name="bug_report" color="warning" size="18px" class="q-ml-xs">
+        <q-tooltip>Debug mode: this room is logging all messages</q-tooltip>
+      </q-icon>
+    </div>
     <div class="mv-top-bar__end row items-center justify-end no-wrap q-gutter-x-xs">
       <q-btn
         flat
@@ -49,6 +54,25 @@
             <div v-if="settingsModel.showFullscreen">
               <q-toggle v-model="fullscreenModel" color="primary" label="Fullscreen" />
             </div>
+            <q-separator class="q-my-md" />
+            <div>
+              <q-toggle
+                v-model="debugModel"
+                color="warning"
+                label="Debug mode"
+                :disable="isGuest || debugBusy"
+              />
+              <div class="text-caption text-grey-6">
+                <template v-if="isGuest">Set by the host for this room.</template>
+                <template v-else>
+                  Every player in the room logs all messages they send and receive, for tracing bugs
+                  later.
+                </template>
+              </div>
+              <div v-if="roomDebugLogId" class="text-caption text-warning q-mt-xs mv-settings-menu__log-id">
+                Log: {{ roomDebugLogId }}
+              </div>
+            </div>
           </div>
         </q-menu>
       </q-btn>
@@ -74,6 +98,7 @@
 <script setup>
 import { computed, ref, unref } from 'vue'
 import { storeToRefs } from 'pinia'
+import { Notify } from 'quasar'
 import MovieVoteHelpDialog from './MovieVoteHelpDialog.vue'
 import MovieVoteVotingMethodHelpDialog from './MovieVoteVotingMethodHelpDialog.vue'
 import MovieVoteSyncControl from './MovieVoteSyncControl.vue'
@@ -87,7 +112,9 @@ const helpOpen = ref(false)
 const votingMethodHelpOpen = ref(false)
 const store = useMovieVoteStore()
 const { phase, votingMethod, fullscreenEnabled } = storeToRefs(store)
-const { isGuest } = useMovieVoteP2P()
+const { isGuest, isInSession, roomDebugLogId, debugModePreference, setMovieVoteDebugMode } =
+  useMovieVoteP2P()
+const debugBusy = ref(false)
 const fullscreenChromeExposed = useProjectShellBrowserFullscreenChrome()
 
 const settingsModel = computed(() =>
@@ -112,6 +139,21 @@ const votingMethodModel = computed({
 const fullscreenModel = computed({
   get: () => fullscreenEnabled.value,
   set: (v) => store.setFullscreenEnabled(Boolean(v)),
+})
+
+const debugModel = computed({
+  get: () => (isInSession.value ? roomDebugLogId.value != null : debugModePreference.value),
+  set: (v) => {
+    if (isGuest.value || debugBusy.value) return
+    debugBusy.value = true
+    setMovieVoteDebugMode(Boolean(v))
+      .catch(() => {
+        Notify.create({ message: 'Could not change debug mode', type: 'negative', position: 'top' })
+      })
+      .finally(() => {
+        debugBusy.value = false
+      })
+  },
 })
 </script>
 
@@ -139,6 +181,12 @@ const fullscreenModel = computed({
 
 .mv-top-bar__help-glyph :deep(.q-icon) {
   font-size: 28px;
+}
+
+.mv-settings-menu__log-id {
+  font-family: monospace;
+  word-break: break-all;
+  user-select: all;
 }
 
 .mv-settings-menu__method-info {

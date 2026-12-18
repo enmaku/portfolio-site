@@ -8,6 +8,29 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Movie Vote debug communications log (settings → Debug mode). Append-only from any
+    // client in a debug room; readable by anyone holding the log id, never listable.
+    function isMovieVoteDebugLogId(logId) {
+      return logId.matches('^[A-Za-z0-9_-]{4,80}$');
+    }
+
+    match /movieVoteDebugLogs/{logId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isMovieVoteDebugLogId(logId)
+        && request.resource.data.keys().hasOnly(['suffix', 'hostClientId', 'hostName', 'enabledAt', 'createdAt']);
+      allow update, delete: if false;
+
+      match /entries/{entryId} {
+        allow read: if true;
+        allow create: if isMovieVoteDebugLogId(logId)
+          && request.resource.data.dir in ['send', 'recv']
+          && request.resource.data.payloadJson is string
+          && request.resource.data.payloadJson.size() <= 200000;
+        allow update, delete: if false;
+      }
+    }
+
     match /bggCatalogGames/{bggId} {
       allow read: if request.auth != null;
       allow write: if false;
