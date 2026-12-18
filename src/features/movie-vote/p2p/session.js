@@ -496,6 +496,7 @@ const hostSeatAdmin = createHostSeatAdmin({
   getSessionPhase: () => sessionPhase.value,
   getStore: () => useMovieVoteStore(),
   tryCompileBallot,
+  tryFinishVoting,
   hostBroadcastState,
   hostBroadcastStatePersist,
   cancelParticipantRemoval: guestOnlineWire.cancelParticipantRemoval,

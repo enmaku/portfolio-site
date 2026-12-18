@@ -1,9 +1,9 @@
 <template>
   <div class="column q-gutter-md mv-host-session-panel">
+    <!-- Participant list and remove/clear stay available in every phase (ADR 0034). -->
     <MovieVoteQuorumControls
-      v-if="quorumVisible"
       :rows="quorumRows"
-      :editable="editable"
+      editable
       @remove-guest="removeGuestParticipant"
       @clear-guests="clearGuestParticipants"
     />
@@ -69,8 +69,6 @@ const {
   hostPhaseGoResults,
 } = useMovieVoteP2P()
 
-const quorumVisible = computed(() => collabPhase.value === 'suggest' || collabPhase.value === 'voting')
-const editable = computed(() => collabPhase.value === 'suggest')
 const phaseLabel = computed(() => PHASE_LABELS[collabPhase.value] ?? collabPhase.value)
 const canGoPrev = computed(() => collabPhase.value === 'voting' || collabPhase.value === 'results')
 const canGoNext = computed(() => collabPhase.value === 'suggest' || collabPhase.value === 'voting')

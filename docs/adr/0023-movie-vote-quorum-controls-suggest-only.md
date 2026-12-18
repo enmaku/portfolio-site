@@ -1,6 +1,6 @@
 # Movie Vote quorum controls are suggest-only
 
-**Superseded in part** by [ADR 0028](./0028-movie-vote-host-phase-and-participant-quorum.md) (optional seats removed; **force-finish voting** / **host phase controls**). **Host participant removal** / **clear guests** remain **suggest phase** only.
+**Superseded** by [ADR 0028](./0028-movie-vote-host-phase-and-participant-quorum.md) (optional seats removed; **force-finish voting** / **host phase controls**) and [ADR 0034](./0034-movie-vote-host-participant-removal-in-every-phase.md) (**host participant removal** / **clear guests** available in every phase).
 
 Once **voting phase** starts, the **host** cannot change **quorum requirement** or use **host participant removal** / **clear guests**. A required voter who disconnects mid-vote blocks **results phase** until they reconnect and submit a **ranking**—there is no in-product eject escape hatch.
 
