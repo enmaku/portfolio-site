@@ -303,16 +303,29 @@ export const SUMMARY = {
 // healthy green that reads as a buff; frightened violet,
 // fire orange-red ...). Persistent damage takes its damage type's colour. Placeholder palette, not a design system.
 export const COND_COLOR = {
-  frightened: '#8e44ad', sickened: '#9a9f17', drained: '#9b1c31', enfeebled: '#a0522d', clumsy: '#c98a00', stupefied: '#c2185b',
-  'off-guard': '#e65100', prone: '#6d4c41', fatigued: '#7e7591', fascinated: '#0097a7', blinded: '#3f51b5', deafened: '#607d8b',
-  unconscious: '#37474f', encumbered: '#795548', grabbed: '#00796b', restrained: '#00695c', paralyzed: '#5e35b1', confused: '#d81b60',
-  dying: '#d50000', wounded: '#c62828', doomed: '#4a148c', slowed: '#1565c0', stunned: '#283593', quickened: '#2e7d32',
-  immobilized: '#00897b', dazzled: '#f9a825', fleeing: '#ad1457', controlled: '#6a1b9a', petrified: '#757575', concealed: '#546e7a',
-  hidden: '#455a64', invisible: '#90a4ae', undetected: '#37474f',
+  // reds and pinks, spread by lightness and hue
+  dying: '#ff5252', wounded: '#ff9e80', drained: '#f06292', stupefied: '#ea80fc', confused: '#f8bbd0', fleeing: '#ffcc80',
+  // oranges and yellows
+  'off-guard': '#ffa726', clumsy: '#ffd54f', dazzled: '#fff59d', sickened: '#c6d03a',
+  // browns and stones
+  enfeebled: '#d4a373', prone: '#a1887f', encumbered: '#d7ccc8',
+  // greens and teals
+  quickened: '#81c784', grabbed: '#4db6ac', restrained: '#80cbc4', fascinated: '#26c6da', immobilized: '#b2ebf2',
+  // blues and violets
+  slowed: '#42a5f5', stunned: '#5c7cfa', blinded: '#8c9eff', paralyzed: '#a58ee0', frightened: '#b388ff', doomed: '#9fa8da', controlled: '#ce93d8',
+  // greys
+  fatigued: '#a79bc2', deafened: '#90a4ae', unconscious: '#b0bec5', petrified: '#bdbdbd', concealed: '#78909c', hidden: '#9e9e9e',
+  invisible: '#e1f5fe', undetected: '#cfd8dc',
 }
 export const DAMAGE_COLOR = {
-  bleed: '#b71c1c', fire: '#e64a19', acid: '#9e9d24', cold: '#0288d1', electricity: '#fbc02d', poison: '#7a8a12', mental: '#ab47bc',
-  spirit: '#5c6bc0', vitality: '#fdd835', void: '#424242', piercing: '#616161', slashing: '#616161', bludgeoning: '#616161',
+  bleed: '#ff5252', fire: '#ff7043', acid: '#cddc39', cold: '#4fc3f7', electricity: '#ffee58', poison: '#aab33a', mental: '#ce93d8',
+  spirit: '#9fa8da', vitality: '#fff176', void: '#9575cd', piercing: '#b0bec5', slashing: '#cfd8dc', bludgeoning: '#bcaaa4',
+}
+/** Readable text colour on a pill of this colour: dark on light pills, white on dark. */
+export function onColor(hex) {
+  const n = parseInt(hex.slice(1), 16)
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? '#1b1b1b' : '#fff'
 }
 /** Colour of an applied (or implied) condition. */
 export function condColor(c) {

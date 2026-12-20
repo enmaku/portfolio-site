@@ -5,7 +5,7 @@ import { condStyle } from './condUi.js'
 import { computed } from 'vue'
 import { state, engine, fmt, inspect } from '../editor-prototype/store.js'
 import { hpOf } from './condActions.js'
-import { shown, condBg } from './condUi.js'
+import { shown, condBg, condFg } from './condUi.js'
 import CondStrip from './CondStrip.vue'
 import CondCard from './CondCard.vue'
 const pets = computed(() => engine.value.pets)
@@ -29,7 +29,7 @@ const STATS = [['ac', 'AC', true], ['fort', 'Fort'], ['ref', 'Ref'], ['will', 'W
       <CondStrip v-if="state.condVariant === 'A'" :who="p.id" add empty="No conditions" />
       <CondCard v-else-if="state.condVariant === 'B'" :who="p.id" compact />
       <div v-else class="row items-center q-gutter-xs">
-        <q-chip v-for="s in shown(p.id)" :key="s.label" dense :style="{ background: condBg(s), color: '#fff' }" class="q-ma-none q-mr-xs">{{ s.label }}</q-chip>
+        <q-chip v-for="s in shown(p.id)" :key="s.label" dense :style="{ background: condBg(s), color: condFg(s) }" class="q-ma-none q-mr-xs">{{ s.label }}</q-chip>
         <q-btn flat dense no-caps size="sm" icon="tune" :label="shown(p.id).length ? 'Change' : 'Conditions'" @click="board(p)" />
       </div>
     </div>

@@ -1,5 +1,5 @@
 // PROTOTYPE (#666). Small UI helpers shared by the three variants.
-import { BY_ID, resolveActive, condLabel, condColor } from './conditions.js'
+import { BY_ID, resolveActive, condLabel, condColor, onColor } from './conditions.js'
 import { state } from '../editor-prototype/store.js'
 /** Directly applied conditions plus, for each, what it brings along (not applied on their own). */
 export function shown(who) {
@@ -12,6 +12,7 @@ export function shown(who) {
 }
 /** Pill background: the condition's own colour, grey while another condition overrides it. */
 export const condBg = (s) => (s.suppressedBy ? '#616161' : condColor(s.c))
+export const condFg = (s) => onColor(condBg(s))
 /** A number changed by conditions: coloured like its biggest condition. No boxes or outlines (owner: they overlap text). */
 export const strokeStyle = (color, w = 2) => ({ WebkitTextStroke: `${w}px ${color}`, paintOrder: 'stroke fill' })
 /** Condition-coloured text with a white outline (?nums=white). */
