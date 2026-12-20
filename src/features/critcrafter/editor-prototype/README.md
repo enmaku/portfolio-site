@@ -49,13 +49,63 @@ Reference first, builder second (the owner's framing: Pathbuilder is "a usable r
    limit that drops the earliest held weapon then the shield, versatile grips, one body armor and one shield at a
    time, a Buckler that only takes a hand while raised, and AC that follows what is worn and raised.
 
+
+## Spellcasting (decided with the owner, #662)
+
+The Spells tab (`SpellsRoot.vue`, `SpellsS1.vue`, `CasterHead.vue`, `SpellPicker.vue`, `SlotTableDialog.vue`, model in
+`spells.js`). Open the prototype with `char=import` and the Spells tab. Three structures were built (S1 accordion, S2
+rank ladder, S3 play/prepare); **S1 won**. S2 and S3 survive only on commit `be9b722` of branch
+`prototype/critcrafter-spellcasting`.
+
+1. **Structure:** one collapsible section per **spellcasting source** (class caster, archetype caster, imported
+   unsupported caster, user-added source), then Focus and Innate. Inside a source, Cantrips and each rank are their
+   own collapsible sections. Source headers are heavier (bold 18px name, a rule under the header) with a caption line
+   for tradition and type; the caption is yellow for an unsupported caster.
+2. **Two modes, no mixing.** View mode is for play: slot boxes in each rank header (tap to cycle, as on mobile),
+   focus and innate per-day boxes, staff charges, preparing and unpreparing. Edit mode is only for changing lists:
+   add and delete spells, signature stars, slot adjustments, sources. Each mode hides the other's controls, and
+   toggling never reflows the list (fixed row and header heights; hidden boxes keep their space).
+3. **Edit and add-source are floating action buttons** (pencil, then + above it in edit mode) at the bottom right
+   of the Spells column, so they never push the list down and stay reachable while scrolled.
+4. **Prepared casters list the whole spellbook per rank, with a Prepared column.** A filled bolt is prepared, a
+   hollow (outlined) bolt is not; tap to toggle in view mode. No per-spell cast tracking: casting is the rank's slot
+   boxes. The "Prepared" column label is a dropdown with **Heighten…** (rank 2 and up, lower-rank book spells) and
+   **Prepare again…**, each opening the spell picker over the spellbook only. A repeat sits under its spell's row
+   ("prepared again"); a heightened copy sits at the end of the rank it occupies ("heightened from rank N").
+5. **Spontaneous casters:** repertoire per rank with signature stars (edit mode). Adding a spell asks **Learn at
+   rank** (dropdown, base rank by default, heightened ranks up to the caster's top slot rank).
+6. **Add a spell** is a "+ Spell" pill in the source header (edit mode), where the DC and attack pills sit in view
+   mode. It adds to the spellbook, repertoire or item at the spell's rank. Cantrips keep their own + in the Cantrips
+   header.
+7. **Spell picker:** same pattern as the feat picker. Search, then a filter bar under it (expected to grow into a
+   button bar): **Show off-list spells** (off by default) and **Show higher-rank spells** (off by default; hides
+   spells above the source's highest slot rank). Cantrips and ranked spells never mix. Anything allowed but wrong is
+   warned and allowed, and flagged on the source; a spell saved where it cannot show says so in the flag.
+8. **Spell slots** (edit mode, "Spell slots" pill): the source's table with its book citation and a per-rank custom
+   modifier (the #659 rule: one number replaces any earlier one), plus "Add slots at another rank" for ranks the
+   table lacks. No "hand-authored" labelling in the UI; the citation is enough.
+9. **Custom sources** (staff with charges, wand/scroll/item with uses, custom prepared or spontaneous caster) are
+   added with a name, kind, tradition and ability, edited with the pencil on their header (kind fixed once added),
+   and deleted with the red trash can. Anything not inferred from the rules can be deleted, including an imported
+   unsupported caster. Items get the off-list toggle too (homebrew), and off-list spells are flagged.
+10. **Icons:** X only closes a window; delete is always a red trash can (site-wide preference).
+
+Heightening follows Player Core: prepared spells take the rank of the slot they are prepared in, and the same spell
+can be prepared more than once; spontaneous casters cast only at ranks they know a spell at, except signature
+spells; cantrips and focus spells auto-heighten to half level rounded up; innate spells use the listed rank.
+Prepared choices are build data; cast marks are table state (#661).
+
 ## Still open (not decided by this prototype)
 
-The Gear tab has no equip controls yet; spell slot and focus-pool tracking (the rest toast mentions them) is not
-modelled; level-up flow beyond picking into planner slots; the real catalogue size and the picker's performance
+The Gear tab has no equip controls yet; spells: undo for spell edits, how the export projects heightened and repeat
+preparations, repertoire ranks and custom sources (Pathbuilder's `spellCasters` has `prepared` lists and an
+`Other Spells (Staves etc)` pseudo-caster), whether a staff or wand in inventory creates its source; level-up flow beyond picking into planner slots; the real catalogue size and the picker's performance
 over thousands of entries; accessibility; mobile (out of scope, see map #640).
 
 ## Provenance
+
+The spellcasting work was built on branch `prototype/critcrafter-spellcasting` (first commit `be9b722` has all three
+Spells structures; later commits are the S1 iteration with the owner).
 
 Built across rev 1 to 13 on the throwaway branch `research/editor-layout-prototype` (history of the rejected first
 attempts and the iteration with the owner). That branch is the primary source if the history is ever needed.

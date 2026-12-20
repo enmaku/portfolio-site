@@ -1,14 +1,21 @@
 <script setup>
 // PROTOTYPE (#662): shared caster header: name, tradition, DC / attack (click for Breakdown in the real editor), table-source chip, issue chip.
 import { engine, fmt } from './store.js'
-import { sp, stats, issuesOf } from './spells.js'
-defineProps({ c: { type: Object, required: true }, compact: Boolean })
+import { useQuasar } from 'quasar'
+import { sp, stats, issuesOf, deletable, deleteSource } from './spells.js'
+const props = defineProps({ c: { type: Object, required: true }, compact: Boolean, edit: Boolean })
+const $q = useQuasar()
+function addSpell() { sp.pickFor = { key: props.c.key, list: { prepared: 'book', spontaneous: 'rep', item: 'item' }[props.c.type], rank: null } }
+function del() { $q.dialog({ title: 'Delete source', message: `Delete ${props.c.name} and its spells?`, cancel: true, ok: { label: 'Delete', color: 'negative', flat: true }, dark: true }).onOk(() => deleteSource(props.c)) }
 </script>
 <template>
   <div class="row items-center no-wrap q-gutter-x-sm">
-    <div class="col"><b>{{ c.name }}</b><span class="text-grey-5"> · {{ c.tradition }} {{ c.type }}</span></div>
-    <template v-if="c.type !== 'unsupported'"><q-chip v-if="!compact" dense outline>DC {{ stats(c, engine).dc }}</q-chip><q-chip v-if="!compact" dense outline>{{ fmt(stats(c, engine).atk) }} atk</q-chip></template>
-    <q-chip dense :color="c.table.hand ? 'amber-10' : 'grey-8'" text-color="white" :icon="c.table.hand ? 'menu_book' : 'help_outline'" clickable @click.stop="sp.adjust = c.key"><span v-if="!compact">{{ c.table.hand ? 'Table' : 'No table' }}</span><q-tooltip>{{ c.table.label }}. Click for the source and a custom modifier.</q-tooltip></q-chip>
+    <div class="col"><div class="cc-source-name">{{ c.name }}</div><div class="text-caption" :class="c.type === 'unsupported' ? 'text-warning' : 'text-grey-5'" style="text-transform:capitalize">{{ c.tradition }} · {{ c.type }}</div></div>
+    <template v-if="c.type !== 'unsupported' && c.type !== 'item'"><q-chip v-if="!compact && !edit" dense outline>DC {{ stats(c, engine).dc }}</q-chip><q-chip v-if="!compact && !edit" dense outline>{{ fmt(stats(c, engine).atk) }} atk</q-chip></template>
+    <q-chip v-if="edit && c.type !== 'unsupported'" dense outline clickable icon="add" @click.stop="addSpell">Spell<q-tooltip>{{ { prepared: 'Add a spell to the spellbook', spontaneous: 'Add a spell to the repertoire', item: 'Add a spell to this item' }[c.type] }}</q-tooltip></q-chip>
+    <q-chip v-if="edit && c.type !== 'item'" dense outline clickable @click.stop="sp.adjust = c.key">Spell slots<q-tooltip> {{ c.table.label }}. Click for the source and a custom modifier.</q-tooltip></q-chip>
     <q-chip v-if="issuesOf(c).length" dense color="warning" text-color="black" icon="warning">{{ issuesOf(c).length }}<q-tooltip><div v-for="i in issuesOf(c)" :key="i">{{ i }}</div></q-tooltip></q-chip>
+    <q-btn v-if="edit && c.custom" dense flat round icon="edit" @click.stop="sp.editSource = c.key"><q-tooltip>Edit this source</q-tooltip></q-btn>
+    <q-btn v-if="edit && deletable(c)" dense flat round icon="delete" color="negative" @click.stop="del"><q-tooltip>Delete this source</q-tooltip></q-btn>
   </div>
 </template>

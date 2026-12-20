@@ -1,29 +1,45 @@
 <script setup>
 // PROTOTYPE (#662): spell picker, same pattern as the feat picker (list left with greyed ineligible entries + reason, detail right, Accept/Cancel).
-import { ref, computed } from 'vue'
-import { sp, byKey, CATALOG, setSpell, eligible, rl } from './spells.js'
+import { ref, computed, watch } from 'vue'
+import { sp, byKey, CATALOG, setSpell, eligible, rl, spellInfo, slotCount, preparedCount } from './spells.js'
 const pick = computed(() => sp.pickFor)
 const c = computed(() => byKey(pick.value.key))
-const q = ref(''); const staged = ref(null); const showAll = ref(false)
-const rows = computed(() => CATALOG.filter((s) => s.s !== 'focus' && s.n.toLowerCase().includes(q.value.toLowerCase())).map((s) => ({ ...s, why: eligible(c.value, pick.value.list, pick.value.rank, s.n) }))
-  .filter((s) => showAll.value || !s.why.length || s.why.every((w) => !w.startsWith('A cantrip') && !w.startsWith('Not a cantrip') && !w.startsWith('Rank')) ).sort((a, b) => a.r - b.r || a.n.localeCompare(b.n)))
+const q = ref(''); const staged = ref(null); const offList = ref(false); const showHigher = ref(false)
+const offTradition = (s) => s.why.some((w) => w.startsWith('Not on the'))
+const isHigher = (s) => s.why.some((w) => w.includes('above your highest slot rank'))
+const wrongKind = (s) => s.why.some((w) => w === 'A cantrip' || w === 'Not a cantrip')
+// Spontaneous casters learn a spell at a chosen rank (its base or higher); a non-signature spell casts only at the ranks it is known at.
+const askRank = computed(() => pick.value.list === 'rep' && pick.value.rank == null)
+const learnRank = ref(null)
+const rankOptions = computed(() => { if (!cur.value) return []; const top = Math.max(cur.value.r, ...Object.keys(c.value.slots).map(Number), ...Object.keys(c.value.adj).map(Number)); return Array.from({ length: top - cur.value.r + 1 }, (_, k) => cur.value.r + k) })
+watch(staged, () => { learnRank.value = cur.value?.r ?? null })
+// Heighten / prepare again pick from the caster's own spellbook, not the catalogue.
+const fromBook = computed(() => ['heighten', 'again'].includes(pick.value.list))
+const bookRows = computed(() => c.value.book.map(spellInfo).filter(Boolean).filter((s) => (pick.value.list === 'heighten' ? s.r < pick.value.rank : s.r === pick.value.rank) && s.n.toLowerCase().includes(q.value.toLowerCase())).map((s) => ({ ...s, why: [] })).sort((a, b) => b.r - a.r || a.n.localeCompare(b.n)))
+const full = computed(() => fromBook.value && preparedCount(c.value, pick.value.rank) >= slotCount(c.value, pick.value.rank))
+const rows = computed(() => fromBook.value ? bookRows.value : CATALOG.filter((s) => s.s !== 'focus' && s.n.toLowerCase().includes(q.value.toLowerCase())).map((s) => ({ ...s, why: eligible(c.value, pick.value.list, pick.value.rank, s.n) }))
+  .filter((s) => !wrongKind(s) && (offList.value || !offTradition(s)) && (showHigher.value || !isHigher(s))).sort((a, b) => a.r - b.r || a.n.localeCompare(b.n)))
 const cur = computed(() => rows.value.find((r) => r.n === staged.value) || CATALOG.find((r) => r.n === staged.value))
-const title = computed(() => ({ cantrips: 'Cantrip', book: 'Add to spellbook', prep: `Prepare in a rank ${pick.value.rank} slot`, rep: `Repertoire, rank ${pick.value.rank}` })[pick.value.list])
-function accept() { if (staged.value) setSpell(pick.value, staged.value); sp.pickFor = null }
+const title = computed(() => ({ cantrips: 'Cantrip', book: 'Add to spellbook', prep: `Prepare in a rank ${pick.value.rank} slot`, rep: pick.value.rank == null ? 'Add to repertoire' : `Repertoire, rank ${pick.value.rank}`, item: 'Add a spell', heighten: `Heighten into a rank ${pick.value.rank} slot`, again: `Prepare again in a rank ${pick.value.rank} slot` })[pick.value.list])
+function accept() { if (staged.value) setSpell(askRank.value ? { ...pick.value, rank: learnRank.value } : pick.value, staged.value); sp.pickFor = null }
 </script>
 <template>
   <q-dialog :model-value="true" @hide="sp.pickFor = null">
     <q-card style="width:900px;max-width:94vw;height:560px;max-height:90vh" class="column no-wrap">
       <q-card-section class="row items-center q-pb-none"><div class="text-h6 col">{{ c.name }} · {{ title }}</div><q-btn flat round dense icon="close" v-close-popup /></q-card-section>
-      <div class="row items-center q-px-md q-gutter-sm"><q-input v-model="q" dense outlined clearable placeholder="Search spells" class="col"><template #prepend><q-icon name="search" /></template></q-input>
-        <q-toggle v-model="showAll" dense label="Show every rank" /></div>
+      <div class="q-px-md"><q-input v-model="q" dense outlined clearable placeholder="Search spells"><template #prepend><q-icon name="search" /></template></q-input></div>
+      <!-- Filter bar: one row of filters under the search; expected to grow into a button bar. -->
+      <div class="row items-center q-px-md q-pt-xs q-gutter-x-md cc-filter-bar" style="min-height:36px"><template v-if="!fromBook"><q-toggle v-model="offList" dense label="Show off-list spells" /><q-toggle v-if="pick.list !== 'item' && pick.list !== 'cantrips'" v-model="showHigher" dense label="Show higher-rank spells" /></template><span v-else class="text-caption" :class="full ? 'text-warning' : 'text-grey-5'">{{ preparedCount(c, pick.rank) }}/{{ slotCount(c, pick.rank) }} rank {{ pick.rank }} slots prepared{{ full ? ': all full, allowed and flagged' : '' }}</span></div>
       <q-separator class="q-mt-sm" />
       <div class="col row no-wrap" style="min-height:0">
         <q-scroll-area class="col-6"><q-list dense separator><q-item v-for="r in rows" :key="r.n" clickable :active="staged === r.n" active-class="bg-grey-9" @click="staged = r.n" :style="r.why.length ? 'opacity:.55' : ''">
-          <q-item-section>{{ r.n }}<q-item-label caption>{{ rl(r.r) }} · {{ r.s }} · {{ r.t.join(', ') }}</q-item-label></q-item-section>
+          <q-item-section>{{ r.n }}<q-item-label caption>{{ pick.list === 'heighten' ? 'from ' + rl(r.r).toLowerCase() : rl(r.r) }} · {{ r.s }} · {{ r.t.join(', ') }}</q-item-label></q-item-section>
           <q-item-section v-if="r.why.length" side><q-chip dense color="warning" text-color="black" icon="warning">{{ r.why[0] }}</q-chip></q-item-section></q-item></q-list></q-scroll-area>
         <q-separator vertical />
         <div class="col-6 q-pa-md"><template v-if="cur"><div class="text-h6">{{ cur.n }}</div><div class="text-grey-5">{{ rl(cur.r) }} · {{ cur.s }} · {{ cur.t.join(', ') }}</div>
+          <div v-if="askRank" class="q-mt-md">
+            <q-select v-model="learnRank" dense outlined emit-value map-options label="Learn at rank" style="max-width:200px" :options="rankOptions.map((r) => ({ label: r === cur.r ? `Rank ${r} (base)` : `Rank ${r} (heightened)`, value: r }))" />
+            <div class="text-caption text-grey-5 q-mt-xs">{{ learnRank > cur.r ? `Known heightened at rank ${learnRank}: cast from rank ${learnRank} slots only, and it takes a rank ${learnRank} repertoire spot.` : `Its base rank. To cast it higher, learn it again at that rank or make it a signature spell.` }}</div></div>
           <q-banner v-if="eligible(c, pick.list, pick.rank, cur.n).length" dense rounded class="bg-warning text-black q-mt-md">{{ eligible(c, pick.list, pick.rank, cur.n).join('. ') }}. Allowed; flagged on the caster until you acknowledge it.</q-banner>
           <div class="text-caption text-grey-6 q-mt-md">Spell text comes from the rules bundle (Foundry entry, ORC-tagged); prototype shows a placeholder.</div></template>
           <div v-else class="text-grey-6">Choose a spell.</div></div>

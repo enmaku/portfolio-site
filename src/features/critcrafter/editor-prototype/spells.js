@@ -48,19 +48,19 @@ export const sp = reactive({
   pickFor: null, // { caster key, list: 'cantrips'|'prep'|'rep'|'book', rank, idx } while the spell picker is open
   adjust: null, // caster key while the slot-table dialog is open
   heighten: null,
+  editSource: null, // caster key of a custom source open in the source dialog
 })
 
 export const byKey = (k) => sp.casters.find((c) => c.key === k)
 export const slotCount = (c, r) => (c.slots[r] || 0) + (c.adj[r] || 0)
-export const usedAt = (c, r) => (c.type === 'prepared' ? (c.prep[r] || []).filter((_, i) => sp.used[`${c.key}:${r}:${i}`]).length : sp.used[`${c.key}:${r}`] || 0)
+export const usedAt = (c, r) => sp.used[`${c.key}:${r}`] || 0
 export const focusUsed = () => sp.used.focus || 0
-export const casterRanks = (c) => Object.keys(c.slots).map(Number).sort()
+export const casterRanks = (c) => [...new Set([...Object.keys(c.slots), ...Object.keys(c.adj)].map(Number))].filter((r) => r in c.slots || slotCount(c, r) > 0).sort((a, b) => a - b)
+export const topRank = (c) => Math.max(0, ...casterRanks(c))
+export const missingRanks = (c) => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((r) => !casterRanks(c).includes(r))
 
 // Table-state actions. Cast marks never touch the build.
-export function castSlot(c, r, i) {
-  if (c.type === 'prepared') sp.used[`${c.key}:${r}:${i}`] = !sp.used[`${c.key}:${r}:${i}`]
-  else sp.used[`${c.key}:${r}`] = ((sp.used[`${c.key}:${r}`] || 0) + 1 > slotCount(c, r) ? 0 : (sp.used[`${c.key}:${r}`] || 0) + 1)
-}
+export function castSlot(c, r) { const u = usedAt(c, r); sp.used[`${c.key}:${r}`] = u + 1 > slotCount(c, r) ? 0 : u + 1 }
 export function cycleFocus() { sp.used.focus = focusUsed() + 1 > sp.focus.pool ? 0 : focusUsed() + 1 }
 export function cycleInnate(s) { const k = 'inn:' + s.spell; sp.used[k] = (sp.used[k] || 0) + 1 > s.perDay ? 0 : (sp.used[k] || 0) + 1 }
 export function spellsRest(kind) {
@@ -69,12 +69,15 @@ export function spellsRest(kind) {
 }
 
 // Build actions
-export function setSpell(pick, name) {
+export function setSpell(pick0, name) {
+  let pick = pick0
   const c = byKey(pick.key)
   if (pick.list === 'cantrips') { pick.idx == null ? c.cantrips.push(name) : (c.cantrips[pick.idx] = name) }
   else if (pick.list === 'book') c.book.push(name)
   else if (pick.list === 'prep') { c.prep[pick.rank][pick.idx] = name; delete sp.used[`${c.key}:${pick.rank}:${pick.idx}`] }
-  else if (pick.list === 'rep') { (c.rep[pick.rank] ||= []); pick.idx == null ? c.rep[pick.rank].push(name) : (c.rep[pick.rank][pick.idx] = name) }
+  else if (pick.list === 'heighten' || pick.list === 'again') prepareAt(c, pick.rank, name)
+  else if (pick.list === 'item') c.spells.push({ n: name, r: spellInfo(name)?.r ?? 1 })
+  else if (pick.list === 'rep') { pick = { ...pick, rank: pick.rank ?? spellInfo(name)?.r ?? 1 }; (c.rep[pick.rank] ||= []); pick.idx == null ? c.rep[pick.rank].push(name) : (c.rep[pick.rank][pick.idx] = name) }
 }
 export function removeSpell(c, list, rank, idx) {
   if (list === 'cantrips') c.cantrips.splice(idx, 1)
@@ -91,19 +94,25 @@ export function issuesOf(c) {
   const bad = (n, r) => { const s = spellInfo(n); if (!s) return; if (!s.t.includes(c.tradition) && s.s !== 'focus') out.push(`${n} is not on the ${c.tradition} list`); if (r != null && s.r > r) out.push(`${n} is rank ${s.r}, above the rank ${r} slot`) }
   if (c.type === 'prepared') {
     c.cantrips.forEach((n) => bad(n, 0))
-    if (c.cantrips.length < c.cantripSlots) out.push(`${c.cantripSlots - c.cantrips.length} cantrip${c.cantripSlots - c.cantrips.length > 1 ? 's' : ''} not prepared`)
-    if (c.cantrips.length > c.cantripSlots) out.push(`${c.cantrips.length - c.cantripSlots} cantrips over the limit`)
+    if (!c.custom && c.cantrips.length < c.cantripSlots) out.push(`${c.cantripSlots - c.cantrips.length} cantrip${c.cantripSlots - c.cantrips.length > 1 ? 's' : ''} not prepared`)
+    if (!c.custom && c.cantrips.length > c.cantripSlots) out.push(`${c.cantrips.length - c.cantripSlots} cantrips over the limit`)
     for (const r of casterRanks(c)) {
       const list = c.prep[r] || []
-      for (let i = 0; i < slotCount(c, r); i++) { const n = list[i]; if (!n) out.push(`Rank ${r} slot ${i + 1} is empty`); else { bad(n, r); if (!c.book.includes(n)) out.push(`${n} is not in the spellbook`) } }
-      if (list.length > slotCount(c, r)) out.push(`Rank ${r}: more spells than slots`)
+      if (list.length < slotCount(c, r)) out.push(`Rank ${r}: ${slotCount(c, r) - list.length} slot${slotCount(c, r) - list.length > 1 ? 's' : ''} unprepared`)
+      if (list.length > slotCount(c, r)) out.push(`Rank ${r}: ${list.length} prepared, only ${slotCount(c, r)} slots`)
+      list.forEach((n) => { bad(n, r); if (!c.book.includes(n)) out.push(`${n} is not in the spellbook`) })
     }
+  }
+  if (c.type === 'prepared') c.book.forEach((n) => { const r = spellInfo(n)?.r ?? 1; if (r > topRank(c)) out.push(`${n} (rank ${r}) is above your highest slot rank and is not shown`) })
+  if (c.type === 'spontaneous') for (const r of Object.keys(c.rep).map(Number)) if (!casterRanks(c).includes(r) && c.rep[r].length) out.push(`Rank ${r} repertoire (${c.rep[r].join(', ')}) has no slots and is not shown`)
+  if (c.type === 'item') {
+    c.spells.forEach((x) => bad(x.n, null))
   } else if (c.type === 'spontaneous') {
     c.cantrips.forEach((n) => bad(n, 0))
-    if (c.cantrips.length !== c.cantripSlots) out.push(`Cantrips known: ${c.cantrips.length} of ${c.cantripSlots}`)
+    if (!c.custom && c.cantrips.length !== c.cantripSlots) out.push(`Cantrips known: ${c.cantrips.length} of ${c.cantripSlots}`)
     for (const r of casterRanks(c)) {
       const list = c.rep[r] || []
-      if (list.length !== c.repSize[r]) out.push(`Rank ${r} repertoire: ${list.length} of ${c.repSize[r]}`)
+      if (!c.custom && list.length !== (c.repSize[r] ?? 0)) out.push(`Rank ${r} repertoire: ${list.length} of ${c.repSize[r] ?? 0}`)
       list.forEach((n) => bad(n, r))
     }
   }
@@ -119,12 +128,54 @@ export const eligible = (c, list, rank, name) => {
   const s = spellInfo(name); const why = []
   if (!s) return why
   if (s.s === 'focus') return ['Focus spell, granted by a feature, not chosen here']
+  if (list === 'item') return s.t.includes(c.tradition) ? why : [`Not on the ${c.tradition} list`]
   if (!s.t.includes(c.tradition)) why.push(`Not on the ${c.tradition} list`)
   if (list === 'cantrips' && s.r !== 0) why.push('Not a cantrip')
   if (list !== 'cantrips' && s.r === 0) why.push('A cantrip')
   if (rank != null && s.r > rank) why.push(`Rank ${s.r}, above rank ${rank}`)
+  if (rank == null && list !== 'cantrips' && s.r > topRank(c)) why.push(`Rank ${s.r}, above your highest slot rank (${topRank(c)})`)
   if (list === 'prep' && !c.book.includes(name)) why.push('Not in your spellbook')
   if (list === 'rep' && rank != null && s.r !== rank) why.push(`Rank ${s.r}, not rank ${rank}`)
   return why
 }
 export const allSpells = computed(() => sp.casters.flatMap((c) => c.type === 'prepared' ? [...c.cantrips, ...Object.values(c.prep).flat()] : c.type === 'spontaneous' ? [...c.cantrips, ...Object.values(c.rep).flat()] : []))
+
+// Spellbook (what a prepared caster knows) vs prepared (what is checked today). Prepared is kept per rank of the spell.
+export const isPrepared = (c, name) => (c.prep[spellInfo(name)?.r ?? 1] || []).includes(name)
+export function togglePrepared(c, name) { const r = spellInfo(name)?.r ?? 1; const l = (c.prep[r] ||= []); const i = l.indexOf(name); i >= 0 ? l.splice(i, 1) : l.push(name) }
+export function removeFromBook(c, name) { c.book.splice(c.book.indexOf(name), 1); for (const r of Object.keys(c.prep)) c.prep[r] = c.prep[r].filter((n) => n !== name) }
+// Heightened and repeat preparations: every entry in a rank's prepared list beyond the one base-rank toggle per spell.
+// Each comes back with its index in c.prep[r] so it can be unprepared on its own.
+export function extraPrepared(c, r) {
+  const seen = new Set(); const out = []
+  ;(c.prep[r] || []).forEach((n, i) => { const base = spellInfo(n)?.r ?? 1; if (base === r && !seen.has(n)) { seen.add(n); return } out.push({ n, i, base, again: base === r }) })
+  return out
+}
+export const heightenOptions = (c, r) => c.book.map((n) => ({ n, base: spellInfo(n)?.r ?? 1 })).filter((x) => x.base <= r).sort((a, b) => b.base - a.base || a.n.localeCompare(b.n))
+export function prepareAt(c, r, name) { (c.prep[r] ||= []).push(name) }
+export function unprepareAt(c, r, i) { c.prep[r].splice(i, 1) }
+export const preparedCount = (c, r) => (c.prep[r] || []).length
+export const spellbookByRank = (c) => [...new Set(c.book.map((n) => spellInfo(n)?.r ?? 1))].sort().map((rank) => ({ rank, names: c.book.filter((n) => (spellInfo(n)?.r ?? 1) === rank) }))
+
+// User-added sources (staves, wands, a house-rule caster): not inferred from rules or the import, so they can be deleted.
+// Rules-inferred casters (class, archetype) cannot; the imported unsupported caster is not rules-inferred either, so it can.
+export const SOURCE_KINDS = [
+  { value: 'staff', label: 'Staff (charges)', type: 'item' },
+  { value: 'wand', label: 'Wand, scroll or other item', type: 'item' },
+  { value: 'prepared', label: 'Custom prepared caster', type: 'prepared' },
+  { value: 'spontaneous', label: 'Custom spontaneous caster', type: 'spontaneous' },
+]
+let seq = 0
+export function addSource({ name, kind, tradition, abil, charges }) {
+  const k = SOURCE_KINDS.find((x) => x.value === kind)
+  const base = { key: 'custom' + ++seq, name, type: k.type, kind, tradition, abil, custom: true, adj: {}, slots: {}, table: { label: 'Added by you', cite: 'added by you, not from the rules or an import' } }
+  if (k.type === 'item') Object.assign(base, { charges: Number(charges) || 1, spells: [] })
+  if (k.type === 'prepared') Object.assign(base, { cantripSlots: 0, cantrips: [], book: [], prep: {} })
+  if (k.type === 'spontaneous') Object.assign(base, { cantripSlots: 0, cantrips: [], rep: {}, repSize: {}, sig: {} })
+  sp.casters.push(base)
+}
+export const deletable = (c) => !!c.custom || c.type === 'unsupported'
+export function deleteSource(c) { sp.casters.splice(sp.casters.indexOf(c), 1); for (const k of Object.keys(sp.used)) if (k.startsWith(c.key + ':')) delete sp.used[k] }
+export const chargesUsed = (c) => sp.used[`${c.key}:charges`] || 0
+export function cycleCharges(c) { const u = chargesUsed(c); sp.used[`${c.key}:charges`] = u + 1 > c.charges ? 0 : u + 1 }
+export function updateSource(c, { name, tradition, abil, charges }) { Object.assign(c, { name, tradition, abil }); if (c.type === 'item') { c.charges = Math.max(1, Number(charges) || 1); if (chargesUsed(c) > c.charges) sp.used[`${c.key}:charges`] = c.charges } }
