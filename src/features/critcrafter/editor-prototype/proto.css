@@ -26,3 +26,4 @@
 .ep-pill__step:first-child { border-right:1px solid rgba(255,255,255,.25) }
 .ep-pill__step:last-child { border-left:1px solid rgba(255,255,255,.25) }
 .ep-pill__step:disabled { opacity:.35; cursor:default }
+.ep-swatches { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:10px }

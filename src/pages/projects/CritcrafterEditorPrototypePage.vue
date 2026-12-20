@@ -25,6 +25,7 @@ import InspectorPanel from '../../features/critcrafter/editor-prototype/Inspecto
 import CondPicker from '../../features/critcrafter/conditions-prototype/CondPicker.vue'
 import OfferDialog from '../../features/critcrafter/conditions-prototype/OfferDialog.vue'
 import CondSwitcher from '../../features/critcrafter/conditions-prototype/CondSwitcher.vue'
+import CondSwatches from '../../features/critcrafter/conditions-prototype/CondSwatches.vue'
 
 const route = useRoute(); const router = useRouter()
 const char = computed({ get: () => (['new', 'levelup', 'import'].includes(route.query.char) ? route.query.char : 'levelup'), set: (v) => setQ('char', v) })
@@ -49,7 +50,8 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
       <div class="row items-center q-gutter-sm no-wrap"><span class="text-subtitle2">Character</span>
         <q-btn-toggle v-model="char" no-caps unelevated size="md" toggle-color="white" toggle-text-color="black" color="grey-10" text-color="white" :options="[{ label: 'New (level 1)', value: 'new' }, { label: 'Level up (4 to 5)', value: 'levelup' }, { label: 'Imported (level 5)', value: 'import' }]" /></div>
     </div>
-    <div class="col relative-position">
+    <div v-if="route.query.swatches" class="col scroll"><CondSwatches /></div>
+    <div v-else class="col relative-position">
       <VariantA :key="char" />
     </div>
     <PickerModal v-if="state.picking" :key="state.picking" />
