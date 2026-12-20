@@ -31,6 +31,6 @@ const damage = Object.keys(DAMAGE_COLOR)
       </div>
     </div>
     <div class="text-h6 q-mt-xl q-mb-sm">Overridden (no effect while another condition applies)</div>
-    <div class="ep-pill row no-wrap items-stretch inline-flex" style="background:#616161"><button type="button" class="ep-pill__name"><b>Dazzled</b></button></div>
+    <div class="ep-pill row no-wrap items-stretch inline-flex" style="background:#9e9e9e;color:#1b1b1b"><button type="button" class="ep-pill__name"><b>Dazzled</b></button></div>
   </div>
 </template>

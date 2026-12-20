@@ -321,12 +321,8 @@ export const DAMAGE_COLOR = {
   bleed: '#ff5252', fire: '#ff7043', acid: '#cddc39', cold: '#4fc3f7', electricity: '#ffee58', poison: '#aab33a', mental: '#ce93d8',
   spirit: '#9fa8da', vitality: '#fff176', void: '#9575cd', piercing: '#b0bec5', slashing: '#cfd8dc', bludgeoning: '#bcaaa4',
 }
-/** Readable text colour on a pill of this colour: dark on light pills, white on dark. */
-export function onColor(hex) {
-  const n = parseInt(hex.slice(1), 16)
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 })
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? '#1b1b1b' : '#fff'
-}
+/** Pill text is always near-black: the palette is light enough that black reads on every pill. */
+export const onColor = () => '#1b1b1b'
 /** Colour of an applied (or implied) condition. */
 export function condColor(c) {
   if (c.id === 'persistent') return DAMAGE_COLOR[(c.detail || '').split(' ').pop()] || '#bf360c'

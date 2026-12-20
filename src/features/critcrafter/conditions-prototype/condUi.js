@@ -11,7 +11,7 @@ export function shown(who) {
   }))
 }
 /** Pill background: the condition's own colour, grey while another condition overrides it. */
-export const condBg = (s) => (s.suppressedBy ? '#616161' : condColor(s.c))
+export const condBg = (s) => (s.suppressedBy ? '#9e9e9e' : condColor(s.c))
 export const condFg = (s) => onColor(condBg(s))
 /** A number changed by conditions: coloured like its biggest condition. No boxes or outlines (owner: they overlap text). */
 export const strokeStyle = (color, w = 2) => ({ WebkitTextStroke: `${w}px ${color}`, paintOrder: 'stroke fill' })
