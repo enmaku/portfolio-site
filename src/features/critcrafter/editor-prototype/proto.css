@@ -17,3 +17,12 @@
 .ep-tile--on { background:#bf360c; border-color:#ff8a65; color:#fff }
 .ep-tile--via { border-style:dashed; border-color:#ff8a65 }
 .ep-switcher { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:7000; background:#fff; color:#000; border-radius:24px; padding:2px 6px; box-shadow:0 4px 16px rgba(0,0,0,.5) }
+/* #666 tweak: condition pill (−| Name |+) */
+.ep-pill { border-radius:16px; overflow:hidden; color:#fff; min-height:28px; margin-right:6px; box-shadow:0 1px 2px rgba(0,0,0,.4) }
+.ep-pill button { background:none; border:0; color:inherit; font:inherit; cursor:pointer }
+.ep-pill__name { padding:0 10px; font-size:13px; white-space:nowrap }
+.ep-pill__name:hover, .ep-pill__step:hover:not(:disabled) { background:rgba(255,255,255,.15) }
+.ep-pill__step { width:28px; font-size:16px; font-weight:700; line-height:1; background:rgba(0,0,0,.22) !important }
+.ep-pill__step:first-child { border-right:1px solid rgba(255,255,255,.25) }
+.ep-pill__step:last-child { border-left:1px solid rgba(255,255,255,.25) }
+.ep-pill__step:disabled { opacity:.35; cursor:default }

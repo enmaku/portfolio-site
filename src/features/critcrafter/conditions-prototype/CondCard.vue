@@ -5,7 +5,7 @@ import { ref, computed, watch, nextTick } from 'vue'
 import { CONDITIONS, BY_ID, SUMMARY } from './conditions.js'
 import { state } from '../editor-prototype/store.js'
 import { setCond, stepCond, removeCond } from './condActions.js'
-import { shown, chipColor, hover } from './condUi.js'
+import { shown, condBg, hover } from './condUi.js'
 import CondDetail from './CondDetail.vue'
 const props = defineProps({ who: { type: String, default: 'self' }, compact: Boolean })
 const list = computed(() => shown(props.who))
@@ -39,7 +39,7 @@ watch(() => state.condFocus, () => { if (props.who === 'self') nextTick(() => bo
     <q-list dense separator>
       <template v-for="s in list" :key="s.c.id + (s.c.detail || '')">
         <q-item class="q-px-xs" @mouseenter="hover(s.c.id)" @mouseleave="hover(null)">
-          <q-item-section avatar style="min-width:0"><q-icon name="circle" size="10px" :color="chipColor(s)" /></q-item-section>
+          <q-item-section avatar style="min-width:0"><q-icon name="circle" size="10px" :style="{ color: condBg(s) }" /></q-item-section>
           <q-item-section class="cursor-pointer" @click="open[s.label] = !open[s.label]">
             <q-item-label><b>{{ s.label }}</b> <q-icon :name="open[s.label] ? 'expand_less' : 'expand_more'" /></q-item-label>
             <q-item-label v-if="s.implied.length || s.suppressedBy" caption>{{ s.suppressedBy ? 'No effect while ' + s.suppressedBy.toLowerCase() : 'Includes ' + s.implied.join(', ') }}</q-item-label>

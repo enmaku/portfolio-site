@@ -1,7 +1,7 @@
 // PROTOTYPE, THROWAWAY (wayfinder ticket "What does the desktop editor's layout and flow look like").
 // Hand-fed, illustrative data and a toy engine. Not verified PF2e rules. In-memory only.
 import { reactive, computed } from 'vue'
-import { resolveActive, linesFor } from '../conditions-prototype/conditions.js'
+import { resolveActive, linesFor, condColor } from '../conditions-prototype/conditions.js'
 
 export const ABILS = ['Str', 'Dex', 'Con', 'Int', 'Wis', 'Cha']
 export const SK = { Acrobatics: 'Dex', Arcana: 'Int', Athletics: 'Str', Crafting: 'Int', Deception: 'Cha', Diplomacy: 'Cha', Intimidation: 'Cha', Medicine: 'Wis', Nature: 'Wis', Occultism: 'Int', Performance: 'Cha', Religion: 'Wis', Society: 'Int', Stealth: 'Dex', Survival: 'Wis', Thievery: 'Dex' }
@@ -251,10 +251,15 @@ export const engine = computed(() => {
     const ov = who === 'self' ? state.overrides.filter((o) => o.stat === label) : []
     const cl = target ? linesFor(target, activeBy[who], ctx) : { winners: [], losers: [], situational: [], delta: 0 }
     const lines = [...parts, ...ov.map((o) => ({ label: 'Custom modifier', v: o.delta, override: true })),
-      ...cl.winners.map((w) => ({ label: w.label, v: w.amount, type: w.type, cond: w.cond, roots: w.roots })),
+      ...cl.winners.map((w) => ({ label: w.label, v: w.amount, type: w.type, cond: w.cond, roots: w.roots, color: condColor({ id: w.cond }) })),
       ...cl.losers.map((w) => ({ label: w.label, v: w.amount, type: w.type, cond: w.cond, roots: w.roots, struck: true, note: `doesn't stack with ${w.beatenBy}` }))]
+    // Colour of the number: the condition with the biggest winning line. PLACEHOLDER for several conditions on one
+    // number; how those should look is the next prototype round.
+    const top = [...cl.winners].sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))[0]
+    const condColorOf = top ? condColor({ id: top.cond }) : null
+    const condCount = new Set(cl.winners.map((w) => w.cond)).size
     const condIds = new Set([...cl.winners, ...cl.losers, ...cl.situational].flatMap((x) => x.roots))
-    const row = { key, label, value: lines.filter((l) => !l.struck).reduce((t, p) => t + p.v, 0), lines, situational: cl.situational, condDelta: cl.delta, condIds, target, who, flat: !!target && ['ac', 'dc', 'maxhp', 'speed'].includes(target.kind), ...extra }
+    const row = { key, label, value: lines.filter((l) => !l.struck).reduce((t, p) => t + p.v, 0), lines, situational: cl.situational, condDelta: cl.delta, condIds, condColor: condColorOf, condCount, target, who, flat: !!target && ['ac', 'dc', 'maxhp', 'speed'].includes(target.kind), ...extra }
     rows.push(row); byKey[key] = row
     return row
   }

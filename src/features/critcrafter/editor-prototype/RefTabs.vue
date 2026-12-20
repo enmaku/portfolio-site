@@ -1,4 +1,5 @@
 <script setup>
+import { condStyle } from '../conditions-prototype/condUi.js'
 // The tabbed reference panel: Weapons, Defense, Gear, Spells, Feats, Actions, Details. What you use at the table.
 import { ref, watch } from 'vue'
 import PetsPanel from '../conditions-prototype/PetsPanel.vue'
@@ -10,7 +11,6 @@ import SpellsRoot from './SpellsRoot.vue'
 const props = defineProps({ flow: Boolean, tabs: { type: Array, default: () => ['Weapons', 'Defense', 'Gear', 'Spells', 'Feats', 'Actions', 'Details'] } })
 const tab = ref(props.tabs[0])
 watch(() => state.refTabReq, (t) => { if (t && props.tabs.includes(t)) { tab.value = t; state.refTabReq = null } }, { immediate: true })
-const cls = (row) => [row.condDelta < 0 ? 'text-red-3' : row.condDelta > 0 ? 'text-green-3' : '', state.condHover && row.condIds.has(state.condHover) ? 'ep-cond-hi' : '']
 const e = engine
 </script>
 <template>
@@ -27,7 +27,7 @@ const e = engine
       <q-tab-panel name="Weapons" class="q-pa-sm">
         <div class="cc-label">Weapons · Hands {{ handsInUse() }}/{{ MAX_HANDS }}</div>
         <div v-for="w in e.weapons" :key="w.name" class="cc-card q-mb-sm" :style="w.item.on ? '' : 'opacity:.6'">
-          <div class="row items-center no-wrap"><div class="col text-weight-bold">{{ w.name }}</div><q-chip dense clickable color="primary" text-color="white" @click="inspect(w.key)">Strike&nbsp;<span :class="cls(engine.byKey[w.key])">{{ fmt(w.atk) }}</span></q-chip>
+          <div class="row items-center no-wrap"><div class="col text-weight-bold">{{ w.name }}</div><q-chip dense clickable :color="engine.byKey[w.key].condDelta ? 'grey-10' : 'primary'" text-color="white" @click="inspect(w.key)">Strike&nbsp;<span :style="condStyle(engine.byKey[w.key])">{{ fmt(w.atk) }}</span></q-chip>
             <span class="cc-hands row no-wrap items-center" :class="{ 'cc-hands--tap': w.item.versatile }" @click.stop="w.item.versatile && toggleGrip(w.item)"><q-icon v-if="w.item.versatile" name="swap_horiz" size="16px" class="q-mr-xs" /><q-icon v-for="i in w.item.grip" :key="i" name="pan_tool" size="20px" /></span>
             <span class="cc-equip row items-center justify-center" :class="{ 'cc-equip--on': w.item.on }" @click.stop="toggleEquip(w.item)"><q-icon :name="EQUIP_ICON.weapon" size="30px" /><q-tooltip>{{ w.item.on ? 'Held: tap to put away' : 'Tap to hold' }}</q-tooltip></span></div>
           <div>Damage {{ w.dmg }}</div><div class="text-caption text-grey-5">{{ w.traits.join(', ') }}</div></div>

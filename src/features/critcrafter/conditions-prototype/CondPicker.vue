@@ -15,7 +15,9 @@ const who = computed({ get: () => state.condPicker?.who || 'self', set: (v) => {
 const parsed = computed(() => { const m = q.value.trim().match(/^(.*?)\s*(\d+)?$/); return { text: (m?.[1] || '').toLowerCase(), n: m?.[2] ? Number(m[2]) : null } })
 const match = (c) => !parsed.value.text || c.name.toLowerCase().includes(parsed.value.text) || (SUMMARY[c.id] || '').toLowerCase().includes(parsed.value.text)
 const groups = computed(() => {
-  const all = [...CONDITIONS].sort((a, b) => a.name.localeCompare(b.name)).filter(match)
+  // Name matches first, then matches on the summary only.
+  const named = (c) => c.name.toLowerCase().includes(parsed.value.text)
+  const all = [...CONDITIONS].sort((a, b) => (parsed.value.text ? named(b) - named(a) : 0) || a.name.localeCompare(b.name)).filter(match)
   return parsed.value.text ? [{ label: 'Matches', items: all }] : [{ label: 'Common', items: COMMON }, { label: 'All conditions', items: all }]
 })
 const first = computed(() => groups.value[0]?.items[0] || null)

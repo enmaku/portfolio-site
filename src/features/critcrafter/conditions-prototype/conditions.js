@@ -298,3 +298,23 @@ export const SUMMARY = {
   grabbed: 'Off-guard, immobilized', restrained: 'Off-guard, immobilized', paralyzed: 'Off-guard, can\'t act', confused: 'Off-guard, attacks wildly',
   dying: 'Unconscious; dies at 4 − doomed', wounded: 'Adds to dying', doomed: 'Lowers the dying limit', persistent: 'Damage each turn, DC 15 flat check',
 }
+
+// #666 tweak: one colour per condition, themed where there is an obvious theme (sickened green, frightened violet,
+// fire orange-red ...). Persistent damage takes its damage type's colour. Placeholder palette, not a design system.
+export const COND_COLOR = {
+  frightened: '#8e44ad', sickened: '#4c9a2a', drained: '#9b1c31', enfeebled: '#a0522d', clumsy: '#c98a00', stupefied: '#c2185b',
+  'off-guard': '#e65100', prone: '#6d4c41', fatigued: '#7d8a2e', fascinated: '#0097a7', blinded: '#3f51b5', deafened: '#607d8b',
+  unconscious: '#37474f', encumbered: '#795548', grabbed: '#00796b', restrained: '#00695c', paralyzed: '#5e35b1', confused: '#d81b60',
+  dying: '#d50000', wounded: '#c62828', doomed: '#4a148c', slowed: '#1565c0', stunned: '#283593', quickened: '#2e7d32',
+  immobilized: '#00897b', dazzled: '#f9a825', fleeing: '#ad1457', controlled: '#6a1b9a', petrified: '#757575', concealed: '#546e7a',
+  hidden: '#455a64', invisible: '#90a4ae', undetected: '#37474f',
+}
+export const DAMAGE_COLOR = {
+  bleed: '#b71c1c', fire: '#e64a19', acid: '#9e9d24', cold: '#0288d1', electricity: '#fbc02d', poison: '#388e3c', mental: '#ab47bc',
+  spirit: '#5c6bc0', vitality: '#fdd835', void: '#424242', piercing: '#616161', slashing: '#616161', bludgeoning: '#616161',
+}
+/** Colour of an applied (or implied) condition. */
+export function condColor(c) {
+  if (c.id === 'persistent') return DAMAGE_COLOR[(c.detail || '').split(' ').pop()] || '#bf360c'
+  return COND_COLOR[c.id] || '#546e7a'
+}

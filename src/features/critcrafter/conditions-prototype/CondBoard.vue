@@ -2,7 +2,7 @@
 // PROTOTYPE (#666), variant C "Board": a Conditions tab in the reference area with every condition as a toggle tile.
 // Choose who at the top; click a tile to turn it on (valued ones start at 1) or off; −/+ on an active tile; (i) for detail.
 import { ref, computed } from 'vue'
-import { CONDITIONS, COMMON, BY_ID, SUMMARY, resolveActive } from './conditions.js'
+import { CONDITIONS, COMMON, BY_ID, SUMMARY, resolveActive, condColor } from './conditions.js'
 import { state } from '../editor-prototype/store.js'
 import { WHO, setCond, stepCond, removeCond } from './condActions.js'
 import { hover } from './condUi.js'
@@ -36,7 +36,7 @@ function tap(c) {
     <template v-for="g in tiles" :key="g.label">
       <div class="cc-label q-mt-sm">{{ g.label }}</div>
       <div class="ep-board">
-        <div v-for="c in g.items" :key="g.label + c.id" class="ep-tile" :class="{ 'ep-tile--on': applied(c.id).length, 'ep-tile--via': !applied(c.id).length && via(c.id) }" @click="tap(c)" @mouseenter="hover(c.id)" @mouseleave="hover(null)">
+        <div v-for="c in g.items" :key="g.label + c.id" class="ep-tile" :class="{ 'ep-tile--on': applied(c.id).length, 'ep-tile--via': !applied(c.id).length && via(c.id) }" :style="applied(c.id).length ? { background: condColor(applied(c.id)[0]), borderColor: condColor(applied(c.id)[0]) } : via(c.id) ? { borderColor: condColor(c) } : {}" @click="tap(c)" @mouseenter="hover(c.id)" @mouseleave="hover(null)">
           <div class="row items-center no-wrap"><b class="col ellipsis">{{ c.name }}</b><q-btn flat round dense size="xs" icon="info_outline" @click.stop="focus = c.id" /></div>
           <div class="text-caption ellipsis" style="opacity:.75">{{ applied(c.id).length && c.detail ? applied(c.id).map((x) => x.detail).join(', ') : via(c.id) && !applied(c.id).length ? 'via ' + via(c.id) : SUMMARY[c.id] || 'Rules text only' }}</div>
           <div v-if="c.valued && applied(c.id).length" class="row items-center no-wrap q-mt-xs" @click.stop>

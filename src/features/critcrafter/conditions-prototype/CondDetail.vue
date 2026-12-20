@@ -1,7 +1,7 @@
 <script setup>
 // PROTOTYPE (#666). What an applied condition is and does right now: rules text, what it brings along, the numbers it changes.
 import { computed } from 'vue'
-import { BY_ID, resolveActive } from './conditions.js'
+import { BY_ID, resolveActive, condColor } from './conditions.js'
 import { affectedBy } from './condActions.js'
 import { state, fmt } from '../editor-prototype/store.js'
 const props = defineProps({ who: { type: String, required: true }, c: { type: Object, required: true } })
@@ -20,7 +20,7 @@ const beaten = computed(() => all.value.filter((h) => h.outweighed))
     <div v-if="hits.length" class="q-mt-sm">
       <div class="cc-label">Changes now</div>
       <div class="row q-gutter-xs">
-        <q-chip v-for="h in hits" :key="h.key" dense square clickable color="red-10" text-color="white" @click="state.inspect = h.key">{{ h.label }} {{ h.flat ? h.value : fmt(h.value) }}<span class="q-ml-xs text-red-2">({{ fmt(h.delta) }})</span></q-chip>
+        <q-chip v-for="h in hits" :key="h.key" dense square clickable :style="{ background: condColor(c), color: '#fff' }" @click="state.inspect = h.key">{{ h.label }} {{ h.flat ? h.value : fmt(h.value) }}<span class="q-ml-xs" style="opacity:.8">({{ fmt(h.delta) }})</span></q-chip>
       </div>
     </div>
     <div v-if="beaten.length" class="text-caption text-grey-5 q-mt-sm">Outweighed, doesn't stack ({{ [...new Set(beaten.map((b) => b.beatenBy))].join(', ') }} is worse): {{ beaten.map((b) => b.label).join(', ') }}</div>

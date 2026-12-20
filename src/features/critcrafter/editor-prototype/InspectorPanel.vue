@@ -13,7 +13,7 @@ const row = computed(() => engine.value.byKey[state.inspect])
       </q-card-section>
       <q-card-section class="q-pt-sm">
         <!-- #666: condition lines in red with their bonus type; a penalty that doesn't stack is struck through and not summed; situational lines are listed apart. -->
-        <div v-for="(l, i) in row.lines" :key="i" class="row no-wrap items-baseline" :class="[l.override ? 'text-info' : '', l.cond && !l.struck ? 'text-red-3' : '', l.struck ? 'text-grey-7' : '']">
+        <div v-for="(l, i) in row.lines" :key="i" class="row no-wrap items-baseline" :class="[l.override ? 'text-info' : '', l.struck ? 'text-grey-7' : '']" :style="l.cond && !l.struck ? { color: l.color } : {}">
           <span class="ep-num" :style="l.struck ? 'text-decoration:line-through' : ''">{{ fmt(l.v) }}</span>
           <span class="q-ml-sm" :class="l.cond ? '' : 'text-grey-5'" :style="l.struck ? 'text-decoration:line-through' : ''">{{ l.label }}</span>
           <span v-if="l.type && l.type !== 'untyped'" class="q-ml-xs text-caption text-grey-6">{{ l.type }}</span>
