@@ -42,6 +42,12 @@ _Avoid_: "Publish" or "unpublish" as user actions; confusing it with the **Pathb
 
 An imported feat, spell, item or other entry outside the **Desktop editor**'s content boundary. Shown by name, carries only the numbers the **Pathbuilder export** gave, cannot be edited or recomputed, is written back unchanged on export, and is flagged as unverified. Never silently dropped.
 
+### Spellcasting source
+
+One place a character casts spells from in the **Desktop editor**, shown as its own section of the Spells tab: a class caster, an archetype caster, an imported unsupported caster (an **Unsupported entry**), or a user-added source (a staff with charges, a wand, scroll or other item with uses, or a house-rule prepared or spontaneous caster). Each has a tradition and a casting ability. Sources inferred from the rules cannot be deleted; every other source can. Focus spells and innate spells are listed beside the sources, not as one. Decided in the spellcasting prototype (#662).
+
+_Avoid_: "Caster" for a staff or wand; "spellcasting entry" (Foundry's term).
+
 ### Pathbuilder export
 
 The `{ success, build }` JSON that `pathbuilder2e.com/json.php?id=N` returns for a shared build. The browser fetches it (Pathbuilder blocks scripted servers) and relays it verbatim to the **sheet function**. Carries proficiency ranks, final ability scores, name-only gear and spells, and some precomputed totals (`acTotal`, weapon attack and damage); skills, saves, class DC, max HP and bulk are not in it.
@@ -134,7 +140,7 @@ _Avoid_: "Level-up" (the companion's level just follows the character's).
 
 ### Table state
 
-What changes while playing a character, as opposed to what the character is: spell slot and focus usage, consumed counts, equip toggles, shield raised, current HP, temp HP and shield HP, and each **pet**'s own current HP and temp HP (an eidolon has none: it shares the character's pool). Kept as deltas over the sheet and clamped to its maxima; never part of an **Editor character** or an export. The shipped v1 **character viewer** keeps it per device, without **Conditions**. Planned with the **Desktop editor**: both surfaces track it, **Conditions** are included, and it syncs privately to the owner's account, never through the **Share key**.
+What changes while playing a character, as opposed to what the character is: spell slot and focus usage, consumed counts, equip toggles, shield raised, current HP, temp HP and shield HP, and each **pet**'s own current HP and temp HP (an eidolon has none: it shares the character's pool). Kept as deltas over the sheet and clamped to its maxima; never part of an **Editor character** or an export. The shipped v1 **character viewer** keeps it per device, without **Conditions**. Planned with the **Desktop editor**: both surfaces track it, **Conditions** are included, and it syncs privately to the owner's account, never through the **Share key**. Slot use is counted per rank of a **spellcasting source**, not per spell; which spells are prepared (including heightened and repeat preparations) is build data on the **Editor character**, not table state.
 
 _Avoid_: Treating stored state as the source of truth over the sheet; per-day ability tracking.
 
