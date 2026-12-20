@@ -14,9 +14,12 @@ export function shown(who) {
 export const condBg = (s) => (s.suppressedBy ? '#616161' : condColor(s.c))
 /** A number changed by conditions: coloured like its biggest condition. No boxes or outlines (owner: they overlap text). */
 export const strokeStyle = (color, w = 3) => ({ WebkitTextStroke: `${w}px ${color}`, paintOrder: 'stroke fill' })
+/** Condition-coloured text with a white outline (?nums=white). */
+export const whiteStrokeStyle = (color, w = 3) => ({ color, WebkitTextStroke: `${w}px #fff`, paintOrder: 'stroke fill' })
 export const condStyle = (row) => {
   if (!(row && row.condDelta && row.condColor)) return {}
   // ?nums=stroke: normal text with an outline in the condition colour, instead of coloured text.
+  if (state.numStyle === 'white') return whiteStrokeStyle(row.condColor)
   return state.numStyle === 'stroke' ? strokeStyle(row.condColor) : { color: row.condColor }
 }
 export const hover = (id) => { state.condHover = id }
