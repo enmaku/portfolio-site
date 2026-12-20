@@ -13,9 +13,9 @@ export function shown(who) {
 /** Pill background: the condition's own colour, grey while another condition overrides it. */
 export const condBg = (s) => (s.suppressedBy ? '#616161' : condColor(s.c))
 /** A number changed by conditions: coloured like its biggest condition. No boxes or outlines (owner: they overlap text). */
-export const strokeStyle = (color, w = 3) => ({ WebkitTextStroke: `${w}px ${color}`, paintOrder: 'stroke fill' })
+export const strokeStyle = (color, w = 2) => ({ WebkitTextStroke: `${w}px ${color}`, paintOrder: 'stroke fill' })
 /** Condition-coloured text with a white outline (?nums=white). */
-export const whiteStrokeStyle = (color, w = 3) => ({ color, WebkitTextStroke: `${w}px #fff`, paintOrder: 'stroke fill' })
+export const whiteStrokeStyle = (color, w = 2) => ({ color, WebkitTextStroke: `${w}px #fff`, paintOrder: 'stroke fill' })
 export const condStyle = (row) => {
   if (!(row && row.condDelta && row.condColor)) return {}
   // ?nums=stroke: normal text with an outline in the condition colour, instead of coloured text.
