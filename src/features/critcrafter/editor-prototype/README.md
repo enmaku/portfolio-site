@@ -126,7 +126,10 @@ off-guard orange; persistent damage takes its damage type's colour), used by its
 (AC, saves, skills, strikes, max HP, speed, pet stats, Breakdown lines): the number itself is coloured, with no boxes or hover outlines (they overlapped nearby text). Sickened is a bilious yellow-green so it does not read as a buff or healing. A number changed by **several** conditions
 currently takes the colour of the biggest penalty: a placeholder until the next prototype round decides how that looks.
 `?nums=stroke` shows the numbers with a 2px outline in the condition colour (white text) and `?nums=white` shows condition-coloured text with a white outline, instead of plain coloured text; the swatch grid
-(`?swatches=1`) shows both. Rests stay rules-as-written (drained, doomed, fatigued, wounded) for now; the owner is weighing a time-passed tier.
+(`?swatches=1`) shows both. The swatch grid (`?swatches=1`) also tries a second visual channel, CSS effects layered on the colour (`conditions-prototype/condFx.js`:
+glow, blur, fade, ghost, wavy underline, gradient, stripes, speckle, drop shadow, double line, pressed, italic, thin, wide, square,
+arrow tail, icon, and animated pulse, flicker, tremble, wobble), with suggested toggles per condition, a More menu,
+choices kept in localStorage under a PROTOTYPE key, and Copy choices. Rests stay rules-as-written (drained, doomed, fatigued, wounded) for now; the owner is weighing a time-passed tier.
 
 ## Still open (not decided by this prototype)
 

@@ -27,3 +27,14 @@
 .ep-pill__step:last-child { border-left:1px solid rgba(0,0,0,.25) }
 .ep-pill__step:disabled { opacity:.35; cursor:default }
 .ep-swatches { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:10px }
+/* #666 condition effects (swatch grid) */
+.ep-fx-pulse { animation: ep-fx-pulse 1.8s ease-in-out infinite }
+.ep-fx-flicker { animation: ep-fx-flicker 1.4s steps(1, end) infinite }
+.ep-fx-shake { display:inline-block; animation: ep-fx-shake .35s linear infinite }
+.ep-fx-wobble { display:inline-block; animation: ep-fx-wobble 1.2s ease-in-out infinite }
+.ep-pill.ep-fx-shake, .ep-pill.ep-fx-wobble { display:flex }
+@keyframes ep-fx-pulse { 0%,100% { opacity:1 } 50% { opacity:.45 } }
+@keyframes ep-fx-flicker { 0%,100% { opacity:1 } 10% { opacity:.4 } 20% { opacity:1 } 45% { opacity:.7 } 50% { opacity:1 } 80% { opacity:.5 } 85% { opacity:1 } }
+@keyframes ep-fx-shake { 0%,100% { transform:translateX(0) } 25% { transform:translateX(-1px) } 75% { transform:translateX(1px) } }
+@keyframes ep-fx-wobble { 0%,100% { transform:rotate(-2.5deg) } 50% { transform:rotate(2.5deg) } }
+@media (prefers-reduced-motion: reduce) { .ep-fx-pulse, .ep-fx-flicker, .ep-fx-shake, .ep-fx-wobble { animation:none } }

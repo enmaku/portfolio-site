@@ -1,36 +1,99 @@
 <script setup>
-// PROTOTYPE (#666). Every condition's pill in its colour, with a sample number in the same colour, for judging the
-// palette. Open /projects/critcrafter-editor-prototype?swatches=1. Same pill markup and CSS as CondStrip.
-import { CONDITIONS, BY_ID, COND_COLOR, DAMAGE_COLOR, condColor, onColor } from './conditions.js'
+// PROTOTYPE (#666). Condition colours plus a second visual channel (CSS effects), for judging which conditions stay
+// distinguishable. Open /projects/critcrafter-editor-prototype?swatches=1. Top: every effect on a sample. Then every
+// condition with its suggested effects as toggles (one preselected) and the full list under More. Choices are kept in
+// localStorage (PROTOTYPE key) and can be copied out.
+import { reactive, ref, watch } from 'vue'
+import { useQuasar } from 'quasar'
+import { CONDITIONS, COND_COLOR, DAMAGE_COLOR, condColor } from './conditions.js'
+import { EFFECTS, EFFECT, ICON, SUGGEST, fxFor } from './condFx.js'
+const $q = useQuasar()
+const KEY = 'PROTOTYPE-critcrafter-condition-fx'
 const list = [...CONDITIONS].filter((c) => !c.detail).sort((a, b) => a.name.localeCompare(b.name))
 const damage = Object.keys(DAMAGE_COLOR)
+const defaults = () => Object.fromEntries(Object.entries(SUGGEST).map(([k, v]) => [k, [...v.pick]]))
+let saved = null
+try { saved = JSON.parse(localStorage.getItem(KEY) || 'null') } catch { saved = null }
+const choice = reactive({ ...defaults(), ...(saved || {}) })
+watch(choice, (v) => localStorage.setItem(KEY, JSON.stringify(v)), { deep: true })
+const has = (id, e) => (choice[id] || []).includes(e)
+function toggle(id, e) { choice[id] = has(id, e) ? choice[id].filter((x) => x !== e) : [...(choice[id] || []), e] }
+function reset() { Object.assign(choice, defaults()) }
+const showAll = ref(true)
+const sample = '#ffa726'
+function copy() {
+  const text = Object.entries(choice).filter(([, v]) => v.length).map(([k, v]) => `${k}: ${v.map((e) => EFFECT[e].label).join(', ')}`).join('\n')
+  navigator.clipboard.writeText(text).then(() => $q.notify({ message: 'Effect choices copied', timeout: 1500 }))
+}
 </script>
 <template>
   <div class="q-pa-lg">
-    <div class="text-h5 q-mb-xs">Condition colours</div>
-    <div class="text-grey-5 q-mb-lg">Each pill as it shows in the header strip (valued ones at 2), then a number in its colour, and the hex value.</div>
-    <div class="ep-swatches">
-      <div v-for="c in list" :key="c.id" class="cc-card row items-center no-wrap q-gutter-sm">
-        <div class="ep-pill row no-wrap items-stretch" :style="{ background: condColor(c), color: onColor(condColor(c)) }">
-          <button v-if="c.valued" type="button" class="ep-pill__step">−</button>
-          <button type="button" class="ep-pill__name"><b>{{ c.name }}{{ c.valued ? ' 2' : '' }}</b></button>
-          <button v-if="c.valued" type="button" class="ep-pill__step">+</button>
+    <div class="row items-center q-mb-xs">
+      <div class="text-h5 col">Condition colours and effects</div>
+      <q-btn flat no-caps icon="content_copy" label="Copy choices" @click="copy" />
+      <q-btn flat no-caps icon="restart_alt" label="Reset to suggestions" @click="reset" />
+    </div>
+    <div class="text-grey-5 q-mb-md">An effect is a second channel on top of the colour, for conditions whose colours sit close. Toggle the suggestions under each condition; More has every effect. Animated ones stop for anyone with reduced motion turned on.</div>
+
+    <q-expansion-item v-model="showAll" dense header-class="text-h6 q-px-none" label="Every effect, on a sample">
+      <div class="ep-swatches q-mt-sm">
+        <div v-for="e in EFFECTS" :key="e.id" class="cc-card column q-gutter-xs">
+          <div class="row items-center no-wrap q-gutter-sm">
+            <div class="ep-pill row no-wrap items-stretch" :class="fxFor([e.id], sample).cls.pill" :style="fxFor([e.id], sample).pill">
+              <button type="button" class="ep-pill__step">−</button>
+              <button type="button" class="ep-pill__name"><q-icon v-if="e.id === 'icon'" name="visibility_off" size="16px" class="q-mr-xs" /><b :style="fxFor([e.id], sample).name">Sample 2</b></button>
+              <button type="button" class="ep-pill__step">+</button>
+            </div>
+            <q-space /><div class="text-h6 text-weight-bold" :class="fxFor([e.id], sample).cls.num" :style="fxFor([e.id], sample).num">+8</div>
+          </div>
+          <div class="text-weight-bold">{{ e.label }}</div>
+          <div class="text-caption text-grey-5">{{ e.desc }}</div>
         </div>
-        <q-space />
-        <div class="text-h6 text-weight-bold" :style="{ color: condColor(c) }">+8</div>
-        <code class="text-grey-6" style="font-size:11px">{{ COND_COLOR[c.id] }}</code>
+      </div>
+    </q-expansion-item>
+
+    <div class="text-h6 q-mt-lg q-mb-sm">Conditions</div>
+    <div class="ep-swatches">
+      <div v-for="c in list" :key="c.id" class="cc-card column q-gutter-sm">
+        <div class="row items-center no-wrap q-gutter-sm">
+          <div class="ep-pill row no-wrap items-stretch" :class="fxFor(choice[c.id] || [], condColor(c)).cls.pill" :style="fxFor(choice[c.id] || [], condColor(c)).pill">
+            <button v-if="c.valued" type="button" class="ep-pill__step">−</button>
+            <button type="button" class="ep-pill__name"><q-icon v-if="has(c.id, 'icon')" :name="ICON[c.id]" size="16px" class="q-mr-xs" /><b :style="fxFor(choice[c.id] || [], condColor(c)).name">{{ c.name }}{{ c.valued ? ' 2' : '' }}</b></button>
+            <button v-if="c.valued" type="button" class="ep-pill__step">+</button>
+          </div>
+          <q-space />
+          <div class="text-h6 text-weight-bold" :class="fxFor(choice[c.id] || [], condColor(c)).cls.num" :style="fxFor(choice[c.id] || [], condColor(c)).num">+8</div>
+          <code class="text-grey-6" style="font-size:11px">{{ COND_COLOR[c.id] }}</code>
+        </div>
+        <div class="row items-center q-gutter-xs">
+          <q-chip v-for="e in SUGGEST[c.id]?.opts || []" :key="e" dense clickable :outline="!has(c.id, e)" :style="has(c.id, e) ? { background: condColor(c), color: '#1b1b1b' } : {}" class="q-ma-none" @click="toggle(c.id, e)">{{ EFFECT[e].label }}</q-chip>
+          <q-btn-dropdown dense flat no-caps size="sm" :label="`More${(choice[c.id] || []).filter((e) => !(SUGGEST[c.id]?.opts || []).includes(e)).length ? ' (' + (choice[c.id] || []).filter((e) => !(SUGGEST[c.id]?.opts || []).includes(e)).length + ')' : ''}`">
+            <q-list dense style="min-width:220px">
+              <q-item v-for="e in EFFECTS" :key="e.id" tag="label" dense>
+                <q-item-section side><q-checkbox dense :model-value="has(c.id, e.id)" @update:model-value="toggle(c.id, e.id)" /></q-item-section>
+                <q-item-section>{{ e.label }}</q-item-section>
+              </q-item>
+            </q-list>
+          </q-btn-dropdown>
+        </div>
       </div>
     </div>
-    <div class="text-h6 q-mt-xl q-mb-sm">{{ BY_ID.persistent.name }}, by damage type</div>
+
+    <div class="row items-center q-mt-xl q-mb-sm q-gutter-sm">
+      <div class="text-h6">Persistent damage, by damage type</div>
+      <q-chip v-for="e in SUGGEST.persistent.opts" :key="e" dense clickable :outline="!has('persistent', e)" :style="has('persistent', e) ? { background: '#ff7043', color: '#1b1b1b' } : {}" @click="toggle('persistent', e)">{{ EFFECT[e].label }}</q-chip>
+    </div>
     <div class="ep-swatches">
-      <div v-for="t in damage" :key="t" class="cc-card row items-center no-wrap q-gutter-sm" style="min-width:0">
-        <div class="ep-pill row no-wrap items-stretch" :style="{ background: condColor({ id: 'persistent', detail: '1d6 ' + t }), color: onColor(condColor({ id: 'persistent', detail: '1d6 ' + t })) }">
-          <button type="button" class="ep-pill__name"><b>Persistent {{ t }}</b></button>
+      <div v-for="t in damage" :key="t" class="cc-card row items-center no-wrap q-gutter-sm">
+        <div class="ep-pill row no-wrap items-stretch" :class="fxFor(choice.persistent, DAMAGE_COLOR[t]).cls.pill" :style="fxFor(choice.persistent, DAMAGE_COLOR[t]).pill">
+          <button type="button" class="ep-pill__name"><q-icon v-if="has('persistent', 'icon')" :name="ICON.persistent" size="16px" class="q-mr-xs" /><b :style="fxFor(choice.persistent, DAMAGE_COLOR[t]).name">Persistent {{ t }}</b></button>
         </div>
-        <q-space /><code class="text-grey-6" style="font-size:11px">{{ DAMAGE_COLOR[t] }}</code>
+        <q-space /><div class="text-h6 text-weight-bold" :class="fxFor(choice.persistent, DAMAGE_COLOR[t]).cls.num" :style="fxFor(choice.persistent, DAMAGE_COLOR[t]).num">+8</div>
+        <code class="text-grey-6" style="font-size:11px">{{ DAMAGE_COLOR[t] }}</code>
       </div>
     </div>
     <div class="text-h6 q-mt-xl q-mb-sm">Overridden (no effect while another condition applies)</div>
     <div class="ep-pill row no-wrap items-stretch inline-flex" style="background:#9e9e9e;color:#1b1b1b"><button type="button" class="ep-pill__name"><b>Dazzled</b></button></div>
+    <div style="height:80px" />
   </div>
 </template>
