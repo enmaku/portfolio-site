@@ -18,6 +18,9 @@ import VariantB from '../../features/critcrafter/editor-prototype/VariantB.vue'
 import VariantC from '../../features/critcrafter/editor-prototype/VariantC.vue'
 import PickerModal from '../../features/critcrafter/editor-prototype/PickerModal.vue'
 import EditModDialog from '../../features/critcrafter/editor-prototype/EditModDialog.vue'
+import SpellPicker from '../../features/critcrafter/editor-prototype/SpellPicker.vue'
+import SlotTableDialog from '../../features/critcrafter/editor-prototype/SlotTableDialog.vue'
+import { sp } from '../../features/critcrafter/editor-prototype/spells.js'
 import HpDialog from '../../features/critcrafter/editor-prototype/HpDialog.vue'
 import InspectorPanel from '../../features/critcrafter/editor-prototype/InspectorPanel.vue'
 
@@ -55,6 +58,8 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     <PickerModal v-if="state.picking" :key="state.picking" />
     <InspectorPanel />
     <EditModDialog />
+    <SpellPicker v-if="sp.pickFor" :key="JSON.stringify(sp.pickFor)" />
+    <SlotTableDialog />
     <HpDialog />
   </div>
 </template>

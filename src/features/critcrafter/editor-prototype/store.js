@@ -324,7 +324,9 @@ export const RESTS = [
   { kind: '24h', label: '24 h', icon: 'hotel', text: 'Regain twice that HP, refill spell slots and focus, clear temp HP.' },
   { kind: 'extended', label: 'Extended', icon: 'night_shelter', text: 'A week of downtime: full HP, refill spell slots and focus, clear temp HP.' },
 ]
+import { spellsRest } from './spells.js'
 export function doRest(kind) {
+  spellsRest(kind)
   const per = Math.max(1, engine.value.mods.Con) * state.level
   if (kind === '8h') { hpHeal(per); state.hpTemp = 0 }
   else if (kind === '24h') { hpHeal(2 * per); state.hpTemp = 0 }

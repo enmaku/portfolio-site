@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import { EQUIP_ICON, RAISE_ICON } from './gearIcons.js'
 import { state, engine, fmt, MAX_HANDS, handsInUse, toggleGrip, toggleEquip, toggleRaise, todos, issues, slotStatus, STATUS_TEXT } from './store.js'
 import ReviewPanel from './ReviewPanel.vue'
+import SpellsRoot from './SpellsRoot.vue'
 const props = defineProps({ flow: Boolean, tabs: { type: Array, default: () => ['Weapons', 'Defense', 'Gear', 'Spells', 'Feats', 'Actions', 'Details'] } })
 const tab = ref(props.tabs[0])
 const e = engine
@@ -40,12 +41,7 @@ const e = engine
         <div class="cc-card q-mt-sm text-caption text-grey-5">AC {{ e.byKey.ac.value }}: tap the AC tile for the breakdown.</div>
       </q-tab-panel>
       <q-tab-panel name="Gear" class="q-pa-sm"><q-list dense separator><q-item v-for="g in e.gear" :key="g[0]"><q-item-section>{{ g[0] }}</q-item-section><q-item-section side>x{{ g[1] }}</q-item-section><q-item-section side><q-chip dense outline>Bulk {{ g[2] }}</q-chip></q-item-section></q-item></q-list></q-tab-panel>
-      <q-tab-panel name="Spells" class="q-pa-sm">
-        <div class="cc-card q-mb-sm"><b>Arcane prepared</b> · DC {{ e.byKey.spelldc.value }} · attack {{ fmt(e.byKey.spellatk.value) }}</div>
-        <div class="cc-label">Cantrips</div><div>{{ e.spells.cantrips.join(', ') }}</div>
-        <template v-for="(list, r) in e.spells.ranks" :key="r"><div class="cc-label q-mt-sm">Rank {{ r }} · {{ e.spells.slots[r] }} slots</div><div>{{ list.join(', ') }}</div></template>
-        <div class="text-caption text-grey-6 q-mt-sm">Illustrative list; the real one comes from the character's spell picks.</div>
-      </q-tab-panel>
+      <q-tab-panel name="Spells" class="q-pa-sm"><SpellsRoot /></q-tab-panel>
       <q-tab-panel name="Feats" class="q-pa-sm">
         <q-banner v-if="todos.length" dense rounded class="bg-warning text-black q-mb-sm">You have {{ todos.length }} unselected choices up to this level in your plan.</q-banner>
         <q-list dense separator><q-item v-for="f in e.featList" :key="f.slot.id" clickable @click="state.picking = f.slot.id"><q-item-section>{{ f.name || '— not selected —' }}</q-item-section>
