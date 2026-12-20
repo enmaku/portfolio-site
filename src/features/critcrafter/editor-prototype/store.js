@@ -74,7 +74,7 @@ function fill(slots, vals, imported) {
 
 export const state = reactive({ preset: 'levelup', level: 5, slots: [], overrides: [], diffs: [], history: [], future: [], picking: null, inspect: null, editing: null, hpCur: null, hpTemp: 0, hpDialog: false, gear: [], notice: '',
   // #666 conditions prototype: applied conditions per creature, pet HP, the 0 HP offer, hovered condition, HP dialog target.
-  conds: { self: [], companion: [], eidolon: [] }, petHp: { companion: null }, offer: null, condHover: null, hpWho: 'self', condPicker: null, condFocus: 0, boardWho: 'self', condVariant: 'A', refTabReq: null })
+  conds: { self: [], companion: [], eidolon: [] }, petHp: { companion: null }, offer: null, condHover: null, hpWho: 'self', condPicker: null, condFocus: 0, boardWho: 'self', condVariant: 'A', refTabReq: null, numStyle: 'fill' })
 
 export function loadPreset(name) {
   state.preset = name

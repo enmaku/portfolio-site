@@ -13,5 +13,10 @@ export function shown(who) {
 /** Pill background: the condition's own colour, grey while another condition overrides it. */
 export const condBg = (s) => (s.suppressedBy ? '#616161' : condColor(s.c))
 /** A number changed by conditions: coloured like its biggest condition. No boxes or outlines (owner: they overlap text). */
-export const condStyle = (row) => (row && row.condDelta && row.condColor ? { color: row.condColor } : {})
+export const strokeStyle = (color, w = 3) => ({ WebkitTextStroke: `${w}px ${color}`, paintOrder: 'stroke fill' })
+export const condStyle = (row) => {
+  if (!(row && row.condDelta && row.condColor)) return {}
+  // ?nums=stroke: normal text with an outline in the condition colour, instead of coloured text.
+  return state.numStyle === 'stroke' ? strokeStyle(row.condColor) : { color: row.condColor }
+}
 export const hover = (id) => { state.condHover = id }

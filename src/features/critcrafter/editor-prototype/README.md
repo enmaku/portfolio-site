@@ -125,7 +125,8 @@ and − at 1 removes it, and a red trash can at the far right of the header stri
 off-guard orange; persistent damage takes its damage type's colour), used by its pill and by every number it changes
 (AC, saves, skills, strikes, max HP, speed, pet stats, Breakdown lines): the number itself is coloured, with no boxes or hover outlines (they overlapped nearby text). Sickened is a bilious yellow-green so it does not read as a buff or healing. A number changed by **several** conditions
 currently takes the colour of the biggest penalty: a placeholder until the next prototype round decides how that looks.
-Rests stay rules-as-written (drained, doomed, fatigued, wounded) for now; the owner is weighing a time-passed tier.
+`?nums=stroke` shows the numbers with a 3px outline in the condition colour (white text) instead of coloured text; the swatch grid
+(`?swatches=1`) shows both. Rests stay rules-as-written (drained, doomed, fatigued, wounded) for now; the owner is weighing a time-passed tier.
 
 ## Still open (not decided by this prototype)
 

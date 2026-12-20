@@ -31,6 +31,7 @@ const route = useRoute(); const router = useRouter()
 const char = computed({ get: () => (['new', 'levelup', 'import'].includes(route.query.char) ? route.query.char : 'levelup'), set: (v) => setQ('char', v) })
 watch(char, (c) => loadPreset(c), { immediate: true })
 const COND = ['A', 'B', 'C']
+watch(() => route.query.nums, (v) => { state.numStyle = v === 'stroke' ? 'stroke' : 'fill' }, { immediate: true })
 watch(() => route.query.cond, (v) => { state.condVariant = COND.includes(v) ? v : 'A' }, { immediate: true })
 const cycle = (d) => setQ('cond', COND[(COND.indexOf(state.condVariant) + d + COND.length) % COND.length])
 const $q = useQuasar()
