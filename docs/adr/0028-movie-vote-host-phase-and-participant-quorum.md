@@ -12,4 +12,6 @@ Backward **voting** → **suggest** reopens **movie picks** and clears **ranking
 
 ## Suggest-only removal (ADR 0023 remainder)
 
+_Superseded by [ADR 0034](./0034-movie-vote-host-participant-removal-in-every-phase.md): removal is now available in every phase._
+
 **Host participant removal** and **clear guests** stay **suggest phase** only. Mid-vote disconnect no longer hard-blocks forever: the **host** can **force-finish voting** or move phases instead of ejecting mid-ballot.

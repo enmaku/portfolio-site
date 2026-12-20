@@ -62,13 +62,13 @@ Deduping overlapping **picks** into unique **ballot movies** ahead of ranking (T
 
 ### Host participant removal
 
-Host-only action, available during **suggest phase** only, that deletes a **guest** **participant** seat from the **room** (drafts, readiness, and any **ranking** for that seat are discarded) and ejects that **guest** from the session. Confirmation required. Rejoin after removal is a new seat (new **participant name** prompt)—not resume of the removed **participant id**. Does not apply to the **host participant seat**. During **voting phase**, **host participant removal** and **clear guests** are unavailable; a voter who disconnects mid-vote blocks automatic **results phase** advance unless the **host** uses **force-finish voting**.
+Host-only action, available in every **phase**, that deletes a **guest** **participant** seat from the **room** (drafts, readiness, and any **ranking** for that seat are discarded) and ejects that **guest** from the session. Confirmation required. Rejoin after removal is a new seat (new **participant name** prompt)—not resume of the removed **participant id**. Does not apply to the **host participant seat**. During **voting phase** it drops the seat from the voter set; if every remaining voter has already voted, the **room** advances to **results phase** on its own (ADR 0034).
 
-_Avoid_: Soft-mute or “drop from quorum only” as the trash action; allowing the **host** to remove their own seat this way; mid-vote host ejection as an escape hatch.
+_Avoid_: Soft-mute or “drop from quorum only” as the trash action; allowing the **host** to remove their own seat this way.
 
 ### Clear guests
 
-Host-only bulk **host participant removal** of every **guest** seat at once during **suggest phase**, with confirmation. The **host participant seat** remains. Unavailable during **voting phase** and **results phase**.
+Host-only bulk **host participant removal** of every **guest** seat at once, in any **phase**, with confirmation. The **host participant seat** remains.
 
 _Avoid_: “Clear users”; clearing the **host** with the guests.
 
@@ -134,7 +134,7 @@ _Avoid_: Counting incomplete **rankings**; treating **force-finish voting** as *
 
 ### Quorum controls
 
-Host-only section of the room hosting dialog (alongside the room code and hosting actions) listing each **participant** by **participant name**, with a **progress status** cue (nomination / ready / ballot—not connection online/offline), **host participant removal**, **clear guests**, and **host phase controls**. The list and progress cues stay visible through **voting phase**; remove actions are **suggest phase** only. The list is hidden in **results phase**. Every seat always counts toward **participant quorum**—no optional seats. Guests do not manage this list.
+Host-only section of the room hosting dialog (alongside the room code and hosting actions) listing each **participant** by **participant name**, with a **progress status** cue (nomination / ready / ballot—not connection online/offline), **host participant removal**, **clear guests**, and **host phase controls**. The list and remove actions are available in every **phase**; progress cues show during **suggest** and **voting phase** only. Every seat always counts toward **participant quorum**—no optional seats. Guests do not manage this list.
 
 _Avoid_: Exposing remove controls to guests; calling this a “user list”; relying on connection online/offline as the primary seat cue once **progress status** is shown; **quorum requirement** toggles.
 

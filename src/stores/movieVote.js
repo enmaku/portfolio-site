@@ -69,6 +69,8 @@ export const useMovieVoteStore = defineStore('movieVote', {
     /** @type {import('../features/movie-vote/votingMethod.js').VotingMethod} */
     votingMethod: DEFAULT_VOTING_METHOD,
     fullscreenEnabled: false,
+    /** Host's Debug mode choice (settings); persisted until turned off. */
+    debugModeEnabled: false,
     /** @type {MoviePick[]} */
     othersDraftPicks: [],
   }),
@@ -142,6 +144,10 @@ export const useMovieVoteStore = defineStore('movieVote', {
 
     setFullscreenEnabled(value) {
       this.fullscreenEnabled = Boolean(value)
+    },
+
+    setDebugModeEnabled(value) {
+      this.debugModeEnabled = Boolean(value)
     },
 
     /**
@@ -475,9 +481,11 @@ export const useMovieVoteStore = defineStore('movieVote', {
       'electionOutcome',
       'votingMethod',
       'fullscreenEnabled',
+      'debugModeEnabled',
     ],
     afterHydrate: (ctx) => {
       ctx.store.fullscreenEnabled = ctx.store.fullscreenEnabled === true
+      ctx.store.debugModeEnabled = ctx.store.debugModeEnabled === true
       migrateLegacyPersistedElectionOutcome(ctx.store)
     },
   },

@@ -59,3 +59,14 @@ test('pinia persist pick includes fullscreenEnabled', () => {
   assert.ok(pickBlock, 'expected movie vote persist pick list')
   assert.match(pickBlock[1], /['"]fullscreenEnabled['"]/)
 })
+
+test('debugModeEnabled survives room exit and soft reset, and is persisted', () => {
+  setActivePinia(createPinia())
+  const store = useMovieVoteStore()
+  seedSessionState(store)
+  store.setDebugModeEnabled(true)
+  store.resetForRoomExit()
+  store.resetSessionSoft()
+  assert.equal(store.debugModeEnabled, true)
+  assert.match(movieVoteStoreSource, /'debugModeEnabled',/)
+})

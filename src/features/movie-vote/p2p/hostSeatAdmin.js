@@ -2,7 +2,7 @@ import { HOST_PARTICIPANT_ID } from '../core.js'
 import { withGuestQuorum } from '../guestDraft.js'
 
 /**
- * Host-only suggest-phase quorum toggles and guest eject/clear.
+ * Host-only quorum toggles (suggest phase) and guest eject/clear (any phase, ADR 0034).
  *
  * @param {object} deps
  * @param {ReturnType<import('./movieVoteWireState.js').createMovieVoteWireState>} deps.wireState
@@ -19,6 +19,7 @@ import { withGuestQuorum } from '../guestDraft.js'
  *   removeParticipantFromVote: (pid: string) => void,
  * }} deps.getStore
  * @param {() => void} deps.tryCompileBallot
+ * @param {() => void} deps.tryFinishVoting
  * @param {() => void} deps.hostBroadcastState
  * @param {() => Promise<void>} deps.hostBroadcastStatePersist
  * @param {(participantId: string) => void} deps.cancelParticipantRemoval
@@ -26,9 +27,22 @@ import { withGuestQuorum } from '../guestDraft.js'
 export function createHostSeatAdmin(deps) {
   const { guestDrafts, stableIdToParticipant, activeGuestStableIds } = deps.wireState
 
+  function isActiveHost() {
+    return deps.isHostRole() && deps.getSessionPhase() === 'hosting'
+  }
+
   function canEditSuggestSeats() {
-    if (!deps.isHostRole() || deps.getSessionPhase() !== 'hosting') return false
-    return deps.getStore().phase === 'suggest'
+    return isActiveHost() && deps.getStore().phase === 'suggest'
+  }
+
+  /**
+   * After a seat is gone: re-check the ready gate (suggest) or whether every remaining voter
+   * has now voted (voting), then persist authority state.
+   */
+  async function afterSeatsRemoved() {
+    deps.tryCompileBallot()
+    deps.tryFinishVoting()
+    await deps.hostBroadcastStatePersist()
   }
 
   /**
@@ -84,18 +98,16 @@ export function createHostSeatAdmin(deps) {
    * @returns {Promise<void>}
    */
   async function removeGuestParticipant(participantId) {
-    if (!canEditSuggestSeats()) return
+    if (!isActiveHost()) return
     if (participantId === HOST_PARTICIPANT_ID) return
     await ejectGuestSeat(participantId)
-    deps.tryCompileBallot()
-    await deps.hostBroadcastStatePersist()
+    await afterSeatsRemoved()
   }
 
   async function clearGuestParticipants() {
-    if (!canEditSuggestSeats()) return
+    if (!isActiveHost()) return
     await Promise.all([...guestDrafts.keys()].map((pid) => ejectGuestSeat(pid)))
-    deps.tryCompileBallot()
-    await deps.hostBroadcastStatePersist()
+    await afterSeatsRemoved()
   }
 
   return {

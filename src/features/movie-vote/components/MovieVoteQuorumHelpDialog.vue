@@ -18,7 +18,10 @@
 
         <div class="text-subtitle2 q-mb-sm">Controls</div>
         <ul class="mv-quorum-help-list q-mb-md">
-          <li><strong>Trash</strong> — remove that guest (suggest phase only).</li>
+          <li>
+            <strong>Trash</strong> — remove that guest, at any stage. Removing someone who never voted
+            lets voting finish once everyone else has.
+          </li>
           <li><strong>Clear guests</strong> — remove every guest; you stay as host.</li>
           <li>
             <strong>Phase</strong> — move the room between suggest, voting, and results. Entering

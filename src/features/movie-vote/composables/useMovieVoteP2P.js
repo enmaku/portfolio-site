@@ -5,6 +5,9 @@
 import { computed } from 'vue'
 import {
   clearGuestParticipants,
+  debugModePreference,
+  roomDebugLogId,
+  setMovieVoteDebugMode,
   hostPhaseGoResults,
   hostPhaseGoVoting,
   hostPhaseReturnToSuggest,
@@ -48,6 +51,9 @@ import { promptAndJoinRoom } from './movieVoteNameEntry.js'
  *   hostPhaseGoResults: typeof hostPhaseGoResults,
  *   promptAndJoinRoom: typeof promptAndJoinRoom,
  *   roomAuthoritySeq: typeof roomAuthoritySeq,
+ *   roomDebugLogId: typeof roomDebugLogId,
+ *   debugModePreference: typeof debugModePreference,
+ *   setMovieVoteDebugMode: typeof setMovieVoteDebugMode,
  * }}
  */
 export function useMovieVoteP2P() {
@@ -76,5 +82,8 @@ export function useMovieVoteP2P() {
     hostPhaseGoResults,
     promptAndJoinRoom,
     roomAuthoritySeq,
+    roomDebugLogId,
+    debugModePreference,
+    setMovieVoteDebugMode,
   }
 }
