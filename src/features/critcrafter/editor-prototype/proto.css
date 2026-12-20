@@ -8,3 +8,12 @@
 .ep-vitals--row .ep-hero { grid-column:auto }
 .ep-vitals--row .q-item { min-height:26px }
 .ep-hero { flex-wrap:wrap }
+/* #666 conditions prototype */
+.ep-cond-hi { outline: 2px solid #ff8a65; outline-offset: 2px; border-radius: 4px }
+.ep-condbar { min-height: 40px; background: rgba(0,0,0,.18) }
+.ep-board { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:6px }
+.ep-tile { border:1px solid rgba(142,141,139,.3); border-radius:8px; padding:6px 8px; cursor:pointer; user-select:none; min-height:56px }
+.ep-tile:hover { border-color: rgba(255,255,255,.5) }
+.ep-tile--on { background:#bf360c; border-color:#ff8a65; color:#fff }
+.ep-tile--via { border-style:dashed; border-color:#ff8a65 }
+.ep-switcher { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:7000; background:#fff; color:#000; border-radius:24px; padding:2px 6px; box-shadow:0 4px 16px rgba(0,0,0,.5) }

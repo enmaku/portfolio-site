@@ -1,6 +1,14 @@
 <script setup>
 import { state, undo, redo, todos, issues } from './store.js'
 import SyncChip from './SyncChip.vue'
+import CondStrip from '../conditions-prototype/CondStrip.vue'
+import { shown, chipColor } from '../conditions-prototype/condUi.js'
+// #666: what "Add condition" does depends on the conditions variant (A picker dialog, B the sheet card's box, C the board tab).
+function addCondition() {
+  if (state.condVariant === 'A') state.condPicker = { who: 'self' }
+  else if (state.condVariant === 'B') state.condFocus++
+  else { state.boardWho = 'self'; state.refTabReq = 'Conditions' }
+}
 defineProps({ planToggle: Boolean })
 defineEmits(['plan'])
 </script>
@@ -14,8 +22,12 @@ defineEmits(['plan'])
       <q-toolbar-title class="text-subtitle1">Ysolde Vane <span class="text-grey-5">· Wizard {{ state.level }}</span></q-toolbar-title>
       <q-btn flat dense round icon="undo" :disable="!state.history.length" @click="undo"><q-tooltip>{{ state.history.length ? `Undo “${state.history[state.history.length - 1].label}”` : 'Nothing to undo' }}</q-tooltip></q-btn>
       <q-btn flat dense round icon="redo" :disable="!state.future.length" @click="redo"><q-tooltip>Redo</q-tooltip></q-btn>
-      <q-btn flat dense no-caps label="Add condition" class="q-mr-sm" />
+      <q-btn flat dense no-caps icon="add" label="Add condition" class="q-mr-sm" @click="addCondition" />
       <SyncChip />
+    </q-toolbar>
+    <q-toolbar v-if="state.condVariant === 'A' && state.conds.self.length" class="ep-condbar"><CondStrip who="self" /></q-toolbar>
+    <q-toolbar v-if="state.condVariant === 'C' && state.conds.self.length" class="ep-condbar cursor-pointer" @click="state.boardWho = 'self'; state.refTabReq = 'Conditions'">
+      <q-chip v-for="s in shown('self')" :key="s.label" dense :color="chipColor(s)" text-color="white" class="q-ma-none q-mr-xs">{{ s.label }}</q-chip>
     </q-toolbar>
     <slot />
   </q-header>

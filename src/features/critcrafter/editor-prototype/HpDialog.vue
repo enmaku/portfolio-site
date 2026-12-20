@@ -1,13 +1,17 @@
 <script setup>
 // HP entry, borrowed from the mobile viewer: Damage / Heal / Temp HP toggle, big number, keypad, Apply.
 import { ref, watch, onBeforeUnmount } from 'vue'
-import { state, curHp, maxHp, hpDamage, hpHeal, hpSetTemp, inspect } from './store.js'
+import { computed } from 'vue'
+import { state, inspect } from './store.js'
+import { applyHp, hpOf, whoName } from '../conditions-prototype/condActions.js'
+// #666: the dialog serves the character or the companion (state.hpWho), and offers dying when HP reaches 0.
+const hp = computed(() => hpOf(state.hpWho))
 const mode = ref('damage'); const entry = ref('')
 const key = (k) => { if (k === '⌫') entry.value = entry.value.slice(0, -1); else if (entry.value.length < 3) entry.value += k }
 function apply() {
   const n = parseInt(entry.value || '0', 10)
-  if (mode.value === 'damage') hpDamage(n); else if (mode.value === 'heal') hpHeal(n); else hpSetTemp(n)
   entry.value = ''; state.hpDialog = false
+  applyHp(state.hpWho, mode.value, n)
 }
 // Keyboard = the on-screen buttons: digits, Backspace, Enter (Apply), D/H/T pick the mode.
 function onKey(ev) {
@@ -27,8 +31,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
   <q-dialog v-model="state.hpDialog" @hide="entry = ''">
     <q-card class="tt-dialog-card" style="width:340px">
       <q-card-section>
-        <div class="row items-baseline"><div class="cc-label col">Hit points</div><q-btn flat dense no-caps size="sm" label="Max HP breakdown" @click="state.hpDialog = false; inspect('hp')" /></div>
-        <div class="text-h5 q-mb-sm">{{ curHp() }} / {{ maxHp() }}<span v-if="state.hpTemp" class="text-info"> +{{ state.hpTemp }} temp</span></div>
+        <div class="row items-baseline"><div class="cc-label col">Hit points · {{ whoName(state.hpWho) }}</div><q-btn flat dense no-caps size="sm" label="Max HP breakdown" @click="state.hpDialog = false; inspect(state.hpWho === 'self' ? 'hp' : 'pet:companion:hp')" /></div>
+        <div class="text-h5 q-mb-sm">{{ hp.cur }} / {{ hp.max }}<span v-if="hp.temp" class="text-info"> +{{ hp.temp }} temp</span></div>
         <q-btn-toggle v-model="mode" no-caps unelevated spread toggle-color="primary" color="dark" :options="[{ label: 'Damage', value: 'damage' }, { label: 'Heal', value: 'heal' }, { label: 'Temp HP', value: 'temp' }]" />
         <div class="text-h3 text-center q-my-sm" style="min-height:56px">{{ entry || '0' }}</div>
         <div class="row q-col-gutter-xs">

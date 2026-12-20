@@ -1,0 +1,100 @@
+// PROTOTYPE, THROWAWAY (#666). Play actions for conditions over the editor prototype's toy store. Every change goes
+// through the store's undo stack (one stack for edits and play actions, #661). Toasts go through state.notice.
+import { state, engine, commit, curHp, maxHp, hpDamage, hpHeal, hpSetTemp, doRest, PETS } from '../editor-prototype/store.js'
+import { BY_ID, condLabel, setCondition, removeCondition, restConditions, hpOffer, resolveActive, linesFor } from './conditions.js'
+
+export const WHO = [{ id: 'self', name: 'Ysolde' }, ...PETS.map((p) => ({ id: p.id, name: p.name }))]
+export const whoName = (who) => WHO.find((w) => w.id === who)?.name || who
+
+// ---- HP per creature (eidolon shares the character's) ----
+const petMax = () => engine.value.byKey['pet:companion:hp'].value
+export function hpOf(who) {
+  if (who === 'companion') { const m = petMax(); return { cur: state.petHp.companion == null ? m : Math.min(state.petHp.companion, m), max: m, temp: 0 } }
+  return { cur: curHp(), max: maxHp(), temp: state.hpTemp }
+}
+function setCur(who, n) { if (who === 'companion') state.petHp.companion = Math.max(0, n); else state.hpCur = Math.max(0, n) }
+
+/** Add, change (value 0 removes) a condition. Drained's HP loss happens here, on the increase only. */
+export function setCond(who, id, value, detail) {
+  const before = state.conds[who]
+  const old = before.find((c) => c.id === id && c.detail === (BY_ID[id].detail ? detail : undefined))
+  const next = setCondition(before, id, value, detail)
+  const now = next.find((c) => c.id === id && c.detail === (BY_ID[id].detail ? detail : undefined))
+  commit(now ? `${condLabel(now)} on ${whoName(who)}` : `${BY_ID[id].name} removed from ${whoName(who)}`)
+  const hpBefore = who === 'eidolon' ? null : hpOf(who)
+  state.conds[who] = next
+  if (id === 'drained' && who !== 'eidolon') {
+    const up = (now?.value || 0) - (old?.value || 0)
+    if (up > 0) {
+      const loss = up * engine.value.L
+      setCur(who, hpBefore.cur - loss)
+      state.notice = `Drained ${now.value}: ${whoName(who)} loses ${loss} HP; max HP ${hpBefore.max} → ${hpOf(who).max}`
+    } else if (!now || up < 0) state.notice = `Max HP back to ${hpOf(who).max}; current HP stays ${hpOf(who).cur}`
+  }
+  if (id === 'drained' && who === 'eidolon' && now) state.notice = 'The eidolon shares Ysolde\'s HP: its drained lowers its Fortitude only.'
+}
+export const stepCond = (who, c, d) => setCond(who, c.id, (c.value || 0) + d, c.detail)
+export function removeCond(who, c) {
+  commit(`${condLabel(c)} removed from ${whoName(who)}`)
+  state.conds[who] = removeCondition(state.conds[who], c)
+}
+
+/** HP change from the keypad, then the 0 HP offer (dying is offered, never applied by itself). */
+export function applyHp(who, mode, n) {
+  const before = hpOf(who).cur
+  commit(`${whoName(who)}: ${mode} ${n}`)
+  if (who === 'companion') {
+    const { cur, max } = hpOf(who)
+    state.petHp.companion = mode === 'damage' ? Math.max(0, cur - n) : mode === 'heal' ? Math.min(max, cur + n) : cur
+  } else if (mode === 'damage') hpDamage(n)
+  else if (mode === 'heal') hpHeal(n)
+  else hpSetTemp(n)
+  const offer = hpOffer(state.conds[who], before, hpOf(who).cur)
+  state.offer = offer ? { ...offer, who } : null
+}
+export function takeOffer(opt) {
+  const who = state.offer.who
+  commit(`${whoName(who)}: ${opt.label}`)
+  state.conds[who] = opt.apply(state.conds[who])
+  state.offer = null
+}
+
+/** A rest, one undo entry: HP, slots, focus, and what the rules say a rest does to conditions, all in one toast. */
+export function restAll(r) {
+  commit(`${r.label} rest`)
+  const hp0 = hpOf('self').cur
+  doRest(r.kind)
+  const healed = hpOf('self').cur - hp0
+  const parts = []
+  for (const w of WHO) {
+    if (w.id === 'companion' && r.kind !== 'refocus') {
+      const { cur, max } = hpOf('companion')
+      state.petHp.companion = r.kind === 'extended' ? max : Math.min(max, cur + (r.kind === '24h' ? 2 : 1) * engine.value.L * 2)
+    }
+    const full = r.kind === 'extended' || (w.id === 'eidolon' ? hpOf('self').cur === hpOf('self').max : hpOf(w.id).cur === hpOf(w.id).max)
+    const { list, changes, kept } = restConditions(state.conds[w.id], r.kind, { fullHpAfter: full })
+    state.conds[w.id] = list
+    if (r.kind === 'extended') { if (w.id === 'self') state.hpCur = maxHp(); if (w.id === 'companion') state.petHp.companion = petMax() }
+    if (changes.length || kept.length) parts.push(`${w.name}: ${[...changes, ...(kept.length ? [`kept ${kept.join(', ')}`] : [])].join('; ')}`)
+  }
+  const offer = hpOffer(state.conds.self, hp0, hpOf('self').cur)
+  state.offer = offer ? { ...offer, who: 'self' } : null
+  return { message: `${r.label}: ${r.text}${healed > 0 ? ` (+${healed} HP)` : ''}`, caption: parts.join(' · ') || 'No conditions to change.' }
+}
+
+/** Numbers a hypothetical condition list would change for `who`, versus now. For picker previews. */
+export function previewDelta(who, list) {
+  const act = resolveActive(list)
+  const ctx = { level: engine.value.L, sharedHp: who === 'eidolon' }
+  return engine.value.rows.filter((r) => r.who === who && r.target).map((r) => {
+    const d = linesFor(r.target, act, ctx).delta - r.condDelta
+    return { key: r.key, label: short(who, r.label), from: r.value, to: r.value + d, flat: r.flat }
+  }).filter((x) => x.from !== x.to)
+}
+/** Rows a directly applied condition (or what it implies) touches right now. */
+// `delta`: what this condition itself adds to the number; `outweighed`: all its lines there lose to a worse penalty.
+export const affectedBy = (who, rootId) => engine.value.rows.filter((r) => r.who === who && r.condIds.has(rootId)).map((r) => {
+  const own = r.lines.filter((l) => l.roots?.includes(rootId))
+  return { key: r.key, label: short(who, r.label), value: r.value, flat: r.flat, delta: own.filter((l) => !l.struck).reduce((t, l) => t + l.v, 0), outweighed: own.length > 0 && own.every((l) => l.struck), beatenBy: own.find((l) => l.struck)?.note?.replace("doesn't stack with ", '') }
+})
+const short = (who, label) => (who === 'self' ? label : label.replace(whoName(who) + ' ', ''))

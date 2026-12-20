@@ -7,12 +7,16 @@ import TopBar from './TopBar.vue'
 import SheetBits from './SheetBits.vue'
 import RefTabs from './RefTabs.vue'
 import PlanList from './PlanList.vue'
+import CondCard from '../conditions-prototype/CondCard.vue'
+import { state } from './store.js'
 const plan = ref(true)
 const $q = useQuasar()
 // Wide screens split the reference panel in two; below this it recombines into one tabbed column (tablets, small laptops).
 const split = computed(() => $q.screen.width >= 1600)
-const LEFT = ['Weapons', 'Defense', 'Gear']
-const RIGHT = ['Spells', 'Feats', 'Actions', 'Details']
+const LEFT = ['Weapons', 'Defense', 'Gear', 'Pets']
+// #666 variant C adds a Conditions tab at the front of the right half.
+const RIGHT = computed(() => [...(state.condVariant === 'C' ? ['Conditions'] : []), 'Spells', 'Feats', 'Actions', 'Details'])
+const ALL = computed(() => [...(state.condVariant === 'C' ? ['Conditions'] : []), ...LEFT, 'Spells', 'Feats', 'Actions', 'Details'])
 </script>
 <template>
   <q-layout container view="hHh lpR fFf" class="absolute-full">
@@ -24,14 +28,15 @@ const RIGHT = ['Spells', 'Feats', 'Actions', 'Details']
           <div class="column q-gutter-sm q-pa-sm" style="width:540px">
             <div class="cc-card"><SheetBits part="header" /></div>
             <div class="cc-card"><SheetBits part="vitals" /></div>
+            <div v-if="state.condVariant === 'B'" class="cc-card"><CondCard who="self" /></div>
             <div class="cc-card"><div class="cc-label">Skills</div><SheetBits part="skills" /></div>
           </div>
         </q-scroll-area>
         <template v-if="split">
           <q-scroll-area class="col" style="height:100%"><div class="q-pa-sm"><RefTabs :key="'l'" flow :tabs="LEFT" /></div></q-scroll-area>
-          <q-scroll-area class="col" style="height:100%"><div class="q-pa-sm"><RefTabs :key="'r'" flow :tabs="RIGHT" /></div></q-scroll-area>
+          <q-scroll-area class="col" style="height:100%"><div class="q-pa-sm"><RefTabs :key="'r' + RIGHT.length" flow :tabs="RIGHT" /></div></q-scroll-area>
         </template>
-        <q-scroll-area v-else class="col" style="height:100%"><div class="q-pa-sm"><RefTabs flow /></div></q-scroll-area>
+        <q-scroll-area v-else class="col" style="height:100%"><div class="q-pa-sm"><RefTabs :key="'all' + ALL.length" flow :tabs="ALL" /></div></q-scroll-area>
       </q-page>
     </q-page-container>
   </q-layout>

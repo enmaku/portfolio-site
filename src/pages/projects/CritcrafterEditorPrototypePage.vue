@@ -21,16 +21,24 @@ import SlotTableDialog from '../../features/critcrafter/editor-prototype/SlotTab
 import { sp } from '../../features/critcrafter/editor-prototype/spells.js'
 import HpDialog from '../../features/critcrafter/editor-prototype/HpDialog.vue'
 import InspectorPanel from '../../features/critcrafter/editor-prototype/InspectorPanel.vue'
+// #666 conditions prototype: ?cond=A|B|C picks where conditions live (A header strip + picker, B sheet card, C board tab).
+import CondPicker from '../../features/critcrafter/conditions-prototype/CondPicker.vue'
+import OfferDialog from '../../features/critcrafter/conditions-prototype/OfferDialog.vue'
+import CondSwitcher from '../../features/critcrafter/conditions-prototype/CondSwitcher.vue'
 
 const route = useRoute(); const router = useRouter()
 const char = computed({ get: () => (['new', 'levelup', 'import'].includes(route.query.char) ? route.query.char : 'levelup'), set: (v) => setQ('char', v) })
 watch(char, (c) => loadPreset(c), { immediate: true })
+const COND = ['A', 'B', 'C']
+watch(() => route.query.cond, (v) => { state.condVariant = COND.includes(v) ? v : 'A' }, { immediate: true })
+const cycle = (d) => setQ('cond', COND[(COND.indexOf(state.condVariant) + d + COND.length) % COND.length])
 const $q = useQuasar()
 watch(() => state.notice, (m) => { if (m) { $q.notify({ message: m, icon: 'backpack', timeout: 2200, position: 'top' }); state.notice = '' } })
 function setQ(k, v) { router.replace({ query: { ...route.query, [k]: v } }) }
 function onKey(e) {
-  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable) return
   if (e.key === 'Escape') { state.picking = null; state.inspect = null }
+  if (!state.hpDialog && !state.condPicker && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) cycle(e.key === 'ArrowLeft' ? -1 : 1)
 }
 onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
@@ -50,5 +58,8 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     <SpellPicker v-if="sp.pickFor" :key="JSON.stringify(sp.pickFor)" />
     <SlotTableDialog />
     <HpDialog />
+    <CondPicker />
+    <OfferDialog />
+    <CondSwitcher :current="state.condVariant" @cycle="cycle" />
   </div>
 </template>

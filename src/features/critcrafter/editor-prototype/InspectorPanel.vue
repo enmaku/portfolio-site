@@ -12,10 +12,21 @@ const row = computed(() => engine.value.byKey[state.inspect])
         <q-btn flat round dense icon="close" v-close-popup />
       </q-card-section>
       <q-card-section class="q-pt-sm">
-        <div v-for="(l, i) in row.lines" :key="i" class="row no-wrap" :class="l.override ? 'text-info' : ''"><span class="ep-num">{{ fmt(l.v) }}</span><span class="q-ml-sm text-grey-5">{{ l.label }}</span></div>
+        <!-- #666: condition lines in red with their bonus type; a penalty that doesn't stack is struck through and not summed; situational lines are listed apart. -->
+        <div v-for="(l, i) in row.lines" :key="i" class="row no-wrap items-baseline" :class="[l.override ? 'text-info' : '', l.cond && !l.struck ? 'text-red-3' : '', l.struck ? 'text-grey-7' : '']">
+          <span class="ep-num" :style="l.struck ? 'text-decoration:line-through' : ''">{{ fmt(l.v) }}</span>
+          <span class="q-ml-sm" :class="l.cond ? '' : 'text-grey-5'" :style="l.struck ? 'text-decoration:line-through' : ''">{{ l.label }}</span>
+          <span v-if="l.type && l.type !== 'untyped'" class="q-ml-xs text-caption text-grey-6">{{ l.type }}</span>
+          <span v-if="l.struck" class="q-ml-xs text-caption text-grey-6">· {{ l.note }}</span>
+        </div>
+        <div class="row no-wrap text-weight-bold q-mt-xs" style="border-top:1px solid rgba(142,141,139,.3)"><span class="ep-num">{{ row.flat ? row.value : fmt(row.value) }}</span><span class="q-ml-sm">Total</span></div>
+        <template v-if="row.situational?.length">
+          <div class="cc-label q-mt-sm">Situational, not included</div>
+          <div v-for="(sl, i) in row.situational" :key="'s' + i" class="text-caption text-grey-4">{{ sl.label }}</div>
+        </template>
       </q-card-section>
       <q-separator />
-      <q-card-actions align="right"><q-btn flat no-caps icon="edit" label="Edit modifier" @click="editMod(state.inspect); state.inspect = null" /></q-card-actions>
+      <q-card-actions align="right"><q-btn v-if="row.who === 'self'" flat no-caps icon="edit" label="Edit modifier" @click="editMod(state.inspect); state.inspect = null" /></q-card-actions>
     </q-card>
   </q-dialog>
 </template>

@@ -1,18 +1,23 @@
 <script setup>
 // The tabbed reference panel: Weapons, Defense, Gear, Spells, Feats, Actions, Details. What you use at the table.
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import PetsPanel from '../conditions-prototype/PetsPanel.vue'
+import CondBoard from '../conditions-prototype/CondBoard.vue'
 import { EQUIP_ICON, RAISE_ICON } from './gearIcons.js'
-import { state, engine, fmt, MAX_HANDS, handsInUse, toggleGrip, toggleEquip, toggleRaise, todos, issues, slotStatus, STATUS_TEXT } from './store.js'
+import { inspect, state, engine, fmt, MAX_HANDS, handsInUse, toggleGrip, toggleEquip, toggleRaise, todos, issues, slotStatus, STATUS_TEXT } from './store.js'
 import ReviewPanel from './ReviewPanel.vue'
 import SpellsRoot from './SpellsRoot.vue'
 const props = defineProps({ flow: Boolean, tabs: { type: Array, default: () => ['Weapons', 'Defense', 'Gear', 'Spells', 'Feats', 'Actions', 'Details'] } })
 const tab = ref(props.tabs[0])
+watch(() => state.refTabReq, (t) => { if (t && props.tabs.includes(t)) { tab.value = t; state.refTabReq = null } }, { immediate: true })
+const cls = (row) => [row.condDelta < 0 ? 'text-red-3' : row.condDelta > 0 ? 'text-green-3' : '', state.condHover && row.condIds.has(state.condHover) ? 'ep-cond-hi' : '']
 const e = engine
 </script>
 <template>
   <div class="column no-wrap" :style="flow ? '' : 'height:100%'">
     <q-tabs v-model="tab" dense align="left" active-color="primary" indicator-color="primary" narrow-indicator>
       <q-tab v-for="t in tabs" :key="t" :name="t" no-caps :label="t">
+        <q-badge v-if="t === 'Conditions' && state.conds.self.length + state.conds.companion.length + state.conds.eidolon.length" color="deep-orange-10" floating>{{ state.conds.self.length + state.conds.companion.length + state.conds.eidolon.length }}</q-badge>
         <q-badge v-if="t === 'Feats' && (todos.length || issues.length)" color="warning" text-color="black" floating>{{ todos.length + issues.length }}</q-badge>
         <q-badge v-if="t === 'Details' && state.diffs.length" color="warning" text-color="black" floating>{{ state.diffs.length }}</q-badge>
       </q-tab>
@@ -22,7 +27,7 @@ const e = engine
       <q-tab-panel name="Weapons" class="q-pa-sm">
         <div class="cc-label">Weapons · Hands {{ handsInUse() }}/{{ MAX_HANDS }}</div>
         <div v-for="w in e.weapons" :key="w.name" class="cc-card q-mb-sm" :style="w.item.on ? '' : 'opacity:.6'">
-          <div class="row items-center no-wrap"><div class="col text-weight-bold">{{ w.name }}</div><q-chip dense color="primary" text-color="white">Strike {{ fmt(w.atk) }}</q-chip>
+          <div class="row items-center no-wrap"><div class="col text-weight-bold">{{ w.name }}</div><q-chip dense clickable color="primary" text-color="white" @click="inspect(w.key)">Strike&nbsp;<span :class="cls(engine.byKey[w.key])">{{ fmt(w.atk) }}</span></q-chip>
             <span class="cc-hands row no-wrap items-center" :class="{ 'cc-hands--tap': w.item.versatile }" @click.stop="w.item.versatile && toggleGrip(w.item)"><q-icon v-if="w.item.versatile" name="swap_horiz" size="16px" class="q-mr-xs" /><q-icon v-for="i in w.item.grip" :key="i" name="pan_tool" size="20px" /></span>
             <span class="cc-equip row items-center justify-center" :class="{ 'cc-equip--on': w.item.on }" @click.stop="toggleEquip(w.item)"><q-icon :name="EQUIP_ICON.weapon" size="30px" /><q-tooltip>{{ w.item.on ? 'Held: tap to put away' : 'Tap to hold' }}</q-tooltip></span></div>
           <div>Damage {{ w.dmg }}</div><div class="text-caption text-grey-5">{{ w.traits.join(', ') }}</div></div>
@@ -53,6 +58,8 @@ const e = engine
         <div class="cc-label q-mt-sm">Basic</div><div class="text-grey-5">{{ e.basic.join(' · ') }}</div>
       </q-tab-panel>
       <q-tab-panel name="Details" class="q-pa-sm"><ReviewPanel /></q-tab-panel>
+      <q-tab-panel name="Pets" class="q-pa-sm"><PetsPanel /></q-tab-panel>
+      <q-tab-panel name="Conditions" class="q-pa-sm"><CondBoard /></q-tab-panel>
     </q-tab-panels>
   </div>
 </template>

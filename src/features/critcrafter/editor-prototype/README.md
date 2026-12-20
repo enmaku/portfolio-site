@@ -97,6 +97,28 @@ can be prepared more than once; spontaneous casters cast only at ranks they know
 spells; cantrips and focus spells auto-heighten to half level rounded up; innate spells use the listed rank.
 Prepared choices are build data; cast marks are table state (#661).
 
+## Conditions (in progress, #666)
+
+Prototype for [What do conditions look like in the editor and the viewer?](https://github.com/enmaku/portfolio-site/issues/666),
+desktop only (mobile gets its own map). Built on branch `prototype/critcrafter-conditions`. Open
+`/projects/critcrafter-editor-prototype?char=import&cond=A` and flip `cond` with the floating pill or ← →:
+
+- **A, header strip + picker:** chips under the top bar; "Add condition" opens a dialog (who, search with a trailing
+  value such as "fri 2", Common then A to Z, rules text, a preview of every number it would change). A chip opens a
+  menu with − / +, rules text, what it changes now, and a red trash can.
+- **B, sheet card:** a Conditions card in the sheet column under the vitals, added from an inline search box, values
+  stepped in place, rows expand for rules text.
+- **C, board tab:** a Conditions tab at the front of the reference area: who toggle, every condition as a toggle
+  tile (Common first), − / + on active valued tiles, (i) for detail; the header shows read-only chips.
+
+Shared by all three: numbers changed by a condition turn red (green for a bonus) and are outlined while their condition
+is hovered; the Breakdown lists condition lines with their type, strikes through a penalty that does not stack, and
+lists situational lines apart ("not included"); drained lowers max HP and takes HP on an increase (a toast says so);
+reaching 0 HP offers dying (hit, critical hit with wounded added, nonlethal), damage while dying offers more, and
+healing above 0 offers to clear dying with wounded + 1; a rest's toast lists what it did to conditions and what it
+kept; a toy Pets tab has an animal companion (own HP) and an eidolon (shared HP: its own drained changes no HP).
+Rules model: `src/features/critcrafter/conditions-prototype/conditions.js` (paraphrased Player Core, unverified).
+
 ## Still open (not decided by this prototype)
 
 The Gear tab has no equip controls yet; spells: undo for spell edits, how the export projects heightened and repeat

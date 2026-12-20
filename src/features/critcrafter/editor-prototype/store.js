@@ -1,6 +1,7 @@
 // PROTOTYPE, THROWAWAY (wayfinder ticket "What does the desktop editor's layout and flow look like").
 // Hand-fed, illustrative data and a toy engine. Not verified PF2e rules. In-memory only.
 import { reactive, computed } from 'vue'
+import { resolveActive, linesFor } from '../conditions-prototype/conditions.js'
 
 export const ABILS = ['Str', 'Dex', 'Con', 'Int', 'Wis', 'Cha']
 export const SK = { Acrobatics: 'Dex', Arcana: 'Int', Athletics: 'Str', Crafting: 'Int', Deception: 'Cha', Diplomacy: 'Cha', Intimidation: 'Cha', Medicine: 'Wis', Nature: 'Wis', Occultism: 'Int', Performance: 'Cha', Religion: 'Wis', Society: 'Int', Stealth: 'Dex', Survival: 'Wis', Thievery: 'Dex' }
@@ -71,7 +72,9 @@ function fill(slots, vals, imported) {
   }
 }
 
-export const state = reactive({ preset: 'levelup', level: 5, slots: [], overrides: [], diffs: [], history: [], future: [], picking: null, inspect: null, editing: null, hpCur: null, hpTemp: 0, hpDialog: false, gear: [], notice: '' })
+export const state = reactive({ preset: 'levelup', level: 5, slots: [], overrides: [], diffs: [], history: [], future: [], picking: null, inspect: null, editing: null, hpCur: null, hpTemp: 0, hpDialog: false, gear: [], notice: '',
+  // #666 conditions prototype: applied conditions per creature, pet HP, the 0 HP offer, hovered condition, HP dialog target.
+  conds: { self: [], companion: [], eidolon: [] }, petHp: { companion: null }, offer: null, condHover: null, hpWho: 'self', condPicker: null, condFocus: 0, boardWho: 'self', condVariant: 'A', refTabReq: null })
 
 export function loadPreset(name) {
   state.preset = name
@@ -82,6 +85,11 @@ export function loadPreset(name) {
   state.future = []
   state.picking = null
   state.inspect = null
+  state.conds = { self: [], companion: [], eidolon: [] }
+  state.petHp = { companion: null }
+  state.hpCur = null
+  state.hpTemp = 0
+  state.offer = null
   if (name === 'new') {
     state.level = 1
     state.slots = blankSlots(5)
@@ -110,16 +118,18 @@ export function loadPreset(name) {
   }
 }
 
-function snap() { return JSON.stringify({ s: state.slots.map((x) => [x.id, x.value, x.imported, x.ack]), o: state.overrides }) }
+// #666: play actions (conditions, HP, rests) share the undo stack with edits (#661), so the snapshot carries them.
+function snap() { return JSON.stringify({ s: state.slots.map((x) => [x.id, x.value, x.imported, x.ack]), o: state.overrides, c: state.conds, h: [state.hpCur, state.hpTemp, state.petHp] }) }
 function restore(j) {
-  const { s, o } = JSON.parse(j)
+  const { s, o, c, h } = JSON.parse(j)
+  state.conds = c; [state.hpCur, state.hpTemp, state.petHp] = h
   for (const [id, v, imp, ack] of s) {
     const x = state.slots.find((y) => y.id === id)
     x.value = v; x.imported = imp; x.ack = ack
   }
   state.overrides = o
 }
-function commit(label) {
+export function commit(label) {
   state.history.push({ label, before: snap() })
   state.future = []
 }
@@ -206,6 +216,10 @@ export function toggleEquip(g) {
 }
 export function toggleRaise(g) { if (!g.on) return; g.raised = !g.raised; if (g.raised) fitShield() }
 
+export const PETS = [
+  { id: 'companion', name: 'Ashfang', kind: 'Animal companion', sub: 'Young Wolf', ancHp: 6, str: 2, dex: 3, con: 2, wis: 1, attack: 'Jaws', dmg: '1d8+2 P', barding: false },
+  { id: 'eidolon', name: 'Eidolon', kind: 'Eidolon', sub: 'Dragon · from Summoner Dedication (toy)', sharedHp: true, str: 4, dex: 2, con: 1, wis: 0, attack: 'Jaws', dmg: '1d8+4 P' },
+]
 const SPELLS = {
   cantrips: ['Shield', 'Electric Arc', 'Detect Magic', 'Prestidigitation', 'Telekinetic Projectile'],
   ranks: { 1: ['Magic Missile', 'Grease', 'Sure Strike'], 2: ['Mirror Image', 'Invisibility', 'Web'], 3: ['Fireball', 'Haste'] },
@@ -231,20 +245,28 @@ export const engine = computed(() => {
   const ctx = { level: L, has, rank }
   const rows = []
   const byKey = {}
-  const add = (key, label, parts, extra = {}) => {
-    const ov = state.overrides.filter((o) => o.stat === label)
-    const lines = [...parts, ...ov.map((o) => ({ label: 'Custom modifier', v: o.delta, override: true }))]
-    const row = { key, label, value: lines.reduce((t, p) => t + p.v, 0), lines, ...extra }
+  const activeBy = { self: resolveActive(state.conds.self), companion: resolveActive(state.conds.companion), eidolon: resolveActive(state.conds.eidolon) }
+  // `target` (#666): what kind of number this is, so conditions know whether they apply. `who`: whose conditions.
+  const add = (key, label, parts, extra = {}, target = null, who = 'self', ctx = { level: L }) => {
+    const ov = who === 'self' ? state.overrides.filter((o) => o.stat === label) : []
+    const cl = target ? linesFor(target, activeBy[who], ctx) : { winners: [], losers: [], situational: [], delta: 0 }
+    const lines = [...parts, ...ov.map((o) => ({ label: 'Custom modifier', v: o.delta, override: true })),
+      ...cl.winners.map((w) => ({ label: w.label, v: w.amount, type: w.type, cond: w.cond, roots: w.roots })),
+      ...cl.losers.map((w) => ({ label: w.label, v: w.amount, type: w.type, cond: w.cond, roots: w.roots, struck: true, note: `doesn't stack with ${w.beatenBy}` }))]
+    const condIds = new Set([...cl.winners, ...cl.losers, ...cl.situational].flatMap((x) => x.roots))
+    const row = { key, label, value: lines.filter((l) => !l.struck).reduce((t, p) => t + p.v, 0), lines, situational: cl.situational, condDelta: cl.delta, condIds, target, who, flat: !!target && ['ac', 'dc', 'maxhp', 'speed'].includes(target.kind), ...extra }
     rows.push(row); byKey[key] = row
     return row
   }
+  const tg = (kind, abil, ...tags) => ({ kind, abil, tags })
   const hasAnc = state.slots.find((x) => x.id === 'anc')?.value
   const toughness = has('Toughness') ? L : 0
   add('hp', 'Max HP', [
     { label: 'Ancestry', v: hasAnc ? 8 : 0 },
     { label: `Class (6 + Con ${sg(mods.Con)}) x ${L}`, v: (6 + mods.Con) * L },
     ...(toughness ? [{ label: 'Toughness', v: toughness }] : []),
-  ])
+  ], {}, tg('maxhp', null))
+  add('speed', 'Speed', [{ label: 'Human', v: 25 }], {}, tg('speed', null))
   {
     const body = state.gear.find((g) => g.kind === 'armor' && g.on)
     const sh = state.gear.find((g) => g.kind === 'shield' && g.on && g.raised)
@@ -253,30 +275,51 @@ export const engine = computed(() => {
     const parts = [{ label: 'Base', v: 10 }, { label: 'Dex', v: worn ? Math.min(mods.Dex, 4) : mods.Dex }, { label: 'Level', v: trained ? L : 0 }, { label: worn ? (trained ? `${worn.name} (trained)` : `${worn.name} (untrained)`) : 'Unarmored (trained)', v: trained ? 2 : 0 }]
     if (worn) parts.push({ label: 'Armor item bonus', v: worn.ac })
     if (sh) parts.push({ label: `${sh.name} raised`, v: sh.ac })
-    add('ac', 'Armor Class', parts)
+    add('ac', 'Armor Class', parts, {}, tg('ac', 'dex'))
   }
-  add('fort', 'Fortitude', [{ label: 'Con', v: mods.Con }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 })
-  add('ref', 'Reflex', [{ label: 'Dex', v: mods.Dex }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 })
-  add('will', 'Will', [{ label: 'Wis', v: mods.Wis }, { label: 'Level', v: L }, { label: 'Expert', v: 4 }], { rank: 4 })
-  add('perc', 'Perception', [{ label: 'Wis', v: mods.Wis }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 })
-  add('init', 'Initiative', [{ label: 'Perception', v: mods.Wis + L + 2 }])
-  add('spelldc', 'Spell DC', [{ label: 'Base', v: 10 }, { label: 'Int', v: mods.Int }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 })
-  add('spellatk', 'Spell attack', [{ label: 'Int', v: mods.Int }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 })
+  add('fort', 'Fortitude', [{ label: 'Con', v: mods.Con }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 }, tg('check', 'con', 'save', 'fortitude'))
+  add('ref', 'Reflex', [{ label: 'Dex', v: mods.Dex }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 }, tg('check', 'dex', 'save', 'reflex'))
+  add('will', 'Will', [{ label: 'Wis', v: mods.Wis }, { label: 'Level', v: L }, { label: 'Expert', v: 4 }], { rank: 4 }, tg('check', 'wis', 'save', 'will'))
+  add('perc', 'Perception', [{ label: 'Wis', v: mods.Wis }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 }, tg('check', 'wis', 'perception'))
+  add('init', 'Initiative', [{ label: 'Perception', v: mods.Wis + L + 2 }], {}, tg('check', 'wis', 'initiative'))
+  add('spelldc', 'Spell DC', [{ label: 'Base', v: 10 }, { label: 'Int', v: mods.Int }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 }, tg('dc', 'int', 'spell'))
+  add('spellatk', 'Spell attack', [{ label: 'Int', v: mods.Int }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 }, tg('check', 'int', 'spell', 'attack'))
+  add('classdc', 'Class DC', [{ label: 'Base', v: 10 }, { label: 'Int', v: mods.Int }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 }, tg('dc', 'int', 'classdc'))
   const skills = SKILLS.map((name) => {
     const r = rank(name)
-    const row = add('sk:' + name, name, [{ label: SK[name], v: mods[SK[name]] }, { label: 'Level', v: r ? L : 0 }, { label: `Rank ${RANK_LETTER[r]}`, v: r }], { rank: r, abil: SK[name] })
+    const row = add('sk:' + name, name, [{ label: SK[name], v: mods[SK[name]] }, { label: 'Level', v: r ? L : 0 }, { label: `Rank ${RANK_LETTER[r]}`, v: r }], { rank: r, abil: SK[name] }, tg('check', SK[name].toLowerCase(), 'skill', name.toLowerCase()))
     return row
   })
   const weapons = WEAPONS.map((w) => {
     const item = state.gear.find((g) => g.name === w.name)
     const a = w.finesse ? Math.max(mods.Str, mods.Dex) : mods[w.abil]
-    const atk = L + 2 + a
-    const dmgBonus = w.melee ? mods.Str : 0
+    const useAbil = w.finesse ? (mods.Dex >= mods.Str ? 'Dex' : 'Str') : w.abil
+    const r = add('w:' + w.name, `${w.name} Strike`, [{ label: useAbil, v: a }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], {}, tg('check', useAbil.toLowerCase(), 'attack', w.melee ? 'melee' : 'ranged'))
+    const atk = r.value
+    const enf = activeBy.self.find((c) => c.id === 'enfeebled' && !c.suppressedBy)
+    const dmgBonus = (w.melee ? mods.Str : 0) - (enf && w.melee ? enf.value : 0)
     const die = w.name === 'Staff' && item?.grip === 2 ? '1d8' : w.die
-    return { ...w, item, atk, dmg: `${die}${dmgBonus ? sg(dmgBonus) : ''} ${w.type}`, lines: [{ label: w.finesse ? 'Dex or Str' : w.abil, v: a }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }] }
+    return { ...w, item, atk, key: 'w:' + w.name, dmg: `${die}${dmgBonus ? sg(dmgBonus) : ''} ${w.type}`, lines: r.lines }
   })
   const featList = act.filter((x) => x.kind === 'feat').map((x) => ({ slot: x, name: x.value, cat: x.cat, level: x.level, act: FEAT_ACTS[x.value] || null }))
-  return { scores, mods, rows, byKey, skills, weapons, ctx, spells: SPELLS, gear: GEAR, basic: BASIC_ACTIONS, featList, L }
+  // #666 toy pets: an animal companion (own HP, own conditions) and an eidolon (own conditions, HP shared with the character).
+  const pets = PETS.map((p) => {
+    const who = p.id
+    const lvl = L
+    const pre = (k) => `pet:${who}:${k}`
+    const ctx = { level: lvl, sharedHp: !!p.sharedHp }
+    const hp = p.sharedHp ? byKey.hp : add(pre('hp'), `${p.name} max HP`, [{ label: 'Ancestry HP', v: p.ancHp }, { label: `Companion HP (6 × level ${lvl})`, v: 6 * lvl }, { label: `Con × level`, v: p.con * lvl }], {}, tg('maxhp', null), who, ctx)
+    const st = {
+      ac: add(pre('ac'), `${p.name} AC`, [{ label: 'Base', v: 10 }, { label: 'Dex', v: p.dex }, { label: 'Level', v: lvl }, { label: 'Trained', v: 2 }, ...(p.barding ? [{ label: 'Barding', v: 1 }] : [])], {}, tg('ac', 'dex'), who, ctx),
+      fort: add(pre('fort'), `${p.name} Fortitude`, [{ label: 'Con', v: p.con }, { label: 'Level', v: lvl }, { label: 'Trained', v: 2 }], {}, tg('check', 'con', 'save', 'fortitude'), who, ctx),
+      ref: add(pre('ref'), `${p.name} Reflex`, [{ label: 'Dex', v: p.dex }, { label: 'Level', v: lvl }, { label: 'Trained', v: 2 }], {}, tg('check', 'dex', 'save', 'reflex'), who, ctx),
+      will: add(pre('will'), `${p.name} Will`, [{ label: 'Wis', v: p.wis }, { label: 'Level', v: lvl }, { label: 'Trained', v: 2 }], {}, tg('check', 'wis', 'save', 'will'), who, ctx),
+      perc: add(pre('perc'), `${p.name} Perception`, [{ label: 'Wis', v: p.wis }, { label: 'Level', v: lvl }, { label: 'Trained', v: 2 }], {}, tg('check', 'wis', 'perception'), who, ctx),
+      atk: add(pre('atk'), `${p.name} ${p.attack}`, [{ label: 'Str', v: p.str }, { label: 'Level', v: lvl }, { label: 'Trained', v: 2 }], {}, tg('check', 'str', 'attack', 'melee'), who, ctx),
+    }
+    return { ...p, hp, st }
+  })
+  return { scores, mods, rows, byKey, skills, weapons, ctx, spells: SPELLS, gear: GEAR, basic: BASIC_ACTIONS, featList, L, pets, activeBy }
 })
 
 export function optionsFor(sl, cat) {
