@@ -8,8 +8,10 @@ It is kept in the codebase on purpose: it embodies many small design decisions (
 are expensive to rediscover. The real editor should **lift components and layout from here**, replacing the toy
 store and engine with the real ones. It is not wired into navigation and must not ship to users as-is.
 
-Run it: `npm run dev`, then open `/projects/critcrafter-editor-prototype?variant=A&char=levelup`
-(`variant` A/B/C, `char` new/levelup/import; arrow keys cycle variants; Escape closes dialogs). Everything is
+Run it: `npm run dev`, then open `/projects/critcrafter-editor-prototype?char=import` (`char` new/levelup/import;
+Escape closes dialogs; the Spells tab is the spellcasting prototype). The page always shows Variant A: the A/B/C
+switcher was removed during #662. `VariantB.vue` and `VariantC.vue` stay as the record of the rejected layouts
+(restore the switcher from commit `41ce380` to view them). Everything is
 Quasar 2 plus the viewer's `critcrafter.css`, so it looks like the rest of the site.
 
 ## What is real and what is a toy
