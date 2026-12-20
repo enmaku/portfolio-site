@@ -2,6 +2,7 @@
 import { state, undo, redo, todos, issues } from './store.js'
 import SyncChip from './SyncChip.vue'
 import CondStrip from '../conditions-prototype/CondStrip.vue'
+import { clearConds } from '../conditions-prototype/condActions.js'
 import { shown, condBg } from '../conditions-prototype/condUi.js'
 // #666: what "Add condition" does depends on the conditions variant (A picker dialog, B the sheet card's box, C the board tab).
 function addCondition() {
@@ -25,7 +26,9 @@ defineEmits(['plan'])
       <q-btn flat dense no-caps icon="add" label="Add condition" class="q-mr-sm" @click="addCondition" />
       <SyncChip />
     </q-toolbar>
-    <q-toolbar v-if="state.condVariant === 'A' && state.conds.self.length" class="ep-condbar"><CondStrip who="self" /></q-toolbar>
+    <q-toolbar v-if="state.condVariant === 'A' && state.conds.self.length" class="ep-condbar"><CondStrip who="self" /><q-space />
+      <q-btn flat round dense icon="delete" color="negative" aria-label="Remove all conditions" @click="clearConds('self')"><q-tooltip>Remove all conditions</q-tooltip></q-btn>
+    </q-toolbar>
     <q-toolbar v-if="state.condVariant === 'C' && state.conds.self.length" class="ep-condbar cursor-pointer" @click="state.boardWho = 'self'; state.refTabReq = 'Conditions'">
       <q-chip v-for="s in shown('self')" :key="s.label" dense :style="{ background: condBg(s), color: '#fff' }" class="q-ma-none q-mr-xs">{{ s.label }}</q-chip>
     </q-toolbar>

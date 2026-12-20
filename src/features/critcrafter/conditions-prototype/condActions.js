@@ -98,3 +98,12 @@ export const affectedBy = (who, rootId) => engine.value.rows.filter((r) => r.who
   return { key: r.key, label: short(who, r.label), value: r.value, flat: r.flat, delta: own.filter((l) => !l.struck).reduce((t, l) => t + l.v, 0), outweighed: own.length > 0 && own.every((l) => l.struck), beatenBy: own.find((l) => l.struck)?.note?.replace("doesn't stack with ", '') }
 })
 const short = (who, label) => (who === 'self' ? label : label.replace(whoName(who) + ' ', ''))
+
+/** Remove every condition from one creature: one undo entry, and a toast that says Undo brings them back. */
+export function clearConds(who) {
+  const n = state.conds[who].length
+  if (!n) return
+  commit(`All conditions removed from ${whoName(who)}`)
+  state.conds[who] = []
+  state.notice = `Removed ${n} condition${n === 1 ? '' : 's'} from ${whoName(who)}. Undo brings them back.`
+}
