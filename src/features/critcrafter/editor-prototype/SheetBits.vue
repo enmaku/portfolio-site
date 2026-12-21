@@ -1,8 +1,9 @@
 <script setup>
 import CondNum from '../conditions-prototype/CondNum.vue'
+import RankDot from '../levelup-prototype/RankDot.vue'
 // The always-visible reference sheet pieces. `part` picks one: header | vitals | skills. All Quasar components.
 import { useQuasar } from 'quasar'
-import { state, engine, fmt, inspect, curHp, maxHp, RESTS, setLevel, RANK_LETTER, slotText } from './store.js'
+import { state, engine, fmt, inspect, curHp, maxHp, RESTS, setLevel, slotText } from './store.js'
 import { restAll } from '../conditions-prototype/condActions.js'
 defineProps({ part: { type: String, required: true } })
 const e = engine
@@ -35,7 +36,7 @@ const open = (id) => { state.picking = id }
     <div class="full-width"><div class="cc-label">Rest</div><div class="row no-wrap cc-rests"><q-btn v-for="r in RESTS" :key="r.kind" unelevated no-caps dense class="cc-step cc-rest col" :label="r.label" @click="rest(r)" /></div></div>
     </div>
     <q-list dense class="cc-card q-pa-xs">
-      <q-item v-for="k in ['fort', 'ref', 'will']" :key="k" clickable dense @click="inspect(k)"><q-item-section avatar><q-avatar size="20px" :color="e.byKey[k].rank > 2 ? 'primary' : 'deep-orange-9'" text-color="white" font-size="11px">{{ RANK_LETTER[e.byKey[k].rank] }}</q-avatar></q-item-section><q-item-section side class="ep-num" :class="[e.byKey[k].lines.some((l) => l.override) ? 'text-info' : '']"><CondNum :row="e.byKey[k]">{{ fmt(e.byKey[k].value) }}</CondNum></q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section></q-item>
+      <q-item v-for="k in ['fort', 'ref', 'will']" :key="k" clickable dense @click="inspect(k)"><q-item-section avatar><RankDot :rank="e.byKey[k].rank" /></q-item-section><q-item-section side class="ep-num" :class="[e.byKey[k].lines.some((l) => l.override) ? 'text-info' : '']"><CondNum :row="e.byKey[k]">{{ fmt(e.byKey[k].value) }}</CondNum></q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section></q-item>
     </q-list>
     <q-list dense class="cc-card q-pa-xs">
       <q-item v-for="k in ['perc', 'init', 'spelldc', 'spellatk', 'classdc']" :key="k" clickable dense @click="inspect(k)"><q-item-section side class="ep-num"><CondNum :row="e.byKey[k]">{{ e.byKey[k].flat ? e.byKey[k].value : fmt(e.byKey[k].value) }}</CondNum></q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section></q-item>
@@ -43,7 +44,7 @@ const open = (id) => { state.picking = id }
   </div>
   <q-list v-else dense class="cc-list">
     <q-item v-for="sk in e.skills" :key="sk.key" clickable dense @click="inspect(sk.key)">
-      <q-item-section avatar><q-avatar size="20px" :color="sk.rank ? 'deep-orange-9' : 'grey-8'" text-color="white" font-size="11px">{{ RANK_LETTER[sk.rank] }}</q-avatar></q-item-section>
+      <q-item-section avatar><RankDot :rank="sk.rank" /></q-item-section>
       <q-item-section side class="ep-num" :class="[sk.lines.some((l) => l.override) ? 'text-info' : '']"><CondNum :row="sk">{{ fmt(sk.value) }}</CondNum></q-item-section>
       <q-item-section>{{ sk.label }}</q-item-section><q-item-section side class="text-caption">{{ sk.abil }}</q-item-section>
     </q-item>

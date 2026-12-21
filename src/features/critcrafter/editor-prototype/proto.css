@@ -53,12 +53,13 @@
 .ep-fix:hover { background:rgba(255,255,255,.06) }
 .q-btn.ep-preboost { outline: 2px solid var(--q-positive) !important; outline-offset: 1px }
 .ep-unreached { opacity: .45 }
-/* #664 skill rank ladder */
-.ep-ranks { display:grid; grid-template-columns:120px repeat(5, 1fr) 68px; gap:3px; align-items:center }
-.ep-ranks--compact { grid-template-columns:100px repeat(5, 1fr) 56px }
-.ep-rank { height:22px; line-height:20px; font-size:11px; text-align:center; border-radius:4px; border:1px solid transparent; background:rgba(142,141,139,.14); white-space:nowrap; overflow:hidden }
-.ep-rank--past { background:rgba(142,141,139,.45) }
-.ep-rank--now { background:rgba(142,141,139,.45); color:#fff; font-weight:600 }
-.ep-rank--can { background:transparent; border:1px dashed rgba(33,186,69,.6); color:rgba(120,210,140,.8) }
-.ep-rank--new { background:var(--q-positive); color:#06210c; font-weight:700 }
-.ep-rankrow--on { background:rgba(33,186,69,.10) }
+/* #664 rank circles (sheet and skill picker) */
+.ep-dot { --c:#616161; --t:#fff; display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:700; line-height:1; border:1px solid var(--c); background:var(--c); color:var(--t) }
+.ep-dot--2 { --c:#9c4a1a }
+.ep-dot--4 { --c:#d4600f }
+.ep-dot--6 { --c:#ff8000; --t:#1b1b1b }
+.ep-dot--8 { --c:#ffb521; --t:#1b1b1b }
+.ep-dot--off { background:transparent; border-color:rgba(142,141,139,.25); color:rgba(142,141,139,.45) }
+.ep-dot--can { background:transparent; border:1px dashed #fff; color:#ddd }
+.ep-dot--new { box-shadow:0 0 0 2px #1d1d1d, 0 0 0 4px #fff }
+.ep-ladder { display:grid; grid-template-columns:130px repeat(5, 28px) 1fr; gap:4px; align-items:center }
