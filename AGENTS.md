@@ -72,6 +72,10 @@ Issues live in this repo's GitHub Issues (`gh` CLI). See `docs/agents/issue-trac
 
 Canonical roles map 1:1 to tracker labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
 
+### Friction log
+
+Repeated agent mistakes in this repo (icon fonts in prototypes, worktree dev servers): read before prototyping or tooling work, and append when a repo assumption fails. See `docs/agents/friction-log.md`.
+
 ### Domain docs
 
 Multi-context layout: root `CONTEXT-MAP.md` points at per-context `CONTEXT.md` files; ADRs in `docs/adr/`. See `docs/agents/domain.md`.

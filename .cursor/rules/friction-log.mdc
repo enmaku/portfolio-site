@@ -1,0 +1,32 @@
+---
+description: Repo friction log; read before prototyping, worktree dev servers or tooling work, and append when a repo-specific assumption fails
+alwaysApply: true
+---
+
+# Repo friction log
+
+Agents keep repeating the same mistakes in this repo. The full, dated record with causes is
+[`docs/agents/friction-log.md`](../../docs/agents/friction-log.md).
+
+## Quick rules (detail and reasons in the log)
+
+- **Material icons:** prototypes in a worktree with a symlinked `node_modules` serve no icon fonts
+  (Vite 403), so icon names render as text. Before the first `quasar dev` there, set
+  `viteConf.server.fs = { strict: false }` and `devServer.open: false` in that worktree's
+  `quasar.config.js`, and leave the edit uncommitted. Check every icon name exists in
+  `node_modules/@quasar/extras/material-icons/icons.json` (`"mat<PascalCaseName>"`): the site loads
+  Material **Icons**, not the Material **Symbols** shown on fonts.google.com. A screenshot must show
+  glyphs, not words, before the owner sees it. (Entry 1.)
+
+## Maintaining the log
+
+- **Before** building a prototype, starting a dev server from a worktree, or other work that leans on
+  this repo's tooling, skim the log.
+- **When something fails because of a wrong assumption about this repo** (its framework, config, dev
+  setup, worktrees, Firebase, test runner, workflow), add a numbered entry to the log before finishing
+  the task, unprompted: symptom, cause, why it repeats, fix. If the entry yields a rule every session
+  needs, add a one-line quick rule here too.
+- Machine-level friction (zsh, BSD tools, missing CLIs) goes in the global
+  `~/.claude/docs/system-friction-log.md`.
+- Keep entries short and concrete, newest last. Remove or correct an entry only when it is proven wrong
+  or the underlying problem is fixed in the repo.

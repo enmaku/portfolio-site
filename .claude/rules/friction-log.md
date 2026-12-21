@@ -1,0 +1,1 @@
+../../.cursor/rules/friction-log.mdc
