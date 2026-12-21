@@ -196,7 +196,7 @@ Shared by all three:
   slot stays, orphaned and flagged, an empty one disappears.
 - Going down a level keeps every pick (they become planned again). Levels past the next fold into one "Planned" row.
 - **Picker over the full-size catalogue** (2,908 entries; a few dozen hand-written, the rest generated filler): search over
-  names, traits and text; Show ineligible (off), Show higher-level, level range, traits, book, sort; the reason on each
+  names, traits and text; Show ineligible (off), Show higher-level, traits, book, sort; the reason on each
   ineligible row; prerequisites with repairs and "Needed by" in the detail pane; virtual scrolling; arrows, Enter,
   Shift+Enter (forward), `/`. Eligibility for every entry is worked out once per open (about 50 ms) and filtering
   takes about 1 ms, shown in the picker.

@@ -15,7 +15,7 @@ const t0 = performance.now()
 const all = candidates(sl.value) // once per open: eligibility at the slot's level
 const buildMs = Math.round(performance.now() - t0)
 const tab = ref('slot'); const q = ref(''); const showBad = ref(false); const showHigh = ref(false)
-const traits = ref([]); const srcs = ref([]); const sort = ref('level'); const lvl = ref({ min: 1, max: sl.value?.level || 1 })
+const traits = ref([]); const srcs = ref([]); const sort = ref('level')
 const staged = ref(valNow(sl.value) || null)
 const initial = staged.value
 const TRAIT_OPTS = [...new Set(all.flatMap((e) => e.traits))].sort()
@@ -30,7 +30,7 @@ const res = computed(() => {
     if (!showHigh.value && e.status === 'high') return false
     // Site standard: ineligible entries stay hidden until asked for. The current pick is always listed, even when flagged.
     if (!showBad.value && !['ok', 'unchecked', 'high'].includes(e.status) && e.name !== initial) return false
-    if (isFeat.value && (e.lvl < lvl.value.min || e.lvl > (showHigh.value ? 20 : lvl.value.max))) return false
+    if (isFeat.value && !showHigh.value && e.lvl > sl.value.level) return false
     if (traits.value.length && !traits.value.every((x) => e.traits.includes(x))) return false
     if (srcs.value.length && !srcs.value.includes(e.src)) return false
     if (needle && !(e.name.toLowerCase().includes(needle) || e.traits.some((x) => x.toLowerCase() === needle) || (e.fx || '').toLowerCase().includes(needle))) return false
@@ -78,7 +78,6 @@ const statusIcon = (c) => (c.ok === true ? 'check_circle' : c.ok === false ? 'wa
       <div v-if="isFeat" class="row items-center q-px-md q-pt-sm q-gutter-sm">
         <q-toggle v-model="showBad" dense label="Show ineligible" />
         <q-toggle v-model="showHigh" dense label="Show higher-level" />
-        <div class="row items-center no-wrap" style="width:220px"><span class="text-caption text-grey-5 q-mr-sm">Level</span><q-range v-model="lvl" :min="1" :max="sl.level" :step="1" label snap dense class="col" :disable="sl.level === 1" /></div>
         <q-select v-model="traits" :options="traitOpts" multiple use-chips use-input dense outlined options-dense label="Traits" style="min-width:180px;max-width:320px" @filter="filterTraits" />
         <q-select v-model="srcs" :options="['PC1', 'PC2', 'GMC']" multiple dense outlined options-dense label="Book" style="width:110px" />
         <q-btn-toggle v-model="sort" dense no-caps unelevated toggle-color="primary" color="grey-9" :options="[{ label: 'Level ↓', value: 'level' }, { label: 'Level ↑', value: 'levelUp' }, { label: 'A–Z', value: 'name' }]" />
