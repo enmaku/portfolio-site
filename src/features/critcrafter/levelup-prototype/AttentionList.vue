@@ -1,21 +1,14 @@
 <script setup>
 // PROTOTYPE (#664) variant A: changes apply at once; anything they break lands in a "Needs attention" list at the top of
-// the planner, each with its reason and one-click repairs. A new character gets a "Start here" line instead of a wizard.
+// the planner, each with its reason and one-click repairs.
 import { computed } from 'vue'
 import { state } from '../editor-prototype/store.js'
 import { analysis, statusOf, valNow, ackPick, removeOrphan } from './build.js'
 const byId = (id) => state.slots.find((s) => s.id === id)
 const items = computed(() => state.slots.filter((s) => ['unmet', 'unchecked', 'shaky', 'orphan-empty'].includes(statusOf(s))).map((s) => ({ s, a: analysis.value[s.id] })))
-const firstOpen = computed(() => state.slots.find((s) => s.level <= state.level && statusOf(s) === 'todo'))
-const creating = computed(() => !valNow(byId('anc')) || !valNow(byId('cls')))
 </script>
 <template>
   <div>
-    <div v-if="creating && firstOpen" class="cc-card q-ma-sm">
-      <div class="text-weight-bold">New character</div>
-      <div class="text-caption text-grey-5 q-mb-sm">Pick level 1 top to bottom with Forward; the sheet fills in as you go.</div>
-      <q-btn color="primary" no-caps dense :label="'Start: ' + firstOpen.label" @click="state.picking = firstOpen.id" />
-    </div>
     <q-expansion-item v-if="items.length" default-opened dense header-class="text-warning" :label="'Needs attention (' + items.length + ')'" icon="warning">
       <div v-for="{ s, a } in items" :key="s.id" class="q-px-sm q-pb-sm">
         <div class="cc-card" style="padding:8px">

@@ -2,7 +2,7 @@
 // The planner: every level's choices. Future levels are dimmed (planned, not yet applied).
 // #664: all 20 levels are always listed, unreached ones dimmed; a level header opens that level's choices; each
 // flagged row says why in one line (the chain); a row just added by a level-up is marked New; retrains show their history.
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { state, slotText, petName } from './store.js'
 import { choicesFor, petIds, openChoice, ICON, iconTint, STATUS_ICON } from '../pets-prototype/pets.js'
 import { lv, analysis, statusOf, valNow } from '../levelup-prototype/build.js'
@@ -17,6 +17,9 @@ const visible = computed(() => {
   const focus = props.levelOnly || lv.focus
   return focus ? levels().filter((l) => l === focus) : levels()
 })
+const laidOut = ref(false) // a tooltip shown before the drawer settles lands on top of its button
+onMounted(() => setTimeout(() => { laidOut.value = true }, 500))
+const blank = computed(() => state.slots.every((s) => statusOf(s) === 'todo'))
 function openLevel(l) {
   const s = state.slots.find((x) => x.level === l)
   if (s) state.picking = s.id
@@ -47,6 +50,7 @@ function tags(s) {
       <div class="q-px-sm q-pt-sm q-pb-xs">
         <q-btn unelevated no-caps class="full-width" :color="lvl > state.level ? 'grey-10' : 'primary'" :text-color="lvl === lv.fresh ? 'amber-5' : lvl > state.level ? 'grey-5' : 'white'" icon-right="chevron_right" :label="'Level ' + lvl" @click="openLevel(lvl)">
           <q-badge v-if="lvl === lv.fresh" color="amber-8" text-color="black" floating label="New" />
+          <q-tooltip v-if="lvl === 1 && laidOut && blank && !state.picking && !state.petChoice && !lv.quick" :model-value="true" no-parent-event anchor="center right" self="center left" class="bg-primary text-body2">Click here to begin</q-tooltip>
         </q-btn>
       </div>
       <q-item v-for="s in state.slots.filter((x) => x.level === lvl)" :key="s.id" clickable v-ripple :class="[lvl > state.level ? 'ep-unreached' : '', lvl === lv.fresh && statusOf(s) === 'todo' ? 'ep-fresh' : '']" @click="state.picking = s.id">

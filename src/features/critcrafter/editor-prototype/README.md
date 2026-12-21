@@ -224,7 +224,7 @@ Shared by all three:
 
 The takes:
 - **A, planner + attention list:** changes apply at once; a toast says what was flagged; a "Needs attention" list at the
-  top of the planner holds each problem with its repairs, Choose another and Keep it. Creation: a "Start here" line, then
+  top of the planner holds each problem with its repairs, Choose another and Keep it. Creation: a blank character gets an always-on "Click here to begin" tooltip on the Level 1 button, then
   Forward walks level 1. "+" on the level just levels up; the new level's rows are marked New.
 - **B, guided level-up:** "Level up to N" (or "+") turns the planner drawer into steps: earlier choices still open, then
   the new level's choices (pre-filled when planned ahead), then Review (what the level gives, which numbers moved).
