@@ -33,7 +33,7 @@ const list = computed(() => shown(props.who))
       </button>
       <button v-if="BY_ID[s.c.id].valued" type="button" class="ep-pill__step" :disabled="s.c.value >= BY_ID[s.c.id].max" :aria-label="`Raise ${s.label}`" @click="stepCond(who, s.c, 1)">+</button>
       <!-- A condition with no value has no stepper to remove it with: a trash can in the pill's own text colour (not red). -->
-      <button v-if="!BY_ID[s.c.id].valued" type="button" class="ep-pill__trash" :aria-label="`Remove ${s.label}`" @click="removeCond(who, s.c)"><q-icon name="delete" size="16px" /><q-tooltip>Remove</q-tooltip></button>
+      <button v-if="!BY_ID[s.c.id].valued" type="button" class="ep-pill__trash" :aria-label="`Remove ${s.label}`" @click="removeCond(who, s.c)"><q-icon name="delete_outline" size="18px" /><q-tooltip>Remove</q-tooltip></button>
     </div>
     <q-btn v-if="add" flat dense round size="sm" icon="add" @click="state.condPicker = { who }"><q-tooltip>Add condition</q-tooltip></q-btn>
   </div>
