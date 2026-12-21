@@ -31,7 +31,7 @@ function toggle(src, a) {
         <div v-if="src.note" class="text-caption text-grey-5">{{ src.note }}</div>
         <div class="row q-gutter-xs q-mt-none">
           <q-btn v-for="a in ATTRS.filter((x) => src.options.includes(x) || src.fixed.includes(x))" :key="a" dense no-caps unelevated class="q-px-sm" style="min-width:52px"
-            :color="src.fixed.includes(a) || chosen(src).includes(a) ? 'primary' : 'grey-9'" :icon="src.fixed.includes(a) ? 'lock' : undefined" :label="a"
+            :color="src.fixed.includes(a) || chosen(src).includes(a) ? 'primary' : 'grey-9'" :class="{ 'ep-preboost': src.fixed.includes(a) }" :label="a"
             :disable="blocked(src, a)" @click="!src.fixed.includes(a) && toggle(src, a)" />
         </div>
         <div v-if="src.flaw" class="text-caption text-negative q-mt-xs">Flaw: {{ src.flaw }}</div>

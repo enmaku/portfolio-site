@@ -51,3 +51,4 @@
 .ep-strip__dot { position:absolute; top:2px; right:2px; width:6px; height:6px; border-radius:50% }
 .ep-fix { cursor:pointer; font-size:13px; border-radius:4px; padding:2px 4px }
 .ep-fix:hover { background:rgba(255,255,255,.06) }
+.q-btn.ep-preboost { outline: 2px solid var(--q-positive) !important; outline-offset: 1px }
