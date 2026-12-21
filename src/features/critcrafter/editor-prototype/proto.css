@@ -62,4 +62,4 @@
 .ep-dot--off { background:transparent; border-color:rgba(142,141,139,.25); color:rgba(142,141,139,.45) }
 .ep-dot--can { background:transparent; border:1px dashed #fff; color:#ddd }
 .ep-dot--new { box-shadow:0 0 0 2px #1d1d1d, 0 0 0 4px #fff }
-.ep-ladder { display:grid; grid-template-columns:130px repeat(5, 28px) 1fr; gap:4px; align-items:center }
+.ep-ladder { display:grid; grid-template-columns:130px repeat(5, 28px); gap:4px; align-items:center }

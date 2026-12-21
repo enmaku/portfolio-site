@@ -1,6 +1,6 @@
 <script setup>
 // PROTOTYPE (#664). Trained skills, languages and skill increases. Skills show the rank ladder: ranks you have are filled, the
-// step this choice would add is dashed (filled and ringed once chosen), so a new training and an upgrade look different. Languages are a checklist.
+// step this choice would add is dashed (filled and ringed once chosen). Languages are a checklist.
 // Ineligible rows stay hidden until asked for (site standard).
 import { computed, ref } from 'vue'
 import { state } from '../editor-prototype/store.js'
@@ -18,7 +18,6 @@ const STEPS = [0, 2, 4, 6, 8]
 // The one step this choice adds: none if it is ineligible, or if a doubled training only buys another pick elsewhere.
 const step = (o) => (o.why ? null : single.value ? o.rank + 2 : o.rank ? null : 2)
 const cell = (o, r) => (r === step(o) ? (chosen.value.includes(o.name) ? 'new' : 'can') : r <= o.rank ? 'held' : 'off')
-const tag = (o) => (step(o) ? (o.rank ? 'Upgrade' : 'New') : !o.why && o.rank ? 'Extra pick' : '')
 const rows = computed(() => info.value.options.filter((o) => o.name.toLowerCase().includes((q.value || '').toLowerCase()) && (showBad.value || !o.why || chosen.value.includes(o.name))))
 function toggle(name) {
   if (single.value) return emit('update:modelValue', name)
@@ -42,7 +41,6 @@ const good = computed(() => chosen.value.filter((x) => info.value.options.some((
           <div class="ep-ladder">
             <span :class="o.why && !chosen.includes(o.name) ? 'text-grey-6' : ''">{{ o.name }}</span>
             <RankDot v-for="r in STEPS" :key="r" :rank="r" :state="cell(o, r)" />
-            <span class="text-caption q-ml-sm" :class="tag(o) === 'New' ? 'text-positive' : 'text-amber-5'">{{ tag(o) }}</span>
           </div>
           <q-item-label v-if="o.why || o.note" caption :class="o.why ? 'text-warning' : 'text-grey-5'">{{ o.why || o.note }}</q-item-label>
         </q-item-section>
