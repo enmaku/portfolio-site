@@ -1,7 +1,7 @@
 <script setup>
 // PROTOTYPE (#664). One dialog for every plan choice. Back and Forward walk one level's choices in the planner's order
-// without the dialog closing; what you pick applies as you leave a step. Accept keeps the whole walk (one history entry); Cancel,
-// X or Escape puts everything back.
+// without the dialog closing; what you pick applies as you leave a step. Accept keeps the current step too; Cancel, X, Escape
+// or a click outside drops only the current step. Steps already left stay. One history entry per walk.
 import { computed, ref } from 'vue'
 import { state, snapshot, restore, petName } from '../editor-prototype/store.js'
 import { choicesFor, petIds } from '../pets-prototype/pets.js'
@@ -13,6 +13,7 @@ const before = snapshot()
 const outer = state.batching // a guided level-up (take B) keeps its own single history entry
 state.batching = true
 if (!outer) state.batchLabels = []
+let entered = { snap: before, labels: state.batchLabels.length } // where the current step started
 
 const petRows = () => (state.petVariant === 'B' ? [] : petIds().flatMap((id) => choicesFor(id).filter((r) => r.kind !== 'name' && !r.sub)))
 const keyOf = (x) => (x.pet ? `pet:${x.pet}:${x.key}` : `slot:${x.id}`)
@@ -39,22 +40,25 @@ function goTo(x) {
 function step(d) {
   panel.value?.apply()
   const to = items.value[index.value + d] // read after applying: a new pick can add or remove granted slots
-  if (to) goTo(to)
+  if (to) { entered = { snap: snapshot(), labels: state.batchLabels.length }; goTo(to) }
 }
 function close() { state.batching = outer; state.picking = null; state.petChoice = null }
 let done = false
-function accept() {
-  panel.value?.apply()
+function finish() {
   done = true
   close()
   const n = state.batchLabels.length
   if (!outer && n) { state.history.push({ label: n === 1 ? state.batchLabels[0] : `${n} choices`, before }); state.future = [] }
 }
+function accept() {
+  panel.value?.apply()
+  finish()
+}
 function cancel() {
   if (done) return
-  done = true
-  restore(before)
-  close()
+  restore(entered.snap)
+  state.batchLabels.length = entered.labels
+  finish()
 }
 function clear() { panel.value.clear(); rev.value++ }
 function fix(f) {

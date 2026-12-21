@@ -207,7 +207,8 @@ Shared by all three:
 
 - **One step dialog** (`StepDialog.vue`) for every plan item, pet choices included: Back and Forward on the bottom bar walk
   one level's choices in the planner's order, without the dialog closing. Picks apply as you leave a step;
-  Accept keeps the walk as one history entry, Cancel puts it all back.
+  Accept keeps the walk as one history entry; Cancel, X,
+  Escape or a click outside drops only the step on screen and keeps the ones already left.
 
 - **Standard for every picker: ineligible entries are hidden until the user asks** ("Show ineligible", off by default).
   The current pick stays listed even when it is flagged. Applies to the feat, ancestry/heritage and spell pickers.
