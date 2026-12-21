@@ -2,13 +2,14 @@
 // Click-any-number breakdown. Editing a modifier is the pencil icon on the stat itself.
 import { computed } from 'vue'
 import { state, engine, fmt, editMod } from './store.js'
+import CondNum from '../conditions-prototype/CondNum.vue'
 const row = computed(() => engine.value.byKey[state.inspect])
 </script>
 <template>
   <q-dialog :model-value="!!row" seamless position="right" @hide="state.inspect = null">
     <q-card v-if="row" style="width:340px" bordered flat class="q-ma-md">
       <q-card-section class="row items-center q-pb-none">
-        <div class="text-subtitle1 col">{{ row.label }} <b class="text-primary">{{ row.value }}</b></div>
+        <div class="text-subtitle1 col">{{ row.label }} <b class="text-primary q-ml-xs"><CondNum :row="row">{{ row.value }}</CondNum></b></div>
         <q-btn flat round dense icon="close" v-close-popup />
       </q-card-section>
       <q-card-section class="q-pt-sm">

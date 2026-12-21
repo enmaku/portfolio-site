@@ -131,6 +131,21 @@ glow, blur, fade, ghost, wavy underline, gradient, stripes, speckle, drop shadow
 arrow tail, icon, and animated pulse, flicker, tremble, wobble), with suggested toggles per condition, a More menu,
 choices kept in localStorage under a PROTOTYPE key, and Copy choices. Rests stay rules-as-written (drained, doomed, fatigued, wounded) for now; the owner is weighing a time-passed tier.
 
+## Several conditions on one number (in progress, #667)
+
+Open `/projects/critcrafter-editor-prototype?char=import&multi=A&load=stack`; flip `multi` with the floating bar or ← →.
+`load` is a test set: `tie` (frightened 2 + sickened 2), `stack` (off-guard, frightened 2, sickened 1), `pile`, `rainbow` (twelve conditions; turns on counting non-stacking), `clear`.
+
+- **A, biggest wins:** the largest counted penalty's colour and effect (the #666 placeholder).
+- **B, split digits:** one band of colour per counted condition (bands, diagonal or blend); effects are dropped.
+- **C, winner + dots:** A, plus one dot per counted condition beside the number (hollow for a non-stacking one).
+- **D, neutral "multiple":** white with a dotted underline; names are on hover and in the Breakdown.
+
+Switches in the bar, for any take: count non-stacking conditions, mark situational-only lines (`*`), hover names.
+- **E, cycle:** each counted condition's colour and effect in turn, all numbers on one clock (0.8, 1.5 or 3 s; cross-fade snap, soft or flowing).
+
+A number with a single condition looks the same in all of them. Code: `conditions-prototype/CondNum.vue`.
+
 ## Still open (not decided by this prototype)
 
 The Gear tab has no equip controls yet; spells: undo for spell edits, how the export projects heightened and repeat

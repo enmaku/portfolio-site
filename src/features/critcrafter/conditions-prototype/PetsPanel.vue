@@ -1,5 +1,5 @@
 <script setup>
-import { condStyle } from './condUi.js'
+import CondNum from './CondNum.vue'
 // PROTOTYPE (#666). A toy Pets tab so pet conditions can be judged: an animal companion (own HP and conditions) and an
 // eidolon (own conditions, HP shared with the character, so its drained changes no HP). Conditions follow the variant.
 import { computed } from 'vue'
@@ -20,11 +20,11 @@ const STATS = [['ac', 'AC', true], ['fort', 'Fort'], ['ref', 'Ref'], ['will', 'W
         <div class="col"><div class="text-subtitle1 text-weight-bold">{{ p.name }}</div><div class="text-caption text-grey-5">{{ p.kind }} · {{ p.sub }}</div></div>
         <div class="text-right cursor-pointer" @click="openHp(p)">
           <div class="cc-label q-mb-none">{{ p.sharedHp ? 'HP (shared with Ysolde)' : 'HP' }}</div>
-          <div class="text-h6"><span :class="{ 'text-red-3': hpOf(p.sharedHp ? 'self' : p.id).cur === 0 }">{{ hpOf(p.sharedHp ? 'self' : p.id).cur }}</span> <span class="text-grey-5">/ <span :style="condStyle(p.hp)">{{ p.hp.value }}</span></span></div>
+          <div class="text-h6"><span :class="{ 'text-red-3': hpOf(p.sharedHp ? 'self' : p.id).cur === 0 }">{{ hpOf(p.sharedHp ? 'self' : p.id).cur }}</span> <span class="text-grey-5">/ <CondNum :row="p.hp">{{ p.hp.value }}</CondNum></span></div>
         </div>
       </div>
       <div class="row q-gutter-xs q-my-sm">
-        <q-btn v-for="[k, l, flat] in STATS" :key="k" flat dense no-caps stack class="col" @click="inspect(p.st[k].key)"><div class="text-caption text-grey-6">{{ l || p.attack }}</div><div class="text-subtitle1 text-weight-bold" :style="condStyle(p.st[k])">{{ flat ? p.st[k].value : fmt(p.st[k].value) }}</div></q-btn>
+        <q-btn v-for="[k, l, flat] in STATS" :key="k" flat dense no-caps stack class="col" @click="inspect(p.st[k].key)"><div class="text-caption text-grey-6">{{ l || p.attack }}</div><div class="text-subtitle1 text-weight-bold"><CondNum :row="p.st[k]">{{ flat ? p.st[k].value : fmt(p.st[k].value) }}</CondNum></div></q-btn>
       </div>
       <CondStrip v-if="state.condVariant === 'A'" :who="p.id" add empty="No conditions" />
       <CondCard v-else-if="state.condVariant === 'B'" :who="p.id" compact />
