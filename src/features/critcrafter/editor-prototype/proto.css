@@ -26,6 +26,8 @@
 .ep-pill__step:first-child { border-right:1px solid rgba(0,0,0,.25) }
 .ep-pill__step:last-child { border-left:1px solid rgba(0,0,0,.25) }
 .ep-pill__step:disabled { opacity:.35; cursor:default }
+.ep-pill__trash { width:28px; border-left:1px solid rgba(0,0,0,.25) !important; background:rgba(0,0,0,.1) !important }
+.ep-pill__trash:hover { background:rgba(0,0,0,.22) !important }
 .ep-swatches { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:10px }
 /* #666 condition effects (swatch grid) */
 .ep-fx-pulse { animation: ep-fx-pulse 1.8s ease-in-out infinite }

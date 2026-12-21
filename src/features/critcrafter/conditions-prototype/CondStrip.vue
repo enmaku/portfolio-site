@@ -1,6 +1,6 @@
 <script setup>
 // PROTOTYPE (#666), variant A "Strip" (the chosen direction): applied conditions as pills, the character's in the header
-// and each pet's on its card. A valued condition's pill is (−| Frightened 2 |+): − at 1 removes it. The name opens a
+// and each pet's on its card. A valued condition's pill is (−| Frightened 2 |+): − at 1 removes it; one without a value is (Prone |trash). The name opens a
 // menu with the rules text, what it changes now, and a red trash can. Each condition has its own colour (condColor).
 // Hover a pill: the numbers it changes are outlined in its colour.
 import { computed } from 'vue'
@@ -32,6 +32,8 @@ const list = computed(() => shown(props.who))
         </q-menu>
       </button>
       <button v-if="BY_ID[s.c.id].valued" type="button" class="ep-pill__step" :disabled="s.c.value >= BY_ID[s.c.id].max" :aria-label="`Raise ${s.label}`" @click="stepCond(who, s.c, 1)">+</button>
+      <!-- A condition with no value has no stepper to remove it with: a trash can in the pill's own text colour (not red). -->
+      <button v-if="!BY_ID[s.c.id].valued" type="button" class="ep-pill__trash" :aria-label="`Remove ${s.label}`" @click="removeCond(who, s.c)"><q-icon name="delete" size="16px" /><q-tooltip>Remove</q-tooltip></button>
     </div>
     <q-btn v-if="add" flat dense round size="sm" icon="add" @click="state.condPicker = { who }"><q-tooltip>Add condition</q-tooltip></q-btn>
   </div>
