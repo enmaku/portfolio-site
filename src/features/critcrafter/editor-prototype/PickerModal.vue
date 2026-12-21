@@ -1,27 +1,23 @@
 <script setup>
 // Pathbuilder-style picker: opens over the sheet, list left, details right, Accept / Cancel / Clear.
 import { ref, computed } from 'vue'
-import { state, ABILS, SKILLS, optionsFor, setPick, setBoosts, clearSlot, ackSlot } from './store.js'
+import BoostGroups from '../levelup-prototype/BoostGroups.vue'
+import { state, SKILLS, optionsFor, setPick, setBoosts, clearSlot, ackSlot } from './store.js'
 const sl = computed(() => state.slots.find((s) => s.id === state.picking))
 const tab = ref('cat'); const q = ref('')
-const staged = ref(sl.value?.kind === 'boost' ? [...sl.value.value] : sl.value?.value || null)
+const staged = ref(sl.value?.kind === 'boost' ? { ...sl.value.value } : sl.value?.value || null)
 const opts = computed(() => (sl.value.kind === 'skill' ? SKILLS.map((n) => ({ name: n, status: 'ok' })) : optionsFor(sl.value, tab.value)).filter((o) => o.name.toLowerCase().includes(q.value.toLowerCase())))
 const cur = computed(() => (sl.value.kind === 'boost' ? null : opts.value.find((o) => o.name === staged.value) || optionsFor(sl.value, 'all').find((o) => o.name === staged.value)))
-function boost(a) { const i = staged.value.indexOf(a); if (i >= 0) staged.value.splice(i, 1); else if (staged.value.length < sl.value.count) staged.value.push(a) }
 function accept() { if (sl.value.kind === 'boost') setBoosts(sl.value, staged.value); else if (staged.value) setPick(sl.value, staged.value) }
 </script>
 <template>
   <q-dialog :model-value="true" @hide="state.picking = null">
-    <q-card v-if="sl" style="width:980px;max-width:94vw;height:640px;max-height:90vh" class="column no-wrap">
+    <q-card v-if="sl" :style="{ width: sl.kind === 'boost' ? '620px' : '980px', height: sl.kind === 'boost' ? '760px' : '640px' }" style="max-width:94vw;max-height:92vh" class="column no-wrap">
       <q-card-section class="row items-center q-pb-none"><div class="text-h6 col">Level {{ sl.level }} · {{ sl.label }}</div><q-btn flat round dense icon="close" v-close-popup /></q-card-section>
-      <q-card-section v-if="sl.kind === 'boost'" class="col">
-        <div class="text-grey-5 q-mb-sm">Choose {{ sl.count }}. A boost is +2 below 18 and +1 at 18 or higher.</div>
-        <div class="row q-gutter-sm items-center">
-          <q-btn v-for="a in ABILS" :key="a" :color="staged.includes(a) ? 'primary' : 'grey-9'" no-caps :label="a + (staged.includes(a) && !sl.distinct ? ' x' + staged.filter((v) => v === a).length : '')" @click="boost(a)" />
-          <q-btn v-if="!sl.distinct" flat no-caps label="+ Int" @click="staged.length < sl.count && staged.push('Int')" />
-          <q-chip outline :label="staged.length + ' / ' + sl.count" />
-        </div>
-      </q-card-section>
+      <q-scroll-area v-if="sl.kind === 'boost'" class="col"><q-card-section>
+        <div class="text-grey-5 q-mb-md">Each source's boosts go to different attributes; boosts from different sources stack. A boost is +2 below 18 and +1 at 18 or higher.</div>
+        <BoostGroups v-model="staged" :slot-id="sl.id" />
+      </q-card-section></q-scroll-area>
       <template v-else>
         <div class="row items-center q-px-md">
           <q-tabs v-if="sl.kind === 'feat'" v-model="tab" dense align="left" class="col" active-color="primary"><q-tab name="cat" :label="sl.label + 's'" no-caps /><q-tab name="all" label="All feats" no-caps /></q-tabs><div v-else class="col"></div>

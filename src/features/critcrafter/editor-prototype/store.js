@@ -11,7 +11,8 @@ const BASE_TRAINED = { Arcana: 2, Crafting: 2, Society: 2 }
 export const RANK_LETTER = { 0: 'U', 2: 'T', 4: 'E', 6: 'M', 8: 'L' }
 
 // #664: the slot progression, catalogue, prerequisite checks and change pipeline live in the level-up prototype.
-import { lv, progression, syncGrants, valAt, analysis, statusOf, candidates, requestChange, clearPick, ackPick, changeLevel, startGuide, flagged, open } from '../levelup-prototype/build.js'
+import { lv, progression, syncGrants, valAt, analysis, statusOf, candidates, scoresAt, whoAt, requestChange, clearPick, ackPick, changeLevel, startGuide, flagged, open } from '../levelup-prototype/build.js'
+import { tally, summary } from '../levelup-prototype/boosts.js'
 function fill(slots, vals, imported) {
   for (const [id, v] of Object.entries(vals)) {
     const s = slots.find((x) => x.id === id)
@@ -57,7 +58,7 @@ export function loadPreset(name) {
   // #664: si3 trains Medicine, so Battle Medicine (L4) and the Medic chain planned at 6 and 8 hold until it changes.
   const upto4 = {
     anc: 'Human', her: 'Versatile Human', bg: 'Scholar', cls: 'Wizard',
-    b1: ['Int', 'Int', 'Int', 'Int', 'Con', 'Dex', 'Wis'],
+    b1: { anc: ['Int', 'Con'], bg: ['Int'], bgFree: ['Dex'], free: ['Int', 'Con', 'Dex', 'Wis'] },
     af1: name === 'import' ? 'Adapted Cantrip' : 'Natural Ambition', cf1: 'Reach Spell', cf2: 'Conceal Spell', sf2: 'Assurance',
     gf3: 'Toughness', si3: 'Medicine', cf4: 'Counterspell', sf4: 'Battle Medicine',
   }
@@ -67,7 +68,7 @@ export function loadPreset(name) {
   // Planned ahead (levels 6 to 8), so levelling and chains have something to show.
   if (name === 'levelup') fill(state.slots, { cf6: 'Medic Dedication', sf6: 'Ward Medic', gf7: 'Diehard', si7: 'Medicine', cf8: "Doctor's Visitation" }, false)
   if (name === 'import') {
-    fill(state.slots, { af5: 'Clever Improviser', b5: ['Int', 'Con', 'Dex', 'Wis'], si5: 'Medicine' }, true)
+    fill(state.slots, { af5: 'Clever Improviser', b5: { free: ['Int', 'Con', 'Dex', 'Wis'] }, si5: 'Medicine' }, true)
     const sf4 = state.slots.find((x) => x.id === 'sf4')
     sf4.value = 'Impulse Junkie (Rage of Elements)'
     sf4.unsupported = 'Impulse Junkie (Rage of Elements)'
@@ -127,7 +128,7 @@ export const fmt = sg
 // #663: up to 20 so pet advancement (mature at 4, incredible at 8, specialized at 14) can be seen; the toy character has no slots past 5.
 // #664: variant B turns "+" into a guided level-up; A and C change the level at once (one undo entry).
 export function setLevel(n) { if (lv.variant === 'B' && n === state.level + 1 && !lv.guide) startGuide(n); else changeLevel(n) }
-export function setBoosts(sl, arr) { requestChange(sl, [...arr]) }
+export function setBoosts(sl, v) { requestChange(sl, JSON.parse(JSON.stringify(v))) }
 export function inspect(key) { state.inspect = key }
 // #664: a retrained slot counts with its value at the current level.
 const activeSlots = () => state.slots.filter((x) => x.level <= state.level).map((x) => (x.retrains?.length ? { ...x, value: valAt(x, state.level), real: x } : x))
@@ -206,12 +207,7 @@ const FEAT_ACTS = { 'Reach Spell': '1', 'Conceal Spell': '1', 'Widen Spell': '1'
 export const engine = computed(() => {
   const L = state.level
   const act = activeSlots()
-  const scoreFor = (a) => {
-    let s = 10
-    for (const sl of act) if (sl.kind === 'boost') for (const p of sl.value || []) if (p === a) s += s >= 18 ? 1 : 2
-    return s
-  }
-  const scores = Object.fromEntries(ABILS.map((a) => [a, scoreFor(a)]))
+  const scores = scoresAt(state.slots, L)
   const mods = Object.fromEntries(ABILS.map((a) => [a, mod(scores[a])]))
   const feats = act.filter((x) => x.kind === 'feat' && x.value).map((x) => x.value)
   const has = (n) => feats.includes(n)
@@ -348,7 +344,7 @@ export const engine = computed(() => {
 // #664: the old store API, answered by the level-up prototype.
 export function optionsFor(sl) { return candidates(sl) }
 export function slotStatus(sl) { const st = statusOf(sl); return st === 'acked' ? 'ok' : st }
-export function slotText(sl) { const v = valAt(sl, Math.max(state.level, sl.level)); return sl.kind === 'boost' ? ((v || []).length ? v.join(' ') : '') : v || '' }
+export function slotText(sl) { const v = valAt(sl, Math.max(state.level, sl.level)); return sl.kind === 'boost' ? summary(tally(sl, whoAt(sl.level), v || {}).boosts) : v || '' }
 export const issues = flagged
 export const todos = open
 export const STATUS_TEXT = { unmet: 'Prerequisite not met', unchecked: 'Prerequisite not checked', unsupported: 'Unsupported (kept as imported)', todo: 'Choose', shaky: 'Leans on a flagged choice', 'orphan-empty': 'No longer granted' }

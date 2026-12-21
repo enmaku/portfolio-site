@@ -201,6 +201,10 @@ Shared by all three:
   Shift+Enter (accept and next), `/`. Eligibility for every entry is worked out once per open (about 50 ms) and filtering
   takes about 1 ms, shown in the picker.
 
+- **Ability boosts are grouped by source** (ancestry with any fixed boosts and flaw, background's limited and free boosts, class
+  key attribute, four free): one source's boosts go to different attributes, different sources stack. Levels 5, 10, 15, 20
+  are one group of four (`boosts.js`, `BoostGroups.vue`; the per-ancestry, background and class data is toy data).
+
 The takes:
 - **A, planner + attention list:** changes apply at once; a toast says what was flagged; a "Needs attention" list at the
   top of the planner holds each problem with its repairs, Choose another and Keep it. Creation: a "Start here" line and

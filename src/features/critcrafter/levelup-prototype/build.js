@@ -5,6 +5,7 @@
 import { reactive, computed } from 'vue'
 import { state, commit, snapshot, engine } from '../editor-prototype/store.js'
 import { FEATS, BY_NAME, PICKS } from './catalog.js'
+import { tally, complete, summary } from './boosts.js'
 
 // UI state of the level-up prototype. variant: A planner + attention list, B guided level-up, C timeline + consequences.
 export const lv = reactive({ variant: 'A', guide: null, ripple: null, quick: false, focus: null, fresh: null, autoNext: true, broke: null, retrainMode: 'ask' })
@@ -13,16 +14,16 @@ const RANK = { 0: 'untrained', 2: 'trained', 4: 'expert', 6: 'master', 8: 'legen
 const BASE_TRAINED = { Arcana: 2, Crafting: 2, Society: 2 } // toy: class + background trainings
 
 /* ---------- slots ---------- */
-const mk = (id, level, kind, cat, label, extra = {}) => ({ id, level, kind, cat, label, value: kind === 'boost' ? [] : null, imported: false, ack: null, retrains: [], ...extra })
+const mk = (id, level, kind, cat, label, extra = {}) => ({ id, level, kind, cat, label, value: kind === 'boost' ? {} : null, imported: false, ack: null, retrains: [], ...extra })
 export function progression() {
   const s = [mk('anc', 1, 'pick', 'ancestry', 'Ancestry'), mk('her', 1, 'pick', 'heritage', 'Heritage'), mk('bg', 1, 'pick', 'background', 'Background'), mk('cls', 1, 'pick', 'class', 'Class'),
-    mk('b1', 1, 'boost', null, 'Level 1 ability boosts', { count: 7, distinct: false }), mk('af1', 1, 'feat', 'ancestry-feat', 'Ancestry feat'), mk('cf1', 1, 'feat', 'class-feat', 'Class feat')]
+    mk('b1', 1, 'boost', null, 'Level 1 ability boosts'), mk('af1', 1, 'feat', 'ancestry-feat', 'Ancestry feat'), mk('cf1', 1, 'feat', 'class-feat', 'Class feat')]
   for (let L = 2; L <= 20; L++) {
     if (L % 2 === 0) s.push(mk('cf' + L, L, 'feat', 'class-feat', 'Class feat'), mk('sf' + L, L, 'feat', 'skill-feat', 'Skill feat'))
     if ([3, 7, 11, 15, 19].includes(L)) s.push(mk('gf' + L, L, 'feat', 'general-feat', 'General feat'))
     if (L % 2 === 1) s.push(mk('si' + L, L, 'skill', null, 'Skill increase'))
     if ([5, 9, 13, 17].includes(L)) s.push(mk('af' + L, L, 'feat', 'ancestry-feat', 'Ancestry feat'))
-    if (L % 5 === 0) s.push(mk('b' + L, L, 'boost', null, `Level ${L} ability boosts`, { count: 4, distinct: true }))
+    if (L % 5 === 0) s.push(mk('b' + L, L, 'boost', null, `Level ${L} ability boosts`))
   }
   return s
 }
@@ -54,11 +55,22 @@ export function syncGrants() {
 }
 
 /* ---------- the character at a level ---------- */
+export function whoAt(L) {
+  const v = (id) => { const s = slotById(id); return s ? valAt(s, L) : null }
+  return { anc: v('anc'), bg: v('bg'), cls: v('cls') }
+}
+export function scoresAt(slots, L) {
+  const who = whoAt(L)
+  const scores = { Str: 10, Dex: 10, Con: 10, Int: 10, Wis: 10, Cha: 10 }
+  const all = slots.filter((s) => s.kind === 'boost' && s.level <= L).sort((a, b) => a.level - b.level).map((s) => tally(s, who, valAt(s, L) || {}))
+  for (const t of all) for (const a of t.flaws) scores[a] -= 2
+  for (const t of all) for (const a of t.boosts) scores[a] += scores[a] >= 18 ? 1 : 2
+  return scores
+}
 // What the character has at level L, ignoring one slot (the one being checked or picked for).
 export function ctxAt(L, exclude) {
   const act = state.slots.filter((s) => s.level <= L && s.id !== exclude)
-  const scores = { Str: 10, Dex: 10, Con: 10, Int: 10, Wis: 10, Cha: 10 }
-  for (const s of act) if (s.kind === 'boost') for (const a of valAt(s, L) || []) scores[a] += scores[a] >= 18 ? 1 : 2
+  const scores = scoresAt(act, L)
   const mods = Object.fromEntries(Object.entries(scores).map(([k, v]) => [k, Math.floor((v - 10) / 2)]))
   const feats = new Map()
   for (const s of act) if (s.kind === 'feat' && valAt(s, L)) feats.set(valAt(s, L), s)
@@ -135,7 +147,7 @@ export const analysis = computed(() => {
   for (const s of state.slots) {
     if (s.unsupported) { out[s.id] = { status: 'unsupported', problems: [] }; continue }
     const v = valNow(s)
-    const empty = s.kind === 'boost' ? (v || []).length < s.count : !v
+    const empty = s.kind === 'boost' ? !complete(s, whoAt(s.level)) : !v
     if (empty) { out[s.id] = { status: s.orphan ? 'orphan-empty' : 'todo', problems: [] }; continue }
     const problems = problemsFor(s, v)
     const key = problems.map((p) => p.text + p.why).join('|')
@@ -221,12 +233,12 @@ function apply(sl, value, retrainAt) {
   } else { s.value = value; s.retrains = [] }
   s.imported = false; s.ack = null; delete s.unsupported
 }
-const describe = (sl, value, retrainAt) => (retrainAt ? `Retrain ${sl.label} (L${sl.level}) at level ${retrainAt}: ${value || 'cleared'}` : `${sl.label}${sl.level > 1 ? ' (L' + sl.level + ')' : ''}: ${Array.isArray(value) ? value.join(' ') : value || 'cleared'}`)
+const describe = (sl, value, retrainAt) => (retrainAt ? `Retrain ${sl.label} (L${sl.level}) at level ${retrainAt}: ${value || 'cleared'}` : `${sl.label}${sl.level > 1 ? ' (L' + sl.level + ')' : ''}: ${value && typeof value === 'object' ? summary(Object.values(value).filter(Array.isArray).flat()) || 'cleared' : value || 'cleared'}`)
 
 // The one entry point for changing a pick. Variant C asks first when the change has consequences or rewrites history.
 export function requestChange(sl, value, opts = {}) {
   sl = slotById(sl.id)
-  const rewrites = sl.level < state.level && (sl.kind === 'boost' ? (sl.value || []).length : !!valNow(sl)) && !lv.guide
+  const rewrites = sl.level < state.level && (sl.kind === 'boost' ? Object.values(sl.value || {}).flat().length : !!valNow(sl)) && !lv.guide
   if (lv.variant === 'C' && !opts.confirmed) {
     const r = preview(() => apply(sl, value, null))
     if (r.broken.length || r.gone.length || rewrites) { lv.ripple = { slotId: sl.id, value, ...r, rewrites, how: rewrites ? 'retrain' : 'rewrite' }; return }
@@ -238,7 +250,7 @@ export function requestChange(sl, value, opts = {}) {
   const d = diffStatus(before, statusMap(), state.slots)
   lv.broke = d.broken.length || d.gone.length ? { label: describe(sl, value, opts.retrainAt), ...d, at: Date.now() } : null
 }
-export function clearPick(sl) { requestChange(sl, sl.kind === 'boost' ? [] : null) }
+export function clearPick(sl) { requestChange(sl, sl.kind === 'boost' ? {} : null) }
 export function ackPick(sl) { commit(`${sl.label}: warning acknowledged`); slotById(sl.id).ack = analysis.value[sl.id]?.key }
 export function swapSlots(a, b) {
   commit(`Swap ${a.label} (L${a.level}) and ${b.label} (L${b.level})`)

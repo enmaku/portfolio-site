@@ -3,7 +3,8 @@
 // per choice the new level brings (pre-filled when planned ahead), then a Review step: what the level gives, which numbers
 // moved, anything still open or flagged. The sheet shows the new level live; Cancel puts everything back.
 import { ref, computed, watch } from 'vue'
-import { state, ABILS, SKILLS } from '../editor-prototype/store.js'
+import { state, SKILLS, slotText } from '../editor-prototype/store.js'
+import BoostGroups from './BoostGroups.vue'
 import { lv, candidates, requestChange, statusOf, analysis, valNow, finishGuide, cancelGuide, statDeltas } from './build.js'
 import { FEATURES } from './catalog.js'
 const g = computed(() => lv.guide)
@@ -23,11 +24,6 @@ const shown = computed(() => {
 })
 const go = (i) => { g.value.step = Math.max(0, Math.min(steps.value.length - 1, i)) }
 const choose = (v, next = false) => { requestChange(sl.value, v); if (next) go(g.value.step + 1) }
-function boost(a) {
-  const v = [...(valNow(sl.value) || [])]; const i = v.indexOf(a)
-  if (i >= 0) v.splice(i, 1); else if (v.length < sl.value.count) v.push(a)
-  requestChange(sl.value, v)
-}
 const deltas = computed(() => (step.value.id === 'review' ? statDeltas(g.value.stats) : []))
 const levelSlots = computed(() => steps.value.filter((s) => s.id !== 'review'))
 const stepIcon = (s) => (s.id === 'review' ? 'flag' : { ok: 'check_circle', acked: 'check_circle', todo: 'radio_button_unchecked', unmet: 'warning', unchecked: 'help', shaky: 'link' }[statusOf(s)] || 'radio_button_unchecked')
@@ -44,13 +40,11 @@ const stepColor = (s) => (s.id === 'review' ? 'grey-5' : { ok: 'positive', acked
     <q-separator />
     <template v-if="sl">
       <div class="q-px-sm q-pt-sm"><div class="text-subtitle1 text-weight-bold">{{ sl.label }}<span v-if="sl.level < g.to" class="text-caption text-amber-5"> · level {{ sl.level }}, still open</span></div>
-        <div class="text-caption text-grey-5">Step {{ g.step + 1 }} of {{ steps.length }} · now: {{ (sl.kind === 'boost' ? (valNow(sl) || []).join(' ') : valNow(sl)) || 'not selected' }}</div>
+        <div class="text-caption text-grey-5">Step {{ g.step + 1 }} of {{ steps.length }} · now: {{ slotText(sl) || 'not selected' }}</div>
         <div v-for="(p, i) in analysis[sl.id]?.problems || []" :key="i" class="text-caption text-warning">{{ p.text }}: {{ p.why }}</div>
       </div>
       <!-- boosts and skill increases inline -->
-      <div v-if="sl.kind === 'boost'" class="q-pa-sm"><div class="text-caption text-grey-5 q-mb-xs">Choose {{ sl.count }}{{ sl.distinct ? ', all different' : '' }}.</div>
-        <div class="row q-gutter-xs"><q-btn v-for="a in ABILS" :key="a" dense no-caps :color="(valNow(sl) || []).includes(a) ? 'primary' : 'grey-9'" :label="a" @click="boost(a)" /></div>
-        <div class="text-caption q-mt-xs">{{ (valNow(sl) || []).length }} / {{ sl.count }}</div></div>
+      <q-scroll-area v-if="sl.kind === 'boost'" class="col"><div class="q-pa-sm"><BoostGroups :slot-id="sl.id" :model-value="valNow(sl) || {}" @update:model-value="choose" /></div></q-scroll-area>
       <q-scroll-area v-else-if="sl.kind === 'skill'" class="col"><q-list dense><q-item v-for="k in SKILLS" :key="k" clickable :active="valNow(sl) === k" active-class="bg-primary text-white" @click="choose(k)" @dblclick="choose(k, true)"><q-item-section>{{ k }}</q-item-section></q-item></q-list></q-scroll-area>
       <template v-else>
         <div class="row q-px-sm q-pt-sm no-wrap items-center"><q-input v-model="q" dense outlined clearable placeholder="Search" class="col"><template #prepend><q-icon name="search" /></template></q-input>
@@ -69,7 +63,7 @@ const stepColor = (s) => (s.id === 'review' ? 'grey-5' : { ok: 'positive', acked
       <div class="cc-label">{{ g.creating ? 'Level 1 gives' : 'Level ' + g.to + ' gives' }}</div>
       <div v-for="f in FEATURES[g.to]" :key="f">{{ f }}</div><div v-if="!FEATURES[g.to]?.length" class="text-grey-6">No new class features.</div>
       <div class="cc-label q-mt-md">Your choices</div>
-      <div v-for="s in levelSlots" :key="s.id" class="row no-wrap"><q-icon :name="stepIcon(s)" :color="stepColor(s)" size="16px" class="q-mr-xs q-mt-xs" /><div><span class="text-grey-5">{{ s.label }}:</span> {{ (s.kind === 'boost' ? (valNow(s) || []).join(' ') : valNow(s)) || 'not selected' }}</div></div>
+      <div v-for="s in levelSlots" :key="s.id" class="row no-wrap"><q-icon :name="stepIcon(s)" :color="stepColor(s)" size="16px" class="q-mr-xs q-mt-xs" /><div><span class="text-grey-5">{{ s.label }}:</span> {{ slotText(s) || 'not selected' }}</div></div>
       <div class="cc-label q-mt-md">Numbers that changed</div>
       <div v-for="d in deltas" :key="d.k">{{ d.label }} <span class="text-grey-5">{{ d.from }} →</span> <b class="text-positive">{{ d.to }}</b></div>
       <div v-if="!deltas.length" class="text-grey-6">None.</div>

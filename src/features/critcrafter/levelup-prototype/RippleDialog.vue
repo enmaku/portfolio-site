@@ -4,6 +4,7 @@
 // keep the old pick, as the rules' retraining does) or rewrite history (as if it had always been the new pick).
 import { ref, computed, watch } from 'vue'
 import { state } from '../editor-prototype/store.js'
+import { summary } from './boosts.js'
 import { lv, requestChange, previewChange, valNow, clearPick } from './build.js'
 const r = computed(() => lv.ripple)
 const sl = computed(() => r.value && state.slots.find((s) => s.id === r.value.slotId))
@@ -12,7 +13,7 @@ watch(r, (v) => { if (v) { how.value = v.rewrites ? 'retrain' : 'rewrite'; clear
 // Recomputed for the chosen "how": retraining at the current level leaves earlier slots' checks untouched.
 const res = computed(() => (r.value ? previewChange(sl.value, r.value.value, how.value === 'retrain' && r.value.rewrites ? state.level : null) : null))
 const name = (id) => { const s = state.slots.find((x) => x.id === id) || {}; return { label: s.label || 'Granted slot', level: s.level, value: valNow(s) } }
-const fmtV = (v) => (Array.isArray(v) ? v.join(' ') : v || 'cleared')
+const fmtV = (v) => (v && typeof v === 'object' ? summary(Object.values(v).filter(Array.isArray).flat()) || 'cleared' : v || 'cleared')
 function applyIt() {
   const v = r.value; const broken = res.value.broken.map((b) => b.id)
   lv.ripple = null
