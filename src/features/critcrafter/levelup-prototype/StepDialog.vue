@@ -86,7 +86,8 @@ function fix(f) {
       <q-card-actions class="row no-wrap items-center">
         <div class="col"><q-btn flat no-caps icon="arrow_back" label="Back" :disable="index <= 0" @click="step(-1)" /></div>
         <div class="row no-wrap q-gutter-sm"><q-btn color="primary" no-caps label="Accept" style="min-width:110px" @click="accept" /><q-btn flat no-caps label="Cancel" style="min-width:110px" @click="cancel" /></div>
-        <div class="col text-right"><q-btn flat no-caps icon-right="arrow_forward" label="Forward" :disable="index < 0 || index >= items.length - 1" @click="step(1)" /></div>
+        <div class="col text-right"><q-btn v-if="index >= 0 && index === items.length - 1" flat no-caps color="positive" icon-right="checklist" label="Finish level" @click="accept" />
+          <q-btn v-else flat no-caps icon-right="arrow_forward" label="Forward" :disable="index < 0" @click="step(1)" /></div>
       </q-card-actions>
     </q-card>
   </q-dialog>
