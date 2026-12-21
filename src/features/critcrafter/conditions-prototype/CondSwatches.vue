@@ -37,7 +37,7 @@ function copy() {
     <div class="text-grey-5 q-mb-md">An effect is a second channel on top of the colour, for conditions whose colours sit close. Toggle the suggestions under each condition; More has every effect. Animated ones stop for anyone with reduced motion turned on.</div>
 
     <div class="row items-center q-gutter-md q-mb-md cc-card">
-      <q-toggle v-model="strokeOn" label="Crisp outline on numbers and pills" />
+      <q-toggle v-model="strokeOn" label="Crisp outline on the numbers" />
       <q-btn-toggle v-model="strokeColor" dense no-caps toggle-color="grey-7" :options="[{ label: 'Black', value: '#000' }, { label: 'White', value: '#fff' }]" :disable="!strokeOn" />
       <q-slider v-model="strokeW" :min="0.25" :max="2" :step="0.25" label label-always :disable="!strokeOn" style="width:220px" color="grey-5" />
       <span class="text-caption text-grey-5">{{ strokeW }}px, crisp digits and letters on top of the blur, fade and glow</span>
@@ -47,7 +47,7 @@ function copy() {
       <div class="ep-swatches q-mt-sm">
         <div v-for="e in EFFECTS" :key="e.id" class="cc-card column q-gutter-xs">
           <div class="row items-center no-wrap q-gutter-sm">
-            <FxPill :fx="fxFor([e.id], sample)" label="Sample 2" valued :icon="e.id === 'icon' ? 'visibility_off' : ''" :stroke="sw()" :stroke-color="strokeColor" />
+            <FxPill :fx="fxFor([e.id], sample)" label="Sample 2" valued :icon="e.id === 'icon' ? 'visibility_off' : ''" />
             <q-space /><div class="text-h6 text-weight-bold"><NumFx :fx="fxFor([e.id], sample).num" :stroke="sw()" :color="strokeColor">+8</NumFx></div>
           </div>
           <div class="text-weight-bold">{{ e.label }}</div>
@@ -60,7 +60,7 @@ function copy() {
     <div class="ep-swatches">
       <div v-for="c in list" :key="c.id" class="cc-card column q-gutter-sm">
         <div class="row items-center no-wrap q-gutter-sm">
-          <FxPill :fx="fxFor(choice[c.id] || [], condColor(c))" :label="c.name + (c.valued ? ' 2' : '')" :valued="c.valued" :icon="has(c.id, 'icon') ? ICON[c.id] : ''" :stroke="sw()" :stroke-color="strokeColor" />
+          <FxPill :fx="fxFor(choice[c.id] || [], condColor(c))" :label="c.name + (c.valued ? ' 2' : '')" :valued="c.valued" :icon="has(c.id, 'icon') ? ICON[c.id] : ''" />
           <q-space />
           <div class="text-h6 text-weight-bold"><NumFx :fx="fxFor(choice[c.id] || [], condColor(c)).num" :stroke="sw()" :color="strokeColor">+8</NumFx></div>
           <code class="text-grey-6" style="font-size:11px">{{ COND_COLOR[c.id] }}</code>
@@ -85,7 +85,7 @@ function copy() {
     </div>
     <div class="ep-swatches">
       <div v-for="t in damage" :key="t" class="cc-card row items-center no-wrap q-gutter-sm">
-        <FxPill :fx="fxFor(choice.persistent, DAMAGE_COLOR[t])" :label="'Persistent ' + t" :icon="has('persistent', 'icon') ? ICON.persistent : ''" :stroke="sw()" :stroke-color="strokeColor" />
+        <FxPill :fx="fxFor(choice.persistent, DAMAGE_COLOR[t])" :label="'Persistent ' + t" :icon="has('persistent', 'icon') ? ICON.persistent : ''" />
         <q-space /><div class="text-h6 text-weight-bold"><NumFx :fx="fxFor(choice.persistent, DAMAGE_COLOR[t]).num" :stroke="sw()" :color="strokeColor">+8</NumFx></div>
         <code class="text-grey-6" style="font-size:11px">{{ DAMAGE_COLOR[t] }}</code>
       </div>

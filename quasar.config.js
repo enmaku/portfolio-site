@@ -113,7 +113,8 @@ export default defineConfig((/* ctx */) => {
     // Full list of options: https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#devserver
     devServer: {
       // https: true,
-      open: true, // opens browser window automatically
+      open: false, // LOCAL ONLY (worktree): do not commit
+      fs: { strict: false }, // LOCAL ONLY: node_modules is a symlink outside the worktree
     },
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#framework
