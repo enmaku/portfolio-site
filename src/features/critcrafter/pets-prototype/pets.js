@@ -9,7 +9,7 @@ export const petIds = () => PET_ORDER.filter((id) => state.pets[id])
 export const KIND = { companion: 'Animal companion', familiar: 'Familiar', eidolon: 'Eidolon', follower: 'Follower' }
 export const ICON = { companion: 'pets', familiar: 'bolt', eidolon: 'auto_awesome', follower: 'shield' }
 // Kind colours (the familiar's is the prepared-spell bolt's amber); the follower takes the surrounding colour.
-const TINT = { companion: 'text-green-5', familiar: 'text-amber', eidolon: 'text-blue-5' }
+const TINT = { companion: 'text-green-5', familiar: 'text-amber ep-kind-bolt', eidolon: 'text-blue-5' }
 export const iconTint = (id) => TINT[id] || ''
 
 // Familiar abilities a day: 2, +1 from the toy wizard familiar thesis, +2 from Enhanced Familiar (toy class feat at 6).

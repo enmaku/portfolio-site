@@ -38,3 +38,5 @@
 @keyframes ep-fx-shake { 0%,100% { transform:translateX(0) } 25% { transform:translateX(-1px) } 75% { transform:translateX(1px) } }
 @keyframes ep-fx-wobble { 0%,100% { transform:rotate(-2.5deg) } 50% { transform:rotate(2.5deg) } }
 @media (prefers-reduced-motion: reduce) { .ep-fx-pulse, .ep-fx-flicker, .ep-fx-shake, .ep-fx-wobble, [style*="ep-fx-"] { animation:none !important } }
+/* #663: the bolt glyph is narrow and reads smaller than the paw and sparkle at the same font size. */
+.ep-kind-bolt { transform: scale(1.25) }
