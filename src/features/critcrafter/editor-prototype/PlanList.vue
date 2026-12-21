@@ -20,10 +20,15 @@ const visible = computed(() => {
 const laidOut = ref(false) // a tooltip shown before the drawer settles lands on top of its button
 onMounted(() => setTimeout(() => { laidOut.value = true }, 500))
 const blank = computed(() => state.slots.every((s) => statusOf(s) === 'todo'))
-function openLevel(l) {
-  const s = state.slots.find((x) => x.level === l)
+function openLevel(l) { // at the first unfinished step; a finished (or blank) level opens at its beginning
+  const slots = state.slots.filter((x) => x.level === l)
+  const pets = petRows().filter((x) => x.level === l)
+  const s = slots.find((x) => statusOf(x) === 'todo')
+  const r = !s && pets.find((x) => x.status === 'todo')
   if (s) state.picking = s.id
-  else { const r = petRows().find((x) => x.level === l); if (r) openPet(r) }
+  else if (r) openPet(r)
+  else if (slots[0]) state.picking = slots[0].id
+  else if (pets[0]) openPet(pets[0])
 }
 const byId = (id) => state.slots.find((s) => s.id === id)
 function why(s) {
