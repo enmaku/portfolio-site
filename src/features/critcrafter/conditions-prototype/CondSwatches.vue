@@ -7,6 +7,7 @@ import { ref } from 'vue'
 import { useQuasar } from 'quasar'
 import { CONDITIONS, COND_COLOR, DAMAGE_COLOR, condColor } from './conditions.js'
 import { EFFECTS, EFFECT, ICON, SUGGEST, fxFor, fxChoice, defaultChoice } from './condFx.js'
+import NumFx from './NumFx.vue'
 const $q = useQuasar()
 const list = [...CONDITIONS].filter((c) => !c.detail).sort((a, b) => a.name.localeCompare(b.name))
 const damage = Object.keys(DAMAGE_COLOR)
@@ -15,6 +16,9 @@ const has = (id, e) => (choice[id] || []).includes(e)
 function toggle(id, e) { choice[id] = has(id, e) ? choice[id].filter((x) => x !== e) : [...(choice[id] || []), e] }
 function reset() { Object.assign(choice, defaultChoice()) }
 const showAll = ref(true)
+const strokeOn = ref(false)
+const strokeW = ref(0.5)
+const sw = () => (strokeOn.value ? strokeW.value : 0)
 const sample = '#ffa726'
 function copy() {
   const text = Object.entries(choice).filter(([, v]) => v.length).map(([k, v]) => `${k}: ${v.map((e) => EFFECT[e].label).join(', ')}`).join('\n')
@@ -30,6 +34,12 @@ function copy() {
     </div>
     <div class="text-grey-5 q-mb-md">An effect is a second channel on top of the colour, for conditions whose colours sit close. Toggle the suggestions under each condition; More has every effect. Animated ones stop for anyone with reduced motion turned on.</div>
 
+    <div class="row items-center q-gutter-md q-mb-md cc-card">
+      <q-toggle v-model="strokeOn" label="Thin black stroke over the numbers" />
+      <q-slider v-model="strokeW" :min="0.25" :max="2" :step="0.25" label label-always :disable="!strokeOn" style="width:220px" color="grey-5" />
+      <span class="text-caption text-grey-5">{{ strokeW }}px, drawn crisp on top of blur, fade and glow</span>
+    </div>
+
     <q-expansion-item v-model="showAll" dense header-class="text-h6 q-px-none" label="Every effect, on a sample">
       <div class="ep-swatches q-mt-sm">
         <div v-for="e in EFFECTS" :key="e.id" class="cc-card column q-gutter-xs">
@@ -39,7 +49,7 @@ function copy() {
               <button type="button" class="ep-pill__name"><q-icon v-if="e.id === 'icon'" name="visibility_off" size="16px" class="q-mr-xs" /><b :style="fxFor([e.id], sample).name">Sample 2</b></button>
               <button type="button" class="ep-pill__step">+</button>
             </div>
-            <q-space /><div class="text-h6 text-weight-bold" :class="fxFor([e.id], sample).cls.num" :style="fxFor([e.id], sample).num">+8</div>
+            <q-space /><div class="text-h6 text-weight-bold"><NumFx :fx="fxFor([e.id], sample).num" :stroke="sw()">+8</NumFx></div>
           </div>
           <div class="text-weight-bold">{{ e.label }}</div>
           <div class="text-caption text-grey-5">{{ e.desc }}</div>
@@ -57,7 +67,7 @@ function copy() {
             <button v-if="c.valued" type="button" class="ep-pill__step">+</button>
           </div>
           <q-space />
-          <div class="text-h6 text-weight-bold" :class="fxFor(choice[c.id] || [], condColor(c)).cls.num" :style="fxFor(choice[c.id] || [], condColor(c)).num">+8</div>
+          <div class="text-h6 text-weight-bold"><NumFx :fx="fxFor(choice[c.id] || [], condColor(c)).num" :stroke="sw()">+8</NumFx></div>
           <code class="text-grey-6" style="font-size:11px">{{ COND_COLOR[c.id] }}</code>
         </div>
         <div class="row items-center q-gutter-xs">
@@ -83,7 +93,7 @@ function copy() {
         <div class="ep-pill row no-wrap items-stretch" :class="fxFor(choice.persistent, DAMAGE_COLOR[t]).cls.pill" :style="fxFor(choice.persistent, DAMAGE_COLOR[t]).pill">
           <button type="button" class="ep-pill__name"><q-icon v-if="has('persistent', 'icon')" :name="ICON.persistent" size="16px" class="q-mr-xs" /><b :style="fxFor(choice.persistent, DAMAGE_COLOR[t]).name">Persistent {{ t }}</b></button>
         </div>
-        <q-space /><div class="text-h6 text-weight-bold" :class="fxFor(choice.persistent, DAMAGE_COLOR[t]).cls.num" :style="fxFor(choice.persistent, DAMAGE_COLOR[t]).num">+8</div>
+        <q-space /><div class="text-h6 text-weight-bold"><NumFx :fx="fxFor(choice.persistent, DAMAGE_COLOR[t]).num" :stroke="sw()">+8</NumFx></div>
         <code class="text-grey-6" style="font-size:11px">{{ DAMAGE_COLOR[t] }}</code>
       </div>
     </div>
