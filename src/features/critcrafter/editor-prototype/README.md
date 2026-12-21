@@ -178,6 +178,42 @@ Rejected, still reachable by URL: `pets=B` (a creature switcher that swaps the w
 pet column beside the sheet with a builder dialog). Their floating switcher was removed (restore it from commit
 `62017cc`).
 
+## Level-up and creation flow (in progress, #664)
+
+Prototype for [What is the level-up and creation flow](https://github.com/enmaku/portfolio-site/issues/664), built on
+branch `prototype/critcrafter-levelup` (code in `src/features/critcrafter/levelup-prototype/`). Three takes, switched
+with `?lvl=A|B|C` from the floating bar (or the arrow keys). The bar's demo buttons make changes through the same path as
+the real controls: **Break a chain** (Skill increase L3 Medicine → Arcana flags Battle Medicine, then Medic Dedication
+and Doctor's Visitation lean on it), **Change class**, **Drop a grant** (Natural Ambition's class feat orphaned),
+**Level down**. Open `?char=levelup`, `?char=new` (each take's creation flow) or `?char=import`.
+
+Shared by all three:
+- Slots to level 20; prerequisites are checked **at the slot's own level** (a level-4 feat needs its prerequisites by
+  level 4; a prerequisite taken later is named as "too late").
+- Every flagged row says why in one line; a pick that leans on a flagged pick is marked (link icon) through the whole chain.
+- Repairs are one click where the editor can see one ("Change Skill increase (L3) to Medicine", "Swap with ...").
+- A slot granted by a pick (Natural Ambition, Versatile Human) appears under it; when the pick goes, a filled granted
+  slot stays, orphaned and flagged, an empty one disappears.
+- Going down a level keeps every pick (they become planned again). Levels past the next fold into one "Planned" row.
+- **Picker over the full-size catalogue** (2,908 entries; a few dozen hand-written, the rest generated filler): search over
+  names, traits and text; Hide ineligible, Show higher-level, level range, traits, book, sort; the reason on each
+  ineligible row; prerequisites with repairs and "Needed by" in the detail pane; virtual scrolling; arrows, Enter,
+  Shift+Enter (accept and next), `/`. Eligibility for every entry is worked out once per open (about 50 ms) and filtering
+  takes about 1 ms, shown in the picker.
+
+The takes:
+- **A, planner + attention list:** changes apply at once; a toast says what was flagged; a "Needs attention" list at the
+  top of the planner holds each problem with its repairs, Choose another and Keep it. Creation: a "Start here" line and
+  the picker's "Accept and next" walk level 1. "+" on the level just levels up; the new level's rows are marked New.
+- **B, guided level-up:** "Level up to N" (or "+") turns the planner drawer into steps: earlier choices still open, then
+  the new level's choices (pre-filled when planned ahead), then Review (what the level gives, which numbers moved).
+  The sheet shows the new level live; Finish keeps it, Cancel puts everything back. Creation is the same steps for level 1.
+- **C, timeline + consequences first:** a 1-20 level strip on the planner (filled reached, outlined planned, a dot for
+  open or flagged); click a level to see only it and level up or back to it. A change that would flag anything asks first,
+  listing what it flags, removes and fixes, with an option to clear the flagged picks. Changing a pick below the current
+  level asks how: **retrain** at the current level (earlier levels keep the old pick, shown as "retrained at L5 from ...")
+  or **rewrite history**. Creation: a short form (ancestry, heritage, background, class, level), then the planner.
+
 ## Still open (not decided by this prototype)
 
 The Gear tab has no equip controls yet; spells: undo for spell edits, how the export projects heightened and repeat

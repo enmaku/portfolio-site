@@ -27,10 +27,26 @@ import OfferDialog from '../../features/critcrafter/conditions-prototype/OfferDi
 import CondSwatches from '../../features/critcrafter/conditions-prototype/CondSwatches.vue'
 // #663 pets: A (the Pets tab) is the decision; ?pets=B|C still shows the rejected layouts.
 import PetChoiceDialog from '../../features/critcrafter/pets-prototype/PetChoiceDialog.vue'
+// #664 level-up and creation flow: ?lvl=A|B|C, switched from the floating bar (arrow keys too).
+import FeatPicker from '../../features/critcrafter/levelup-prototype/FeatPicker.vue'
+import RippleDialog from '../../features/critcrafter/levelup-prototype/RippleDialog.vue'
+import QuickStart from '../../features/critcrafter/levelup-prototype/QuickStart.vue'
+import LvlSwitcher from '../../features/critcrafter/levelup-prototype/LvlSwitcher.vue'
+import { lv, startGuide } from '../../features/critcrafter/levelup-prototype/build.js'
 
 const route = useRoute(); const router = useRouter()
 const char = computed({ get: () => (['new', 'levelup', 'import'].includes(route.query.char) ? route.query.char : 'levelup'), set: (v) => setQ('char', v) })
-watch(char, (c) => loadPreset(c), { immediate: true })
+const LVL = ['A', 'B', 'C']
+const lvl = computed(() => (LVL.includes(route.query.lvl) ? route.query.lvl : 'A'))
+// A new character starts the variant's creation flow: A the planner's "Start here", B the guided steps, C the quick form.
+function begin() {
+  loadPreset(char.value)
+  lv.variant = lvl.value
+  if (char.value === 'new' && lvl.value === 'B') startGuide(1, { creating: true })
+  if (char.value === 'new' && lvl.value === 'C') lv.quick = true
+}
+watch([char, lvl], begin, { immediate: true })
+const cycleLvl = (d) => setQ('lvl', LVL[(LVL.indexOf(lvl.value) + d + LVL.length) % LVL.length])
 const COND = ['A', 'B', 'C']
 watch(() => route.query.nums, (v) => { state.numStyle = v === 'stroke' || v === 'white' ? v : 'fill' }, { immediate: true })
 watch(() => route.query.cond, (v) => { state.condVariant = COND.includes(v) ? v : 'A' }, { immediate: true })
@@ -58,6 +74,7 @@ function setQ(k, v) { router.replace({ query: { ...route.query, [k]: v } }) }
 function onKey(e) {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable) return
   if (e.key === 'Escape') { state.picking = null; state.inspect = null }
+  if (!state.picking && !lv.ripple && !lv.guide && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) cycleLvl(e.key === 'ArrowLeft' ? -1 : 1)
 }
 onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
@@ -70,9 +87,15 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     </div>
     <div v-if="route.query.swatches" class="col scroll"><CondSwatches /></div>
     <div v-else class="col relative-position">
-      <VariantA :key="char" />
+      <VariantA :key="char + lvl" />
     </div>
-    <PickerModal v-if="state.picking" :key="state.picking" />
+    <template v-if="state.picking">
+      <FeatPicker v-if="['feat', 'pick'].includes(state.slots.find((s) => s.id === state.picking)?.kind)" :key="'f' + state.picking" />
+      <PickerModal v-else :key="state.picking" />
+    </template>
+    <RippleDialog />
+    <QuickStart />
+    <LvlSwitcher :current="lvl" @cycle="cycleLvl" />
     <InspectorPanel />
     <EditModDialog />
     <SpellPicker v-if="sp.pickFor" :key="JSON.stringify(sp.pickFor)" />

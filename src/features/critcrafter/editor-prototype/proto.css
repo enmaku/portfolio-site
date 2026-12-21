@@ -40,3 +40,14 @@
 @media (prefers-reduced-motion: reduce) { .ep-fx-pulse, .ep-fx-flicker, .ep-fx-shake, .ep-fx-wobble, [style*="ep-fx-"] { animation:none !important } }
 /* #663: the bolt glyph is narrow and reads smaller than the paw and sparkle at the same font size. */
 .ep-kind-bolt { transform: scale(1.25) }
+/* #664 level-up prototype */
+.ep-fresh { background: rgba(255,179,0,.10) }
+.ep-strip { display:grid; grid-template-columns:repeat(10,1fr); gap:3px }
+.ep-strip__cell { position:relative; text-align:center; font-size:12px; line-height:22px; border:1px solid rgba(142,141,139,.45); border-radius:4px; cursor:pointer; user-select:none; color:#bbb }
+.ep-strip__cell:hover { border-color:#fff }
+.ep-strip__cell--on { background:rgba(25,118,210,.55); border-color:transparent; color:#fff }
+.ep-strip__cell--cur { box-shadow:0 0 0 2px #fff inset; font-weight:700 }
+.ep-strip__cell--focus { outline:2px solid #ffb300; outline-offset:1px }
+.ep-strip__dot { position:absolute; top:2px; right:2px; width:6px; height:6px; border-radius:50% }
+.ep-fix { cursor:pointer; font-size:13px; border-radius:4px; padding:2px 4px }
+.ep-fix:hover { background:rgba(255,255,255,.06) }

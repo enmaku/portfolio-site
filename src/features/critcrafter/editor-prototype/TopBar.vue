@@ -2,6 +2,7 @@
 import { state, undo, redo, todos, issues } from './store.js'
 import { petTodos } from '../pets-prototype/pets.js'
 import SyncChip from './SyncChip.vue'
+import { lv, startGuide } from '../levelup-prototype/build.js'
 import CondStrip from '../conditions-prototype/CondStrip.vue'
 import { clearConds } from '../conditions-prototype/condActions.js'
 import { shown, condBg, condFg } from '../conditions-prototype/condUi.js'
@@ -22,6 +23,7 @@ defineEmits(['plan'])
         <q-tooltip>Plan</q-tooltip>
       </q-btn>
       <q-toolbar-title class="text-subtitle1">Ysolde Vane <span class="text-grey-5">· Wizard {{ state.level }}</span></q-toolbar-title>
+      <q-btn v-if="lv.variant === 'B' && !lv.guide && state.level < 20" unelevated dense no-caps color="primary" icon="arrow_upward" :label="'Level up to ' + (state.level + 1)" class="q-mr-sm q-px-sm" @click="startGuide(state.level + 1)" />
       <q-btn flat dense round icon="undo" :disable="!state.history.length" @click="undo"><q-tooltip>{{ state.history.length ? `Undo “${state.history[state.history.length - 1].label}”` : 'Nothing to undo' }}</q-tooltip></q-btn>
       <q-btn flat dense round icon="redo" :disable="!state.future.length" @click="redo"><q-tooltip>Redo</q-tooltip></q-btn>
       <q-btn flat dense no-caps icon="add" label="Add condition" class="q-mr-sm" @click="addCondition" />

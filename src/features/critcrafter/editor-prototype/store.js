@@ -10,62 +10,8 @@ export const SKILLS = Object.keys(SK)
 const BASE_TRAINED = { Arcana: 2, Crafting: 2, Society: 2 }
 export const RANK_LETTER = { 0: 'U', 2: 'T', 4: 'E', 6: 'M', 8: 'L' }
 
-const T = (text, test) => ({ text, test })
-export const CATALOG = {
-  ancestry: [{ name: 'Human' }, { name: 'Elf' }, { name: 'Dwarf' }],
-  heritage: [{ name: 'Versatile Human' }, { name: 'Skilled Human' }],
-  background: [{ name: 'Scholar' }, { name: 'Acolyte' }],
-  class: [{ name: 'Wizard' }, { name: 'Fighter' }, { name: 'Cleric' }],
-  'ancestry-feat': [
-    { name: 'Adapted Cantrip', fx: 'Adds a cantrip' },
-    { name: 'Clever Improviser', fx: 'Untrained checks gain level-2' },
-    { name: 'Natural Ambition', fx: 'Extra 1st-level class feat' },
-  ],
-  'class-feat': [
-    { name: 'Reach Spell', fx: 'Metamagic' },
-    { name: 'Conceal Spell', fx: 'Metamagic' },
-    { name: 'Widen Spell', fx: 'Metamagic' },
-    { name: 'Steady Spellcasting', fx: 'Reaction', pre: T('Level 4', (c) => c.level >= 4) },
-    { name: 'Counterspell', fx: 'Reaction', pre: T('Prepared spellcaster', () => true) },
-  ],
-  'skill-feat': [
-    { name: 'Assurance', fx: 'Fixed result', pre: T('Trained in a skill', () => true) },
-    { name: 'Battle Medicine', fx: 'Heal in combat', pre: T('Trained in Medicine', (c) => c.rank('Medicine') >= 2) },
-    { name: 'Dubious Knowledge', fx: 'Recall Knowledge', pre: T('Trained in a skill with Recall Knowledge', () => true) },
-    { name: 'Hobnobber', fx: 'Gather Information', pre: T('Trained in Diplomacy', () => false) },
-    { name: 'Student of the Canon', fx: 'Religion', pre: T('A deity grants you a boon', () => null) },
-  ],
-  'general-feat': [
-    { name: 'Toughness', fx: '+1 max HP per level', hp: 1 },
-    { name: 'Fleet', fx: '+5 ft Speed', speed: 5 },
-    { name: 'Diehard', fx: 'Dying 4', pre: T('Toughness', (c) => c.has('Toughness')) },
-  ],
-}
-
-function slot(id, level, kind, cat, label, extra = {}) {
-  return { id, level, kind, cat, label, value: kind === 'boost' ? [] : null, imported: false, ack: false, ...extra }
-}
-function blankSlots(upTo) {
-  const s = [
-    slot('anc', 1, 'pick', 'ancestry', 'Ancestry'),
-    slot('her', 1, 'pick', 'heritage', 'Heritage'),
-    slot('bg', 1, 'pick', 'background', 'Background'),
-    slot('cls', 1, 'pick', 'class', 'Class'),
-    slot('b1', 1, 'boost', null, 'Level 1 ability boosts', { count: 7, distinct: false }),
-    slot('af1', 1, 'feat', 'ancestry-feat', 'Ancestry feat'),
-    slot('cf1', 1, 'feat', 'class-feat', 'Class feat'),
-    slot('cf2', 2, 'feat', 'class-feat', 'Class feat'),
-    slot('sf2', 2, 'feat', 'skill-feat', 'Skill feat'),
-    slot('gf3', 3, 'feat', 'general-feat', 'General feat'),
-    slot('si3', 3, 'skill', null, 'Skill increase'),
-    slot('cf4', 4, 'feat', 'class-feat', 'Class feat'),
-    slot('sf4', 4, 'feat', 'skill-feat', 'Skill feat'),
-    slot('af5', 5, 'feat', 'ancestry-feat', 'Ancestry feat'),
-    slot('b5', 5, 'boost', null, 'Level 5 ability boosts', { count: 4, distinct: true }),
-    slot('si5', 5, 'skill', null, 'Skill increase'),
-  ]
-  return s.filter((x) => x.level <= upTo)
-}
+// #664: the slot progression, catalogue, prerequisite checks and change pipeline live in the level-up prototype.
+import { lv, progression, syncGrants, valAt, analysis, statusOf, candidates, requestChange, clearPick, ackPick, changeLevel, startGuide, flagged, open } from '../levelup-prototype/build.js'
 function fill(slots, vals, imported) {
   for (const [id, v] of Object.entries(vals)) {
     const s = slots.find((x) => x.id === id)
@@ -79,7 +25,9 @@ export const state = reactive({ preset: 'levelup', level: 5, slots: [], override
   // #667: how a number with several conditions looks. E (cycle), soft, non-stacking counted, is the decision.
   multi: 'E', multiOpts: { losers: true, situational: false, tip: true, split: 'bands', ms: 1500, blend: 'soft' },
   // #663 pets prototype: each pet's build record (build data, on the Editor character) and the UI state of the variants.
-  pets: {}, petVariant: 'A', petFocus: 'self', petChoice: null, petBuilder: null })
+  pets: {}, petVariant: 'A', petFocus: 'self', petChoice: null, petBuilder: null,
+  // #664: true while a guided level-up runs, so its picks don't each make an undo entry (the whole level-up is one).
+  batching: false })
 
 export function loadPreset(name) {
   state.preset = name
@@ -99,20 +47,25 @@ export function loadPreset(name) {
   state.hpCur = null
   state.hpTemp = 0
   state.offer = null
+  lv.guide = null; lv.ripple = null; lv.broke = null; lv.fresh = null; lv.focus = null; state.batching = false
+  state.slots = progression()
   if (name === 'new') {
     state.level = 1
-    state.slots = blankSlots(5)
     return
   }
   state.level = 5
-  state.slots = blankSlots(5)
+  // #664: si3 trains Medicine, so Battle Medicine (L4) and the Medic chain planned at 6 and 8 hold until it changes.
   const upto4 = {
     anc: 'Human', her: 'Versatile Human', bg: 'Scholar', cls: 'Wizard',
     b1: ['Int', 'Int', 'Int', 'Int', 'Con', 'Dex', 'Wis'],
-    af1: 'Adapted Cantrip', cf1: 'Reach Spell', cf2: 'Conceal Spell', sf2: 'Assurance',
-    gf3: 'Toughness', si3: 'Arcana', cf4: 'Counterspell', sf4: 'Battle Medicine',
+    af1: name === 'import' ? 'Adapted Cantrip' : 'Natural Ambition', cf1: 'Reach Spell', cf2: 'Conceal Spell', sf2: 'Assurance',
+    gf3: 'Toughness', si3: 'Medicine', cf4: 'Counterspell', sf4: 'Battle Medicine',
   }
   fill(state.slots, upto4, name === 'import')
+  syncGrants()
+  fill(state.slots, { 'g:af1': 'Widen Spell', 'g:her': 'Fleet' }, name === 'import')
+  // Planned ahead (levels 6 to 8), so levelling and chains have something to show.
+  if (name === 'levelup') fill(state.slots, { cf6: 'Medic Dedication', sf6: 'Ward Medic', gf7: 'Diehard', si7: 'Medicine', cf8: "Doctor's Visitation" }, false)
   if (name === 'import') {
     fill(state.slots, { af5: 'Clever Improviser', b5: ['Int', 'Con', 'Dex', 'Wis'], si5: 'Medicine' }, true)
     const sf4 = state.slots.find((x) => x.id === 'sf4')
@@ -128,30 +81,24 @@ export function loadPreset(name) {
 }
 
 // #666: play actions (conditions, HP, rests) share the undo stack with edits (#661), so the snapshot carries them.
-function snap() { return JSON.stringify({ s: state.slots.map((x) => [x.id, x.value, x.imported, x.ack]), o: state.overrides, c: state.conds, h: [state.hpCur, state.hpTemp, state.petHp], p: state.pets }) }
+// #664: the whole slot list and the level (granted slots come and go; level changes are undoable).
+function snap() { return JSON.stringify({ s: state.slots, L: state.level, o: state.overrides, c: state.conds, h: [state.hpCur, state.hpTemp, state.petHp], p: state.pets }) }
+export const snapshot = snap
 function restore(j) {
-  const { s, o, c, h, p } = JSON.parse(j)
+  const { s, L, o, c, h, p } = JSON.parse(j)
   state.conds = c; [state.hpCur, state.hpTemp, state.petHp] = h; state.pets = p
-  for (const [id, v, imp, ack] of s) {
-    const x = state.slots.find((y) => y.id === id)
-    x.value = v; x.imported = imp; x.ack = ack
-  }
+  state.slots = s; state.level = L
   state.overrides = o
 }
 export function commit(label) {
+  if (state.batching) return
   state.history.push({ label, before: snap() })
   state.future = []
 }
-export function setPick(sl, v) { commit(`${sl.label}: ${v}`); sl.value = v; sl.imported = false; sl.ack = false; delete sl.unsupported }
-export function toggleBoost(sl, a) {
-  commit(`${sl.label}: ${a}`)
-  const i = sl.value.indexOf(a)
-  if (i >= 0) sl.value.splice(i, 1)
-  else if (sl.value.length < sl.count) sl.value.push(a)
-  sl.imported = false
-}
-export function clearSlot(sl) { commit(`${sl.label}: cleared`); sl.value = sl.kind === 'boost' ? [] : null; sl.imported = false; delete sl.unsupported }
-export function ackSlot(sl) { commit(`${sl.label}: warning acknowledged`); sl.ack = true }
+// #664: every pick goes through the level-up prototype's change pipeline (consequences, grants, retraining).
+export function setPick(sl, v) { requestChange(sl, v) }
+export function clearSlot(sl) { clearPick(sl) }
+export function ackSlot(sl) { ackPick(sl) }
 export function editMod(key) { state.editing = key }
 // One arbitrary modifier per stat (replaces any earlier one); 0 removes it.
 export function setModifier(stat, delta) {
@@ -178,10 +125,12 @@ const mod = (s) => Math.floor((s - 10) / 2)
 const sg = (n) => (n >= 0 ? `+${n}` : `${n}`)
 export const fmt = sg
 // #663: up to 20 so pet advancement (mature at 4, incredible at 8, specialized at 14) can be seen; the toy character has no slots past 5.
-export function setLevel(n) { state.level = Math.max(1, Math.min(20, n)) }
-export function setBoosts(sl, arr) { commit(`${sl.label}: ${arr.join(' ')}`); sl.value = [...arr]; sl.imported = false }
+// #664: variant B turns "+" into a guided level-up; A and C change the level at once (one undo entry).
+export function setLevel(n) { if (lv.variant === 'B' && n === state.level + 1 && !lv.guide) startGuide(n); else changeLevel(n) }
+export function setBoosts(sl, arr) { requestChange(sl, [...arr]) }
 export function inspect(key) { state.inspect = key }
-const activeSlots = () => state.slots.filter((x) => x.level <= state.level)
+// #664: a retrained slot counts with its value at the current level.
+const activeSlots = () => state.slots.filter((x) => x.level <= state.level).map((x) => (x.retrains?.length ? { ...x, value: valAt(x, state.level), real: x } : x))
 
 const WEAPONS = [
   { name: 'Staff', die: '1d4', type: 'B', traits: ['two-hand d8'], abil: 'Str', melee: true },
@@ -396,37 +345,16 @@ export const engine = computed(() => {
   return { scores, mods, rows, byKey, skills, weapons, ctx, spells: SPELLS, gear: GEAR, basic: BASIC_ACTIONS, featList, L, pets, activeBy }
 })
 
-export function optionsFor(sl, cat) {
-  const pool = cat === 'all' ? Object.entries(CATALOG).filter(([k]) => k.endsWith('feat')).flatMap(([, v]) => v) : CATALOG[sl.cat] || []
-  return pool.map((o) => {
-    let status = 'ok'
-    if (o.pre) {
-      const r = o.pre.test(engine.value.ctx)
-      status = r === true ? 'met' : r === false ? 'unmet' : 'unchecked'
-    }
-    return { ...o, status }
-  })
-}
-export function slotStatus(sl) {
-  if (sl.unsupported) return 'unsupported'
-  const empty = sl.kind === 'boost' ? sl.value.length < sl.count : !sl.value
-  if (empty) return 'todo'
-  if (sl.kind === 'feat') {
-    const o = optionsFor(sl, 'all').find((x) => x.name === sl.value)
-    if (o && (o.status === 'unmet' || o.status === 'unchecked') && !sl.ack) return o.status
-  }
-  return 'ok'
-}
-export function slotText(sl) { return sl.kind === 'boost' ? (sl.value.length ? sl.value.join(' ') : '') : sl.value || '' }
-export const issues = computed(() => activeSlots().filter((s) => ['unmet', 'unchecked'].includes(slotStatus(s))))
-export const todos = computed(() => activeSlots().filter((s) => slotStatus(s) === 'todo'))
-export const STATUS_TEXT = { unmet: 'Prerequisite not met', unchecked: 'Prerequisite not checked', unsupported: 'Unsupported (kept as imported)', todo: 'Choose' }
+// #664: the old store API, answered by the level-up prototype.
+export function optionsFor(sl) { return candidates(sl) }
+export function slotStatus(sl) { const st = statusOf(sl); return st === 'acked' ? 'ok' : st }
+export function slotText(sl) { const v = valAt(sl, Math.max(state.level, sl.level)); return sl.kind === 'boost' ? ((v || []).length ? v.join(' ') : '') : v || '' }
+export const issues = flagged
+export const todos = open
+export const STATUS_TEXT = { unmet: 'Prerequisite not met', unchecked: 'Prerequisite not checked', unsupported: 'Unsupported (kept as imported)', todo: 'Choose', shaky: 'Leans on a flagged choice', 'orphan-empty': 'No longer granted' }
 export function explain(sl) {
-  const o = optionsFor(sl, 'all').find((x) => x.name === sl.value)
-  if (!o?.pre) return ''
-  return o.status === 'unmet'
-    ? `Requires: ${o.pre.text}. You do not meet it. Allowed, flagged until acknowledged.`
-    : `Requires: ${o.pre.text}. The editor cannot check this; confirm it yourself.`
+  const a = analysis.value[sl.id]
+  return (a?.problems || []).map((p) => `${p.text}: ${p.why}`).join('; ')
 }
 
 // HP tracking, mirroring the mobile viewer: damage hits temp first, temp HP does not stack (highest wins), rests apply immediately.
