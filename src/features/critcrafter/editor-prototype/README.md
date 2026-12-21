@@ -178,7 +178,78 @@ Rejected, still reachable by URL: `pets=B` (a creature switcher that swaps the w
 pet column beside the sheet with a builder dialog). Their floating switcher was removed (restore it from commit
 `62017cc`).
 
-## Level-up and creation flow (in progress, #664)
+## Level-up and creation flow (decided, #664: take A)
+
+**Decided: take A**, with the behaviour below. Takes B and C stay behind `?lvl=` as a record of what was not taken; they
+were not re-checked after the later rounds on A. In A, changing an earlier choice simply changes it: there is no separate
+retrain action and no retrain history (only take C has them).
+
+Shared by all three: numbers changed by a condition turn red (green for a bonus) and are outlined while their condition
+is hovered; the Breakdown lists condition lines with their type, strikes through a penalty that does not stack, and
+lists situational lines apart ("not included"); drained lowers max HP and takes HP on an increase (a toast says so);
+reaching 0 HP offers dying (hit, critical hit with wounded added, nonlethal), damage while dying offers more, and
+healing above 0 offers to clear dying with wounded + 1; a rest's toast lists what it did to conditions and what it
+kept; a toy Pets tab has an animal companion (own HP) and an eidolon (shared HP: its own drained changes no HP).
+Rules model: `src/features/critcrafter/conditions-prototype/conditions.js` (paraphrased Player Core, unverified).
+
+**Owner's choice: A**, with two tweaks done: (1) a valued condition's pill has its stepper built in, (−| Frightened 2 |+),
+and − at 1 removes it (a condition without a value has the − too, which removes it), and a red trash can at the far right of the header strip removes all the character's conditions
+(one undo entry; UI copy never explains undo); (2) every condition has its own colour (`COND_COLOR`, a light palette so every colour reads as text on the dark background; pills always take near-black text; themed: sickened bilious yellow-green, frightened violet,
+off-guard orange; persistent damage takes its damage type's colour), used by its pill and by every number it changes
+(AC, saves, skills, strikes, max HP, speed, pet stats, Breakdown lines): the number itself is coloured, with no boxes or hover outlines (they overlapped nearby text). Sickened is a bilious yellow-green so it does not read as a buff or healing. A number changed by **several** conditions
+cycles through them (#667, below).
+`?nums=stroke` shows the numbers with a 2px outline in the condition colour (white text) and `?nums=white` shows condition-coloured text with a white outline, instead of plain coloured text; the swatch grid
+(`?swatches=1`) shows both. The swatch grid (`?swatches=1`) also tries a second visual channel, CSS effects layered on the colour (`conditions-prototype/condFx.js`:
+glow, blur, fade, ghost, wavy underline, gradient, stripes, speckle, drop shadow, double line, pressed, italic, thin, wide, square,
+arrow tail, icon, and animated pulse, flicker, tremble, wobble), with suggested toggles per condition, a More menu,
+choices kept in localStorage under a PROTOTYPE key, and Copy choices. Rests stay rules-as-written (drained, doomed, fatigued, wounded) for now; the owner is weighing a time-passed tier.
+
+## Several conditions on one number (decided, #667)
+
+**A number with more than one condition behind it cycles through them** (take E). Open
+`/projects/critcrafter-editor-prototype?char=import&load=rainbow`.
+
+1. Each state is that condition's own colour and effect. All numbers change on one clock, every 1.5 s.
+2. **Soft** cross-fade: hold, then ease over half the step. The states are stacked layers and only their opacity moves,
+   so gradients, weight and underlines fade like colour does (`conditions-prototype/CondNum.vue`, `cycleClock.js`).
+3. **Non-stacking conditions are in the cycle** (a penalty that loses the stacking rule still gets its turn). The
+   Breakdown still strikes it through and leaves it out of the total.
+4. A number with one condition is steady. Hovering a number names the conditions behind it. Situational-only lines
+   do not colour a number.
+
+Test sets: `?load=tie|stack|pile|rainbow|clear`. Rejected takes, still reachable by URL: `multi=A` (biggest penalty
+wins), `B` (split digits), `C` (winner plus dots), `D` (neutral "multiple"). The floating bar that switched them is
+`MultiSwitcher.vue`, no longer mounted (restore it from the commit before this decision).
+
+Not decided, for the spec: what the cycle does under the reduced-motion setting (the prototype ignores it).
+
+## Pets (decided, #663)
+
+Prototype for [What do pets look like in the desktop editor](https://github.com/enmaku/portfolio-site/issues/663)
+(code in `src/features/critcrafter/pets-prototype/`). **Owner's choice: A, the Pets tab.** Open
+`/projects/critcrafter-editor-prototype?char=import` and the Pets tab. The toy character owns an animal companion
+(Ashfang), a familiar (Whiskers), an eidolon, and, on the imported character, a follower from an out-of-boundary
+Captain Dedication (unsupported, no numbers). The level control goes to 20 so companion advancement (mature 4,
+incredible 8, specialized 14) and eidolon boosts (5, 10, 15, 20) show. Numbers and rules text are made up
+(`pets-prototype/petData.js`).
+
+1. **Where:** a Pets tab in the reference area (left half when split). The character's sheet never leaves the screen.
+2. **A card per pet:** name, kind and summary; a row of numbers (HP, AC, saves, Perception, main Strike or skill), each
+   opening its Breakdown or the HP keypad; speed, size and senses; its condition strip; a collapsible **Choices** list
+   (open while something is unchosen) and **Abilities**.
+3. **Choices are rows** (label, level, answer or "Not chosen"); a row opens a picker dialog like the feat picker. The
+   **planner** lists the same choices at their levels, planned levels can be chosen ahead, and unchosen ones count in
+   the badges. Every change is one undo entry.
+4. Familiar abilities are re-chosen daily like prepared spells (build data); eidolon boosts are four different
+   attributes per level; evolution feats are class feats in the plan, shown on the eidolon.
+5. **Kind icons:** eidolon blue sparkle, companion green paw, follower deep purple shield, familiar the amber
+   prepared-spell bolt (scaled up to match the others).
+
+Rejected, still reachable by URL: `pets=B` (a creature switcher that swaps the whole screen to the pet) and `pets=C` (a
+pet column beside the sheet with a builder dialog). Their floating switcher was removed (restore it from commit
+`62017cc`).
+
+## Level-up and creation flow (decided, #664: take A)
 
 Prototype for [What is the level-up and creation flow](https://github.com/enmaku/portfolio-site/issues/664), built on
 branch `prototype/critcrafter-levelup` (code in `src/features/critcrafter/levelup-prototype/`). Three takes, switched
@@ -224,8 +295,8 @@ Shared by all three:
   trained skills, languages, then feats. Later levels: boosts, new skill and language from a higher Intelligence, skill
   increase, then ancestry, class, skill and general feats. Class feat, skill feat and skill increase levels follow the
   Foundry class data; background feats (Assurance, Battle Medicine, ...) are granted automatically.
-- **Skills show a rank ladder** (untrained to legendary): as letter-in-a-circle ranks (grey U, brighter orange per
-  rank, the same circles as the sheet): the step this choice adds is dashed, ringed once chosen. Languages stay a checklist.
+- **Skills show ranks as letters in circles** (grey U, brighter orange per rank, the same circles as the sheet): the step
+  this choice adds is dashed, ringed once chosen.
 - **Not modelled:** spells learned at level-up (the Spells tab holds them), choices inside a feat (which skill for
   Assurance, a dedication's trainings), Lore skills, gear, and name and other details.
 
@@ -246,8 +317,7 @@ The takes:
 
 The Gear tab has no equip controls yet; spells: undo for spell edits, how the export projects heightened and repeat
 preparations, repertoire ranks and custom sources (Pathbuilder's `spellCasters` has `prepared` lists and an
-`Other Spells (Staves etc)` pseudo-caster), whether a staff or wand in inventory creates its source; level-up flow beyond picking into planner slots; the real catalogue size and the picker's performance
-over thousands of entries; accessibility; mobile (out of scope, see map #640).
+`Other Spells (Staves etc)` pseudo-caster), whether a staff or wand in inventory creates its source; choices the planner does not model yet (see Not modelled above); accessibility; mobile (out of scope, see map #640).
 
 ## Provenance
 
