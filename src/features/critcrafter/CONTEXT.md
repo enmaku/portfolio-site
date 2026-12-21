@@ -146,7 +146,7 @@ _Avoid_: Treating stored state as the source of truth over the sheet; per-day ab
 
 ### Condition
 
-Planned with the **Desktop editor**, for both it and the **character viewer**: a Player Core condition (frightened, drained, off-guard, ...), with its value where it has one, applied to a character or to a **pet** with its own stats. Part of **table state**. Changes by itself only through a **rest**.
+Planned with the **Desktop editor**, for both it and the **character viewer**: a Player Core condition (frightened, drained, off-guard, ...), with its value where it has one, applied to a character or to a **pet** with its own stats. Part of **table state**. Changes by itself only through a **rest**. In the **Desktop editor**, one without a value is lowered away like a valued one at 1: the − on its pill removes it.
 
 _Avoid_: Calling a situational bonus or an **Override** a condition; turn tracking.
 
