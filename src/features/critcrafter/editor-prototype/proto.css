@@ -53,4 +53,3 @@
 .ep-fix:hover { background:rgba(255,255,255,.06) }
 .q-btn.ep-preboost { outline: 2px solid var(--q-positive) !important; outline-offset: 1px }
 .ep-unreached { opacity: .45 }
-.ep-lvlhead { min-height: 36px }

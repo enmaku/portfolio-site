@@ -44,9 +44,11 @@ function tags(s) {
 <template>
   <q-list dense>
     <template v-for="lvl in visible" :key="lvl">
-      <q-item clickable v-ripple class="ep-lvlhead" :class="{ 'ep-unreached': lvl > state.level }" @click="openLevel(lvl)">
-        <q-item-section class="text-center text-weight-bold" :class="lvl === lv.fresh ? 'text-amber-5' : lvl > state.level ? 'text-grey-5' : 'text-primary'"><div>Level {{ lvl }}<q-badge v-if="lvl === lv.fresh" color="amber-8" text-color="black" class="q-ml-sm" label="New" /></div></q-item-section>
-      </q-item>
+      <div class="q-px-sm q-pt-sm q-pb-xs">
+        <q-btn unelevated no-caps class="full-width" :color="lvl > state.level ? 'grey-10' : 'primary'" :text-color="lvl === lv.fresh ? 'amber-5' : lvl > state.level ? 'grey-5' : 'white'" icon-right="chevron_right" :label="'Level ' + lvl" @click="openLevel(lvl)">
+          <q-badge v-if="lvl === lv.fresh" color="amber-8" text-color="black" floating label="New" />
+        </q-btn>
+      </div>
       <q-item v-for="s in state.slots.filter((x) => x.level === lvl)" :key="s.id" clickable v-ripple :class="[lvl > state.level ? 'ep-unreached' : '', lvl === lv.fresh && statusOf(s) === 'todo' ? 'ep-fresh' : '']" @click="state.picking = s.id">
         <q-item-section>
           <q-item-label caption>{{ s.label }}<template v-for="t in tags(s)" :key="t"> · {{ t }}</template></q-item-label>
