@@ -67,6 +67,7 @@ const unfinished = computed(() => items.value.filter((x) => {
   return x.pet ? petRows().find((r) => r.pet === x.pet && r.key === x.key)?.status === 'todo' : statusOf(state.slots.find((s) => s.id === x.id)) === 'todo'
 }))
 const nameOf = (x) => (x.pet ? petRows().find((r) => r.pet === x.pet && r.key === x.key)?.label : state.slots.find((s) => s.id === x.id)?.label)
+const elsewhere = computed(() => unfinished.value.some((x) => keyOf(x) !== keyOf(current.value))) // not just the step on screen
 const last = computed(() => index.value >= 0 && index.value === items.value.length - 1)
 function toFirstUnfinished() {
   panel.value?.apply()
@@ -107,9 +108,9 @@ function fix(f) {
       <q-card-actions class="row no-wrap items-center">
         <div class="col"><q-btn flat no-caps icon="arrow_back" label="Back" :disable="index <= 0" @click="step(-1)" /></div>
         <div class="row no-wrap q-gutter-sm"><q-btn color="primary" no-caps label="Accept" style="min-width:110px" @click="accept" /><q-btn flat no-caps label="Cancel" style="min-width:110px" @click="cancel" /></div>
-        <div class="col text-right"><q-btn v-if="last && unfinished.length" flat no-caps color="warning" icon-right="warning" :label="unfinished.length === 1 ? `${nameOf(unfinished[0])} unfinished` : `${unfinished.length} choices unfinished`" @click="toFirstUnfinished"><q-tooltip v-if="unfinished.length > 1">{{ unfinished.map(nameOf).join(', ') }}</q-tooltip></q-btn>
-          <q-btn v-else-if="last" flat no-caps color="positive" icon-right="checklist" label="Finish level" @click="finishLevel" />
-          <q-btn v-else flat no-caps icon-right="arrow_forward" label="Forward" :disable="index < 0" @click="step(1)" /></div>
+        <div class="col text-right"><q-btn v-if="last && elsewhere" flat no-caps color="warning" icon-right="warning" :label="unfinished.length === 1 ? `${nameOf(unfinished[0])} unfinished` : `${unfinished.length} choices unfinished`" @click="toFirstUnfinished"><q-tooltip v-if="unfinished.length > 1">{{ unfinished.map(nameOf).join(', ') }}</q-tooltip></q-btn>
+          <q-btn v-else-if="last && !unfinished.length" flat no-caps color="positive" icon-right="checklist" label="Finish level" @click="finishLevel" />
+          <q-btn v-else-if="!last" flat no-caps icon-right="arrow_forward" label="Forward" :disable="index < 0" @click="step(1)" /></div>
       </q-card-actions>
     </q-card>
   </q-dialog>
