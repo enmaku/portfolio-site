@@ -1,6 +1,6 @@
 <script setup>
-// PROTOTYPE (#664). One dialog for every plan choice. Back and Forward walk the plan in the planner's order without the
-// dialog closing; what you pick applies as you leave a step. Accept keeps the whole walk (one history entry); Cancel,
+// PROTOTYPE (#664). One dialog for every plan choice. Back and Forward walk one level's choices in the planner's order
+// without the dialog closing; what you pick applies as you leave a step. Accept keeps the whole walk (one history entry); Cancel,
 // X or Escape puts everything back.
 import { computed, ref } from 'vue'
 import { state, snapshot, restore, petName } from '../editor-prototype/store.js'
@@ -15,13 +15,11 @@ state.batching = true
 if (!outer) state.batchLabels = []
 
 const petRows = () => (state.petVariant === 'B' ? [] : petIds().flatMap((id) => choicesFor(id).filter((r) => r.kind !== 'name' && !r.sub)))
-const items = computed(() => {
-  const pets = petRows()
-  const levels = [...new Set([...state.slots.map((s) => s.level), ...pets.map((r) => r.level)])].sort((a, b) => a - b)
-  return levels.flatMap((l) => [...state.slots.filter((s) => s.level === l).map((s) => ({ id: s.id })), ...pets.filter((r) => r.level === l).map((r) => ({ pet: r.pet, key: r.key }))])
-})
 const keyOf = (x) => (x.pet ? `pet:${x.pet}:${x.key}` : `slot:${x.id}`)
 const current = computed(() => (state.petChoice ? { pet: state.petChoice.pet, key: state.petChoice.key } : { id: state.picking }))
+// Only the level of the choice being shown.
+const level = computed(() => (state.petChoice ? petRows().find((r) => r.pet === state.petChoice.pet && r.key === state.petChoice.key)?.level : state.slots.find((s) => s.id === state.picking)?.level))
+const items = computed(() => [...state.slots.filter((s) => s.level === level.value).map((s) => ({ id: s.id })), ...petRows().filter((r) => r.level === level.value).map((r) => ({ pet: r.pet, key: r.key }))])
 const index = computed(() => items.value.findIndex((x) => keyOf(x) === keyOf(current.value)))
 const slot = computed(() => !state.petChoice && state.slots.find((s) => s.id === state.picking))
 const row = computed(() => state.petChoice && choicesFor(state.petChoice.pet).find((r) => r.key === state.petChoice.key))
@@ -61,9 +59,10 @@ function cancel() {
 function clear() { panel.value.clear(); rev.value++ }
 function fix(f) {
   const at = index.value
+  const list = items.value
   f.run()
   // A repair can remove the slot being shown (an orphaned granted slot): move to what took its place.
-  if (!state.petChoice && !state.slots.some((s) => s.id === state.picking)) goTo(items.value[Math.min(at, items.value.length - 1)])
+  if (!state.petChoice && !state.slots.some((s) => s.id === state.picking)) goTo(list[at + 1] || list[at - 1])
   rev.value++
 }
 </script>
@@ -72,7 +71,7 @@ function fix(f) {
     <q-card class="column no-wrap" style="width:1100px;max-width:96vw;height:760px;max-height:92vh">
       <q-card-section class="row items-center q-pb-xs no-wrap">
         <div class="col"><div class="text-h6">{{ title }}</div>
-          <div class="text-caption text-grey-6"><template v-if="index >= 0">{{ index + 1 }} of {{ items.length }}</template><template v-if="planned"> · planned</template></div></div>
+          <div class="text-caption text-grey-6"><template v-if="index >= 0">{{ index + 1 }} of {{ items.length }} at this level</template><template v-if="planned"> · planned</template></div></div>
         <q-btn v-if="panel?.canClear" flat round dense icon="delete" color="negative" aria-label="Clear this choice" class="q-mr-sm" @click="clear"><q-tooltip>Clear this choice</q-tooltip></q-btn>
         <q-btn flat round dense icon="close" @click="cancel" />
       </q-card-section>

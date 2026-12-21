@@ -194,7 +194,7 @@ Shared by all three:
 - Repairs are one click where the editor can see one ("Change Skill increase (L3) to Medicine", "Swap with ...").
 - A slot granted by a pick (Natural Ambition, Versatile Human) appears under it; when the pick goes, a filled granted
   slot stays, orphaned and flagged, an empty one disappears.
-- Going down a level keeps every pick (they become planned again). Levels past the next fold into one "Planned" row.
+- Going down a level keeps every pick (they become planned again). All 20 levels are always listed in the planner, unreached ones dimmed; clicking a level header opens that level's choices.
 - **Picker over the full-size catalogue** (2,908 entries; a few dozen hand-written, the rest generated filler): search over
   names, traits and text, under the tabs, one search per tab; Show ineligible (off), Show higher-level, sort; the reason on each
   ineligible row; prerequisites with repairs and "Needed by" in the detail pane; virtual scrolling; arrows, Enter,
@@ -206,7 +206,7 @@ Shared by all three:
   are one group of four (`boosts.js`, `BoostGroups.vue`; the per-ancestry, background and class data is toy data).
 
 - **One step dialog** (`StepDialog.vue`) for every plan item, pet choices included: Back and Forward on the bottom bar walk
-  the whole plan in the planner's order, planned levels too, without the dialog closing. Picks apply as you leave a step;
+  one level's choices in the planner's order, without the dialog closing. Picks apply as you leave a step;
   Accept keeps the walk as one history entry, Cancel puts it all back.
 
 - **Standard for every picker: ineligible entries are hidden until the user asks** ("Show ineligible", off by default).
