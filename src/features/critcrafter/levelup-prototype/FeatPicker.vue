@@ -14,7 +14,7 @@ const isFeat = computed(() => sl.value?.kind === 'feat')
 const t0 = performance.now()
 const all = candidates(sl.value) // once per open: eligibility at the slot's level
 const buildMs = Math.round(performance.now() - t0)
-const tab = ref('slot'); const q = ref(''); const hideBad = ref(false); const showHigh = ref(false)
+const tab = ref('slot'); const q = ref(''); const showBad = ref(false); const showHigh = ref(false)
 const traits = ref([]); const srcs = ref([]); const sort = ref('level'); const lvl = ref({ min: 1, max: sl.value?.level || 1 })
 const staged = ref(valNow(sl.value) || null)
 const initial = staged.value
@@ -28,7 +28,8 @@ const res = computed(() => {
   const out = all.filter((e) => {
     if (tab.value === 'slot' && e.status === 'other') return false
     if (!showHigh.value && e.status === 'high') return false
-    if (hideBad.value && !['ok', 'unchecked'].includes(e.status)) return false
+    // Site standard: ineligible entries stay hidden until asked for. The current pick is always listed, even when flagged.
+    if (!showBad.value && !['ok', 'unchecked', 'high'].includes(e.status) && e.name !== initial) return false
     if (isFeat.value && (e.lvl < lvl.value.min || e.lvl > (showHigh.value ? 20 : lvl.value.max))) return false
     if (traits.value.length && !traits.value.every((x) => e.traits.includes(x))) return false
     if (srcs.value.length && !srcs.value.includes(e.src)) return false
@@ -73,8 +74,9 @@ const statusIcon = (c) => (c.ok === true ? 'check_circle' : c.ok === false ? 'wa
         <q-space />
         <q-input ref="search" v-model="q" dense outlined clearable autofocus placeholder="Search names, traits, text  ( / )" style="width:340px"><template #prepend><q-icon name="search" /></template></q-input>
       </div>
+      <div v-if="!isFeat" class="q-px-md q-pt-sm"><q-toggle v-model="showBad" dense label="Show ineligible" /></div>
       <div v-if="isFeat" class="row items-center q-px-md q-pt-sm q-gutter-sm">
-        <q-toggle v-model="hideBad" dense label="Hide ineligible" />
+        <q-toggle v-model="showBad" dense label="Show ineligible" />
         <q-toggle v-model="showHigh" dense label="Show higher-level" />
         <div class="row items-center no-wrap" style="width:220px"><span class="text-caption text-grey-5 q-mr-sm">Level</span><q-range v-model="lvl" :min="1" :max="sl.level" :step="1" label snap dense class="col" :disable="sl.level === 1" /></div>
         <q-select v-model="traits" :options="traitOpts" multiple use-chips use-input dense outlined options-dense label="Traits" style="min-width:180px;max-width:320px" @filter="filterTraits" />

@@ -4,7 +4,7 @@ import { ref, computed, watch } from 'vue'
 import { sp, byKey, CATALOG, setSpell, eligible, rl, spellInfo, slotCount, preparedCount } from './spells.js'
 const pick = computed(() => sp.pickFor)
 const c = computed(() => byKey(pick.value.key))
-const q = ref(''); const staged = ref(null); const offList = ref(false); const showHigher = ref(false)
+const q = ref(''); const staged = ref(null); const offList = ref(false); const showHigher = ref(false); const showBad = ref(false)
 const offTradition = (s) => s.why.some((w) => w.startsWith('Not on the'))
 const isHigher = (s) => s.why.some((w) => w.includes('above your highest slot rank'))
 const wrongKind = (s) => s.why.some((w) => w === 'A cantrip' || w === 'Not a cantrip')
@@ -18,7 +18,7 @@ const fromBook = computed(() => ['heighten', 'again'].includes(pick.value.list))
 const bookRows = computed(() => c.value.book.map(spellInfo).filter(Boolean).filter((s) => (pick.value.list === 'heighten' ? s.r < pick.value.rank : s.r === pick.value.rank) && s.n.toLowerCase().includes(q.value.toLowerCase())).map((s) => ({ ...s, why: [] })).sort((a, b) => b.r - a.r || a.n.localeCompare(b.n)))
 const full = computed(() => fromBook.value && preparedCount(c.value, pick.value.rank) >= slotCount(c.value, pick.value.rank))
 const rows = computed(() => fromBook.value ? bookRows.value : CATALOG.filter((s) => s.s !== 'focus' && s.n.toLowerCase().includes(q.value.toLowerCase())).map((s) => ({ ...s, why: eligible(c.value, pick.value.list, pick.value.rank, s.n) }))
-  .filter((s) => !wrongKind(s) && (offList.value || !offTradition(s)) && (showHigher.value || !isHigher(s))).sort((a, b) => a.r - b.r || a.n.localeCompare(b.n)))
+  .filter((s) => !wrongKind(s) && (offList.value || !offTradition(s)) && (showHigher.value || !isHigher(s)) && (showBad.value || !s.why.some((w) => !w.startsWith('Not on the') && !w.includes('above your highest slot rank')))).sort((a, b) => a.r - b.r || a.n.localeCompare(b.n)))
 const cur = computed(() => rows.value.find((r) => r.n === staged.value) || CATALOG.find((r) => r.n === staged.value))
 const title = computed(() => ({ cantrips: 'Cantrip', book: 'Add to spellbook', prep: `Prepare in a rank ${pick.value.rank} slot`, rep: pick.value.rank == null ? 'Add to repertoire' : `Repertoire, rank ${pick.value.rank}`, item: 'Add a spell', heighten: `Heighten into a rank ${pick.value.rank} slot`, again: `Prepare again in a rank ${pick.value.rank} slot` })[pick.value.list])
 function accept() { if (staged.value) setSpell(askRank.value ? { ...pick.value, rank: learnRank.value } : pick.value, staged.value); sp.pickFor = null }
@@ -29,7 +29,7 @@ function accept() { if (staged.value) setSpell(askRank.value ? { ...pick.value, 
       <q-card-section class="row items-center q-pb-none"><div class="text-h6 col">{{ c.name }} · {{ title }}</div><q-btn flat round dense icon="close" v-close-popup /></q-card-section>
       <div class="q-px-md"><q-input v-model="q" dense outlined clearable placeholder="Search spells"><template #prepend><q-icon name="search" /></template></q-input></div>
       <!-- Filter bar: one row of filters under the search; expected to grow into a button bar. -->
-      <div class="row items-center q-px-md q-pt-xs q-gutter-x-md cc-filter-bar" style="min-height:36px"><template v-if="!fromBook"><q-toggle v-model="offList" dense label="Show off-list spells" /><q-toggle v-if="pick.list !== 'item' && pick.list !== 'cantrips'" v-model="showHigher" dense label="Show higher-rank spells" /></template><span v-else class="text-caption" :class="full ? 'text-warning' : 'text-grey-5'">{{ preparedCount(c, pick.rank) }}/{{ slotCount(c, pick.rank) }} rank {{ pick.rank }} slots prepared{{ full ? ': all full, allowed and flagged' : '' }}</span></div>
+      <div class="row items-center q-px-md q-pt-xs q-gutter-x-md cc-filter-bar" style="min-height:36px"><template v-if="!fromBook"><q-toggle v-model="showBad" dense label="Show ineligible" /><q-toggle v-model="offList" dense label="Show off-list spells" /><q-toggle v-if="pick.list !== 'item' && pick.list !== 'cantrips'" v-model="showHigher" dense label="Show higher-rank spells" /></template><span v-else class="text-caption" :class="full ? 'text-warning' : 'text-grey-5'">{{ preparedCount(c, pick.rank) }}/{{ slotCount(c, pick.rank) }} rank {{ pick.rank }} slots prepared{{ full ? ': all full, allowed and flagged' : '' }}</span></div>
       <q-separator class="q-mt-sm" />
       <div class="col row no-wrap" style="min-height:0">
         <q-scroll-area class="col-6"><q-list dense separator><q-item v-for="r in rows" :key="r.n" clickable :active="staged === r.n" active-class="bg-grey-9" @click="staged = r.n" :style="r.why.length ? 'opacity:.55' : ''">

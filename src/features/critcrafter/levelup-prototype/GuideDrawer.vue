@@ -51,7 +51,7 @@ const stepColor = (s) => (s.id === 'review' ? 'grey-5' : { ok: 'positive', acked
           <q-btn flat dense round icon="open_in_full" @click="state.picking = sl.id"><q-tooltip>Full picker: filters, details</q-tooltip></q-btn></div>
         <div class="q-px-sm text-caption text-grey-6">{{ shown.good.length }} eligible<template v-if="shown.bad.length"> · {{ shown.bad.length }} not</template> · double-click to choose and go on</div>
         <q-virtual-scroll class="col" :items="[...shown.good, ...(showBad ? shown.bad : []), ...(shown.bad.length ? [{ _more: true }] : [])]" virtual-scroll-item-size="44" v-slot="{ item }">
-          <q-item v-if="item._more" :key="'more'" dense clickable class="text-grey-5" @click="showBad = !showBad"><q-item-section>{{ showBad ? 'Hide' : 'Show' }} {{ shown.bad.length }} not eligible</q-item-section></q-item>
+          <q-item v-if="item._more" :key="'more'" dense clickable class="text-grey-5" @click="showBad = !showBad"><q-item-section>{{ showBad ? 'Hide' : 'Show' }} {{ shown.bad.length }} ineligible</q-item-section></q-item>
           <q-item v-else :key="item.name" dense clickable :active="valNow(sl) === item.name" active-class="bg-primary text-white" style="min-height:44px" @click="choose(item.name)" @dblclick="choose(item.name, true)">
             <q-item-section><q-item-label :class="['ok', 'unchecked'].includes(item.status) ? '' : 'text-grey-6'">{{ item.name }}</q-item-label><q-item-label caption lines="1" :class="item.status === 'unmet' ? 'text-warning' : 'text-grey-6'">{{ item.why || item.fx }}</q-item-label></q-item-section>
             <q-item-section v-if="item.lvl" side><q-badge color="blue-grey-8" :label="item.lvl" /></q-item-section>
