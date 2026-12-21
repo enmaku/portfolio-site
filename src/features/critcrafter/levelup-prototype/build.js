@@ -122,7 +122,7 @@ export function skillOptions(sl) {
     for (const s of state.slots) if (s.kind === 'langs' && s.id !== sl.id && s.level <= sl.level) for (const k of s.value) known.add(k)
     const count = sl.cat === 'int' ? intModAt(sl.level) - intModAt(sl.level - 1) : anc ? (anc === 'Human' ? 1 : 0) + Math.max(0, intModAt(1)) : 0
     if (!anc) notes.push('Choose an ancestry first.')
-    return { count: Math.max(0, count), notes, options: [...[...known].map((name) => ({ name, why: 'Already known' })), ...LANGUAGES.filter((name) => !known.has(name)).map((name) => ({ name, why: '' }))] }
+    return { count: Math.max(0, count), notes, options: [...[...known].map((name) => ({ name, why: 'Already known' })), ...[...new Set([...LANGUAGES, ...sl.value])].filter((name) => !known.has(name)).map((name) => ({ name, why: '' }))] }
   }
   const have = skillsAt(sl.level, sl.id)
   const b = BACKGROUND_GRANTS[bg]

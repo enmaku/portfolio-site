@@ -3,6 +3,7 @@
 import { ref, computed } from 'vue'
 import BoostGroups from '../levelup-prototype/BoostGroups.vue'
 import SkillList from '../levelup-prototype/SkillList.vue'
+import LangPicker from '../levelup-prototype/LangPicker.vue'
 import { state, setPick, setBoosts, clearSlot, slotText } from './store.js'
 const props = defineProps({ id: { type: String, required: true } })
 const emit = defineEmits(['next'])
@@ -22,6 +23,6 @@ defineExpose({ apply, clear: () => clearSlot(sl.value), canClear: computed(() =>
       <div class="text-grey-5 q-mb-md">Each source's boosts go to different attributes; boosts from different sources stack. A boost is +2 below 18 and +1 at 18 or higher.</div>
       <BoostGroups v-model="staged" :slot-id="sl.id" />
     </div></q-scroll-area>
-    <div v-else class="col" style="width:620px;max-width:100%;margin:0 auto;min-height:0"><SkillList v-model="staged" :slot-id="sl.id" @done="emit('next')" /></div>
+    <div v-else class="col" style="width:620px;max-width:100%;margin:0 auto;min-height:0"><LangPicker v-if="sl.kind === 'langs'" v-model="staged" :slot-id="sl.id" /><SkillList v-else v-model="staged" :slot-id="sl.id" @done="emit('next')" /></div>
   </div>
 </template>
