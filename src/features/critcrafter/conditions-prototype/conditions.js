@@ -306,7 +306,7 @@ export const COND_COLOR = {
   // reds and pinks, spread by lightness and hue
   dying: '#ff5252', wounded: '#ffa726', drained: '#f06292', stupefied: '#ea80fc', confused: '#f8bbd0', fleeing: '#ffcc80',
   // oranges and yellows
-  'off-guard': '#ffa726', clumsy: '#ffd54f', dazzled: '#fff59d', sickened: '#c6d03a',
+  'off-guard': '#f4511e', clumsy: '#ffd54f', dazzled: '#fff59d', sickened: '#c6d03a',
   // browns and stones
   enfeebled: '#d4a373', prone: '#a1887f', encumbered: '#d7ccc8',
   // greens and teals
