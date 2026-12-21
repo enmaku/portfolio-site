@@ -97,11 +97,11 @@ can be prepared more than once; spontaneous casters cast only at ranks they know
 spells; cantrips and focus spells auto-heighten to half level rounded up; innate spells use the listed rank.
 Prepared choices are build data; cast marks are table state (#661).
 
-## Conditions (in progress, #666)
+## Conditions (decided, #666)
 
 Prototype for [What do conditions look like in the editor and the viewer?](https://github.com/enmaku/portfolio-site/issues/666),
 desktop only (mobile gets its own map). Built on branch `prototype/critcrafter-conditions`. Open
-`/projects/critcrafter-editor-prototype?char=import&cond=A` and flip `cond` with the floating pill or ← →:
+`/projects/critcrafter-editor-prototype?char=import&cond=A` (`cond=B` or `C` shows the rejected takes):
 
 - **A, header strip + picker:** chips under the top bar; "Add condition" opens a dialog (who, search with a trailing
   value such as "fri 2", Common then A to Z, rules text, a preview of every number it would change). A chip opens a
@@ -124,27 +124,31 @@ and − at 1 removes it, and a red trash can at the far right of the header stri
 (one undo entry; UI copy never explains undo); (2) every condition has its own colour (`COND_COLOR`, a light palette so every colour reads as text on the dark background; pills always take near-black text; themed: sickened bilious yellow-green, frightened violet,
 off-guard orange; persistent damage takes its damage type's colour), used by its pill and by every number it changes
 (AC, saves, skills, strikes, max HP, speed, pet stats, Breakdown lines): the number itself is coloured, with no boxes or hover outlines (they overlapped nearby text). Sickened is a bilious yellow-green so it does not read as a buff or healing. A number changed by **several** conditions
-currently takes the colour of the biggest penalty: a placeholder until the next prototype round decides how that looks.
+cycles through them (#667, below).
 `?nums=stroke` shows the numbers with a 2px outline in the condition colour (white text) and `?nums=white` shows condition-coloured text with a white outline, instead of plain coloured text; the swatch grid
 (`?swatches=1`) shows both. The swatch grid (`?swatches=1`) also tries a second visual channel, CSS effects layered on the colour (`conditions-prototype/condFx.js`:
 glow, blur, fade, ghost, wavy underline, gradient, stripes, speckle, drop shadow, double line, pressed, italic, thin, wide, square,
 arrow tail, icon, and animated pulse, flicker, tremble, wobble), with suggested toggles per condition, a More menu,
 choices kept in localStorage under a PROTOTYPE key, and Copy choices. Rests stay rules-as-written (drained, doomed, fatigued, wounded) for now; the owner is weighing a time-passed tier.
 
-## Several conditions on one number (in progress, #667)
+## Several conditions on one number (decided, #667)
 
-Open `/projects/critcrafter-editor-prototype?char=import&multi=A&load=stack`; flip `multi` with the floating bar or ← →.
-`load` is a test set: `tie` (frightened 2 + sickened 2), `stack` (off-guard, frightened 2, sickened 1), `pile`, `rainbow` (twelve conditions; turns on counting non-stacking), `clear`.
+**A number with more than one condition behind it cycles through them** (take E). Open
+`/projects/critcrafter-editor-prototype?char=import&load=rainbow`.
 
-- **A, biggest wins:** the largest counted penalty's colour and effect (the #666 placeholder).
-- **B, split digits:** one band of colour per counted condition (bands, diagonal or blend); effects are dropped.
-- **C, winner + dots:** A, plus one dot per counted condition beside the number (hollow for a non-stacking one).
-- **D, neutral "multiple":** white with a dotted underline; names are on hover and in the Breakdown.
+1. Each state is that condition's own colour and effect. All numbers change on one clock, every 1.5 s.
+2. **Soft** cross-fade: hold, then ease over half the step. The states are stacked layers and only their opacity moves,
+   so gradients, weight and underlines fade like colour does (`conditions-prototype/CondNum.vue`, `cycleClock.js`).
+3. **Non-stacking conditions are in the cycle** (a penalty that loses the stacking rule still gets its turn). The
+   Breakdown still strikes it through and leaves it out of the total.
+4. A number with one condition is steady. Hovering a number names the conditions behind it. Situational-only lines
+   do not colour a number.
 
-Switches in the bar, for any take: count non-stacking conditions, mark situational-only lines (`*`), hover names.
-- **E, cycle:** each counted condition's colour and effect in turn, all numbers on one clock (0.8, 1.5 or 3 s; cross-fade snap, soft or flowing).
+Test sets: `?load=tie|stack|pile|rainbow|clear`. Rejected takes, still reachable by URL: `multi=A` (biggest penalty
+wins), `B` (split digits), `C` (winner plus dots), `D` (neutral "multiple"). The floating bar that switched them is
+`MultiSwitcher.vue`, no longer mounted (restore it from the commit before this decision).
 
-A number with a single condition looks the same in all of them. Code: `conditions-prototype/CondNum.vue`.
+Not decided, for the spec: what the cycle does under the reduced-motion setting (the prototype ignores it).
 
 ## Still open (not decided by this prototype)
 

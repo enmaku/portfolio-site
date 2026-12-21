@@ -24,7 +24,6 @@ import InspectorPanel from '../../features/critcrafter/editor-prototype/Inspecto
 // #666 conditions prototype: ?cond=A|B|C picks where conditions live (A header strip + picker, B sheet card, C board tab).
 import CondPicker from '../../features/critcrafter/conditions-prototype/CondPicker.vue'
 import OfferDialog from '../../features/critcrafter/conditions-prototype/OfferDialog.vue'
-import MultiSwitcher from '../../features/critcrafter/conditions-prototype/MultiSwitcher.vue'
 import CondSwatches from '../../features/critcrafter/conditions-prototype/CondSwatches.vue'
 
 const route = useRoute(); const router = useRouter()
@@ -33,21 +32,20 @@ watch(char, (c) => loadPreset(c), { immediate: true })
 const COND = ['A', 'B', 'C']
 watch(() => route.query.nums, (v) => { state.numStyle = v === 'stroke' || v === 'white' ? v : 'fill' }, { immediate: true })
 watch(() => route.query.cond, (v) => { state.condVariant = COND.includes(v) ? v : 'A' }, { immediate: true })
-// #667: ?multi=A|B|C|D|E picks how a number with several conditions looks; ?load=tie|stack|pile|rainbow applies a test set.
+// #667: a number with several conditions cycles through them (E, the decision). The switcher was removed; ?multi=A|B|C|D still
+// shows the rejected takes. ?load=tie|stack|pile|rainbow applies a test set.
 const MULTI = ['A', 'B', 'C', 'D', 'E']
-watch(() => route.query.multi, (v) => { state.multi = MULTI.includes(v) ? v : 'A' }, { immediate: true })
-const cycle = (d) => setQ('multi', MULTI[(MULTI.indexOf(state.multi) + d + MULTI.length) % MULTI.length])
+watch(() => route.query.multi, (v) => { state.multi = MULTI.includes(v) ? v : 'E' }, { immediate: true })
 const c = (id, value) => ({ id, value })
 const LOADS = {
   tie: [c('frightened', 2), c('sickened', 2)],
   stack: [c('off-guard'), c('frightened', 2), c('sickened', 1)],
   pile: [c('prone'), c('enfeebled', 2), c('clumsy', 1), c('drained', 2), c('stupefied', 1), c('frightened', 1)],
-  // As many conditions as possible behind as many different mixes of numbers. Status penalties don't stack, so this one
-  // only shows its range with non-stacking conditions counted (load() turns that on).
+  // As many conditions as possible behind as many different mixes of numbers.
   rainbow: [c('frightened', 1), c('sickened', 2), c('stupefied', 3), c('clumsy', 2), c('enfeebled', 2), c('drained', 1), c('fatigued'), c('fascinated'), c('deafened'), c('unconscious'), c('prone'), c('encumbered')],
   clear: [],
 }
-function load(k) { const set = () => LOADS[k].map((x) => ({ ...x })); state.conds = { self: set(), companion: set(), eidolon: set() }; if (k === 'rainbow') state.multiOpts.losers = true }
+function load(k) { const set = () => LOADS[k].map((x) => ({ ...x })); state.conds = { self: set(), companion: set(), eidolon: set() } }
 // After the character preset above, which clears conditions.
 watch([char, () => route.query.load], ([, k]) => { if (LOADS[k]) load(k) }, { immediate: true })
 const $q = useQuasar()
@@ -56,7 +54,6 @@ function setQ(k, v) { router.replace({ query: { ...route.query, [k]: v } }) }
 function onKey(e) {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable) return
   if (e.key === 'Escape') { state.picking = null; state.inspect = null }
-  if (!state.hpDialog && !state.condPicker && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) cycle(e.key === 'ArrowLeft' ? -1 : 1)
 }
 onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
@@ -79,6 +76,5 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     <HpDialog />
     <CondPicker />
     <OfferDialog />
-    <MultiSwitcher :current="state.multi" @cycle="cycle" @load="load" />
   </div>
 </template>
