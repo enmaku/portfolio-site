@@ -8,7 +8,7 @@ import { FEATS, BY_NAME, PICKS } from './catalog.js'
 import { tally, complete, summary } from './boosts.js'
 
 // UI state of the level-up prototype. variant: A planner + attention list, B guided level-up, C timeline + consequences.
-export const lv = reactive({ variant: 'A', guide: null, ripple: null, quick: false, focus: null, fresh: null, autoNext: true, broke: null, retrainMode: 'ask' })
+export const lv = reactive({ variant: 'A', guide: null, ripple: null, quick: false, focus: null, fresh: null, broke: null, retrainMode: 'ask' })
 
 const RANK = { 0: 'untrained', 2: 'trained', 4: 'expert', 6: 'master', 8: 'legendary' }
 const BASE_TRAINED = { Arcana: 2, Crafting: 2, Society: 2 } // toy: class + background trainings

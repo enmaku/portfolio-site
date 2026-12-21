@@ -28,7 +28,7 @@ export const state = reactive({ preset: 'levelup', level: 5, slots: [], override
   // #663 pets prototype: each pet's build record (build data, on the Editor character) and the UI state of the variants.
   pets: {}, petVariant: 'A', petFocus: 'self', petChoice: null, petBuilder: null,
   // #664: true while a guided level-up runs, so its picks don't each make an undo entry (the whole level-up is one).
-  batching: false })
+  batching: false, batchLabels: [] })
 
 export function loadPreset(name) {
   state.preset = name
@@ -85,14 +85,14 @@ export function loadPreset(name) {
 // #664: the whole slot list and the level (granted slots come and go; level changes are undoable).
 function snap() { return JSON.stringify({ s: state.slots, L: state.level, o: state.overrides, c: state.conds, h: [state.hpCur, state.hpTemp, state.petHp], p: state.pets }) }
 export const snapshot = snap
-function restore(j) {
+export function restore(j) {
   const { s, L, o, c, h, p } = JSON.parse(j)
   state.conds = c; [state.hpCur, state.hpTemp, state.petHp] = h; state.pets = p
   state.slots = s; state.level = L
   state.overrides = o
 }
 export function commit(label) {
-  if (state.batching) return
+  if (state.batching) { state.batchLabels.push(label); return }
   state.history.push({ label, before: snap() })
   state.future = []
 }

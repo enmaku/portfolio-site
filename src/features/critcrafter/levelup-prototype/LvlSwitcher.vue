@@ -2,7 +2,7 @@
 // PROTOTYPE (#664). Floating switcher for the level-up flow takes, plus demo changes that go through the same path as the
 // real controls (so variant C asks first). Dev-only route.
 import { state } from '../editor-prototype/store.js'
-import { lv, requestChange, changeLevel } from './build.js'
+import { requestChange, changeLevel } from './build.js'
 defineProps({ current: { type: String, required: true } })
 const emit = defineEmits(['cycle'])
 const NAMES = { A: 'Planner + attention list', B: 'Guided level-up', C: 'Timeline + consequences first' }
@@ -21,6 +21,5 @@ const DEMOS = [
     <q-btn flat round dense icon="chevron_right" @click="emit('cycle', 1)" />
     <q-separator vertical class="q-mx-sm" />
     <q-btn v-for="[l, tip, run] in DEMOS" :key="l" flat dense no-caps :label="l" @click="run()"><q-tooltip>{{ tip }}</q-tooltip></q-btn>
-    <q-checkbox v-if="current === 'A'" v-model="lv.autoNext" :dark="false" dense color="primary" class="q-ml-sm" label="Accept and next" />
   </div>
 </template>

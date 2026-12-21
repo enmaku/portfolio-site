@@ -13,7 +13,7 @@ const creating = computed(() => !valNow(byId('anc')) || !valNow(byId('cls')))
   <div>
     <div v-if="creating && firstOpen" class="cc-card q-ma-sm">
       <div class="text-weight-bold">New character</div>
-      <div class="text-caption text-grey-5 q-mb-sm">Pick level 1 top to bottom. The picker's "Accept and next" moves down the list; the sheet fills in as you go.</div>
+      <div class="text-caption text-grey-5 q-mb-sm">Pick level 1 top to bottom with Forward; the sheet fills in as you go.</div>
       <q-btn color="primary" no-caps dense :label="'Start: ' + firstOpen.label" @click="state.picking = firstOpen.id" />
     </div>
     <q-expansion-item v-if="items.length" default-opened dense header-class="text-warning" :label="'Needs attention (' + items.length + ')'" icon="warning">

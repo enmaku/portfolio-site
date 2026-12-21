@@ -14,7 +14,6 @@ import '../../features/critcrafter/components/critcrafter.css'
 import '../../features/critcrafter/editor-prototype/proto.css'
 import { loadPreset, state } from '../../features/critcrafter/editor-prototype/store.js'
 import VariantA from '../../features/critcrafter/editor-prototype/VariantA.vue'
-import PickerModal from '../../features/critcrafter/editor-prototype/PickerModal.vue'
 import EditModDialog from '../../features/critcrafter/editor-prototype/EditModDialog.vue'
 import SpellPicker from '../../features/critcrafter/editor-prototype/SpellPicker.vue'
 import SlotTableDialog from '../../features/critcrafter/editor-prototype/SlotTableDialog.vue'
@@ -26,9 +25,8 @@ import CondPicker from '../../features/critcrafter/conditions-prototype/CondPick
 import OfferDialog from '../../features/critcrafter/conditions-prototype/OfferDialog.vue'
 import CondSwatches from '../../features/critcrafter/conditions-prototype/CondSwatches.vue'
 // #663 pets: A (the Pets tab) is the decision; ?pets=B|C still shows the rejected layouts.
-import PetChoiceDialog from '../../features/critcrafter/pets-prototype/PetChoiceDialog.vue'
 // #664 level-up and creation flow: ?lvl=A|B|C, switched from the floating bar (arrow keys too).
-import FeatPicker from '../../features/critcrafter/levelup-prototype/FeatPicker.vue'
+import StepDialog from '../../features/critcrafter/levelup-prototype/StepDialog.vue'
 import RippleDialog from '../../features/critcrafter/levelup-prototype/RippleDialog.vue'
 import QuickStart from '../../features/critcrafter/levelup-prototype/QuickStart.vue'
 import LvlSwitcher from '../../features/critcrafter/levelup-prototype/LvlSwitcher.vue'
@@ -73,8 +71,8 @@ watch(() => state.notice, (m) => { if (m) { $q.notify({ message: m, icon: 'backp
 function setQ(k, v) { router.replace({ query: { ...route.query, [k]: v } }) }
 function onKey(e) {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable) return
-  if (e.key === 'Escape') { state.picking = null; state.inspect = null }
-  if (!state.picking && !lv.ripple && !lv.guide && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) cycleLvl(e.key === 'ArrowLeft' ? -1 : 1)
+  if (e.key === 'Escape') { state.inspect = null }
+  if (!state.picking && !state.petChoice && !lv.ripple && !lv.guide && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) cycleLvl(e.key === 'ArrowLeft' ? -1 : 1)
 }
 onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
@@ -89,10 +87,7 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     <div v-else class="col relative-position">
       <VariantA :key="char + lvl" />
     </div>
-    <template v-if="state.picking">
-      <FeatPicker v-if="['feat', 'pick'].includes(state.slots.find((s) => s.id === state.picking)?.kind)" :key="'f' + state.picking" />
-      <PickerModal v-else :key="state.picking" />
-    </template>
+    <StepDialog v-if="state.picking || state.petChoice" />
     <RippleDialog />
     <QuickStart />
     <LvlSwitcher :current="lvl" @cycle="cycleLvl" />
@@ -103,6 +98,5 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     <HpDialog />
     <CondPicker />
     <OfferDialog />
-    <PetChoiceDialog />
   </div>
 </template>

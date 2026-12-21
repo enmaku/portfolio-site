@@ -198,17 +198,21 @@ Shared by all three:
 - **Picker over the full-size catalogue** (2,908 entries; a few dozen hand-written, the rest generated filler): search over
   names, traits and text; Hide ineligible, Show higher-level, level range, traits, book, sort; the reason on each
   ineligible row; prerequisites with repairs and "Needed by" in the detail pane; virtual scrolling; arrows, Enter,
-  Shift+Enter (accept and next), `/`. Eligibility for every entry is worked out once per open (about 50 ms) and filtering
+  Shift+Enter (forward), `/`. Eligibility for every entry is worked out once per open (about 50 ms) and filtering
   takes about 1 ms, shown in the picker.
 
 - **Ability boosts are grouped by source** (ancestry with any fixed boosts and flaw, background's limited and free boosts, class
   key attribute, four free): one source's boosts go to different attributes, different sources stack. Levels 5, 10, 15, 20
   are one group of four (`boosts.js`, `BoostGroups.vue`; the per-ancestry, background and class data is toy data).
 
+- **One step dialog** (`StepDialog.vue`) for every plan item, pet choices included: Back and Forward on the bottom bar walk
+  the whole plan in the planner's order, planned levels too, without the dialog closing. Picks apply as you leave a step;
+  Accept keeps the walk as one history entry, Cancel puts it all back.
+
 The takes:
 - **A, planner + attention list:** changes apply at once; a toast says what was flagged; a "Needs attention" list at the
-  top of the planner holds each problem with its repairs, Choose another and Keep it. Creation: a "Start here" line and
-  the picker's "Accept and next" walk level 1. "+" on the level just levels up; the new level's rows are marked New.
+  top of the planner holds each problem with its repairs, Choose another and Keep it. Creation: a "Start here" line, then
+  Forward walks level 1. "+" on the level just levels up; the new level's rows are marked New.
 - **B, guided level-up:** "Level up to N" (or "+") turns the planner drawer into steps: earlier choices still open, then
   the new level's choices (pre-filled when planned ahead), then Review (what the level gives, which numbers moved).
   The sheet shows the new level live; Finish keeps it, Cancel puts everything back. Creation is the same steps for level 1.

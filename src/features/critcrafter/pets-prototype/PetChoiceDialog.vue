@@ -1,12 +1,15 @@
 <script setup>
-// PROTOTYPE (#663). One pet choice in a dialog, the feat picker's pattern: list left, details right, Accept / Cancel / Clear.
+// PROTOTYPE (#663, #664). One pet choice as a panel inside the step dialog: list left, details right.
 // Familiar abilities are a checklist with a count; eidolon boosts are the mobile flow's tap-to-highlight, exactly four.
 // Used by layouts A and B; layout C edits in place in its builder instead.
 import { computed, ref, watch } from 'vue'
 import { state, petName } from '../editor-prototype/store.js'
 import { choicesFor, setChoice, ABILS } from './pets.js'
-const row = computed(() => state.petChoice && choicesFor(state.petChoice.pet).find((r) => r.key === state.petChoice.key))
+const row = computed(() => choicesFor(props.pet).find((r) => r.key === props.choice))
+const props = defineProps({ pet: { type: String, required: true }, choice: { type: String, required: true } })
+const emit = defineEmits(['next'])
 const staged = ref(null)
+let initial = 'null'
 const q = ref('')
 const focus = ref(null)
 watch(row, (r) => {
@@ -17,6 +20,7 @@ watch(row, (r) => {
   else if (r.kind === 'boosts') staged.value = [...(p.boosts[r.key.slice(7)] || [])]
   else staged.value = r.kind === 'name' ? p.name : p[r.key] ?? null
   focus.value = r.kind === 'single' ? staged.value : null
+  initial = JSON.stringify(staged.value)
 }, { immediate: true })
 const opts = computed(() => (row.value?.options || []).filter((o) => o.name.toLowerCase().includes(q.value.toLowerCase())))
 const cur = computed(() => (row.value?.options || []).find((o) => o.name === focus.value))
@@ -27,20 +31,15 @@ function toggle(n) {
   else if (staged.value.length < row.value.count) staged.value.push(n)
   focus.value = n
 }
-const close = () => { state.petChoice = null }
-function accept() { setChoice(row.value.pet, row.value.key, staged.value); close() }
-function clear() { setChoice(row.value.pet, row.value.key, row.value.kind === 'multi' || row.value.kind === 'boosts' ? [] : null); close() }
-const canAccept = computed(() => (row.value?.kind === 'boosts' ? staged.value.length === 4 : row.value?.kind === 'name' ? true : row.value?.kind === 'multi' ? true : !!staged.value))
+// Called by the step dialog when leaving this step.
+function apply() { if (row.value && row.value.kind !== 'info' && JSON.stringify(staged.value) !== initial) setChoice(row.value.pet, row.value.key, staged.value) }
+function clear() { setChoice(row.value.pet, row.value.key, row.value.kind === 'multi' || row.value.kind === 'boosts' ? [] : null) }
+defineExpose({ apply, clear, canClear: computed(() => !!row.value && !['name', 'info'].includes(row.value.kind) && !!row.value.value) })
 </script>
 <template>
-  <q-dialog :model-value="!!row" @hide="close">
-    <q-card v-if="row" class="column no-wrap" :style="row.kind === 'single' || row.kind === 'multi' ? 'width:900px;max-width:94vw;height:600px;max-height:90vh' : 'width:460px'">
-      <q-card-section class="row items-center q-pb-none no-wrap">
-        <div class="col"><div class="text-caption text-grey-5">{{ petName(row.pet) }}<template v-if="row.level > 1"> · level {{ row.level }}</template><template v-if="row.status === 'planned'"> · planned</template></div><div class="text-h6">{{ row.label }}</div></div>
-        <q-btn flat round dense icon="close" v-close-popup />
-      </q-card-section>
+  <div v-if="row" class="column no-wrap" style="height:100%">
       <q-card-section v-if="row.source" class="q-py-xs text-caption text-grey-5">From {{ row.source }}<template v-if="row.daily"> · chosen again at each day's preparations, like prepared spells</template></q-card-section>
-      <q-card-section v-if="row.kind === 'name'"><q-input v-model="staged" dense outlined autofocus :placeholder="petName(row.pet)" @keyup.enter="accept" /><div class="text-caption text-grey-5 q-mt-xs">Pathbuilder glues a companion's name to its kind; the editor keeps the name on its own and exports it the way Pathbuilder does.</div></q-card-section>
+      <q-card-section v-if="row.kind === 'name'"><q-input v-model="staged" dense outlined autofocus :placeholder="petName(row.pet)" @keyup.enter="emit('next')" /><div class="text-caption text-grey-5 q-mt-xs">Pathbuilder glues a companion's name to its kind; the editor keeps the name on its own and exports it the way Pathbuilder does.</div></q-card-section>
       <q-card-section v-else-if="row.kind === 'info'"><div>{{ row.value }}</div><div class="text-grey-5 q-mt-sm">{{ row.text }}</div></q-card-section>
       <q-card-section v-else-if="row.kind === 'boosts'">
         <div class="text-grey-5 q-mb-sm">Choose four different attributes. Each is +1 to the modifier (toy; the half-boost rule above +4 is the engine's job).</div>
@@ -69,11 +68,5 @@ const canAccept = computed(() => (row.value?.kind === 'boosts' ? staged.value.le
           </div></q-scroll-area>
         </div>
       </template>
-      <q-separator />
-      <q-card-actions v-if="row.kind !== 'info'">
-        <q-btn color="primary" no-caps :label="row.kind === 'boosts' ? 'Apply' : 'Accept'" :disable="!canAccept" @click="accept" /><q-btn flat no-caps label="Cancel" v-close-popup />
-        <q-btn v-if="row.kind !== 'name'" flat no-caps label="Clear" @click="clear" />
-      </q-card-actions>
-    </q-card>
-  </q-dialog>
+  </div>
 </template>
