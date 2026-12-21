@@ -18,7 +18,8 @@ const groups = computed(() => {
   // Name matches first, then matches on the summary only.
   const named = (c) => c.name.toLowerCase().includes(parsed.value.text)
   const all = [...CONDITIONS].sort((a, b) => (parsed.value.text ? named(b) - named(a) : 0) || a.name.localeCompare(b.name)).filter(match)
-  return parsed.value.text ? [{ label: 'Matches', items: all }] : [{ label: 'Common', items: COMMON }, { label: 'All conditions', items: all }]
+  const byName = (a, b) => a.name.localeCompare(b.name)
+  return parsed.value.text ? [{ label: 'Matches', items: all }] : [{ label: 'Common', items: [...COMMON].sort(byName) }, { label: 'All conditions', items: all }]
 })
 const first = computed(() => groups.value[0]?.items[0] || null)
 watch(first, (f) => { if (parsed.value.text) pick.value = f?.id || null })
@@ -58,7 +59,7 @@ watch(() => state.condPicker, (o, prev) => { if (o && !prev) { q.value = ''; pic
             </q-list>
           </q-scroll-area>
         </div>
-        <div class="col column no-wrap q-pa-md">
+        <div class="col column no-wrap q-pa-md" style="min-height:0">
           <template v-if="d">
             <div class="text-h6">{{ d.name }}</div>
             <div v-if="d.valued" class="row items-center q-gutter-sm q-my-sm">
@@ -67,12 +68,14 @@ watch(() => state.condPicker, (o, prev) => { if (o && !prev) { q.value = ''; pic
               <span v-if="current(d.id)" class="text-caption text-grey-5">now {{ current(d.id).value }}: applying replaces it</span>
             </div>
             <div v-if="d.detail" class="row q-gutter-sm q-my-sm"><q-input v-model="dmg" dense outlined label="Damage" style="width:110px" /><q-select v-model="dtype" dense outlined :options="DTYPES" label="Type" style="width:160px" /></div>
+            <!-- The rules text and the preview scroll; the buttons below stay put. -->
+            <div class="col scroll" style="min-height:0">
             <div class="text-body2 text-grey-4">{{ d.text }}</div>
             <div class="cc-label q-mt-md">Would change</div>
             <div v-if="preview.length" class="row q-gutter-xs"><q-chip v-for="p in preview" :key="p.key" dense square>{{ p.label }} {{ p.flat ? p.from : fmt(p.from) }} → <b class="q-ml-xs" :class="p.to < p.from ? 'text-red-3' : 'text-green-3'">{{ p.flat ? p.to : fmt(p.to) }}</b></q-chip></div>
             <div v-else class="text-caption text-grey-6">{{ d.fx || d.implies ? 'Nothing right now (a worse penalty of the same type already applies, or nothing it affects).' : 'No numbers: shown as a badge with its rules text.' }}</div>
-            <q-space />
-            <div class="row justify-end q-gutter-sm"><q-btn flat no-caps label="Cancel" v-close-popup /><q-btn color="primary" no-caps :label="current(d.id) ? 'Update' : 'Apply'" @click="apply" /></div>
+            </div>
+            <div class="row justify-end q-gutter-sm q-pt-sm"><q-btn flat no-caps label="Cancel" v-close-popup /><q-btn color="primary" no-caps :label="current(d.id) ? 'Update' : 'Apply'" @click="apply" /></div>
           </template>
           <div v-else class="text-grey-6">Pick a condition. Type to search; a number at the end sets the value (“fri 2”, Enter).</div>
         </div>

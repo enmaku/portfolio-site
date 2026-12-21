@@ -226,10 +226,11 @@ export const drainedLoss = (applied, level) => {
 export function setCondition(applied, id, value, detail) {
   const d = BY_ID[id]
   const same = (c) => c.id === id && (!d.detail || c.detail === detail)
-  const rest = applied.filter((c) => !same(c))
-  if (d.valued && !value) return rest
+  if (d.valued && !value) return applied.filter((c) => !same(c))
   const v = d.valued ? Math.min(d.max || 9, Math.max(1, value)) : undefined
-  return [...rest, { id, value: v, detail: d.detail ? detail : undefined }]
+  const next = { id, value: v, detail: d.detail ? detail : undefined }
+  // Change in place: a condition keeps its position when its value changes. New ones go on the end.
+  return applied.some(same) ? applied.map((c) => (same(c) ? next : c)) : [...applied, next]
 }
 export const removeCondition = (applied, c) => applied.filter((x) => !(x.id === c.id && x.detail === c.detail))
 
