@@ -14,13 +14,14 @@ const isFeat = computed(() => sl.value?.kind === 'feat')
 const t0 = performance.now()
 const all = candidates(sl.value) // once per open: eligibility at the slot's level
 const buildMs = Math.round(performance.now() - t0)
-const tab = ref('slot'); const q = ref(''); const showBad = ref(false); const showHigh = ref(false)
-const traits = ref([]); const srcs = ref([]); const sort = ref('level')
+const tab = ref('slot');
+// Each tab keeps its own search.
+const queries = ref({ slot: '', all: '' })
+const q = computed({ get: () => queries.value[tab.value], set: (v) => (queries.value[tab.value] = v || '') })
+ const showBad = ref(false); const showHigh = ref(false)
+const sort = ref('level')
 const staged = ref(valNow(sl.value) || null)
 const initial = staged.value
-const TRAIT_OPTS = [...new Set(all.flatMap((e) => e.traits))].sort()
-const traitOpts = ref(TRAIT_OPTS)
-const filterTraits = (val, update) => update(() => { traitOpts.value = TRAIT_OPTS.filter((t) => t.toLowerCase().includes(val.toLowerCase())) })
 const ORDER = { ok: 0, unchecked: 1, unmet: 2, taken: 3, high: 4, other: 5 }
 const res = computed(() => {
   const t = performance.now()
@@ -31,8 +32,6 @@ const res = computed(() => {
     // Site standard: ineligible entries stay hidden until asked for. The current pick is always listed, even when flagged.
     if (!showBad.value && !['ok', 'unchecked', 'high'].includes(e.status) && e.name !== initial) return false
     if (isFeat.value && !showHigh.value && e.lvl > sl.value.level) return false
-    if (traits.value.length && !traits.value.every((x) => e.traits.includes(x))) return false
-    if (srcs.value.length && !srcs.value.includes(e.src)) return false
     if (needle && !(e.name.toLowerCase().includes(needle) || e.traits.some((x) => x.toLowerCase() === needle) || (e.fx || '').toLowerCase().includes(needle))) return false
     return true
   })
@@ -67,19 +66,14 @@ const statusIcon = (c) => (c.ok === true ? 'check_circle' : c.ok === false ? 'wa
 <template>
   <div v-if="sl" class="column no-wrap" style="height:100%">
       <div class="q-px-md q-pb-xs text-caption text-grey-5">Now: {{ valNow(sl) || 'not selected' }}</div>
-      <div class="row items-center q-px-md q-gutter-sm no-wrap">
-        <q-tabs v-if="isFeat" v-model="tab" dense no-caps align="left" active-color="primary" class="col-auto">
+      <q-tabs v-if="isFeat" v-model="tab" dense no-caps align="left" active-color="primary" class="q-px-md">
           <q-tab name="slot" :label="sl.label + 's (' + inSlot.toLocaleString() + ')'" /><q-tab name="all" :label="'All feats (' + all.length.toLocaleString() + ')'" />
         </q-tabs>
-        <q-space />
-        <q-input ref="search" v-model="q" dense outlined clearable autofocus placeholder="Search names, traits, text  ( / )" style="width:340px"><template #prepend><q-icon name="search" /></template></q-input>
-      </div>
+      <q-input ref="search" v-model="q" dense outlined clearable autofocus placeholder="Search names, traits, text  ( / )" class="q-px-md q-pt-sm"><template #prepend><q-icon name="search" /></template></q-input>
       <div v-if="!isFeat" class="q-px-md q-pt-sm"><q-toggle v-model="showBad" dense label="Show ineligible" /></div>
       <div v-if="isFeat" class="row items-center q-px-md q-pt-sm q-gutter-sm">
         <q-toggle v-model="showBad" dense label="Show ineligible" />
         <q-toggle v-model="showHigh" dense label="Show higher-level" />
-        <q-select v-model="traits" :options="traitOpts" multiple use-chips use-input dense outlined options-dense label="Traits" style="min-width:180px;max-width:320px" @filter="filterTraits" />
-        <q-select v-model="srcs" :options="['PC1', 'PC2', 'GMC']" multiple dense outlined options-dense label="Book" style="width:110px" />
         <q-btn-toggle v-model="sort" dense no-caps unelevated toggle-color="primary" color="grey-9" :options="[{ label: 'Level ↓', value: 'level' }, { label: 'Level ↑', value: 'levelUp' }, { label: 'A–Z', value: 'name' }]" />
       </div>
       <div class="q-px-md q-py-xs text-caption text-grey-6">{{ rows.length.toLocaleString() }} shown · eligibility for {{ all.length.toLocaleString() }} entries worked out in {{ buildMs }} ms, filtered in {{ filterMs }} ms · ↑ ↓ to move, Enter to accept, Shift+Enter forward</div>
