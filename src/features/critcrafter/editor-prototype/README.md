@@ -215,6 +215,7 @@ Shared by all three:
   The current pick stays listed even when it is flagged. Applies to the feat, ancestry/heritage and spell pickers.
 
   Exception: skill lists show every skill with no toggle and no warning text; only trainable ones have the dashed step.
+  Language lists likewise: already-known languages (Common included) sit at the top, greyed, with no checkbox.
 - **The slot list is derived from the choices** (`progression.js`), in prerequisite order. Level 1: ancestry, heritage,
   background, class, class choices (school and thesis, deity, ...), ability boosts, heritage and background skills,
   trained skills, languages, then feats. Later levels: boosts, new skill and language from a higher Intelligence, skill
