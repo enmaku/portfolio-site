@@ -31,7 +31,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
   <q-dialog v-model="state.hpDialog" @hide="entry = ''">
     <q-card class="tt-dialog-card" style="width:340px">
       <q-card-section>
-        <div class="row items-baseline"><div class="cc-label col">Hit points · {{ whoName(state.hpWho) }}</div><q-btn flat dense no-caps size="sm" label="Max HP breakdown" @click="state.hpDialog = false; inspect(state.hpWho === 'self' ? 'hp' : 'pet:companion:hp')" /></div>
+        <div class="row items-baseline"><div class="cc-label col">Hit points · {{ whoName(state.hpWho) }}</div><q-btn flat dense no-caps size="sm" label="Max HP breakdown" @click="state.hpDialog = false; inspect(state.hpWho === 'self' ? 'hp' : `pet:${state.hpWho}:hp`)" /></div>
         <div class="text-h5 q-mb-sm">{{ hp.cur }} / {{ hp.max }}<span v-if="hp.temp" class="text-info"> +{{ hp.temp }} temp</span></div>
         <q-btn-toggle v-model="mode" no-caps unelevated spread toggle-color="primary" color="dark" :options="[{ label: 'Damage', value: 'damage' }, { label: 'Heal', value: 'heal' }, { label: 'Temp HP', value: 'temp' }]" />
         <div class="text-h3 text-center q-my-sm" style="min-height:56px">{{ entry || '0' }}</div>

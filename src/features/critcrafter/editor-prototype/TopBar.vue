@@ -1,5 +1,6 @@
 <script setup>
 import { state, undo, redo, todos, issues } from './store.js'
+import { petTodos } from '../pets-prototype/pets.js'
 import SyncChip from './SyncChip.vue'
 import CondStrip from '../conditions-prototype/CondStrip.vue'
 import { clearConds } from '../conditions-prototype/condActions.js'
@@ -17,7 +18,7 @@ defineEmits(['plan'])
   <q-header elevated>
     <q-toolbar>
       <q-btn v-if="planToggle" flat dense round icon="checklist" aria-label="Plan" @click="$emit('plan')">
-        <q-badge v-if="todos.length + issues.length" color="warning" text-color="black" floating>{{ todos.length + issues.length }}</q-badge>
+        <q-badge v-if="todos.length + issues.length + petTodos.length" color="warning" text-color="black" floating>{{ todos.length + issues.length + petTodos.length }}</q-badge>
         <q-tooltip>Plan</q-tooltip>
       </q-btn>
       <q-toolbar-title class="text-subtitle1">Ysolde Vane <span class="text-grey-5">· Wizard {{ state.level }}</span></q-toolbar-title>

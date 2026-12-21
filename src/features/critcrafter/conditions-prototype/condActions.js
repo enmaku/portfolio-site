@@ -1,18 +1,22 @@
 // PROTOTYPE, THROWAWAY (#666). Play actions for conditions over the editor prototype's toy store. Every change goes
 // through the store's undo stack (one stack for edits and play actions, #661). Toasts go through state.notice.
-import { state, engine, commit, curHp, maxHp, hpDamage, hpHeal, hpSetTemp, doRest, PETS } from '../editor-prototype/store.js'
+import { reactive, watchEffect } from 'vue'
+import { state, engine, commit, curHp, maxHp, hpDamage, hpHeal, hpSetTemp, doRest, PETS, petName } from '../editor-prototype/store.js'
 import { BY_ID, condLabel, setCondition, removeCondition, restConditions, hpOffer, resolveActive, linesFor } from './conditions.js'
 
-export const WHO = [{ id: 'self', name: 'Ysolde' }, ...PETS.map((p) => ({ id: p.id, name: p.name }))]
-export const whoName = (who) => WHO.find((w) => w.id === who)?.name || who
+// #663: the creatures with their own stats follow the character's pets (a follower has none) and their live names.
+export const WHO = reactive([])
+watchEffect(() => { WHO.splice(0, WHO.length, { id: 'self', name: 'Ysolde' }, ...PETS.filter((p) => state.pets[p.id]).map((p) => ({ id: p.id, name: petName(p.id) }))) })
+export const whoName = (who) => (who === 'self' ? 'Ysolde' : petName(who))
 
 // ---- HP per creature (eidolon shares the character's) ----
-const petMax = () => engine.value.byKey['pet:companion:hp'].value
+const OWN_HP = ['companion', 'familiar']
+const petMax = (who) => engine.value.byKey[`pet:${who}:hp`].value
 export function hpOf(who) {
-  if (who === 'companion') { const m = petMax(); return { cur: state.petHp.companion == null ? m : Math.min(state.petHp.companion, m), max: m, temp: 0 } }
+  if (OWN_HP.includes(who)) { const m = petMax(who); return { cur: state.petHp[who] == null ? m : Math.min(state.petHp[who], m), max: m, temp: 0 } }
   return { cur: curHp(), max: maxHp(), temp: state.hpTemp }
 }
-function setCur(who, n) { if (who === 'companion') state.petHp.companion = Math.max(0, n); else state.hpCur = Math.max(0, n) }
+function setCur(who, n) { if (OWN_HP.includes(who)) state.petHp[who] = Math.max(0, n); else state.hpCur = Math.max(0, n) }
 
 /** Add, change (value 0 removes) a condition. Drained's HP loss happens here, on the increase only. */
 export function setCond(who, id, value, detail) {
@@ -43,9 +47,9 @@ export function removeCond(who, c) {
 export function applyHp(who, mode, n) {
   const before = hpOf(who).cur
   commit(`${whoName(who)}: ${mode} ${n}`)
-  if (who === 'companion') {
+  if (OWN_HP.includes(who)) {
     const { cur, max } = hpOf(who)
-    state.petHp.companion = mode === 'damage' ? Math.max(0, cur - n) : mode === 'heal' ? Math.min(max, cur + n) : cur
+    state.petHp[who] = mode === 'damage' ? Math.max(0, cur - n) : mode === 'heal' ? Math.min(max, cur + n) : cur
   } else if (mode === 'damage') hpDamage(n)
   else if (mode === 'heal') hpHeal(n)
   else hpSetTemp(n)
@@ -67,14 +71,14 @@ export function restAll(r) {
   const healed = hpOf('self').cur - hp0
   const parts = []
   for (const w of WHO) {
-    if (w.id === 'companion' && r.kind !== 'refocus') {
-      const { cur, max } = hpOf('companion')
-      state.petHp.companion = r.kind === 'extended' ? max : Math.min(max, cur + (r.kind === '24h' ? 2 : 1) * engine.value.L * 2)
+    if (OWN_HP.includes(w.id) && r.kind !== 'refocus') {
+      const { cur, max } = hpOf(w.id)
+      state.petHp[w.id] = r.kind === 'extended' ? max : Math.min(max, cur + (r.kind === '24h' ? 2 : 1) * engine.value.L * (w.id === 'familiar' ? 1 : 2))
     }
     const full = r.kind === 'extended' || (w.id === 'eidolon' ? hpOf('self').cur === hpOf('self').max : hpOf(w.id).cur === hpOf(w.id).max)
     const { list, changes, kept } = restConditions(state.conds[w.id], r.kind, { fullHpAfter: full })
     state.conds[w.id] = list
-    if (r.kind === 'extended') { if (w.id === 'self') state.hpCur = maxHp(); if (w.id === 'companion') state.petHp.companion = petMax() }
+    if (r.kind === 'extended') { if (w.id === 'self') state.hpCur = maxHp(); if (OWN_HP.includes(w.id)) state.petHp[w.id] = petMax(w.id) }
     if (changes.length || kept.length) parts.push(`${w.name}: ${[...changes, ...(kept.length ? [`kept ${kept.join(', ')}`] : [])].join('; ')}`)
   }
   const offer = hpOffer(state.conds.self, hp0, hpOf('self').cur)

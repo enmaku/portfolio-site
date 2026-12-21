@@ -2,6 +2,7 @@
 // Hand-fed, illustrative data and a toy engine. Not verified PF2e rules. In-memory only.
 import { reactive, computed } from 'vue'
 import { resolveActive, linesFor, condColor } from '../conditions-prototype/conditions.js'
+import { ANIMALS, INCREDIBLE, EIDOLON_TYPES, FA_BY } from '../pets-prototype/petData.js'
 
 export const ABILS = ['Str', 'Dex', 'Con', 'Int', 'Wis', 'Cha']
 export const SK = { Acrobatics: 'Dex', Arcana: 'Int', Athletics: 'Str', Crafting: 'Int', Deception: 'Cha', Diplomacy: 'Cha', Intimidation: 'Cha', Medicine: 'Wis', Nature: 'Wis', Occultism: 'Int', Performance: 'Cha', Religion: 'Wis', Society: 'Int', Stealth: 'Dex', Survival: 'Wis', Thievery: 'Dex' }
@@ -74,9 +75,11 @@ function fill(slots, vals, imported) {
 
 export const state = reactive({ preset: 'levelup', level: 5, slots: [], overrides: [], diffs: [], history: [], future: [], picking: null, inspect: null, editing: null, hpCur: null, hpTemp: 0, hpDialog: false, gear: [], notice: '',
   // #666 conditions prototype: applied conditions per creature, pet HP, the 0 HP offer, hovered condition, HP dialog target.
-  conds: { self: [], companion: [], eidolon: [] }, petHp: { companion: null }, offer: null, condHover: null, hpWho: 'self', condPicker: null, condFocus: 0, boardWho: 'self', condVariant: 'A', refTabReq: null, numStyle: 'fill',
+  conds: { self: [], companion: [], eidolon: [], familiar: [] }, petHp: { companion: null, familiar: null }, offer: null, condHover: null, hpWho: 'self', condPicker: null, condFocus: 0, boardWho: 'self', condVariant: 'A', refTabReq: null, numStyle: 'fill',
   // #667: how a number with several conditions looks. E (cycle), soft, non-stacking counted, is the decision.
-  multi: 'E', multiOpts: { losers: true, situational: false, tip: true, split: 'bands', ms: 1500, blend: 'soft' } })
+  multi: 'E', multiOpts: { losers: true, situational: false, tip: true, split: 'bands', ms: 1500, blend: 'soft' },
+  // #663 pets prototype: each pet's build record (build data, on the Editor character) and the UI state of the variants.
+  pets: {}, petVariant: 'A', petFocus: 'self', petChoice: null, petBuilder: null })
 
 export function loadPreset(name) {
   state.preset = name
@@ -87,8 +90,12 @@ export function loadPreset(name) {
   state.future = []
   state.picking = null
   state.inspect = null
-  state.conds = { self: [], companion: [], eidolon: [] }
-  state.petHp = { companion: null }
+  state.conds = { self: [], companion: [], eidolon: [], familiar: [] }
+  state.petHp = { companion: null, familiar: null }
+  state.pets = petPreset(name)
+  state.petFocus = 'self'
+  state.petChoice = null
+  state.petBuilder = null
   state.hpCur = null
   state.hpTemp = 0
   state.offer = null
@@ -121,10 +128,10 @@ export function loadPreset(name) {
 }
 
 // #666: play actions (conditions, HP, rests) share the undo stack with edits (#661), so the snapshot carries them.
-function snap() { return JSON.stringify({ s: state.slots.map((x) => [x.id, x.value, x.imported, x.ack]), o: state.overrides, c: state.conds, h: [state.hpCur, state.hpTemp, state.petHp] }) }
+function snap() { return JSON.stringify({ s: state.slots.map((x) => [x.id, x.value, x.imported, x.ack]), o: state.overrides, c: state.conds, h: [state.hpCur, state.hpTemp, state.petHp], p: state.pets }) }
 function restore(j) {
-  const { s, o, c, h } = JSON.parse(j)
-  state.conds = c; [state.hpCur, state.hpTemp, state.petHp] = h
+  const { s, o, c, h, p } = JSON.parse(j)
+  state.conds = c; [state.hpCur, state.hpTemp, state.petHp] = h; state.pets = p
   for (const [id, v, imp, ack] of s) {
     const x = state.slots.find((y) => y.id === id)
     x.value = v; x.imported = imp; x.ack = ack
@@ -170,7 +177,8 @@ export function revertTo(i) { while (state.history.length > i) undo() }
 const mod = (s) => Math.floor((s - 10) / 2)
 const sg = (n) => (n >= 0 ? `+${n}` : `${n}`)
 export const fmt = sg
-export function setLevel(n) { state.level = Math.max(1, Math.min(5, n)) }
+// #663: up to 20 so pet advancement (mature at 4, incredible at 8, specialized at 14) can be seen; the toy character has no slots past 5.
+export function setLevel(n) { state.level = Math.max(1, Math.min(20, n)) }
 export function setBoosts(sl, arr) { commit(`${sl.label}: ${arr.join(' ')}`); sl.value = [...arr]; sl.imported = false }
 export function inspect(key) { state.inspect = key }
 const activeSlots = () => state.slots.filter((x) => x.level <= state.level)
@@ -218,10 +226,25 @@ export function toggleEquip(g) {
 }
 export function toggleRaise(g) { if (!g.on) return; g.raised = !g.raised; if (g.raised) fitShield() }
 
-export const PETS = [
-  { id: 'companion', name: 'Ashfang', kind: 'Animal companion', sub: 'Young Wolf', ancHp: 6, str: 2, dex: 3, con: 2, wis: 1, attack: 'Jaws', dmg: '1d8+2 P', barding: false },
-  { id: 'eidolon', name: 'Eidolon', kind: 'Eidolon', sub: 'Dragon · from Summoner Dedication (toy)', sharedHp: true, str: 4, dex: 2, con: 1, wis: 0, attack: 'Jaws', dmg: '1d8+4 P' },
-]
+// #663: the pets this toy character owns, by preset. Who grants each pet is fixed toy text (in the real editor: the feat or
+// class feature that grants it). The imported character's companion and familiar arrive marked imported.
+export function petPreset(name) {
+  if (name === 'new') return {}
+  const imp = name === 'import'
+  return {
+    companion: { name: 'Ashfang', animal: 'Wolf', incredible: imp ? 'Nimble' : null, spec: null, imported: imp, barding: false },
+    familiar: { name: 'Whiskers', form: 'Cat', abilities: ['Darkvision', 'Skilled', 'Cantrip Connection'], skilled: imp ? null : 'Stealth', fastSpeed: null, resist: [], imported: imp },
+    eidolon: { name: '', type: 'Dragon', preset: 'Brazen', boosts: { 5: imp ? ['Str', 'Dex', 'Con', 'Wis'] : null, 10: null, 15: null, 20: null }, evolutions: ['Glider Form'], imported: imp },
+    ...(imp ? { follower: { name: 'Brannoc', type: null, unsupported: 'Captain Dedication (Battlecry!)', tier: 'Novice' } } : {}),
+  }
+}
+// Kept for condActions' imports: the creatures that have their own stats and conditions (a follower has neither).
+export const PETS = [{ id: 'companion' }, { id: 'familiar' }, { id: 'eidolon' }]
+export const petName = (id) => {
+  const p = state.pets[id]
+  if (!p) return id
+  return p.name || { companion: 'Animal companion', familiar: 'Familiar', eidolon: 'Eidolon', follower: 'Follower' }[id]
+}
 const SPELLS = {
   cantrips: ['Shield', 'Electric Arc', 'Detect Magic', 'Prestidigitation', 'Telekinetic Projectile'],
   ranks: { 1: ['Magic Missile', 'Grease', 'Sure Strike'], 2: ['Mirror Image', 'Invisibility', 'Web'], 3: ['Fireball', 'Haste'] },
@@ -247,7 +270,7 @@ export const engine = computed(() => {
   const ctx = { level: L, has, rank }
   const rows = []
   const byKey = {}
-  const activeBy = { self: resolveActive(state.conds.self), companion: resolveActive(state.conds.companion), eidolon: resolveActive(state.conds.eidolon) }
+  const activeBy = Object.fromEntries(['self', 'companion', 'eidolon', 'familiar'].map((w) => [w, resolveActive(state.conds[w] || [])]))
   // `target` (#666): what kind of number this is, so conditions know whether they apply. `who`: whose conditions.
   const add = (key, label, parts, extra = {}, target = null, who = 'self', ctx = { level: L }) => {
     const ov = who === 'self' ? state.overrides.filter((o) => o.stat === label) : []
@@ -310,23 +333,66 @@ export const engine = computed(() => {
     return { ...w, item, atk, key: 'w:' + w.name, dmg: `${die}${dmgBonus ? sg(dmgBonus) : ''} ${w.type}`, lines: r.lines }
   })
   const featList = act.filter((x) => x.kind === 'feat').map((x) => ({ slot: x, name: x.value, cat: x.cat, level: x.level, act: FEAT_ACTS[x.value] || null }))
-  // #666 toy pets: an animal companion (own HP, own conditions) and an eidolon (own conditions, HP shared with the character).
-  const pets = PETS.map((p) => {
-    const who = p.id
-    const lvl = L
-    const pre = (k) => `pet:${who}:${k}`
-    const ctx = { level: lvl, sharedHp: !!p.sharedHp }
-    const hp = p.sharedHp ? byKey.hp : add(pre('hp'), `${p.name} max HP`, [{ label: 'Ancestry HP', v: p.ancHp }, { label: `Companion HP (6 × level ${lvl})`, v: 6 * lvl }, { label: `Con × level`, v: p.con * lvl }], {}, tg('maxhp', null), who, ctx)
+  // #663 toy pets from their build records. Made-up advancement numbers; the shape (Breakdown lines named after the
+  // choice that gave them) is the point.
+  const pets = []
+  const P = state.pets
+  const lineIf = (cond, label, v) => (cond && v ? [{ label, v }] : [])
+  const stat = (who, name, k, label, parts, target) => add(`pet:${who}:${k}`, `${name} ${label}`, parts, {}, target, who, { level: L, sharedHp: who === 'eidolon' })
+  if (P.companion) {
+    const c = P.companion; const a = ANIMALS[c.animal] || ANIMALS.Wolf; const nm = petName('companion')
+    const mature = L >= 4; const inc = L >= 8 && c.incredible ? INCREDIBLE[c.incredible] : null; const spec = L >= 14 && c.spec
+    const m = (k) => a[k] + (mature ? 1 : 0) + (inc?.[k] || 0)
+    const hp = stat('companion', nm, 'hp', 'max HP', [{ label: `${c.animal} (ancestry HP)`, v: a.hp }, { label: `(6 + Con ${sg(m('con'))}) × level ${L}`, v: (6 + m('con')) * L }], tg('maxhp', null))
     const st = {
-      ac: add(pre('ac'), `${p.name} AC`, [{ label: 'Base', v: 10 }, { label: 'Dex', v: p.dex }, { label: 'Level', v: lvl }, { label: 'Trained', v: 2 }, ...(p.barding ? [{ label: 'Barding', v: 1 }] : [])], {}, tg('ac', 'dex'), who, ctx),
-      fort: add(pre('fort'), `${p.name} Fortitude`, [{ label: 'Con', v: p.con }, { label: 'Level', v: lvl }, { label: 'Trained', v: 2 }], {}, tg('check', 'con', 'save', 'fortitude'), who, ctx),
-      ref: add(pre('ref'), `${p.name} Reflex`, [{ label: 'Dex', v: p.dex }, { label: 'Level', v: lvl }, { label: 'Trained', v: 2 }], {}, tg('check', 'dex', 'save', 'reflex'), who, ctx),
-      will: add(pre('will'), `${p.name} Will`, [{ label: 'Wis', v: p.wis }, { label: 'Level', v: lvl }, { label: 'Trained', v: 2 }], {}, tg('check', 'wis', 'save', 'will'), who, ctx),
-      perc: add(pre('perc'), `${p.name} Perception`, [{ label: 'Wis', v: p.wis }, { label: 'Level', v: lvl }, { label: 'Trained', v: 2 }], {}, tg('check', 'wis', 'perception'), who, ctx),
-      atk: add(pre('atk'), `${p.name} ${p.attack}`, [{ label: 'Str', v: p.str }, { label: 'Level', v: lvl }, { label: 'Trained', v: 2 }], {}, tg('check', 'str', 'attack', 'melee'), who, ctx),
+      ac: stat('companion', nm, 'ac', 'AC', [{ label: 'Base', v: 10 }, { label: 'Dex', v: m('dex') }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }, ...lineIf(inc, c.incredible, inc?.ac), ...lineIf(c.barding, 'Barding', 1)], tg('ac', 'dex')),
+      fort: stat('companion', nm, 'fort', 'Fortitude', [{ label: 'Con', v: m('con') }, { label: 'Level', v: L }, { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'con', 'save', 'fortitude')),
+      ref: stat('companion', nm, 'ref', 'Reflex', [{ label: 'Dex', v: m('dex') }, { label: 'Level', v: L }, { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'dex', 'save', 'reflex')),
+      will: stat('companion', nm, 'will', 'Will', [{ label: 'Wis', v: m('wis') }, { label: 'Level', v: L }, { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'wis', 'save', 'will')),
+      perc: stat('companion', nm, 'perc', 'Perception', [{ label: 'Wis', v: m('wis') }, { label: 'Level', v: L }, { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'wis', 'perception')),
+      atk: stat('companion', nm, 'atk', a.attack, [{ label: 'Str', v: m('str') }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], tg('check', 'str', 'attack', 'melee')),
     }
-    return { ...p, hp, st }
-  })
+    const dice = (mature ? 2 : 1) + (L >= 14 ? 1 : 0)
+    const die = a.die + (inc?.dmg || 0)
+    pets.push({ id: 'companion', name: nm, kind: 'Animal companion', sub: `${L >= 8 && c.incredible ? c.incredible : mature ? 'Mature' : 'Young'} ${c.animal}${spec ? ' · ' + c.spec : ''}`, hp, st, attack: a.attack, dmg: `${dice}d${die}+${m('str')} ${a.type}`,
+      speed: `${a.speed + (spec === 'Racer' ? 10 : 0)} ft${a.fly ? ', fly ' + a.fly + ' ft' : ''}${a.climb ? ', climb ' + a.climb + ' ft' : ''}${a.swim ? ', swim ' + a.swim + ' ft' : ''}`,
+      size: mature ? (a.size === 'Small' ? 'Medium' : 'Large') : a.size, senses: a.senses, mods: { Str: m('str'), Dex: m('dex'), Con: m('con'), Wis: m('wis') },
+      abilities: [['Support benefit', a.support], ...(L >= 8 && c.incredible ? [['Advanced maneuver: ' + a.maneuver, 'A two-action special attack (toy).'], [c.incredible, INCREDIBLE[c.incredible].text]] : []), ...(spec ? [[c.spec, 'Specialization (toy).']] : [])] })
+  }
+  if (P.familiar) {
+    const f = P.familiar; const nm = petName('familiar'); const has = (n) => f.abilities.includes(n)
+    const castMod = mods.Int
+    const hp = stat('familiar', nm, 'hp', 'max HP', [{ label: `5 × level ${L}`, v: 5 * L }, ...lineIf(has('Tough'), 'Tough (2 × level)', 2 * L)], tg('maxhp', null))
+    const st = {
+      ac: stat('familiar', nm, 'ac', 'AC', [{ label: "Ysolde's AC", v: byKey.ac.value }], tg('ac', 'dex')),
+      fort: stat('familiar', nm, 'fort', 'Fortitude', [{ label: "Ysolde's Fortitude", v: byKey.fort.value }], tg('check', 'con', 'save', 'fortitude')),
+      ref: stat('familiar', nm, 'ref', 'Reflex', [{ label: "Ysolde's Reflex", v: byKey.ref.value }], tg('check', 'dex', 'save', 'reflex')),
+      will: stat('familiar', nm, 'will', 'Will', [{ label: "Ysolde's Will", v: byKey.will.value }], tg('check', 'wis', 'save', 'will')),
+      perc: stat('familiar', nm, 'perc', 'Perception', [{ label: 'Level', v: L }, { label: 'Int (casting attribute)', v: castMod }], tg('check', 'wis', 'perception')),
+      atk: stat('familiar', nm, 'atk', 'Stealth', [{ label: 'Level', v: L }, { label: 'Int (casting attribute)', v: castMod }], tg('check', 'dex', 'skill', 'stealth')),
+    }
+    const speeds = [['land', 25], ...(has('Flier') ? [['fly', 25]] : []), ...(has('Climber') ? [['climb', 25]] : []), ...(has('Amphibious') ? [['swim', 25]] : [])]
+    const fast = has('Fast Movement') ? (f.fastSpeed || (speeds.length === 1 ? 'land' : null)) : null
+    pets.push({ id: 'familiar', name: nm, kind: 'Familiar', sub: f.form, hp, st, attack: 'Stealth', speed: speeds.map(([k, v]) => `${k === 'land' ? '' : k + ' '}${k === fast ? 40 : v} ft`).join(', '), size: 'Tiny', senses: 'low-light vision' + (has('Darkvision') ? ', darkvision' : ''),
+      skilled: has('Skilled') ? f.skilled : null, abilities: f.abilities.map((n) => [n, FA_BY[n]?.fx || '']) })
+  }
+  if (P.eidolon) {
+    const e = P.eidolon; const t = EIDOLON_TYPES[e.type] || EIDOLON_TYPES.Dragon; const pr = t.presets[e.preset] || Object.values(t.presets)[0]; const nm = petName('eidolon')
+    const bump = (k) => [5, 10, 15, 20].filter((lv) => lv <= L && (e.boosts[lv] || []).includes(k)).length
+    const m = { Str: pr.str + bump('Str'), Dex: pr.dex + bump('Dex'), Con: pr.con + bump('Con'), Wis: 1 + bump('Wis') }
+    const boostLine = (k) => (bump(k) ? [{ label: `Boosts (${[5, 10, 15, 20].filter((lv) => lv <= L && (e.boosts[lv] || []).includes(k)).join(', ')})`, v: bump(k) }] : [])
+    const st = {
+      ac: stat('eidolon', nm, 'ac', 'AC', [{ label: 'Base', v: 10 }, { label: `Dex (${e.preset})`, v: pr.dex }, ...boostLine('Dex'), { label: 'Level', v: L }, { label: 'Trained', v: 2 }, { label: `${e.preset} armor`, v: pr.ac }], tg('ac', 'dex')),
+      fort: stat('eidolon', nm, 'fort', 'Fortitude', [{ label: 'Con', v: m.Con }, { label: 'Level', v: L }, { label: 'Expert', v: 4 }], tg('check', 'con', 'save', 'fortitude')),
+      ref: stat('eidolon', nm, 'ref', 'Reflex', [{ label: 'Dex', v: m.Dex }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], tg('check', 'dex', 'save', 'reflex')),
+      will: stat('eidolon', nm, 'will', 'Will', [{ label: 'Wis', v: m.Wis }, { label: 'Level', v: L }, { label: 'Expert', v: 4 }], tg('check', 'wis', 'save', 'will')),
+      perc: stat('eidolon', nm, 'perc', 'Perception', [{ label: 'Wis', v: m.Wis }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], tg('check', 'wis', 'perception')),
+      atk: stat('eidolon', nm, 'atk', t.attack, [{ label: `Str (${e.preset})`, v: pr.str }, ...boostLine('Str'), { label: 'Level', v: L }, { label: L >= 5 ? 'Expert' : 'Trained', v: L >= 5 ? 4 : 2 }], tg('check', 'str', 'attack', 'melee')),
+    }
+    pets.push({ id: 'eidolon', name: nm, kind: 'Eidolon', sub: `${e.type} · ${e.preset}`, sharedHp: true, hp: byKey.hp, st, attack: t.attack, dmg: `${L >= 7 ? 2 : 1}d8+${m.Str} P`, speed: '25 ft', size: 'Medium', senses: 'darkvision',
+      mods: m, abilities: [[e.type + ' eidolon', t.text], ...e.evolutions.map((n) => [n, 'Evolution feat (toy).'])] })
+  }
+  if (P.follower) pets.push({ id: 'follower', name: petName('follower'), kind: 'Follower', sub: P.follower.type ? `${P.follower.tier} ${P.follower.type}` : P.follower.tier, unsupported: P.follower.unsupported, abilities: [] })
   return { scores, mods, rows, byKey, skills, weapons, ctx, spells: SPELLS, gear: GEAR, basic: BASIC_ACTIONS, featList, L, pets, activeBy }
 })
 

@@ -2,7 +2,8 @@
 import CondNum from '../conditions-prototype/CondNum.vue'
 // The tabbed reference panel: Weapons, Defense, Gear, Spells, Feats, Actions, Details. What you use at the table.
 import { ref, watch } from 'vue'
-import PetsPanel from '../conditions-prototype/PetsPanel.vue'
+import PetsTabA from '../pets-prototype/PetsTabA.vue'
+import { petTodos } from '../pets-prototype/pets.js'
 import CondBoard from '../conditions-prototype/CondBoard.vue'
 import { EQUIP_ICON, RAISE_ICON } from './gearIcons.js'
 import { inspect, state, engine, fmt, MAX_HANDS, handsInUse, toggleGrip, toggleEquip, toggleRaise, todos, issues, slotStatus, STATUS_TEXT } from './store.js'
@@ -17,8 +18,9 @@ const e = engine
   <div class="column no-wrap" :style="flow ? '' : 'height:100%'">
     <q-tabs v-model="tab" dense align="left" active-color="primary" indicator-color="primary" narrow-indicator>
       <q-tab v-for="t in tabs" :key="t" :name="t" no-caps :label="t">
-        <q-badge v-if="t === 'Conditions' && state.conds.self.length + state.conds.companion.length + state.conds.eidolon.length" color="deep-orange-10" floating>{{ state.conds.self.length + state.conds.companion.length + state.conds.eidolon.length }}</q-badge>
+        <q-badge v-if="t === 'Conditions' && Object.values(state.conds).flat().length" color="deep-orange-10" floating>{{ Object.values(state.conds).flat().length }}</q-badge>
         <q-badge v-if="t === 'Feats' && (todos.length || issues.length)" color="warning" text-color="black" floating>{{ todos.length + issues.length }}</q-badge>
+        <q-badge v-if="t === 'Pets' && petTodos.length" color="warning" text-color="black" floating>{{ petTodos.length }}</q-badge>
         <q-badge v-if="t === 'Details' && state.diffs.length" color="warning" text-color="black" floating>{{ state.diffs.length }}</q-badge>
       </q-tab>
     </q-tabs>
@@ -58,7 +60,7 @@ const e = engine
         <div class="cc-label q-mt-sm">Basic</div><div class="text-grey-5">{{ e.basic.join(' · ') }}</div>
       </q-tab-panel>
       <q-tab-panel name="Details" class="q-pa-sm"><ReviewPanel /></q-tab-panel>
-      <q-tab-panel name="Pets" class="q-pa-sm"><PetsPanel /></q-tab-panel>
+      <q-tab-panel name="Pets" class="q-pa-sm"><PetsTabA /></q-tab-panel>
       <q-tab-panel name="Conditions" class="q-pa-sm"><CondBoard /></q-tab-panel>
     </q-tab-panels>
   </div>
