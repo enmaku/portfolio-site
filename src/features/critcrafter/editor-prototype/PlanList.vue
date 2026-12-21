@@ -50,7 +50,7 @@ function tags(s) {
       <div class="q-px-sm q-pt-sm q-pb-xs">
         <q-btn unelevated no-caps class="full-width" :color="lvl > state.level ? 'grey-10' : 'primary'" :text-color="lvl === lv.fresh ? 'amber-5' : lvl > state.level ? 'grey-5' : 'white'" icon-right="chevron_right" :label="'Level ' + lvl" @click="openLevel(lvl)">
           <q-badge v-if="lvl === lv.fresh" color="amber-8" text-color="black" floating label="New" />
-          <q-tooltip v-if="lvl === 1 && laidOut && blank && !state.picking && !state.petChoice && !lv.quick" :model-value="true" no-parent-event anchor="center right" self="center left" :offset="[12, 0]" class="ep-begin bg-primary text-body2">Click here to begin</q-tooltip>
+          <q-tooltip v-if="lvl === 1 && laidOut && blank && !state.picking && !state.petChoice && !lv.quick" :model-value="true" no-parent-event anchor="center right" self="center left" :offset="[12, 0]" class="ep-begin bg-amber-8 text-black text-body2 text-weight-bold">Click here to begin</q-tooltip>
         </q-btn>
       </div>
       <q-item v-for="s in state.slots.filter((x) => x.level === lvl)" :key="s.id" clickable v-ripple :class="[lvl > state.level ? 'ep-unreached' : '', lvl === lv.fresh && statusOf(s) === 'todo' ? 'ep-fresh' : '']" @click="state.picking = s.id">

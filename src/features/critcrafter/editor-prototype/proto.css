@@ -65,4 +65,4 @@
 .ep-ladder { display:grid; grid-template-columns:130px repeat(5, 28px); gap:4px; align-items:center }
 /* #664 speech-bubble arrow pointing back at the Level 1 button */
 .q-tooltip.ep-begin { overflow:visible !important }
-.ep-begin::before { content:''; position:absolute; right:100%; top:50%; margin-top:-8px; border:8px solid transparent; border-left:0; border-right-color:var(--q-primary) }
+.ep-begin::before { content:''; position:absolute; right:100%; top:50%; margin-top:-8px; border:8px solid transparent; border-left:0; border-right-color:#ffa000 }
