@@ -8,7 +8,7 @@ import CondNum from '../conditions-prototype/CondNum.vue'
 import CondStrip from '../conditions-prototype/CondStrip.vue'
 import { hpOf } from '../conditions-prototype/condActions.js'
 import PetBuildList from './PetBuildList.vue'
-import { choicesFor, openChoice, petIds, ICON, STATUS_ICON } from './pets.js'
+import { choicesFor, openChoice, petIds, ICON, iconTint, STATUS_ICON } from './pets.js'
 defineProps({ part: { type: String, required: true } })
 const p = computed(() => engine.value.pets.find((x) => x.id === state.petFocus))
 const rows = computed(() => (p.value ? choicesFor(p.value.id) : []))
@@ -25,7 +25,7 @@ const CREATURES = computed(() => [{ id: 'self', name: 'Ysolde', sub: `AC ${engin
   <div v-if="part === 'switch'" class="cc-card q-pa-xs" style="max-width:540px;overflow:hidden">
     <q-tabs v-model="state.petFocus" dense no-caps align="left" outside-arrows mobile-arrows active-color="primary" indicator-color="primary">
       <q-tab v-for="c in CREATURES" :key="c.id" :name="c.id" class="q-px-sm">
-        <div class="row no-wrap items-center"><q-icon :name="c.icon" size="18px" class="q-mr-xs" /><div class="text-left"><div class="text-weight-bold" style="line-height:1.1">{{ c.name }}</div><div class="text-caption text-grey-5" style="line-height:1.1">{{ c.sub }}</div></div></div>
+        <div class="row no-wrap items-center"><q-icon :name="c.icon" size="18px" class="q-mr-xs" :class="iconTint(c.id)" /><div class="text-left"><div class="text-weight-bold" style="line-height:1.1">{{ c.name }}</div><div class="text-caption text-grey-5" style="line-height:1.1">{{ c.sub }}</div></div></div>
         <q-badge v-if="c.id !== 'self' && todo(c.id)" color="warning" text-color="black" floating>{{ todo(c.id) }}</q-badge>
       </q-tab>
     </q-tabs>

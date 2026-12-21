@@ -7,7 +7,7 @@ import { engine } from '../editor-prototype/store.js'
 import CondStrip from '../conditions-prototype/CondStrip.vue'
 import PetStatRow from './PetStatRow.vue'
 import PetBuildList from './PetBuildList.vue'
-import { choicesFor, petIds, ICON } from './pets.js'
+import { choicesFor, petIds, ICON, iconTint } from './pets.js'
 const pets = computed(() => petIds().map((id) => engine.value.pets.find((p) => p.id === id)).filter(Boolean))
 const todo = (id) => choicesFor(id).filter((r) => r.status === 'todo').length
 </script>
@@ -16,7 +16,7 @@ const todo = (id) => choicesFor(id).filter((r) => r.status === 'todo').length
     <div v-if="!pets.length" class="cc-card text-grey-5">No pets. A pet arrives with the feat or class feature that grants it (Animal Companion, Familiar, an eidolon); its choices then appear here and in the plan.</div>
     <div v-for="p in pets" :key="p.id" class="cc-card">
       <div class="row items-center no-wrap q-mb-xs">
-        <q-icon :name="ICON[p.id]" size="22px" class="q-mr-sm text-grey-5" />
+        <q-icon :name="ICON[p.id]" size="22px" class="q-mr-sm" :class="iconTint(p.id) || 'text-grey-5'" />
         <div class="col"><div class="text-subtitle1 text-weight-bold">{{ p.name }}</div><div class="text-caption text-grey-5">{{ p.kind }} · {{ p.sub }}</div></div>
         <q-chip v-if="p.unsupported" dense outline color="info" icon="extension" :label="'Unsupported: ' + p.unsupported" />
       </div>

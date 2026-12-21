@@ -5,7 +5,7 @@ import { computed } from 'vue'
 import { state, engine } from '../editor-prototype/store.js'
 import PetStatRow from './PetStatRow.vue'
 import InlineChoice from './InlineChoice.vue'
-import { choicesFor, petIds, ICON } from './pets.js'
+import { choicesFor, petIds, ICON, iconTint } from './pets.js'
 const id = computed({ get: () => state.petBuilder, set: (v) => (state.petBuilder = v) })
 const p = computed(() => engine.value.pets.find((x) => x.id === id.value))
 const rows = computed(() => (id.value ? choicesFor(id.value) : []))
@@ -20,7 +20,7 @@ const todo = (x) => choicesFor(x).filter((r) => r.status === 'todo').length
       <div class="row col no-wrap" style="min-height:0">
         <q-list class="col-auto" style="width:220px" separator>
           <q-item v-for="x in petIds()" :key="x" clickable :active="x === id" active-class="bg-primary text-white" @click="id = x">
-            <q-item-section avatar><q-icon :name="ICON[x]" /></q-item-section>
+            <q-item-section avatar><q-icon :name="ICON[x]" :class="iconTint(x)" /></q-item-section>
             <q-item-section><q-item-label>{{ engine.pets.find((q) => q.id === x)?.name }}</q-item-label><q-item-label caption :class="x === id ? 'text-white' : ''">{{ engine.pets.find((q) => q.id === x)?.kind }}</q-item-label></q-item-section>
             <q-item-section v-if="todo(x)" side><q-badge color="warning" text-color="black">{{ todo(x) }}</q-badge></q-item-section>
           </q-item>

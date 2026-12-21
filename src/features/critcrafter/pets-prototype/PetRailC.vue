@@ -7,7 +7,7 @@ import { state, engine, fmt, inspect } from '../editor-prototype/store.js'
 import CondNum from '../conditions-prototype/CondNum.vue'
 import CondStrip from '../conditions-prototype/CondStrip.vue'
 import { hpOf } from '../conditions-prototype/condActions.js'
-import { choicesFor, petIds, ICON } from './pets.js'
+import { choicesFor, petIds, ICON, iconTint } from './pets.js'
 const pets = computed(() => petIds().map((id) => engine.value.pets.find((p) => p.id === id)).filter(Boolean))
 const todo = (id) => choicesFor(id).filter((r) => r.status === 'todo').length
 function openHp(p) { state.hpWho = p.sharedHp ? 'self' : p.id; state.hpDialog = true }
@@ -19,7 +19,7 @@ const SMALL = [['fort', 'Fort'], ['ref', 'Ref'], ['will', 'Will'], ['perc', 'Per
     <div v-if="!pets.length" class="cc-card text-caption text-grey-5">No pets.</div>
     <div v-for="p in pets" :key="p.id" class="cc-card q-pa-sm">
       <div class="row items-center no-wrap">
-        <q-icon :name="ICON[p.id]" size="18px" class="q-mr-xs text-grey-5" />
+        <q-icon :name="ICON[p.id]" size="18px" class="q-mr-xs" :class="iconTint(p.id) || 'text-grey-5'" />
         <div class="col" style="min-width:0"><div class="text-weight-bold ellipsis">{{ p.name }}</div><div class="text-caption text-grey-5 ellipsis">{{ p.sub }}</div></div>
         <q-btn flat round dense icon="edit" @click="state.petBuilder = p.id"><q-badge v-if="todo(p.id)" color="warning" text-color="black" floating>{{ todo(p.id) }}</q-badge><q-tooltip>Edit {{ p.name }}</q-tooltip></q-btn>
       </div>
