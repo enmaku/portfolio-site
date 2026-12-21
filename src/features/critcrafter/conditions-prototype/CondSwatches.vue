@@ -3,22 +3,17 @@
 // distinguishable. Open /projects/critcrafter-editor-prototype?swatches=1. Top: every effect on a sample. Then every
 // condition with its suggested effects as toggles (one preselected) and the full list under More. Choices are kept in
 // localStorage (PROTOTYPE key) and can be copied out.
-import { reactive, ref, watch } from 'vue'
+import { ref } from 'vue'
 import { useQuasar } from 'quasar'
 import { CONDITIONS, COND_COLOR, DAMAGE_COLOR, condColor } from './conditions.js'
-import { EFFECTS, EFFECT, ICON, SUGGEST, fxFor } from './condFx.js'
+import { EFFECTS, EFFECT, ICON, SUGGEST, fxFor, fxChoice, defaultChoice } from './condFx.js'
 const $q = useQuasar()
-const KEY = 'PROTOTYPE-critcrafter-condition-fx'
 const list = [...CONDITIONS].filter((c) => !c.detail).sort((a, b) => a.name.localeCompare(b.name))
 const damage = Object.keys(DAMAGE_COLOR)
-const defaults = () => Object.fromEntries(Object.entries(SUGGEST).map(([k, v]) => [k, [...v.pick]]))
-let saved = null
-try { saved = JSON.parse(localStorage.getItem(KEY) || 'null') } catch { saved = null }
-const choice = reactive({ ...defaults(), ...(saved || {}) })
-watch(choice, (v) => localStorage.setItem(KEY, JSON.stringify(v)), { deep: true })
+const choice = fxChoice
 const has = (id, e) => (choice[id] || []).includes(e)
 function toggle(id, e) { choice[id] = has(id, e) ? choice[id].filter((x) => x !== e) : [...(choice[id] || []), e] }
-function reset() { Object.assign(choice, defaults()) }
+function reset() { Object.assign(choice, defaultChoice()) }
 const showAll = ref(true)
 const sample = '#ffa726'
 function copy() {

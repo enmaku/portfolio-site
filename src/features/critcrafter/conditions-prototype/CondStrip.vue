@@ -7,7 +7,8 @@ import { computed } from 'vue'
 import { BY_ID } from './conditions.js'
 import { state } from '../editor-prototype/store.js'
 import { stepCond, removeCond } from './condActions.js'
-import { shown, condBg, condFg, hover } from './condUi.js'
+import { shown, pillFx, hover } from './condUi.js'
+import { ICON } from './condFx.js'
 import CondDetail from './CondDetail.vue'
 const props = defineProps({ who: { type: String, default: 'self' }, add: Boolean, empty: { type: String, default: '' } })
 const list = computed(() => shown(props.who))
@@ -15,14 +16,14 @@ const list = computed(() => shown(props.who))
 <template>
   <div class="row items-center q-gutter-xs">
     <span v-if="!list.length && empty" class="text-caption text-grey-6">{{ empty }}</span>
-    <div v-for="s in list" :key="s.c.id + (s.c.detail || '')" class="ep-pill row no-wrap items-stretch" :style="{ background: condBg(s), color: condFg(s) }" @mouseenter="hover(s.c.id)" @mouseleave="hover(null)">
+    <div v-for="s in list" :key="s.c.id + (s.c.detail || '')" class="ep-pill row no-wrap items-stretch" :style="pillFx(s).pill" @mouseenter="hover(s.c.id)" @mouseleave="hover(null)">
       <button v-if="BY_ID[s.c.id].valued" type="button" class="ep-pill__step" :aria-label="s.c.value > 1 ? `Lower ${s.label}` : `Remove ${s.label}`" @click="stepCond(who, s.c, -1)">−</button>
       <button type="button" class="ep-pill__name">
-        <b>{{ s.label }}</b><span v-if="s.implied.length" class="q-ml-xs" style="font-size:11px;opacity:.8">+ {{ s.implied.join(', ') }}</span>
+        <q-icon v-if="pillFx(s).icon" :name="ICON[s.c.id]" size="16px" class="q-mr-xs" /><b :style="pillFx(s).name">{{ s.label }}</b><span v-if="s.implied.length" class="q-ml-xs" style="font-size:11px;opacity:.8">+ {{ s.implied.join(', ') }}</span>
         <q-menu anchor="bottom left" self="top left" :offset="[0, 6]">
           <q-card style="width:360px" class="q-pa-md">
             <div class="row items-center no-wrap q-mb-sm">
-              <q-icon name="circle" size="12px" class="q-mr-sm" :style="{ color: condBg(s) }" />
+              <q-icon name="circle" size="12px" class="q-mr-sm" :style="{ color: pillFx(s).pill.background && !String(pillFx(s).pill.background).includes('gradient') ? pillFx(s).pill.background : '#fff' }" />
               <div class="text-h6 col">{{ s.label }}</div>
               <q-btn flat round dense icon="delete" color="negative" v-close-popup @click="removeCond(who, s.c)"><q-tooltip>Remove</q-tooltip></q-btn>
             </div>

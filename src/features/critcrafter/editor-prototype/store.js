@@ -257,9 +257,10 @@ export const engine = computed(() => {
     // number; how those should look is the next prototype round.
     const top = [...cl.winners].sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))[0]
     const condColorOf = top ? condColor({ id: top.cond }) : null
+    const condTopId = top ? top.cond : null
     const condCount = new Set(cl.winners.map((w) => w.cond)).size
     const condIds = new Set([...cl.winners, ...cl.losers, ...cl.situational].flatMap((x) => x.roots))
-    const row = { key, label, value: lines.filter((l) => !l.struck).reduce((t, p) => t + p.v, 0), lines, situational: cl.situational, condDelta: cl.delta, condIds, condColor: condColorOf, condCount, target, who, flat: !!target && ['ac', 'dc', 'maxhp', 'speed'].includes(target.kind), ...extra }
+    const row = { key, label, value: lines.filter((l) => !l.struck).reduce((t, p) => t + p.v, 0), lines, situational: cl.situational, condDelta: cl.delta, condIds, condColor: condColorOf, condTopId, condCount, target, who, flat: !!target && ['ac', 'dc', 'maxhp', 'speed'].includes(target.kind), ...extra }
     rows.push(row); byKey[key] = row
     return row
   }

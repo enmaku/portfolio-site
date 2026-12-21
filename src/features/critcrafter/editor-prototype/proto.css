@@ -37,4 +37,4 @@
 @keyframes ep-fx-flicker { 0%,100% { opacity:1 } 10% { opacity:.4 } 20% { opacity:1 } 45% { opacity:.7 } 50% { opacity:1 } 80% { opacity:.5 } 85% { opacity:1 } }
 @keyframes ep-fx-shake { 0%,100% { transform:translateX(0) } 25% { transform:translateX(-1px) } 75% { transform:translateX(1px) } }
 @keyframes ep-fx-wobble { 0%,100% { transform:rotate(-2.5deg) } 50% { transform:rotate(2.5deg) } }
-@media (prefers-reduced-motion: reduce) { .ep-fx-pulse, .ep-fx-flicker, .ep-fx-shake, .ep-fx-wobble { animation:none } }
+@media (prefers-reduced-motion: reduce) { .ep-fx-pulse, .ep-fx-flicker, .ep-fx-shake, .ep-fx-wobble, [style*="ep-fx-"] { animation:none !important } }

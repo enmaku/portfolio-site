@@ -1,5 +1,6 @@
 // PROTOTYPE (#666). A second visual channel for conditions: CSS effects layered on the colour, for when hues run out.
 // `fxFor(ids, color)` merges the chosen effects into style objects for the pill, its label and a number.
+import { reactive, watch } from 'vue'
 const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255] }
 export const rgba = (hex, a) => `rgba(${rgb(hex).join(',')},${a})`
 export const dark = (hex, k) => `rgb(${rgb(hex).map((v) => Math.round(v * (1 - k))).join(',')})`
@@ -43,40 +44,50 @@ export const ICON = {
 /** Per condition: the effects worth trying (shown as toggles) and the one preselected. Everything else is under More. */
 export const SUGGEST = {
   blinded: { opts: ['blur', 'fade', 'icon'], pick: ['blur'] },
-  clumsy: { opts: ['wavy', 'italic', 'icon'], pick: ['wavy'] },
-  concealed: { opts: ['blur', 'fade', 'ghost'], pick: ['blur'] },
-  confused: { opts: ['wobble', 'wavy', 'icon'], pick: ['wavy'] },
-  controlled: { opts: ['stripes', 'double', 'icon'], pick: ['double'] },
+  clumsy: { opts: ['wavy', 'italic', 'icon'], pick: [] },
+  concealed: { opts: ['blur', 'fade', 'ghost'], pick: ['ghost'] },
+  confused: { opts: ['wobble', 'wavy', 'icon'], pick: [] },
+  controlled: { opts: ['stripes', 'double', 'icon'], pick: [] },
   dazzled: { opts: ['glow', 'flicker', 'blur'], pick: ['glow'] },
   deafened: { opts: ['fade', 'thin', 'icon'], pick: ['fade'] },
-  doomed: { opts: ['double', 'shadowdown', 'icon'], pick: ['double'] },
-  drained: { opts: ['gradient', 'fade', 'thin'], pick: ['gradient'] },
-  dying: { opts: ['double', 'pulse', 'glow'], pick: ['double'] },
+  doomed: { opts: ['double', 'shadowdown', 'icon'], pick: ['glow'] },
+  drained: { opts: ['gradient', 'fade', 'thin'], pick: ['thin'] },
+  dying: { opts: ['double', 'pulse', 'glow'], pick: ['pulse', 'glow'] },
   encumbered: { opts: ['shadowdown', 'stripes', 'wide'], pick: ['shadowdown'] },
   enfeebled: { opts: ['thin', 'gradient', 'fade'], pick: ['thin'] },
   fascinated: { opts: ['glow', 'pulse', 'icon'], pick: ['glow'] },
-  fatigued: { opts: ['gradient', 'fade', 'thin'], pick: ['fade'] },
+  fatigued: { opts: ['gradient', 'fade', 'thin'], pick: ['fade', 'thin'] },
   fleeing: { opts: ['italic', 'shake', 'wide'], pick: ['italic'] },
-  frightened: { opts: ['shake', 'wavy', 'glow'], pick: ['shake'] },
-  grabbed: { opts: ['stripes', 'double', 'icon'], pick: ['stripes'] },
+  frightened: { opts: ['shake', 'wavy', 'glow'], pick: ['glow'] },
+  grabbed: { opts: ['stripes', 'double', 'icon'], pick: ['double'] },
   hidden: { opts: ['ghost', 'blur', 'fade'], pick: ['ghost'] },
-  immobilized: { opts: ['pressed', 'stripes', 'double'], pick: ['pressed'] },
-  invisible: { opts: ['ghost', 'fade', 'blur'], pick: ['fade'] },
-  'off-guard': { opts: ['wobble', 'shadowdown', 'icon'], pick: ['wobble'] },
-  paralyzed: { opts: ['stripes', 'pressed', 'double'], pick: ['stripes'] },
-  petrified: { opts: ['dots', 'pressed', 'stripes'], pick: ['dots'] },
-  prone: { opts: ['wide', 'shadowdown', 'italic'], pick: ['wide'] },
-  quickened: { opts: ['italic', 'glow', 'flicker'], pick: ['italic'] },
+  immobilized: { opts: ['pressed', 'stripes', 'double'], pick: ['double'] },
+  invisible: { opts: ['ghost', 'fade', 'blur'], pick: ['ghost', 'blur', 'fade'] },
+  'off-guard': { opts: ['wobble', 'shadowdown', 'icon'], pick: [] },
+  paralyzed: { opts: ['stripes', 'pressed', 'double'], pick: ['double'] },
+  petrified: { opts: ['dots', 'pressed', 'stripes'], pick: ['double'] },
+  prone: { opts: ['wide', 'shadowdown', 'italic'], pick: [] },
+  quickened: { opts: ['italic', 'glow', 'flicker'], pick: ['glow'] },
   restrained: { opts: ['double', 'stripes', 'pressed'], pick: ['double'] },
-  sickened: { opts: ['glow', 'wavy', 'gradient'], pick: ['glow', 'wavy'] },
-  slowed: { opts: ['wide', 'fade', 'gradient'], pick: ['wide'] },
-  stunned: { opts: ['flicker', 'shake', 'double'], pick: ['flicker'] },
+  sickened: { opts: ['glow', 'wavy', 'gradient'], pick: ['glow'] },
+  slowed: { opts: ['wide', 'fade', 'gradient'], pick: ['double'] },
+  stunned: { opts: ['flicker', 'shake', 'double'], pick: ['double'] },
   stupefied: { opts: ['blur', 'wavy', 'thin'], pick: ['blur'] },
-  unconscious: { opts: ['fade', 'pressed', 'icon'], pick: ['fade'] },
+  unconscious: { opts: ['fade', 'pressed', 'icon'], pick: [] },
   undetected: { opts: ['ghost', 'fade', 'blur'], pick: ['ghost'] },
-  wounded: { opts: ['gradient', 'pulse', 'double'], pick: ['gradient'] },
+  wounded: { opts: ['gradient', 'pulse', 'double'], pick: ['pulse', 'glow'] },
   persistent: { opts: ['glow', 'pulse', 'wavy', 'icon'], pick: ['glow'] },
 }
+
+for (const v of Object.values(SUGGEST)) v.opts = [...new Set([...v.pick, ...v.opts])]
+
+/** The chosen effects per condition, shared by the swatch grid and the sheet; kept in localStorage (PROTOTYPE key). */
+const KEY = 'PROTOTYPE-critcrafter-condition-fx'
+export const defaultChoice = () => Object.fromEntries(Object.entries(SUGGEST).map(([k, v]) => [k, [...v.pick]]))
+let saved = null
+try { saved = JSON.parse(localStorage.getItem(KEY) || 'null') } catch { saved = null }
+export const fxChoice = reactive({ ...defaultChoice(), ...(saved || {}) })
+watch(fxChoice, (v) => localStorage.setItem(KEY, JSON.stringify(v)), { deep: true })
 
 /** Merge effects into styles. Returns { pill, name, num, cls: { pill: [], num: [] }, icon }. */
 export function fxFor(ids, color) {
@@ -104,10 +115,11 @@ export function fxFor(ids, color) {
       case 'wide': name.letterSpacing = '.16em'; num.letterSpacing = '.16em'; break
       case 'square': pill.borderRadius = '4px'; break
       case 'notch': Object.assign(pill, { borderRadius: '4px', clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%)', paddingRight: '10px' }); break
-      case 'pulse': cls.pill.push('ep-fx-pulse'); cls.num.push('ep-fx-pulse'); break
-      case 'flicker': cls.pill.push('ep-fx-flicker'); cls.num.push('ep-fx-flicker'); break
-      case 'shake': cls.pill.push('ep-fx-shake'); cls.num.push('ep-fx-shake'); break
-      case 'wobble': cls.pill.push('ep-fx-wobble'); cls.num.push('ep-fx-wobble'); break
+      // Animations are inline so any element can take them (sheet numbers have no class hook); CSS stops them for reduced motion.
+      case 'pulse': pill.animation = 'ep-fx-pulse 1.8s ease-in-out infinite'; num.animation = pill.animation; break
+      case 'flicker': pill.animation = 'ep-fx-flicker 1.4s steps(1, end) infinite'; num.animation = pill.animation; break
+      case 'shake': pill.animation = 'ep-fx-shake .35s linear infinite'; num.animation = pill.animation; num.display = 'inline-block'; break
+      case 'wobble': pill.animation = 'ep-fx-wobble 1.2s ease-in-out infinite'; num.animation = pill.animation; num.display = 'inline-block'; break
       default: break
     }
   }
