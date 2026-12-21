@@ -120,7 +120,7 @@ kept; a toy Pets tab has an animal companion (own HP) and an eidolon (shared HP:
 Rules model: `src/features/critcrafter/conditions-prototype/conditions.js` (paraphrased Player Core, unverified).
 
 **Owner's choice: A**, with two tweaks done: (1) a valued condition's pill has its stepper built in, (−| Frightened 2 |+),
-and − at 1 removes it (a condition without a value has a hollow trash can at the right end of its pill instead, in the pill's text colour, not red), and a red trash can at the far right of the header strip removes all the character's conditions
+and − at 1 removes it (a condition without a value has the − too, which removes it), and a red trash can at the far right of the header strip removes all the character's conditions
 (one undo entry; UI copy never explains undo); (2) every condition has its own colour (`COND_COLOR`, a light palette so every colour reads as text on the dark background; pills always take near-black text; themed: sickened bilious yellow-green, frightened violet,
 off-guard orange; persistent damage takes its damage type's colour), used by its pill and by every number it changes
 (AC, saves, skills, strikes, max HP, speed, pet stats, Breakdown lines): the number itself is coloured, with no boxes or hover outlines (they overlapped nearby text). Sickened is a bilious yellow-green so it does not read as a buff or healing. A number changed by **several** conditions
