@@ -23,26 +23,30 @@ const options = computed(() => {
 function filter(val, update) {
   update(() => { q.value = val }, (select) => { if (val && select.options.length) { select.setOptionIndex(-1); select.moveOptionSelection(1, true) } })
 }
-function set(v) {
-  const next = v.filter((x) => !known.value.includes(x))
-  if (next.length <= info.value.count || next.length < chosen.value.length) emit('update:modelValue', next)
+const field = ref(null)
+function add(name) {
+  if (name == null || full.value) return
+  emit('update:modelValue', [...chosen.value, name])
+  q.value = ''
+  field.value.updateInputValue('')
+  field.value.hidePopup() // the list would cover the pills underneath
 }
 const remove = (name) => emit('update:modelValue', chosen.value.filter((x) => x !== name))
-const field = ref(null)
-function added() { q.value = ''; field.value.updateInputValue('') }
 </script>
 <template>
   <div class="q-px-md q-pt-sm">
     <div v-for="n in info.notes" :key="n" class="text-caption text-grey-5">{{ n }}</div>
     <div class="text-subtitle2 q-mb-sm" :class="chosen.length < info.count ? 'text-warning' : 'text-positive'">{{ chosen.length }} of {{ info.count }} chosen</div>
-    <q-select ref="field" :model-value="[...known, ...chosen]" :options="options" multiple use-input autofocus outlined dense emit-value map-options input-debounce="0" label="Add a language" @filter="filter" @update:model-value="set" @add="added">
-      <template #selected-item="{ opt }">
-        <q-chip dense :removable="!known.includes(opt.value ?? opt)" :color="known.includes(opt.value ?? opt) ? 'grey-9' : 'primary'" :text-color="known.includes(opt.value ?? opt) ? 'grey-5' : 'white'" @remove="remove(opt.value ?? opt)">{{ opt.value ?? opt }}</q-chip>
-      </template>
+    <q-select ref="field" :model-value="null" :options="options" use-input autofocus outlined dense emit-value input-debounce="0" :disable="full" :label="full ? 'No picks left' : 'Add a language'" @filter="filter" @update:model-value="add">
+      <template #prepend><q-icon name="search" /></template>
       <template #option="{ opt, itemProps }">
         <q-item v-bind="itemProps" dense><q-item-section :class="{ 'text-amber-5': opt.custom }">{{ opt.label }}</q-item-section></q-item>
       </template>
-      <template #no-option><q-item dense><q-item-section class="text-grey-5">{{ full ? 'No picks left' : 'No matches' }}</q-item-section></q-item></template>
+      <template #no-option><q-item dense><q-item-section class="text-grey-5">No matches</q-item-section></q-item></template>
     </q-select>
+    <div class="row q-gutter-xs q-mt-sm">
+      <q-chip v-for="n in known" :key="n" dense color="grey-9" text-color="grey-5">{{ n }}</q-chip>
+      <q-chip v-for="n in chosen" :key="n" dense removable color="primary" text-color="white" @remove="remove(n)">{{ n }}</q-chip>
+    </div>
   </div>
 </template>
