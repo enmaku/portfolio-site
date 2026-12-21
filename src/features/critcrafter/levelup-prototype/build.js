@@ -115,7 +115,7 @@ export function skillOptions(sl) {
     const have = skillsAt(sl.level, sl.id)
     const cap = sl.level >= 15 ? 8 : sl.level >= 7 ? 6 : 4
     notes.push(`One skill goes up a step. Highest rank at level ${sl.level}: ${RANK_NAME(cap)}.`)
-    return { count: 1, notes, options: SKILL_NAMES.map((name) => { const r = have.rank(name); return { name, note: r < 8 ? `${RANK_NAME(r)} → ${RANK_NAME(r + 2)}` : RANK_NAME(r), why: r + 2 > cap ? `Already ${RANK_NAME(r)}` : '' } }) }
+    return { count: 1, notes, options: SKILL_NAMES.map((name) => { const r = have.rank(name); return { name, rank: r, why: r + 2 > cap ? `Already ${RANK_NAME(r)}` : '' } }) }
   }
   if (sl.kind === 'langs') {
     const known = new Set(['Common', ...(anc === 'Elf' ? ['Elven'] : anc === 'Dwarf' ? ['Dwarven'] : [])])
@@ -140,7 +140,7 @@ export function skillOptions(sl) {
   }
   const got = SKILL_NAMES.filter((k) => have.rank(k))
   if (got.length) notes.push(`Already trained: ${got.map((k) => `${k} (${have.from(k) || 'skill increase'})`).join(', ')}.`)
-  return { count: Math.max(0, count), notes, options: allowed.map((name) => ({ name, why: have.rank(name) && !(['background', 'heritage'].includes(sl.cat) && have.from(name) === cls) ? 'Already trained' : '', note: have.from(name) === cls && ['background', 'heritage'].includes(sl.cat) ? `${cls} trains it: you get another class pick` : '' })) }
+  return { count: Math.max(0, count), notes, options: allowed.map((name) => ({ name, rank: have.rank(name), why: have.rank(name) && !(['background', 'heritage'].includes(sl.cat) && have.from(name) === cls) ? 'Already trained' : '', note: have.from(name) === cls && ['background', 'heritage'].includes(sl.cat) ? `${cls} trains it: you get another class pick` : '' })) }
 }
 const multiDone = (s) => { const i = skillOptions(s); return i.count > 0 && s.value.filter((x) => i.options.some((o) => o.name === x && !o.why)).length >= i.count }
 

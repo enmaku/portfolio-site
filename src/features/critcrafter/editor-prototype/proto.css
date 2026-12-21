@@ -53,3 +53,12 @@
 .ep-fix:hover { background:rgba(255,255,255,.06) }
 .q-btn.ep-preboost { outline: 2px solid var(--q-positive) !important; outline-offset: 1px }
 .ep-unreached { opacity: .45 }
+/* #664 skill rank ladder */
+.ep-ranks { display:grid; grid-template-columns:120px repeat(5, 1fr) 68px; gap:3px; align-items:center }
+.ep-ranks--compact { grid-template-columns:100px repeat(5, 1fr) 56px }
+.ep-rank { height:22px; line-height:20px; font-size:11px; text-align:center; border-radius:4px; border:1px solid transparent; background:rgba(142,141,139,.14); white-space:nowrap; overflow:hidden }
+.ep-rank--past { background:rgba(142,141,139,.45) }
+.ep-rank--now { background:rgba(142,141,139,.45); color:#fff; font-weight:600 }
+.ep-rank--can { background:transparent; border:1px dashed rgba(33,186,69,.6); color:rgba(120,210,140,.8) }
+.ep-rank--new { background:var(--q-positive); color:#06210c; font-weight:700 }
+.ep-rankrow--on { background:rgba(33,186,69,.10) }

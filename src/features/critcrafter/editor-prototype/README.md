@@ -217,6 +217,8 @@ Shared by all three:
   trained skills, languages, then feats. Later levels: boosts, new skill and language from a higher Intelligence, skill
   increase, then ancestry, class, skill and general feats. Class feat, skill feat and skill increase levels follow the
   Foundry class data; background feats (Assurance, Battle Medicine, ...) are granted automatically.
+- **Skills show a rank ladder** (untrained to legendary): what you have is filled, the step this choice adds is dashed,
+  green once chosen, tagged New or Upgrade. Languages stay a checklist.
 - **Not modelled:** spells learned at level-up (the Spells tab holds them), choices inside a feat (which skill for
   Assurance, a dedication's trainings), Lore skills, gear, and name and other details.
 
