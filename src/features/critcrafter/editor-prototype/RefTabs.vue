@@ -9,14 +9,17 @@ import { EQUIP_ICON, RAISE_ICON } from './gearIcons.js'
 import { inspect, state, engine, fmt, MAX_HANDS, handsInUse, toggleGrip, toggleEquip, toggleRaise, todos, issues, slotStatus, STATUS_TEXT } from './store.js'
 import ReviewPanel from './ReviewPanel.vue'
 import SpellsRoot from './SpellsRoot.vue'
-const props = defineProps({ flow: Boolean, tabs: { type: Array, default: () => ['Weapons', 'Defense', 'Gear', 'Spells', 'Feats', 'Actions', 'Details'] } })
+const props = defineProps({ tabs: { type: Array, default: () => ['Weapons', 'Defense', 'Gear', 'Spells', 'Feats', 'Actions', 'Details'] } })
 const tab = ref(props.tabs[0])
+// The tab header stays put and only the panel scrolls; a newly chosen tab starts at the top.
+const scroller = ref(null)
+watch(tab, () => scroller.value?.setScrollPosition('vertical', 0))
 watch(() => state.refTabReq, (t) => { if (t && props.tabs.includes(t)) { tab.value = t; state.refTabReq = null } }, { immediate: true })
 const e = engine
 </script>
 <template>
-  <div class="column no-wrap" :style="flow ? '' : 'height:100%'">
-    <q-tabs v-model="tab" dense align="left" active-color="primary" indicator-color="primary" narrow-indicator>
+  <div class="column no-wrap" style="height:100%">
+    <q-tabs v-model="tab" dense align="left" class="col-auto q-px-sm q-pt-sm" active-color="primary" indicator-color="primary" narrow-indicator>
       <q-tab v-for="t in tabs" :key="t" :name="t" no-caps :label="t">
         <q-badge v-if="t === 'Conditions' && Object.values(state.conds).flat().length" color="deep-orange-10" floating>{{ Object.values(state.conds).flat().length }}</q-badge>
         <q-badge v-if="t === 'Feats' && (todos.length || issues.length)" color="warning" text-color="black" floating>{{ todos.length + issues.length }}</q-badge>
@@ -25,7 +28,8 @@ const e = engine
       </q-tab>
     </q-tabs>
     <q-separator />
-    <q-tab-panels v-model="tab" animated :class="flow ? 'bg-transparent' : 'col bg-transparent'" :style="flow ? '' : 'overflow:auto'">
+    <q-scroll-area ref="scroller" class="col">
+    <q-tab-panels v-model="tab" animated class="bg-transparent q-px-sm q-pb-sm">
       <q-tab-panel name="Weapons" class="q-pa-sm">
         <div class="cc-label">Weapons · Hands {{ handsInUse() }}/{{ MAX_HANDS }}</div>
         <div v-for="w in e.weapons" :key="w.name" class="cc-card q-mb-sm" :style="w.item.on ? '' : 'opacity:.6'">
@@ -63,5 +67,6 @@ const e = engine
       <q-tab-panel name="Pets" class="q-pa-sm"><PetsTabA /></q-tab-panel>
       <q-tab-panel name="Conditions" class="q-pa-sm"><CondBoard /></q-tab-panel>
     </q-tab-panels>
+    </q-scroll-area>
   </div>
 </template>

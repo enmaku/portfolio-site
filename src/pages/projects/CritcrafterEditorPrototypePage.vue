@@ -25,9 +25,8 @@ import InspectorPanel from '../../features/critcrafter/editor-prototype/Inspecto
 import CondPicker from '../../features/critcrafter/conditions-prototype/CondPicker.vue'
 import OfferDialog from '../../features/critcrafter/conditions-prototype/OfferDialog.vue'
 import CondSwatches from '../../features/critcrafter/conditions-prototype/CondSwatches.vue'
-// #663 pets prototype: ?pets=A|B|C picks where pets live; the floating bar and the ← → keys switch.
+// #663 pets: A (the Pets tab) is the decision; ?pets=B|C still shows the rejected layouts.
 import PetChoiceDialog from '../../features/critcrafter/pets-prototype/PetChoiceDialog.vue'
-import PetSwitcher from '../../features/critcrafter/pets-prototype/PetSwitcher.vue'
 
 const route = useRoute(); const router = useRouter()
 const char = computed({ get: () => (['new', 'levelup', 'import'].includes(route.query.char) ? route.query.char : 'levelup'), set: (v) => setQ('char', v) })
@@ -37,7 +36,6 @@ watch(() => route.query.nums, (v) => { state.numStyle = v === 'stroke' || v === 
 watch(() => route.query.cond, (v) => { state.condVariant = COND.includes(v) ? v : 'A' }, { immediate: true })
 const PETV = ['A', 'B', 'C']
 watch(() => route.query.pets, (v) => { state.petVariant = PETV.includes(v) ? v : 'A'; state.petFocus = 'self' }, { immediate: true })
-const cyclePets = (d) => setQ('pets', PETV[(PETV.indexOf(state.petVariant) + d + PETV.length) % PETV.length])
 // #667: a number with several conditions cycles through them (E, the decision). The switcher was removed; ?multi=A|B|C|D still
 // shows the rejected takes. ?load=tie|stack|pile|rainbow applies a test set.
 const MULTI = ['A', 'B', 'C', 'D', 'E']
@@ -60,7 +58,6 @@ function setQ(k, v) { router.replace({ query: { ...route.query, [k]: v } }) }
 function onKey(e) {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable) return
   if (e.key === 'Escape') { state.picking = null; state.inspect = null }
-  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') cyclePets(e.key === 'ArrowLeft' ? -1 : 1)
 }
 onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
@@ -84,6 +81,5 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     <CondPicker />
     <OfferDialog />
     <PetChoiceDialog />
-    <PetSwitcher @cycle="cyclePets" />
   </div>
 </template>

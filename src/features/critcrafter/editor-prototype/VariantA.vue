@@ -44,10 +44,10 @@ const ALL = computed(() => [...(state.condVariant === 'C' ? ['Conditions'] : [])
         <q-scroll-area v-if="state.petVariant === 'C'" class="col-auto" style="width:300px;height:100%"><div class="q-pa-sm" style="width:290px"><PetRailC /></div></q-scroll-area>
         <q-scroll-area v-if="petMode" class="col" style="height:100%"><div class="q-pa-sm"><PetSheetB part="ref" /></div></q-scroll-area>
         <template v-else-if="split">
-          <q-scroll-area class="col" style="height:100%"><div class="q-pa-sm"><RefTabs :key="'l' + LEFT.length" flow :tabs="LEFT" /></div></q-scroll-area>
-          <q-scroll-area class="col" style="height:100%"><div class="q-pa-sm"><RefTabs :key="'r' + RIGHT.length" flow :tabs="RIGHT" /></div></q-scroll-area>
+          <div class="col" style="height:100%;min-width:0"><RefTabs :key="'l' + LEFT.length" :tabs="LEFT" /></div>
+          <div class="col" style="height:100%;min-width:0"><RefTabs :key="'r' + RIGHT.length" :tabs="RIGHT" /></div>
         </template>
-        <q-scroll-area v-else class="col" style="height:100%"><div class="q-pa-sm"><RefTabs :key="'all' + ALL.length" flow :tabs="ALL" /></div></q-scroll-area>
+        <div v-else class="col" style="height:100%;min-width:0"><RefTabs :key="'all' + ALL.length" :tabs="ALL" /></div>
       </q-page>
     </q-page-container>
     <PetBuilderC />

@@ -29,7 +29,9 @@ Quasar 2 plus the viewer's `critcrafter.css`, so it looks like the rest of the s
 Reference first, builder second (the owner's framing: Pathbuilder is "a usable reference first and a builder second").
 
 1. **Layout:** a left collapsible **planner**, a centre **sheet** column, and a right **reference** area. Each column
-   is its own independent scroll area under a fixed header. At 1600px and wider the reference area splits into two
+   is its own independent scroll area under a fixed header.
+   **A column with tabs keeps its tab header pinned**: only the panel under the tabs scrolls, and a newly chosen tab
+   starts at the top (owner, decided during #663; applies to every tabbed column). At 1600px and wider the reference area splits into two
    tabbed halves (left: Weapons, Defense, Gear; right: Spells, Feats, Actions, Details); below that it recombines
    into one seven-tab column (tablets, small laptops).
 2. **Site look:** the main site's elevated header, `cc-card` tiles and `cc-label` headings, dark theme, `tt-dialog-card`
@@ -150,26 +152,31 @@ wins), `B` (split digits), `C` (winner plus dots), `D` (neutral "multiple"). The
 
 Not decided, for the spec: what the cycle does under the reduced-motion setting (the prototype ignores it).
 
-## Pets (in progress, #663)
+## Pets (decided, #663)
 
-Prototype for [What do pets look like in the desktop editor](https://github.com/enmaku/portfolio-site/issues/663),
-built on branch `prototype/critcrafter-pets` (code in `src/features/critcrafter/pets-prototype/`). Open
-`/projects/critcrafter-editor-prototype?char=import&pets=A` (`pets=B` or `C`; the floating bar or the ← → keys switch).
-The toy character owns one of each kind: an animal companion (Ashfang), a familiar (Whiskers), an eidolon, and, on the
-imported character, a follower from an out-of-boundary Captain Dedication (unsupported, no numbers). The level control
-goes to 20 here so companion advancement (mature 4, incredible 8, specialized 14) and eidolon boosts (5, 10, 15, 20) show.
+Prototype for [What do pets look like in the desktop editor](https://github.com/enmaku/portfolio-site/issues/663)
+(code in `src/features/critcrafter/pets-prototype/`). **Owner's choice: A, the Pets tab.** Open
+`/projects/critcrafter-editor-prototype?char=import` and the Pets tab. The toy character owns an animal companion
+(Ashfang), a familiar (Whiskers), an eidolon, and, on the imported character, a follower from an out-of-boundary
+Captain Dedication (unsupported, no numbers). The level control goes to 20 so companion advancement (mature 4,
+incredible 8, specialized 14) and eidolon boosts (5, 10, 15, 20) show. Numbers and rules text are made up
+(`pets-prototype/petData.js`).
 
-- **A, Pets tab:** a card per pet in the reference area (numbers, conditions, a Choices list whose rows open a picker
-  dialog, abilities). The planner lists every pet choice at its level.
-- **B, Switch creature:** a creature switcher heads the sheet column; picking a pet swaps the sheet, the reference
-  tabs (Attacks, Abilities, Choices) and the planner (that pet's track) to the pet.
-- **C, Pet column + builder:** a column of compact pet blocks beside the sheet, always in view; the pencil opens a
-  builder dialog with all of a pet's choices edited in place, grouped by level, its numbers updating on top.
+1. **Where:** a Pets tab in the reference area (left half when split). The character's sheet never leaves the screen.
+2. **A card per pet:** name, kind and summary; a row of numbers (HP, AC, saves, Perception, main Strike or skill), each
+   opening its Breakdown or the HP keypad; speed, size and senses; its condition strip; a collapsible **Choices** list
+   (open while something is unchosen) and **Abilities**.
+3. **Choices are rows** (label, level, answer or "Not chosen"); a row opens a picker dialog like the feat picker. The
+   **planner** lists the same choices at their levels, planned levels can be chosen ahead, and unchosen ones count in
+   the badges. Every change is one undo entry.
+4. Familiar abilities are re-chosen daily like prepared spells (build data); eidolon boosts are four different
+   attributes per level; evolution feats are class feats in the plan, shown on the eidolon.
+5. **Kind icons:** eidolon blue sparkle, companion green paw, follower deep purple shield, familiar the amber
+   prepared-spell bolt (scaled up to match the others).
 
-Shared by all three: choices are rows with a source ("from Incredible Companion, class feat 8"), planned levels can be
-chosen ahead, unchosen ones count in the planner badge; familiar abilities are re-chosen daily like prepared spells
-(build data); eidolon boosts are four different attributes per level; evolution feats are class feats in the plan, shown
-on the eidolon; every change is one undo entry. Numbers and rules text are made up (`pets-prototype/petData.js`).
+Rejected, still reachable by URL: `pets=B` (a creature switcher that swaps the whole screen to the pet) and `pets=C` (a
+pet column beside the sheet with a builder dialog). Their floating switcher was removed (restore it from commit
+`62017cc`).
 
 ## Still open (not decided by this prototype)
 
