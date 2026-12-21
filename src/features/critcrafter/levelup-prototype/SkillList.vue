@@ -1,7 +1,7 @@
 <script setup>
 // PROTOTYPE (#664). Trained skills, languages and skill increases. Skills show the rank ladder: ranks you have are filled, the
 // step this choice would add is dashed (filled and ringed once chosen). Languages are a checklist.
-// Ineligible rows stay hidden until asked for (site standard).
+// Every skill is listed, and only a trainable one has the dashed step and takes a click. Languages hide ineligible ones.
 import { computed, ref } from 'vue'
 import { state } from '../editor-prototype/store.js'
 import { skillOptions } from './build.js'
@@ -18,8 +18,9 @@ const STEPS = [0, 2, 4, 6, 8]
 // The one step this choice adds: none if it is ineligible, or if a doubled training only buys another pick elsewhere.
 const step = (o) => (o.why ? null : single.value ? o.rank + 2 : o.rank ? null : 2)
 const cell = (o, r) => (r === step(o) ? (chosen.value.includes(o.name) ? 'new' : 'can') : r <= o.rank ? 'held' : 'off')
-const rows = computed(() => info.value.options.filter((o) => o.name.toLowerCase().includes((q.value || '').toLowerCase()) && (showBad.value || !o.why || chosen.value.includes(o.name))))
+const rows = computed(() => info.value.options.filter((o) => o.name.toLowerCase().includes((q.value || '').toLowerCase()) && (ladder.value || showBad.value || !o.why || chosen.value.includes(o.name))))
 function toggle(name) {
+  if (!chosen.value.includes(name) && info.value.options.find((o) => o.name === name)?.why) return
   if (single.value) return emit('update:modelValue', name)
   const now = chosen.value.filter((x) => info.value.options.some((o) => o.name === x && !o.why))
   const next = chosen.value.includes(name) ? now.filter((x) => x !== name) : info.value.count === 1 ? [name] : now.length < info.value.count ? [...now, name] : null
@@ -33,16 +34,16 @@ const good = computed(() => chosen.value.filter((x) => info.value.options.some((
       <div v-for="n in info.notes" :key="n" class="text-caption text-grey-5">{{ n }}</div>
       <div v-if="!single" class="text-subtitle2" :class="good < info.count ? 'text-warning' : 'text-positive'">{{ good }} of {{ info.count }} chosen</div>
       <q-input v-model="q" dense outlined clearable placeholder="Search" class="q-mt-sm"><template #prepend><q-icon name="search" /></template></q-input>
-      <q-toggle v-model="showBad" dense label="Show ineligible" class="q-mt-sm" />
+      <q-toggle v-if="!ladder" v-model="showBad" dense label="Show ineligible" class="q-mt-sm" />
     </div>
     <q-scroll-area class="col q-mt-xs"><q-list dense>
-      <q-item v-for="o in rows" :key="o.name" clickable v-ripple :class="{ 'ep-rankrow--on': ladder && chosen.includes(o.name) }" :active="!ladder && chosen.includes(o.name)" active-class="bg-primary text-white" @click="toggle(o.name)" @dblclick="single && emit('done')">
+      <q-item v-for="o in rows" :key="o.name" :clickable="!o.why || chosen.includes(o.name)" v-ripple="!o.why || chosen.includes(o.name)" :class="{ 'ep-rankrow--on': ladder && chosen.includes(o.name) }" :active="!ladder && chosen.includes(o.name)" active-class="bg-primary text-white" @click="toggle(o.name)" @dblclick="single && emit('done')">
         <q-item-section v-if="ladder">
           <div class="ep-ladder">
             <span :class="o.why && !chosen.includes(o.name) ? 'text-grey-6' : ''">{{ o.name }}</span>
             <RankDot v-for="r in STEPS" :key="r" :rank="r" :state="cell(o, r)" />
           </div>
-          <q-item-label v-if="o.why || o.note" caption :class="o.why ? 'text-warning' : 'text-grey-5'">{{ o.why || o.note }}</q-item-label>
+          <q-item-label v-if="o.note && !o.why" caption class="text-grey-5">{{ o.note }}</q-item-label>
         </q-item-section>
         <template v-else>
           <q-item-section side><q-checkbox :model-value="chosen.includes(o.name)" dense @update:model-value="toggle(o.name)" /></q-item-section>

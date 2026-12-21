@@ -214,6 +214,7 @@ Shared by all three:
 - **Standard for every picker: ineligible entries are hidden until the user asks** ("Show ineligible", off by default).
   The current pick stays listed even when it is flagged. Applies to the feat, ancestry/heritage and spell pickers.
 
+  Exception: skill lists show every skill with no toggle and no warning text; only trainable ones have the dashed step.
 - **The slot list is derived from the choices** (`progression.js`), in prerequisite order. Level 1: ancestry, heritage,
   background, class, class choices (school and thesis, deity, ...), ability boosts, heritage and background skills,
   trained skills, languages, then feats. Later levels: boosts, new skill and language from a higher Intelligence, skill
