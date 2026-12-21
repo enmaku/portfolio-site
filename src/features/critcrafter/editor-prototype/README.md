@@ -212,6 +212,14 @@ Shared by all three:
 - **Standard for every picker: ineligible entries are hidden until the user asks** ("Show ineligible", off by default).
   The current pick stays listed even when it is flagged. Applies to the feat, ancestry/heritage and spell pickers.
 
+- **The slot list is derived from the choices** (`progression.js`), in prerequisite order. Level 1: ancestry, heritage,
+  background, class, class choices (school and thesis, deity, ...), ability boosts, heritage and background skills,
+  trained skills, languages, then feats. Later levels: boosts, new skill and language from a higher Intelligence, skill
+  increase, then ancestry, class, skill and general feats. Class feat, skill feat and skill increase levels follow the
+  Foundry class data; background feats (Assurance, Battle Medicine, ...) are granted automatically.
+- **Not modelled:** spells learned at level-up (the Spells tab holds them), choices inside a feat (which skill for
+  Assurance, a dedication's trainings), Lore skills, gear, and name and other details.
+
 The takes:
 - **A, planner + attention list:** changes apply at once; a toast says what was flagged; a "Needs attention" list at the
   top of the planner holds each problem with its repairs, Choose another and Keep it. Creation: a "Start here" line, then

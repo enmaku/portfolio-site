@@ -6,26 +6,18 @@ import { reactive, computed } from 'vue'
 import { state, commit, snapshot, engine } from '../editor-prototype/store.js'
 import { FEATS, BY_NAME, PICKS } from './catalog.js'
 import { tally, complete, summary } from './boosts.js'
+import { SKILL_NAMES, LANGUAGES, CLASS_SKILLS, CLASS_CHOICES, CLASS_PICKS, BACKGROUND_GRANTS, classFeatLevels, skillFeatLevels, skillIncreaseLevels } from './progression.js'
+Object.assign(PICKS, CLASS_PICKS)
 
 // UI state of the level-up prototype. variant: A planner + attention list, B guided level-up, C timeline + consequences.
 export const lv = reactive({ variant: 'A', guide: null, ripple: null, quick: false, focus: null, fresh: null, broke: null, retrainMode: 'ask' })
 
 const RANK = { 0: 'untrained', 2: 'trained', 4: 'expert', 6: 'master', 8: 'legendary' }
-const BASE_TRAINED = { Arcana: 2, Crafting: 2, Society: 2 } // toy: class + background trainings
 
 /* ---------- slots ---------- */
-const mk = (id, level, kind, cat, label, extra = {}) => ({ id, level, kind, cat, label, value: kind === 'boost' ? {} : null, imported: false, ack: null, retrains: [], ...extra })
+const mk = (id, level, kind, cat, label, extra = {}) => ({ id, level, kind, cat, label, value: kind === 'boost' ? {} : ['skills', 'langs'].includes(kind) ? [] : null, imported: false, ack: null, retrains: [], ...extra })
 export function progression() {
-  const s = [mk('anc', 1, 'pick', 'ancestry', 'Ancestry'), mk('her', 1, 'pick', 'heritage', 'Heritage'), mk('bg', 1, 'pick', 'background', 'Background'), mk('cls', 1, 'pick', 'class', 'Class'),
-    mk('b1', 1, 'boost', null, 'Level 1 ability boosts'), mk('af1', 1, 'feat', 'ancestry-feat', 'Ancestry feat'), mk('cf1', 1, 'feat', 'class-feat', 'Class feat')]
-  for (let L = 2; L <= 20; L++) {
-    if (L % 2 === 0) s.push(mk('cf' + L, L, 'feat', 'class-feat', 'Class feat'), mk('sf' + L, L, 'feat', 'skill-feat', 'Skill feat'))
-    if ([3, 7, 11, 15, 19].includes(L)) s.push(mk('gf' + L, L, 'feat', 'general-feat', 'General feat'))
-    if (L % 2 === 1) s.push(mk('si' + L, L, 'skill', null, 'Skill increase'))
-    if ([5, 9, 13, 17].includes(L)) s.push(mk('af' + L, L, 'feat', 'ancestry-feat', 'Ancestry feat'))
-    if (L % 5 === 0) s.push(mk('b' + L, L, 'boost', null, `Level ${L} ability boosts`))
-  }
-  return s
+  return [mk('anc', 1, 'pick', 'ancestry', 'Ancestry'), mk('her', 1, 'pick', 'heritage', 'Heritage'), mk('bg', 1, 'pick', 'background', 'Background'), mk('cls', 1, 'pick', 'class', 'Class'), mk('b1', 1, 'boost', null, 'Level 1 ability boosts')]
 }
 const slotById = (id) => state.slots.find((s) => s.id === id)
 // Retraining keeps history: the slot's value at level L is the latest retrain at or before L, else the original pick.
@@ -37,22 +29,120 @@ export function valAt(s, L) {
 export const valNow = (s) => valAt(s, Math.max(state.level, s.level))
 const entryFor = (s, v) => (s.kind === 'feat' ? BY_NAME[v] : s.kind === 'pick' ? PICKS[s.cat]?.find((p) => p.name === v) : null)
 
-// A choice that grants a slot (Natural Ambition, General Training, Versatile Human) adds it right after itself. When the
-// granting choice goes, the granted slot stays, marked orphaned, if it holds a pick; an empty one just disappears.
-export function syncGrants() {
-  for (const s of [...state.slots]) {
-    const g = s.kind === 'pick' || s.kind === 'feat' ? entryFor(s, valNow(s))?.grants : null
-    const gid = 'g:' + s.id
-    const have = slotById(gid)
-    if (g && (!have || have.cat !== g.cat)) {
-      if (have) state.slots.splice(state.slots.indexOf(have), 1)
-      state.slots.splice(state.slots.indexOf(s) + 1, 0, mk(gid, s.level, 'feat', g.cat, g.label, { grantedBy: s.id }))
-    } else if (g && have) { have.orphan = false; have.label = g.label }
-    else if (!g && have) {
-      if (have.value) { have.orphan = true } else state.slots.splice(state.slots.indexOf(have), 1)
-    }
+// The slot list the current choices call for, in the order they have to be made: whatever a later choice can depend on
+// comes first (ancestry, background, class, boosts, then skills and languages, then feats).
+function wanted() {
+  const v = (id) => { const s = slotById(id); return s ? valNow(s) : null }
+  const her = v('her'); const bg = v('bg'); const cls = v('cls')
+  const out = []
+  const add = (id, level, kind, cat, label, extra = {}) => out.push({ id, level, kind, cat, label, extra })
+  const grant = (byId, level) => {
+    const by = slotById(byId)
+    const g = by && ['pick', 'feat'].includes(by.kind) ? entryFor(by, valNow(by))?.grants : null
+    if (g) add('g:' + byId, level, 'feat', g.cat, g.label, { grantedBy: byId })
   }
+  const intMod = (L) => Math.floor((scoresAt(state.slots, L).Int - 10) / 2)
+  for (let L = 1; L <= 20; L++) {
+    if (L === 1) {
+      add('anc', 1, 'pick', 'ancestry', 'Ancestry'); add('her', 1, 'pick', 'heritage', 'Heritage'); add('bg', 1, 'pick', 'background', 'Background'); add('cls', 1, 'pick', 'class', 'Class')
+      for (const [key, label] of CLASS_CHOICES[cls] || []) add('cls:' + key, 1, 'pick', `${cls}-${key}`, label)
+      add('b1', 1, 'boost', null, 'Level 1 ability boosts')
+      if (her === 'Skilled Human') add('sk:her', 1, 'skills', 'heritage', 'Heritage skill')
+      if (BACKGROUND_GRANTS[bg]?.choose) add('sk:bg', 1, 'skills', 'background', 'Background skill')
+      add('train', 1, 'skills', 'class', 'Trained skills')
+      add('lang', 1, 'langs', 'start', 'Languages')
+      add('af1', 1, 'feat', 'ancestry-feat', 'Ancestry feat'); grant('af1', 1)
+      if (classFeatLevels(cls).includes(1)) add('cf1', 1, 'feat', 'class-feat', 'Class feat')
+      if (skillFeatLevels(cls).includes(1)) add('sf1', 1, 'feat', 'skill-feat', 'Skill feat')
+      grant('her', 1)
+      continue
+    }
+    if (L % 5 === 0) {
+      add('b' + L, L, 'boost', null, `Level ${L} ability boosts`)
+      if (cls && intMod(L) > intMod(L - 1)) { add('int:sk' + L, L, 'skills', 'int', 'New trained skill (Intelligence)'); add('int:lang' + L, L, 'langs', 'int', 'New language (Intelligence)') }
+    }
+    if (skillIncreaseLevels(cls).includes(L)) add('si' + L, L, 'skill', null, 'Skill increase')
+    if ([5, 9, 13, 17].includes(L)) { add('af' + L, L, 'feat', 'ancestry-feat', 'Ancestry feat'); grant('af' + L, L) }
+    if (classFeatLevels(cls).includes(L)) add('cf' + L, L, 'feat', 'class-feat', 'Class feat')
+    if (skillFeatLevels(cls).includes(L)) add('sf' + L, L, 'feat', 'skill-feat', 'Skill feat')
+    if ([3, 7, 11, 15, 19].includes(L)) add('gf' + L, L, 'feat', 'general-feat', 'General feat')
+  }
+  return out
 }
+// Brings the slot list in line with the choices. Kept slots keep their picks. A feat slot nothing grants any more stays,
+// flagged, if it holds a pick; other slots that no longer apply go away.
+export function syncGrants() {
+  const specs = wanted()
+  const have = new Map(state.slots.map((s) => [s.id, s]))
+  const next = specs.map(({ id, level, kind, cat, label, extra }) => {
+    const s = have.get(id)
+    if (!s || (s.cat !== cat && kind === 'pick')) return mk(id, level, kind, cat, label, extra)
+    s.label = label; s.cat = cat; s.orphan = false
+    return s
+  })
+  const ids = new Set(specs.map((x) => x.id))
+  for (const s of state.slots) {
+    if (ids.has(s.id) || s.kind !== 'feat' || !s.value) continue
+    s.orphan = true
+    let at = next.findIndex((x) => x.level > s.level)
+    next.splice(at < 0 ? next.length : at, 0, s)
+  }
+  if (next.length !== state.slots.length || next.some((s, i) => s !== state.slots[i])) state.slots = next
+}
+
+/* ---------- skills and languages ---------- */
+const intModAt = (L) => Math.floor((scoresAt(state.slots, L).Int - 10) / 2)
+// Ranks at level L. `from` names what trained each skill. `skip` leaves one slot out (the one being chosen for).
+export function skillsAt(L, skip) {
+  const { bg, cls } = whoAt(L)
+  const ranks = {}; const from = {}
+  const train = (k, why) => { if (!ranks[k]) { ranks[k] = 2; from[k] = why } }
+  for (const k of CLASS_SKILLS[cls]?.[0] || []) train(k, cls)
+  for (const k of BACKGROUND_GRANTS[bg]?.skills || []) train(k, bg)
+  const act = state.slots.filter((s) => s.level <= L && s.id !== skip)
+  for (const s of act) if (s.kind === 'skills') for (const k of valAt(s, L) || []) train(k, `${s.label} (L${s.level})`)
+  const her = slotById('sk:her')
+  if (L >= 5 && her && her.id !== skip) for (const k of her.value) if (ranks[k] === 2) ranks[k] = 4
+  for (const s of act.filter((x) => x.kind === 'skill').sort((a, b) => a.level - b.level)) { const k = valAt(s, L); if (k) ranks[k] = Math.min(8, (ranks[k] || 0) + 2) }
+  return { rank: (k) => ranks[k] || 0, from: (k) => from[k] }
+}
+const RANK_NAME = (r) => RANK[r]
+// What a skill, language or skill increase slot offers: { count, options: [{ name, why, note }], notes }.
+export function skillOptions(sl) {
+  const { anc, bg, cls } = whoAt(sl.level)
+  const notes = []
+  if (sl.kind === 'skill') {
+    const have = skillsAt(sl.level, sl.id)
+    const cap = sl.level >= 15 ? 8 : sl.level >= 7 ? 6 : 4
+    notes.push(`One skill goes up a step. Highest rank at level ${sl.level}: ${RANK_NAME(cap)}.`)
+    return { count: 1, notes, options: SKILL_NAMES.map((name) => { const r = have.rank(name); return { name, note: r < 8 ? `${RANK_NAME(r)} → ${RANK_NAME(r + 2)}` : RANK_NAME(r), why: r + 2 > cap ? `Already ${RANK_NAME(r)}` : '' } }) }
+  }
+  if (sl.kind === 'langs') {
+    const known = new Set(['Common', ...(anc === 'Elf' ? ['Elven'] : anc === 'Dwarf' ? ['Dwarven'] : [])])
+    for (const s of state.slots) if (s.kind === 'langs' && s.id !== sl.id && s.level <= sl.level) for (const k of s.value) known.add(k)
+    const count = sl.cat === 'int' ? intModAt(sl.level) - intModAt(sl.level - 1) : anc ? (anc === 'Human' ? 1 : 0) + Math.max(0, intModAt(1)) : 0
+    notes.push(!anc ? 'Choose an ancestry first.' : `Already known: ${[...known].join(', ')}.`)
+    return { count: Math.max(0, count), notes, options: LANGUAGES.map((name) => ({ name, why: known.has(name) ? 'Already known' : '' })) }
+  }
+  const have = skillsAt(sl.level, sl.id)
+  const b = BACKGROUND_GRANTS[bg]
+  let count = 1; let allowed = SKILL_NAMES
+  if (sl.cat === 'background') { allowed = b?.choose || []; if (b) notes.push(`${bg} also gives ${b.lore} and the ${b.feat} feat.`) }
+  else if (sl.cat === 'int') count = intModAt(sl.level) - intModAt(sl.level - 1)
+  else if (sl.cat === 'class') {
+    const c = CLASS_SKILLS[cls]
+    if (!c) return { count: 0, notes: ['Choose a class first.'], options: [] }
+    // A fixed class skill you already have from elsewhere becomes one more free choice.
+    const others = new Set([...(b?.skills || []), ...['sk:her', 'sk:bg'].flatMap((id) => slotById(id)?.value || [])])
+    const doubled = c[0].filter((k) => others.has(k)).length
+    count = c[1] + Math.max(0, intModAt(1)) + doubled
+    notes.push(`${cls}: ${c[1]} + Intelligence modifier${doubled ? ` + ${doubled} for a skill you'd get twice` : ''}.`)
+  }
+  const got = SKILL_NAMES.filter((k) => have.rank(k))
+  if (got.length) notes.push(`Already trained: ${got.map((k) => `${k} (${have.from(k) || 'skill increase'})`).join(', ')}.`)
+  return { count: Math.max(0, count), notes, options: allowed.map((name) => ({ name, why: have.rank(name) && !(['background', 'heritage'].includes(sl.cat) && have.from(name) === cls) ? 'Already trained' : '', note: have.from(name) === cls && ['background', 'heritage'].includes(sl.cat) ? `${cls} trains it: you get another class pick` : '' })) }
+}
+const multiDone = (s) => { const i = skillOptions(s); return i.count > 0 && s.value.filter((x) => i.options.some((o) => o.name === x && !o.why)).length >= i.count }
 
 /* ---------- the character at a level ---------- */
 export function whoAt(L) {
@@ -74,8 +164,10 @@ export function ctxAt(L, exclude) {
   const mods = Object.fromEntries(Object.entries(scores).map(([k, v]) => [k, Math.floor((v - 10) / 2)]))
   const feats = new Map()
   for (const s of act) if (s.kind === 'feat' && valAt(s, L)) feats.set(valAt(s, L), s)
+  const gift = BACKGROUND_GRANTS[valAt(slotById('bg') || {}, L)]?.feat
+  if (gift && !feats.has(gift)) feats.set(gift, slotById('bg'))
   const incs = (sk) => act.filter((s) => s.kind === 'skill' && valAt(s, L) === sk)
-  const rank = (sk) => Math.min(8, (BASE_TRAINED[sk] || 0) + 2 * incs(sk).length)
+  const rank = skillsAt(L, exclude).rank
   return { L, mods, feats, rank, incs, cls: valAt(slotById('cls') || {}, L), anc: valAt(slotById('anc') || {}, L) }
 }
 const sg = (n) => (n >= 0 ? '+' + n : '' + n)
@@ -93,7 +185,7 @@ export function checkPre(p, ctx, sl) {
     return { ok: false, text: p.feat, why: later ? `${p.feat} is taken at ${where(later)}, after this level-${sl.level} slot` : `you don't have ${p.feat} by level ${sl.level}`, fixes }
   }
   if (p.skill || p.anySkill) {
-    const list = p.anySkill ? (p.anySkill[0] === 'any skill' ? Object.keys(BASE_TRAINED) : p.anySkill) : [p.skill]
+    const list = p.anySkill ? (p.anySkill[0] === 'any skill' ? SKILL_NAMES : p.anySkill) : [p.skill]
     const best = list.reduce((b, k) => (ctx.rank(k) > ctx.rank(b) ? k : b), list[0])
     const label = `${RANK[p.rank][0].toUpperCase() + RANK[p.rank].slice(1)} in ${p.anySkill ? (p.anySkill[0] === 'any skill' ? 'a skill' : list.join(', ').replace(/, ([^,]*)$/, ' or $1')) : p.skill}`
     if (ctx.rank(best) >= p.rank) {
@@ -104,6 +196,7 @@ export function checkPre(p, ctx, sl) {
     const need = (p.rank - ctx.rank(target)) / 2
     const candidates = state.slots.filter((s) => s.kind === 'skill' && s.level <= sl.level && s.id !== sl.id && valAt(s, s.level) !== target)
     const fixes = need === 1 ? candidates.slice(0, 2).map((s) => ({ label: `Change ${where(s)}${valAt(s, s.level) ? ' from ' + valAt(s, s.level) : ''} to ${target}`, run: () => requestChange(s, target) })) : []
+    if (need === 1 && ctx.rank(target) === 0) fixes.unshift({ label: `Open Trained skills (L1) to train ${target}`, run: () => (state.picking = 'train') })
     const later = state.slots.find((s) => s.kind === 'skill' && s.level > sl.level && valAt(s, s.level) === target)
     return { ok: false, text: label, why: `${RANK[ctx.rank(target)]} in ${target} at level ${sl.level}${later ? `; ${where(later)} trains it, too late` : ''}`, fixes }
   }
@@ -147,7 +240,7 @@ export const analysis = computed(() => {
   for (const s of state.slots) {
     if (s.unsupported) { out[s.id] = { status: 'unsupported', problems: [] }; continue }
     const v = valNow(s)
-    const empty = s.kind === 'boost' ? !complete(s, whoAt(s.level)) : !v
+    const empty = s.kind === 'boost' ? !complete(s, whoAt(s.level)) : ['skills', 'langs'].includes(s.kind) ? !multiDone(s) : !v
     if (empty) { out[s.id] = { status: s.orphan ? 'orphan-empty' : 'todo', problems: [] }; continue }
     const problems = problemsFor(s, v)
     const key = problems.map((p) => p.text + p.why).join('|')
@@ -233,12 +326,12 @@ function apply(sl, value, retrainAt) {
   } else { s.value = value; s.retrains = [] }
   s.imported = false; s.ack = null; delete s.unsupported
 }
-const describe = (sl, value, retrainAt) => (retrainAt ? `Retrain ${sl.label} (L${sl.level}) at level ${retrainAt}: ${value || 'cleared'}` : `${sl.label}${sl.level > 1 ? ' (L' + sl.level + ')' : ''}: ${value && typeof value === 'object' ? summary(Object.values(value).filter(Array.isArray).flat()) || 'cleared' : value || 'cleared'}`)
+const describe = (sl, value, retrainAt) => (retrainAt ? `Retrain ${sl.label} (L${sl.level}) at level ${retrainAt}: ${value || 'cleared'}` : `${sl.label}${sl.level > 1 ? ' (L' + sl.level + ')' : ''}: ${Array.isArray(value) ? value.join(', ') || 'cleared' : value && typeof value === 'object' ? summary(Object.values(value).filter(Array.isArray).flat()) || 'cleared' : value || 'cleared'}`)
 
 // The one entry point for changing a pick. Variant C asks first when the change has consequences or rewrites history.
 export function requestChange(sl, value, opts = {}) {
   sl = slotById(sl.id)
-  const rewrites = sl.level < state.level && (sl.kind === 'boost' ? Object.values(sl.value || {}).flat().length : !!valNow(sl)) && !lv.guide
+  const rewrites = sl.level < state.level && (sl.value && typeof sl.value === 'object' ? Object.values(sl.value).flat().length : !!valNow(sl)) && !lv.guide
   if (lv.variant === 'C' && !opts.confirmed) {
     const r = preview(() => apply(sl, value, null))
     if (r.broken.length || r.gone.length || rewrites) { lv.ripple = { slotId: sl.id, value, ...r, rewrites, how: rewrites ? 'retrain' : 'rewrite' }; return }
@@ -250,7 +343,7 @@ export function requestChange(sl, value, opts = {}) {
   const d = diffStatus(before, statusMap(), state.slots)
   lv.broke = d.broken.length || d.gone.length ? { label: describe(sl, value, opts.retrainAt), ...d, at: Date.now() } : null
 }
-export function clearPick(sl) { requestChange(sl, sl.kind === 'boost' ? {} : null) }
+export function clearPick(sl) { requestChange(sl, sl.kind === 'boost' ? {} : ['skills', 'langs'].includes(sl.kind) ? [] : null) }
 export function ackPick(sl) { commit(`${sl.label}: warning acknowledged`); slotById(sl.id).ack = analysis.value[sl.id]?.key }
 export function swapSlots(a, b) {
   commit(`Swap ${a.label} (L${a.level}) and ${b.label} (L${b.level})`)

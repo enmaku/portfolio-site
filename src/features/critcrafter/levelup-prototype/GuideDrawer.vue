@@ -3,8 +3,9 @@
 // per choice the new level brings (pre-filled when planned ahead), then a Review step: what the level gives, which numbers
 // moved, anything still open or flagged. The sheet shows the new level live; Cancel puts everything back.
 import { ref, computed, watch } from 'vue'
-import { state, SKILLS, slotText } from '../editor-prototype/store.js'
+import { state, slotText } from '../editor-prototype/store.js'
 import BoostGroups from './BoostGroups.vue'
+import SkillList from './SkillList.vue'
 import { lv, candidates, requestChange, statusOf, analysis, valNow, finishGuide, cancelGuide, statDeltas } from './build.js'
 import { FEATURES } from './catalog.js'
 const g = computed(() => lv.guide)
@@ -45,7 +46,7 @@ const stepColor = (s) => (s.id === 'review' ? 'grey-5' : { ok: 'positive', acked
       </div>
       <!-- boosts and skill increases inline -->
       <q-scroll-area v-if="sl.kind === 'boost'" class="col"><div class="q-pa-sm"><BoostGroups :slot-id="sl.id" :model-value="valNow(sl) || {}" @update:model-value="choose" /></div></q-scroll-area>
-      <q-scroll-area v-else-if="sl.kind === 'skill'" class="col"><q-list dense><q-item v-for="k in SKILLS" :key="k" clickable :active="valNow(sl) === k" active-class="bg-primary text-white" @click="choose(k)" @dblclick="choose(k, true)"><q-item-section>{{ k }}</q-item-section></q-item></q-list></q-scroll-area>
+      <div v-else-if="['skill', 'skills', 'langs'].includes(sl.kind)" class="col" style="min-height:0"><SkillList :key="sl.id" :slot-id="sl.id" :model-value="valNow(sl)" @update:model-value="choose" @done="go(g.step + 1)" /></div>
       <template v-else>
         <div class="row q-px-sm q-pt-sm no-wrap items-center"><q-input v-model="q" dense outlined clearable placeholder="Search" class="col"><template #prepend><q-icon name="search" /></template></q-input>
           <q-btn flat dense round icon="open_in_full" @click="state.picking = sl.id"><q-tooltip>Full picker: filters, details</q-tooltip></q-btn></div>
