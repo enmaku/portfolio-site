@@ -4,6 +4,7 @@ import { ref, computed } from 'vue'
 import BoostGroups from '../levelup-prototype/BoostGroups.vue'
 import SkillList from '../levelup-prototype/SkillList.vue'
 import LangPicker from '../levelup-prototype/LangPicker.vue'
+import { filled } from '../levelup-prototype/build.js'
 import { state, setPick, setBoosts, clearSlot, slotText } from './store.js'
 const props = defineProps({ id: { type: String, required: true } })
 const emit = defineEmits(['next'])
@@ -15,7 +16,7 @@ function apply() {
   if (!sl.value || JSON.stringify(staged.value) === initial) return
   if (sl.value.kind === 'boost') setBoosts(sl.value, staged.value); else setPick(sl.value, copy(staged.value))
 }
-defineExpose({ apply, clear: () => clearSlot(sl.value), canClear: computed(() => !!sl.value && !!slotText(sl.value)) })
+defineExpose({ filled: computed(() => !!sl.value && filled(sl.value, staged.value)), apply, clear: () => clearSlot(sl.value), canClear: computed(() => !!sl.value && !!slotText(sl.value)) })
 </script>
 <template>
   <div v-if="sl" class="column no-wrap" style="height:100%">

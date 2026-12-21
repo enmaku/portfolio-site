@@ -4,6 +4,7 @@
 // or a click outside drops only the current step. Steps already left stay. One history entry per walk.
 import { computed, ref } from 'vue'
 import { state, snapshot, restore, petName } from '../editor-prototype/store.js'
+import { statusOf } from './build.js'
 import { choicesFor, petIds } from '../pets-prototype/pets.js'
 import FeatPicker from './FeatPicker.vue'
 import PickerModal from '../editor-prototype/PickerModal.vue'
@@ -60,6 +61,26 @@ function cancel() {
   state.batchLabels.length = entered.labels
   finish()
 }
+// The last step only offers "Finish level" once every choice on the level is made, counting the one still on screen.
+const unfinished = computed(() => items.value.filter((x) => {
+  if (keyOf(x) === keyOf(current.value)) return panel.value ? !panel.value.filled : false
+  return x.pet ? petRows().find((r) => r.pet === x.pet && r.key === x.key)?.status === 'todo' : statusOf(state.slots.find((s) => s.id === x.id)) === 'todo'
+}))
+const nameOf = (x) => (x.pet ? petRows().find((r) => r.pet === x.pet && r.key === x.key)?.label : state.slots.find((s) => s.id === x.id)?.label)
+const last = computed(() => index.value >= 0 && index.value === items.value.length - 1)
+function toFirstUnfinished() {
+  panel.value?.apply()
+  const x = unfinished.value[0]
+  if (!x || keyOf(x) === keyOf(current.value)) return
+  entered = { snap: snapshot(), labels: state.batchLabels.length }
+  goTo(x)
+}
+function finishLevel() {
+  panel.value?.apply()
+  // A pick made on the last step can grant a further slot: go there rather than close.
+  const added = items.value.slice(index.value + 1)[0]
+  if (added) { entered = { snap: snapshot(), labels: state.batchLabels.length }; goTo(added) } else finish()
+}
 function clear() { panel.value.clear(); rev.value++ }
 function fix(f) {
   const at = index.value
@@ -86,7 +107,8 @@ function fix(f) {
       <q-card-actions class="row no-wrap items-center">
         <div class="col"><q-btn flat no-caps icon="arrow_back" label="Back" :disable="index <= 0" @click="step(-1)" /></div>
         <div class="row no-wrap q-gutter-sm"><q-btn color="primary" no-caps label="Accept" style="min-width:110px" @click="accept" /><q-btn flat no-caps label="Cancel" style="min-width:110px" @click="cancel" /></div>
-        <div class="col text-right"><q-btn v-if="index >= 0 && index === items.length - 1" flat no-caps color="positive" icon-right="checklist" label="Finish level" @click="accept" />
+        <div class="col text-right"><q-btn v-if="last && unfinished.length" flat no-caps color="warning" icon-right="warning" :label="unfinished.length === 1 ? `${nameOf(unfinished[0])} unfinished` : `${unfinished.length} choices unfinished`" @click="toFirstUnfinished"><q-tooltip v-if="unfinished.length > 1">{{ unfinished.map(nameOf).join(', ') }}</q-tooltip></q-btn>
+          <q-btn v-else-if="last" flat no-caps color="positive" icon-right="checklist" label="Finish level" @click="finishLevel" />
           <q-btn v-else flat no-caps icon-right="arrow_forward" label="Forward" :disable="index < 0" @click="step(1)" /></div>
       </q-card-actions>
     </q-card>

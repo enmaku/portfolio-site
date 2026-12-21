@@ -208,7 +208,8 @@ Shared by all three:
 - **One step dialog** (`StepDialog.vue`) for every plan item, pet choices included: Back and Forward on the bottom bar walk
   one level's choices in the planner's order, without the dialog closing. Picks apply as you leave a step;
   A level button opens at that level's first unfinished step, or its first step when the level is complete or blank.
-  On a level's last step Forward becomes "Finish level", which does what Accept does.
+  On a level's last step Forward becomes "Finish level", which does what Accept does, once every choice on the level is made; until then it is a
+  yellow warning naming what is unfinished, and takes you to the first one.
   Accept keeps the walk as one history entry; Cancel, X,
   Escape or a click outside drops only the step on screen and keeps the ones already left.
 

@@ -34,7 +34,13 @@ function toggle(n) {
 // Called by the step dialog when leaving this step.
 function apply() { if (row.value && row.value.kind !== 'info' && JSON.stringify(staged.value) !== initial) setChoice(row.value.pet, row.value.key, staged.value) }
 function clear() { setChoice(row.value.pet, row.value.key, row.value.kind === 'multi' || row.value.kind === 'boosts' ? [] : null) }
-defineExpose({ apply, clear, canClear: computed(() => !!row.value && !['name', 'info'].includes(row.value.kind) && !!row.value.value) })
+const filled = computed(() => {
+  const r = row.value
+  if (!r || r.kind === 'info') return true
+  if (JSON.stringify(staged.value) === initial) return r.status !== 'todo'
+  return ['multi', 'boosts'].includes(r.kind) ? staged.value.length >= (r.count ?? 4) : !!staged.value
+})
+defineExpose({ filled, apply, clear, canClear: computed(() => !!row.value && !['name', 'info'].includes(row.value.kind) && !!row.value.value) })
 </script>
 <template>
   <div v-if="row" class="column no-wrap" style="height:100%">

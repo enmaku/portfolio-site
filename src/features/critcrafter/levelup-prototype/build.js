@@ -144,6 +144,12 @@ export function skillOptions(sl) {
 }
 const multiDone = (s) => { const i = skillOptions(s); return i.count > 0 && s.value.filter((x) => i.options.some((o) => o.name === x && !o.why)).length >= i.count }
 
+// Whether `value` would finish this slot (used for the slot's status and for a choice not yet applied).
+export function filled(s, value) {
+  const t = { ...s, value }
+  return s.kind === 'boost' ? complete(t, whoAt(s.level)) : ['skills', 'langs'].includes(s.kind) ? multiDone(t) : !!value
+}
+
 /* ---------- the character at a level ---------- */
 export function whoAt(L) {
   const v = (id) => { const s = slotById(id); return s ? valAt(s, L) : null }
@@ -240,7 +246,7 @@ export const analysis = computed(() => {
   for (const s of state.slots) {
     if (s.unsupported) { out[s.id] = { status: 'unsupported', problems: [] }; continue }
     const v = valNow(s)
-    const empty = s.kind === 'boost' ? !complete(s, whoAt(s.level)) : ['skills', 'langs'].includes(s.kind) ? !multiDone(s) : !v
+    const empty = !filled(s, s.kind === 'boost' || ['skills', 'langs'].includes(s.kind) ? s.value : v)
     if (empty) { out[s.id] = { status: s.orphan ? 'orphan-empty' : 'todo', problems: [] }; continue }
     const problems = problemsFor(s, v)
     const key = problems.map((p) => p.text + p.why).join('|')

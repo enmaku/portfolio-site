@@ -54,7 +54,7 @@ function move(d) {
 // Called by the step dialog when leaving this step (Back, Forward, Accept).
 function apply() { if (staged.value && staged.value !== initial) requestChange(sl.value, staged.value) }
 function clear() { clearPick(sl.value) }
-defineExpose({ apply, clear, canClear: computed(() => !!sl.value && !!valNow(sl.value)) })
+defineExpose({ apply, clear, filled: computed(() => !!staged.value), canClear: computed(() => !!sl.value && !!valNow(sl.value)) })
 function onKey(e) {
   if (e.key === '/' && document.activeElement?.tagName !== 'INPUT') { e.preventDefault(); search.value?.focus(); return }
   if (e.key === 'ArrowDown') { e.preventDefault(); move(1) } else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1) } else if (e.key === 'Enter' && staged.value) { e.preventDefault(); emit(e.shiftKey ? 'next' : 'accept') }
