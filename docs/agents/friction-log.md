@@ -51,3 +51,13 @@ Entry format: `N. **Short title** (date logged; where it bit). Symptom, cause, w
    - **Permanent fix, not done yet:** commit an `fs.allow` that includes the real path of `node_modules`
      (`fs.realpathSync('node_modules')`) to `quasar.config.js`. That is harmless in the main checkout and
      would remove Cause A for every worktree.
+
+2. **The dev server's ESLint overlay goes stale in a worktree** (2026-12-23, gear prototype #668, worktree
+   `../portfolio-site-gearproto` with a symlinked `node_modules`). A mid-edit lint error showed in the red
+   overlay; after the file was fixed, `npx eslint <file>` passed, but the overlay (vite-plugin-checker) kept the
+   old error through page reloads, `touch` and a real edit. The checker never re-ran: its log stopped growing.
+   - **Fix:** trust `npx eslint <paths>` on the command line. To clear the overlay, restart **your own**
+     dev server, by the PID you started (never the owner's servers).
+   - **Avoid causing it:** an end-of-line `//` comment inserted into a one-line block swallowed the code after
+     it (a `return`, then an object's other fields). Put new comments on their own line in these dense
+     one-liner files.
