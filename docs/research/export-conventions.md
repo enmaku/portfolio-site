@@ -22,8 +22,9 @@ import mapping, and whether consumers tolerate all of it.
 - **Owner rulings on the Pathmuncher findings (2026-12-23, after this note's first version):** container nesting
   moves to *extending Pathbuilder* (a container's own equipment row carries its parent container's id, the way
   contained items already do; section 1.8); an invested item is never inside a container (editor rule, section 1.2);
-  held state not reaching Foundry and the Not-carried bucket counting toward Bulk in Foundry are acceptable; how
-  non-investable worn items should import is undecided (owner question 8).
+  held state not reaching Foundry and the Not-carried bucket counting toward Bulk in Foundry are acceptable;
+  `"Invested"` stays strictly correct, so non-investable worn items arrive unequipped in Foundry (accepted
+  limitation, section 1.2).
 
 This supersedes the namespaced keys proposed in [#646](https://github.com/enmaku/portfolio-site/issues/646)
 (`critcrafterPets`), [#657](https://github.com/enmaku/portfolio-site/issues/657) and
@@ -159,9 +160,10 @@ Backpack, a staff, a wand and potions invested and worn; with ours it doesn't, w
 needs the item equipped and, for invested-trait items, invested; `usage.ts` L35-L47, per the coordinator's reading):
 owner confirmed this is fine. The sheet function and Wanderer's Guide ignore the element (tested).
 
-Side effect, undecided: a **non-investable worn item** (a backpack, a holy symbol) now has no `"Invested"` and imports
-into Foundry with the compendium's defaults, often not in a slot and therefore not equipped (Pathbuilder's
-always-`"Invested"` output used to make Pathmuncher wear it). Owner question 8.
+**Known, accepted Foundry limitation (owner):** a **non-investable worn item** (a backpack, a holy symbol) has no
+`"Invested"` and imports into Foundry with the compendium's defaults, often not in a slot and therefore unequipped
+(Pathbuilder's always-`"Invested"` output used to make Pathmuncher wear it). The user equips it by hand in Foundry.
+The export stays strictly correct: `"Invested"` only on items that are actually invested.
 
 ### 1.3 Resistances (ruling change)
 
@@ -480,9 +482,7 @@ shapes under test):
    the whole selections record, or keep round-trip to sync only?
 6. **Eidolon attacks**: does the editor model the eidolon's attack choices? If not, `attacks` stays `[]`.
 7. **One more ABP capture** in the paid account (unworn armor, two weapons, a shield, a skill potency pick at level 3+)?
-8. **Non-investable worn items** (backpack, holy symbol): without `"Invested"` they import into Foundry with the
-   compendium's defaults, often not in a slot, so not equipped. Accept that, or find another way to mark them worn
-   (pending owner decision; section 1.2).
+
 
 ## 7. What this answers on the map
 
