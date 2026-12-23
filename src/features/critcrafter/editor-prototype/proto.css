@@ -83,3 +83,6 @@
 .ep-flash { animation: ep-flash 1.8s ease-out; }
 @keyframes ep-flash { 0%,30% { box-shadow: 0 0 0 2px var(--q-primary) inset; background-color: rgba(64,160,255,.22); } 100% { box-shadow: 0 0 0 2px transparent inset; background-color: transparent; } }
 .ep-drop { outline: 2px dashed var(--q-primary); outline-offset: -2px; }
+/* #668: a Gear row's ... menu shows on hover, on keyboard focus and while open */
+.ep-row-menu { opacity: 0; transition: opacity .15s; }
+.ep-hoverrow:hover .ep-row-menu, .ep-row-menu:focus-visible, .ep-row-menu--open { opacity: 1; }
