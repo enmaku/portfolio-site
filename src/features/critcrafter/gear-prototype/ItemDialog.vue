@@ -29,10 +29,10 @@ function openSpells() { state.refTabReq = 'Spells'; gs.detail = null }
         <q-btn flat round dense icon="close" @click="gs.detail = null"><q-tooltip>Close</q-tooltip></q-btn>
       </q-card-section>
       <q-card-section class="q-pt-none">
+        <q-input :model-value="it.nick || ''" dense outlined clearable debounce="600" label="Nickname" :placeholder="it.name" :hint="it.nick ? `Shown everywhere in place of ${it.name}` : 'Optional. Shown everywhere in place of the item\'s name.'" class="q-mb-md" @update:model-value="setNick(it, $event)" />
         <q-banner v-if="it.unsupported" dense rounded class="bg-grey-9 text-warning q-mb-sm"><template #avatar><q-icon name="extension" /></template>{{ it.unsupported }} is outside the rules bundle. It is kept as Pathbuilder sent it and written back on export; the editor has no numbers for it.</q-banner>
         <div v-if="c.traits?.length" class="q-mb-xs"><q-chip v-for="t in c.traits" :key="t" dense outline size="sm">{{ t }}</q-chip></div>
         <div v-if="c.fx" class="text-grey-4 q-mb-md">{{ c.fx }}</div>
-        <q-input :model-value="it.nick || ''" dense outlined clearable debounce="600" label="Nickname" :placeholder="it.name" :hint="it.nick ? `Shown everywhere in place of ${it.name}` : 'Optional. Shown everywhere in place of the item\'s name.'" class="q-mb-md" @update:model-value="setNick(it, $event)" />
         <div class="row items-center q-gutter-sm q-mb-md no-wrap">
           <div class="row items-center no-wrap"><q-btn dense flat round icon="remove" :disable="it.qty <= 1" @click="setQty(it, it.qty - 1)" /><div class="text-h6 q-px-xs" style="min-width:32px;text-align:center">{{ it.qty }}</div><q-btn dense flat round icon="add" @click="setQty(it, it.qty + 1)" /></div>
           <q-select v-model="where" :options="dests" emit-value map-options dense outlined label="Where" class="col" />
