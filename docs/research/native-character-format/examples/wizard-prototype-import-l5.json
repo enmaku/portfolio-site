@@ -1,0 +1,959 @@
+{
+  "format": "critcrafter-character",
+  "schemaVersion": 1,
+  "id": "a3e1c2d4-5f60-4b7a-8c9d-0e1f2a3b4c5d",
+  "rules": {
+    "bundle": "2026.12.23"
+  },
+  "meta": {
+    "name": "Ysolde (prototype ?char=import, worked example)",
+    "createdAt": "2026-12-23T18:00:00Z",
+    "updatedAt": "2026-12-23T18:00:00Z",
+    "generator": {
+      "app": "CritCrafter Desktop (worked example, hand-built from prototype/critcrafter-editor-layout store.js)",
+      "version": "0.0.0"
+    }
+  },
+  "choices": {
+    "level": 5,
+    "variants": {
+      "abp": false,
+      "freeArchetype": false,
+      "ancestryParagon": false
+    },
+    "slots": [
+      {
+        "id": "ancestry",
+        "level": 1,
+        "kind": "pick",
+        "value": {
+          "id": "ancestry:human",
+          "name": "Human"
+        },
+        "imported": true
+      },
+      {
+        "id": "heritage",
+        "level": 1,
+        "kind": "pick",
+        "value": {
+          "id": "heritage:versatile-human",
+          "name": "Versatile Human"
+        },
+        "imported": true
+      },
+      {
+        "id": "granted:heritage",
+        "level": 1,
+        "kind": "feat",
+        "value": {
+          "id": "feat:fleet",
+          "name": "Fleet"
+        },
+        "grantedBy": "heritage",
+        "imported": true
+      },
+      {
+        "id": "background",
+        "level": 1,
+        "kind": "pick",
+        "value": {
+          "id": "background:scholar",
+          "name": "Scholar"
+        },
+        "imported": true
+      },
+      {
+        "id": "class",
+        "level": 1,
+        "kind": "pick",
+        "value": {
+          "id": "class:wizard",
+          "name": "Wizard"
+        },
+        "imported": true
+      },
+      {
+        "id": "class:school",
+        "level": 1,
+        "kind": "pick",
+        "value": {
+          "id": "classfeature:civic-wizardry",
+          "name": "Civic Wizardry"
+        },
+        "imported": true
+      },
+      {
+        "id": "class:thesis",
+        "level": 1,
+        "kind": "pick",
+        "value": {
+          "id": "classfeature:improved-familiar-attunement",
+          "name": "Improved Familiar Attunement"
+        },
+        "imported": true
+      },
+      {
+        "id": "boosts-1",
+        "level": 1,
+        "kind": "boosts",
+        "value": {
+          "ancestry": [
+            "int",
+            "con"
+          ],
+          "background": [
+            "int"
+          ],
+          "backgroundFree": [
+            "dex"
+          ],
+          "free": [
+            "int",
+            "con",
+            "dex",
+            "wis"
+          ]
+        },
+        "imported": true
+      },
+      {
+        "id": "skills:background",
+        "level": 1,
+        "kind": "skills",
+        "value": [
+          "occultism"
+        ],
+        "imported": true
+      },
+      {
+        "id": "skills:class",
+        "level": 1,
+        "kind": "skills",
+        "value": [
+          "crafting",
+          "society",
+          "nature",
+          "religion",
+          "stealth",
+          "diplomacy"
+        ],
+        "imported": true
+      },
+      {
+        "id": "languages:start",
+        "level": 1,
+        "kind": "languages",
+        "value": [
+          {
+            "id": "language:draconic",
+            "name": "Draconic"
+          },
+          {
+            "id": "language:elven",
+            "name": "Elven"
+          },
+          {
+            "id": "language:dwarven",
+            "name": "Dwarven"
+          },
+          {
+            "id": "language:fey",
+            "name": "Fey"
+          },
+          {
+            "id": "language:jotun",
+            "name": "Jotun"
+          }
+        ],
+        "imported": true
+      },
+      {
+        "id": "ancestry-1",
+        "level": 1,
+        "kind": "feat",
+        "value": {
+          "id": "feat:adapted-cantrip",
+          "name": "Adapted Cantrip",
+          "selections": {
+            "cantrip": "spell:tangle-vine"
+          }
+        },
+        "imported": true
+      },
+      {
+        "id": "class-2",
+        "level": 2,
+        "kind": "feat",
+        "value": {
+          "id": "feat:conceal-spell",
+          "name": "Conceal Spell"
+        },
+        "imported": true
+      },
+      {
+        "id": "skill-2",
+        "level": 2,
+        "kind": "feat",
+        "value": {
+          "id": "feat:dubious-knowledge",
+          "name": "Dubious Knowledge"
+        },
+        "imported": true
+      },
+      {
+        "id": "general-3",
+        "level": 3,
+        "kind": "feat",
+        "value": {
+          "id": "feat:toughness",
+          "name": "Toughness"
+        },
+        "imported": true
+      },
+      {
+        "id": "skill-increase-3",
+        "level": 3,
+        "kind": "skill",
+        "value": "medicine",
+        "imported": true
+      },
+      {
+        "id": "class-4",
+        "level": 4,
+        "kind": "feat",
+        "value": {
+          "id": "feat:counterspell",
+          "name": "Counterspell"
+        },
+        "imported": true
+      },
+      {
+        "id": "skill-4",
+        "level": 4,
+        "kind": "feat",
+        "value": {
+          "name": "Impulse Junkie (Rage of Elements)",
+          "unsupported": {
+            "from": "pathbuilder",
+            "raw": [
+              "Impulse Junkie",
+              null,
+              "Skill Feat",
+              4,
+              "Skill Feat 4",
+              "standardChoice",
+              null
+            ]
+          }
+        },
+        "imported": true
+      },
+      {
+        "id": "ancestry-5",
+        "level": 5,
+        "kind": "feat",
+        "value": {
+          "id": "feat:clever-improviser",
+          "name": "Clever Improviser"
+        },
+        "imported": true
+      },
+      {
+        "id": "boosts-5",
+        "level": 5,
+        "kind": "boosts",
+        "value": {
+          "free": [
+            "int",
+            "con",
+            "dex",
+            "wis"
+          ]
+        },
+        "imported": true
+      },
+      {
+        "id": "skill-increase-5",
+        "level": 5,
+        "kind": "skill",
+        "value": "medicine",
+        "imported": true,
+        "acknowledged": true
+      },
+      {
+        "id": "class-6",
+        "level": 6,
+        "kind": "feat",
+        "value": {
+          "id": "feat:medic-dedication",
+          "name": "Medic Dedication"
+        }
+      }
+    ],
+    "spellcasting": {
+      "sources": [
+        {
+          "key": "class:wizard",
+          "kind": "class",
+          "name": "Wizard",
+          "grantedBy": "class",
+          "tradition": "arcane",
+          "ability": "int",
+          "imported": true,
+          "cantrips": [
+            {
+              "id": "spell:shield",
+              "name": "Shield"
+            },
+            {
+              "id": "spell:electric-arc",
+              "name": "Electric Arc"
+            },
+            {
+              "id": "spell:detect-magic",
+              "name": "Detect Magic"
+            },
+            {
+              "id": "spell:prestidigitation",
+              "name": "Prestidigitation"
+            },
+            {
+              "id": "spell:telekinetic-projectile",
+              "name": "Telekinetic Projectile"
+            }
+          ],
+          "spellbook": [
+            {
+              "id": "spell:magic-missile",
+              "name": "Magic Missile"
+            },
+            {
+              "id": "spell:grease",
+              "name": "Grease"
+            },
+            {
+              "id": "spell:sure-strike",
+              "name": "Sure Strike"
+            },
+            {
+              "id": "spell:fear",
+              "name": "Fear"
+            },
+            {
+              "id": "spell:mage-armor",
+              "name": "Mage Armor"
+            },
+            {
+              "id": "spell:mirror-image",
+              "name": "Mirror Image"
+            },
+            {
+              "id": "spell:invisibility",
+              "name": "Invisibility"
+            },
+            {
+              "id": "spell:web",
+              "name": "Web"
+            },
+            {
+              "id": "spell:dispel-magic",
+              "name": "Dispel Magic"
+            },
+            {
+              "id": "spell:fireball",
+              "name": "Fireball"
+            },
+            {
+              "id": "spell:haste",
+              "name": "Haste"
+            },
+            {
+              "id": "spell:slow",
+              "name": "Slow"
+            }
+          ],
+          "prepared": {
+            "1": [
+              {
+                "id": "spell:magic-missile",
+                "name": "Magic Missile"
+              },
+              {
+                "id": "spell:grease",
+                "name": "Grease"
+              },
+              {
+                "id": "spell:mage-armor",
+                "name": "Mage Armor"
+              }
+            ],
+            "2": [
+              {
+                "id": "spell:mirror-image",
+                "name": "Mirror Image"
+              },
+              {
+                "id": "spell:invisibility",
+                "name": "Invisibility"
+              },
+              {
+                "id": "spell:magic-missile",
+                "name": "Magic Missile"
+              }
+            ],
+            "3": [
+              {
+                "id": "spell:fireball",
+                "name": "Fireball"
+              },
+              {
+                "id": "spell:fireball",
+                "name": "Fireball"
+              }
+            ]
+          }
+        },
+        {
+          "key": "archetype:sorcerer",
+          "kind": "archetype",
+          "name": "Sorcerer Dedication",
+          "tradition": "divine",
+          "ability": "cha",
+          "cantrips": [
+            {
+              "id": "spell:light",
+              "name": "Light"
+            },
+            {
+              "id": "spell:daze",
+              "name": "Daze"
+            }
+          ],
+          "repertoire": {
+            "1": [
+              {
+                "id": "spell:heal",
+                "name": "Heal"
+              },
+              {
+                "id": "spell:fear",
+                "name": "Fear"
+              }
+            ],
+            "2": [
+              {
+                "id": "spell:faerie-fire",
+                "name": "Faerie Fire"
+              }
+            ]
+          },
+          "signature": {
+            "1": "spell:heal"
+          },
+          "slotModifiers": {
+            "2": 1
+          }
+        },
+        {
+          "key": "unsupported:elementalist",
+          "kind": "unsupported",
+          "name": "Elementalist (Pathbuilder import)",
+          "tradition": "primal",
+          "ability": "wis",
+          "imported": true,
+          "cantrips": [
+            {
+              "name": "Produce Flame",
+              "unsupported": {
+                "from": "pathbuilder",
+                "raw": "Produce Flame"
+              }
+            }
+          ],
+          "repertoire": {
+            "1": [
+              {
+                "id": "spell:burning-hands",
+                "name": "Burning Hands"
+              }
+            ]
+          },
+          "unsupported": {
+            "from": "pathbuilder",
+            "raw": {
+              "name": "Elementalist",
+              "magicTradition": "primal",
+              "spellcastingType": "spontaneous",
+              "ability": "wis",
+              "proficiency": 2,
+              "focusPoints": 0,
+              "innate": false,
+              "perDay": [
+                0,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "spells": [
+                {
+                  "spellLevel": 0,
+                  "list": [
+                    "Produce Flame"
+                  ]
+                },
+                {
+                  "spellLevel": 1,
+                  "list": [
+                    "Burning Hands"
+                  ]
+                }
+              ],
+              "prepared": [],
+              "blendedSpells": []
+            }
+          }
+        },
+        {
+          "key": "custom:rod",
+          "kind": "custom",
+          "name": "Old rod (house rule)",
+          "type": "charges",
+          "tradition": "arcane",
+          "ability": "int",
+          "charges": 2,
+          "spells": [
+            {
+              "spell": {
+                "id": "spell:light",
+                "name": "Light"
+              },
+              "rank": 0
+            },
+            {
+              "spell": {
+                "id": "spell:sure-strike",
+                "name": "Sure Strike"
+              },
+              "rank": 1
+            }
+          ]
+        }
+      ]
+    },
+    "inventory": {
+      "items": [
+        {
+          "uid": "g1",
+          "item": {
+            "id": "item:staff",
+            "name": "Staff"
+          },
+          "qty": 1,
+          "in": null,
+          "held": 2,
+          "runes": {
+            "potency": 1,
+            "property": []
+          },
+          "imported": true
+        },
+        {
+          "uid": "g2",
+          "item": {
+            "id": "item:dagger",
+            "name": "Dagger"
+          },
+          "qty": 1,
+          "in": null,
+          "imported": true,
+          "spells": {
+            "kind": "wand",
+            "attached": true,
+            "tradition": "arcane",
+            "spells": [
+              {
+                "spell": {
+                  "id": "spell:sure-strike",
+                  "name": "Sure Strike"
+                },
+                "rank": 1
+              }
+            ]
+          }
+        },
+        {
+          "uid": "g3",
+          "item": {
+            "id": "item:crossbow",
+            "name": "Crossbow"
+          },
+          "qty": 1,
+          "in": null,
+          "imported": true
+        },
+        {
+          "uid": "g4",
+          "item": {
+            "id": "item:explorers-clothing",
+            "name": "Explorer's Clothing"
+          },
+          "qty": 1,
+          "in": null,
+          "worn": true,
+          "imported": true
+        },
+        {
+          "uid": "g5",
+          "item": {
+            "id": "item:leather-armor",
+            "name": "Leather Armor"
+          },
+          "qty": 1,
+          "in": "g8",
+          "imported": true
+        },
+        {
+          "uid": "g6",
+          "item": {
+            "id": "item:steel-shield",
+            "name": "Steel Shield"
+          },
+          "qty": 1,
+          "in": null,
+          "imported": true
+        },
+        {
+          "uid": "g7",
+          "item": {
+            "id": "item:buckler",
+            "name": "Buckler"
+          },
+          "qty": 1,
+          "in": null,
+          "imported": true
+        },
+        {
+          "uid": "g8",
+          "item": {
+            "id": "item:backpack",
+            "name": "Backpack"
+          },
+          "qty": 1,
+          "in": null,
+          "worn": true,
+          "imported": true
+        },
+        {
+          "uid": "g9",
+          "item": {
+            "id": "item:belt-pouch",
+            "name": "Belt Pouch"
+          },
+          "qty": 1,
+          "in": null,
+          "worn": true,
+          "imported": true
+        },
+        {
+          "uid": "g10",
+          "item": {
+            "id": "item:spellbook-blank",
+            "name": "Spellbook (Blank)"
+          },
+          "qty": 1,
+          "in": "g8",
+          "imported": true
+        },
+        {
+          "uid": "g11",
+          "item": {
+            "id": "item:bedroll",
+            "name": "Bedroll"
+          },
+          "qty": 1,
+          "in": "g8",
+          "imported": true
+        },
+        {
+          "uid": "g12",
+          "item": {
+            "id": "item:rations",
+            "name": "Rations"
+          },
+          "qty": 1,
+          "in": "g8",
+          "imported": true
+        },
+        {
+          "uid": "g13",
+          "item": {
+            "id": "item:rope",
+            "name": "Rope"
+          },
+          "qty": 1,
+          "in": "g8",
+          "imported": true
+        },
+        {
+          "uid": "g14",
+          "item": {
+            "id": "item:torch",
+            "name": "Torch"
+          },
+          "qty": 5,
+          "in": "g8",
+          "imported": true
+        },
+        {
+          "uid": "g15",
+          "item": {
+            "id": "item:writing-set",
+            "name": "Writing Set"
+          },
+          "qty": 1,
+          "in": "g8",
+          "imported": true
+        },
+        {
+          "uid": "g16",
+          "item": {
+            "id": "item:healing-potion-minor",
+            "name": "Healing Potion (Minor)"
+          },
+          "qty": 2,
+          "in": "g9",
+          "imported": true
+        },
+        {
+          "uid": "g17",
+          "item": {
+            "id": "item:scroll",
+            "name": "Scroll"
+          },
+          "qty": 1,
+          "in": "g9",
+          "imported": true,
+          "spells": {
+            "kind": "scroll",
+            "spells": [
+              {
+                "spell": {
+                  "id": "spell:mirror-image",
+                  "name": "Mirror Image"
+                },
+                "rank": 2
+              }
+            ]
+          }
+        },
+        {
+          "uid": "g18",
+          "item": {
+            "id": "item:hat-of-the-magi",
+            "name": "Hat of the Magi"
+          },
+          "qty": 1,
+          "in": null,
+          "worn": true,
+          "invested": true,
+          "imported": true
+        },
+        {
+          "uid": "g19",
+          "item": {
+            "id": "item:magic-wand-1st-rank-spell",
+            "name": "Magic Wand (1st-Rank Spell)"
+          },
+          "qty": 1,
+          "in": null,
+          "imported": true,
+          "spells": {
+            "kind": "wand",
+            "tradition": "arcane",
+            "spells": [
+              {
+                "spell": {
+                  "id": "spell:force-barrage",
+                  "name": "Force Barrage"
+                },
+                "rank": 1
+              }
+            ]
+          }
+        },
+        {
+          "uid": "g20",
+          "item": {
+            "id": "item:tent-pup",
+            "name": "Tent (Pup)"
+          },
+          "qty": 1,
+          "in": "not-carried",
+          "imported": true
+        },
+        {
+          "uid": "g21",
+          "item": {
+            "name": "Gunpowder Horn (Guns & Gears)",
+            "unsupported": {
+              "from": "pathbuilder",
+              "raw": [
+                "Gunpowder Horn",
+                1,
+                "f5407af0-22f3-4647-b5dd-2e64971c24e9"
+              ]
+            }
+          },
+          "qty": 1,
+          "in": "g8",
+          "imported": true
+        }
+      ],
+      "money": {
+        "pp": 0,
+        "gp": 84,
+        "sp": 9,
+        "cp": 7
+      }
+    },
+    "pets": [
+      {
+        "key": "companion",
+        "kind": "animalCompanion",
+        "name": "Ashfang",
+        "grantedBy": "class-2",
+        "imported": true,
+        "animalCompanion": {
+          "animal": {
+            "id": "companion:wolf",
+            "name": "Wolf"
+          },
+          "incredible": {
+            "id": "companion-advancement:nimble",
+            "name": "Nimble"
+          },
+          "specializations": []
+        }
+      },
+      {
+        "key": "familiar",
+        "kind": "familiar",
+        "name": "Whiskers",
+        "grantedBy": "class",
+        "imported": true,
+        "familiar": {
+          "specific": null,
+          "form": "Cat",
+          "abilities": [
+            {
+              "ability": {
+                "id": "familiar-ability:darkvision",
+                "name": "Darkvision"
+              }
+            },
+            {
+              "ability": {
+                "id": "familiar-ability:skilled",
+                "name": "Skilled"
+              }
+            },
+            {
+              "ability": {
+                "id": "familiar-ability:cantrip-connection",
+                "name": "Cantrip Connection"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "key": "eidolon",
+        "kind": "eidolon",
+        "imported": true,
+        "eidolon": {
+          "type": {
+            "id": "classfeature:dragon-eidolon",
+            "name": "Dragon Eidolon"
+          },
+          "preset": "Brazen",
+          "boosts": {
+            "5": [
+              "str",
+              "dex",
+              "con",
+              "wis"
+            ]
+          },
+          "transcendence": null,
+          "attacks": []
+        }
+      },
+      {
+        "key": "follower",
+        "kind": "follower",
+        "name": "Brannoc",
+        "imported": true,
+        "follower": {
+          "type": null
+        },
+        "unsupported": {
+          "from": "pathbuilder",
+          "raw": [
+            "Captain Dedication",
+            null,
+            "Archetype Feat",
+            2,
+            "Wizard Feat 2",
+            "standardChoice",
+            null
+          ]
+        }
+      }
+    ],
+    "modifiers": [
+      {
+        "stat": "ac",
+        "amount": 1,
+        "note": "Pathbuilder has a +1 item bonus the editor cannot identify."
+      }
+    ],
+    "baselines": [
+      {
+        "target": "skill-rank:medicine",
+        "value": "E",
+        "note": "Pathbuilder shows Medicine expert; the level of the second increase is not in the export."
+      }
+    ]
+  },
+  "import": {
+    "source": "pathbuilder",
+    "importedAt": "2026-12-23T17:55:00Z",
+    "pathbuilderId": "123456",
+    "differences": [
+      {
+        "what": "ac",
+        "engine": 19,
+        "imported": 20,
+        "note": "Pathbuilder has a +1 item bonus the editor cannot identify. Engine value used; a +1 custom modifier on AC carries it."
+      },
+      {
+        "what": "save:fortitude",
+        "engine": 9,
+        "imported": 8,
+        "note": "Pathbuilder omits a bump the rules grant at level 5. Rules win."
+      },
+      {
+        "what": "equipmentContainers",
+        "note": "'Gunpowder Horn' is out of the content boundary: kept as an Unsupported entry in the Backpack."
+      }
+    ]
+  }
+}

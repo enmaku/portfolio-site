@@ -1,0 +1,1083 @@
+{
+  "$schema": "https://github.com/enmaku/portfolio-site/blob/main/docs/critcrafter/character-format/critcrafter-character.schema.json",
+  "format": "critcrafter-character",
+  "schemaVersion": 1,
+  "id": "0b6f3c4e-8d1a-4f63-9a52-1c7e2b9d4a10",
+  "rules": {
+    "bundle": "2026.12.23"
+  },
+  "meta": {
+    "name": "CC Probe – Variants",
+    "createdAt": "2026-12-23T18:00:00Z",
+    "updatedAt": "2026-12-23T18:00:00Z",
+    "generator": {
+      "app": "CritCrafter Desktop (worked example, hand-built)",
+      "version": "0.0.0"
+    }
+  },
+  "details": {},
+  "choices": {
+    "level": 10,
+    "variants": {
+      "abp": false,
+      "freeArchetype": true,
+      "ancestryParagon": false,
+      "proficiencyWithoutLevel": false
+    },
+    "slots": [
+      {
+        "id": "ancestry",
+        "level": 1,
+        "kind": "pick",
+        "value": {
+          "id": "ancestry:human",
+          "name": "Human"
+        },
+        "imported": true
+      },
+      {
+        "id": "background",
+        "level": 1,
+        "kind": "pick",
+        "value": {
+          "id": "background:barkeep",
+          "name": "Barkeep"
+        },
+        "imported": true
+      },
+      {
+        "id": "class",
+        "level": 1,
+        "kind": "pick",
+        "value": {
+          "id": "class:fighter",
+          "name": "Fighter"
+        },
+        "imported": true
+      },
+      {
+        "id": "boosts-1",
+        "level": 1,
+        "kind": "boosts",
+        "value": {
+          "ancestry": [
+            "str",
+            "dex"
+          ],
+          "background": [
+            "con"
+          ],
+          "backgroundFree": [
+            "str"
+          ],
+          "class": [
+            "str"
+          ],
+          "free": []
+        },
+        "imported": {
+          "confidence": "exact",
+          "note": "From abilities.breakdown; the four free boosts were never chosen in Pathbuilder."
+        }
+      },
+      {
+        "id": "archetype-2",
+        "level": 2,
+        "kind": "feat",
+        "value": {
+          "id": "feat:archer-dedication",
+          "name": "Archer Dedication"
+        },
+        "imported": {
+          "confidence": "exact",
+          "note": "Slot key 'Free Archetype 2'."
+        }
+      }
+    ],
+    "spellcasting": {
+      "sources": []
+    },
+    "inventory": {
+      "items": [
+        {
+          "uid": "i1",
+          "item": {
+            "id": "item:longsword",
+            "name": "Longsword"
+          },
+          "qty": 1,
+          "in": null,
+          "runes": {
+            "potency": 1,
+            "striking": 1,
+            "property": []
+          },
+          "imported": true
+        },
+        {
+          "uid": "i2",
+          "item": {
+            "id": "item:breastplate",
+            "name": "Breastplate"
+          },
+          "qty": 1,
+          "in": null,
+          "worn": true,
+          "runes": {
+            "potency": 1,
+            "resilient": 1,
+            "property": []
+          },
+          "imported": true
+        }
+      ],
+      "money": {
+        "pp": 0,
+        "gp": 15,
+        "sp": 0,
+        "cp": 0
+      }
+    },
+    "pets": [],
+    "modifiers": [],
+    "baselines": []
+  },
+  "import": {
+    "source": "pathbuilder-file",
+    "importedAt": "2026-12-23T18:00:00Z",
+    "originalSha256": "c4163da1703f9b32a75026511ed96e836bbde4e3780ef087a46a184002b05662",
+    "differences": [
+      {
+        "what": "mods.Fortitude, mods.Reflex, mods.Will",
+        "imported": {
+          "Item Bonus": 1,
+          "Potency Bonus": 1
+        },
+        "engine": {
+          "item": 1
+        },
+        "note": "Both an Item Bonus and a Potency Bonus on the saves with no other ABP signal: Pathbuilder's stale bonus after ABP was turned off. ABP imported as off; the potency is ignored (rules win)."
+      },
+      {
+        "what": "specials[2]",
+        "imported": "Not Selected",
+        "note": "A Pathbuilder placeholder for an unchosen class feature; ignored. The open slot shows in Needs attention."
+      },
+      {
+        "what": "specials[7]",
+        "imported": "",
+        "note": "Empty special; ignored."
+      },
+      {
+        "what": "heritage",
+        "imported": "",
+        "note": "No heritage chosen in Pathbuilder: the slot stays open."
+      },
+      {
+        "what": "languages",
+        "imported": [
+          "None selected"
+        ],
+        "note": "Placeholder; no languages imported beyond Common."
+      },
+      {
+        "what": "feats[0], feats[1]",
+        "imported": [
+          "Shield Block",
+          "Hobnobber"
+        ],
+        "note": "Awarded feats (Fighter class feature, Barkeep background): granted by the rules, not stored as picks."
+      }
+    ],
+    "original": {
+      "success": true,
+      "build": {
+        "name": "CC Probe – Variants",
+        "class": "Fighter",
+        "dualClass": null,
+        "level": 10,
+        "xp": 0,
+        "ancestry": "Human",
+        "heritage": "",
+        "background": "Barkeep",
+        "alignment": "N",
+        "gender": "Not set",
+        "age": "Not set",
+        "deity": "Not set",
+        "size": 2,
+        "sizeName": "Medium",
+        "keyability": "str",
+        "languages": [
+          "None selected"
+        ],
+        "rituals": [],
+        "resistances": [],
+        "inventorMods": [],
+        "abilities": {
+          "str": 16,
+          "dex": 12,
+          "con": 12,
+          "int": 10,
+          "wis": 10,
+          "cha": 10,
+          "breakdown": {
+            "ancestryFree": [
+              "Str",
+              "Dex"
+            ],
+            "ancestryBoosts": [],
+            "ancestryFlaws": [],
+            "backgroundBoosts": [
+              "Con",
+              "Str"
+            ],
+            "classBoosts": [
+              "Str"
+            ],
+            "mapLevelledBoosts": {}
+          }
+        },
+        "attributes": {
+          "ancestryhp": 8,
+          "classhp": 10,
+          "bonushp": 0,
+          "bonushpPerLevel": 0,
+          "speed": 25,
+          "speedBonus": 0
+        },
+        "proficiencies": {
+          "classDC": 2,
+          "perception": 6,
+          "fortitude": 6,
+          "reflex": 4,
+          "will": 4,
+          "heavy": 2,
+          "medium": 2,
+          "light": 2,
+          "unarmored": 2,
+          "advanced": 2,
+          "martial": 4,
+          "simple": 4,
+          "unarmed": 4,
+          "castingArcane": 0,
+          "castingDivine": 0,
+          "castingOccult": 0,
+          "castingPrimal": 0,
+          "acrobatics": 0,
+          "arcana": 0,
+          "athletics": 0,
+          "crafting": 0,
+          "deception": 0,
+          "diplomacy": 2,
+          "intimidation": 0,
+          "medicine": 0,
+          "nature": 0,
+          "occultism": 0,
+          "performance": 0,
+          "religion": 0,
+          "society": 0,
+          "stealth": 0,
+          "survival": 0,
+          "thievery": 0,
+          "piloting": 0,
+          "computers": 0
+        },
+        "mods": {
+          "Fortitude": {
+            "Item Bonus": 1,
+            "Potency Bonus": 1
+          },
+          "Reflex": {
+            "Item Bonus": 1,
+            "Potency Bonus": 1
+          },
+          "Will": {
+            "Item Bonus": 1,
+            "Potency Bonus": 1
+          }
+        },
+        "feats": [
+          [
+            "Shield Block",
+            null,
+            "Awarded Feat",
+            1
+          ],
+          [
+            "Hobnobber",
+            null,
+            "Awarded Feat",
+            1
+          ],
+          [
+            "Archer Dedication",
+            null,
+            "Archetype Feat",
+            2,
+            "Free Archetype 2",
+            "standardChoice",
+            null
+          ]
+        ],
+        "specials": [
+          "Reactive Strike",
+          "Bravery",
+          "Not Selected",
+          "Battlefield Surveyor",
+          "Weapon Specialization",
+          "Combat Flexibility",
+          "Battle Hardened",
+          ""
+        ],
+        "lores": [
+          [
+            "Alcohol",
+            2
+          ]
+        ],
+        "equipmentContainers": {},
+        "equipment": [],
+        "specificProficiencies": {
+          "trained": [],
+          "expert": [],
+          "master": [],
+          "legendary": []
+        },
+        "weapons": [
+          {
+            "name": "Longsword",
+            "qty": 1,
+            "prof": "martial",
+            "die": "d8",
+            "pot": 1,
+            "str": "striking",
+            "mat": null,
+            "display": "+1 Striking Longsword",
+            "runes": [],
+            "damageType": "S",
+            "attack": 18,
+            "damageBonus": 5,
+            "extraDamage": [],
+            "increasedDice": false,
+            "isInventor": false,
+            "grade": ""
+          }
+        ],
+        "money": {
+          "cp": 0,
+          "sp": 0,
+          "gp": 15,
+          "pp": 0
+        },
+        "armor": [
+          {
+            "name": "Breastplate",
+            "qty": 1,
+            "prof": "medium",
+            "pot": 1,
+            "res": "resilient",
+            "mat": null,
+            "display": "+1 Armor Resilient Breastplate",
+            "worn": true,
+            "runes": [],
+            "grade": ""
+          }
+        ],
+        "spellCasters": [],
+        "focusPoints": 0,
+        "focus": {},
+        "formula": [],
+        "acTotal": {
+          "acProfBonus": 12,
+          "acAbilityBonus": 1,
+          "acItemBonus": 5,
+          "acTotal": 28,
+          "shieldBonus": null
+        },
+        "pets": [],
+        "familiars": []
+      }
+    }
+  },
+  "computed": {
+    "derived": true,
+    "generatedAt": "2026-12-23T18:00:00Z",
+    "engine": {
+      "name": "critcrafter-engine (worked example, computed by hand)",
+      "version": "0.0.0"
+    },
+    "bundle": "2026.12.23",
+    "choicesHash": "sha256:6b8bf5fe056a272f9ade444300fac07e67d90a9bccff652ba1b9ee0893de1638",
+    "sheet": {
+      "level": 10,
+      "classLine": "Fighter (Archer)",
+      "size": "Medium",
+      "abilities": [
+        {
+          "id": "str",
+          "mod": 3
+        },
+        {
+          "id": "dex",
+          "mod": 1
+        },
+        {
+          "id": "con",
+          "mod": 1
+        },
+        {
+          "id": "int",
+          "mod": 0
+        },
+        {
+          "id": "wis",
+          "mod": 0
+        },
+        {
+          "id": "cha",
+          "mod": 0
+        }
+      ],
+      "hp": {
+        "value": 118,
+        "breakdown": [
+          {
+            "label": "Ancestry (Human)",
+            "amount": 8,
+            "type": "base"
+          },
+          {
+            "label": "Class (10 + Con 1) × level 10",
+            "amount": 110,
+            "type": "base"
+          }
+        ]
+      },
+      "ac": {
+        "value": 28,
+        "breakdown": [
+          {
+            "label": "Base",
+            "amount": 10,
+            "type": "base"
+          },
+          {
+            "label": "Dexterity (capped at +1 by Breastplate)",
+            "amount": 1,
+            "type": "ability"
+          },
+          {
+            "label": "Level",
+            "amount": 10,
+            "type": "level"
+          },
+          {
+            "label": "Trained (medium armor)",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Breastplate",
+            "amount": 4,
+            "type": "item"
+          },
+          {
+            "label": "+1 armor potency rune",
+            "amount": 1,
+            "type": "item"
+          }
+        ]
+      },
+      "shield": null,
+      "perception": {
+        "value": 16,
+        "breakdown": [
+          {
+            "label": "Wisdom",
+            "amount": 0,
+            "type": "ability"
+          },
+          {
+            "label": "Level",
+            "amount": 10,
+            "type": "level"
+          },
+          {
+            "label": "Master",
+            "amount": 6,
+            "type": "proficiency"
+          }
+        ]
+      },
+      "initiative": {
+        "value": 16,
+        "breakdown": [
+          {
+            "label": "Wisdom",
+            "amount": 0,
+            "type": "ability"
+          },
+          {
+            "label": "Level",
+            "amount": 10,
+            "type": "level"
+          },
+          {
+            "label": "Master",
+            "amount": 6,
+            "type": "proficiency"
+          }
+        ]
+      },
+      "classDc": {
+        "value": 25,
+        "breakdown": [
+          {
+            "label": "Base",
+            "amount": 10,
+            "type": "base"
+          },
+          {
+            "label": "Strength",
+            "amount": 3,
+            "type": "ability"
+          },
+          {
+            "label": "Level",
+            "amount": 10,
+            "type": "level"
+          },
+          {
+            "label": "Trained",
+            "amount": 2,
+            "type": "proficiency"
+          }
+        ]
+      },
+      "saves": [
+        {
+          "id": "fortitude",
+          "rank": "M",
+          "bonus": {
+            "value": 18,
+            "breakdown": [
+              {
+                "label": "Constitution",
+                "amount": 1,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 10,
+                "type": "level"
+              },
+              {
+                "label": "Master",
+                "amount": 6,
+                "type": "proficiency"
+              },
+              {
+                "label": "Resilient rune (Breastplate)",
+                "amount": 1,
+                "type": "item"
+              }
+            ]
+          }
+        },
+        {
+          "id": "reflex",
+          "rank": "E",
+          "bonus": {
+            "value": 16,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 1,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 10,
+                "type": "level"
+              },
+              {
+                "label": "Expert",
+                "amount": 4,
+                "type": "proficiency"
+              },
+              {
+                "label": "Resilient rune (Breastplate)",
+                "amount": 1,
+                "type": "item"
+              }
+            ]
+          }
+        },
+        {
+          "id": "will",
+          "rank": "E",
+          "bonus": {
+            "value": 15,
+            "breakdown": [
+              {
+                "label": "Wisdom",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 10,
+                "type": "level"
+              },
+              {
+                "label": "Expert",
+                "amount": 4,
+                "type": "proficiency"
+              },
+              {
+                "label": "Resilient rune (Breastplate)",
+                "amount": 1,
+                "type": "item"
+              }
+            ]
+          }
+        }
+      ],
+      "skills": [
+        {
+          "id": "acrobatics",
+          "name": "Acrobatics",
+          "rank": "U",
+          "bonus": {
+            "value": 1,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 1,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "arcana",
+          "name": "Arcana",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Intelligence",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "athletics",
+          "name": "Athletics",
+          "rank": "U",
+          "bonus": {
+            "value": 3,
+            "breakdown": [
+              {
+                "label": "Strength",
+                "amount": 3,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "crafting",
+          "name": "Crafting",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Intelligence",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "deception",
+          "name": "Deception",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Charisma",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "diplomacy",
+          "name": "Diplomacy",
+          "rank": "T",
+          "bonus": {
+            "value": 12,
+            "breakdown": [
+              {
+                "label": "Charisma",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 10,
+                "type": "level"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "intimidation",
+          "name": "Intimidation",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Charisma",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "medicine",
+          "name": "Medicine",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Wisdom",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "nature",
+          "name": "Nature",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Wisdom",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "occultism",
+          "name": "Occultism",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Intelligence",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "performance",
+          "name": "Performance",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Charisma",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "religion",
+          "name": "Religion",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Wisdom",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "society",
+          "name": "Society",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Intelligence",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "stealth",
+          "name": "Stealth",
+          "rank": "U",
+          "bonus": {
+            "value": 1,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 1,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "survival",
+          "name": "Survival",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Wisdom",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "thievery",
+          "name": "Thievery",
+          "rank": "U",
+          "bonus": {
+            "value": 1,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 1,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lore:Alcohol",
+          "name": "Alcohol Lore",
+          "rank": "T",
+          "bonus": {
+            "value": 12,
+            "breakdown": [
+              {
+                "label": "Intelligence",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 10,
+                "type": "level"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              }
+            ]
+          }
+        }
+      ],
+      "strikes": [
+        {
+          "item": "i1",
+          "name": "+1 striking longsword",
+          "traits": [
+            "versatile P"
+          ],
+          "attack": {
+            "value": 18,
+            "breakdown": [
+              {
+                "label": "Strength",
+                "amount": 3,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 10,
+                "type": "level"
+              },
+              {
+                "label": "Expert (martial weapons)",
+                "amount": 4,
+                "type": "proficiency"
+              },
+              {
+                "label": "+1 weapon potency rune",
+                "amount": 1,
+                "type": "item"
+              }
+            ]
+          },
+          "damage": {
+            "dice": "2d8 S",
+            "bonus": {
+              "value": 5,
+              "breakdown": [
+                {
+                  "label": "Strength",
+                  "amount": 3,
+                  "type": "ability"
+                },
+                {
+                  "label": "Weapon specialization (expert)",
+                  "amount": 2,
+                  "type": "untyped"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "spellcasting": [],
+      "focus": null,
+      "speeds": [
+        {
+          "type": "land",
+          "value": {
+            "value": 25,
+            "breakdown": [
+              {
+                "label": "Human",
+                "amount": 25,
+                "type": "base"
+              }
+            ]
+          }
+        }
+      ],
+      "senses": [],
+      "languages": [
+        "Common"
+      ],
+      "resistances": [],
+      "weaknesses": [],
+      "immunities": [],
+      "bulk": {
+        "total": 3,
+        "encumberedAt": 8,
+        "max": 13
+      },
+      "invested": 0,
+      "pets": []
+    }
+  }
+}

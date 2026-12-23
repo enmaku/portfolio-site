@@ -1,0 +1,1670 @@
+{
+  "format": "critcrafter-character",
+  "schemaVersion": 1,
+  "id": "6d2f9a71-3b84-4c0e-b1f5-0e8a7c3d2b44",
+  "rules": {
+    "bundle": "2026.12.23"
+  },
+  "meta": {
+    "name": "Ember (worked example)",
+    "createdAt": "2026-12-20T09:12:00Z",
+    "updatedAt": "2026-12-23T18:00:00Z",
+    "generator": {
+      "app": "CritCrafter Desktop (worked example, hand-built)",
+      "version": "0.0.0"
+    }
+  },
+  "details": {
+    "pronouns": "she/her",
+    "notes": "Hand-built example: content ids and option names are illustrative and not checked against the bundle; numbers are illustrative."
+  },
+  "choices": {
+    "level": 7,
+    "variants": {
+      "abp": true,
+      "freeArchetype": false,
+      "ancestryParagon": false,
+      "proficiencyWithoutLevel": false
+    },
+    "slots": [
+      {
+        "id": "ancestry",
+        "level": 1,
+        "kind": "pick",
+        "value": {
+          "id": "ancestry:human",
+          "name": "Human"
+        }
+      },
+      {
+        "id": "heritage",
+        "level": 1,
+        "kind": "pick",
+        "value": {
+          "id": "heritage:versatile-human",
+          "name": "Versatile Human"
+        }
+      },
+      {
+        "id": "granted:heritage",
+        "level": 1,
+        "kind": "feat",
+        "value": {
+          "id": "feat:pet",
+          "name": "Pet"
+        },
+        "grantedBy": "heritage"
+      },
+      {
+        "id": "background",
+        "level": 1,
+        "kind": "pick",
+        "value": {
+          "id": "background:animal-whisperer",
+          "name": "Animal Whisperer"
+        }
+      },
+      {
+        "id": "class",
+        "level": 1,
+        "kind": "pick",
+        "value": {
+          "id": "class:summoner",
+          "name": "Summoner"
+        }
+      },
+      {
+        "id": "class:eidolon",
+        "level": 1,
+        "kind": "pick",
+        "value": {
+          "id": "classfeature:beast-eidolon",
+          "name": "Beast Eidolon"
+        }
+      },
+      {
+        "id": "boosts-1",
+        "level": 1,
+        "kind": "boosts",
+        "value": {
+          "ancestry": [
+            "cha",
+            "con"
+          ],
+          "background": [
+            "wis"
+          ],
+          "backgroundFree": [
+            "dex"
+          ],
+          "class": [
+            "cha"
+          ],
+          "free": [
+            "cha",
+            "con",
+            "dex",
+            "wis"
+          ]
+        }
+      },
+      {
+        "id": "boosts-5",
+        "level": 5,
+        "kind": "boosts",
+        "value": {
+          "free": [
+            "cha",
+            "con",
+            "dex",
+            "str"
+          ]
+        }
+      },
+      {
+        "id": "skills:class",
+        "level": 1,
+        "kind": "skills",
+        "value": [
+          "arcana",
+          "athletics",
+          "nature",
+          "stealth"
+        ]
+      },
+      {
+        "id": "languages:start",
+        "level": 1,
+        "kind": "languages",
+        "value": [
+          {
+            "id": "language:sylvan",
+            "name": "Fey"
+          },
+          {
+            "custom": "Riverboat cant"
+          }
+        ]
+      },
+      {
+        "id": "ancestry-1",
+        "level": 1,
+        "kind": "feat",
+        "value": {
+          "id": "feat:natural-ambition",
+          "name": "Natural Ambition"
+        }
+      },
+      {
+        "id": "granted:ancestry-1",
+        "level": 1,
+        "kind": "feat",
+        "value": {
+          "id": "feat:unexpected-shift",
+          "name": "Unexpected Shift"
+        },
+        "grantedBy": "ancestry-1"
+      },
+      {
+        "id": "class-2",
+        "level": 2,
+        "kind": "feat",
+        "value": {
+          "id": "feat:ranged-combatant",
+          "name": "Ranged Combatant"
+        }
+      },
+      {
+        "id": "skill-2",
+        "level": 2,
+        "kind": "feat",
+        "value": {
+          "id": "feat:assurance",
+          "name": "Assurance",
+          "selections": {
+            "skill": "athletics"
+          }
+        }
+      },
+      {
+        "id": "general-3",
+        "level": 3,
+        "kind": "feat",
+        "value": {
+          "id": "feat:toughness",
+          "name": "Toughness"
+        }
+      },
+      {
+        "id": "skill-increase-3",
+        "level": 3,
+        "kind": "skill",
+        "value": "athletics"
+      },
+      {
+        "id": "class-4",
+        "level": 4,
+        "kind": "feat",
+        "value": {
+          "id": "feat:tandem-movement",
+          "name": "Tandem Movement"
+        }
+      },
+      {
+        "id": "skill-4",
+        "level": 4,
+        "kind": "feat",
+        "value": {
+          "id": "feat:intimidating-glare",
+          "name": "Intimidating Glare"
+        }
+      },
+      {
+        "id": "ancestry-5",
+        "level": 5,
+        "kind": "feat",
+        "value": {
+          "id": "feat:clever-improviser",
+          "name": "Clever Improviser"
+        }
+      },
+      {
+        "id": "skill-increase-5",
+        "level": 5,
+        "kind": "skill",
+        "value": "stealth"
+      },
+      {
+        "id": "class-6",
+        "level": 6,
+        "kind": "feat",
+        "value": {
+          "id": "feat:expanded-senses",
+          "name": "Expanded Senses"
+        }
+      },
+      {
+        "id": "skill-6",
+        "level": 6,
+        "kind": "feat",
+        "value": {
+          "id": "feat:quick-jump",
+          "name": "Quick Jump"
+        }
+      },
+      {
+        "id": "general-7",
+        "level": 7,
+        "kind": "feat",
+        "value": {
+          "id": "feat:fleet",
+          "name": "Fleet"
+        }
+      },
+      {
+        "id": "skill-increase-7",
+        "level": 7,
+        "kind": "skill",
+        "value": "athletics"
+      },
+      {
+        "id": "class-8",
+        "level": 8,
+        "kind": "feat",
+        "value": {
+          "id": "feat:magical-adept",
+          "name": "Magical Adept"
+        },
+        "acknowledged": true
+      }
+    ],
+    "spellcasting": {
+      "sources": [
+        {
+          "key": "class:summoner",
+          "kind": "class",
+          "name": "Summoner",
+          "grantedBy": "class",
+          "tradition": "primal",
+          "ability": "cha",
+          "cantrips": [
+            {
+              "id": "spell:electric-arc",
+              "name": "Electric Arc"
+            },
+            {
+              "id": "spell:tangle-vine",
+              "name": "Tangle Vine"
+            },
+            {
+              "id": "spell:detect-magic",
+              "name": "Detect Magic"
+            },
+            {
+              "id": "spell:light",
+              "name": "Light"
+            },
+            {
+              "id": "spell:frostbite",
+              "name": "Frostbite"
+            }
+          ],
+          "repertoire": {
+            "3": [
+              {
+                "id": "spell:haste",
+                "name": "Haste"
+              }
+            ],
+            "4": [
+              {
+                "id": "spell:fly",
+                "name": "Fly"
+              },
+              {
+                "id": "spell:haste",
+                "name": "Haste"
+              }
+            ]
+          },
+          "signature": {
+            "4": "spell:fly"
+          },
+          "slotModifiers": {
+            "2": 1
+          }
+        },
+        {
+          "key": "custom:ring-of-wishes",
+          "kind": "custom",
+          "name": "Grandmother’s ring (house rule)",
+          "type": "uses",
+          "tradition": "primal",
+          "ability": "cha",
+          "charges": 1,
+          "spells": [
+            {
+              "spell": {
+                "id": "spell:heal",
+                "name": "Heal"
+              },
+              "rank": 1
+            }
+          ]
+        }
+      ]
+    },
+    "inventory": {
+      "items": [
+        {
+          "uid": "staff",
+          "item": {
+            "id": "item:staff",
+            "name": "Staff"
+          },
+          "nickname": "Ember’s Perch",
+          "qty": 1,
+          "in": null,
+          "held": 2,
+          "runes": {
+            "property": [
+              {
+                "id": "rune:flaming",
+                "name": "Flaming"
+              }
+            ]
+          },
+          "spells": {
+            "kind": "staff",
+            "attached": true,
+            "tradition": "primal",
+            "charges": 3,
+            "spells": [
+              {
+                "spell": {
+                  "id": "spell:breathe-fire",
+                  "name": "Breathe Fire"
+                },
+                "rank": 1
+              },
+              {
+                "spell": {
+                  "id": "spell:tangle-vine",
+                  "name": "Tangle Vine"
+                },
+                "rank": 0
+              }
+            ]
+          }
+        },
+        {
+          "uid": "armor",
+          "item": {
+            "id": "item:studded-leather-armor",
+            "name": "Studded Leather Armor"
+          },
+          "qty": 1,
+          "in": null,
+          "worn": true
+        },
+        {
+          "uid": "bracers",
+          "item": {
+            "id": "item:bracers-of-missile-deflection",
+            "name": "Bracers of Missile Deflection"
+          },
+          "nickname": "Grandma’s Bracers",
+          "qty": 1,
+          "in": null,
+          "worn": true,
+          "invested": true
+        },
+        {
+          "uid": "pack",
+          "item": {
+            "id": "item:backpack",
+            "name": "Backpack"
+          },
+          "qty": 1,
+          "in": null,
+          "worn": true
+        },
+        {
+          "uid": "pouch",
+          "item": {
+            "id": "item:spacious-pouch-type-i",
+            "name": "Spacious Pouch (Type I)"
+          },
+          "qty": 1,
+          "in": "pack"
+        },
+        {
+          "uid": "potions",
+          "item": {
+            "id": "item:healing-potion-lesser",
+            "name": "Healing Potion (Lesser)"
+          },
+          "qty": 2,
+          "in": "pouch"
+        },
+        {
+          "uid": "rope",
+          "item": {
+            "id": "item:rope",
+            "name": "Rope"
+          },
+          "nickname": "Climbing Line",
+          "qty": 1,
+          "in": "pack"
+        },
+        {
+          "uid": "wand",
+          "item": {
+            "id": "item:magic-wand-1st-rank-spell",
+            "name": "Magic Wand (1st-Rank Spell)"
+          },
+          "qty": 1,
+          "in": null,
+          "spells": {
+            "kind": "wand",
+            "tradition": "primal",
+            "spells": [
+              {
+                "spell": {
+                  "id": "spell:runic-weapon",
+                  "name": "Runic Weapon"
+                },
+                "rank": 1
+              }
+            ]
+          }
+        },
+        {
+          "uid": "ring",
+          "item": {
+            "id": "item:doubling-rings",
+            "name": "Doubling Rings"
+          },
+          "qty": 1,
+          "in": "pouch",
+          "invested": false
+        },
+        {
+          "uid": "tent",
+          "item": {
+            "id": "item:tent-pup",
+            "name": "Tent (Pup)"
+          },
+          "qty": 1,
+          "in": "not-carried"
+        }
+      ],
+      "money": {
+        "pp": 1,
+        "gp": 212,
+        "sp": 4,
+        "cp": 0
+      }
+    },
+    "pets": [
+      {
+        "key": "eidolon",
+        "kind": "eidolon",
+        "name": "Cinder",
+        "grantedBy": "class",
+        "eidolon": {
+          "type": {
+            "id": "classfeature:beast-eidolon",
+            "name": "Beast Eidolon"
+          },
+          "preset": "Brazen",
+          "size": "Medium",
+          "boosts": {
+            "5": [
+              "str",
+              "dex",
+              "con",
+              "wis"
+            ],
+            "10": [
+              "str",
+              "con",
+              "wis",
+              "cha"
+            ]
+          },
+          "transcendence": null,
+          "attacks": [
+            {
+              "role": "primary",
+              "name": "Jaws",
+              "damageType": "piercing"
+            },
+            {
+              "role": "secondary",
+              "name": "Claw",
+              "damageType": "slashing"
+            }
+          ]
+        }
+      },
+      {
+        "key": "familiar",
+        "kind": "familiar",
+        "name": "Pip",
+        "grantedBy": "granted:heritage",
+        "equipment": [
+          {
+            "uid": "collar",
+            "item": {
+              "id": "item:collar-of-empathy",
+              "name": "Collar of Empathy"
+            },
+            "nickname": "Pip’s bell",
+            "qty": 1,
+            "in": null,
+            "worn": true,
+            "invested": true
+          }
+        ],
+        "familiar": {
+          "specific": null,
+          "form": "Ferret",
+          "abilities": [
+            {
+              "ability": {
+                "id": "familiar-ability:skilled",
+                "name": "Skilled"
+              },
+              "option": "stealth"
+            },
+            {
+              "ability": {
+                "id": "familiar-ability:resistance",
+                "name": "Resistance"
+              },
+              "option": [
+                "fire",
+                "cold"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "modifiers": [
+      {
+        "stat": "ac",
+        "amount": 1,
+        "note": "GM boon: blessing of the river spirit"
+      },
+      {
+        "stat": "pet:familiar:perception",
+        "amount": 1
+      }
+    ],
+    "baselines": []
+  },
+  "extensions": {
+    "org.example.campaign-tracker": {
+      "party": "River Rats",
+      "sessionCount": 14
+    }
+  },
+  "computed": {
+    "derived": true,
+    "generatedAt": "2026-12-23T18:00:00Z",
+    "engine": {
+      "name": "critcrafter-engine (worked example, illustrative numbers)",
+      "version": "0.0.0"
+    },
+    "bundle": "2026.12.23",
+    "choicesHash": "sha256:8f55c7f8af00620a58127fd327cc2f7b9567b9503b71e60f6fa6d8455c3f0dc4",
+    "sheet": {
+      "level": 7,
+      "classLine": "Summoner",
+      "size": "Medium",
+      "abilities": [
+        {
+          "id": "str",
+          "mod": 1
+        },
+        {
+          "id": "dex",
+          "mod": 3
+        },
+        {
+          "id": "con",
+          "mod": 3
+        },
+        {
+          "id": "int",
+          "mod": 0
+        },
+        {
+          "id": "wis",
+          "mod": 2
+        },
+        {
+          "id": "cha",
+          "mod": 4
+        }
+      ],
+      "hp": {
+        "value": 106,
+        "breakdown": [
+          {
+            "label": "Ancestry (Human)",
+            "amount": 8,
+            "type": "base"
+          },
+          {
+            "label": "Class (10 + Con 3) × level 7",
+            "amount": 91,
+            "type": "base"
+          },
+          {
+            "label": "Toughness",
+            "amount": 7,
+            "type": "untyped"
+          }
+        ]
+      },
+      "ac": {
+        "value": 26,
+        "breakdown": [
+          {
+            "label": "Base",
+            "amount": 10,
+            "type": "base"
+          },
+          {
+            "label": "Dexterity (capped at +3 by Studded Leather Armor)",
+            "amount": 3,
+            "type": "ability"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          },
+          {
+            "label": "Trained (light armor)",
+            "amount": 2,
+            "type": "proficiency"
+          },
+          {
+            "label": "Studded Leather Armor",
+            "amount": 2,
+            "type": "item"
+          },
+          {
+            "label": "Defense potency (automatic bonus progression)",
+            "amount": 1,
+            "type": "item"
+          },
+          {
+            "label": "Custom modifier",
+            "amount": 1,
+            "type": "untyped"
+          }
+        ]
+      },
+      "shield": null,
+      "perception": {
+        "value": 14,
+        "breakdown": [
+          {
+            "label": "Wisdom",
+            "amount": 2,
+            "type": "ability"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          },
+          {
+            "label": "Expert",
+            "amount": 4,
+            "type": "proficiency"
+          },
+          {
+            "label": "Perception potency (automatic bonus progression)",
+            "amount": 1,
+            "type": "item"
+          }
+        ]
+      },
+      "initiative": {
+        "value": 14,
+        "breakdown": [
+          {
+            "label": "Wisdom",
+            "amount": 2,
+            "type": "ability"
+          },
+          {
+            "label": "Level",
+            "amount": 7,
+            "type": "level"
+          },
+          {
+            "label": "Expert",
+            "amount": 4,
+            "type": "proficiency"
+          },
+          {
+            "label": "Perception potency (automatic bonus progression)",
+            "amount": 1,
+            "type": "item"
+          }
+        ]
+      },
+      "classDc": null,
+      "saves": [
+        {
+          "id": "fortitude",
+          "rank": "E",
+          "bonus": {
+            "value": 14,
+            "breakdown": [
+              {
+                "label": "Constitution",
+                "amount": 3,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 7,
+                "type": "level"
+              },
+              {
+                "label": "Expert",
+                "amount": 4,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "reflex",
+          "rank": "T",
+          "bonus": {
+            "value": 12,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 3,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 7,
+                "type": "level"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "will",
+          "rank": "E",
+          "bonus": {
+            "value": 13,
+            "breakdown": [
+              {
+                "label": "Wisdom",
+                "amount": 2,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 7,
+                "type": "level"
+              },
+              {
+                "label": "Expert",
+                "amount": 4,
+                "type": "proficiency"
+              }
+            ]
+          }
+        }
+      ],
+      "skills": [
+        {
+          "id": "acrobatics",
+          "name": "Acrobatics",
+          "rank": "U",
+          "bonus": {
+            "value": 3,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 3,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "arcana",
+          "name": "Arcana",
+          "rank": "T",
+          "bonus": {
+            "value": 9,
+            "breakdown": [
+              {
+                "label": "Intelligence",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 7,
+                "type": "level"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "athletics",
+          "name": "Athletics",
+          "rank": "M",
+          "bonus": {
+            "value": 14,
+            "breakdown": [
+              {
+                "label": "Strength",
+                "amount": 1,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 7,
+                "type": "level"
+              },
+              {
+                "label": "Master",
+                "amount": 6,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "crafting",
+          "name": "Crafting",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Intelligence",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "deception",
+          "name": "Deception",
+          "rank": "U",
+          "bonus": {
+            "value": 4,
+            "breakdown": [
+              {
+                "label": "Charisma",
+                "amount": 4,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "diplomacy",
+          "name": "Diplomacy",
+          "rank": "U",
+          "bonus": {
+            "value": 4,
+            "breakdown": [
+              {
+                "label": "Charisma",
+                "amount": 4,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "intimidation",
+          "name": "Intimidation",
+          "rank": "T",
+          "bonus": {
+            "value": 13,
+            "breakdown": [
+              {
+                "label": "Charisma",
+                "amount": 4,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 7,
+                "type": "level"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "medicine",
+          "name": "Medicine",
+          "rank": "U",
+          "bonus": {
+            "value": 2,
+            "breakdown": [
+              {
+                "label": "Wisdom",
+                "amount": 2,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "nature",
+          "name": "Nature",
+          "rank": "T",
+          "bonus": {
+            "value": 11,
+            "breakdown": [
+              {
+                "label": "Wisdom",
+                "amount": 2,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 7,
+                "type": "level"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "occultism",
+          "name": "Occultism",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Intelligence",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "performance",
+          "name": "Performance",
+          "rank": "U",
+          "bonus": {
+            "value": 4,
+            "breakdown": [
+              {
+                "label": "Charisma",
+                "amount": 4,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "religion",
+          "name": "Religion",
+          "rank": "U",
+          "bonus": {
+            "value": 2,
+            "breakdown": [
+              {
+                "label": "Wisdom",
+                "amount": 2,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "society",
+          "name": "Society",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Intelligence",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "stealth",
+          "name": "Stealth",
+          "rank": "E",
+          "bonus": {
+            "value": 14,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 3,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 7,
+                "type": "level"
+              },
+              {
+                "label": "Expert",
+                "amount": 4,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "survival",
+          "name": "Survival",
+          "rank": "T",
+          "bonus": {
+            "value": 11,
+            "breakdown": [
+              {
+                "label": "Wisdom",
+                "amount": 2,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 7,
+                "type": "level"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "thievery",
+          "name": "Thievery",
+          "rank": "U",
+          "bonus": {
+            "value": 3,
+            "breakdown": [
+              {
+                "label": "Dexterity",
+                "amount": 3,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lore:Animal",
+          "name": "Animal Lore",
+          "rank": "U",
+          "bonus": {
+            "value": 0,
+            "breakdown": [
+              {
+                "label": "Intelligence",
+                "amount": 0,
+                "type": "ability"
+              },
+              {
+                "label": "Untrained",
+                "amount": 0,
+                "type": "proficiency"
+              }
+            ]
+          }
+        }
+      ],
+      "strikes": [
+        {
+          "item": "staff",
+          "name": "Ember’s Perch",
+          "traits": [
+            "two-hand d8"
+          ],
+          "attack": {
+            "value": 11,
+            "breakdown": [
+              {
+                "label": "Strength",
+                "amount": 1,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 7,
+                "type": "level"
+              },
+              {
+                "label": "Trained (simple weapons)",
+                "amount": 2,
+                "type": "proficiency"
+              },
+              {
+                "label": "Attack potency (automatic bonus progression)",
+                "amount": 1,
+                "type": "item"
+              }
+            ]
+          },
+          "damage": {
+            "dice": "2d8 B",
+            "bonus": {
+              "value": 1,
+              "breakdown": [
+                {
+                  "label": "Strength",
+                  "amount": 1,
+                  "type": "ability"
+                }
+              ]
+            },
+            "extra": [
+              "1d6 fire"
+            ]
+          }
+        }
+      ],
+      "spellcasting": [
+        {
+          "source": "class:summoner",
+          "attack": {
+            "value": 15,
+            "breakdown": [
+              {
+                "label": "Charisma",
+                "amount": 4,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 7,
+                "type": "level"
+              },
+              {
+                "label": "Expert",
+                "amount": 4,
+                "type": "proficiency"
+              }
+            ]
+          },
+          "dc": {
+            "value": 25,
+            "breakdown": [
+              {
+                "label": "Base",
+                "amount": 10,
+                "type": "base"
+              },
+              {
+                "label": "Charisma",
+                "amount": 4,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 7,
+                "type": "level"
+              },
+              {
+                "label": "Expert",
+                "amount": 4,
+                "type": "proficiency"
+              }
+            ]
+          },
+          "slots": {
+            "0": 5,
+            "2": 1,
+            "3": 2,
+            "4": 2
+          }
+        },
+        {
+          "source": "item:staff",
+          "attack": null,
+          "dc": null,
+          "charges": 3
+        },
+        {
+          "source": "wands",
+          "attack": null,
+          "dc": null,
+          "charges": 1
+        },
+        {
+          "source": "custom:ring-of-wishes",
+          "attack": null,
+          "dc": null,
+          "charges": 1
+        }
+      ],
+      "focus": {
+        "pool": 1,
+        "attack": null,
+        "dc": null
+      },
+      "speeds": [
+        {
+          "type": "land",
+          "value": {
+            "value": 30,
+            "breakdown": [
+              {
+                "label": "Human",
+                "amount": 25,
+                "type": "base"
+              },
+              {
+                "label": "Fleet",
+                "amount": 5,
+                "type": "untyped"
+              }
+            ]
+          }
+        }
+      ],
+      "senses": [],
+      "languages": [
+        "Common",
+        "Fey",
+        "Riverboat cant"
+      ],
+      "resistances": [],
+      "weaknesses": [],
+      "immunities": [],
+      "bulk": {
+        "total": 5.3,
+        "encumberedAt": 6,
+        "max": 11
+      },
+      "invested": 1,
+      "pets": [
+        {
+          "key": "eidolon",
+          "hp": null,
+          "sharedHp": true,
+          "ac": {
+            "value": 25,
+            "breakdown": [
+              {
+                "label": "Base",
+                "amount": 10,
+                "type": "base"
+              },
+              {
+                "label": "Dexterity (Brazen)",
+                "amount": 2,
+                "type": "ability"
+              },
+              {
+                "label": "Boost (level 5)",
+                "amount": 1,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 7,
+                "type": "level"
+              },
+              {
+                "label": "Trained",
+                "amount": 2,
+                "type": "proficiency"
+              },
+              {
+                "label": "Brazen armor",
+                "amount": 2,
+                "type": "item"
+              },
+              {
+                "label": "Defense potency (automatic bonus progression)",
+                "amount": 1,
+                "type": "item"
+              }
+            ]
+          },
+          "perception": {
+            "value": 13,
+            "breakdown": [
+              {
+                "label": "Wisdom",
+                "amount": 2,
+                "type": "ability"
+              },
+              {
+                "label": "Level",
+                "amount": 7,
+                "type": "level"
+              },
+              {
+                "label": "Expert",
+                "amount": 4,
+                "type": "proficiency"
+              }
+            ]
+          },
+          "saves": {
+            "fortitude": {
+              "value": 14,
+              "breakdown": [
+                {
+                  "label": "Constitution",
+                  "amount": 3,
+                  "type": "ability"
+                },
+                {
+                  "label": "Level",
+                  "amount": 7,
+                  "type": "level"
+                },
+                {
+                  "label": "Expert",
+                  "amount": 4,
+                  "type": "proficiency"
+                }
+              ]
+            },
+            "reflex": {
+              "value": 12,
+              "breakdown": [
+                {
+                  "label": "Dexterity",
+                  "amount": 3,
+                  "type": "ability"
+                },
+                {
+                  "label": "Level",
+                  "amount": 7,
+                  "type": "level"
+                },
+                {
+                  "label": "Trained",
+                  "amount": 2,
+                  "type": "proficiency"
+                }
+              ]
+            },
+            "will": {
+              "value": 13,
+              "breakdown": [
+                {
+                  "label": "Wisdom",
+                  "amount": 2,
+                  "type": "ability"
+                },
+                {
+                  "label": "Level",
+                  "amount": 7,
+                  "type": "level"
+                },
+                {
+                  "label": "Expert",
+                  "amount": 4,
+                  "type": "proficiency"
+                }
+              ]
+            }
+          },
+          "abilities": [
+            {
+              "id": "str",
+              "mod": 5
+            },
+            {
+              "id": "dex",
+              "mod": 3
+            },
+            {
+              "id": "con",
+              "mod": 3
+            },
+            {
+              "id": "wis",
+              "mod": 2
+            }
+          ],
+          "attacks": [
+            {
+              "name": "Jaws",
+              "attack": {
+                "value": 17,
+                "breakdown": [
+                  {
+                    "label": "Strength",
+                    "amount": 5,
+                    "type": "ability"
+                  },
+                  {
+                    "label": "Level",
+                    "amount": 7,
+                    "type": "level"
+                  },
+                  {
+                    "label": "Expert",
+                    "amount": 4,
+                    "type": "proficiency"
+                  },
+                  {
+                    "label": "Attack potency (automatic bonus progression)",
+                    "amount": 1,
+                    "type": "item"
+                  }
+                ]
+              },
+              "damage": "2d8+5 piercing"
+            },
+            {
+              "name": "Claw",
+              "attack": {
+                "value": 17,
+                "breakdown": [
+                  {
+                    "label": "Strength",
+                    "amount": 5,
+                    "type": "ability"
+                  },
+                  {
+                    "label": "Level",
+                    "amount": 7,
+                    "type": "level"
+                  },
+                  {
+                    "label": "Expert",
+                    "amount": 4,
+                    "type": "proficiency"
+                  },
+                  {
+                    "label": "Attack potency (automatic bonus progression)",
+                    "amount": 1,
+                    "type": "item"
+                  }
+                ]
+              },
+              "damage": "2d6+5 slashing"
+            }
+          ],
+          "skills": [],
+          "speeds": [
+            {
+              "type": "land",
+              "feet": 40
+            }
+          ],
+          "size": "Medium",
+          "senses": [
+            "darkvision",
+            "scent (imprecise) 30 feet"
+          ]
+        },
+        {
+          "key": "familiar",
+          "hp": {
+            "value": 35,
+            "breakdown": [
+              {
+                "label": "5 × level 7",
+                "amount": 35,
+                "type": "base"
+              }
+            ]
+          },
+          "sharedHp": false,
+          "ac": null,
+          "acFromMaster": true,
+          "perception": {
+            "value": 12,
+            "breakdown": [
+              {
+                "label": "Level",
+                "amount": 7,
+                "type": "level"
+              },
+              {
+                "label": "Charisma (casting attribute)",
+                "amount": 4,
+                "type": "ability"
+              },
+              {
+                "label": "Custom modifier",
+                "amount": 1,
+                "type": "untyped"
+              }
+            ]
+          },
+          "saves": {
+            "fortitude": null,
+            "reflex": null,
+            "will": null
+          },
+          "abilities": [],
+          "attacks": [],
+          "skills": [
+            {
+              "id": "stealth",
+              "rank": null,
+              "bonus": {
+                "value": 11,
+                "breakdown": [
+                  {
+                    "label": "Level",
+                    "amount": 7,
+                    "type": "level"
+                  },
+                  {
+                    "label": "Charisma (casting attribute, Skilled)",
+                    "amount": 4,
+                    "type": "ability"
+                  }
+                ]
+              }
+            }
+          ],
+          "speeds": [
+            {
+              "type": "land",
+              "feet": 25
+            }
+          ],
+          "size": "Tiny",
+          "senses": [
+            "low-light vision"
+          ]
+        }
+      ]
+    }
+  }
+}

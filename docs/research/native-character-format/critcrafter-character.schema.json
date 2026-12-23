@@ -1,0 +1,629 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/enmaku/portfolio-site/blob/main/docs/critcrafter/character-format/critcrafter-character.schema.json",
+  "title": "CritCrafter character (draft, schemaVersion 1)",
+  "description": "DRAFT from research ticket #681 (branch research/native-character-format). CritCrafter's own published, versioned character format: the character's choices (the source of truth) plus an optional snapshot of computed numbers marked as derived. Holds content ids, entry names (as a display fallback) and the user's own data; never rules text. Table state (current HP, conditions, slots spent, shield raised and so on) is never part of it. Evolution: additive-only within a schemaVersion; readers ignore unknown fields; a reader that meets a higher schemaVersion than it knows may show `computed` but must not edit or re-save the file. Invariants a schema cannot express are listed in docs/research/native-character-format.md, section 'Invariants'.",
+  "type": "object",
+  "required": ["format", "schemaVersion", "id", "rules", "meta", "choices"],
+  "properties": {
+    "$schema": { "type": "string", "description": "Optional pointer to this schema, for editors and validators." },
+    "format": { "const": "critcrafter-character", "description": "Format identifier. Lets a reader tell a CritCrafter file from a Pathbuilder export ({success, build}) without guessing." },
+    "schemaVersion": { "type": "integer", "minimum": 1, "description": "Bumped only for a breaking change. Additive changes keep the number." },
+    "id": { "type": "string", "format": "uuid", "description": "Stable character id, minted once when the character is created or imported. Never the share key (a capability, which never enters the file) and never a Pathbuilder id." },
+    "rules": {
+      "type": "object",
+      "description": "The rules bundle the content ids in `choices` were last resolved against. Migrations on open compare it with the running bundle and run the alias table.",
+      "required": ["bundle"],
+      "properties": {
+        "bundle": { "type": "string", "description": "Rules bundle version, e.g. '2026.12.23'." },
+        "foundrySha": { "type": "string", "description": "Optional: the foundryvtt/pf2e commit the bundle was built from." }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "required": ["name", "createdAt", "updatedAt"],
+      "properties": {
+        "name": { "type": "string", "description": "Character name (user data)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "generator": {
+          "type": "object",
+          "description": "The program that last wrote the file.",
+          "required": ["app"],
+          "properties": { "app": { "type": "string" }, "version": { "type": "string" } }
+        }
+      }
+    },
+    "details": {
+      "type": "object",
+      "description": "Descriptive, non-mechanical user text (no effect on any number). All optional; unknown keys allowed so a future editor field needs no version bump.",
+      "properties": {
+        "pronouns": { "type": "string" },
+        "age": { "type": "string" },
+        "height": { "type": "string" },
+        "weight": { "type": "string" },
+        "ethnicity": { "type": "string" },
+        "nationality": { "type": "string" },
+        "birthplace": { "type": "string" },
+        "appearance": { "type": "string" },
+        "personality": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "additionalProperties": { "type": "string" }
+    },
+    "choices": { "$ref": "#/$defs/choices" },
+    "import": { "$ref": "#/$defs/import" },
+    "computed": { "$ref": "#/$defs/computed" },
+    "extensions": {
+      "type": "object",
+      "description": "Third-party data, one key per tool, named by reverse domain or package name (e.g. 'org.example.mytool'). CritCrafter preserves it verbatim on re-save and never reads it. Everything else unknown is ignored on read and dropped on re-save.",
+      "propertyNames": { "pattern": "^[a-z0-9]+([.-][a-z0-9]+)+$" }
+    }
+  },
+
+  "$defs": {
+    "attribute": { "enum": ["str", "dex", "con", "int", "wis", "cha"] },
+    "rank": { "enum": ["U", "T", "E", "M", "L"], "description": "Untrained, Trained, Expert, Master, Legendary (same letters as the viewer's sheet)." },
+    "tradition": { "enum": ["arcane", "divine", "occult", "primal"] },
+    "skillId": {
+      "type": "string",
+      "description": "A core skill slug, or 'lore:' plus the Lore's name as the user or the content wrote it.",
+      "pattern": "^(acrobatics|arcana|athletics|crafting|deception|diplomacy|intimidation|medicine|nature|occultism|performance|religion|society|stealth|survival|thievery|lore:.+)$"
+    },
+    "slotId": {
+      "type": "string",
+      "description": "Deterministic slot id from the progression. Feat slots follow Foundry pf2e's '<group>-<level>' (ancestry-1, class-2, skill-2, general-3, archetype-2 for Free Archetype) plus ancestry-paragon-<level>; others: ancestry, heritage, background, class, class:<choice> (e.g. class:school), deity, boosts-<level>, skills:<source> (skills:class, skills:background, skills:heritage, skills:int-<level>), skill-increase-<level>, languages:<source> (languages:start, languages:int-<level>); a slot granted by another slot's pick is 'granted:<that slot>' (granted:heritage, granted:ancestry-1).",
+      "pattern": "^(ancestry|heritage|background|class|deity|class:[a-z0-9-]+|boosts-[0-9]{1,2}|skills:[a-z0-9-]+|skill-increase-[0-9]{1,2}|languages:[a-z0-9-]+|(ancestry|class|skill|general|archetype|ancestry-paragon)-[0-9]{1,2}|granted:.+)$"
+    },
+    "contentId": {
+      "type": "string",
+      "description": "Stable rules-bundle entry id, '<category>:<slug>', minted by the bundle build from Foundry's slug (an '@legacy' style suffix only where two boundary entries would collide). Renames go through the bundle's alias table, never by rewriting meaning.",
+      "pattern": "^[a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*(@[a-z0-9-]+)?$"
+    },
+    "importMark": {
+      "description": "Present on anything reconstructed by an import. `true` for a plain mark, or an object with the import's confidence and a note shown in the editor.",
+      "oneOf": [
+        { "const": true },
+        {
+          "type": "object",
+          "required": ["confidence"],
+          "properties": {
+            "confidence": { "enum": ["exact", "inferred", "guessed"] },
+            "note": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "pinnedLine": {
+      "type": "object",
+      "description": "A number an Unsupported entry contributes, taken from the import because the engine cannot compute it. Shown in the Breakdown as 'from import (unverified)'.",
+      "required": ["stat", "amount", "type"],
+      "properties": {
+        "stat": { "$ref": "#/$defs/statKey" },
+        "amount": { "type": "integer" },
+        "type": { "$ref": "#/$defs/bonusType" }
+      }
+    },
+    "contentRef": {
+      "type": "object",
+      "description": "A pick of a rules-bundle entry. `name` is the display fallback for readers without the bundle and the name-matching key when an id goes missing.",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/contentId" },
+        "name": { "type": "string" },
+        "status": { "const": "unresolved", "description": "Set by a migration when neither the id nor the alias table resolves: kept in place, flagged, never dropped, until the user picks a replacement." },
+        "selections": {
+          "type": "object",
+          "description": "Choices made inside the entry (which skill for Assurance, which cantrip for Adapted Cantrip, a dedication's trainings), keyed by the entry's choice-set flag as in Foundry's flags.pf2e.rulesSelections. Values are content ids, skill ids, attributes or plain strings.",
+          "additionalProperties": {
+            "oneOf": [{ "type": "string" }, { "type": "integer" }, { "type": "array", "items": { "type": "string" } }]
+          }
+        },
+        "option": { "type": "string", "description": "Free-text sub-choice kept from an import (Pathbuilder feat tuple element 1) when it could not be mapped to `selections`." }
+      },
+      "not": { "required": ["unsupported"] }
+    },
+    "unsupportedRef": {
+      "type": "object",
+      "description": "An Unsupported entry: imported content outside the content boundary. Shown by name, never recomputed, written back unchanged on export.",
+      "required": ["name", "unsupported"],
+      "properties": {
+        "name": { "type": "string" },
+        "unsupported": {
+          "type": "object",
+          "required": ["from", "raw"],
+          "properties": {
+            "from": { "enum": ["pathbuilder"] },
+            "raw": { "description": "The source's own data, verbatim (a Pathbuilder feat tuple, equipment tuple, weapon or armor object, caster object, pet object, container entry)." },
+            "pinned": { "type": "array", "items": { "$ref": "#/$defs/pinnedLine" } }
+          }
+        }
+      },
+      "not": { "required": ["id"] }
+    },
+    "ref": { "oneOf": [{ "$ref": "#/$defs/contentRef" }, { "$ref": "#/$defs/unsupportedRef" }] },
+
+    "choices": {
+      "type": "object",
+      "description": "Everything the engine reads, and nothing else. `computed.choicesHash` is the SHA-256 of this object in RFC 8785 canonical form.",
+      "required": ["level", "variants", "slots", "spellcasting", "inventory", "pets", "modifiers"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "variants": {
+          "type": "object",
+          "description": "Per-character variant rules (the Settings panel). Absent or false means off. Unknown keys are ignored by readers that do not know them.",
+          "properties": {
+            "abp": { "type": "boolean", "description": "Automatic Bonus Progression (GM Core)." },
+            "freeArchetype": { "type": "boolean" },
+            "ancestryParagon": { "type": "boolean" },
+            "proficiencyWithoutLevel": { "type": "boolean" }
+          },
+          "additionalProperties": { "type": "boolean" }
+        },
+        "slots": {
+          "type": "array",
+          "description": "Filled (or marked) slots only; the engine derives the full slot list from the choices. Picks above `level` are planned ahead. One entry per slot id.",
+          "items": { "$ref": "#/$defs/slot" }
+        },
+        "spellcasting": {
+          "type": "object",
+          "required": ["sources"],
+          "properties": {
+            "sources": {
+              "type": "array",
+              "description": "Class, archetype, custom and unsupported spellcasting sources. Item sources (staves, wands, attached spells) are derived from `inventory`; focus and innate spells from the slots.",
+              "items": { "$ref": "#/$defs/spellSource" }
+            }
+          }
+        },
+        "inventory": {
+          "type": "object",
+          "required": ["items", "money"],
+          "properties": {
+            "items": { "type": "array", "items": { "$ref": "#/$defs/item" } },
+            "money": {
+              "type": "object",
+              "required": ["pp", "gp", "sp", "cp"],
+              "properties": {
+                "pp": { "type": "integer", "minimum": 0 },
+                "gp": { "type": "integer", "minimum": 0 },
+                "sp": { "type": "integer", "minimum": 0 },
+                "cp": { "type": "integer", "minimum": 0 }
+              }
+            }
+          }
+        },
+        "pets": { "type": "array", "items": { "$ref": "#/$defs/pet" } },
+        "modifiers": {
+          "type": "array",
+          "description": "Custom modifiers: one arbitrary number per stat (a new one replaces the old; 0 is never stored). Applied after the engine; shown as a 'Custom modifier' Breakdown line.",
+          "items": {
+            "type": "object",
+            "required": ["stat", "amount"],
+            "properties": {
+              "stat": { "$ref": "#/$defs/statKey" },
+              "amount": { "type": "integer", "not": { "const": 0 } },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        "baselines": {
+          "type": "array",
+          "description": "Import baselines: facts the import could not reconstruct as choices (a skill rank whose increase level is unknown, a class-feature choice Pathbuilder does not name). The engine honours them until the user replaces them with real choices.",
+          "items": {
+            "type": "object",
+            "required": ["target", "value"],
+            "properties": {
+              "target": { "type": "string", "description": "What the baseline pins, e.g. 'skill-rank:medicine', 'proficiency:martial', 'class:weapon-mastery'." },
+              "value": { "oneOf": [{ "type": "string" }, { "type": "integer" }, { "$ref": "#/$defs/contentRef" }] },
+              "note": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+
+    "slot": {
+      "type": "object",
+      "required": ["id", "level", "kind", "value"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slotId" },
+        "level": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "kind": { "enum": ["pick", "boosts", "skills", "skill", "languages", "feat"] },
+        "value": {},
+        "imported": { "$ref": "#/$defs/importMark" },
+        "acknowledged": { "type": "boolean", "description": "The user acknowledged a warning on this pick (warn-and-allow)." },
+        "grantedBy": { "$ref": "#/$defs/slotId", "description": "For granted:* slots: the slot whose pick grants it. If that pick goes, a filled granted slot stays, flagged as orphaned (derived, not stored)." }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "enum": ["pick", "feat"] } } }, "then": { "properties": { "value": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }] } } } },
+        { "if": { "properties": { "kind": { "const": "boosts" } } }, "then": { "properties": { "value": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/boostPicks" }] } } } },
+        { "if": { "properties": { "kind": { "const": "skills" } } }, "then": { "properties": { "value": { "oneOf": [{ "type": "null" }, { "type": "array", "items": { "$ref": "#/$defs/skillId" } }] } } } },
+        { "if": { "properties": { "kind": { "const": "skill" } } }, "then": { "properties": { "value": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/skillId" }] } } } },
+        { "if": { "properties": { "kind": { "const": "languages" } } }, "then": { "properties": { "value": { "oneOf": [{ "type": "null" }, { "type": "array", "items": { "oneOf": [{ "$ref": "#/$defs/contentRef" }, { "type": "object", "required": ["custom"], "properties": { "custom": { "type": "string" } } }] } }] } } } }
+      ]
+    },
+    "boostPicks": {
+      "type": "object",
+      "description": "Attribute boosts by source. Level 1: ancestry, background, backgroundFree, class, free; levels 5, 10, 15, 20: free only. Fixed ancestry boosts and flaws are derived from the ancestry, not stored.",
+      "properties": {
+        "ancestry": { "type": "array", "items": { "$ref": "#/$defs/attribute" } },
+        "alternateAncestryBoosts": { "type": "boolean", "description": "The ancestry's fixed boosts and flaw are replaced by two free boosts." },
+        "background": { "type": "array", "items": { "$ref": "#/$defs/attribute" } },
+        "backgroundFree": { "type": "array", "items": { "$ref": "#/$defs/attribute" } },
+        "class": { "type": "array", "items": { "$ref": "#/$defs/attribute" } },
+        "free": { "type": "array", "items": { "$ref": "#/$defs/attribute" }, "maxItems": 4 }
+      },
+      "additionalProperties": false
+    },
+
+    "spellSource": {
+      "type": "object",
+      "required": ["key", "kind", "name"],
+      "properties": {
+        "key": { "type": "string", "pattern": "^[a-z0-9:-]+$", "description": "Stable within the character; used by modifiers, the snapshot and table-state keys (slots:<key>:<rank>). Class and archetype sources use 'class:<slug>' / 'archetype:<slug>'." },
+        "kind": { "enum": ["class", "archetype", "custom", "unsupported"], "description": "Class and archetype sources are inferred from the slots and cannot be deleted; custom and unsupported can." },
+        "name": { "type": "string" },
+        "grantedBy": { "$ref": "#/$defs/slotId" },
+        "type": { "enum": ["prepared", "spontaneous", "charges", "uses"], "description": "Custom staff-like sources are 'charges', wand- or scroll-like 'uses'. Inferred sources may omit it (the class says)." },
+        "tradition": { "$ref": "#/$defs/tradition" },
+        "ability": { "$ref": "#/$defs/attribute" },
+        "cantrips": { "type": "array", "items": { "$ref": "#/$defs/ref" } },
+        "spellbook": { "type": "array", "description": "Prepared casters: every spell known (the whole book).", "items": { "$ref": "#/$defs/ref" } },
+        "prepared": {
+          "type": "object",
+          "description": "Prepared casters: per slot rank, the spells prepared today (build data). A spell whose base rank is lower than the key is heightened; a repeated entry is prepared again.",
+          "propertyNames": { "pattern": "^([1-9]|10)$" },
+          "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/ref" } }
+        },
+        "repertoire": {
+          "type": "object",
+          "description": "Spontaneous casters: per rank the spell was learned at (may be above the spell's base rank).",
+          "propertyNames": { "pattern": "^([1-9]|10)$" },
+          "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/ref" } }
+        },
+        "signature": {
+          "type": "object",
+          "description": "Spontaneous casters: the signature spell per rank, by content id (must be in that rank's repertoire).",
+          "propertyNames": { "pattern": "^([1-9]|10)$" },
+          "additionalProperties": { "$ref": "#/$defs/contentId" }
+        },
+        "slotModifiers": {
+          "type": "object",
+          "description": "The per-rank custom modifier on the slots table (also how slots at a rank the table lacks are added).",
+          "propertyNames": { "pattern": "^([0-9]|10)$" },
+          "additionalProperties": { "type": "integer", "not": { "const": 0 } }
+        },
+        "slots": {
+          "type": "object",
+          "description": "Custom prepared or spontaneous sources only (no table): slots per rank as the user set them.",
+          "propertyNames": { "pattern": "^([0-9]|10)$" },
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "charges": { "type": "integer", "minimum": 1, "description": "Custom 'charges' and 'uses' sources: charges or uses per day." },
+        "spells": { "type": "array", "description": "Custom 'charges' and 'uses' sources: the spells it casts.", "items": { "$ref": "#/$defs/itemSpell" } },
+        "unsupported": {
+          "type": "object",
+          "required": ["from", "raw"],
+          "description": "Unsupported sources: the imported caster verbatim (a Pathbuilder spellCasters entry). The lists above, when present, are what the editor shows.",
+          "properties": { "from": { "enum": ["pathbuilder"] }, "raw": {} }
+        },
+        "imported": { "$ref": "#/$defs/importMark" }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "unsupported" } } }, "then": { "required": ["unsupported"] } },
+        { "if": { "properties": { "kind": { "const": "custom" } } }, "then": { "required": ["type", "tradition", "ability"] } }
+      ]
+    },
+    "itemSpell": {
+      "type": "object",
+      "required": ["spell", "rank"],
+      "properties": {
+        "spell": { "$ref": "#/$defs/ref" },
+        "rank": { "type": "integer", "minimum": 0, "maximum": 10 }
+      }
+    },
+
+    "item": {
+      "type": "object",
+      "required": ["uid", "item", "qty", "in"],
+      "properties": {
+        "uid": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$", "description": "Stable within the character. Containers are referred to by it; table state keys use it. 'not-carried' is reserved.", "not": { "const": "not-carried" } },
+        "item": { "$ref": "#/$defs/ref" },
+        "qty": { "type": "integer", "minimum": 1 },
+        "in": {
+          "description": "Where it is: null = carried loose (or worn or held), a container item's uid = inside it (containers nest), 'not-carried' = left behind (no Bulk).",
+          "anyOf": [{ "type": "null" }, { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" }]
+        },
+        "worn": { "type": "boolean", "description": "Worn (body armor, a worn backpack, worn magic items). Build data: AC, investment and Bulk depend on it." },
+        "held": { "type": "integer", "enum": [0, 1, 2], "description": "Hands it is held in, in the saved loadout (a table session starts from it; live hand changes are table state). Absent = not held. See owner question on held state." },
+        "invested": { "type": "boolean", "description": "Only meaningful on items with the Invested trait. An invested item is never inside a container (uninvest to stow)." },
+        "nickname": { "type": "string", "minLength": 1, "description": "Replaces the shown name everywhere; the item and its real name are untouched." },
+        "runes": {
+          "type": "object",
+          "description": "The runes actually on the item. Under ABP fundamental runes do not exist (GM Core); the engine ignores and flags any stored. Property runes beyond the slots go dormant (derived, not stored).",
+          "properties": {
+            "potency": { "type": "integer", "minimum": 0, "maximum": 4 },
+            "striking": { "type": "integer", "minimum": 0, "maximum": 3, "description": "Weapons: 1 striking, 2 greater, 3 major." },
+            "resilient": { "type": "integer", "minimum": 0, "maximum": 3, "description": "Armor: 1 resilient, 2 greater, 3 major." },
+            "reinforcing": { "type": "integer", "minimum": 0, "maximum": 6, "description": "Shields: minor to supreme." },
+            "property": { "type": "array", "items": { "$ref": "#/$defs/ref" }, "description": "Energy-Resistant's damage type is a selection on the ref (selections.damageType)." }
+          },
+          "additionalProperties": false
+        },
+        "material": {
+          "type": "object",
+          "properties": { "material": { "$ref": "#/$defs/contentRef" }, "grade": { "enum": ["low", "standard", "high"] } }
+        },
+        "spells": {
+          "type": "object",
+          "description": "Spells this item casts that are a choice: attached spells (the Attach spells editor option), or the spell a generic wand or scroll holds. A rules staff's own spells come from the bundle and are not stored.",
+          "required": ["kind", "spells"],
+          "properties": {
+            "kind": { "enum": ["staff", "wand", "scroll"] },
+            "attached": { "type": "boolean", "description": "True when added with Attach spells (works even with the option off)." },
+            "tradition": { "$ref": "#/$defs/tradition" },
+            "charges": { "type": "integer", "minimum": 1 },
+            "spells": { "type": "array", "items": { "$ref": "#/$defs/itemSpell" } }
+          }
+        },
+        "imported": { "$ref": "#/$defs/importMark" }
+      },
+      "allOf": [
+        { "if": { "required": ["invested"], "properties": { "invested": { "const": true } } }, "then": { "properties": { "in": { "type": "null" } } } },
+        { "if": { "properties": { "in": { "const": "not-carried" } } }, "then": { "not": { "anyOf": [{ "required": ["held"], "properties": { "held": { "enum": [1, 2] } } }, { "required": ["worn"], "properties": { "worn": { "const": true } } }, { "required": ["invested"], "properties": { "invested": { "const": true } } }] } } }
+      ]
+    },
+
+    "pet": {
+      "type": "object",
+      "required": ["key", "kind"],
+      "properties": {
+        "key": { "type": "string", "pattern": "^[a-z0-9:-]+$", "description": "Stable within the character (e.g. 'eidolon', 'familiar', 'familiar-2'). Used by modifiers (pet:<key>:<stat>), the snapshot and table-state keys." },
+        "kind": { "enum": ["animalCompanion", "familiar", "eidolon", "construct", "follower", "swarm", "horde"], "description": "Same kinds as the viewer's sheet. Swarm and horde carry only a name: everything else about them derives from feats." },
+        "name": { "type": "string", "description": "The user's name for the pet; absent = shown by its kind." },
+        "grantedBy": { "$ref": "#/$defs/slotId", "description": "The slot whose pick grants the pet (a character can have two construct or familiar routes)." },
+        "equipment": { "type": "array", "items": { "$ref": "#/$defs/item" }, "description": "Pet gear (barding, collars); same item shape, nicknames and investment included." },
+        "unsupported": { "type": "object", "required": ["from", "raw"], "properties": { "from": { "enum": ["pathbuilder"] }, "raw": {} }, "description": "A pet granted by out-of-boundary content: its answers are kept and exported, no numbers are computed." },
+        "imported": { "$ref": "#/$defs/importMark" },
+        "animalCompanion": {
+          "type": "object",
+          "required": ["animal"],
+          "properties": {
+            "animal": { "$ref": "#/$defs/ref" },
+            "incredible": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }], "description": "Incredible type (Nimble, Savage, ...); takes effect at the level its feat grants it. Mature is derived from feats." },
+            "specializations": { "type": "array", "items": { "$ref": "#/$defs/ref" } }
+          }
+        },
+        "familiar": {
+          "type": "object",
+          "properties": {
+            "specific": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }] },
+            "form": { "type": "string", "description": "Appearance only (Cat, Raven)." },
+            "abilities": {
+              "type": "array",
+              "description": "Today's familiar and master abilities (re-chosen daily like prepared spells; build data). `option` is the native form of Pathbuilder's 'Ability (Option)': Skilled takes a skill id, Fast Movement a speed type, Resistance two damage types.",
+              "items": {
+                "type": "object",
+                "required": ["ability"],
+                "properties": {
+                  "ability": { "$ref": "#/$defs/ref" },
+                  "option": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] }
+                }
+              }
+            }
+          }
+        },
+        "eidolon": {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": { "$ref": "#/$defs/ref", "description": "Eidolon type (Beast, Dragon, Elemental (Air), ...)." },
+            "preset": { "type": "string", "description": "The type's attribute spread name (Brazen, Slinking, or a legacy type's own)." },
+            "size": { "type": "string" },
+            "boosts": {
+              "type": "object",
+              "description": "Four different attributes at each of levels 5, 10, 15, 20 (planned levels may be filled ahead).",
+              "propertyNames": { "enum": ["5", "10", "15", "20"] },
+              "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/attribute" }, "maxItems": 4, "uniqueItems": true }
+            },
+            "transcendence": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/attribute" }], "description": "Level 17 Eidolon Transcendence attribute." },
+            "attacks": {
+              "type": "array",
+              "description": "The eidolon's named unarmed attacks (modelled, owner ruling on #677). `option` is the eidolon attack table's entry id once that table is hand-authored.",
+              "items": {
+                "type": "object",
+                "required": ["role", "name"],
+                "properties": {
+                  "role": { "enum": ["primary", "secondary"] },
+                  "name": { "type": "string" },
+                  "damageType": { "type": "string" },
+                  "option": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "follower": {
+          "type": "object",
+          "properties": { "type": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }, { "type": "string" }] } }
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "animalCompanion" } } }, "then": { "required": ["animalCompanion"] } },
+        { "if": { "properties": { "kind": { "const": "eidolon" } } }, "then": { "required": ["eidolon"] } }
+      ]
+    },
+
+    "import": {
+      "type": "object",
+      "description": "Where the character came from. Not read by the engine (except through `choices.baselines`) and outside the choices hash.",
+      "required": ["source", "importedAt"],
+      "properties": {
+        "source": { "enum": ["pathbuilder", "pathbuilder-file"] },
+        "importedAt": { "type": "string", "format": "date-time" },
+        "pathbuilderId": { "type": "string", "pattern": "^[0-9]+$" },
+        "originalSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of the original export body as received." },
+        "original": { "type": "object", "description": "The original export ({success, build}) verbatim, read-only, for diffing and re-import. Optional; see the note on what the share-key copy carries." },
+        "differences": {
+          "type": "array",
+          "description": "The import-differences list: every disagreement between the export and the engine, and every import fallback. Rules win; differences are reported, not applied.",
+          "items": {
+            "type": "object",
+            "required": ["what", "note"],
+            "properties": {
+              "what": { "type": "string", "description": "A stat key or a field path in the export." },
+              "engine": {},
+              "imported": {},
+              "note": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+
+    "statKey": {
+      "type": "string",
+      "description": "Stable name of a computed number, shared by custom modifiers, the snapshot and table state: hp, ac, perception, initiative, class-dc, speed, save:<fortitude|reflex|will>, skill:<skillId>, strike:<item uid>, spell-attack:<source key>, spell-dc:<source key>, focus-dc, bulk, and pet:<pet key>:<any of these>.",
+      "pattern": "^(pet:[a-z0-9:-]+?:)?(hp|ac|perception|initiative|class-dc|speed|focus-dc|focus-attack|bulk|save:(fortitude|reflex|will)|skill:.+|strike:[A-Za-z0-9_-]+|spell-(attack|dc):[a-z0-9:-]+)$"
+    },
+    "bonusType": { "enum": ["ability", "proficiency", "level", "item", "status", "circumstance", "untyped", "base"], "description": "Same enum as the viewer's sheet.schema.json." },
+    "stat": {
+      "type": "object",
+      "description": "Identical to the viewer's sheet Stat (docs/critcrafter/sheet.schema.json #/$defs/stat) minus `actions` (which carry rules text). Invariant: sum(breakdown[].amount) === value. A custom modifier is an 'untyped' line labelled 'Custom modifier'; an Unsupported entry's pinned number is labelled '<name> (from import, unverified)'.",
+      "required": ["value", "breakdown"],
+      "properties": {
+        "value": { "type": "integer" },
+        "breakdown": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "amount", "type"],
+            "properties": {
+              "label": { "type": "string" },
+              "amount": { "type": "integer" },
+              "type": { "$ref": "#/$defs/bonusType" }
+            }
+          }
+        }
+      }
+    },
+    "nullableStat": { "oneOf": [{ "$ref": "#/$defs/stat" }, { "type": "null" }] },
+
+    "computed": {
+      "type": "object",
+      "description": "DERIVED. A snapshot of the engine's numbers so tools without the rules engine can show the character. Never a source of truth: a reader with an engine recomputes when the snapshot is stale. Fresh only when choicesHash equals the SHA-256 of RFC 8785 canonical `choices` AND `bundle` equals `rules.bundle`. Holds numbers, names and ids only; no rules text. Conditions and other table state are never applied.",
+      "required": ["derived", "generatedAt", "engine", "bundle", "choicesHash", "sheet"],
+      "properties": {
+        "derived": { "const": true },
+        "generatedAt": { "type": "string", "format": "date-time" },
+        "engine": { "type": "object", "required": ["name", "version"], "properties": { "name": { "type": "string" }, "version": { "type": "string" } } },
+        "bundle": { "type": "string" },
+        "choicesHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "sheet": { "$ref": "#/$defs/snapshotSheet" }
+      }
+    },
+    "snapshotSheet": {
+      "type": "object",
+      "required": ["level", "abilities", "hp", "ac", "perception", "saves", "skills", "strikes", "speeds", "bulk"],
+      "properties": {
+        "level": { "type": "integer" },
+        "classLine": { "type": "string", "description": "e.g. 'Fighter (Archer)'." },
+        "size": { "type": "string" },
+        "abilities": {
+          "type": "array",
+          "items": { "type": "object", "required": ["id", "mod"], "properties": { "id": { "$ref": "#/$defs/attribute" }, "mod": { "type": "integer" } } }
+        },
+        "hp": { "$ref": "#/$defs/stat", "description": "Max HP." },
+        "ac": { "$ref": "#/$defs/stat", "description": "With the worn armor, shield lowered." },
+        "shield": {
+          "type": ["object", "null"],
+          "description": "The worn shield's numbers (raising it is table state).",
+          "properties": { "item": { "type": "string" }, "acBonus": { "$ref": "#/$defs/stat" }, "hardness": { "type": "integer" }, "hp": { "type": "integer" }, "bt": { "type": "integer" } }
+        },
+        "perception": { "$ref": "#/$defs/stat" },
+        "initiative": { "$ref": "#/$defs/stat" },
+        "classDc": { "$ref": "#/$defs/nullableStat" },
+        "saves": {
+          "type": "array",
+          "items": { "type": "object", "required": ["id", "rank", "bonus"], "properties": { "id": { "enum": ["fortitude", "reflex", "will"] }, "rank": { "$ref": "#/$defs/rank" }, "bonus": { "$ref": "#/$defs/stat" } } }
+        },
+        "skills": {
+          "type": "array",
+          "items": { "type": "object", "required": ["id", "rank", "bonus"], "properties": { "id": { "$ref": "#/$defs/skillId" }, "name": { "type": "string" }, "rank": { "$ref": "#/$defs/rank" }, "bonus": { "$ref": "#/$defs/stat" } } }
+        },
+        "strikes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "attack", "damage"],
+            "properties": {
+              "item": { "type": ["string", "null"], "description": "Inventory uid, or null for an unarmed or granted attack." },
+              "name": { "type": "string", "description": "Shown name (nickname when set)." },
+              "traits": { "type": "array", "items": { "type": "string" }, "description": "Trait names only." },
+              "attack": { "$ref": "#/$defs/stat" },
+              "damage": { "type": "object", "required": ["dice", "bonus"], "properties": { "dice": { "type": "string" }, "bonus": { "$ref": "#/$defs/stat" }, "extra": { "type": "array", "items": { "type": "string" } } } }
+            }
+          }
+        },
+        "spellcasting": {
+          "type": "array",
+          "description": "One per source, item sources included (key 'item:<uid>' for a staff, 'wands' for the shared Wands section).",
+          "items": {
+            "type": "object",
+            "required": ["source"],
+            "properties": {
+              "source": { "type": "string" },
+              "attack": { "$ref": "#/$defs/nullableStat" },
+              "dc": { "$ref": "#/$defs/nullableStat" },
+              "slots": { "type": "object", "propertyNames": { "pattern": "^([0-9]|10)$" }, "additionalProperties": { "type": "integer", "minimum": 0 } },
+              "charges": { "type": "integer" }
+            }
+          }
+        },
+        "focus": {
+          "type": ["object", "null"],
+          "properties": { "pool": { "type": "integer" }, "attack": { "$ref": "#/$defs/nullableStat" }, "dc": { "$ref": "#/$defs/nullableStat" } }
+        },
+        "speeds": {
+          "type": "array",
+          "items": { "type": "object", "required": ["type", "value"], "properties": { "type": { "type": "string" }, "value": { "$ref": "#/$defs/stat" } } }
+        },
+        "senses": { "type": "array", "items": { "type": "string" } },
+        "languages": { "type": "array", "items": { "type": "string" } },
+        "resistances": { "type": "array", "items": { "type": "object", "required": ["type", "value"], "properties": { "type": { "type": "string" }, "value": { "type": "integer" }, "except": { "type": "string" } } } },
+        "weaknesses": { "type": "array", "items": { "type": "object", "required": ["type", "value"], "properties": { "type": { "type": "string" }, "value": { "type": "integer" } } } },
+        "immunities": { "type": "array", "items": { "type": "string" } },
+        "bulk": {
+          "type": "object",
+          "description": "Bulk in decimals (light = 0.1), as the editor shows it; not a Stat because it is not an integer.",
+          "required": ["total", "encumberedAt", "max"],
+          "properties": { "total": { "type": "number", "minimum": 0 }, "encumberedAt": { "type": "integer" }, "max": { "type": "integer" } }
+        },
+        "invested": { "type": "integer", "minimum": 0, "description": "Count of invested items (the limit is 10)." },
+        "pets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key"],
+            "properties": {
+              "key": { "type": "string" },
+              "hp": { "$ref": "#/$defs/nullableStat" },
+              "sharedHp": { "type": "boolean" },
+              "ac": { "$ref": "#/$defs/nullableStat" },
+              "acFromMaster": { "type": "boolean" },
+              "perception": { "$ref": "#/$defs/nullableStat" },
+              "saves": { "type": "object", "properties": { "fortitude": { "$ref": "#/$defs/nullableStat" }, "reflex": { "$ref": "#/$defs/nullableStat" }, "will": { "$ref": "#/$defs/nullableStat" } } },
+              "abilities": { "type": "array", "items": { "type": "object", "required": ["id", "mod"], "properties": { "id": { "$ref": "#/$defs/attribute" }, "mod": { "type": "integer" } } } },
+              "attacks": { "type": "array", "items": { "type": "object", "required": ["name", "attack"], "properties": { "name": { "type": "string" }, "attack": { "$ref": "#/$defs/stat" }, "damage": { "type": ["string", "null"] } } } },
+              "skills": { "type": "array", "items": { "type": "object", "required": ["id", "bonus"], "properties": { "id": { "$ref": "#/$defs/skillId" }, "rank": { "oneOf": [{ "$ref": "#/$defs/rank" }, { "type": "null" }] }, "bonus": { "$ref": "#/$defs/stat" } } } },
+              "speeds": { "type": "array", "items": { "type": "object", "required": ["type", "feet"], "properties": { "type": { "type": "string" }, "feet": { "type": "integer" } } } },
+              "size": { "type": ["string", "null"] },
+              "senses": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}
