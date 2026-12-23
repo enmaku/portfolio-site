@@ -510,7 +510,7 @@ proficiency functions.
 | — relaxed | `ignoreFreeArcheAbilityReq` | …and ignore ability prereqs | app-only |
 | Automatic Bonus Progression | `abp` | Remove potency/striking/resilient runes; grant their effects at fixed levels | ✅ |
 | Proficiency Without Level | `!addLevelToProficiency` | Proficiency bonus drops the level term | ⚠ **missing the −2 untrained penalty** (doc 10 §3.1) |
-| Ancestry Paragon | `ancestryParagon` | Extra ancestry feat at 1st and every even level | ✅ |
+| Ancestry Paragon | `ancestryParagon` | Extra ancestry feat at 1st and every odd level after (slots `Ancestry Paragon 1, 3, 7, 11, 15, 19`; 5, 9, 13, 17 are normal ancestry levels; corrected from "even" per `research/variant-rules` and `many-pets-oracle.json`) | ✅ |
 | Gradual Ability Boost | `gradualAbilityBoost` | 1 boost at each of 2/3/4/5, 7/8/9/10, 12/13/14/15, 17/18/19/20 | ✅ |
 | Dual Class | `dualClass` + `dualClassKeyAbility` | Two classes; both advance | ✅ |
 | Stamina | `useStamina` | HP split into half HP + half Stamina; `spentResolve` | ✅ |
