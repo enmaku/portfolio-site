@@ -63,10 +63,11 @@ Array of strings, **heterogeneous and unordered by type**: class features (`Spel
 `[[name, rank]]`, rank 2 in every sample. The lore total is not given.
 
 ### equipment / equipmentContainers
-- `equipment`: array of tuples with **two lengths**:
+- `equipment`: array of tuples with **up to four lengths**:
   - `[name, qty, "Invested"]` (top level or non-contained)
   - `[name, qty, containerUUID, "Invested"]` (in a container)
-- The last element is the literal `"Invested"` on **every** item in all 50 entries across the six samples, including Bedroll, Torch and Rations. It is not a reliable "invested" flag; do not display it as one. No other value was seen (possible values **unverified**).
+  - `[name, qty]` and `[name, qty, containerUUID]`: the same without the flag.
+- The last element is the literal `"Invested"` on **every** item in all 50 entries across the six samples, including Bedroll, Torch and Rations. **Correction (2026-12-23, `research/gear-export-projection`):** it *is* a real flag. Pathbuilder's `PlayerEquipment.invested` defaults to `true` and is emitted only while true; the UI toggles it only on items with the invested trait. So on an investable item, present means invested and absent means not; on any other item it is always present and meaningless. The samples only show the "Invested" forms because none holds an un-invested investable item.
 - A container is itself an entry (`["Backpack",1,"Invested"]`) plus a row in `equipmentContainers[UUID] = {containerName, bagOfHolding, backpack, augmentations}`.
 - Container irregularity: Taraan has `equipmentContainers` with "Smuggler's Sack" but **no item references that UUID**, and the actual items `Sack` / `Smuggler's Sack II` appear as ordinary rows. Cy'An, Solanum have no containers at all and a lone `Artisan's Toolkit`/`Backpack`. Containers can be unreferenced; items can be unreferenced. Display containers by walking `equipment` for UUID tuples and listing the rest flat.
 - Container name in `equipmentContainers` is user-editable and may differ from the item name.
@@ -150,7 +151,7 @@ Worked checks against samples: Cy'An Fortitude = rank 4 + level 1 + Con +2 = 7; 
 ## 4. Version drift and edge cases
 
 1. **Placeholder strings**: `"None selected"` in languages/lores/background; `"Not set"` for deity.
-2. **Mixed tuple lengths** in `feats` (4 vs 7) and `equipment` (3 vs 4). Index access past length returns `undefined`; destructure defensively.
+2. **Mixed tuple lengths** in `feats` (4 vs 7) and `equipment` (2 to 4; see the correction above). Index access past length returns `undefined`; destructure defensively.
 3. **`"Invested"` on every equipment row** (not a meaningful flag).
 4. **`feats[i][1]`** carries a sub-choice though docs say null.
 5. **`prepared` not a subset of `spells`**; empty for spontaneous and Cleric.
