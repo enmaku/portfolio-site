@@ -156,6 +156,8 @@ export const starterGear = () => [
 ]
 export const MAX_HANDS = 2
 // #668: a staff with weapon stats is held like a weapon.
+// #668: Not carried, directly or inside a container that is Not carried.
+export const notCarried = (g) => { for (let d = g.in, n = 0; d && n < 50; d = state.gear.find((x) => x.uid === d)?.in, n++) if (d === 'stash') return true; return false }
 export const isWeapon = (g) => g.kind === 'weapon' || g.kind === 'staff'
 // #668: a wand or other held item (no weapon stats) takes a hand too; it is held from the Weapons tab's "Other held items".
 export const isHeldItem = (g) => !isWeapon(g) && (g.kind === 'wand' || ITEM[g.id]?.cat === 'Held items' || (/held/.test(ITEM[g.id]?.usage || '') && !/worn/.test(ITEM[g.id]?.usage || '')))
@@ -295,7 +297,7 @@ export const engine = computed(() => {
     return row
   })
   // #668: weapons come from the inventory (anything with weapon stats that is carried), with runes or ABP.
-  const weapons = state.gear.filter((g) => g.in !== 'stash' && (g.id ? ITEM[g.id]?.weapon : WEAPONS.find((w) => w.name === g.name))).map((item) => {
+  const weapons = state.gear.filter((g) => !notCarried(g) && (g.id ? ITEM[g.id]?.weapon : WEAPONS.find((w) => w.name === g.name))).map((item) => {
     const c = item.id ? ITEM[item.id].weapon : null
     const w = c ? { name: item.name, die: '1' + c.die, type: c.type, traits: c.traits, abil: c.melee ? 'Str' : 'Dex', melee: c.melee, finesse: !!c.finesse } : WEAPONS.find((x) => x.name === item.name)
     const a = w.finesse ? Math.max(mods.Str, mods.Dex) : mods[w.abil]

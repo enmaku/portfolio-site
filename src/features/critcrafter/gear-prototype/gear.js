@@ -3,14 +3,14 @@
 // The inventory is build data (it is in the export); held / worn / raised and charges spent are table state (#661), but the
 // prototype keeps them on the item for simplicity.
 import { reactive, computed, watch } from 'vue'
-import { state, commit, engine, hooks, isWeapon, isHeldItem } from '../editor-prototype/store.js'
+import { state, commit, engine, hooks, isWeapon, isHeldItem, notCarried } from '../editor-prototype/store.js'
 import { sp } from '../editor-prototype/spells.js'
 import { ITEM, ITEM_BY_NAME, RUNES, L, money } from './gearData.js'
 
 // UI state for the gear prototype.
 export const gs = reactive({
   // flash and otherOpen: jumping from the Gear tab to an item's tab (#668)
-  flash: null, otherOpen: { Weapons: false, Defense: false }, variant: 'A', picker: null, detail: null, runePick: null, shop: [], staffMode: 'auto', log: [] })
+  flash: null, otherOpen: { Weapons: false, Defense: false }, drag: null, over: null, variant: 'A', picker: null, detail: null, runePick: null, shop: [], staffMode: 'auto', log: [] })
 
 let seq = 0
 const uid = () => 'g' + ++seq
@@ -189,14 +189,14 @@ export function makeSource(it) {
   sp.casters.push({ key: 'item-' + it.uid, name: it.name, type: 'item', kind: c.staff ? 'staff' : 'wand', tradition: d.tradition, abil: 'Int', fromItem: it.uid, custom: gs.staffMode === 'manual', adj: {}, slots: {},
     charges: c.staff ? 3 : 1, spells: d.spells.map((x) => ({ ...x })), table: { label: 'From the item', cite: `${it.name} (item)` } })
 }
-watch(() => [gs.staffMode, state.gear.map((g) => g.uid).join(), state.gear.filter((g) => g.in !== 'stash').map((g) => g.uid).join()], () => {
+watch(() => [gs.staffMode, state.gear.map((g) => g.uid).join(), state.gear.filter((g) => !notCarried(g)).map((g) => g.uid).join()], () => {
   for (const c of [...sp.casters]) {
     if (!c.fromItem) continue
     const it = state.gear.find((g) => g.uid === c.fromItem)
     if (gs.staffMode === 'auto') { c.custom = false; if (!it) sp.casters.splice(sp.casters.indexOf(c), 1) }
     else { c.custom = true; if (!it) { c.fromItem = null; c.name += ' (item gone)' } }
   }
-  if (gs.staffMode === 'auto') for (const it of state.gear) if (isCaster(it) && it.in !== 'stash' && !sourceOf(it)) makeSource(it)
+  if (gs.staffMode === 'auto') for (const it of state.gear) if (isCaster(it) && !notCarried(it) && !sourceOf(it)) makeSource(it)
 }, { immediate: false })
 
 /* ---------- encumbered ---------- */
@@ -216,7 +216,7 @@ export { money }
 export const isWearable = (it) => { const c = cat(it); return !c.armor && !c.shield && !!(c.container || c.cat === 'Worn items' || /worn/.test(c.usage || '')) }
 // The tab (and whether it's under the "Other ..." expansion) that holds this item's toggles, or null. Not carried items have none.
 export function homeOf(it) {
-  if (it.in === 'stash' || it.unsupported) return null
+  if (notCarried(it) || it.unsupported) return null
   if (isWeapon(it)) return { tab: 'Weapons', other: false }
   if (isHeldItem(it)) return { tab: 'Weapons', other: true }
   if (it.kind === 'armor' || it.kind === 'shield') return { tab: 'Defense', other: false }
@@ -235,4 +235,14 @@ export function goTo(it) {
     document.querySelector(`[data-gear-uid="${it.uid}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
     setTimeout(() => { if (gs.flash === it.uid) gs.flash = null }, 1800)
   }, 380)
+}
+
+/* ---------- drag and drop on the Gear tab ---------- */
+// dest: null (carried, loose), 'stash', or a container's uid. A container can't go inside itself or anything it holds.
+export function dropInto(dest) {
+  const it = state.gear.find((g) => g.uid === gs.drag)
+  gs.drag = null; gs.over = null
+  if (!it || (it.in ?? null) === dest) return
+  for (let d = dest; d && d !== 'stash'; d = state.gear.find((g) => g.uid === d)?.in) if (d === it.uid) return
+  moveItem(it, dest)
 }

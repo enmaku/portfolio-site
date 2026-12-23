@@ -6,7 +6,7 @@ import PetsTabA from '../pets-prototype/PetsTabA.vue'
 import { petTodos } from '../pets-prototype/pets.js'
 import CondBoard from '../conditions-prototype/CondBoard.vue'
 import { EQUIP_ICON, RAISE_ICON } from './gearIcons.js'
-import { inspect, state, engine, fmt, MAX_HANDS, handsInUse, toggleGrip, toggleEquip, toggleRaise, todos, issues, slotStatus, STATUS_TEXT, isHeldItem } from './store.js'
+import { inspect, state, engine, fmt, MAX_HANDS, handsInUse, toggleGrip, toggleEquip, toggleRaise, todos, issues, slotStatus, STATUS_TEXT, isHeldItem, notCarried } from './store.js'
 import ReviewPanel from './ReviewPanel.vue'
 import SpellsRoot from './SpellsRoot.vue'
 // #668 gear and inventory: ?gear=A|B|C
@@ -16,7 +16,7 @@ import GearTabC from '../gear-prototype/GearTabC.vue'
 import { gs, fullName, cat, isWearable, toggleWorn, bulkOf } from '../gear-prototype/gear.js'
 import BulkVal from '../gear-prototype/BulkVal.vue'
 // #668: held and worn gear that isn't a weapon, armor or shield, under a closed-by-default expansion on each tab
-const carriedGear = () => state.gear.filter((g) => g.in !== 'stash' && !g.unsupported)
+const carriedGear = () => state.gear.filter((g) => !notCarried(g) && !g.unsupported)
 const otherHeld = computed(() => carriedGear().filter(isHeldItem))
 const otherWorn = computed(() => carriedGear().filter(isWearable))
 const flash = (uid) => (gs.flash === uid ? 'ep-flash' : '')
