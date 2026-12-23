@@ -45,7 +45,7 @@ function del(g) { $q.dialog({ title: 'Delete item', message: `Delete ${g.name}? 
 
     <div class="cc-label q-mt-md">Weapons, armor and shields</div>
     <div v-for="g in kit" :key="g.uid" class="cc-card q-mb-sm" :style="g.on || g.raised ? '' : 'opacity:.75'">
-      <div class="row items-center no-wrap"><div class="col"><div class="text-weight-bold">{{ fullName(g) }}<span v-if="g.imported" class="text-caption text-grey-6"> · imported</span></div><div class="text-caption text-grey-5">{{ cat(g).cat }} · Bulk <BulkVal :v="bulkOf(g)" /> · {{ destName(g.in) }}</div></div>
+      <div class="row items-center no-wrap"><div class="col"><div class="text-weight-bold">{{ fullName(g) }}<span v-if="g.imported" class="text-caption text-grey-6"> · imported</span></div><div class="text-caption text-grey-5">{{ cat(g).cat }} · <BulkVal :v="bulkOf(g)" /> · {{ destName(g.in) }}</div></div>
         <EquipControls :it="g" size="26px" /><q-btn dense flat round icon="more_horiz" @click="gs.detail = g.uid"><q-tooltip>Details</q-tooltip></q-btn></div>
       <RuneRow v-if="runeKind(g)" :it="g" class="q-mt-xs" />
     </div>
@@ -54,7 +54,7 @@ function del(g) { $q.dialog({ title: 'Delete item', message: `Delete ${g.name}? 
       <q-btn flat no-caps icon="add" label="Add free" @click="gs.picker = { mode: 'free' }" /></div>
     <q-list dense separator class="cc-card q-mt-xs">
       <q-item v-for="g in pack" :key="g.uid" class="q-px-sm">
-        <q-item-section><q-item-label :class="g.unsupported ? 'text-warning' : ''"><q-icon v-if="g.unsupported" name="extension" class="q-mr-xs" />{{ fullName(g) }}</q-item-label><q-item-label caption>{{ destName(g.in) }} · Bulk <BulkVal :v="bulkOf(g)" /></q-item-label></q-item-section>
+        <q-item-section><q-item-label :class="g.unsupported ? 'text-warning' : ''"><q-icon v-if="g.unsupported" name="extension" class="q-mr-xs" />{{ fullName(g) }}</q-item-label><q-item-label caption>{{ destName(g.in) }} · <BulkVal :v="bulkOf(g)" /></q-item-label></q-item-section>
         <q-item-section side><div class="row items-center no-wrap"><q-btn dense flat round size="sm" icon="remove" :disable="g.qty <= 1" @click="setQty(g, g.qty - 1)" /><span style="min-width:20px;text-align:center">{{ g.qty }}</span><q-btn dense flat round size="sm" icon="add" @click="setQty(g, g.qty + 1)" /></div></q-item-section>
         <q-item-section side><EquipControls :it="g" size="20px" /></q-item-section>
         <q-item-section side><q-btn dense flat round size="sm" icon="drive_file_move"><q-tooltip>Move</q-tooltip><q-menu><q-list dense><q-item v-for="d in dests.filter((x) => x.value !== g.uid)" :key="String(d.value)" v-close-popup clickable :active="(g.in ?? null) === d.value" @click="moveItem(g, d.value)"><q-item-section>{{ d.label }}</q-item-section></q-item></q-list></q-menu></q-btn></q-item-section>

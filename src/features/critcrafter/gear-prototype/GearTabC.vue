@@ -30,7 +30,7 @@ const worth = computed(() => state.gear.reduce((n, g) => n + (cat(g).price || 0)
     <div class="q-mb-sm">
       <q-select v-model="pick" :options="opts" option-label="name" use-input hide-selected fill-input input-debounce="0" dense outlined placeholder="Add an item: type to search the catalogue" @filter="filter">
         <template #prepend><q-icon name="add" /></template>
-        <template #option="{ itemProps, opt }"><q-item v-bind="itemProps" dense><q-item-section><q-item-label>{{ opt.name }}</q-item-label><q-item-label caption>{{ opt.cat }} · Bulk <BulkVal :v="opt.bulk" /></q-item-label></q-item-section><q-item-section side>{{ money(opt.price) }}</q-item-section><q-item-section side><q-badge color="blue-grey-8" :label="opt.lvl" /></q-item-section></q-item></template>
+        <template #option="{ itemProps, opt }"><q-item v-bind="itemProps" dense><q-item-section><q-item-label>{{ opt.name }}</q-item-label><q-item-label caption>{{ opt.cat }} · <BulkVal :v="opt.bulk" /></q-item-label></q-item-section><q-item-section side>{{ money(opt.price) }}</q-item-section><q-item-section side><q-badge color="blue-grey-8" :label="opt.lvl" /></q-item-section></q-item></template>
         <template #no-option><q-item><q-item-section class="text-grey-6">No eligible match. Browse everything with the catalogue button.</q-item-section></q-item></template>
       </q-select>
       <div class="row items-center no-wrap q-gutter-sm q-mt-xs">
@@ -55,7 +55,7 @@ const worth = computed(() => state.gear.reduce((n, g) => n + (cat(g).price || 0)
             <div class="text-caption ellipsis"><span v-if="runeLabel(g)" class="text-deep-purple-3">{{ runeLabel(g) }} · </span><span class="text-grey-6">{{ g.id ? money((cat(g).price || 0) * g.qty) : 'no price' }}</span></div>
           </td>
           <td class="text-center" style="white-space:nowrap"><q-btn dense flat round size="xs" icon="remove" :disable="g.qty <= 1" @click="setQty(g, g.qty - 1)" />{{ g.qty }}<q-btn dense flat round size="xs" icon="add" @click="setQty(g, g.qty + 1)" /></td>
-          <td class="text-right"><BulkVal :v="bulkOf(g)" /></td>
+          <td class="text-right"><BulkVal :v="bulkOf(g)" bare /></td>
           <td class="text-left"><q-select :model-value="g.in ?? null" :options="dests.filter((d) => d.value !== g.uid)" emit-value map-options dense borderless options-dense style="width:96px" @update:model-value="(v) => moveItem(g, v)" /></td>
           <td class="text-left"><EquipControls :it="g" size="18px" hide-hands /></td>
         </tr>

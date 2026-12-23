@@ -24,7 +24,7 @@ function openSpells() { state.refTabReq = 'Spells'; gs.detail = null }
       <q-card-section class="row items-start no-wrap q-pb-sm">
         <div class="col">
           <div class="text-h6">{{ fullName(it) }}</div>
-          <div class="text-caption text-grey-5">{{ it.unsupported ? 'Unsupported entry, kept as imported' : `Item ${c.lvl} · ${c.cat} · ${money(c.price)}` }}<template v-if="!it.unsupported"> · Bulk <BulkVal :v="c.bulk" /></template><span v-if="it.imported"> · imported</span></div>
+          <div class="text-caption text-grey-5">{{ it.unsupported ? 'Unsupported entry, kept as imported' : `Item ${c.lvl} · ${c.cat} · ${money(c.price)}` }}<template v-if="!it.unsupported"> · <BulkVal :v="c.bulk" /></template><span v-if="it.imported"> · imported</span></div>
         </div>
         <q-btn flat round dense icon="close" @click="gs.detail = null"><q-tooltip>Close</q-tooltip></q-btn>
       </q-card-section>
@@ -37,13 +37,13 @@ function openSpells() { state.refTabReq = 'Spells'; gs.detail = null }
           <q-select v-model="where" :options="dests" emit-value map-options dense outlined label="Where" class="col" />
           <EquipControls :it="it" size="28px" />
         </div>
-        <div class="text-caption text-grey-5 q-mb-md">Counts <BulkVal :v="bulkOf(it)" /> Bulk where it is ({{ destName(it.in) }}).</div>
+        <div class="text-caption text-grey-5 q-mb-md">Counts <BulkVal :v="bulkOf(it)" /> where it is ({{ destName(it.in) }}).</div>
         <template v-if="runeKind(it)">
           <div class="cc-label">Runes</div>
           <RuneRow :it="it" class="q-mb-md" />
         </template>
         <template v-if="c.container">
-          <div class="cc-label">Contents · <BulkVal :v="containerLoad(it)" /> of <BulkVal :v="c.container.cap" /> Bulk<span v-if="c.container.extradimensional"> · contents don't count toward your Bulk</span><span v-else-if="c.container.wornIgnores"> · worn: first {{ c.container.wornIgnores }} Bulk don't count</span></div>
+          <div class="cc-label">Contents · <BulkVal :v="containerLoad(it)" :max="c.container.cap" /><span v-if="c.container.extradimensional"> · contents don't count toward your Bulk</span><span v-else-if="c.container.wornIgnores"> · worn: first {{ c.container.wornIgnores }} Bulk don't count</span></div>
           <q-list dense class="q-mb-md"><q-item v-for="x in contents(it)" :key="x.uid" clickable @click="gs.detail = x.uid"><q-item-section>{{ fullName(x) }}</q-item-section><q-item-section side>{{ x.qty > 1 ? '×' + x.qty : '' }}</q-item-section></q-item>
             <q-item v-if="!contents(it).length"><q-item-section class="text-grey-6">Empty.</q-item-section></q-item></q-list>
         </template>
