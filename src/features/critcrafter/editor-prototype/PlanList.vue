@@ -72,7 +72,7 @@ function tags(s) {
           <q-tooltip v-if="lvl === 1 && laidOut && blank && !state.picking && !state.petChoice && !lv.quick" :model-value="true" no-parent-event anchor="center right" self="center left" :offset="[12, 0]" class="ep-begin bg-amber-8 text-black text-body2 text-weight-bold">Click here to begin</q-tooltip>
         </q-btn>
       </div>
-      <q-item v-for="s in state.slots.filter((x) => x.level === lvl)" :key="s.id" clickable v-ripple :class="[depth(s) ? 'ep-nested' : '', lvl > state.level ? 'ep-unreached' : '', lvl === lv.fresh && statusOf(s) === 'todo' ? 'ep-fresh' : '']" @click="state.picking = s.id" :style="depth(s) ? { '--ep-depth': depth(s) } : null">
+      <q-item v-for="s in state.slots.filter((x) => x.level === lvl)" :key="s.id" clickable v-ripple :class="[depth(s) ? 'ep-nested' : '', lvl > state.level ? 'ep-unreached' : '', lvl === lv.fresh && statusOf(s) === 'todo' ? 'ep-fresh' : '']" :data-plan-row="s.id" @click="state.picking = s.id" :style="depth(s) ? { '--ep-depth': depth(s) } : null">
         <q-item-section>
           <q-item-label caption>{{ s.label }}<template v-for="t in tags(s)" :key="t"> · {{ t }}</template></q-item-label>
           <q-item-label>{{ slotText(s) || 'Not selected' }}</q-item-label>
