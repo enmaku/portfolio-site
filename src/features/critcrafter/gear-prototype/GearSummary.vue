@@ -31,8 +31,8 @@ const setCoin = (k, v) => { const n = Math.max(0, Math.floor(+v || 0)); if (n !=
     </div>
     <div class="row items-center q-gutter-xs">
       <div class="row items-center no-wrap q-mr-sm ep-coins">
-        <label v-for="k in COINS" :key="k.k" class="row items-center no-wrap" style="margin-right: 18px">
-          <span class="ep-coin" :style="{ background: k.c }" /><q-input :model-value="state.money[k.k]" type="number" min="0" dense borderless debounce="600" input-class="ep-coin-input" :aria-label="k.name" @update:model-value="(v) => setCoin(k.k, v)" /><span class="text-caption text-grey-5">{{ k.k }}</span>
+        <label v-for="k in COINS" :key="k.k" class="row items-center no-wrap" style="margin-right: 14px">
+          <span class="ep-coin" :style="{ background: k.c }" /><q-input :model-value="state.money[k.k]" type="number" min="0" dense borderless debounce="600" input-class="ep-coin-input" :aria-label="k.name" @update:model-value="(v) => setCoin(k.k, v)" />
           <q-tooltip>{{ k.name }}</q-tooltip>
         </label>
       </div>
