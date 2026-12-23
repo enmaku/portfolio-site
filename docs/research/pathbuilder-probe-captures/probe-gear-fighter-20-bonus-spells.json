@@ -1,0 +1,461 @@
+{
+  "success": true,
+  "build": {
+    "name": "Probe Gear",
+    "class": "Fighter",
+    "dualClass": null,
+    "level": 20,
+    "xp": 0,
+    "ancestry": "Human",
+    "heritage": "",
+    "background": "Barkeep",
+    "alignment": "N",
+    "gender": "Not set",
+    "age": "Not set",
+    "deity": "Not set",
+    "size": 2,
+    "sizeName": "Medium",
+    "keyability": "str",
+    "languages": [
+      "None selected"
+    ],
+    "rituals": [],
+    "resistances": [
+      "fire 5",
+      "cold 10",
+      "electricity 5"
+    ],
+    "inventorMods": [],
+    "abilities": {
+      "str": 16,
+      "dex": 12,
+      "con": 12,
+      "int": 10,
+      "wis": 10,
+      "cha": 10,
+      "breakdown": {
+        "ancestryFree": [
+          "Str",
+          "Dex"
+        ],
+        "ancestryBoosts": [],
+        "ancestryFlaws": [],
+        "backgroundBoosts": [
+          "Con",
+          "Str"
+        ],
+        "classBoosts": [
+          "Str"
+        ],
+        "mapLevelledBoosts": {}
+      }
+    },
+    "attributes": {
+      "ancestryhp": 8,
+      "classhp": 10,
+      "bonushp": 0,
+      "bonushpPerLevel": 0,
+      "speed": 25,
+      "speedBonus": 0
+    },
+    "proficiencies": {
+      "classDC": 6,
+      "perception": 6,
+      "fortitude": 6,
+      "reflex": 6,
+      "will": 4,
+      "heavy": 6,
+      "medium": 6,
+      "light": 6,
+      "unarmored": 6,
+      "advanced": 6,
+      "martial": 8,
+      "simple": 8,
+      "unarmed": 8,
+      "castingArcane": 0,
+      "castingDivine": 0,
+      "castingOccult": 0,
+      "castingPrimal": 0,
+      "acrobatics": 0,
+      "arcana": 0,
+      "athletics": 0,
+      "crafting": 0,
+      "deception": 0,
+      "diplomacy": 2,
+      "intimidation": 0,
+      "medicine": 0,
+      "nature": 0,
+      "occultism": 0,
+      "performance": 0,
+      "religion": 0,
+      "society": 0,
+      "stealth": 0,
+      "survival": 0,
+      "thievery": 0,
+      "piloting": 0,
+      "computers": 0
+    },
+    "mods": {
+      "Fortitude": {
+        "Item Bonus": 2
+      },
+      "Reflex": {
+        "Item Bonus": 2
+      },
+      "Will": {
+        "Item Bonus": 2
+      }
+    },
+    "feats": [
+      [
+        "Shield Block",
+        null,
+        "Awarded Feat",
+        1
+      ],
+      [
+        "Hobnobber",
+        null,
+        "Awarded Feat",
+        1
+      ]
+    ],
+    "specials": [
+      "Reactive Strike",
+      "Bravery",
+      "Not Selected",
+      "Battlefield Surveyor",
+      "Weapon Specialization",
+      "Combat Flexibility",
+      "Battle Hardened",
+      "Armor Expertise",
+      "Fighter Expertise",
+      "Not Selected",
+      "Tempered Reflexes",
+      "Greater Weapon Specialization",
+      "Improved Flexibility",
+      "Armor Mastery",
+      "Versatile Legend",
+      ""
+    ],
+    "lores": [
+      [
+        "Alcohol",
+        2
+      ]
+    ],
+    "equipmentContainers": {
+      "f5407af0-22f3-4647-b5dd-2e64971c24e9": {
+        "containerName": "Probe Pack",
+        "bagOfHolding": false,
+        "backpack": true,
+        "augmentations": false
+      },
+      "d983db53-7add-44a5-b001-c4fbf196556e": {
+        "containerName": "Probe Pouch",
+        "bagOfHolding": true,
+        "backpack": false,
+        "augmentations": false
+      }
+    },
+    "equipment": [
+      [
+        "Handwraps of Mighty Blows (+2 Greater Striking)",
+        1,
+        "Invested"
+      ],
+      [
+        "Bracers of Missile Deflection",
+        1,
+        "Invested"
+      ],
+      [
+        "Doubling Rings",
+        1
+      ],
+      [
+        "Staff of Fire",
+        1,
+        "Invested"
+      ],
+      [
+        "Wand of Smoldering Fireballs (3rd-rank spell)",
+        1,
+        "Invested"
+      ],
+      [
+        "Spacious Pouch I",
+        1,
+        "f5407af0-22f3-4647-b5dd-2e64971c24e9",
+        "Invested"
+      ],
+      [
+        "Backpack",
+        1,
+        "Invested"
+      ],
+      [
+        "Rope",
+        1,
+        "f5407af0-22f3-4647-b5dd-2e64971c24e9",
+        "Invested"
+      ],
+      [
+        "Bedroll",
+        1,
+        "f5407af0-22f3-4647-b5dd-2e64971c24e9",
+        "Invested"
+      ],
+      [
+        "Healing Potion (Lesser)",
+        2,
+        "d983db53-7add-44a5-b001-c4fbf196556e",
+        "Invested"
+      ]
+    ],
+    "specificProficiencies": {
+      "trained": [],
+      "expert": [],
+      "master": [],
+      "legendary": []
+    },
+    "weapons": [
+      {
+        "name": "Longsword",
+        "qty": 1,
+        "prof": "martial",
+        "die": "d8",
+        "pot": 1,
+        "str": "striking",
+        "mat": null,
+        "display": "Probe Blade",
+        "runes": [
+          "Flaming",
+          "Frost"
+        ],
+        "damageType": "S",
+        "attack": 32,
+        "damageBonus": 11,
+        "extraDamage": [
+          "1d6 Fire",
+          "1d6 Cold",
+          "+1 Acid"
+        ],
+        "increasedDice": false,
+        "isInventor": false,
+        "grade": ""
+      },
+      {
+        "name": "Battle Axe",
+        "qty": 1,
+        "prof": "martial",
+        "die": "d8",
+        "pot": 2,
+        "str": "greaterStriking",
+        "mat": null,
+        "display": "+2 Striking (Greater) Shock Battle Axe",
+        "runes": [
+          "Shock"
+        ],
+        "damageType": "S",
+        "attack": 33,
+        "damageBonus": 11,
+        "extraDamage": [
+          "1d6 Electricity"
+        ],
+        "increasedDice": false,
+        "isInventor": false,
+        "grade": ""
+      },
+      {
+        "name": "Bastard Sword",
+        "qty": 1,
+        "prof": "martial",
+        "die": "d8",
+        "pot": 3,
+        "str": "majorStriking",
+        "mat": null,
+        "display": "+3 Striking (Major) Keen Bastard Sword",
+        "runes": [
+          "Keen"
+        ],
+        "damageType": "S",
+        "attack": 34,
+        "damageBonus": 11,
+        "extraDamage": [],
+        "increasedDice": false,
+        "isInventor": false,
+        "grade": ""
+      },
+      {
+        "name": "Fist",
+        "qty": 1,
+        "prof": "unarmed",
+        "die": "d4",
+        "pot": 2,
+        "str": "greaterStriking",
+        "mat": null,
+        "display": "+2 Striking (Greater) Ghost Touch Fist",
+        "runes": [
+          "Ghost Touch"
+        ],
+        "damageType": "B",
+        "attack": 33,
+        "damageBonus": 11,
+        "extraDamage": [],
+        "increasedDice": false,
+        "isInventor": false,
+        "grade": ""
+      }
+    ],
+    "money": {
+      "cp": 5,
+      "sp": 8,
+      "gp": 47,
+      "pp": 3
+    },
+    "armor": [
+      {
+        "name": "Breastplate",
+        "qty": 1,
+        "prof": "medium",
+        "pot": 2,
+        "res": "greaterResilient",
+        "mat": null,
+        "display": "+2 Armor Resilient (Greater) Energy Resistant - Electricity Breastplate",
+        "worn": true,
+        "runes": [
+          "Energy Resistant - Electricity"
+        ],
+        "grade": ""
+      },
+      {
+        "name": "Breastplate",
+        "qty": 1,
+        "prof": "heavy",
+        "pot": 1,
+        "res": "resilient",
+        "mat": null,
+        "display": "+1 Armor Resilient Energy Resistant - Fire Energy Resistant (Greater) - Cold Full Plate",
+        "worn": false,
+        "runes": [
+          "Energy Resistant - Fire",
+          "Energy Resistant (Greater) - Cold"
+        ],
+        "grade": ""
+      },
+      {
+        "name": "Breastplate",
+        "qty": 1,
+        "prof": "medium",
+        "pot": 3,
+        "res": "majorResilient",
+        "mat": null,
+        "display": "+3 Armor Resilient (Major) Chain Mail",
+        "worn": false,
+        "runes": [],
+        "grade": ""
+      },
+      {
+        "name": "Steel Shield",
+        "qty": 1,
+        "prof": "shield",
+        "pot": 0,
+        "res": "",
+        "mat": null,
+        "display": "",
+        "worn": true,
+        "runes": [
+          "Reinforcing (Moderate)"
+        ],
+        "grade": ""
+      }
+    ],
+    "spellCasters": [
+      {
+        "name": "Other Spells (Staves etc)",
+        "magicTradition": "arcane",
+        "spellcastingType": "prepared",
+        "ability": "cha",
+        "proficiency": 0,
+        "focusPoints": 0,
+        "innate": false,
+        "perDay": [
+          0,
+          1,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "spells": [
+          {
+            "spellLevel": 0,
+            "list": []
+          },
+          {
+            "spellLevel": 1,
+            "list": []
+          },
+          {
+            "spellLevel": 2,
+            "list": []
+          },
+          {
+            "spellLevel": 3,
+            "list": [
+              "Fireball"
+            ]
+          },
+          {
+            "spellLevel": 4,
+            "list": []
+          },
+          {
+            "spellLevel": 5,
+            "list": []
+          },
+          {
+            "spellLevel": 6,
+            "list": []
+          },
+          {
+            "spellLevel": 7,
+            "list": []
+          },
+          {
+            "spellLevel": 8,
+            "list": []
+          },
+          {
+            "spellLevel": 9,
+            "list": []
+          },
+          {
+            "spellLevel": 10,
+            "list": []
+          }
+        ],
+        "prepared": [],
+        "blendedSpells": []
+      }
+    ],
+    "focusPoints": 0,
+    "focus": {},
+    "formula": [],
+    "acTotal": {
+      "acProfBonus": 26,
+      "acAbilityBonus": 1,
+      "acItemBonus": 6,
+      "acTotal": 43,
+      "shieldBonus": "2"
+    },
+    "pets": [],
+    "familiars": []
+  }
+}
