@@ -33,29 +33,44 @@ import { lv, startGuide } from '../../features/critcrafter/levelup-prototype/bui
 // #668 gear and inventory: ?gear=A|B|C (floating bar or arrow keys). The level-up switcher is no longer mounted (A decided);
 // ?lvl=B|C still works by URL.
 import { gs } from '../../features/critcrafter/gear-prototype/gear.js'
-import GearSwitcher from '../../features/critcrafter/gear-prototype/GearSwitcher.vue'
 import ItemPicker from '../../features/critcrafter/gear-prototype/ItemPicker.vue'
 import ItemDialog from '../../features/critcrafter/gear-prototype/ItemDialog.vue'
 import RunePicker from '../../features/critcrafter/gear-prototype/RunePicker.vue'
 import RunesDialog from '../../features/critcrafter/gear-prototype/RunesDialog.vue'
 import AttachSpells from '../../features/critcrafter/gear-prototype/AttachSpells.vue'
+// #669 choices the level-up flow left out: ?ch=A|B|C (floating bar or arrow keys). Gear take A is decided; ?gear=B|C still works by URL.
+import { cx, presetCh, startSync } from '../../features/critcrafter/choices-prototype/choices.js'
+import ChSwitcher from '../../features/critcrafter/choices-prototype/ChSwitcher.vue'
+import LearnDialog from '../../features/critcrafter/choices-prototype/LearnDialog.vue'
+import { syncGrants } from '../../features/critcrafter/levelup-prototype/build.js'
 
 const route = useRoute(); const router = useRouter()
 const char = computed({ get: () => (['new', 'levelup', 'import'].includes(route.query.char) ? route.query.char : 'levelup'), set: (v) => setQ('char', v) })
 const LVL = ['A', 'B', 'C']
 const lvl = computed(() => (LVL.includes(route.query.lvl) ? route.query.lvl : 'A'))
 // A new character starts the variant's creation flow: A the planner's "Start here", B the guided steps, C the quick form.
+const CH = ['A', 'B', 'C']
+const chV = computed(() => (CH.includes(route.query.ch) ? route.query.ch : 'A'))
+const cycleCh = (d) => setQ('ch', CH[(CH.indexOf(chV.value) + d + CH.length) % CH.length])
 function begin() {
+  cx.variant = chV.value
+  state.ch = presetCh(char.value)
   loadPreset(char.value)
+  // #669: feats with a choice inside them. Level-up: Assurance with its skill still open. Imported: Additional Lore and Adapted Cantrip, answered.
+  const sl = (id) => state.slots.find((x) => x.id === id)
+  if (char.value === 'levelup') sl('sf2').value = 'Assurance'
+  if (char.value === 'import') { sl('sf2').value = 'Additional Lore'; state.ch.subs['sf2:Additional Lore'] = 'Engineering Lore'; state.ch.subs['af1:Adapted Cantrip'] = 'Produce Flame' }
+  syncGrants()
+  state.history = []
   lv.variant = lvl.value
   if (char.value === 'new' && lvl.value === 'B') startGuide(1, { creating: true })
   if (char.value === 'new' && lvl.value === 'C') lv.quick = true
 }
-watch([char, lvl], begin, { immediate: true })
+watch([char, lvl, chV], begin, { immediate: true })
+startSync()
 const GEAR = ['A', 'B', 'C']
 const gearV = computed(() => (GEAR.includes(route.query.gear) ? route.query.gear : 'A'))
 watch(gearV, (v) => { gs.variant = v }, { immediate: true })
-const cycleGear = (d) => setQ('gear', GEAR[(GEAR.indexOf(gearV.value) + d + GEAR.length) % GEAR.length])
 const COND = ['A', 'B', 'C']
 watch(() => route.query.nums, (v) => { state.numStyle = v === 'stroke' || v === 'white' ? v : 'fill' }, { immediate: true })
 watch(() => route.query.cond, (v) => { state.condVariant = COND.includes(v) ? v : 'A' }, { immediate: true })
@@ -83,7 +98,7 @@ function setQ(k, v) { router.replace({ query: { ...route.query, [k]: v } }) }
 function onKey(e) {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable) return
   if (e.key === 'Escape') { state.inspect = null }
-  if (!state.picking && !state.petChoice && !lv.ripple && !lv.guide && !gs.picker && !gs.detail && !gs.runePick && !gs.runes && !gs.attach && !state.settingsOpen && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) cycleGear(e.key === 'ArrowLeft' ? -1 : 1)
+  if (!state.picking && !state.petChoice && !lv.ripple && !lv.guide && !gs.picker && !gs.detail && !gs.runePick && !gs.runes && !gs.attach && !state.settingsOpen && !cx.learnFor && !cx.detailsOpen && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) cycleCh(e.key === 'ArrowLeft' ? -1 : 1)
 }
 onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
@@ -96,12 +111,13 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     </div>
     <div v-if="route.query.swatches" class="col scroll"><CondSwatches /></div>
     <div v-else class="col relative-position">
-      <VariantA :key="char + lvl" />
+      <VariantA :key="char + lvl + chV" />
     </div>
     <StepDialog v-if="state.picking || state.petChoice" />
     <RippleDialog />
     <QuickStart />
-    <GearSwitcher :current="gearV" @cycle="cycleGear" />
+    <ChSwitcher :current="chV" @cycle="cycleCh" />
+    <LearnDialog v-if="cx.learnFor" :key="cx.learnFor" />
     <ItemPicker v-if="gs.picker" :key="JSON.stringify(gs.picker)" />
     <ItemDialog />
     <AttachSpells />

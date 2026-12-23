@@ -15,6 +15,12 @@ import GearTabB from '../gear-prototype/GearTabB.vue'
 import GearTabC from '../gear-prototype/GearTabC.vue'
 import { gs, fullName, cat, isWearable, toggleWorn, bulkOf } from '../gear-prototype/gear.js'
 import BulkVal from '../gear-prototype/BulkVal.vue'
+// #669 choices prototype
+import { cx, subDef, subVal } from '../choices-prototype/choices.js'
+import LearnedCard from '../choices-prototype/LearnedCard.vue'
+import DetailsTab from '../choices-prototype/DetailsTab.vue'
+import FeatSubInline from '../choices-prototype/FeatSubInline.vue'
+import { elsewhereTodos } from '../choices-prototype/choices.js'
 // #668: held and worn gear that isn't a weapon, armor or shield, under a closed-by-default expansion on each tab
 const carriedGear = () => state.gear.filter((g) => !notCarried(g) && !g.unsupported)
 const otherHeld = computed(() => carriedGear().filter(isHeldItem))
@@ -36,6 +42,7 @@ const e = engine
         <q-badge v-if="t === 'Feats' && (todos.length || issues.length)" color="warning" text-color="black" floating>{{ todos.length + issues.length }}</q-badge>
         <q-badge v-if="t === 'Pets' && petTodos.length" color="warning" text-color="black" floating>{{ petTodos.length }}</q-badge>
         <q-badge v-if="t === 'Details' && state.diffs.length" color="warning" text-color="black" floating>{{ state.diffs.length }}</q-badge>
+        <q-badge v-if="t === 'Spells' && elsewhereTodos.some((x) => x.kind === 'spells')" color="warning" text-color="black" floating>{{ elsewhereTodos.filter((x) => x.kind === 'spells').length }}</q-badge>
       </q-tab>
     </q-tabs>
     <q-separator />
@@ -75,10 +82,11 @@ const e = engine
         <div class="cc-card q-mt-sm text-caption text-grey-5">AC {{ e.byKey.ac.value }}: tap the AC tile for the breakdown.</div>
       </q-tab-panel>
       <q-tab-panel name="Gear" class="q-pa-sm"><GearTabB v-if="gs.variant === 'B'" /><GearTabC v-else-if="gs.variant === 'C'" /><GearTabA v-else /></q-tab-panel>
-      <q-tab-panel name="Spells" class="q-pa-sm"><SpellsRoot /></q-tab-panel>
+      <q-tab-panel name="Spells" class="q-pa-sm"><LearnedCard v-if="cx.variant === 'C'" /><SpellsRoot /></q-tab-panel>
       <q-tab-panel name="Feats" class="q-pa-sm">
         <q-banner v-if="todos.length" dense rounded class="bg-warning text-black q-mb-sm">You have {{ todos.length }} unselected choices up to this level in your plan.</q-banner>
-        <q-list dense separator><q-item v-for="f in e.featList" :key="f.slot.id" clickable @click="state.picking = f.slot.id"><q-item-section>{{ f.name || '— not selected —' }}</q-item-section>
+        <q-list dense separator><q-item v-for="f in e.featList" :key="f.slot.id" clickable :class="{ 'ep-flash': cx.flash === 'sub' && subDef(f.slot) && !subVal(f.slot) }" @click="state.picking = f.slot.id"><q-item-section>{{ f.name || '— not selected —' }}<span v-if="cx.variant !== 'C' && subVal(f.slot)" class="text-grey-5 text-caption">{{ subVal(f.slot) }}</span><span v-else-if="cx.variant !== 'C' && subDef(f.slot)" class="text-warning text-caption">Choose a {{ subDef(f.slot).label.toLowerCase() }}</span></q-item-section>
+          <q-item-section v-if="cx.variant === 'C' && subDef(f.slot)" side><FeatSubInline :feat-slot="f.slot" /></q-item-section>
           <q-item-section v-if="STATUS_TEXT[slotStatus(f.slot)] && slotStatus(f.slot) !== 'todo'" side><q-chip dense color="warning" text-color="black" icon="warning">{{ STATUS_TEXT[slotStatus(f.slot)] }}</q-chip></q-item-section>
           <q-item-section side><q-chip dense outline>L{{ f.level }} {{ f.cat.replace('-', ' ') }}</q-chip></q-item-section></q-item></q-list>
       </q-tab-panel>
@@ -86,7 +94,7 @@ const e = engine
         <div class="cc-label">From feats</div><q-list dense><q-item v-for="f in e.featList.filter((x) => x.act)" :key="f.slot.id"><q-item-section>{{ f.name }}</q-item-section><q-item-section side><q-chip dense outline>{{ f.act === 'R' ? 'Reaction' : '1 action' }}</q-chip></q-item-section></q-item></q-list>
         <div class="cc-label q-mt-sm">Basic</div><div class="text-grey-5">{{ e.basic.join(' · ') }}</div>
       </q-tab-panel>
-      <q-tab-panel name="Details" class="q-pa-sm"><ReviewPanel /></q-tab-panel>
+      <q-tab-panel name="Details" class="q-pa-sm"><DetailsTab /><ReviewPanel /></q-tab-panel>
       <q-tab-panel name="Pets" class="q-pa-sm"><PetsTabA /></q-tab-panel>
       <q-tab-panel name="Conditions" class="q-pa-sm"><CondBoard /></q-tab-panel>
     </q-tab-panels>

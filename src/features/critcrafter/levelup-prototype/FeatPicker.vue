@@ -6,6 +6,9 @@ import { ref, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { state } from '../editor-prototype/store.js'
 import { candidates, requestChange, clearPick, ackPick, analysis, valNow } from './build.js'
 import { BY_NAME } from './catalog.js'
+// #669 take B: a feat's inner choice (Assurance's skill ...) is made here, in the detail pane, before the step is left.
+import { cx, subDef, setSub, SUBS } from '../choices-prototype/choices.js'
+import SubChoice from '../choices-prototype/SubChoice.vue'
 
 const props = defineProps({ id: { type: String, required: true } })
 const emit = defineEmits(['accept', 'next', 'fix', 'changed'])
@@ -52,9 +55,16 @@ function move(d) {
   if (rows.value[i]) { staged.value = rows.value[i].name; vs.value?.scrollTo(i) }
 }
 // Called by the step dialog when leaving this step (Back, Forward, Accept).
-function apply() { if (staged.value && staged.value !== initial) requestChange(sl.value, staged.value) }
+const subs = ref({}) // feat name -> answer, while this step is open
+if (initial && state.ch?.subs[`${props.id}:${initial}`]) subs.value[initial] = state.ch.subs[`${props.id}:${initial}`]
+const stagedSlot = computed(() => ({ ...sl.value, value: staged.value }))
+const needsSub = computed(() => cx.variant === 'B' && !!SUBS[staged.value])
+function apply() {
+  if (staged.value && staged.value !== initial) requestChange(sl.value, staged.value)
+  if (needsSub.value && subs.value[staged.value] && subs.value[staged.value] !== state.ch.subs[`${props.id}:${staged.value}`]) setSub(state.slots.find((s) => s.id === props.id), subs.value[staged.value])
+}
 function clear() { clearPick(sl.value) }
-defineExpose({ apply, clear, filled: computed(() => !!staged.value), canClear: computed(() => !!sl.value && !!valNow(sl.value)) })
+defineExpose({ apply, clear, filled: computed(() => !!staged.value && (!needsSub.value || !!subs.value[staged.value])), canClear: computed(() => !!sl.value && !!valNow(sl.value)) })
 function onKey(e) {
   if (e.key === '/' && document.activeElement?.tagName !== 'INPUT') { e.preventDefault(); search.value?.focus(); return }
   if (e.key === 'ArrowDown') { e.preventDefault(); move(1) } else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1) } else if (e.key === 'Enter' && staged.value) { e.preventDefault(); emit(e.shiftKey ? 'next' : 'accept') }
@@ -99,6 +109,10 @@ const statusIcon = (c) => (c.ok === true ? 'check_circle' : c.ok === false ? 'wa
             <div class="row items-baseline"><div class="text-h6 col">{{ cur.name }}</div><div v-if="isFeat" class="text-grey-5">Feat {{ cur.lvl }} · {{ cur.src }}</div></div>
             <div class="q-my-xs"><q-chip v-for="t in cur.traits" :key="t" dense outline size="sm">{{ t }}</q-chip></div>
             <div class="text-grey-4 q-mb-md">{{ cur.fx }}</div>
+            <div v-if="cx.variant === 'B' && subDef(stagedSlot)" class="cc-card q-mb-md" style="padding:10px">
+              <div class="cc-label" :class="subs[staged] ? '' : 'text-warning'">Choose: {{ subDef(stagedSlot).label }}</div>
+              <SubChoice :model-value="subs[staged] || null" :feat-slot="stagedSlot" @update:model-value="subs[staged] = $event" />
+            </div>
             <q-banner v-if="['other', 'high', 'taken'].includes(cur.status)" dense rounded class="bg-grey-9 q-mb-sm"><template #avatar><q-icon name="info" /></template>{{ cur.why }}. You can still take it; it will be flagged.</q-banner>
             <template v-if="cur.checks?.length">
               <div class="cc-label">Prerequisites at level {{ sl.level }}</div>

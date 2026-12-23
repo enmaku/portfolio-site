@@ -5,6 +5,8 @@ import RankDot from '../levelup-prototype/RankDot.vue'
 import { useQuasar } from 'quasar'
 import { state, engine, fmt, inspect, curHp, maxHp, RESTS, setLevel, slotText } from './store.js'
 import { restAll } from '../conditions-prototype/condActions.js'
+import HeaderName from '../choices-prototype/HeaderName.vue' // #669
+import LoreRows from '../choices-prototype/LoreRows.vue' // #669
 defineProps({ part: { type: String, required: true } })
 const e = engine
 const $q = useQuasar()
@@ -16,7 +18,7 @@ const open = (id) => { state.picking = id }
 <template>
   <div v-if="part === 'header'">
     <div class="row items-center no-wrap q-gutter-sm">
-      <div class="col"><div class="text-caption text-grey-6">Character name</div><div class="text-h6">Ysolde Vane</div></div>
+      <div class="col"><HeaderName /></div>
       <q-btn-group flat><q-btn dense flat icon="remove" @click="setLevel(state.level - 1)" /><q-btn dense flat no-caps :label="'Level ' + state.level" /><q-btn dense flat icon="add" @click="setLevel(state.level + 1)" /></q-btn-group>
       <q-chip dense outline label="XP 0" />
     </div>
@@ -42,11 +44,11 @@ const open = (id) => { state.picking = id }
       <q-item v-for="k in ['perc', 'init', 'spelldc', 'spellatk', 'classdc']" :key="k" clickable dense @click="inspect(k)"><q-item-section side class="ep-num"><CondNum :row="e.byKey[k]">{{ e.byKey[k].flat ? e.byKey[k].value : fmt(e.byKey[k].value) }}</CondNum></q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section></q-item>
     </q-list>
   </div>
-  <q-list v-else dense class="cc-list">
+  <div v-else><q-list dense class="cc-list">
     <q-item v-for="sk in e.skills" :key="sk.key" clickable dense @click="inspect(sk.key)">
       <q-item-section avatar><RankDot :rank="sk.rank" /></q-item-section>
       <q-item-section side class="ep-num" :class="[sk.lines.some((l) => l.override) ? 'text-info' : '']"><CondNum :row="sk">{{ fmt(sk.value) }}</CondNum></q-item-section>
       <q-item-section>{{ sk.label }}</q-item-section><q-item-section side class="text-caption">{{ sk.abil }}</q-item-section>
     </q-item>
-  </q-list>
+  </q-list><LoreRows /></div>
 </template>

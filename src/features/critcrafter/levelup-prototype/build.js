@@ -8,6 +8,8 @@ import { FEATS, BY_NAME, PICKS } from './catalog.js'
 import { tally, complete, summary } from './boosts.js'
 import { SKILL_NAMES, LANGUAGES, CLASS_SKILLS, CLASS_CHOICES, CLASS_PICKS, BACKGROUND_GRANTS, classFeatLevels, skillFeatLevels, skillIncreaseLevels } from './progression.js'
 Object.assign(PICKS, CLASS_PICKS)
+// #669 choices prototype: extra plan rows (take A: spellbook, sub-choice and details steps; take B: class-features steps) and lores.
+import { cx, subVal, learnStatus, SUBS } from '../choices-prototype/choices.js'
 
 // UI state of the level-up prototype. variant: A planner + attention list, B guided level-up, C timeline + consequences.
 export const lv = reactive({ variant: 'A', guide: null, ripple: null, quick: false, focus: null, fresh: null, broke: null, retrainMode: 'ask' })
@@ -67,7 +69,26 @@ function wanted() {
     if (skillFeatLevels(cls).includes(L)) add('sf' + L, L, 'feat', 'skill-feat', 'Skill feat')
     if ([3, 7, 11, 15, 19].includes(L)) add('gf' + L, L, 'feat', 'general-feat', 'General feat')
   }
-  return out
+  return withChoiceRows(out, cls)
+}
+// #669: rows the choices prototype adds. A: "Name and details" first, a spellbook step per level before its feats, and a
+// step for each choice inside a feat right under that feat. B: one "class features" step per level (spells sit inside it).
+function withChoiceRows(out, cls) {
+  const res = []
+  const firstFeat = new Set()
+  for (const x of out) if (x.kind === 'feat' && !firstFeat.has(x.level)) { firstFeat.add(x.level); x.firstFeat = true }
+  const lastAt = new Map(out.map((x, i) => [x.level, i]))
+  out.forEach((x, i) => {
+    const L = x.level
+    if (cx.variant === 'A' && L === 1 && i === 0) res.push({ id: 'details', level: 1, kind: 'details', cat: null, label: 'Name and details', extra: {} })
+    if (cx.variant === 'B' && cls === 'Wizard' && (L === 1 ? x.id === 'b1' : (i === 0 || out[i - 1].level !== L))) res.push({ id: 'feature' + L, level: L, kind: 'feature', cat: null, label: `${cls} ${L} class features`, extra: {} })
+    if (cx.variant === 'A' && cls === 'Wizard' && x.firstFeat) res.push({ id: 'spl' + L, level: L, kind: 'spells', cat: null, label: L === 1 ? 'Spellbook: starting spells' : 'Spellbook: new spells', extra: {} })
+    res.push(x)
+    const sl = slotById(x.id)
+    if (cx.variant === 'A' && x.kind === 'feat' && sl && SUBS[valNow(sl)]) res.push({ id: 'sub:' + x.id, level: L, kind: 'sub', cat: null, label: `${valNow(sl)}: ${SUBS[valNow(sl)].label.toLowerCase()}`, extra: { grantedBy: x.id } })
+    if (cx.variant === 'A' && cls === 'Wizard' && lastAt.get(L) === i && !firstFeat.has(L)) res.push({ id: 'spl' + L, level: L, kind: 'spells', cat: null, label: 'Spellbook: new spells', extra: {} })
+  })
+  return res
 }
 // Brings the slot list in line with the choices. Kept slots keep their picks. A feat slot nothing grants any more stays,
 // flagged, if it holds a pick; other slots that no longer apply go away.
@@ -99,12 +120,21 @@ export function skillsAt(L, skip) {
   const train = (k, why) => { if (!ranks[k]) { ranks[k] = 2; from[k] = why } }
   for (const k of CLASS_SKILLS[cls]?.[0] || []) train(k, cls)
   for (const k of BACKGROUND_GRANTS[bg]?.skills || []) train(k, bg)
+  if (BACKGROUND_GRANTS[bg]?.lore) train(BACKGROUND_GRANTS[bg].lore, bg) // #669: the background's Lore is automatic
   const act = state.slots.filter((s) => s.level <= L && s.id !== skip)
   for (const s of act) if (s.kind === 'skills') for (const k of valAt(s, L) || []) train(k, `${s.label} (L${s.level})`)
+  // #669: choices inside feats that train a skill or Lore; Additional Lore rises on its own at 3, 7 and 15.
+  for (const s of act) {
+    const f = valAt(s, L); const v = s.kind === 'feat' && f && SUBS[f] && state.ch?.subs[`${s.id}:${f}`]
+    if (!v || SUBS[f].need === 'trained' || SUBS[f].kind === 'cantrip') continue
+    train(v, `${f} (L${s.level})`)
+    if (f === 'Additional Lore') ranks[v] = L >= 15 ? 8 : L >= 7 ? 6 : L >= 3 ? 4 : 2
+  }
+  for (const l of state.ch?.lores || []) train(l.name, l.from) // take C: added on the sheet
   const her = slotById('sk:her')
   if (L >= 5 && her && her.id !== skip) for (const k of her.value) if (ranks[k] === 2) ranks[k] = 4
   for (const s of act.filter((x) => x.kind === 'skill').sort((a, b) => a.level - b.level)) { const k = valAt(s, L); if (k) ranks[k] = Math.min(8, (ranks[k] || 0) + 2) }
-  return { rank: (k) => ranks[k] || 0, from: (k) => from[k] }
+  return { rank: (k) => ranks[k] || 0, from: (k) => from[k], lores: () => Object.keys(ranks).filter((k) => k.endsWith(' Lore')) }
 }
 const RANK_NAME = (r) => RANK[r]
 // What a skill, language or skill increase slot offers: { count, options: [{ name, why, note }], notes }.
@@ -115,7 +145,8 @@ export function skillOptions(sl) {
     const have = skillsAt(sl.level, sl.id)
     const cap = sl.level >= 15 ? 8 : sl.level >= 7 ? 6 : 4
     notes.push(`One skill goes up a step. Highest rank at level ${sl.level}: ${RANK_NAME(cap)}.`)
-    return { count: 1, notes, options: SKILL_NAMES.map((name) => { const r = have.rank(name); return { name, rank: r, why: r + 2 > cap ? `Already ${RANK_NAME(r)}` : '' } }) }
+    const lores = cx.variant === 'C' ? [] : have.lores() // #669: a Lore you have can take a skill increase (not in take C)
+    return { count: 1, notes, options: [...SKILL_NAMES, ...lores].map((name) => { const r = have.rank(name); return { name, rank: r, why: r + 2 > cap ? `Already ${RANK_NAME(r)}` : '' } }) }
   }
   if (sl.kind === 'langs') {
     const known = new Set(['Common', ...(anc === 'Elf' ? ['Elven'] : anc === 'Dwarf' ? ['Dwarven'] : [])])
@@ -140,6 +171,7 @@ export function skillOptions(sl) {
   }
   const got = SKILL_NAMES.filter((k) => have.rank(k))
   if (got.length) notes.push(`Already trained: ${got.map((k) => `${k} (${have.from(k) || 'skill increase'})`).join(', ')}.`)
+  if (cx.variant !== 'C' && sl.cat !== 'background') allowed = [...allowed, ...(sl.value || []).filter((k) => k.endsWith(' Lore'))] // #669: Lores added here
   return { count: Math.max(0, count), notes, options: allowed.map((name) => ({ name, rank: have.rank(name), why: have.rank(name) && !(['background', 'heritage'].includes(sl.cat) && have.from(name) === cls) ? 'Already trained' : '', note: have.from(name) === cls && ['background', 'heritage'].includes(sl.cat) ? `${cls} trains it: you get another class pick` : '' })) }
 }
 const multiDone = (s) => { const i = skillOptions(s); return i.count > 0 && s.value.filter((x) => i.options.some((o) => o.name === x && !o.why)).length >= i.count }
@@ -147,6 +179,10 @@ const multiDone = (s) => { const i = skillOptions(s); return i.count > 0 && s.va
 // Whether `value` would finish this slot (used for the slot's status and for a choice not yet applied).
 export function filled(s, value) {
   const t = { ...s, value }
+  if (s.kind === 'spells' || s.kind === 'feature') return !!learnStatus(s.level)?.done
+  if (s.kind === 'sub') { const by = slotById(s.grantedBy); return !!(by && subVal(by)) }
+  if (s.kind === 'details') return !!state.ch?.details.name
+  if (cx.variant === 'B' && s.kind === 'feat' && value && SUBS[value]) return !!state.ch?.subs[`${s.id}:${value}`] // B: the feat's own step holds its choice
   return s.kind === 'boost' ? complete(t, whoAt(s.level)) : ['skills', 'langs'].includes(s.kind) ? multiDone(t) : !!value
 }
 

@@ -6,6 +6,7 @@ import { computed, onMounted, ref } from 'vue'
 import { state, slotText, petName } from './store.js'
 import { choicesFor, petIds, openChoice, ICON, iconTint, STATUS_ICON } from '../pets-prototype/pets.js'
 import { lv, analysis, statusOf, valNow } from '../levelup-prototype/build.js'
+import { cx, subDef, subVal } from '../choices-prototype/choices.js' // #669
 const props = defineProps({ levelOnly: { type: Number, default: 0 } })
 // #663: in layouts A and C the planner also lists each pet's choices at their level (B gives each pet its own plan).
 const petRows = () => (state.petVariant === 'B' ? [] : petIds().flatMap((id) => choicesFor(id).filter((r) => r.kind !== 'name' && !r.sub)))
@@ -43,7 +44,7 @@ function tags(s) {
   const t = []
   if (s.imported) t.push('imported')
   if (s.unsupported) t.push('unsupported')
-  if (s.grantedBy) t.push(s.orphan ? 'orphaned' : 'granted')
+  if (s.grantedBy && s.kind !== 'sub') t.push(s.orphan ? 'orphaned' : 'granted')
   const r = (s.retrains || []).filter((x) => x.at <= Math.max(state.level, s.level)).slice(-1)[0]
   if (r) t.push(`retrained at L${r.at} from ${s.value}`)
   return t
@@ -58,10 +59,12 @@ function tags(s) {
           <q-tooltip v-if="lvl === 1 && laidOut && blank && !state.picking && !state.petChoice && !lv.quick" :model-value="true" no-parent-event anchor="center right" self="center left" :offset="[12, 0]" class="ep-begin bg-amber-8 text-black text-body2 text-weight-bold">Click here to begin</q-tooltip>
         </q-btn>
       </div>
-      <q-item v-for="s in state.slots.filter((x) => x.level === lvl)" :key="s.id" clickable v-ripple :class="[lvl > state.level ? 'ep-unreached' : '', lvl === lv.fresh && statusOf(s) === 'todo' ? 'ep-fresh' : '']" @click="state.picking = s.id">
+      <q-item v-for="s in state.slots.filter((x) => x.level === lvl)" :key="s.id" clickable v-ripple :class="[s.kind === 'sub' ? 'q-pl-lg' : '', lvl > state.level ? 'ep-unreached' : '', lvl === lv.fresh && statusOf(s) === 'todo' ? 'ep-fresh' : '']" @click="state.picking = s.id">
         <q-item-section>
           <q-item-label caption>{{ s.label }}<template v-for="t in tags(s)" :key="t"> · {{ t }}</template></q-item-label>
           <q-item-label>{{ slotText(s) || 'Not selected' }}</q-item-label>
+          <q-item-label v-if="cx.variant === 'C' && subDef(s) && !subVal(s)" caption class="text-amber-4">Choose a {{ subDef(s).label.toLowerCase() }} on the Feats tab</q-item-label>
+          <q-item-label v-if="cx.variant === 'B' && subDef(s) && !subVal(s)" caption class="text-warning">Choose a {{ subDef(s).label.toLowerCase() }}</q-item-label>
           <q-item-label v-if="why(s)" caption :class="statusOf(s) === 'acked' ? 'text-grey-6' : statusOf(s) === 'shaky' ? 'text-amber-3' : 'text-warning'" lines="2">{{ why(s) }}</q-item-label>
         </q-item-section>
         <q-item-section side><q-icon :name="ICONS[statusOf(s)]" :color="COLORS[statusOf(s)]" size="18px" /></q-item-section>

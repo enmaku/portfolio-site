@@ -9,6 +9,7 @@ import { choicesFor, petIds } from '../pets-prototype/pets.js'
 import FeatPicker from './FeatPicker.vue'
 import PickerModal from '../editor-prototype/PickerModal.vue'
 import PetChoiceDialog from '../pets-prototype/PetChoiceDialog.vue'
+import ChoicePanel from '../choices-prototype/ChoicePanel.vue' // #669
 
 const before = snapshot()
 const outer = state.batching // a guided level-up (take B) keeps its own single history entry
@@ -25,7 +26,7 @@ const items = computed(() => [...state.slots.filter((s) => s.level === level.val
 const index = computed(() => items.value.findIndex((x) => keyOf(x) === keyOf(current.value)))
 const slot = computed(() => !state.petChoice && state.slots.find((s) => s.id === state.picking))
 const row = computed(() => state.petChoice && choicesFor(state.petChoice.pet).find((r) => r.key === state.petChoice.key))
-const panelType = computed(() => (state.petChoice ? PetChoiceDialog : ['feat', 'pick'].includes(slot.value?.kind) ? FeatPicker : PickerModal))
+const panelType = computed(() => (state.petChoice ? PetChoiceDialog : ['feat', 'pick'].includes(slot.value?.kind) ? FeatPicker : ['spells', 'feature', 'sub', 'details'].includes(slot.value?.kind) ? ChoicePanel : PickerModal))
 const title = computed(() => {
   if (row.value) return `${row.value.level > 1 ? 'Level ' + row.value.level + ' · ' : ''}${petName(row.value.pet)} · ${row.value.label}`
   return slot.value ? `Level ${slot.value.level} · ${slot.value.label}` : ''

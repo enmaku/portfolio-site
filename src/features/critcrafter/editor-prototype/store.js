@@ -15,6 +15,7 @@ export const RANK_LETTER = { 0: 'U', 2: 'T', 4: 'E', 6: 'M', 8: 'L' }
 // #664: the slot progression, catalogue, prerequisite checks and change pipeline live in the level-up prototype.
 import { lv, progression, syncGrants, valAt, analysis, statusOf, candidates, scoresAt, whoAt, skillsAt, requestChange, clearPick, ackPick, changeLevel, startGuide, flagged, open } from '../levelup-prototype/build.js'
 import { tally, summary } from '../levelup-prototype/boosts.js'
+import { choiceText } from '../choices-prototype/choiceText.js'
 // A nickname (#668) replaces the item's name wherever it is shown; the item itself, and its real name, stay as they are.
 export function shown(g) { return g.nick || g.name }
 function fill(slots, vals, imported) {
@@ -36,7 +37,9 @@ export const state = reactive({ preset: 'levelup', level: 5, slots: [], override
   // #663 pets prototype: each pet's build record (build data, on the Editor character) and the UI state of the variants.
   pets: {}, petVariant: 'A', petFocus: 'self', petChoice: null, petBuilder: null,
   // #664: true while a guided level-up runs, so its picks don't each make an undo entry (the whole level-up is one).
-  batching: false, batchLabels: [] })
+  batching: false, batchLabels: [],
+  // #669 choices prototype: feat sub-choices, spells learned per level, lores, character details (choices-prototype/choices.js)
+  ch: null })
 
 export function loadPreset(name) {
   state.preset = name
@@ -94,10 +97,11 @@ export function loadPreset(name) {
 
 // #666: play actions (conditions, HP, rests) share the undo stack with edits (#661), so the snapshot carries them.
 // #664: the whole slot list and the level (granted slots come and go; level changes are undoable).
-function snap() { return JSON.stringify({ s: state.slots, L: state.level, o: state.overrides, c: state.conds, h: [state.hpCur, state.hpTemp, state.petHp], p: state.pets, g: [state.gear, state.money, state.abp] }) }
+function snap() { return JSON.stringify({ s: state.slots, L: state.level, o: state.overrides, c: state.conds, h: [state.hpCur, state.hpTemp, state.petHp], p: state.pets, g: [state.gear, state.money, state.abp], x: state.ch }) }
 export const snapshot = snap
 export function restore(j) {
-  const { s, L, o, c, h, p, g } = JSON.parse(j)
+  const { s, L, o, c, h, p, g, x } = JSON.parse(j)
+  if (x) state.ch = x // #669 choices prototype
   if (g) [state.gear, state.money, state.abp] = g
   state.conds = c; [state.hpCur, state.hpTemp, state.petHp] = h; state.pets = p
   state.slots = s; state.level = L
@@ -386,7 +390,11 @@ export const engine = computed(() => {
 // #664: the old store API, answered by the level-up prototype.
 export function optionsFor(sl) { return candidates(sl) }
 export function slotStatus(sl) { const st = statusOf(sl); return st === 'acked' ? 'ok' : st }
-export function slotText(sl) { const v = valAt(sl, Math.max(state.level, sl.level)); return sl.kind === 'boost' ? summary(tally(sl, whoAt(sl.level), v || {}).boosts) : Array.isArray(v) ? v.join(', ') : v || '' }
+export function slotText(sl) {
+  // #669 choices prototype rows and feats with a choice inside them
+  const x = choiceText(sl); if (x !== null) return x
+  const v = valAt(sl, Math.max(state.level, sl.level)); return sl.kind === 'boost' ? summary(tally(sl, whoAt(sl.level), v || {}).boosts) : Array.isArray(v) ? v.join(', ') : v || ''
+}
 export const issues = flagged
 export const todos = open
 export const STATUS_TEXT = { unmet: 'Prerequisite not met', unchecked: 'Prerequisite not checked', unsupported: 'Unsupported (kept as imported)', todo: 'Choose', shaky: 'Leans on a flagged choice', 'orphan-empty': 'No longer granted' }
