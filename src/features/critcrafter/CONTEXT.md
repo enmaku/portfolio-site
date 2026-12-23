@@ -18,7 +18,7 @@ _Avoid_: Computing bonuses client-side; offline or PWA caching in v1.
 
 ### Desktop editor
 
-The planned desktop-layout CritCrafter surface: a full PF2e character creator (create, level up, edit, import a **Pathbuilder export**, produce Pathbuilder-compatible JSON), not a Pathbuilder add-on. Remaster only; MVP content boundary is Player Core and Player Core 2 plus GM Core variant rules, levels 1 to 20, no homebrew. Content outside the boundary that arrives by import is kept as an **Unsupported entry**. Stores pet data Pathbuilder does not export. Decisions: [desktop editor map](https://github.com/enmaku/portfolio-site/issues/639).
+The planned desktop-layout CritCrafter surface: a full PF2e character creator (create, level up, edit, import a **Pathbuilder export**, produce Pathbuilder-compatible JSON), not a Pathbuilder add-on. Remaster only; MVP content boundary is Player Core and Player Core 2, GM Core variant rules, and every remastered class (with its features, class feats and focus spells) and every remastered ancestry (with its heritages and ancestry feats) wherever published, levels 1 to 20, no homebrew. Ships as one release once the whole boundary is supported. Content outside the boundary that arrives by import is kept as an **Unsupported entry**. Stores pet data Pathbuilder does not export. Decisions: [desktop editor map](https://github.com/enmaku/portfolio-site/issues/639).
 
 _Avoid_: Calling it the viewer; describing it as a Pathbuilder extension or sync.
 
