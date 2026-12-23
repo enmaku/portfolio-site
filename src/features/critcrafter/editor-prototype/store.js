@@ -176,7 +176,7 @@ function fitShield() {
 }
 export function toggleGrip(g) { g.grip = g.grip === 1 ? 2 : 1; if (g.on) enforceHands(g) }
 export function toggleEquip(g) {
-  if (isWeapon(g)) { g.on = !g.on; if (g.on) { if (g.in === 'stash') g.in = null; enforceHands(g) } return }
+  if (isWeapon(g)) { g.on = !g.on; if (g.on) { g.in = null; enforceHands(g) } return } // drawing takes it out of its container or the stash
   if (g.kind === 'armor' && !g.on) state.gear.filter((a) => a.kind === 'armor').forEach((a) => (a.on = false))
   if (g.kind === 'shield') { const was = g.on; state.gear.filter((a) => a.kind === 'shield').forEach((a) => { a.on = false; a.raised = false }); g.on = !was; if (g.on) fitShield(); return }
   if (g.kind === 'armor' && g.on) return // always wearing something: clothing is the fallback
