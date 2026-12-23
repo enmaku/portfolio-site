@@ -5,7 +5,8 @@
 // down) or added free (loot, gifts), how many, and where it goes.
 import { ref, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { state } from '../editor-prototype/store.js'
-import { CATALOG, CATS, money, bulkText } from './gearData.js'
+import { CATALOG, CATS, money } from './gearData.js'
+import BulkVal from './BulkVal.vue'
 import { gs, addItem, coinsCp, containers } from './gear.js'
 
 const t0 = performance.now()
@@ -108,7 +109,7 @@ onMounted(() => { window.addEventListener('keydown', onKey); nextTick(() => sear
           <template v-if="cur">
             <div class="row items-baseline"><div class="text-h6 col">{{ cur.name }}</div><div class="text-grey-5">Item {{ cur.lvl }} · {{ cur.src }}</div></div>
             <div class="q-my-xs"><q-chip v-if="cur.rarity !== 'common'" dense size="sm" color="deep-purple-4" text-color="white">{{ cur.rarity }}</q-chip><q-chip v-for="t in cur.traits" :key="t" dense outline size="sm">{{ t }}</q-chip></div>
-            <div class="row q-gutter-md text-grey-4 q-mb-sm"><span>Price {{ money(cur.price) }}</span><span>Bulk {{ bulkText(cur.bulk) }}</span><span v-if="cur.usage">Usage: {{ cur.usage }}</span><span v-if="cur.weapon">{{ cur.weapon.hands }} hand{{ cur.weapon.hands > 1 ? 's' : '' }} · 1{{ cur.weapon.die }} {{ cur.weapon.type }}</span><span v-if="cur.armor">AC +{{ cur.armor.ac }} · Dex cap {{ cur.armor.dexCap }}</span><span v-if="cur.shield">AC +{{ cur.shield.ac }} raised · Hardness {{ cur.shield.hardness }}</span></div>
+            <div class="row q-gutter-md text-grey-4 q-mb-sm"><span>Price {{ money(cur.price) }}</span><span>Bulk <BulkVal :v="cur.bulk" /></span><span v-if="cur.usage">Usage: {{ cur.usage }}</span><span v-if="cur.weapon">{{ cur.weapon.hands }} hand{{ cur.weapon.hands > 1 ? 's' : '' }} · 1{{ cur.weapon.die }} {{ cur.weapon.type }}</span><span v-if="cur.armor">AC +{{ cur.armor.ac }} · Dex cap {{ cur.armor.dexCap }}</span><span v-if="cur.shield">AC +{{ cur.shield.ac }} raised · Hardness {{ cur.shield.hardness }}</span></div>
             <div v-if="cur.weapon?.traits.length" class="text-caption text-grey-5 q-mb-sm">{{ cur.weapon.traits.join(', ') }}</div>
             <div class="text-grey-4 q-mb-md">{{ cur.fx }}</div>
             <div v-if="cur.staff || cur.wand" class="text-caption text-grey-5 q-mb-md"><q-icon name="auto_fix_high" class="q-mr-xs" />Spells: {{ (cur.staff || cur.wand).spells.map((x) => x.n).join(', ') }}. {{ gs.staffMode === 'auto' ? 'Carrying it adds it as a spellcasting source on the Spells tab.' : 'Once added, it can be added as a spellcasting source from its item details.' }}</div>

@@ -97,10 +97,10 @@ export const bulk = computed(() => {
   const coins = Math.floor(coinCount() / 1000) * 10
   const t = items + coins
   const str = engine.value.mods.Str
-  return { total: Math.floor(t / 10), lights: t % 10, coins: coins / 10, enc: 5 + str, max: 10 + str, str }
+  return { total: t / 10, coins: coins / 10, enc: 5 + str, max: 10 + str, str }
 })
-export const encumbered = computed(() => bulk.value.total > bulk.value.enc)
-export const overMax = computed(() => bulk.value.total > bulk.value.max)
+export const encumbered = computed(() => Math.floor(bulk.value.total) > bulk.value.enc) // leftover light items round down
+export const overMax = computed(() => Math.floor(bulk.value.total) > bulk.value.max)
 export const bulkOf = (it) => carriedTenths(it) / 10
 void rollup
 
@@ -201,7 +201,7 @@ watch(() => [gs.staffMode, state.gear.map((g) => g.uid).join(), state.gear.filte
 // Crossing the limit adds Encumbered (marked as from Bulk); going back under takes it away. It can still be removed by hand.
 watch(encumbered, (on) => {
   const has = state.conds.self.some((c) => c.id === 'encumbered')
-  if (on && !has) { state.conds.self = [...state.conds.self, { id: 'encumbered', auto: 'Bulk' }]; state.notice = `Encumbered: carrying ${bulk.value.total} Bulk, limit ${bulk.value.enc}` }
+  if (on && !has) { state.conds.self = [...state.conds.self, { id: 'encumbered', auto: 'Bulk' }]; state.notice = `Encumbered: carrying ${Math.round(bulk.value.total * 10) / 10} Bulk, limit ${bulk.value.enc}` }
   if (!on && has) state.conds.self = state.conds.self.filter((c) => !(c.id === 'encumbered' && c.auto))
 })
 

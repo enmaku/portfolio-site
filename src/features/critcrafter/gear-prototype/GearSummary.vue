@@ -4,6 +4,7 @@
 import { ref } from 'vue'
 import { state } from '../editor-prototype/store.js'
 import { bulk, encumbered, overMax, investedCount, INVEST_LIMIT, setCoins, setAbp, coinsCp, money } from './gear.js'
+import BulkVal from './BulkVal.vue'
 defineProps({ inline: Boolean })
 const edit = ref(null)
 const openCoins = () => { edit.value = { ...state.money } }
@@ -13,9 +14,9 @@ const openCoins = () => { edit.value = { ...state.money } }
     <div :class="inline ? 'col' : ''">
       <div class="row items-baseline">
         <span class="cc-label q-mr-sm" style="margin:0">Bulk</span>
-        <b class="text-h6" :class="overMax ? 'text-negative' : encumbered ? 'text-warning' : ''">{{ bulk.total }}<span v-if="bulk.lights" class="text-body2">; {{ bulk.lights }} L</span></b>
+        <b class="text-h6" :class="overMax ? 'text-negative' : encumbered ? 'text-warning' : ''"><BulkVal :v="bulk.total" /></b>
         <span class="text-grey-5 q-ml-sm">encumbered over {{ bulk.enc }} · max {{ bulk.max }}</span>
-        <q-icon name="info" size="16px" class="q-ml-xs text-grey-6"><q-tooltip max-width="320px">Limits are 5 and 10 plus your Strength modifier ({{ bulk.str >= 0 ? '+' : '' }}{{ bulk.str }}). Ten light items make 1 Bulk; 1,000 coins make 1 Bulk{{ bulk.coins ? ` (yours: ${bulk.coins})` : '' }}. A worn backpack ignores its first 2 Bulk; an extradimensional container's contents don't count. Items not carried don't count.</q-tooltip></q-icon>
+        <q-icon name="info" size="16px" class="q-ml-xs text-grey-6"><q-tooltip max-width="320px">Limits are 5 and 10 plus your Strength modifier ({{ bulk.str >= 0 ? '+' : '' }}{{ bulk.str }}). A light item is 0.1 Bulk, and a leftover fraction rounds down against the limits; 1,000 coins make 1 Bulk{{ bulk.coins ? ` (yours: ${bulk.coins})` : '' }}. A worn backpack ignores its first 2 Bulk; an extradimensional container's contents don't count. Items not carried don't count.</q-tooltip></q-icon>
       </div>
       <div class="row no-wrap q-mt-xs" style="height:8px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.08)">
         <div :style="{ width: Math.min(100, (Math.min(bulk.total, bulk.enc) / bulk.max) * 100) + '%', background: 'var(--q-primary)' }" />

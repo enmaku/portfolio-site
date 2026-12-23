@@ -171,4 +171,11 @@ export function money(cp) {
   const g = Math.floor(cp / 100); const s = Math.floor((cp % 100) / 10); const c = cp % 10
   return [g && `${g.toLocaleString()} gp`, s && `${s} sp`, c && `${c} cp`].filter(Boolean).join(' ') || '0 gp'
 }
-export const bulkText = (b) => (b === 0 ? '—' : b < 1 ? (Math.round(b * 10) === 1 ? 'L' : `${Math.round(b * 10)} L`) : Number.isInteger(b) ? String(b) : `${Math.floor(b)}; ${Math.round((b % 1) * 10)} L`)
+export const bulkText = (b) => String(Math.round(b * 10) / 10)
+// Full wording for the tooltip: the book's notation spelled out, so the decimal never needs decoding.
+export const bulkTip = (b) => {
+  const t = Math.round(b * 10), whole = Math.floor(t / 10), lights = t % 10
+  if (t === 0) return 'Negligible: doesn\'t count toward Bulk.'
+  const parts = [whole ? `${whole} Bulk` : '', lights ? `${lights} light item${lights > 1 ? 's' : ''}` : ''].filter(Boolean).join(' and ')
+  return `${bulkText(b)} Bulk: ${parts}${lights ? ' (a light item is 0.1 Bulk; ten of them make 1 Bulk)' : ''}.`
+}
