@@ -2,26 +2,34 @@
 
 Research ticket [What does CritCrafter's native character format look like?](https://github.com/enmaku/portfolio-site/issues/681),
 child of wayfinder map [#639](https://github.com/enmaku/portfolio-site/issues/639) (CritCrafter Desktop). Researched
-2026-12-23. Branch `research/native-character-format`; not for merge.
+2026-12-23; revised the same day after the owner answered the nine open questions (comments on #681; see section 13).
+Branch `research/native-character-format`; not for merge.
 
 Files:
 
 - `docs/research/native-character-format/critcrafter-character.schema.json`: the draft JSON Schema (draft 2020-12).
 - `docs/research/native-character-format/examples/`: three worked characters, all valid against the draft:
-  - `fighter-free-archetype-l10.json` is built from a real Pathbuilder capture and carries the original export.
-  - `summoner-pets-gear-abp-l7.json` shows an eidolon with attacks, a familiar with options, nested containers,
-    nicknames, attached spells, a generic wand, Not carried, custom modifiers, ABP and a third-party extension.
+  - `fighter-free-archetype-l10.json` is built from a real Pathbuilder capture. The generator reads the capture; the
+    file itself holds no Pathbuilder data.
+  - `summoner-pets-gear-abp-l7.json` shows an eidolon with attacks, a familiar with options, a swarm, nested
+    containers, nicknames, attached spells, a generic wand, Not carried, custom modifiers, ABP and a third-party
+    extension.
   - `wizard-prototype-import-l5.json` holds everything the reference prototype's `?char=import` character does,
-    including Unsupported entries, a baseline and a planned pick. It has no snapshot, to show that a snapshot is
-    optional.
+    including Unsupported entries, an unrecognised imported bag kept as a working container, a baseline and a planned
+    pick. It has no snapshot, to show that a snapshot is optional.
 - `docs/research/native-character-format/gen-examples.mjs`: builds the examples and validates them. It also checks
-  the Stat sum invariant and five files that must fail (see "Worked examples").
+  the Stat sum invariant and seven files that must fail (see "Worked examples").
 
 **The owner's ruling this works from (2026-12-23, ticket body and the map's "Format principle").** CritCrafter
 stores and shares characters in its own published, versioned, object-oriented format: the choices are the source of
 truth, plus a snapshot of the computed numbers marked as derived. Pathbuilder JSON is an optional plain export: only
 what Pathbuilder itself writes, with Pathbuilder's bugs fixed. Table state is never exported. The format holds ids and
 the user's own data, never rules text.
+
+**Owner, after the first draft (2026-12-23): the two formats are fully separate.** A user imports or exports one
+format or the other, and neither file ever contains the other. A native file (export or share copy) holds no
+Pathbuilder data: no embedded export, no Pathbuilder tuples or objects, no Pathbuilder id. A Pathbuilder export holds no
+native data.
 
 ## Short answer
 
@@ -36,21 +44,24 @@ the user's own data, never rules text.
   "choices": {                             EVERYTHING the engine reads, nothing else (hashed)
     level, variants, slots[], spellcasting.sources[], inventory{items[], money}, pets[], modifiers[], baselines[]
   },
-  "import": { source, importedAt, pathbuilderId?, originalSha256, original?, differences[] },
+  "import": { source, importedAt, differences[] },        import marks in native terms; no Pathbuilder data
   "computed": { "derived": true, engine, bundle, choicesHash, sheet{...} },   optional snapshot, numbers only
   "extensions": { "<reverse.domain>": {...} }                     third-party data, kept verbatim
 }
 ```
 
 - Every pick is a **ref** `{id, name}`. The `id` is a rules-bundle id `<category>:<slug>` and `name` is the display
-  fallback. An Unsupported entry is `{name, unsupported: {from, raw, pinned?}}` instead.
+  fallback. An Unsupported entry is `{name, unsupported: {kind, category?, level?, option?, sourceBook?, pinned?}}`
+  instead: described in native terms, never as a Pathbuilder tuple.
 - **Slots** follow the #657 selections-by-slot record. Their ids are deterministic and, for feats, follow Foundry's
   `<group>-<level>` names.
 - The **computed snapshot** reuses the viewer's `Stat {value, breakdown[]}` shape. It counts as fresh only when its
   `choicesHash` is the SHA-256 of the canonical (RFC 8785) `choices` *and* its bundle equals `rules.bundle`.
 - **Table state has no field anywhere.** Unknown fields are ignored on read. Third parties get `extensions`.
+- **Pets of every kind are full typed records**, swarms and hordes included. **`held` is persistent loadout.**
 - **Plain Pathbuilder export:** the bug fixes from the export-conventions research survive. Its extensions do not:
-  no trailing `{"display"}` objects, no `eidolons[]`, `constructs[]` or `followers[]`, no `build.critcrafter`.
+  no trailing `{"display"}` objects, no `eidolons[]`, `constructs[]` or `followers[]`, no `build.critcrafter`, no
+  swarms or hordes, familiar options bare.
 
 ## Method and sources
 
@@ -202,13 +213,12 @@ These came from one web search (snippets only). Nothing from them is used in the
 | `meta` | name, timestamps, `generator` | Who wrote the file. The name is user data. |
 | `details` | descriptive free text | No effect on numbers; any string key allowed. |
 | `choices` | the selections record | The source of truth; hashed. |
-| `import` | provenance, the original export, the import-differences list | Outside the hash: it is a record of what happened, not input. |
+| `import` | that the character was imported, when, and the import-differences list and warnings, in native terms | Outside the hash: it is a record of what happened, not input. Holds no Pathbuilder data. |
 | `computed` | the derived snapshot | Optional; marked `derived: true`. |
 | `extensions` | third-party data by reverse-domain key | A safe place for other tools. CritCrafter keeps it verbatim and drops any other unknown key on re-save. |
 
 **What lives inside `choices` and what does not.** Variants, custom modifiers and baselines are inside, because the
-engine reads them and a change to any of them must make the snapshot stale. The import-differences list and the
-original export are outside.
+engine reads them and a change to any of them must make the snapshot stale. The import-differences list is outside.
 
 ## 3. Choices
 
@@ -222,10 +232,13 @@ original export are outside.
     an id ever goes missing.
   - `selections` holds the choices made inside an entry (the skill for Assurance, the cantrip for Adapted Cantrip),
     keyed by the entry's choice-set flag as Foundry's `rulesSelections` is [foundry].
-  - `option` keeps an unmapped Pathbuilder feat option (tuple element 1) verbatim.
+  - `option` keeps an imported sub-choice that could not be mapped to `selections`, as free text.
   - `status: "unresolved"` is a migration result: the entry is kept and flagged until the user replaces it.
-- **`unsupportedRef`:** `{name, unsupported: {from: "pathbuilder", raw, pinned?}}`.
-  - `raw` is the source's own data, verbatim (a tuple or an object). It is written back unchanged on export (#657).
+- **`unsupportedRef`:** `{name, unsupported: {kind, category?, level?, option?, sourceBook?, pinned?}}`.
+  - The entry is described in native terms: its `kind` (feat, spell, item, ...), its category in words (`Skill Feat`),
+    level, sub-choice and book. **No Pathbuilder tuple or object is kept** (owner: the formats are fully separate). This
+    replaces #657's "keep the raw tuple": a Pathbuilder export rebuilds the entry's row from these fields, and the item's
+    quantity and location come from the inventory record as for any item.
   - `pinned[]` holds the entry's numbers taken from the import (`{stat, amount, type}`). They show as "from import
     (unverified)" lines.
 - A ref is exactly one of the two. The schema rejects an `id` together with `unsupported`.
@@ -236,7 +249,7 @@ original export are outside.
   meaningless to a third-party reader.
 - Names alone: unstable, as the remaster renames show (Pathbuilder's problem).
 
-`<category>:<slug>` is readable, and renames go through the alias table either way. Owner question 1.
+`<category>:<slug>` is readable, and renames go through the alias table either way. **Owner: `<category>:<slug>`.**
 
 ### 3.2 Slots
 
@@ -291,7 +304,8 @@ The record is `spellcasting.sources[]`, one per class, archetype, custom or unsu
 - **Slot table:** `slotModifiers: {"<rank>": n}` is the per-rank custom modifier, and also how slots at a rank the
   table lacks get added.
 - **Custom sources:** `slots`, `charges`, and `spells: [{spell, rank}]`.
-- **Unsupported:** `unsupported.raw` is the Pathbuilder caster object verbatim.
+- **Unsupported:** the imported caster described natively: `type`, `tradition`, `ability`, `proficiency` (rank),
+  `slots`, and its lists (spells outside the boundary as unsupported refs). No Pathbuilder caster object is kept.
 
 What is not stored:
 
@@ -303,21 +317,24 @@ What is not stored:
 ### 3.5 Inventory
 
 The record is `inventory.items[]`, a flat list, plus `money {pp, gp, sp, cp}` (lossless, [capture]). Each item is
-`{uid, item: ref, qty, in, worn?, held?, invested?, nickname?, runes?, material?, spells?, imported?}`.
+`{uid, item: ref, qty, in, worn?, held?, invested?, nickname?, runes?, material?, spells?, container?, imported?}`.
 
 - **`in`:**
   - `null`: carried loose, worn or held;
   - a container item's `uid`: inside it. Containers nest by parent id, as in Foundry's `containerId` [foundry].
   - `"not-carried"`: the prototype's Not carried section (`stash`), which counts no Bulk. The uid `not-carried` is
     reserved.
+- **`container: true`** marks a structural container whose item the bundle does not know as one: an imported bag with
+  an unrecognised name, or an Unsupported item that held things. Items whose `in` names it stay inside it. **A user's
+  bag is never dropped or emptied** (owner); the import lists a warning.
 - **Rules the schema enforces:**
   - an **invested item is never inside a container** (owner, #677);
   - a not-carried item is not worn, held or invested [proto `moveItem`].
 - **`worn`** is build data: AC, investment and the worn-backpack Bulk rule depend on it, and the owner ruled worn body
   armor build data on #676.
-- **`held`** (0, 1 or 2 hands) is the *saved loadout* a table session starts from. Live hand changes stay table state.
-  The ticket lists held state, the prototype holds it (`on`, `grip`), and #661 lists equip toggles as table state.
-  Owner question 2.
+- **`held`** (0, 1 or 2 hands) is part of the character's loadout and **persistent**: it is saved with the character
+  and kept across sessions, not only a session-start default (owner). This settles the tension with #661's list and
+  `CONTEXT.md`'s "equip toggles": what is held is character data, like what is worn.
 - **`invested`** is meaningful only on items with the Invested trait, which is where Pathbuilder's flag is wrong
   [capture].
 - **`nickname`** replaces the shown name everywhere and leaves the item untouched [proto `shown()`, `setNick`]. It is
@@ -339,7 +356,8 @@ The record is `inventory.items[]`, a flat list, plus `money {pp, gp, sp, cp}` (l
 The record is `pets[]`. Each pet is `{key, kind, name?, grantedBy?, equipment[], unsupported?, imported?}` plus a
 block for its kind. The kinds are `animalCompanion`, `familiar`, `eidolon`, `construct`, `follower`, `swarm` and
 `horde`, the viewer's own kinds [main `sheet.schema.json` `pet.kind`]. Constructs and followers are first-class kinds
-(owner, #677).
+(owner, #677). **Swarms and hordes are full pets like any other** (owner, #681): typed kinds with their own blocks, not
+name-only. An out-of-boundary pet's `unsupported` holds only the granting feature's name and book.
 
 | Kind | Block | Notes |
 | --- | --- | --- |
@@ -347,8 +365,9 @@ block for its kind. The kinds are `animalCompanion`, `familiar`, `eidolon`, `con
 | familiar | `specific`, `form`, `abilities[{ability, option}]` | `option` is the native form of `"Ability (Option)"` (owner, #677): Skilled takes a skill id, Fast Movement a speed, Resistance two damage types. Abilities are re-chosen daily and are build data (#663). |
 | eidolon | `type`, `preset`, `size`, `boosts{"5","10","15","20"}`, `transcendence`, `attacks[{role, name, damageType, option}]` | Eidolon attacks are modelled (owner, #677). Evolution feats stay in class feat slots (#663). |
 | construct | none beyond the common fields | Its modifications are class choice slots; its tier comes from feats. |
-| follower | `type` | Out-of-boundary followers keep `unsupported.raw` and show no numbers (#663). |
-| swarm, horde | none | Only an optional name; everything else derives from feats. |
+| follower | `type` | Out-of-boundary followers keep their choices and show no numbers (#663). |
+| swarm | `swarm: {creature, form, abilities[{ability, option}]}` | Swarmkeeper. Choices come from the archetype's hand-authored pet table; the shape mirrors the familiar's. Numbers in the snapshot like any pet. |
+| horde | `horde: {creature, form, abilities[{ability, option}]}` | Necrologist undead horde. Same shape as the swarm. |
 
 **The Pets map's stored answers map one to one** onto this record (SPEC "Pet answers"):
 
@@ -375,15 +394,21 @@ So the one-time copy of viewer answers on import (#650) is mechanical.
 
 ### 3.8 Import provenance
 
-`import` holds:
+`import` holds only:
 
-- `source`, `importedAt`, and `pathbuilderId` (when imported by id);
-- `originalSha256`;
-- `original`: the export verbatim, read-only, for diffing and re-import (#657);
-- `differences[]`: `{what, engine, imported, note}`, the prototype's import-differences list, which also records
-  import fallbacks.
+- `source` (`pathbuilder`) and `importedAt`;
+- `differences[]`: `{what, level, engine, imported, note}`, the prototype's import-differences list plus import
+  warnings (an unrecognised container, an Unsupported entry). `what` is a stat key, slot id, item uid or short label;
+  `engine` and `imported` are plain numbers or strings, never copied export structures.
 
-The share-key copy should leave out `original`; owner question 5.
+Import marks (`imported` with confidence and note) stay on slots, items, sources and pets, and baselines stay in
+`choices.baselines`, because none of them embeds Pathbuilder data.
+
+**Removed (owner):** `import.original` (the embedded export), `originalSha256`, `pathbuilderId`, and Unsupported
+entries' `raw`. **Open item:** where, if anywhere, the original export is kept for the import-differences list and for
+re-import. It cannot be inside the native file. Candidates for the spec: nowhere (differences are computed once at
+import and stored as above; re-import means importing again); or a private, non-exported sidecar document beside the
+synced character (`users/{uid}/characterImports/{id}`), never part of any native file or share copy.
 
 ### 3.9 What the prototype holds, field by field
 
@@ -392,14 +417,14 @@ The share-key copy should leave out `original`; owner question 5.
 | `state.level`, `state.slots[]` (`id`, `level`, `kind`, `cat`, `value`, `imported`, `ack`, `grantedBy`, `unsupported`) | `choices.level`, `choices.slots[]` (`cat` is derived from the id) |
 | boost slot `{anc, bg, bgFree, cls, free, altAncestry}` | `boostPicks` |
 | `state.overrides[] {stat, delta}` | `choices.modifiers[]`, keyed by stat key |
-| `state.diffs[]` | `import.differences[]` |
+| `state.diffs[]` | `import.differences[]` (plain values) |
 | `state.abp`, `state.variants` | `choices.variants` |
 | `state.options.attachSpells` | **not in the character**: a per-user editor option (fog: where editor options live) |
 | `sp.casters[]`: wizard (`book`, `prep`, `cantrips`), sorcerer (`rep`, `sig`), unsupported (`readonly`), custom (`kind`, `charges`, `spells`), `adj`, `slots` | `spellcasting.sources[]` (`spellbook`, `prepared`, `cantrips`, `repertoire`, `signature`, `unsupported`, `charges`, `spells`, `slotModifiers`, `slots`) |
 | item-derived casters (`fromItem`, `fromWands`) | derived from `inventory` |
 | `sp.focus`, `sp.innate` | derived from slots |
 | `sp.used` (cast marks, focus, innate, charges) | table state, excluded |
-| `state.gear[]`: `uid`, `id`, `name`, `qty`, `in` (`stash`), `worn`, `invested`, `nick`, `runes {pot, str, props}`, `magic`, `unsupported`, `imported`, `on`, `grip` | `inventory.items[]`: `uid`, `item`, `qty`, `in` (`not-carried`), `worn`, `invested`, `nickname`, `runes`, `spells`, unsupported ref, `imported`, `held` |
+| `state.gear[]`: `uid`, `id`, `name`, `qty`, `in` (`stash`), `worn`, `invested`, `nick`, `runes {pot, str, props}`, `magic`, `unsupported`, `imported`, `on`, `grip` | `inventory.items[]`: `uid`, `item`, `qty`, `in` (`not-carried`), `worn`, `invested`, `nickname`, `runes`, `spells`, unsupported ref, `imported`, `held` (persistent; `grip` is the hand count) |
 | shield `raised`, `hp` | table state, excluded |
 | `state.money` | `inventory.money` |
 | `state.pets`: companion (`animal`, `incredible`, `spec`), familiar (`form`, `abilities`, `skilled`, `fastSpeed`, `resist`), eidolon (`type`, `preset`, `boosts`, `evolutions`), follower (`type`, `tier`, `unsupported`) | `pets[]` (`evolutions` are class feat slots; `tier` is derived) |
@@ -448,14 +473,13 @@ Excluded explicitly:
 
 - current HP, temp HP and shield HP;
 - a shield raised;
-- live hand changes;
 - slot, focus, innate and charge use;
 - consumed counts;
 - conditions;
 - pets' current HP.
 
-Prepared spells, inventory quantity, worn items and investment are build data and are in the format (#661 points 5
-and 6, #676 ruling).
+Prepared spells, inventory quantity, worn and held items and investment are build data and are in the format (#661
+points 5 and 6, #676 ruling, owner on #681 for held).
 
 ## 6. Versioning and migration
 
@@ -475,7 +499,8 @@ and 6, #676 ruling).
   2. On a miss, the ref keeps its id and name and gets `status: "unresolved"`. It is never dropped (#657). It is
      listed in Needs attention until the user picks a replacement.
   3. `rules.bundle` is updated on save.
-  - The alias table also maps Pathbuilder display names (`Energy Resistant - Fire`) to ids for import [rune].
+  - The alias table also maps Pathbuilder display names (`Energy Resistant - Fire`) to ids for import [rune]. It lives in
+    the bundle, so no Pathbuilder name enters the character.
 - **Forward compatibility for third parties:** `extensions`, the always-present `name` on refs, and `computed`.
 
 ## 7. Licensing
@@ -484,9 +509,8 @@ and 6, #676 ruling).
   - content ids and entry names;
   - the user's own data (name, nickname, details, notes);
   - computed numbers with Breakdown labels.
-- **It never carries rules text,** descriptions, rule elements or images. An Unsupported entry's `raw` is what
-  Pathbuilder exported for the user's own character: names and numbers, no text. Holding ids changes nothing about
-  the bundle's licence obligations (#660).
+- **It never carries rules text,** descriptions, rule elements or images, **and no Pathbuilder data** (owner). Holding
+  ids changes nothing about the bundle's licence obligations (#660).
 - Deity names and other proper nouns in a character are the user's data. #660 only excluded deity *lists* from the
   bundle.
 - Not legal advice.
@@ -500,10 +524,11 @@ and 6, #676 ruling).
   readable cross-origin.
 - **`$id`:** the draft uses the GitHub blob URL, as `sheet.schema.json` does today. Switch it to the served URL once
   that exists.
-- **Name:** "CritCrafter character format". Format id `critcrafter-character`; suggested file extension
-  `.critcrafter.json`.
-- **Licence for the schema itself:** CC0-1.0 recommended, so any tool may implement it without conditions. This is
-  separate from the ORC/OGL notices on the rules tables (#660); the repo has no licence file today. Owner question 3.
+- **Name (owner: as drafted):** "CritCrafter character format". Format id `critcrafter-character`, served at
+  `/critcrafter/schema/character/v1.json`, files named `*.critcrafter.json`.
+- **Licence for the schema itself (owner): CC0-1.0**, so any tool may implement it without conditions. This is separate
+  from the ORC/OGL notices on the rules tables (#660); the repo has no licence file today, so the published schema
+  carries its own CC0 notice.
 
 ## 9. Mapping to and from the plain Pathbuilder export
 
@@ -523,8 +548,9 @@ and 6, #676 ruling).
 | Armor and shield nicknames in `display` | **dropped** | Pathbuilder has no armor nickname [capture]; `display` gets the generated label. |
 | Trailing `{"display": …}` on equipment and pet-equipment tuples | **dropped** | Extension. |
 | `eidolons[]`, `constructs[]`, `followers[]` | **dropped** | Extension. These pets stay implied by `feats` and `specials`, as in Pathbuilder. |
-| Familiar options as `"Skilled (Stealth)"` | **dropped** for Skilled and Resistance, which Pathbuilder writes bare; kept where Pathbuilder writes the option itself (`"Damage Avoidance (Reflex)"`) | "Only what Pathbuilder itself writes". The option lives in the native format. Owner question 6. |
-| `build.critcrafter` (`variants`, `gear`, `spellSources`, `projectionHash`, modifiers, raw data, baselines) | **dropped** | The native format carries all of it. |
+| Familiar options as `"Skilled (Stealth)"` | **dropped**: bare, as Pathbuilder writes them (owner) | The option lives only in the native format. |
+| `build.critcrafter` (`variants`, `gear`, `spellSources`, `projectionHash`, modifiers, raw data, baselines) | **dropped** | The native format carries all of it. A Pathbuilder export holds no native data (owner). |
+| Swarms and hordes | **never written** | Pathbuilder doesn't support them (owner); they stay implied by `feats`, as in Pathbuilder. |
 
 ### 9.2 Native → plain export (projection)
 
@@ -547,7 +573,7 @@ and 6, #676 ruling).
   - Slot keys in Pathbuilder's words: `Free Archetype 2`, `Ancestry Paragon 1` [capture].
   - Granted feats are `"Awarded Feat"` rows [capture].
   - The option comes from `selections` (or `option`) as Pathbuilder spells it.
-  - Unsupported feats re-emit their raw tuple.
+  - Unsupported feats are rebuilt from their native fields: `[name, option, category, level, slotKey, ...]`.
 - **`specials`:** class features from the engine. Eidolon, construct and follower traces stay where Pathbuilder puts
   them.
 - **`equipment`, `weapons`, `armor`, `equipmentContainers`, `money`:** as #676 and section 9.1 above.
@@ -558,16 +584,17 @@ and 6, #676 ruling).
   - Pet equipment uses `[name, qty]` tuples.
 - **`pets[]` and `familiars[]`:** companions and familiars in Pathbuilder's packed name forms [conv §1.4, §1.5].
   - Companions: `animal`, `mature`, `incredible`, `incredibleType`, `specializations`, `armor`.
-  - Familiars: `specific` and `abilities`.
+  - Familiars: `specific` and `abilities`, with options bare as Pathbuilder writes them.
+  - Eidolons, constructs, followers, swarms and hordes are not written.
 - **`spellCasters`:** class and archetype sources, with the item sources merged into `Other Spells`.
   - Still map fog: heightened and repeat preparations, higher-rank repertoire entries, signature spells and house-rule
     casters. Nothing here decides them.
 - **Computed keys Pathbuilder carries** (`acTotal`, `weapons[].attack`, `damageBonus`, `mods`, `attributes`): from
   `computed`, so the plain export always agrees with the native snapshot.
-  - A custom modifier goes into Pathbuilder's own `mods` as `{"<label>": {"Untyped Bonus": n}}`. The sheet function
-    reads `untyped bonus` [main `derived/stat.js` L74-L83].
-  - Pathbuilder's label for each stat needs a capture. See the suggested task.
-  - A custom modifier on a total Pathbuilder precomputes (`acTotal`, `attack`) is folded into that total.
+  - **Custom modifiers: still open (owner).** It waits on the custom-bonus capture added to
+    [Capture Pathbuilder ABP exports for unworn armor, a second weapon, a shield and skill potency](https://github.com/enmaku/portfolio-site/issues/680). The candidate is
+    Pathbuilder's own `mods` as `{"<label>": {"Untyped Bonus": n}}`, which the sheet function reads
+    [main `derived/stat.js` L74-L83].
 - **Never written:**
   - variants (only their traces: slot keys, ABP numbers, Proficiency-without-Level numbers [capture]);
   - worn and held state for non-armor items;
@@ -587,7 +614,8 @@ The rules are #657, #676 §4 and #677 §3.2, now landing in native fields:
     `variants.freeArchetype`, `Ancestry Paragon 1` → `ancestry-paragon-1` and sets `variants.ancestryParagon` [var]);
   - `"Awarded Feat"` rows are grants and are not stored;
   - element 1 goes to `selections` when it can be mapped, else to `option`;
-  - unmatched feats become unsupported refs with the raw tuple.
+  - unmatched feats become unsupported refs described natively (name, category, level, option, book); the tuple is
+    not kept.
   - A dual-class second class imports as Unsupported entries (owner, #674).
 - **Skills:**
   - trained skills and increases are reconstructed where the sources can be told apart;
@@ -598,7 +626,10 @@ The rules are #657, #676 §4 and #677 §3.2, now landing in native fields:
   - an armor name is cross-checked against `prof` for Pathbuilder's worn-name bug;
   - a weapon nickname is a `display` that differs from the generated label;
   - containers pair with their item rows by name, with #676's fallbacks;
-  - an unpaired container becomes an unsupported container item holding the raw bucket entry (owner question 9);
+  - **an unpaired container stays a working container** (owner): it becomes an inventory item with `container: true`
+    (an Unsupported item named after the bucket when no catalogue item matches), every item that pointed at it stays
+    inside it, and an unrecognised name adds a warning to `import.differences`. A user's bag is never dropped or
+    emptied, even when empty;
   - without worn information, only the worn armor and the equipped shield are worn.
 - **ABP** is on when `mods.Perception` or `mods["Kineticist Impulse Attack"]` has a `"Potency Bonus"`, or when a save
   has one without an `"Item Bonus"`.
@@ -613,11 +644,12 @@ The rules are #657, #676 §4 and #677 §3.2, now landing in native fields:
   - class and archetype casters become sources (lists only; slots come from the tables);
   - `Other Spells` drops spells an imported staff or wand already grants, and the rest become one custom source
     [gear];
-  - unknown casters become unsupported sources with the raw caster.
+  - unknown casters become unsupported sources described natively (type, tradition, ability, proficiency, slots,
+    lists).
 - **Numbers:**
   - `computed` is produced by the engine;
-  - every disagreement with the totals the export carries goes into `import.differences` (rules win);
-  - the export is stored in `import.original` with its SHA-256.
+  - every disagreement with the totals the export carries goes into `import.differences` as plain values (rules win);
+  - the export itself is not stored in the native file (see the open item in 3.8).
 
 ## 10. Invariants the schema cannot express
 
@@ -637,9 +669,9 @@ The rules are #657, #676 §4 and #677 §3.2, now landing in native fields:
    (a throwaway Human Fighter 10 with Free Archetype). It shows:
    - imported slots, including the Archer Dedication in `archetype-2` from the slot key `Free Archetype 2`;
    - `variants.freeArchetype`;
-   - the import-differences list: the stale ABP `"Potency Bonus"` on saves, the placeholders, awarded feats not
-     stored;
-   - the original export verbatim, with its hash;
+   - the import-differences list in plain values: the saves one higher in the export because of the stale ABP bonus,
+     the placeholders, awarded feats not stored;
+   - no Pathbuilder data: the generator reads the capture, the file does not carry it;
    - a full rules-computed snapshot. The generator **asserts that AC 28, Longsword attack +18 and damage bonus +5 equal
      the export's own totals.** The saves differ from Pathbuilder's app by the stale +1.
 2. **`summoner-pets-gear-abp-l7.json`** is hand-built. It shows:
@@ -647,6 +679,8 @@ The rules are #657, #676 §4 and #677 §3.2, now landing in native fields:
    - an eidolon with boosts at 5 and planned at 10, and primary and secondary attacks;
    - a Pet-feat familiar granted through `granted:heritage`, with Skilled (`stealth`) and Resistance
      (`["fire", "cold"]`) and nicknamed, invested pet gear;
+   - a Swarmkeeper swarm as a full pet (creature, form, an ability with an option) with its snapshot entry;
+   - a held, nicknamed staff (persistent loadout);
    - Backpack → Spacious Pouch → potions nesting, nicknamed Rope and Bracers, an un-invested ring in a pouch, a tent in
      Not carried;
    - a staff with attached spells, a generic wand holding a chosen spell, a custom house-rule source;
@@ -656,8 +690,10 @@ The rules are #657, #676 §4 and #677 §3.2, now landing in native fields:
    - Its ids and numbers are illustrative.
 3. **`wizard-prototype-import-l5.json`** is the reference prototype's `?char=import` character (store.js `loadPreset`,
    gear.js `starterInventory`, spells.js casters, `petPreset`). It shows:
-   - the unsupported skill feat `Impulse Junkie (Rage of Elements)` with its raw tuple;
-   - the unsupported Elementalist caster and an unsupported item;
+   - the unsupported skill feat `Impulse Junkie` described natively (category, level, book);
+   - the unsupported Elementalist caster (type, tradition, ability, proficiency, slots) and an unsupported item;
+   - an imported bag with an unrecognised name kept as a working container (`container: true`) with its contents, and
+     its import warning;
    - the out-of-boundary follower;
    - a heightened and a repeated preparation;
    - a planned level 6 pick and an acknowledged warning;
@@ -666,13 +702,15 @@ The rules are #657, #676 §4 and #677 §3.2, now landing in native fields:
    - It has no `computed`.
 
 `gen-examples.mjs` validates all three with Ajv (draft 2020-12, using the main checkout's `node_modules`). It also
-checks that five broken variants fail:
+checks that seven broken variants fail:
 
 - an invested item in a container;
 - a ref that is both content and Unsupported;
 - a zero modifier;
 - a held item in Not carried;
-- a wrong `format` id.
+- a wrong `format` id;
+- an import difference carrying a copied export structure;
+- a swarm without its block.
 
 All checks passed.
 
@@ -690,34 +728,43 @@ All checks passed.
 | Snapshot reuses the viewer's Stat, not the whole sheet | the whole sheet; a new shape | The sheet holds rules text; the Stat already has a renderer and an invariant. |
 | Integer `schemaVersion`, additive, unknown fields ignored | semver; strict equality (Wanderer's Guide) | Matches the viewer's sheet; strict equality breaks readers on every addition. |
 | `extensions` as the only preserved unknown data | keep all unknown keys | Bounded and namespaced; no silent half-understood data. |
-| `held` as an optional saved loadout | no held state; held as build data | Satisfies the ticket and the prototype without moving live play into the file. Owner question 2. |
+| `held` as persistent loadout in `choices` | held only in table state | Owner: what is held persists with the character. |
+| Native and Pathbuilder formats fully separate | embedding the original export or raw tuples | Owner: neither file ever contains the other. Unsupported entries are described natively. |
+| Swarms and hordes as full typed pets | name only | Owner. |
+| Unpaired imported containers kept as working containers | dropping empty ones (#676) | Owner: never drop or empty a user's bag. |
 
-## 13. Open questions for the owner
+## 13. Owner answers and what is still open
 
-1. **Content ids.** Mint `<category>:<slug>` from Foundry slugs (recommended), or carry Foundry `_id`/UUIDs? Either
-   way the alias table handles renames.
-2. **Held state.** Keep `held` as the saved loadout a session starts from (recommended: the ticket lists it and the
-   prototype holds it), or leave held entirely to table state, as #661's list and `CONTEXT.md` ("equip toggles") say?
-   Worn and invested stay build data either way.
-3. **Schema licence.** CC0-1.0 (recommended), MIT, or the repo's future licence?
-4. **Name, path and extension.** "CritCrafter character format", `critcrafter-character`, served at
-   `/critcrafter/schema/character/v1.json`, files named `*.critcrafter.json`: acceptable?
-5. **Share-key copy.** Leave out `import.original` from the published copy (recommended: smaller, and the viewer
-   doesn't need it), keeping it in the private synced record and backup downloads?
-6. **Familiar options in the plain export.** Bare `"Skilled"` as Pathbuilder writes it (recommended under "only what
-   Pathbuilder itself writes"), or `"Skilled (Stealth)"`, which the owner chose for the export before the format
-   ruling?
-7. **Custom modifiers in the plain export.** Fold them into Pathbuilder's `mods` as `"Untyped Bonus"` under
-   Pathbuilder's stat label (recommended), or leave them out? Needs a capture of the labels.
-8. **Swarm and horde.** Allow a name only (as drafted), or leave them out of `pets[]`?
-9. **Unpaired imported containers.** Keep them as unsupported container items holding the raw bucket (as drafted), or
-   drop empty ones as #676 proposed?
+The owner answered the first draft's nine questions on #681 (2026-12-23):
+
+1. **Content ids:** `<category>:<slug>`, as drafted.
+2. **Held state:** the character stores what is held and keeps it across sessions; `held` stays in `choices` as
+   persistent loadout.
+3. **Schema licence:** CC0.
+4. **Name and path:** as drafted (`critcrafter-character`, `/critcrafter/schema/character/v1.json`,
+   `*.critcrafter.json`).
+5. **Fully separate formats:** neither file ever contains the other. `import.original`, `originalSha256`,
+   `pathbuilderId` and Unsupported `raw` data are removed; Unsupported entries and casters are described natively.
+6. **Familiar options in the plain export:** bare, as Pathbuilder writes them.
+7. **Custom modifiers in the plain export:** still open; waits on the custom-bonus capture in
+   [Capture Pathbuilder ABP exports for unworn armor, a second weapon, a shield and skill potency](https://github.com/enmaku/portfolio-site/issues/680).
+8. **Swarms and hordes:** full typed pets in the native format; never in the Pathbuilder export.
+9. **Unpaired imported containers:** kept as working containers with their contents; an unrecognised name is still a
+   structural container, with a warning on import. Never drop or empty a user's bag.
+
+**Still open:**
+
+- Where, if anywhere, the original Pathbuilder export is kept for the import-differences list and for re-import, now
+  that it cannot be in the native file (section 3.8 lists the candidates).
+- Custom modifiers in the plain export (answer 7).
+- The exact choice lists for swarms and hordes, which wait on their hand-authored pet tables.
 
 ## 14. Suggested fog and tickets (not created)
 
-- **Task:** capture the `mods` labels Pathbuilder writes for user "custom bonuses" on AC, saves, skills, Perception and
-  Strikes, so the plain export can carry custom modifiers. Could ride with
-  [the ABP capture task](https://github.com/enmaku/portfolio-site/issues/680).
+- **Task (now part of [Capture Pathbuilder ABP exports for unworn armor, a second weapon, a shield and skill potency](https://github.com/enmaku/portfolio-site/issues/680), per the owner):** capture the `mods`
+  labels Pathbuilder writes for user "custom bonuses", so the plain export can carry custom modifiers.
+- **Fog:** where the original export is kept, if anywhere (section 3.8).
+- **Fog:** swarm and horde choice lists, from the Swarmkeeper and Necrologist pet tables.
 - **Fog:** the eidolon attack-option vocabulary (`attacks[].option`) waits on the hand-authored eidolon tables from
   [the widened-boundary research](https://github.com/enmaku/portfolio-site/issues/671).
 - **Fog (unchanged):** where per-user editor options live. `attachSpells` is not character data.

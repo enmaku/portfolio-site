@@ -239,9 +239,10 @@
         "level": 6,
         "kind": "feat",
         "value": {
-          "id": "feat:expanded-senses",
-          "name": "Expanded Senses"
-        }
+          "id": "feat:swarmkeeper-dedication",
+          "name": "Swarmkeeper Dedication"
+        },
+        "acknowledged": true
       },
       {
         "id": "skill-6",
@@ -590,6 +591,28 @@
             }
           ]
         }
+      },
+      {
+        "key": "swarm",
+        "kind": "swarm",
+        "name": "The Hum",
+        "grantedBy": "class-6",
+        "swarm": {
+          "creature": {
+            "id": "swarm-creature:bees",
+            "name": "Bees"
+          },
+          "form": "A golden cloud of river bees",
+          "abilities": [
+            {
+              "ability": {
+                "id": "swarm-ability:stinging-cloud",
+                "name": "Stinging Cloud"
+              },
+              "option": "poison"
+            }
+          ]
+        }
       }
     ],
     "modifiers": [
@@ -619,7 +642,7 @@
       "version": "0.0.0"
     },
     "bundle": "2026.12.23",
-    "choicesHash": "sha256:8f55c7f8af00620a58127fd327cc2f7b9567b9503b71e60f6fa6d8455c3f0dc4",
+    "choicesHash": "sha256:36aadd5f154a751bd9fa2cbdfd365c41652205ccb8f72b83ef63bf91e792b3c3",
     "sheet": {
       "level": 7,
       "classLine": "Summoner",
@@ -1663,6 +1686,29 @@
           "senses": [
             "low-light vision"
           ]
+        },
+        {
+          "key": "swarm",
+          "hp": null,
+          "sharedHp": true,
+          "ac": null,
+          "perception": null,
+          "saves": {
+            "fortitude": null,
+            "reflex": null,
+            "will": null
+          },
+          "abilities": [],
+          "attacks": [],
+          "skills": [],
+          "speeds": [
+            {
+              "type": "fly",
+              "feet": 20
+            }
+          ],
+          "size": "Medium",
+          "senses": []
         }
       ]
     }

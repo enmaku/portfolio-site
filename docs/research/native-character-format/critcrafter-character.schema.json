@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/enmaku/portfolio-site/blob/main/docs/critcrafter/character-format/critcrafter-character.schema.json",
   "title": "CritCrafter character (draft, schemaVersion 1)",
-  "description": "DRAFT from research ticket #681 (branch research/native-character-format). CritCrafter's own published, versioned character format: the character's choices (the source of truth) plus an optional snapshot of computed numbers marked as derived. Holds content ids, entry names (as a display fallback) and the user's own data; never rules text. Table state (current HP, conditions, slots spent, shield raised and so on) is never part of it. Evolution: additive-only within a schemaVersion; readers ignore unknown fields; a reader that meets a higher schemaVersion than it knows may show `computed` but must not edit or re-save the file. Invariants a schema cannot express are listed in docs/research/native-character-format.md, section 'Invariants'.",
+  "description": "DRAFT from research ticket #681 (branch research/native-character-format). CritCrafter's own published, versioned character format: the character's choices (the source of truth) plus an optional snapshot of computed numbers marked as derived. Holds content ids, entry names (as a display fallback) and the user's own data; never rules text, and never Pathbuilder data: the native format and the Pathbuilder export are fully separate formats, and neither file ever contains the other (owner, #681). Table state (current HP, conditions, slots spent, shield raised and so on) is never part of it. Evolution: additive-only within a schemaVersion; readers ignore unknown fields; a reader that meets a higher schemaVersion than it knows may show `computed` but must not edit or re-save the file. Invariants a schema cannot express are listed in docs/research/native-character-format.md, section 'Invariants'.",
   "type": "object",
   "required": ["format", "schemaVersion", "id", "rules", "meta", "choices"],
   "properties": {
@@ -125,16 +125,19 @@
     },
     "unsupportedRef": {
       "type": "object",
-      "description": "An Unsupported entry: imported content outside the content boundary. Shown by name, never recomputed, written back unchanged on export.",
+      "description": "An Unsupported entry: content outside the content boundary (it arrived by import). Shown by name, never recomputed. Described in native terms only: no Pathbuilder tuple or object is kept. A Pathbuilder export rebuilds the entry's row from these fields.",
       "required": ["name", "unsupported"],
       "properties": {
-        "name": { "type": "string" },
+        "name": { "type": "string", "description": "The entry's name as imported, e.g. 'Impulse Junkie'." },
         "unsupported": {
           "type": "object",
-          "required": ["from", "raw"],
+          "required": ["kind"],
           "properties": {
-            "from": { "enum": ["pathbuilder"] },
-            "raw": { "description": "The source's own data, verbatim (a Pathbuilder feat tuple, equipment tuple, weapon or armor object, caster object, pet object, container entry)." },
+            "kind": { "enum": ["ancestry", "heritage", "background", "class", "classfeature", "feat", "spell", "item", "rune", "language", "other"] },
+            "category": { "type": "string", "description": "The entry's category in words, e.g. 'Skill Feat', 'Archetype Feat'." },
+            "level": { "type": "integer", "minimum": 0 },
+            "option": { "type": "string", "description": "A sub-choice as imported, free text." },
+            "sourceBook": { "type": "string", "description": "The book it comes from, when known (e.g. 'Rage of Elements')." },
             "pinned": { "type": "array", "items": { "$ref": "#/$defs/pinnedLine" } }
           }
         }
@@ -296,22 +299,17 @@
         },
         "slots": {
           "type": "object",
-          "description": "Custom prepared or spontaneous sources only (no table): slots per rank as the user set them.",
+          "description": "Custom and unsupported sources (no table): slots per rank as set by the user or the import.",
           "propertyNames": { "pattern": "^([0-9]|10)$" },
           "additionalProperties": { "type": "integer", "minimum": 0 }
         },
         "charges": { "type": "integer", "minimum": 1, "description": "Custom 'charges' and 'uses' sources: charges or uses per day." },
         "spells": { "type": "array", "description": "Custom 'charges' and 'uses' sources: the spells it casts.", "items": { "$ref": "#/$defs/itemSpell" } },
-        "unsupported": {
-          "type": "object",
-          "required": ["from", "raw"],
-          "description": "Unsupported sources: the imported caster verbatim (a Pathbuilder spellCasters entry). The lists above, when present, are what the editor shows.",
-          "properties": { "from": { "enum": ["pathbuilder"] }, "raw": {} }
-        },
+        "proficiency": { "$ref": "#/$defs/rank", "description": "Unsupported sources only: the casting proficiency as imported (the engine has no table for it)." },
         "imported": { "$ref": "#/$defs/importMark" }
       },
       "allOf": [
-        { "if": { "properties": { "kind": { "const": "unsupported" } } }, "then": { "required": ["unsupported"] } },
+        { "if": { "properties": { "kind": { "const": "unsupported" } } }, "then": { "required": ["type", "tradition", "ability"] } },
         { "if": { "properties": { "kind": { "const": "custom" } } }, "then": { "required": ["type", "tradition", "ability"] } }
       ]
     },
@@ -336,7 +334,7 @@
           "anyOf": [{ "type": "null" }, { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" }]
         },
         "worn": { "type": "boolean", "description": "Worn (body armor, a worn backpack, worn magic items). Build data: AC, investment and Bulk depend on it." },
-        "held": { "type": "integer", "enum": [0, 1, 2], "description": "Hands it is held in, in the saved loadout (a table session starts from it; live hand changes are table state). Absent = not held. See owner question on held state." },
+        "held": { "type": "integer", "enum": [0, 1, 2], "description": "Hands it is held in. Part of the character's loadout and persistent: it is saved with the character and kept across sessions (owner, #681). Absent = not held." },
         "invested": { "type": "boolean", "description": "Only meaningful on items with the Invested trait. An invested item is never inside a container (uninvest to stow)." },
         "nickname": { "type": "string", "minLength": 1, "description": "Replaces the shown name everywhere; the item and its real name are untouched." },
         "runes": {
@@ -367,6 +365,7 @@
             "spells": { "type": "array", "items": { "$ref": "#/$defs/itemSpell" } }
           }
         },
+        "container": { "const": true, "description": "A structural container whose item the bundle does not know as one (an imported bag with an unrecognised name, or an unsupported item that held other items). Items whose `in` names it stay inside it. A recognised container item does not need the flag." },
         "imported": { "$ref": "#/$defs/importMark" }
       },
       "allOf": [
@@ -380,11 +379,11 @@
       "required": ["key", "kind"],
       "properties": {
         "key": { "type": "string", "pattern": "^[a-z0-9:-]+$", "description": "Stable within the character (e.g. 'eidolon', 'familiar', 'familiar-2'). Used by modifiers (pet:<key>:<stat>), the snapshot and table-state keys." },
-        "kind": { "enum": ["animalCompanion", "familiar", "eidolon", "construct", "follower", "swarm", "horde"], "description": "Same kinds as the viewer's sheet. Swarm and horde carry only a name: everything else about them derives from feats." },
+        "kind": { "enum": ["animalCompanion", "familiar", "eidolon", "construct", "follower", "swarm", "horde"], "description": "Same kinds as the viewer's sheet. Every kind is a full pet with its own block (swarms and hordes included, owner #681)." },
         "name": { "type": "string", "description": "The user's name for the pet; absent = shown by its kind." },
         "grantedBy": { "$ref": "#/$defs/slotId", "description": "The slot whose pick grants the pet (a character can have two construct or familiar routes)." },
         "equipment": { "type": "array", "items": { "$ref": "#/$defs/item" }, "description": "Pet gear (barding, collars); same item shape, nicknames and investment included." },
-        "unsupported": { "type": "object", "required": ["from", "raw"], "properties": { "from": { "enum": ["pathbuilder"] }, "raw": {} }, "description": "A pet granted by out-of-boundary content: its answers are kept and exported, no numbers are computed." },
+        "unsupported": { "type": "object", "properties": { "grantedByName": { "type": "string", "description": "Name of the out-of-boundary feat or feature that grants it, e.g. 'Captain Dedication'." }, "sourceBook": { "type": "string" } }, "description": "A pet granted by out-of-boundary content: its choices are kept, no numbers are computed." },
         "imported": { "$ref": "#/$defs/importMark" },
         "animalCompanion": {
           "type": "object",
@@ -447,34 +446,48 @@
         "follower": {
           "type": "object",
           "properties": { "type": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }, { "type": "string" }] } }
-        }
+        },
+        "swarm": { "$ref": "#/$defs/collectivePet", "description": "A Swarmkeeper swarm." },
+        "horde": { "$ref": "#/$defs/collectivePet", "description": "A Necrologist undead horde." }
       },
       "allOf": [
         { "if": { "properties": { "kind": { "const": "animalCompanion" } } }, "then": { "required": ["animalCompanion"] } },
-        { "if": { "properties": { "kind": { "const": "eidolon" } } }, "then": { "required": ["eidolon"] } }
+        { "if": { "properties": { "kind": { "const": "eidolon" } } }, "then": { "required": ["eidolon"] } },
+        { "if": { "properties": { "kind": { "const": "swarm" } } }, "then": { "required": ["swarm"] } },
+        { "if": { "properties": { "kind": { "const": "horde" } } }, "then": { "required": ["horde"] } }
       ]
+    },
+    "collectivePet": {
+      "type": "object",
+      "description": "Swarm and horde pets. Their choices come from their archetype's hand-authored pet table (creature form, then abilities taken through the archetype's feats, each with an optional sub-choice). Exact choice lists are pending that table; the shape mirrors the familiar's.",
+      "properties": {
+        "creature": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ref" }], "description": "The creature type or form the swarm or horde is made of, where the archetype offers a choice." },
+        "form": { "type": "string", "description": "Appearance only." },
+        "abilities": {
+          "type": "array",
+          "items": { "type": "object", "required": ["ability"], "properties": { "ability": { "$ref": "#/$defs/ref" }, "option": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] } } }
+        }
+      }
     },
 
     "import": {
       "type": "object",
-      "description": "Where the character came from. Not read by the engine (except through `choices.baselines`) and outside the choices hash.",
+      "description": "That the character came from an import, and what the import reported. Holds no Pathbuilder data: no export, no ids, no tuples (owner, #681: the formats are fully separate). Not read by the engine (baselines live in `choices.baselines`) and outside the choices hash.",
       "required": ["source", "importedAt"],
       "properties": {
-        "source": { "enum": ["pathbuilder", "pathbuilder-file"] },
+        "source": { "enum": ["pathbuilder"] },
         "importedAt": { "type": "string", "format": "date-time" },
-        "pathbuilderId": { "type": "string", "pattern": "^[0-9]+$" },
-        "originalSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of the original export body as received." },
-        "original": { "type": "object", "description": "The original export ({success, build}) verbatim, read-only, for diffing and re-import. Optional; see the note on what the share-key copy carries." },
         "differences": {
           "type": "array",
-          "description": "The import-differences list: every disagreement between the export and the engine, and every import fallback. Rules win; differences are reported, not applied.",
+          "description": "The import-differences list and import warnings: every disagreement between the imported numbers and the engine, and every import fallback (an unrecognised container, an Unsupported entry). Rules win; differences are reported, not applied. Written in native terms: plain numbers or strings, never copied export structures.",
           "items": {
             "type": "object",
             "required": ["what", "note"],
             "properties": {
-              "what": { "type": "string", "description": "A stat key or a field path in the export." },
-              "engine": {},
-              "imported": {},
+              "what": { "type": "string", "description": "A stat key, a slot id, an item uid or a short label in native terms." },
+              "level": { "enum": ["difference", "warning", "info"] },
+              "engine": { "type": ["integer", "string", "null"] },
+              "imported": { "type": ["integer", "string", "null"] },
               "note": { "type": "string" }
             }
           }

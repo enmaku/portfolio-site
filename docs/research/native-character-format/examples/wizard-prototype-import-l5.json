@@ -233,18 +233,12 @@
         "level": 4,
         "kind": "feat",
         "value": {
-          "name": "Impulse Junkie (Rage of Elements)",
+          "name": "Impulse Junkie",
           "unsupported": {
-            "from": "pathbuilder",
-            "raw": [
-              "Impulse Junkie",
-              null,
-              "Skill Feat",
-              4,
-              "Skill Feat 4",
-              "standardChoice",
-              null
-            ]
+            "kind": "feat",
+            "category": "Skill Feat",
+            "level": 4,
+            "sourceBook": "Rage of Elements"
           }
         },
         "imported": true
@@ -458,16 +452,22 @@
         {
           "key": "unsupported:elementalist",
           "kind": "unsupported",
-          "name": "Elementalist (Pathbuilder import)",
+          "name": "Elementalist (imported)",
+          "type": "spontaneous",
           "tradition": "primal",
           "ability": "wis",
+          "proficiency": "T",
+          "slots": {
+            "1": 2
+          },
           "imported": true,
           "cantrips": [
             {
               "name": "Produce Flame",
               "unsupported": {
-                "from": "pathbuilder",
-                "raw": "Produce Flame"
+                "kind": "spell",
+                "level": 0,
+                "sourceBook": "legacy"
               }
             }
           ],
@@ -478,47 +478,6 @@
                 "name": "Burning Hands"
               }
             ]
-          },
-          "unsupported": {
-            "from": "pathbuilder",
-            "raw": {
-              "name": "Elementalist",
-              "magicTradition": "primal",
-              "spellcastingType": "spontaneous",
-              "ability": "wis",
-              "proficiency": 2,
-              "focusPoints": 0,
-              "innate": false,
-              "perDay": [
-                0,
-                2,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0
-              ],
-              "spells": [
-                {
-                  "spellLevel": 0,
-                  "list": [
-                    "Produce Flame"
-                  ]
-                },
-                {
-                  "spellLevel": 1,
-                  "list": [
-                    "Burning Hands"
-                  ]
-                }
-              ],
-              "prepared": [],
-              "blendedSpells": []
-            }
           }
         },
         {
@@ -802,18 +761,51 @@
         {
           "uid": "g21",
           "item": {
-            "name": "Gunpowder Horn (Guns & Gears)",
+            "name": "Gunpowder Horn",
             "unsupported": {
-              "from": "pathbuilder",
-              "raw": [
-                "Gunpowder Horn",
-                1,
-                "f5407af0-22f3-4647-b5dd-2e64971c24e9"
-              ]
+              "kind": "item",
+              "sourceBook": "Guns & Gears"
             }
           },
           "qty": 1,
           "in": "g8",
+          "imported": true
+        },
+        {
+          "uid": "g22",
+          "item": {
+            "name": "Grandpa's Satchel",
+            "unsupported": {
+              "kind": "item"
+            }
+          },
+          "container": true,
+          "qty": 1,
+          "in": null,
+          "worn": true,
+          "imported": {
+            "confidence": "inferred",
+            "note": "An imported bag with an unrecognised name: kept as a working container with its contents."
+          }
+        },
+        {
+          "uid": "g23",
+          "item": {
+            "id": "item:chalk",
+            "name": "Chalk"
+          },
+          "qty": 10,
+          "in": "g22",
+          "imported": true
+        },
+        {
+          "uid": "g24",
+          "item": {
+            "id": "item:compass",
+            "name": "Compass"
+          },
+          "qty": 1,
+          "in": "g22",
           "imported": true
         }
       ],
@@ -905,16 +897,8 @@
           "type": null
         },
         "unsupported": {
-          "from": "pathbuilder",
-          "raw": [
-            "Captain Dedication",
-            null,
-            "Archetype Feat",
-            2,
-            "Wizard Feat 2",
-            "standardChoice",
-            null
-          ]
+          "grantedByName": "Captain Dedication",
+          "sourceBook": "Battlecry!"
         }
       }
     ],
@@ -936,23 +920,30 @@
   "import": {
     "source": "pathbuilder",
     "importedAt": "2026-12-23T17:55:00Z",
-    "pathbuilderId": "123456",
     "differences": [
       {
         "what": "ac",
+        "level": "difference",
         "engine": 19,
         "imported": 20,
         "note": "Pathbuilder has a +1 item bonus the editor cannot identify. Engine value used; a +1 custom modifier on AC carries it."
       },
       {
         "what": "save:fortitude",
+        "level": "difference",
         "engine": 9,
         "imported": 8,
         "note": "Pathbuilder omits a bump the rules grant at level 5. Rules win."
       },
       {
-        "what": "equipmentContainers",
-        "note": "'Gunpowder Horn' is out of the content boundary: kept as an Unsupported entry in the Backpack."
+        "what": "g21",
+        "level": "warning",
+        "note": "Gunpowder Horn is outside the content boundary: kept as an Unsupported entry in the Backpack."
+      },
+      {
+        "what": "g22",
+        "level": "warning",
+        "note": "Container \"Grandpa's Satchel\" matches no known item: kept as a working container with everything that was in it."
       }
     ]
   }

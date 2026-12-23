@@ -143,261 +143,51 @@
     "baselines": []
   },
   "import": {
-    "source": "pathbuilder-file",
+    "source": "pathbuilder",
     "importedAt": "2026-12-23T18:00:00Z",
-    "originalSha256": "c4163da1703f9b32a75026511ed96e836bbde4e3780ef087a46a184002b05662",
     "differences": [
       {
-        "what": "mods.Fortitude, mods.Reflex, mods.Will",
-        "imported": {
-          "Item Bonus": 1,
-          "Potency Bonus": 1
-        },
-        "engine": {
-          "item": 1
-        },
-        "note": "Both an Item Bonus and a Potency Bonus on the saves with no other ABP signal: Pathbuilder's stale bonus after ABP was turned off. ABP imported as off; the potency is ignored (rules win)."
+        "what": "save:fortitude",
+        "level": "difference",
+        "engine": 18,
+        "imported": 19,
+        "note": "The export carries a stale ABP Potency Bonus beside the resilient item bonus on every save, with no other ABP sign: Pathbuilder's bug after ABP was turned off. ABP imported as off; the extra +1 is ignored (rules win)."
       },
       {
-        "what": "specials[2]",
-        "imported": "Not Selected",
-        "note": "A Pathbuilder placeholder for an unchosen class feature; ignored. The open slot shows in Needs attention."
+        "what": "save:reflex",
+        "level": "difference",
+        "engine": 16,
+        "imported": 17,
+        "note": "Same stale ABP bonus."
       },
       {
-        "what": "specials[7]",
-        "imported": "",
-        "note": "Empty special; ignored."
+        "what": "save:will",
+        "level": "difference",
+        "engine": 15,
+        "imported": 16,
+        "note": "Same stale ABP bonus."
+      },
+      {
+        "what": "class features",
+        "level": "info",
+        "note": "A placeholder for an unchosen class feature was ignored; the open slot shows in Needs attention."
       },
       {
         "what": "heritage",
-        "imported": "",
-        "note": "No heritage chosen in Pathbuilder: the slot stays open."
+        "level": "info",
+        "note": "No heritage was chosen: the slot stays open."
       },
       {
-        "what": "languages",
-        "imported": [
-          "None selected"
-        ],
-        "note": "Placeholder; no languages imported beyond Common."
+        "what": "languages:start",
+        "level": "info",
+        "note": "No languages were chosen beyond Common."
       },
       {
-        "what": "feats[0], feats[1]",
-        "imported": [
-          "Shield Block",
-          "Hobnobber"
-        ],
-        "note": "Awarded feats (Fighter class feature, Barkeep background): granted by the rules, not stored as picks."
+        "what": "granted feats",
+        "level": "info",
+        "note": "Shield Block (Fighter) and Hobnobber (Barkeep) are granted by the rules and not stored as picks."
       }
-    ],
-    "original": {
-      "success": true,
-      "build": {
-        "name": "CC Probe – Variants",
-        "class": "Fighter",
-        "dualClass": null,
-        "level": 10,
-        "xp": 0,
-        "ancestry": "Human",
-        "heritage": "",
-        "background": "Barkeep",
-        "alignment": "N",
-        "gender": "Not set",
-        "age": "Not set",
-        "deity": "Not set",
-        "size": 2,
-        "sizeName": "Medium",
-        "keyability": "str",
-        "languages": [
-          "None selected"
-        ],
-        "rituals": [],
-        "resistances": [],
-        "inventorMods": [],
-        "abilities": {
-          "str": 16,
-          "dex": 12,
-          "con": 12,
-          "int": 10,
-          "wis": 10,
-          "cha": 10,
-          "breakdown": {
-            "ancestryFree": [
-              "Str",
-              "Dex"
-            ],
-            "ancestryBoosts": [],
-            "ancestryFlaws": [],
-            "backgroundBoosts": [
-              "Con",
-              "Str"
-            ],
-            "classBoosts": [
-              "Str"
-            ],
-            "mapLevelledBoosts": {}
-          }
-        },
-        "attributes": {
-          "ancestryhp": 8,
-          "classhp": 10,
-          "bonushp": 0,
-          "bonushpPerLevel": 0,
-          "speed": 25,
-          "speedBonus": 0
-        },
-        "proficiencies": {
-          "classDC": 2,
-          "perception": 6,
-          "fortitude": 6,
-          "reflex": 4,
-          "will": 4,
-          "heavy": 2,
-          "medium": 2,
-          "light": 2,
-          "unarmored": 2,
-          "advanced": 2,
-          "martial": 4,
-          "simple": 4,
-          "unarmed": 4,
-          "castingArcane": 0,
-          "castingDivine": 0,
-          "castingOccult": 0,
-          "castingPrimal": 0,
-          "acrobatics": 0,
-          "arcana": 0,
-          "athletics": 0,
-          "crafting": 0,
-          "deception": 0,
-          "diplomacy": 2,
-          "intimidation": 0,
-          "medicine": 0,
-          "nature": 0,
-          "occultism": 0,
-          "performance": 0,
-          "religion": 0,
-          "society": 0,
-          "stealth": 0,
-          "survival": 0,
-          "thievery": 0,
-          "piloting": 0,
-          "computers": 0
-        },
-        "mods": {
-          "Fortitude": {
-            "Item Bonus": 1,
-            "Potency Bonus": 1
-          },
-          "Reflex": {
-            "Item Bonus": 1,
-            "Potency Bonus": 1
-          },
-          "Will": {
-            "Item Bonus": 1,
-            "Potency Bonus": 1
-          }
-        },
-        "feats": [
-          [
-            "Shield Block",
-            null,
-            "Awarded Feat",
-            1
-          ],
-          [
-            "Hobnobber",
-            null,
-            "Awarded Feat",
-            1
-          ],
-          [
-            "Archer Dedication",
-            null,
-            "Archetype Feat",
-            2,
-            "Free Archetype 2",
-            "standardChoice",
-            null
-          ]
-        ],
-        "specials": [
-          "Reactive Strike",
-          "Bravery",
-          "Not Selected",
-          "Battlefield Surveyor",
-          "Weapon Specialization",
-          "Combat Flexibility",
-          "Battle Hardened",
-          ""
-        ],
-        "lores": [
-          [
-            "Alcohol",
-            2
-          ]
-        ],
-        "equipmentContainers": {},
-        "equipment": [],
-        "specificProficiencies": {
-          "trained": [],
-          "expert": [],
-          "master": [],
-          "legendary": []
-        },
-        "weapons": [
-          {
-            "name": "Longsword",
-            "qty": 1,
-            "prof": "martial",
-            "die": "d8",
-            "pot": 1,
-            "str": "striking",
-            "mat": null,
-            "display": "+1 Striking Longsword",
-            "runes": [],
-            "damageType": "S",
-            "attack": 18,
-            "damageBonus": 5,
-            "extraDamage": [],
-            "increasedDice": false,
-            "isInventor": false,
-            "grade": ""
-          }
-        ],
-        "money": {
-          "cp": 0,
-          "sp": 0,
-          "gp": 15,
-          "pp": 0
-        },
-        "armor": [
-          {
-            "name": "Breastplate",
-            "qty": 1,
-            "prof": "medium",
-            "pot": 1,
-            "res": "resilient",
-            "mat": null,
-            "display": "+1 Armor Resilient Breastplate",
-            "worn": true,
-            "runes": [],
-            "grade": ""
-          }
-        ],
-        "spellCasters": [],
-        "focusPoints": 0,
-        "focus": {},
-        "formula": [],
-        "acTotal": {
-          "acProfBonus": 12,
-          "acAbilityBonus": 1,
-          "acItemBonus": 5,
-          "acTotal": 28,
-          "shieldBonus": null
-        },
-        "pets": [],
-        "familiars": []
-      }
-    }
+    ]
   },
   "computed": {
     "derived": true,

@@ -115,18 +115,17 @@ const ex1 = {
   details: {},
   choices: choices1,
   import: {
-    source: 'pathbuilder-file',
+    source: 'pathbuilder',
     importedAt: '2026-12-23T18:00:00Z',
-    originalSha256: 'c4163da1703f9b32a75026511ed96e836bbde4e3780ef087a46a184002b05662',
     differences: [
-      { what: 'mods.Fortitude, mods.Reflex, mods.Will', imported: { 'Item Bonus': 1, 'Potency Bonus': 1 }, engine: { item: 1 }, note: "Both an Item Bonus and a Potency Bonus on the saves with no other ABP signal: Pathbuilder's stale bonus after ABP was turned off. ABP imported as off; the potency is ignored (rules win)." },
-      { what: 'specials[2]', imported: 'Not Selected', note: 'A Pathbuilder placeholder for an unchosen class feature; ignored. The open slot shows in Needs attention.' },
-      { what: 'specials[7]', imported: '', note: 'Empty special; ignored.' },
-      { what: 'heritage', imported: '', note: 'No heritage chosen in Pathbuilder: the slot stays open.' },
-      { what: 'languages', imported: ['None selected'], note: 'Placeholder; no languages imported beyond Common.' },
-      { what: 'feats[0], feats[1]', imported: ['Shield Block', 'Hobnobber'], note: 'Awarded feats (Fighter class feature, Barkeep background): granted by the rules, not stored as picks.' },
+      { what: 'save:fortitude', level: 'difference', engine: 18, imported: 19, note: "The export carries a stale ABP Potency Bonus beside the resilient item bonus on every save, with no other ABP sign: Pathbuilder's bug after ABP was turned off. ABP imported as off; the extra +1 is ignored (rules win)." },
+      { what: 'save:reflex', level: 'difference', engine: 16, imported: 17, note: 'Same stale ABP bonus.' },
+      { what: 'save:will', level: 'difference', engine: 15, imported: 16, note: 'Same stale ABP bonus.' },
+      { what: 'class features', level: 'info', note: 'A placeholder for an unchosen class feature was ignored; the open slot shows in Needs attention.' },
+      { what: 'heritage', level: 'info', note: 'No heritage was chosen: the slot stays open.' },
+      { what: 'languages:start', level: 'info', note: 'No languages were chosen beyond Common.' },
+      { what: 'granted feats', level: 'info', note: 'Shield Block (Fighter) and Hobnobber (Barkeep) are granted by the rules and not stored as picks.' },
     ],
-    original: capture,
   },
 }
 ex1.computed = { derived: true, generatedAt: '2026-12-23T18:00:00Z', engine: { name: 'critcrafter-engine (worked example, computed by hand)', version: '0.0.0' }, bundle: '2026.12.23', choicesHash: choicesHash(choices1), sheet: sheet1 }
@@ -156,7 +155,7 @@ const choices2 = {
     { id: 'skill-4', level: 4, kind: 'feat', value: ref('feat:intimidating-glare', 'Intimidating Glare') },
     { id: 'ancestry-5', level: 5, kind: 'feat', value: ref('feat:clever-improviser', 'Clever Improviser') },
     { id: 'skill-increase-5', level: 5, kind: 'skill', value: 'stealth' },
-    { id: 'class-6', level: 6, kind: 'feat', value: ref('feat:expanded-senses', 'Expanded Senses') },
+    { id: 'class-6', level: 6, kind: 'feat', value: ref('feat:swarmkeeper-dedication', 'Swarmkeeper Dedication'), acknowledged: true },
     { id: 'skill-6', level: 6, kind: 'feat', value: ref('feat:quick-jump', 'Quick Jump') },
     { id: 'general-7', level: 7, kind: 'feat', value: ref('feat:fleet', 'Fleet') },
     { id: 'skill-increase-7', level: 7, kind: 'skill', value: 'athletics' },
@@ -210,6 +209,10 @@ const choices2 = {
         specific: null, form: 'Ferret',
         abilities: [{ ability: ref('familiar-ability:skilled', 'Skilled'), option: 'stealth' }, { ability: ref('familiar-ability:resistance', 'Resistance'), option: ['fire', 'cold'] }],
       },
+    },
+    {
+      key: 'swarm', kind: 'swarm', name: 'The Hum', grantedBy: 'class-6',
+      swarm: { creature: ref('swarm-creature:bees', 'Bees'), form: 'A golden cloud of river bees', abilities: [{ ability: ref('swarm-ability:stinging-cloud', 'Stinging Cloud'), option: 'poison' }] },
     },
   ],
   modifiers: [{ stat: 'ac', amount: 1, note: 'GM boon: blessing of the river spirit' }, { stat: 'pet:familiar:perception', amount: 1 }],
@@ -274,6 +277,7 @@ ex2.computed = {
         abilities: [], attacks: [],
         skills: [{ id: 'stealth', rank: null, bonus: stat(L('Level', 7, 'level'), L('Charisma (casting attribute, Skilled)', 4, 'ability')) }],
         speeds: [{ type: 'land', feet: 25 }], size: 'Tiny', senses: ['low-light vision'] },
+      { key: 'swarm', hp: null, sharedHp: true, ac: null, perception: null, saves: { fortitude: null, reflex: null, will: null }, abilities: [], attacks: [], skills: [], speeds: [{ type: 'fly', feet: 20 }], size: 'Medium', senses: [] },
     ],
   },
 }
@@ -301,7 +305,7 @@ const choices3 = {
     { id: 'general-3', level: 3, kind: 'feat', value: ref('feat:toughness', 'Toughness'), imported: imp },
     { id: 'skill-increase-3', level: 3, kind: 'skill', value: 'medicine', imported: imp },
     { id: 'class-4', level: 4, kind: 'feat', value: ref('feat:counterspell', 'Counterspell'), imported: imp },
-    { id: 'skill-4', level: 4, kind: 'feat', value: { name: 'Impulse Junkie (Rage of Elements)', unsupported: { from: 'pathbuilder', raw: ['Impulse Junkie', null, 'Skill Feat', 4, 'Skill Feat 4', 'standardChoice', null] } }, imported: imp },
+    { id: 'skill-4', level: 4, kind: 'feat', value: { name: 'Impulse Junkie', unsupported: { kind: 'feat', category: 'Skill Feat', level: 4, sourceBook: 'Rage of Elements' } }, imported: imp },
     { id: 'ancestry-5', level: 5, kind: 'feat', value: ref('feat:clever-improviser', 'Clever Improviser'), imported: imp },
     { id: 'boosts-5', level: 5, kind: 'boosts', value: { free: ['int', 'con', 'dex', 'wis'] }, imported: imp },
     { id: 'skill-increase-5', level: 5, kind: 'skill', value: 'medicine', imported: imp, acknowledged: true },
@@ -327,10 +331,9 @@ const choices3 = {
         slotModifiers: { 2: 1 },
       },
       {
-        key: 'unsupported:elementalist', kind: 'unsupported', name: 'Elementalist (Pathbuilder import)', tradition: 'primal', ability: 'wis', imported: imp,
-        cantrips: [{ name: 'Produce Flame', unsupported: { from: 'pathbuilder', raw: 'Produce Flame' } }],
+        key: 'unsupported:elementalist', kind: 'unsupported', name: 'Elementalist (imported)', type: 'spontaneous', tradition: 'primal', ability: 'wis', proficiency: 'T', slots: { 1: 2 }, imported: imp,
+        cantrips: [{ name: 'Produce Flame', unsupported: { kind: 'spell', level: 0, sourceBook: 'legacy' } }],
         repertoire: { 1: [ref('spell:burning-hands', 'Burning Hands')] },
-        unsupported: { from: 'pathbuilder', raw: { name: 'Elementalist', magicTradition: 'primal', spellcastingType: 'spontaneous', ability: 'wis', proficiency: 2, focusPoints: 0, innate: false, perDay: [0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0], spells: [{ spellLevel: 0, list: ['Produce Flame'] }, { spellLevel: 1, list: ['Burning Hands'] }], prepared: [], blendedSpells: [] } },
       },
       {
         key: 'custom:rod', kind: 'custom', name: 'Old rod (house rule)', type: 'charges', tradition: 'arcane', ability: 'int', charges: 2,
@@ -360,7 +363,10 @@ const choices3 = {
       { uid: 'g18', item: ref('item:hat-of-the-magi', 'Hat of the Magi'), qty: 1, in: null, worn: true, invested: true, imported: imp },
       { uid: 'g19', item: ref('item:magic-wand-1st-rank-spell', 'Magic Wand (1st-Rank Spell)'), qty: 1, in: null, imported: imp, spells: { kind: 'wand', tradition: 'arcane', spells: [{ spell: ref('spell:force-barrage', 'Force Barrage'), rank: 1 }] } },
       { uid: 'g20', item: ref('item:tent-pup', 'Tent (Pup)'), qty: 1, in: 'not-carried', imported: imp },
-      { uid: 'g21', item: { name: 'Gunpowder Horn (Guns & Gears)', unsupported: { from: 'pathbuilder', raw: ['Gunpowder Horn', 1, 'f5407af0-22f3-4647-b5dd-2e64971c24e9'] } }, qty: 1, in: 'g8', imported: imp },
+      { uid: 'g21', item: { name: 'Gunpowder Horn', unsupported: { kind: 'item', sourceBook: 'Guns & Gears' } }, qty: 1, in: 'g8', imported: imp },
+      { uid: 'g22', item: { name: "Grandpa's Satchel", unsupported: { kind: 'item' } }, container: true, qty: 1, in: null, worn: true, imported: { confidence: 'inferred', note: 'An imported bag with an unrecognised name: kept as a working container with its contents.' } },
+      { uid: 'g23', item: ref('item:chalk', 'Chalk'), qty: 10, in: 'g22', imported: imp },
+      { uid: 'g24', item: ref('item:compass', 'Compass'), qty: 1, in: 'g22', imported: imp },
     ],
     money: { pp: 0, gp: 84, sp: 9, cp: 7 },
   },
@@ -373,7 +379,7 @@ const choices3 = {
       eidolon: { type: ref('classfeature:dragon-eidolon', 'Dragon Eidolon'), preset: 'Brazen', boosts: { 5: ['str', 'dex', 'con', 'wis'] }, transcendence: null, attacks: [] } },
     { key: 'follower', kind: 'follower', name: 'Brannoc', imported: imp,
       follower: { type: null },
-      unsupported: { from: 'pathbuilder', raw: ['Captain Dedication', null, 'Archetype Feat', 2, 'Wizard Feat 2', 'standardChoice', null] } },
+      unsupported: { grantedByName: 'Captain Dedication', sourceBook: 'Battlecry!' } },
   ],
   modifiers: [{ stat: 'ac', amount: 1, note: 'Pathbuilder has a +1 item bonus the editor cannot identify.' }],
   baselines: [{ target: 'skill-rank:medicine', value: 'E', note: 'Pathbuilder shows Medicine expert; the level of the second increase is not in the export.' }],
@@ -383,11 +389,12 @@ const ex3 = {
   meta: { name: 'Ysolde (prototype ?char=import, worked example)', createdAt: '2026-12-23T18:00:00Z', updatedAt: '2026-12-23T18:00:00Z', generator: { app: 'CritCrafter Desktop (worked example, hand-built from prototype/critcrafter-editor-layout store.js)', version: '0.0.0' } },
   choices: choices3,
   import: {
-    source: 'pathbuilder', importedAt: '2026-12-23T17:55:00Z', pathbuilderId: '123456',
+    source: 'pathbuilder', importedAt: '2026-12-23T17:55:00Z',
     differences: [
-      { what: 'ac', engine: 19, imported: 20, note: 'Pathbuilder has a +1 item bonus the editor cannot identify. Engine value used; a +1 custom modifier on AC carries it.' },
-      { what: 'save:fortitude', engine: 9, imported: 8, note: 'Pathbuilder omits a bump the rules grant at level 5. Rules win.' },
-      { what: 'equipmentContainers', note: "'Gunpowder Horn' is out of the content boundary: kept as an Unsupported entry in the Backpack." },
+      { what: 'ac', level: 'difference', engine: 19, imported: 20, note: 'Pathbuilder has a +1 item bonus the editor cannot identify. Engine value used; a +1 custom modifier on AC carries it.' },
+      { what: 'save:fortitude', level: 'difference', engine: 9, imported: 8, note: 'Pathbuilder omits a bump the rules grant at level 5. Rules win.' },
+      { what: 'g21', level: 'warning', note: 'Gunpowder Horn is outside the content boundary: kept as an Unsupported entry in the Backpack.' },
+      { what: 'g22', level: 'warning', note: "Container \"Grandpa's Satchel\" matches no known item: kept as a working container with everything that was in it." },
     ],
   },
 }
@@ -411,10 +418,12 @@ for (const [name, doc] of Object.entries(files)) {
 // Negative checks: these must fail.
 const neg = [
   ['invested item inside a container', (d) => { d.choices.inventory.items[2].in = 'pack' }],
-  ['contentRef and unsupported together', (d) => { d.choices.slots[0].value.unsupported = { from: 'pathbuilder', raw: [] } }],
+  ['contentRef and unsupported together', (d) => { d.choices.slots[0].value.unsupported = { kind: 'feat' } }],
   ['zero custom modifier', (d) => { d.choices.modifiers[0].amount = 0 }],
   ['held item not carried', (d) => { d.choices.inventory.items[9].held = 1 }],
   ['wrong format id', (d) => { d.format = 'pathbuilder' }],
+  ['embedded export in import', (d) => { d.import = { source: 'pathbuilder', importedAt: '2026-12-23T18:00:00Z', differences: [{ what: 'x', note: 'y', imported: { 'Item Bonus': 1 } }] } }],
+  ['swarm without its block', (d) => { delete d.choices.pets[2].swarm }],
 ]
 for (const [label, mut] of neg) { const d = structuredClone(ex2); mut(d); if (validate(d)) { console.error('NEGATIVE PASSED (bad):', label); bad++ } else console.log('rejected as expected:', label) }
 process.exit(bad ? 1 : 0)
