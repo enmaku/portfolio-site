@@ -1,13 +1,18 @@
 <script setup>
-// PROTOTYPE (#668). Bulk against the limits, coins (click to edit), invested count, and a chip when automatic bonus progression
+// PROTOTYPE (#668). Bulk against the limits, coins (an input per denomination), invested count, and a chip when automatic bonus progression
 // is on (the switch itself is in Settings). Shared by the three Gear tab takes; `inline` lays it out as one footer row (take C).
-import { ref } from 'vue'
 import { state } from '../editor-prototype/store.js'
-import { bulk, encumbered, overMax, investedCount, INVEST_LIMIT, setCoins, coinsCp, money } from './gear.js'
+import { bulk, encumbered, overMax, investedCount, INVEST_LIMIT, setCoins } from './gear.js'
 import BulkVal from './BulkVal.vue'
 defineProps({ inline: Boolean })
-const edit = ref(null)
-const openCoins = () => { edit.value = { ...state.money } }
+// Coins: one small input per denomination, each after a coin-coloured dot. An edit is one undo step (debounced).
+const COINS = [
+  { k: 'pp', name: 'Platinum pieces', c: 'radial-gradient(circle at 35% 35%, #ffffff, #b9d3e6)' },
+  { k: 'gp', name: 'Gold pieces', c: 'radial-gradient(circle at 35% 35%, #ffe680, #c9971c)' },
+  { k: 'sp', name: 'Silver pieces', c: 'radial-gradient(circle at 35% 35%, #eceff1, #8e979e)' },
+  { k: 'cp', name: 'Copper pieces', c: 'radial-gradient(circle at 35% 35%, #f0a36b, #9a5023)' },
+]
+const setCoin = (k, v) => { const n = Math.max(0, Math.floor(+v || 0)); if (n !== state.money[k]) setCoins({ ...state.money, [k]: n }) }
 </script>
 <template>
   <div :class="inline ? 'row items-center no-wrap q-gutter-md' : 'column q-gutter-sm'">
@@ -25,16 +30,14 @@ const openCoins = () => { edit.value = { ...state.money } }
       <div v-if="encumbered" class="text-caption q-mt-xs" :class="overMax ? 'text-negative' : 'text-warning'">{{ overMax ? 'Over your maximum: you can\'t carry this much (warn and allow).' : 'Encumbered: clumsy 1 and −10 ft Speed. It is on your condition strip.' }}</div>
     </div>
     <div class="row items-center q-gutter-xs">
-      <q-chip clickable icon="payments" color="grey-9" text-color="white" @click="openCoins">{{ money(coinsCp()) }}<span v-if="state.money.pp" class="q-ml-xs text-caption">({{ state.money.pp }} pp)</span><q-tooltip>Coins: click to edit</q-tooltip></q-chip>
+      <div class="row items-center no-wrap q-mr-sm ep-coins">
+        <label v-for="k in COINS" :key="k.k" class="row items-center no-wrap" style="margin-right: 18px">
+          <span class="ep-coin" :style="{ background: k.c }" /><q-input :model-value="state.money[k.k]" type="number" min="0" dense borderless debounce="600" input-class="ep-coin-input" :aria-label="k.name" @update:model-value="(v) => setCoin(k.k, v)" /><span class="text-caption text-grey-5">{{ k.k }}</span>
+          <q-tooltip>{{ k.name }}</q-tooltip>
+        </label>
+      </div>
       <q-chip icon="diamond" :color="investedCount() > INVEST_LIMIT ? 'warning' : 'grey-9'" :text-color="investedCount() > INVEST_LIMIT ? 'black' : 'white'">{{ investedCount() }}/{{ INVEST_LIMIT }} invested<q-tooltip>You can invest up to 10 items a day.</q-tooltip></q-chip>
       <q-chip v-if="state.abp" clickable dense icon="trending_up" color="teal-9" text-color="white" @click="state.settingsOpen = true">Automatic bonus progression<q-tooltip>Variant rule on for this character. Click to open Settings.</q-tooltip></q-chip>
     </div>
-    <q-dialog :model-value="!!edit" @hide="edit = null">
-      <q-card v-if="edit" class="tt-dialog-card" style="width:380px"><q-card-section>
-        <div class="cc-label">Coins</div>
-        <div class="row q-col-gutter-sm q-mt-xs"><div v-for="k in ['pp', 'gp', 'sp', 'cp']" :key="k" class="col-3"><q-input v-model.number="edit[k]" type="number" dense outlined :label="k" /></div></div>
-        <div class="text-caption text-grey-5 q-mt-sm">Buying and selling change these for you; edit them for loot, rewards and payments.</div>
-      </q-card-section><q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="edit = null" /><q-btn unelevated no-caps color="primary" label="Save" @click="setCoins(edit); edit = null" /></q-card-actions></q-card>
-    </q-dialog>
   </div>
 </template>
