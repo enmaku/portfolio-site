@@ -19,6 +19,11 @@ import mapping, and whether consumers tolerate all of it.
   `build.resistances` with the real values.
 - *Diverging from Pathbuilder* (named CritCrafter keys): worn and held state for gear other than armor, container
   nesting, the staff or wand to spell link and attached spells, and table state.
+- **Owner rulings on the Pathmuncher findings (2026-12-23, after this note's first version):** container nesting
+  moves to *extending Pathbuilder* (a container's own equipment row carries its parent container's id, the way
+  contained items already do; section 1.8); an invested item is never inside a container (editor rule, section 1.2);
+  held state not reaching Foundry and the Not-carried bucket counting toward Bulk in Foundry are acceptable; how
+  non-investable worn items should import is undecided (owner question 8).
 
 This supersedes the namespaced keys proposed in [#646](https://github.com/enmaku/portfolio-site/issues/646)
 (`critcrafterPets`), [#657](https://github.com/enmaku/portfolio-site/issues/657) and
@@ -64,10 +69,13 @@ from Pathbuilder. No new Pathbuilder probing was done.
    `preset`, `sizeName`, `mapLevelledBoosts`, `transcendence`, `attacks`. Familiar sub-choices go into `abilities` in
    Pathbuilder's own `"Ability (Option)"` form, which Pathmuncher already parses (tested) but the sheet function does
    not (tested: Skilled and Fast Movement lose their effect).
-5. **One CritCrafter key, `build.critcrafter`**, holds everything that diverges: `variants`, `gear` (worn and held
-   for non-armor, location of weapons and armor, the container to item link, real runes under ABP), `spellSources`, and
+5. **Container nesting uses Pathbuilder's own format** (owner ruling): a container item's equipment row carries its
+   parent container's id, exactly as contained items do, and Pathmuncher nests it (tested). Invested items are never
+   in a container (editor rule).
+6. **One CritCrafter key, `build.critcrafter`**, holds everything that diverges: `variants`, `gear` (worn and held
+   for non-armor, location of weapons and armor, which equipment row is which container's item, real runes under ABP), `spellSources`, and
    optionally `table`. Row references are `["<array>", index]` pairs; `projectionHash` detects third-party edits.
-6. **Consumers tolerate every shape here** (tested on the sheet function, Pathmuncher's parser and Wanderer's Guide's
+7. **Consumers tolerate every shape here** (tested on the sheet function, Pathmuncher's parser and Wanderer's Guide's
    converter). The costs are in the sheet function (ABP potency, familiar options, nicknames never shown), which the
    map holds untouched for the MVP, and in Pathmuncher pairing a container with its item only when `containerName`
    equals Pathmuncher's *own renamed* item name (tested), so nesting in Foundry is best effort.
@@ -98,8 +106,9 @@ as an **object with one key, `display`**, always last:
 ["Bracers of Missile Deflection", 1, "Invested", {"display": "Grandma's Bracers"}]
 ["Doubling Rings", 1, {"display": "The Twins"}]
 ["Rope", 1, "f5407af0-22f3-4647-b5dd-2e64971c24e9", {"display": "Climbing Line"}]
-["Rope", 1, "f5407af0-22f3-4647-b5dd-2e64971c24e9", "Invested", {"display": "…"}]
 ```
+
+(`[name, qty, uuid, "Invested", …]` never occurs: an invested item is never in a container, section 1.2.)
 
 Why this form:
 
@@ -128,7 +137,8 @@ shows that pairing compares `containerName` with **Pathmuncher's renamed item na
 with detail `Type I`, `Spacious Pouch I` becomes `Spacious Pouch (Type I)`. So pairing fails for any parenthesised or
 renamed item even with the real name (tested); it works for plain names (`Backpack`). When it fails, Pathmuncher makes
 a separate container item named `containerName` and puts the contents in it; nothing is lost but an empty duplicate.
-Given that, the Pathbuilder convention wins, and the explicit link lives in `critcrafter.gear.containers`.
+Given that, the Pathbuilder convention wins, and the explicit bucket-to-row link lives in `critcrafter.gear.containers`
+(the one thing about containers Pathbuilder's format cannot say; nesting itself is in Pathbuilder's format, section 1.8).
 
 ### 1.2 Invested (ruling change)
 
@@ -137,13 +147,21 @@ Given that, the Pathbuilder convention wins, and the explicit link lives in `cri
 - An investable item that is not invested is `["Doubling Rings", 1]`, exactly Pathbuilder's own output when the box
   is unticked [capture].
 - Applies to pet equipment too (`["Collar of Empathy", 1, "Invested"]`).
+- **Editor rule (owner):** an invested item cannot be inside a container while it stays invested; to stow it, the user
+  uninvests it first. So the export never writes an invested item with a container id: `[name, qty, "Invested"]` at
+  top level, or `[name, qty, uuid]` uninvested in a container. (Pathmuncher reads only index 2, so a
+  `[name, qty, uuid, "Invested"]` row would import as not invested; under this rule it never occurs.)
 
 Consumers: Pathmuncher sets `invested: true` and worn, in slot, only when `e[2] === "Invested"` (`BuildParser.js`
 L130, `EquipmentBuilder.js` L177-L182); absent means carried. With Pathbuilder's own exports Pathmuncher marks the
-Backpack, a staff, a wand and potions invested and worn; with ours it doesn't, which is more correct. A contained
-invested item (`[name, qty, uuid, "Invested"]`) is read as not invested because Pathmuncher only checks index 2; that
-is Pathmuncher's existing behaviour for Pathbuilder's own 4-tuples. The sheet function and Wanderer's Guide ignore the
-element (tested).
+Backpack, a staff, a wand and potions invested and worn; with ours it doesn't, which is more correct. A top-level
+`"Invested"` row (Bracers of Missile Deflection) makes Foundry equip and invest it, so its rule elements apply (pf2e
+needs the item equipped and, for invested-trait items, invested; `usage.ts` L35-L47, per the coordinator's reading):
+owner confirmed this is fine. The sheet function and Wanderer's Guide ignore the element (tested).
+
+Side effect, undecided: a **non-investable worn item** (a backpack, a holy symbol) now has no `"Invested"` and imports
+into Foundry with the compendium's defaults, often not in a slot and therefore not equipped (Pathbuilder's
+always-`"Invested"` output used to make Pathmuncher wear it). Owner question 8.
 
 ### 1.3 Resistances (ruling change)
 
@@ -282,6 +300,40 @@ leaves shields alone, and writes skill potency as `mods.<Skill>["Potency Bonus"]
 Same principle (Pathbuilder's field, correct value), already recommended by #676 and kept: `armor[].name` is the row's
 own name, not the worn armor's (Pathbuilder bug [capture]); `armor[].qty` the real quantity.
 
+### 1.8 Container nesting (owner ruling: extend Pathbuilder)
+
+A container is two things in Pathbuilder's format: a bucket (`equipmentContainers[uuid]`) and, optionally, an equipment
+row for the item. Contained items name their bucket's uuid in the tuple. Nesting uses the same convention: **the
+container item's own row carries its parent bucket's uuid**, like any contained item.
+
+```json
+"equipment": [
+  ["Backpack", 1],
+  ["Spacious Pouch (Type I)", 1, "f5407af0-22f3-4647-b5dd-2e64971c24e9"],
+  ["Healing Potion (Lesser)", 2, "d983db53-7add-44a5-b001-c4fbf196556e"]
+],
+"equipmentContainers": {
+  "f5407af0-22f3-4647-b5dd-2e64971c24e9": {"containerName": "Backpack", "bagOfHolding": false, "backpack": true, "augmentations": false},
+  "d983db53-7add-44a5-b001-c4fbf196556e": {"containerName": "Spacious Pouch (Type I)", "bagOfHolding": true, "backpack": false, "augmentations": false}
+}
+```
+
+Pathbuilder itself produces the row form (its capture has `Spacious Pouch I` as an item inside `Probe Pack`), so
+nothing new is invented; what is new is that the row *is* the item of another bucket. Pathmuncher places the pouch
+item in the Backpack and the potions in the bucket paired with the pouch, so Foundry gets real nesting (tested;
+Foundry pf2e supports nested containers).
+
+**Limitation (tested):** which row is a bucket's item is said only by name. Pathmuncher pairs a bucket with the row
+whose *Pathmuncher-renamed* name equals `containerName` (section 1.1.2), so `Backpack` pairs but `Spacious Pouch
+(Type I)` does not: Pathmuncher then makes a separate top-level container named `Spacious Pouch (Type I)` for the potions and leaves
+the pouch item empty inside the Backpack. Nesting in Foundry is exact for plain item names and best effort otherwise.
+The explicit bucket-to-row link, which Pathbuilder's format cannot express, is the only container data left in
+`critcrafter.gear.containers`. Weapons, armor and shields have no container field in Pathbuilder's format, so their
+location stays in `critcrafter.gear.items[].in`.
+
+The **Not carried** bucket (item-less, section 2.2) becomes a plain container in Foundry, and its contents count toward
+Bulk there (`EquipmentBuilder.js` L91-L99). Owner: acceptable.
+
 ## 2. Diverging from Pathbuilder: `build.critcrafter`
 
 ### 2.1 Naming scheme
@@ -337,8 +389,8 @@ own name, not the worn armor's (Pathbuilder bug [capture]); `armor[].qty` the re
 | `schema`, `bundle` | the selections-record schema and rules-bundle versions the export was made with (#657) | |
 | `projectionHash` | sha-256 of the canonical JSON of the projected Pathbuilder fields (`equipment`, `equipmentContainers`, `weapons`, `armor`, `money`, `resistances`, `pets`, `familiars`, `eidolons`, `constructs`, `followers`) | lets an import tell whether a third party edited the file (#676 §4.1) |
 | `variants` | the Settings panel's variant toggles | Pathbuilder exports none (#674, [capture]); answers the map's "how variant choices are recorded" fog. The Pathbuilder-visible traces (`Free Archetype <n>` slot keys, `"Potency Bonus"`, PwL numbers) are still written correctly, so consumers that infer variants (Pathmuncher's `detectVariants`) still infer right |
-| `gear.items[]` | per-row state Pathbuilder has no field for: `worn` (non-armor), `held` (hands, 0-2), `in` (bucket uuid for weapons, armor and shields, which have no container field) | only rows with something to say; armor `worn` stays in `armor[].worn` |
-| `gear.containers` | bucket uuid → the equipment row that is the container item (`null` for an item-less bucket such as Not carried) | the explicit link Pathmuncher guesses by name. **Nesting** follows from it: a container item's own row names its parent bucket, as Pathbuilder already allows for items in containers ([capture] `Spacious Pouch I` inside `Probe Pack`) |
+| `gear.items[]` | per-row state Pathbuilder has no field for: `worn` (non-armor), `held` (hands, 0-2), `in` (bucket uuid for weapons, armor and shields, which have no container field) | only rows with something to say; armor `worn` stays in `armor[].worn`. Held never reaches Foundry (Pathmuncher never marks equipment held); owner: acceptable |
+| `gear.containers` | bucket uuid → the equipment row that is the container item (`null` for an item-less bucket such as Not carried) | only the link Pathbuilder's format leaves to name matching. Nesting itself is **not** here: it is the parent uuid in the container item's own row (section 1.8) |
 | `gear.runes[]` | under ABP only: the item's real fundamental runes (`pot`, `str` or `res`) that the projection overwrote, and property runes over the slot count (`dormant`) | where the real rune state lives (ruling) |
 | `spellSources[]` | the item to spell link: `kind` (`staff`, `wand`, `attached`), `tradition`, `automatic` (spells come from the item's rules data), `spells` as `[name, rank]` for attached spells and custom sources | the merged spell lists still go into `Other Spells (Staves etc)` as #676 decided |
 | `table` | table state (#661): HP, temp HP, conditions, slots and focus spent, shield raised, pets' HP | optional; see owner question 4 |
@@ -370,6 +422,8 @@ consumers show the grouping.
 | `pets[]`, `familiars[]` | as today (nickname parsing per `pet-export-shapes.md`); familiar abilities with `(Option)` split into ability and option. |
 | `eidolons[]`, `constructs[]`, `followers[]` | absent in Pathbuilder exports: pets are derived from `specials`/`feats` as the sheet function does, choices left open (or copied from the viewer's stored pet answers once, #650). When present (a CritCrafter file edited by hand, or a future Pathbuilder), read them, and check `eidolons[].animal` against `specials`; a mismatch is an import-differences line. |
 | `containerName` | pair a bucket with an item row via `critcrafter.gear.containers` when present, else as #676 §4.2; when `containerName` differs from the paired item's name, it becomes that item's nickname. |
+| nesting | a paired container item whose row names another bucket's uuid is nested in that container (section 1.8). |
+| `"Invested"` on a contained row | cannot be produced by CritCrafter; from other sources, import the item as not invested and say so in the import-differences list (editor rule: invested items are not in containers). |
 | Free Archetype, Ancestry Paragon | from slot keys, as #674 says. |
 
 ## 4. Consumer tolerance
@@ -400,7 +454,8 @@ shapes under test):
 2. **Sheet function versus "untouched in the MVP" (#656).** Three gaps, all additive fixes in the function:
    `"Potency Bonus"` as a bonus type plus the stale-bug rule and the `Kineticist Impulse Attack` label (this also fixes
    today's viewer for Pathbuilder ABP characters); `"(Option)"` parsing for familiar abilities; showing nicknames.
-3. **Pathmuncher container pairing** depends on its rename tables; nested containers in Foundry are best effort.
+3. **Pathmuncher container pairing** depends on its rename tables; nested containers in Foundry are exact for plain
+   item names and best effort for parenthesised or renamed ones (section 1.8).
 4. **New `build` keys** (`eidolons`, `constructs`, `followers`, `critcrafter`) could meet a future Pathbuilder field
    of the same name with another shape. For the three arrays that is the intended outcome (a guide Pathbuilder could
    follow); the importer validates them rather than trusting them.
@@ -425,12 +480,16 @@ shapes under test):
    the whole selections record, or keep round-trip to sync only?
 6. **Eidolon attacks**: does the editor model the eidolon's attack choices? If not, `attacks` stays `[]`.
 7. **One more ABP capture** in the paid account (unworn armor, two weapons, a shield, a skill potency pick at level 3+)?
+8. **Non-investable worn items** (backpack, holy symbol): without `"Invested"` they import into Foundry with the
+   compendium's defaults, often not in a slot, so not equipped. Accept that, or find another way to mark them worn
+   (pending owner decision; section 1.2).
 
 ## 7. What this answers on the map
 
 - *Variant recording* ("how variant choices are recorded in the export"): answered, `critcrafter.variants` plus correct
   Pathbuilder traces.
-- *Gear export leftovers*: Not-carried and item-less buckets are settled (`gear.containers` with `row: null`); whether
+- *Gear export leftovers*: Not-carried and item-less buckets are settled (`gear.containers` with `row: null`; a plain
+  container counting Bulk in Foundry, accepted); container nesting is in Pathbuilder's own format; whether
   the viewer shows nicknames is now owner question 3; remaster extradimensional Bulk is still a data-model question.
 - *Spellcasting projection*: only the item part (`spellSources`) is settled; heightened and repeat preparations,
   higher-rank repertoire entries, signature spells and house-rule casters remain fog.
