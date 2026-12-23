@@ -1,0 +1,273 @@
+{
+  "success": true,
+  "build": {
+    "name": "CC Probe – Pets",
+    "class": "Druid",
+    "dualClass": null,
+    "level": 3,
+    "xp": 0,
+    "ancestry": "Human",
+    "heritage": "",
+    "background": "Barkeep",
+    "alignment": "N",
+    "gender": "Not set",
+    "age": "Not set",
+    "deity": "Not set",
+    "size": 2,
+    "sizeName": "Medium",
+    "keyability": "wis",
+    "languages": [
+      "None selected"
+    ],
+    "rituals": [],
+    "resistances": [],
+    "inventorMods": [],
+    "abilities": {
+      "str": 14,
+      "dex": 12,
+      "con": 12,
+      "int": 10,
+      "wis": 12,
+      "cha": 10,
+      "breakdown": {
+        "ancestryFree": [
+          "Str",
+          "Dex"
+        ],
+        "ancestryBoosts": [],
+        "ancestryFlaws": [],
+        "backgroundBoosts": [
+          "Con",
+          "Str"
+        ],
+        "classBoosts": [
+          "Wis"
+        ],
+        "mapLevelledBoosts": {}
+      }
+    },
+    "attributes": {
+      "ancestryhp": 8,
+      "classhp": 8,
+      "bonushp": 0,
+      "bonushpPerLevel": 0,
+      "speed": 25,
+      "speedBonus": 0
+    },
+    "proficiencies": {
+      "classDC": 2,
+      "perception": 4,
+      "fortitude": 4,
+      "reflex": 2,
+      "will": 4,
+      "heavy": 0,
+      "medium": 2,
+      "light": 2,
+      "unarmored": 2,
+      "advanced": 0,
+      "martial": 0,
+      "simple": 2,
+      "unarmed": 2,
+      "castingArcane": 0,
+      "castingDivine": 0,
+      "castingOccult": 0,
+      "castingPrimal": 2,
+      "acrobatics": 0,
+      "arcana": 0,
+      "athletics": 2,
+      "crafting": 0,
+      "deception": 0,
+      "diplomacy": 2,
+      "intimidation": 0,
+      "medicine": 0,
+      "nature": 2,
+      "occultism": 0,
+      "performance": 0,
+      "religion": 0,
+      "society": 0,
+      "stealth": 0,
+      "survival": 0,
+      "thievery": 0,
+      "piloting": 0,
+      "computers": 0
+    },
+    "mods": {},
+    "feats": [
+      [
+        "Shield Block",
+        null,
+        "Awarded Feat",
+        1
+      ],
+      [
+        "Hobnobber",
+        null,
+        "Awarded Feat",
+        1
+      ],
+      [
+        "Animal Companion",
+        null,
+        "Awarded Feat",
+        1
+      ],
+      [
+        "Pet",
+        null,
+        "General Feat",
+        3,
+        "General Feat 3",
+        "standardChoice",
+        null
+      ]
+    ],
+    "specials": [
+      "Anathema",
+      "Animal Order",
+      "Wildsong",
+      "Voice of Nature",
+      "Druid Spellcasting",
+      "Perception Expertise",
+      "Fortitude Expertise",
+      ""
+    ],
+    "lores": [
+      [
+        "Alcohol",
+        2
+      ]
+    ],
+    "equipmentContainers": {},
+    "equipment": [],
+    "specificProficiencies": {
+      "trained": [],
+      "expert": [],
+      "master": [],
+      "legendary": []
+    },
+    "weapons": [],
+    "money": {
+      "cp": 0,
+      "sp": 0,
+      "gp": 15,
+      "pp": 0
+    },
+    "armor": [],
+    "spellCasters": [
+      {
+        "name": "Druid",
+        "magicTradition": "primal",
+        "spellcastingType": "prepared",
+        "ability": "wis",
+        "proficiency": 2,
+        "focusPoints": 0,
+        "innate": false,
+        "perDay": [
+          5,
+          3,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "spells": [
+          {
+            "spellLevel": 0,
+            "list": []
+          },
+          {
+            "spellLevel": 1,
+            "list": []
+          },
+          {
+            "spellLevel": 2,
+            "list": []
+          }
+        ],
+        "prepared": [],
+        "blendedSpells": []
+      }
+    ],
+    "focusPoints": 1,
+    "focus": {
+      "primal": {
+        "wis": {
+          "abilityBonus": 1,
+          "proficiency": 2,
+          "itemBonus": 0,
+          "focusCantrips": [],
+          "focusSpells": [
+            "Heal Animal"
+          ]
+        }
+      }
+    },
+    "formula": [],
+    "acTotal": {
+      "acProfBonus": 5,
+      "acAbilityBonus": 1,
+      "acItemBonus": 0,
+      "acTotal": 16,
+      "shieldBonus": null
+    },
+    "pets": [
+      {
+        "type": "Animal Companion",
+        "name": "Bristle - Young Badger",
+        "equipment": [
+          [
+            "Collar of Empathy",
+            1,
+            "Invested",
+            {
+              "display": "Bristle's Collar"
+            }
+          ]
+        ],
+        "animal": "Badger",
+        "mature": false,
+        "incredible": false,
+        "incredibleType": "Nimble",
+        "specializations": [],
+        "armor": "Unarmored"
+      }
+    ],
+    "familiars": [
+      {
+        "type": "Familiar",
+        "name": "Familiar (Pip)",
+        "equipment": [],
+        "specific": null,
+        "abilities": [
+          "Skilled (Stealth)",
+          "Fast Movement (Climb)",
+          "Climber",
+          "Darkvision"
+        ]
+      }
+    ],
+    "constructs": [
+      {
+        "type": "Construct",
+        "name": "Clank - Prototype Construct",
+        "equipment": [],
+        "animal": "Prototype Construct",
+        "grantedBy": "Construct Innovation"
+      }
+    ],
+    "followers": [
+      {
+        "type": "Follower",
+        "name": "Squire Follower",
+        "equipment": [],
+        "animal": "Squire",
+        "grantedBy": "Captain Dedication"
+      }
+    ]
+  }
+}
