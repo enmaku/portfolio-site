@@ -81,7 +81,7 @@ function setQ(k, v) { router.replace({ query: { ...route.query, [k]: v } }) }
 function onKey(e) {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable) return
   if (e.key === 'Escape') { state.inspect = null }
-  if (!state.picking && !state.petChoice && !lv.ripple && !lv.guide && !gs.picker && !gs.detail && !gs.runePick && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) cycleGear(e.key === 'ArrowLeft' ? -1 : 1)
+  if (!state.picking && !state.petChoice && !lv.ripple && !lv.guide && !gs.picker && !gs.detail && !gs.runePick && !state.settingsOpen && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) cycleGear(e.key === 'ArrowLeft' ? -1 : 1)
 }
 onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>

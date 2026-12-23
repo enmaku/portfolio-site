@@ -2,6 +2,7 @@
 import { state, undo, redo, todos, issues } from './store.js'
 import { petTodos } from '../pets-prototype/pets.js'
 import SyncChip from './SyncChip.vue'
+import SettingsPanel from './SettingsPanel.vue'
 import { lv, startGuide } from '../levelup-prototype/build.js'
 import CondStrip from '../conditions-prototype/CondStrip.vue'
 import { clearConds } from '../conditions-prototype/condActions.js'
@@ -28,6 +29,8 @@ defineEmits(['plan'])
       <q-btn flat dense round icon="redo" :disable="!state.future.length" @click="redo"><q-tooltip>Redo</q-tooltip></q-btn>
       <q-btn flat dense no-caps icon="add" label="Add condition" class="q-mr-sm" @click="addCondition" />
       <SyncChip />
+      <q-btn flat dense round icon="settings" class="q-ml-sm" aria-label="Settings" @click="state.settingsOpen = true"><q-tooltip>Settings</q-tooltip></q-btn>
+      <SettingsPanel />
     </q-toolbar>
     <q-toolbar v-if="state.condVariant === 'A' && state.conds.self.length" class="ep-condbar"><CondStrip who="self" /><q-space />
       <q-btn flat round dense icon="delete" color="negative" aria-label="Remove all conditions" @click="clearConds('self')"><q-tooltip>Remove all conditions</q-tooltip></q-btn>

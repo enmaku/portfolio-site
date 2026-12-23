@@ -1,9 +1,9 @@
 <script setup>
-// PROTOTYPE (#668). Bulk against the limits, coins (click to edit), invested count, and the automatic bonus progression
-// switch. Shared by the three Gear tab takes; `inline` lays it out as one footer row (take C).
+// PROTOTYPE (#668). Bulk against the limits, coins (click to edit), invested count, and a chip when automatic bonus progression
+// is on (the switch itself is in Settings). Shared by the three Gear tab takes; `inline` lays it out as one footer row (take C).
 import { ref } from 'vue'
 import { state } from '../editor-prototype/store.js'
-import { bulk, encumbered, overMax, investedCount, INVEST_LIMIT, setCoins, setAbp, coinsCp, money } from './gear.js'
+import { bulk, encumbered, overMax, investedCount, INVEST_LIMIT, setCoins, coinsCp, money } from './gear.js'
 import BulkVal from './BulkVal.vue'
 defineProps({ inline: Boolean })
 const edit = ref(null)
@@ -27,7 +27,7 @@ const openCoins = () => { edit.value = { ...state.money } }
     <div class="row items-center q-gutter-xs">
       <q-chip clickable icon="payments" color="grey-9" text-color="white" @click="openCoins">{{ money(coinsCp()) }}<span v-if="state.money.pp" class="q-ml-xs text-caption">({{ state.money.pp }} pp)</span><q-tooltip>Coins: click to edit</q-tooltip></q-chip>
       <q-chip icon="diamond" :color="investedCount() > INVEST_LIMIT ? 'warning' : 'grey-9'" :text-color="investedCount() > INVEST_LIMIT ? 'black' : 'white'">{{ investedCount() }}/{{ INVEST_LIMIT }} invested<q-tooltip>You can invest up to 10 items a day.</q-tooltip></q-chip>
-      <q-toggle :model-value="state.abp" dense color="teal" label="Automatic bonus progression" class="q-ml-sm" @update:model-value="setAbp"><q-tooltip max-width="320px">GM Core variant rule: attack, defense, save and perception bonuses come from level, and potency, striking and resilient runes are gone. Property runes stay.</q-tooltip></q-toggle>
+      <q-chip v-if="state.abp" clickable dense icon="trending_up" color="teal-9" text-color="white" @click="state.settingsOpen = true">Automatic bonus progression<q-tooltip>Variant rule on for this character. Click to open Settings.</q-tooltip></q-chip>
     </div>
     <q-dialog :model-value="!!edit" @hide="edit = null">
       <q-card v-if="edit" class="tt-dialog-card" style="width:380px"><q-card-section>
