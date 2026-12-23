@@ -155,3 +155,62 @@ swarms and hordes are not in either array (fixtures README, captures #509, #526,
   (`prefJsonID`) was reused as usual.
 - `json.php` rate-limits: repeated fetches within a minute or two returned **429** with a Cloudflare "Just a moment..."
   page. Fetch each export once and keep the result in the page.
+
+## ABP on more gear, skill potency and custom buffs (#680)
+
+Wayfinder task [#680](https://github.com/enmaku/portfolio-site/issues/680). Captured 2026-12-23 in the owner's
+signed-in (paid) Pathbuilder, "Feylines (112.0)", Remaster on, in a page opened for this task only. Throwaway
+`CC Probe – ABP Gear`, Human Fighter 10, default choices. The character and the custom buff were deleted afterwards.
+
+| File | State |
+| --- | --- |
+| `abp-gear-0-baseline-level10.json` | ABP off. Worn `+2 Armor Resilient (Greater) Full Plate`; unworn `+1 Armor Resilient Breastplate` (stowed to the gear tab); Steel Shield with Reinforcing (Moderate), worn; `+1 Striking Longsword`, `+2 Striking (Greater) Battle Axe`, plain `Dagger`. |
+| `abp-gear-1-abp-on-level10-fresh-toggle.json` | Same, right after turning ABP on, at level 10. No level change, no ABP skill picked. |
+| `abp-gear-2-abp-level10-relevelled-skill-potency.json` | Level set to 9 and back to 10, then the ABP skill slots picked: 1st +1 (level 3) Athletics, 2nd +1 (level 6) Diplomacy, 1st +2 (level 9) Athletics. |
+| `abp-gear-3-abp-level10-custom-buff.json` | Same, with one custom buff `CC Probe Buff A` active (effects below). |
+| `abp-gear-4-abp-off-level10-custom-buff.json` | ABP turned off again (and level set 9 → 10), buff still active. |
+
+### ABP on unworn armor, a second weapon and a shield
+
+| Question | Result |
+| --- | --- |
+| Second and third weapon | **Every weapon row is overwritten**, whatever its own runes: at level 10 all three read `pot: 2, str: "striking", display: "+2 Striking <name>", attack: 19`, the plain Dagger included, and the +2 greater striking Battle Axe is *lowered* to striking. `runes` (property runes) are untouched. |
+| Unworn armor | **Overwritten too**: the stowed breastplate (own runes +1 resilient) and the worn full plate (own runes +2 greater resilient) both read `pot: 1, res: "resilient"`, `display: "+1 Armor Resilient <name>"`. Worn armor is lowered from its own +2 to ABP's +1 (`acItemBonus` 8 → 7, `acTotal` 30 → 29). |
+| Shield | **Unchanged**: `{pot: 0, res: "", runes: ["Reinforcing (Moderate)"], display: ""}` in every capture. ABP does not touch shields. |
+| Are the items' own runes lost? | **Only in the export**: turning ABP off restores every row's own `pot` / `str` / `res` (file 4). Pathbuilder keeps the real runes internally. An ABP export still cannot tell them apart. |
+| `armor[].name` bug | Still there: the stowed breastplate row has `name: "Full Plate"` (the worn armor's name), `display` and `prof` its own. |
+
+### Skill potency
+
+| Question | Result |
+| --- | --- |
+| How the planner offers it | With ABP on, the level planner adds slots: `1st ABP Skill +1` (level 3), `2nd ABP Skill +1` (6), `1st ABP Skill +2` (9), `2nd ABP Skill +2` and `3rd ABP Skill +1` (13), `3rd ABP Skill +2` and `4th ABP Skill +1` (15), `1st ABP Skill +3` and `5th ABP Skill +1` (17), `2nd ABP Skill +3`, `4th ABP Skill +2` and `6th ABP Skill +1` (20). Each is a skill picker ("Choose a skill to gain a +1 potency bonus."). An upgrade slot is a free pick; it isn't limited to skills that already have a potency bonus. |
+| `mods` label | **Confirmed `mods.<Skill>["Potency Bonus"]`** with the current value, not one entry per slot: `Athletics: {"Potency Bonus": 2}` (picked at 3 and 9), `Diplomacy: {"Potency Bonus": 1}`. The skill key is the display name, as for other `mods`. Untrained skills get it too (Athletics is untrained here). |
+| Where the picks are stored | **In `specials`**, as bare skill names in slot order (`"Athletics"`, `"Diplomacy"`, `"Athletics"` among the class features), with `"Not Selected"` for an empty slot at or below the character's level. There is no ABP key. An import that reads `specials` must not take a skill name there for a feature. |
+| Save potency after turning ABP on | **Pathbuilder bug**: right after ABP is switched on at level 10, saves get **no** potency (file 1: no save `mods`, app shows Fortitude +17). Setting the level to 9 and back to 10 adds `Fortitude/Reflex/Will: {"Potency Bonus": 1}` (file 2, Fortitude +18). Perception and the `Kineticist Impulse Attack` potency are there from the start. |
+| Stale potency after turning ABP off | **Wider than saves**: in file 4 (ABP off, level set again) the saves keep `"Potency Bonus": 1` beside `"Item Bonus": 2`, and **Athletics keeps `"Potency Bonus": 2`** too. Diplomacy, Perception and Kineticist lose theirs. The app adds the stale values to its own numbers (Fortitude +20 = 17 + 2 + 1; Athletics +7). So a non-ABP export can carry `"Potency Bonus"` on skills as well as saves. |
+| Item bonuses under ABP | **Dropped**: with ABP on, the buff's skill `Item Bonus` lines (Stealth +2, Athletics +3) are not in `mods` and not in the app's numbers. With ABP off they reappear (`Stealth: {"Item Bonus": 2, ...}`, `Athletics: {"Item Bonus": 3, ...}`). |
+
+### Custom buffs (Pathbuilder's custom-modifier feature)
+
+The feature is **Add Custom Buff** (button above Hero Points). A buff has a name, a description and a list of
+effects. Effect kinds: Proficiency Bonus (a target: any skill, Lore, save, Perception, armor category, weapon
+category or tradition), All Skills Bonus, Speed Bonus, AC Bonus, Weapon To Hit Bonus, Weapon Damage Bonus, HP Bonus,
+Add Temporary HP, Set Proficiency, Add Resistance, Add Size Change, Initiative Bonus, Ability Modifier Bonus, Add Max
+Dex Armor Cap, Add Spell Attack Bonus, Add Innate Spell, Add Focus Spell. Bonus types: Status, Circumstance,
+Untyped, Item. Values -50 to +50. **The buff list is shared by all the user's characters** (the owner's own buffs
+showed in it); a character switches buffs on from that list.
+
+Buff used: Stealth +2 Item; Will +1 Status; Perception +2 Circumstance; Athletics +1 Untyped; Athletics +3 Item; AC
++1 Status; Weapon To Hit +1 Status; Weapon Damage +2 Status; All Skills +1 Circumstance; Initiative +1 Untyped.
+
+| Question | Result |
+| --- | --- |
+| `mods` labels | **The bonus type's own name**: `"Item Bonus"`, `"Status Bonus"`, `"Circumstance Bonus"`, `"Untyped Bonus"`, the same strings as Pathbuilder's own mods. Nothing marks a line as user-made. |
+| Keys | The target's display name: `Stealth`, `Will`, `Perception`, `Lore: Alcohol`. **All Skills** is expanded into one entry per skill and Lore (`Acrobatics` ... `Thievery`, `Lore: Alcohol`), not Perception. |
+| Two lines of one type on one key | Combined into one value per type (stacking applied): `Athletics: {"Item Bonus": 3, "Circumstance Bonus": 1, "Untyped Bonus": 1}` plus the potency. |
+| AC bonus | Written as `mods` on **every armor category**: `"Light Armor"`, `"Medium Armor"`, `"Heavy Armor"`, `"Unarmored"`, each `{"Status Bonus": 1}`. **Not** in `acTotal` (29 in the export, 30 in the app). |
+| Weapon to-hit bonus | Written on **every weapon category**: `"Simple Weapons"`, `"Martial Weapons"`, `"Advanced Weapons"`, `"Unarmed Attacks"`, each `{"Status Bonus": 1}`, **and** already included in each `weapons[].attack` (19 → 20). Adding the `mods` line to `attack` again would double it. |
+| Weapon damage bonus | **No `mods` line**; it is only folded into `weapons[].damageBonus` (5 → 7). |
+| Initiative bonus | **Not exported at all** (no `Initiative` key; Pathbuilder exports no initiative). |
+| Buff name and description | **Not exported**: nothing in `build` names the buff or says one is active. |
