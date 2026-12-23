@@ -107,3 +107,12 @@
 
 /* #669: a plan row owned by the row above it (a choice inside a feat, a granted slot), indented one step per level */
 .ep-nested { padding-left: calc(16px + 18px * var(--ep-depth, 1)) !important; }
+/* #669: a plan row reached from Needs attention: two strong amber pulses, then a slow fade (3.2 s in all) */
+.ep-attn-flash { animation: ep-attn-flash 3.2s ease-out; }
+@keyframes ep-attn-flash {
+  0% { box-shadow: 0 0 0 3px #ffb300 inset, 0 0 14px 2px rgba(255,179,0,.6); background-color: rgba(255,179,0,.38); }
+  18% { box-shadow: 0 0 0 3px #ffb300 inset, 0 0 4px 0 rgba(255,179,0,.2); background-color: rgba(255,179,0,.14); }
+  36% { box-shadow: 0 0 0 3px #ffb300 inset, 0 0 14px 2px rgba(255,179,0,.6); background-color: rgba(255,179,0,.38); }
+  65% { box-shadow: 0 0 0 3px #ffb300 inset, 0 0 6px 0 rgba(255,179,0,.3); background-color: rgba(255,179,0,.22); }
+  100% { box-shadow: 0 0 0 3px transparent inset, 0 0 0 0 transparent; background-color: transparent; }
+}

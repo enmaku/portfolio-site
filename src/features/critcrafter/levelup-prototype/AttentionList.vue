@@ -12,8 +12,8 @@ function go(s) {
   const el = document.querySelector(`[data-plan-row="${s.id}"]`)
   if (!el) return
   el.scrollIntoView({ block: 'center', behavior: 'smooth' })
-  el.classList.remove('ep-flash'); void el.offsetWidth; el.classList.add('ep-flash')
-  setTimeout(() => el.classList.remove('ep-flash'), 1900)
+  el.classList.remove('ep-attn-flash'); void el.offsetWidth; el.classList.add('ep-attn-flash')
+  setTimeout(() => el.classList.remove('ep-attn-flash'), 3300)
 }
 </script>
 <template>
