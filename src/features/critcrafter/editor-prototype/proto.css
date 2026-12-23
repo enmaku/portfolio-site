@@ -78,3 +78,8 @@
 .ep-invest__cell--over { border-color:#ffb300; color:#ffb300 }
 .ep-cart { position:sticky; bottom:0; background:#263238; border-radius:8px; box-shadow:0 -2px 10px rgba(0,0,0,.4) }
 .ep-ledger td, .ep-ledger th { padding:2px 6px !important }
+
+/* #668: an item reached from the Gear tab flashes once */
+.ep-flash { animation: ep-flash 1.8s ease-out; }
+@keyframes ep-flash { 0%,30% { box-shadow: 0 0 0 2px var(--q-primary) inset; background-color: rgba(64,160,255,.22); } 100% { box-shadow: 0 0 0 2px transparent inset; background-color: transparent; } }
+.ep-drop { outline: 2px dashed var(--q-primary); outline-offset: -2px; }

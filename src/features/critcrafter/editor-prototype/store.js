@@ -157,10 +157,12 @@ export const starterGear = () => [
 export const MAX_HANDS = 2
 // #668: a staff with weapon stats is held like a weapon.
 export const isWeapon = (g) => g.kind === 'weapon' || g.kind === 'staff'
-const heldWeapons = () => state.gear.filter((g) => isWeapon(g) && g.on)
+// #668: a wand or other held item (no weapon stats) takes a hand too; it is held from the Weapons tab's "Other held items".
+export const isHeldItem = (g) => !isWeapon(g) && (g.kind === 'wand' || ITEM[g.id]?.cat === 'Held items' || (/held/.test(ITEM[g.id]?.usage || '') && !/worn/.test(ITEM[g.id]?.usage || '')))
+const heldWeapons = () => state.gear.filter((g) => (isWeapon(g) || isHeldItem(g)) && g.on)
 const shieldNow = () => state.gear.find((g) => g.kind === 'shield' && g.on)
 export const shieldHands = (g) => (!g || !g.on ? 0 : g.buckler ? (g.raised ? 1 : 0) : 1)
-export const handsInUse = () => heldWeapons().reduce((n, g) => n + g.grip, 0) + shieldHands(shieldNow())
+export const handsInUse = () => heldWeapons().reduce((n, g) => n + (g.grip ?? 1), 0) + shieldHands(shieldNow())
 const released = (names) => { if (names.length) state.notice = `Hands full: put away ${names.join(', ')}` }
 function enforceHands(g) {
   const dropped = []
@@ -176,7 +178,7 @@ function fitShield() {
 }
 export function toggleGrip(g) { g.grip = g.grip === 1 ? 2 : 1; if (g.on) enforceHands(g) }
 export function toggleEquip(g) {
-  if (isWeapon(g)) { g.on = !g.on; if (g.on) { g.in = null; enforceHands(g) } return } // drawing takes it out of its container or the stash
+  if (isWeapon(g) || isHeldItem(g)) { g.on = !g.on; if (g.on) { g.in = null; enforceHands(g) } return } // drawing takes it out of its container or the stash
   if (g.kind === 'armor' && !g.on) state.gear.filter((a) => a.kind === 'armor').forEach((a) => (a.on = false))
   if (g.kind === 'shield') { const was = g.on; state.gear.filter((a) => a.kind === 'shield').forEach((a) => { a.on = false; a.raised = false }); g.on = !was; if (g.on) fitShield(); return }
   if (g.kind === 'armor' && g.on) return // always wearing something: clothing is the fallback

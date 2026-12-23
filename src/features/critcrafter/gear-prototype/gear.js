@@ -3,12 +3,14 @@
 // The inventory is build data (it is in the export); held / worn / raised and charges spent are table state (#661), but the
 // prototype keeps them on the item for simplicity.
 import { reactive, computed, watch } from 'vue'
-import { state, commit, engine, hooks } from '../editor-prototype/store.js'
+import { state, commit, engine, hooks, isWeapon, isHeldItem } from '../editor-prototype/store.js'
 import { sp } from '../editor-prototype/spells.js'
 import { ITEM, ITEM_BY_NAME, RUNES, L, money } from './gearData.js'
 
 // UI state for the gear prototype.
-export const gs = reactive({ variant: 'A', picker: null, detail: null, runePick: null, shop: [], staffMode: 'auto', log: [] })
+export const gs = reactive({
+  // flash and otherOpen: jumping from the Gear tab to an item's tab (#668)
+  flash: null, otherOpen: { Weapons: false, Defense: false }, variant: 'A', picker: null, detail: null, runePick: null, shop: [], staffMode: 'auto', log: [] })
 
 let seq = 0
 const uid = () => 'g' + ++seq
@@ -208,3 +210,29 @@ watch(encumbered, (on) => {
 hooks.inventory = starterInventory
 
 export { money }
+
+/* ---------- where an item's state lives (#668 decision: Gear tab organizes, Weapons and Defense hold the toggles) ---------- */
+// Worn gear that isn't armor: containers you wear, worn magic items. Listed under Defense > Other worn items.
+export const isWearable = (it) => { const c = cat(it); return !c.armor && !c.shield && !!(c.container || c.cat === 'Worn items' || /worn/.test(c.usage || '')) }
+// The tab (and whether it's under the "Other ..." expansion) that holds this item's toggles, or null. Not carried items have none.
+export function homeOf(it) {
+  if (it.in === 'stash' || it.unsupported) return null
+  if (isWeapon(it)) return { tab: 'Weapons', other: false }
+  if (isHeldItem(it)) return { tab: 'Weapons', other: true }
+  if (it.kind === 'armor' || it.kind === 'shield') return { tab: 'Defense', other: false }
+  if (isWearable(it)) return { tab: 'Defense', other: true }
+  return null
+}
+// Switch to the item's tab, open its expansion if needed, scroll to it and flash it.
+export function goTo(it) {
+  const h = homeOf(it)
+  if (!h) { gs.detail = it.uid; return }
+  if (h.other) gs.otherOpen[h.tab] = true
+  state.refTabReq = h.tab
+  gs.flash = null
+  setTimeout(() => {
+    gs.flash = it.uid
+    document.querySelector(`[data-gear-uid="${it.uid}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    setTimeout(() => { if (gs.flash === it.uid) gs.flash = null }, 1800)
+  }, 380)
+}
