@@ -37,8 +37,10 @@ function clear() { setMagic(it.value, null); gs.attach = null }
         <q-btn flat round dense icon="close" aria-label="Close" @click="gs.attach = null"><q-tooltip>Close</q-tooltip></q-btn>
       </q-card-section>
       <q-card-section class="column q-gutter-sm">
-        <q-btn-toggle v-model="f.kind" spread no-caps unelevated toggle-color="primary" color="grey-9" :options="[{ label: 'Staff: charges, several spells', value: 'staff' }, { label: 'Wand: one spell, once a day', value: 'wand' }]" />
         <div class="row q-gutter-sm">
+          <q-select v-model="f.kind" dense outlined emit-value map-options class="col" :options="[{ label: 'Staff', value: 'staff', caption: 'Charges per day, several spells' }, { label: 'Wand', value: 'wand', caption: 'One spell, once a day' }]" label="Type">
+            <template #option="{ itemProps, opt }"><q-item v-bind="itemProps" dense><q-item-section><q-item-label>{{ opt.label }}</q-item-label><q-item-label caption>{{ opt.caption }}</q-item-label></q-item-section></q-item></template>
+          </q-select>
           <q-select v-model="f.tradition" dense outlined class="col" :options="['arcane', 'divine', 'occult', 'primal']" label="Tradition" />
           <q-input v-if="f.kind === 'staff'" v-model.number="f.charges" type="number" min="1" dense outlined class="col" label="Charges per day" />
         </div>
