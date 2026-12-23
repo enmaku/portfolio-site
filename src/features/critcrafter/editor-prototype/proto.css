@@ -86,3 +86,9 @@
 /* #668: a Gear row's ... menu shows on hover, on keyboard focus and while open */
 .ep-row-menu { opacity: 0; transition: opacity .15s; }
 .ep-hoverrow:hover .ep-row-menu, .ep-row-menu:focus-visible, .ep-row-menu--open { opacity: 1; }
+/* #668: the invest gem leads a Gear row; invested glows blue */
+.ep-lead { min-width: 30px; padding-right: 6px !important; align-items: center; }
+.ep-gem { color: rgba(255,255,255,.28); display: inline-flex; transition: color .2s, filter .2s; }
+.ep-gem:hover { color: rgba(255,255,255,.6); }
+.ep-gem--on, .ep-gem--on:hover { color: #4fc3f7; filter: drop-shadow(0 0 4px rgba(79,195,247,.9)) drop-shadow(0 0 9px rgba(79,195,247,.5)); }
+.ep-gem--over, .ep-gem--over:hover { color: var(--q-warning); filter: drop-shadow(0 0 4px rgba(242,192,55,.8)); }
