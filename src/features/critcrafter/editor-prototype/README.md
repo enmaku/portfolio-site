@@ -313,46 +313,80 @@ The takes:
   level asks how: **retrain** at the current level (earlier levels keep the old pick, shown as "retrained at L5 from ...")
   or **rewrite history**. Creation: a short form (ancestry, heritage, background, class, level), then the planner.
 
-## Gear and inventory (in progress, #668)
+## Gear and inventory (decided, #668)
 
 Prototype for [What does gear and inventory look like in the desktop editor?](https://github.com/enmaku/portfolio-site/issues/668),
-built on branch `prototype/critcrafter-gear` (code in `src/features/critcrafter/gear-prototype/`). Three takes of the Gear
-tab, switched with `?gear=A|B|C` from the floating bar (or the arrow keys); the bar also switches the staff / wand rule and
-has demo buttons (Loot pile, Find a staff, Gold). Open `?char=import`, `?char=new` (15 gp to spend) or `?char=levelup`.
+built on branch `prototype/critcrafter-gear` (code in `src/features/critcrafter/gear-prototype/`). **Take A, "where it
+is", won.** Takes B (loadout and cards) and C (ledger) are still reachable with `?gear=B|C` for the record; their code is
+not meant for reuse. Open `?char=import` (it carries a dagger with spells attached, as if saved earlier), `?char=new`
+(15 gp to spend) or `?char=levelup`. The floating bar has demos: Loot pile, Find a staff, Occult wand, Gold.
 
-Shared by all three:
-- **Catalogue picker** (`ItemPicker.vue`, about 3,600 entries, mostly generated filler): the feat picker's pattern, with
-  category tabs, search, Show ineligible (uncommon or rare, or can't afford when buying) and Show higher-level, both off,
-  sort by level, price or name, a detail pane, and a footer for **Buy** (coins go down) or **Add free**, quantity and where it goes.
-- **Item details** (`ItemDialog.vue`): quantity, where (carried, a container, not carried), state toggles, runes, contents,
-  spellcasting source, Sell (half price) and a red trash can for Delete (no coins back).
-- **Runes** (`RuneRow.vue`, `RunePicker.vue`): potency, striking / resilient and one pill per property slot (potency gives
-  the slots), each opening a rune picker with Buy and etch / Etch. Runes feed the Strike, damage, AC and saves Breakdowns.
-- **Automatic bonus progression**: a toggle in the Gear summary. Fundamental runes disappear; Breakdown lines read
-  "Attack potency (automatic bonus progression)" and so on; property slots follow level.
-- **Bulk** (`GearSummary.vue`): total against 5 + Str and 10 + Str, 10 light = 1, coins by the thousand, a worn backpack
-  ignores its first 2 Bulk, an extradimensional container's contents don't count, not-carried items don't count.
-  Crossing the limit puts **Encumbered** on the condition strip (Speed and AC follow); dropping back under takes it off.
-- **Investment**: a gem toggle on investable items, n/10 shown; an 11th is warned and allowed.
-- **Staves and wands**: `Automatic` makes a spellcasting source on the Spells tab for every carried staff or wand, which
-  goes when the item goes (and comes back with undo); `User-added` gives the item an "Add as spellcasting source" button,
-  and the source stays (as a deletable user-added source) if the item goes.
-- Every gear change is one undo entry. The imported character has an Unsupported item (Gunpowder horn) kept as sent.
+The Gear tab is about **how things are organised**, not their combat state:
+- **Sections:** Worn and held, Carried, Not carried (doesn't count toward Bulk). A **container is a row that expands in
+  place** (arrow at the far right, contents indented, caption "3 bulk (4 max)", orange when over capacity); clicking it
+  toggles it, never navigates. **Drag** an item onto a section or container to move it (an item can't go into itself or
+  anything it holds; anything inside a Not carried container is not carried).
+- **Rows:** name, then inline icons: a small **invest diamond** (only on investable items; glows blue when invested; n/10
+  invested, an 11th warned and allowed) and a **lightning bolt** on spell-source items (amber glow when it is a live
+  source, dim with the reason when not); both when both apply. Subtitle "1.1 bulk". No tab labels.
+- **Clicking an item** jumps to where its combat state lives: weapons and held items to the **Weapons** tab, armor,
+  shields and worn items to **Defense**, opening the closed-by-default **Other held items** / **Other worn items**
+  expansion and flashing the item. Anything else opens its details. Hands (grips, two-hand limits, shield raising, ported
+  from mobile) stay on Weapons and Defense; the Gear tab has no equip controls.
+- **Hover "..." menu** at the far right of each row (left of the arrow on containers): Edit, Runes (ᚱ, rune-able items
+  only), Show on X tab, Move to › (Carried, each container, Not carried), Attach / Edit spells (only with the editor
+  option on), Invest / Uninvest, Buy another, Sell one / Sell all, Remove (red; a container's contents stay).
+- **Item details** (`ItemDialog.vue`): **Nickname** field at the top (a nickname replaces the name everywhere it is shown,
+  rune prefix included, no "(Dagger)" suffix; the item and its real name are untouched; blank clears it), quantity,
+  where, contents, the Spellcasting line with a small pencil to edit spells (editor option only) and a Spells tab link,
+  Sell (half price), red trash can for Delete.
+- **Summary card:** a Bulk **bar only** (tick at the encumbered limit, red over the maximum; the numbers and rules are
+  in its tooltip; Bulk is decimals everywhere, never "L"); **coins as four inline number inputs** after coin-coloured
+  dots, no labels, no dialog; an ABP chip when that variant is on; the n/10 invested chip floats right. Encumbered is put
+  on the condition strip automatically.
+- **Catalogue picker** (`ItemPicker.vue`) as before: the feat picker's pattern, Show ineligible and Show higher-level off
+  by default, Buy or Add free.
+- **Runes are not decided here.** The Runes menu entry opens a placeholder dialog holding the first prototype's rune
+  pills (`RuneRow.vue`, `RunePicker.vue`) so the numbers stay live. Runes get their own research and prototype tickets.
+- **Staves and wands make spellcasting sources automatically**, with two limits: only if the character casts that
+  tradition (otherwise the bolt is dim and says why), and **all wands share one "Wands" section** (each spell row says
+  which wand and where it is, with its own once-a-day box). A staff gets its own section, captioned "from your Staff of
+  Fire, in your Backpack". **Custom spellcasting sources stay** on the Spells tab, reworded ("Add a custom spellcasting
+  source").
+- **Attach spells** turns any item into a staff or wand (`AttachSpells.vue`): a Staff / Wand dropdown, tradition,
+  charges, and spells added one at a time through the Spells tab's own picker, listed by rank with replace and delete.
+  It is an **editor option, off by default** (Settings › Editor options › Attach spells to any item). With it off, only
+  the ways in are hidden: rules staves and wands still make sources, and items saved or imported with attached spells
+  keep working.
+- **Settings panel** (cog at the top right of the top bar): **Variant rules** for this character (saved with it and in
+  its export): ABP is live; Free Archetype, Ancestry Paragon, Dual-class, Gradual ability boosts, Proficiency without
+  level and Stamina are placeholders. **Editor options** for the user on every character. From now on every variant
+  rule toggle lives here and nowhere else.
 
-The takes:
-- **A, where it is:** worn and held, carried, one collapsible section per container with its load, not carried. Rows
-  open the item details.
-- **B, loadout and cards:** "On you" slots (two hands, body, shield, ten investment cells), a card per weapon, armor and
-  shield with its runes edited on the card, a pack list with steppers, a move menu and delete; buying is a **Shop** with a
-  cart and one Check out.
-- **C, ledger:** one table edited in place (quantity, where, state), an add row that searches the catalogue as you type,
-  Browse for the full picker, a coin ledger of purchases and sales.
+### Edits outside the Gear tab (made during #668, technically out of its scope)
+
+These touch decided parts of the prototype; the spec should treat them as part of the reference:
+- **Top bar:** settings cog and `SettingsPanel.vue` (above). The ABP toggle moved there from the Gear summary.
+- **Weapons tab:** Other held items expansion (hold toggle); weapon cards open item details on click (the Strike chip
+  still opens the Breakdown); weapons in Not carried places leave the tab. **Defense tab:** Other worn items expansion
+  (worn toggle); armor and shield cards open item details.
+- **Spells tab** (decided in #662), changed: item sources are derived, so their "+ Spell", charges input and spell delete
+  are hidden; captions name the item and where it is; the Wands section; an "Edit spells" chip on item sources in edit
+  mode (editor option only); custom-source wording; **prepared-spell bolts glow amber** like live source bolts on the
+  Gear tab. `SpellPicker.vue` gained a draft mode (`pickFor.draft.onPick`) so Attach spells reuses it; `spells.js`
+  checks each item spell against the item's tradition.
+- **Toy store** (`store.js`): `notCarried`, held items (wands and "Held items" count against hands), drawing an item
+  takes it out of its container, `options`, `variants`, `settingsOpen`, and `shown()` (nickname or name) used in
+  Breakdown labels and hand-limit messages.
 
 ## Still open (not decided by this prototype)
 
-The Gear tab has no equip controls yet; spells: undo for spell edits, how the export projects heightened and repeat
-preparations, repertoire ranks and custom sources (Pathbuilder's `spellCasters` has `prepared` lists and an
-`Other Spells (Staves etc)` pseudo-caster), whether a staff or wand in inventory creates its source; choices the planner does not model yet (see Not modelled above); accessibility; mobile (out of scope, see map #640).
+Runes (placeholder dialog; own research and prototype tickets); the variant rules other than ABP (placeholders in
+Settings; own tickets); how the export projects gear (nicknames, containers, worn and invested, attached spells, coins)
+and spellcasting (heightened and repeat preparations, repertoire ranks, custom and item sources into Pathbuilder's
+`spellCasters` and its `Other Spells (Staves etc)` pseudo-caster); where per-user editor options are stored; undo for
+spell edits; choices the planner does not model yet (see Not modelled above); accessibility; mobile (out of scope, see
+map #640).
 
 ## Provenance
 
