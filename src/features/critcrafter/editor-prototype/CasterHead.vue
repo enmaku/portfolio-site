@@ -3,6 +3,7 @@
 import { engine, fmt } from './store.js'
 import { useQuasar } from 'quasar'
 import { sp, stats, issuesOf, deletable, deleteSource } from './spells.js'
+import { gs } from '../gear-prototype/gear.js'
 const props = defineProps({ c: { type: Object, required: true }, compact: Boolean, edit: Boolean })
 const $q = useQuasar()
 function addSpell() { sp.pickFor = { key: props.c.key, list: { prepared: 'book', spontaneous: 'rep', item: 'item' }[props.c.type], rank: null } }
@@ -10,9 +11,10 @@ function del() { $q.dialog({ title: 'Delete source', message: `Delete ${props.c.
 </script>
 <template>
   <div class="row items-center no-wrap q-gutter-x-sm">
-    <div class="col"><div class="cc-source-name">{{ c.name }}</div><div class="text-caption" :class="c.type === 'unsupported' ? 'text-warning' : 'text-grey-5'" style="text-transform:capitalize">{{ c.tradition }} · {{ c.type }}<span v-if="c.fromItem" style="text-transform:none"> · <q-icon name="link" /> {{ c.custom ? 'added from an item' : 'from an item you carry' }}<q-tooltip v-if="!c.custom">#668: this source follows the item in Gear; remove the item to remove it.</q-tooltip></span></div></div>
+    <div class="col"><div class="cc-source-name">{{ c.name }}</div><div class="text-caption" :class="c.type === 'unsupported' ? 'text-warning' : 'text-grey-5'" style="text-transform:capitalize">{{ c.tradition }} · {{ c.type }}<span v-if="c.fromItem" style="text-transform:none"> · from your {{ c.from.name }}, {{ c.from.where }}<q-tooltip>Follows the item in Gear: it goes when the item is sold, deleted or not carried.</q-tooltip></span><span v-if="c.fromWands" style="text-transform:none"> · from {{ c.wands.length }} wand{{ c.wands.length > 1 ? 's' : '' }} you carry</span></div></div>
     <template v-if="c.type !== 'unsupported' && c.type !== 'item'"><q-chip v-if="!compact && !edit" dense outline>DC {{ stats(c, engine).dc }}</q-chip><q-chip v-if="!compact && !edit" dense outline>{{ fmt(stats(c, engine).atk) }} atk</q-chip></template>
-    <q-chip v-if="edit && c.type !== 'unsupported'" dense outline clickable icon="add" @click.stop="addSpell">Spell<q-tooltip>{{ { prepared: 'Add a spell to the spellbook', spontaneous: 'Add a spell to the repertoire', item: 'Add a spell to this item' }[c.type] }}</q-tooltip></q-chip>
+    <q-chip v-if="edit && c.fromItem" dense outline clickable icon="bolt" @click.stop="gs.attach = c.fromItem">Edit spells<q-tooltip>This staff's spells are set on the item</q-tooltip></q-chip>
+    <q-chip v-if="edit && c.type !== 'unsupported' && !c.fromItem && !c.fromWands" dense outline clickable icon="add" @click.stop="addSpell">Spell<q-tooltip>{{ { prepared: 'Add a spell to the spellbook', spontaneous: 'Add a spell to the repertoire', item: 'Add a spell to this item' }[c.type] }}</q-tooltip></q-chip>
     <q-chip v-if="edit && c.type !== 'item'" dense outline clickable @click.stop="sp.adjust = c.key">Spell slots<q-tooltip> {{ c.table.label }}. Click for the source and a custom modifier.</q-tooltip></q-chip>
     <q-chip v-if="issuesOf(c).length" dense color="warning" text-color="black" icon="warning">{{ issuesOf(c).length }}<q-tooltip><div v-for="i in issuesOf(c)" :key="i">{{ i }}</div></q-tooltip></q-chip>
     <q-btn v-if="edit && c.custom" dense flat round icon="edit" @click.stop="sp.editSource = c.key"><q-tooltip>Edit this source</q-tooltip></q-btn>

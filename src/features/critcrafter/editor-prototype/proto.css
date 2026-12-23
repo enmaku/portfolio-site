@@ -98,3 +98,6 @@
 .ep-coins .q-field__control, .ep-coins .q-field__native { min-height: 28px; height: 28px; }
 .ep-coins .q-field { border-bottom: 1px solid rgba(255,255,255,.18); margin-right: 3px; }
 .ep-coins .q-field--focused { border-bottom-color: var(--q-primary); }
+/* #668: an item that holds spells; amber glow while it is a source on the Spells tab */
+.ep-bolt { color: rgba(255,255,255,.28); display: inline-flex; vertical-align: -2px; transition: color .2s, filter .2s; }
+.ep-bolt--on { color: #ffca28; filter: drop-shadow(0 0 4px rgba(255,202,40,.85)) drop-shadow(0 0 9px rgba(255,202,40,.45)); }

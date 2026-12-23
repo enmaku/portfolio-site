@@ -2,6 +2,7 @@
 // PROTOTYPE (#662) S1 "Caster accordion": the viewer's structure (caster > rank > spells) with an Edit switch that turns every list into an editable one.
 import CritcrafterUsageBoxes from '../components/CritcrafterUsageBoxes.vue'
 import CasterHead from './CasterHead.vue'
+import { wandUsedKey } from '../gear-prototype/gear.js'
 import { sp, slotCount, usedAt, casterRanks, castSlot, cycleFocus, cycleInnate, focusUsed, removeSpell, toggleSignature, rl, isPrepared, chargesUsed, cycleCharges, togglePrepared, removeFromBook, preparedCount, extraPrepared, heightenOptions, unprepareAt, spellbookByRank } from './spells.js'
 defineProps({ edit: Boolean })
 const open = (key, list, rank, idx) => (sp.pickFor = { key, list, rank, idx })
@@ -13,12 +14,19 @@ const open = (key, list, rank, idx) => (sp.pickFor = { key, list, rank, idx })
       <div v-if="c.type === 'unsupported'" class="q-pa-sm"><q-banner dense rounded class="bg-grey-9">Unsupported caster, kept as imported. Spells show read-only; slots follow the import ({{ c.slots[1] }} at rank 1) and can take a custom modifier.</q-banner>
         <div class="cc-label q-mt-sm">Spells (imported)</div><div>{{ c.readonly.join(', ') }}</div>
         <div class="row items-center q-mt-sm"><span class="col">Rank 1</span><CritcrafterUsageBoxes :style="edit ? 'visibility:hidden' : ''" :used="sp.used['unk:1'] || 0" :max="slotCount(c, 1)" label="slots" @cycle="castSlot(c, 1)" /></div></div>
+      <div v-else-if="c.fromWands" class="q-pa-sm">
+        <q-list dense><q-item v-for="x in c.spells" :key="x.wand.uid + x.n">
+          <q-item-section><q-item-label>{{ x.n }}</q-item-label><q-item-label caption class="text-grey-5">from your {{ x.wand.name }}, {{ x.wand.where }}</q-item-label></q-item-section>
+          <q-item-section side class="text-grey-5">{{ rl(x.r) }}</q-item-section>
+          <q-item-section side><CritcrafterUsageBoxes :style="edit ? 'visibility:hidden' : ''" :used="sp.used[wandUsedKey(x.wand.uid)] || 0" :max="1" label="uses" @cycle="sp.used[wandUsedKey(x.wand.uid)] = sp.used[wandUsedKey(x.wand.uid)] ? 0 : 1" /></q-item-section>
+        </q-item></q-list>
+      </div>
       <div v-else-if="c.type === 'item'" class="q-pa-sm">
         <div class="row items-center" style="height:44px"><span class="col cc-label">{{ c.kind === 'staff' ? 'Charges' : 'Uses per day' }}</span>
-          <q-input v-if="edit" v-model.number="c.charges" type="number" dense outlined min="1" style="width:70px" class="q-mr-sm" />
+          <q-input v-if="edit && !c.fromItem" v-model.number="c.charges" type="number" dense outlined min="1" style="width:70px" class="q-mr-sm" />
           <CritcrafterUsageBoxes v-else :used="chargesUsed(c)" :max="c.charges" :label="c.kind === 'staff' ? 'charges' : 'uses'" @cycle="cycleCharges(c)" /></div>
         <q-list dense><q-item v-for="(x, i) in c.spells" :key="x.n"><q-item-section>{{ x.n }}</q-item-section><q-item-section side class="text-grey-5">{{ rl(x.r) }}</q-item-section>
-          <q-item-section v-if="edit" side><q-btn dense flat round icon="delete" color="negative" @click="c.spells.splice(i, 1)"><q-tooltip>Delete</q-tooltip></q-btn></q-item-section></q-item>
+          <q-item-section v-if="edit && !c.fromItem" side><q-btn dense flat round icon="delete" color="negative" @click="c.spells.splice(i, 1)"><q-tooltip>Delete</q-tooltip></q-btn></q-item-section></q-item>
           <q-item v-if="!c.spells.length"><q-item-section class="text-grey-6">No spells yet.</q-item-section></q-item>
           </q-list>
       </div>

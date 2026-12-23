@@ -106,7 +106,8 @@ export function issuesOf(c) {
   if (c.type === 'prepared') c.book.forEach((n) => { const r = spellInfo(n)?.r ?? 1; if (r > topRank(c)) out.push(`${n} (rank ${r}) is above your highest slot rank and is not shown`) })
   if (c.type === 'spontaneous') for (const r of Object.keys(c.rep).map(Number)) if (!casterRanks(c).includes(r) && c.rep[r].length) out.push(`Rank ${r} repertoire (${c.rep[r].join(', ')}) has no slots and is not shown`)
   if (c.type === 'item') {
-    c.spells.forEach((x) => bad(x.n, null))
+    // #668: a Wands section mixes traditions; each spell is checked against its own wand's tradition.
+    c.spells.forEach((x) => (x.tradition ? spellInfo(x.n) && !spellInfo(x.n).t.includes(x.tradition) && out.push(`${x.n} is not on the ${x.tradition} list`) : bad(x.n, null)))
   } else if (c.type === 'spontaneous') {
     c.cantrips.forEach((n) => bad(n, 0))
     if (!c.custom && c.cantrips.length !== c.cantripSlots) out.push(`Cantrips known: ${c.cantrips.length} of ${c.cantripSlots}`)
@@ -157,11 +158,12 @@ export function unprepareAt(c, r, i) { c.prep[r].splice(i, 1) }
 export const preparedCount = (c, r) => (c.prep[r] || []).length
 export const spellbookByRank = (c) => [...new Set(c.book.map((n) => spellInfo(n)?.r ?? 1))].sort().map((rank) => ({ rank, names: c.book.filter((n) => (spellInfo(n)?.r ?? 1) === rank) }))
 
-// User-added sources (staves, wands, a house-rule caster): not inferred from rules or the import, so they can be deleted.
+// Custom sources (a house-rule caster, an item you don't track in Gear): not inferred from rules, the import or your gear,
+// so they can be deleted. A staff or wand you carry gets its source from Gear instead (#668).
 // Rules-inferred casters (class, archetype) cannot; the imported unsupported caster is not rules-inferred either, so it can.
 export const SOURCE_KINDS = [
-  { value: 'staff', label: 'Staff (charges)', type: 'item' },
-  { value: 'wand', label: 'Wand, scroll or other item', type: 'item' },
+  { value: 'staff', label: 'Charges per day (staff-like)', type: 'item' },
+  { value: 'wand', label: 'Uses per day (wand-like, scrolls)', type: 'item' },
   { value: 'prepared', label: 'Custom prepared caster', type: 'prepared' },
   { value: 'spontaneous', label: 'Custom spontaneous caster', type: 'spontaneous' },
 ]

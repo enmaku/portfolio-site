@@ -17,19 +17,20 @@ function save() { if (editing.value) updateSource(editing.value, f.value); else 
     <div style="padding-bottom:140px"><SpellsS1 :edit="edit" /></div>
     <!-- Floating actions over the Spells column (rightmost in every layout); fixed inside the q-layout container, so always reachable while scrolling. -->
     <div class="cc-spell-fabs column items-center q-gutter-y-sm">
-      <q-btn v-if="edit" fab-mini color="primary" icon="add" @click="start"><q-tooltip anchor="center left" self="center right">Add a spellcasting source (staff, wand, scroll, house-rule caster)</q-tooltip></q-btn>
+      <q-btn v-if="edit" fab-mini color="primary" icon="add" @click="start"><q-tooltip anchor="center left" self="center right">Add a custom spellcasting source</q-tooltip></q-btn>
       <q-btn fab :color="edit ? 'amber-8' : 'primary'" :text-color="edit ? 'black' : 'white'" icon="edit" :aria-pressed="edit" @click="edit = !edit"><q-tooltip anchor="center left" self="center right">{{ edit ? 'Done editing' : 'Edit spells' }}</q-tooltip></q-btn>
     </div>
     <q-dialog v-model="adding">
       <q-card style="width:440px;max-width:94vw" class="tt-dialog-card">
-        <q-card-section class="row items-center q-pb-none"><div class="text-h6 col">{{ editing ? 'Edit ' + editing.name : 'Add a spellcasting source' }}</div><q-btn flat round dense icon="close" v-close-popup /></q-card-section>
+        <q-card-section class="row items-center q-pb-none"><div class="text-h6 col">{{ editing ? 'Edit ' + editing.name : 'Add a custom spellcasting source' }}</div><q-btn flat round dense icon="close" v-close-popup /></q-card-section>
         <q-card-section class="column q-gutter-sm">
-          <q-input v-model="f.name" dense outlined autofocus label="Name" placeholder="Staff of Fire" />
+          <q-input v-model="f.name" dense outlined autofocus label="Name" placeholder="House-rule caster, scroll case..." />
           <q-select v-model="f.kind" dense outlined emit-value map-options :options="SOURCE_KINDS" label="Kind" :disable="!!editing" :hint="editing ? 'The kind is fixed once added; delete and re-add to change it.' : undefined" />
           <q-input v-if="f.kind === 'staff' || f.kind === 'wand'" v-model.number="f.charges" type="number" min="1" dense outlined :label="f.kind === 'staff' ? 'Charges per day' : 'Uses per day'" />
           <div class="row q-gutter-sm"><q-select v-model="f.tradition" dense outlined class="col" :options="['arcane', 'divine', 'occult', 'primal']" label="Tradition" />
             <q-select v-model="f.abil" dense outlined class="col" :options="['Int', 'Wis', 'Cha']" label="Ability" /></div>
-          <div class="text-caption text-grey-6">Added sources are yours: they are not checked against the rules, and you can delete them in Edit mode.</div>
+          <div v-if="!editing" class="text-caption text-grey-5"><q-icon name="bolt" class="q-mr-xs" />For a staff, wand or other item you carry, use <b>Attach spells</b> in its … menu on the Gear tab instead: it follows the item.</div>
+          <div class="text-caption text-grey-6">Custom sources are yours: they are not checked against the rules, and you can delete them in Edit mode.</div>
         </q-card-section>
         <q-card-actions align="right"><q-btn flat no-caps label="Cancel" v-close-popup /><q-btn color="primary" no-caps :label="editing ? 'Save' : 'Add'" :disable="!f.name.trim()" @click="save" /></q-card-actions>
       </q-card>

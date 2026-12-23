@@ -1,10 +1,10 @@
 <script setup>
 // PROTOTYPE (#668): the "..." menu on a Gear tab row, shown on hover. Default item actions: edit, show on its tab, move
-// to, invest, buy another, sell, remove.
+// to, attach spells (turns any item into a staff or wand), invest, buy another, sell, remove.
 import { ref, computed } from 'vue'
 import { state, notCarried } from '../editor-prototype/store.js'
 import { money } from './gearData.js'
-import { gs, cat, containers, homeOf, goTo, moveItem, investable, toggleInvest, addItem, sellItem, removeItem, runeKind } from './gear.js'
+import { gs, cat, containers, homeOf, goTo, moveItem, investable, toggleInvest, addItem, sellItem, removeItem, runeKind, isCaster } from './gear.js'
 const props = defineProps({ it: { type: Object, required: true } })
 const open = ref(false)
 const c = computed(() => cat(props.it))
@@ -35,6 +35,7 @@ const runes = computed(() => !!runeKind(props.it) && !props.it.unsupported)
             </q-list>
           </q-menu>
         </q-item>
+        <q-item v-if="!it.unsupported" v-close-popup clickable @click="gs.attach = it.uid"><q-item-section avatar><q-icon name="bolt" /></q-item-section><q-item-section>{{ isCaster(it) ? 'Edit spells' : 'Attach spells' }}</q-item-section></q-item>
         <q-item v-if="investable(it)" v-close-popup clickable @click="toggleInvest(it)"><q-item-section avatar><q-icon name="diamond" /></q-item-section><q-item-section>{{ it.invested ? 'Uninvest' : 'Invest' }}</q-item-section></q-item>
         <q-item v-if="it.id" v-close-popup clickable @click="addItem(it.id, { buy: true, into: it.in ?? null })"><q-item-section avatar><q-icon name="add_shopping_cart" /></q-item-section><q-item-section>Buy another</q-item-section><q-item-section side>{{ money(c.price || 0) }}</q-item-section></q-item>
         <q-separator />

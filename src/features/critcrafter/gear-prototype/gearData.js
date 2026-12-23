@@ -70,6 +70,7 @@ const CORE = [
   I('Staff of illusion', 'Staves and wands', 6, gp(230), 1, { kind: 'staff', ...W('d4', 'B', ['two-hand d8'], { versatileGrip: true }), traits: ['illusion', 'magical', 'staff'], fx: 'Charges equal to your highest spell rank.', staff: { tradition: 'arcane', spells: [{ n: 'Ghost Sound', r: 0 }, { n: 'Mirror Image', r: 2 }, { n: 'Invisibility', r: 2 }] } }),
   I('Wand of Magic Missile (rank 1)', 'Staves and wands', 3, gp(60), L, { kind: 'wand', traits: ['magical', 'wand'], fx: 'Cast Magic Missile once a day; overcharge at risk.', wand: { tradition: 'arcane', spells: [{ n: 'Magic Missile', r: 1 }] } }),
   I('Wand of Web (rank 2)', 'Staves and wands', 5, gp(160), L, { kind: 'wand', traits: ['magical', 'wand'], fx: 'Cast Web once a day.', wand: { tradition: 'arcane', spells: [{ n: 'Web', r: 2 }] } }),
+  I('Wand of Fear (occult, rank 1)', 'Staves and wands', 3, gp(60), L, { kind: 'wand', traits: ['magical', 'wand'], fx: 'Cast Fear once a day (toy: an occult wand).', wand: { tradition: 'occult', spells: [{ n: 'Fear', r: 1 }] } }),
   I('Wand of Heal (rank 1)', 'Staves and wands', 3, gp(60), L, { kind: 'wand', traits: ['magical', 'wand'], fx: 'Cast Heal once a day.', wand: { tradition: 'divine', spells: [{ n: 'Heal', r: 1 }] } }),
   // Higher-level magic weapons and armor (prices are base + runes in the real game; flat toy prices here)
   I('Holy avenger', 'Weapons', 14, gp(4500), 1, { kind: 'weapon', ...W('d8', 'S', ['versatile P']), rarity: 'uncommon', traits: ['holy', 'magical'], fx: 'A specific magic longsword (toy).' }),

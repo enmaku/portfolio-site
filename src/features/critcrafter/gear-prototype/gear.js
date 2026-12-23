@@ -9,8 +9,8 @@ import { ITEM, ITEM_BY_NAME, RUNES, L, money } from './gearData.js'
 
 // UI state for the gear prototype.
 export const gs = reactive({
-  // flash and otherOpen: jumping from the Gear tab to an item's tab (#668)
-  flash: null, otherOpen: { Weapons: false, Defense: false }, drag: null, over: null, variant: 'A', picker: null, detail: null, runePick: null, shop: [], staffMode: 'auto', log: [] })
+  // flash and otherOpen: jumping from the Gear tab to an item's tab; attach: the item whose spells are being edited (#668)
+  flash: null, otherOpen: { Weapons: false, Defense: false }, drag: null, over: null, attach: null, variant: 'A', picker: null, detail: null, runePick: null, shop: [], log: [] })
 
 let seq = 0
 const uid = () => 'g' + ++seq
@@ -179,25 +179,54 @@ export function toggleWorn(it) { commit(`${it.worn ? 'Took off' : 'Put on'} ${it
 export function setAbp(v) { commit(v ? 'Automatic bonus progression on' : 'Automatic bonus progression off'); state.abp = v }
 export function reorder() {}
 
-/* ---------- staves and wands as spellcasting sources ---------- */
-// auto: a staff or wand in the inventory makes its own source on the Spells tab, which goes when the item goes.
-// manual: the item offers "Add as spellcasting source"; the source then behaves like any user-added one.
-export const isCaster = (it) => !!(cat(it).staff || cat(it).wand)
-export const sourceOf = (it) => sp.casters.find((c) => c.fromItem === it.uid)
-export function makeSource(it) {
-  const c = cat(it); const d = c.staff || c.wand
-  sp.casters.push({ key: 'item-' + it.uid, name: it.name, type: 'item', kind: c.staff ? 'staff' : 'wand', tradition: d.tradition, abil: 'Int', fromItem: it.uid, custom: gs.staffMode === 'manual', adj: {}, slots: {},
-    charges: c.staff ? 3 : 1, spells: d.spells.map((x) => ({ ...x })), table: { label: 'From the item', cite: `${it.name} (item)` } })
+/* ---------- staves and wands as spellcasting sources (#668 decision: automatic, with two limits) ---------- */
+// A carried staff or wand makes its own source on the Spells tab, and the source goes when the item goes (sold, deleted,
+// Not carried). Limit 1: only if the character casts from the item's tradition (a class, archetype, imported or custom
+// caster has it). Limit 2: all usable wands share one "Wands" section. Any item can hold spells: "Attach spells" in the
+// Gear row's ... menu sets it.magic, which overrides the catalogue entry's own staff or wand data.
+export const itemMagic = (it) => it.magic || (cat(it).staff ? { kind: 'staff', charges: 3, ...cat(it).staff } : cat(it).wand ? { kind: 'wand', ...cat(it).wand } : null)
+export const isCaster = (it) => !!itemMagic(it)?.spells?.length
+export const castTraditions = () => new Set(sp.casters.filter((c) => !c.fromItem && !c.fromWands && c.type !== 'item').map((c) => c.tradition))
+// Why an item with spells has no source on the Spells tab ('' when it has one).
+export function noSourceWhy(it) {
+  const m = itemMagic(it)
+  if (!m?.spells?.length) return 'No spells attached'
+  if (notCarried(it)) return 'Not carried'
+  if (!castTraditions().has(m.tradition)) return `You don't cast ${m.tradition} spells, so you can't use it`
+  return ''
 }
-watch(() => [gs.staffMode, state.gear.map((g) => g.uid).join(), state.gear.filter((g) => !notCarried(g)).map((g) => g.uid).join()], () => {
-  for (const c of [...sp.casters]) {
-    if (!c.fromItem) continue
-    const it = state.gear.find((g) => g.uid === c.fromItem)
-    if (gs.staffMode === 'auto') { c.custom = false; if (!it) sp.casters.splice(sp.casters.indexOf(c), 1) }
-    else { c.custom = true; if (!it) { c.fromItem = null; c.name += ' (item gone)' } }
+// Where the item is, for the source's caption: "held", "worn", "in your Backpack", "carried".
+export const whereText = (it) => (it.on ? 'held' : it.worn ? 'worn' : it.in ? `in your ${destName(it.in)}` : 'carried')
+export const sourceOf = (it) => sp.casters.find((c) => c.fromItem === it.uid || (c.fromWands && c.wands.includes(it.uid)))
+export const wandUsedKey = (uid) => 'wand:' + uid
+function syncItemSources() {
+  const usable = state.gear.filter((it) => isCaster(it) && !noSourceWhy(it))
+  const staves = usable.filter((it) => itemMagic(it).kind === 'staff')
+  const wands = usable.filter((it) => itemMagic(it).kind === 'wand')
+  for (const c of [...sp.casters]) if ((c.fromItem && !staves.some((it) => it.uid === c.fromItem)) || (c.fromWands && !wands.length)) sp.casters.splice(sp.casters.indexOf(c), 1)
+  for (const it of staves) {
+    const m = itemMagic(it)
+    let c = sp.casters.find((x) => x.fromItem === it.uid)
+    if (!c) { c = { key: 'item-' + it.uid, type: 'item', kind: 'staff', abil: 'Int', fromItem: it.uid, adj: {}, slots: {}, table: { label: 'From the item', cite: 'the item' } }; sp.casters.push(c) }
+    Object.assign(c, { name: fullName(it), tradition: m.tradition, charges: m.charges || 3, spells: m.spells.map((x) => ({ ...x })), from: { name: fullName(it), where: whereText(it) } })
   }
-  if (gs.staffMode === 'auto') for (const it of state.gear) if (isCaster(it) && !notCarried(it) && !sourceOf(it)) makeSource(it)
-}, { immediate: false })
+  if (wands.length) {
+    let c = sp.casters.find((x) => x.fromWands)
+    if (!c) { c = { key: 'wands', name: 'Wands', type: 'item', kind: 'wands', abil: 'Int', fromWands: true, adj: {}, slots: {}, charges: 1, table: { label: 'From your wands', cite: 'the wands you carry' } }; sp.casters.push(c) }
+    const trads = [...new Set(wands.map((w) => itemMagic(w).tradition))]
+    Object.assign(c, { wands: wands.map((w) => w.uid), tradition: trads.join(', '),
+      spells: wands.flatMap((w) => itemMagic(w).spells.map((x) => ({ ...x, tradition: itemMagic(w).tradition, wand: { uid: w.uid, name: fullName(w), where: whereText(w) } }))) })
+  }
+}
+watch(() => JSON.stringify([state.gear.map((g) => [g.uid, g.name, g.in, g.on, g.worn, g.magic, g.runes]), sp.casters.filter((c) => !c.fromItem && !c.fromWands).map((c) => c.tradition)]), syncItemSources, { immediate: true })
+
+/* ---------- attach spells to any item ---------- */
+export function setMagic(it, magic) {
+  commit(magic ? `Attached spells to ${it.name}` : `Removed spells from ${it.name}`)
+  if (magic) it.magic = magic
+  else if (cat(it).staff || cat(it).wand) it.magic = { kind: cat(it).staff ? 'staff' : 'wand', tradition: (cat(it).staff || cat(it).wand).tradition, spells: [] }
+  else delete it.magic
+}
 
 /* ---------- encumbered ---------- */
 // Crossing the limit adds Encumbered (marked as from Bulk); going back under takes it away. It can still be removed by hand.
