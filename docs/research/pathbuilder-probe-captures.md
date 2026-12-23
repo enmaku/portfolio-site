@@ -207,8 +207,8 @@ Buff used: Stealth +2 Item; Will +1 Status; Perception +2 Circumstance; Athletic
 | Question | Result |
 | --- | --- |
 | `mods` labels | **The bonus type's own name**: `"Item Bonus"`, `"Status Bonus"`, `"Circumstance Bonus"`, `"Untyped Bonus"`, the same strings as Pathbuilder's own mods. Nothing marks a line as user-made. |
-| Keys | The target's display name: `Stealth`, `Will`, `Perception`, `Lore: Alcohol`. **All Skills** is expanded into one entry per skill and Lore (`Acrobatics` ... `Thievery`, `Lore: Alcohol`), not Perception. |
-| Two lines of one type on one key | Combined into one value per type (stacking applied): `Athletics: {"Item Bonus": 3, "Circumstance Bonus": 1, "Untyped Bonus": 1}` plus the potency. |
+| Keys | The target's display name: `Stealth`, `Will`, `Perception`, `Lore: Alcohol`. **All Skills** is expanded into one entry per skill and Lore (`Acrobatics` ... `Thievery`, `Lore: Alcohol`). Whether it reaches Perception can't be told here: Perception's own +2 circumstance would hide a +1 of the same type. |
+| Several types on one key | One entry per type on the same key: `Athletics: {"Item Bonus": 3, "Circumstance Bonus": 1, "Untyped Bonus": 1, "Potency Bonus": 2}` (ABP off, with the stale potency). Two lines of the **same** type on one key were not tested. |
 | AC bonus | Written as `mods` on **every armor category**: `"Light Armor"`, `"Medium Armor"`, `"Heavy Armor"`, `"Unarmored"`, each `{"Status Bonus": 1}`. **Not** in `acTotal` (29 in the export, 30 in the app). |
 | Weapon to-hit bonus | Written on **every weapon category**: `"Simple Weapons"`, `"Martial Weapons"`, `"Advanced Weapons"`, `"Unarmed Attacks"`, each `{"Status Bonus": 1}`, **and** already included in each `weapons[].attack` (19 → 20). Adding the `mods` line to `attack` again would double it. |
 | Weapon damage bonus | **No `mods` line**; it is only folded into `weapons[].damageBonus` (5 → 7). |
