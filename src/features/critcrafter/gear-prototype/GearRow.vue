@@ -16,9 +16,8 @@ const dragEnd = () => { gs.drag = null; gs.over = null }
     draggable="true" @dragstart="dragStart(it, $event)" @dragend="dragEnd"
     @dragover.prevent.stop="gs.drag && gs.drag !== it.uid && (gs.over = it.uid)" @drop.prevent.stop="dropInto(it.uid)">
     <template #header>
-      <q-item-section v-if="investable(it)" side class="ep-lead"><span class="ep-gem cursor-pointer" :class="{ 'ep-gem--on': it.invested, 'ep-gem--over': it.invested && investedCount() > INVEST_LIMIT }" @click.stop="toggleInvest(it)"><q-icon name="diamond" size="20px" /><q-tooltip>{{ it.invested ? `Invested (${investedCount()}/${INVEST_LIMIT}): tap to uninvest` : `Tap to invest (${investedCount()}/${INVEST_LIMIT} invested)` }}</q-tooltip></span></q-item-section>
       <q-item-section>
-        <q-item-label>{{ fullName(it) }}</q-item-label>
+        <q-item-label>{{ fullName(it) }}<span v-if="investable(it)" class="ep-gem cursor-pointer q-ml-xs" :class="{ 'ep-gem--on': it.invested, 'ep-gem--over': it.invested && investedCount() > INVEST_LIMIT }" @click.stop="toggleInvest(it)"><q-icon name="diamond" size="15px" /><q-tooltip>{{ it.invested ? `Invested (${investedCount()}/${INVEST_LIMIT}): tap to uninvest` : `Tap to invest (${investedCount()}/${INVEST_LIMIT} invested)` }}</q-tooltip></span></q-item-label>
         <q-item-label caption :class="containerLoad(it) > cat(it).container.cap ? 'text-warning' : 'text-grey-5'"><BulkVal :v="containerLoad(it)" :max="cat(it).container.cap" /><template v-if="containerLoad(it) > cat(it).container.cap"> · over capacity</template>{{ cat(it).container.extradimensional ? ' · contents don\'t count' : it.worn && cat(it).container.wornIgnores ? ` · worn, first ${cat(it).container.wornIgnores} free` : '' }}</q-item-label>
       </q-item-section>
       <q-item-section side><RowMenu :it="it" /></q-item-section>
@@ -30,9 +29,8 @@ const dragEnd = () => { gs.drag = null; gs.over = null }
     </q-list>
   </q-expansion-item>
   <q-item v-else clickable class="q-pl-sm q-pr-xs ep-hoverrow" :style="gs.drag === it.uid ? 'opacity:.4' : ''" draggable="true" @dragstart="dragStart(it, $event)" @dragend="dragEnd" @click="goTo(it)">
-    <q-item-section v-if="investable(it)" side class="ep-lead"><span class="ep-gem cursor-pointer" :class="{ 'ep-gem--on': it.invested, 'ep-gem--over': it.invested && investedCount() > INVEST_LIMIT }" @click.stop="toggleInvest(it)"><q-icon name="diamond" size="20px" /><q-tooltip>{{ it.invested ? `Invested (${investedCount()}/${INVEST_LIMIT}): tap to uninvest` : `Tap to invest (${investedCount()}/${INVEST_LIMIT} invested)` }}</q-tooltip></span></q-item-section>
     <q-item-section>
-      <q-item-label :class="it.unsupported ? 'text-warning' : ''"><q-icon v-if="it.unsupported" name="extension" class="q-mr-xs"><q-tooltip>Unsupported entry, kept as imported</q-tooltip></q-icon>{{ fullName(it) }}<span v-if="it.qty > 1" class="text-grey-5"> × {{ it.qty }}</span></q-item-label>
+      <q-item-label :class="it.unsupported ? 'text-warning' : ''"><q-icon v-if="it.unsupported" name="extension" class="q-mr-xs"><q-tooltip>Unsupported entry, kept as imported</q-tooltip></q-icon>{{ fullName(it) }}<span v-if="it.qty > 1" class="text-grey-5"> × {{ it.qty }}</span><span v-if="investable(it)" class="ep-gem cursor-pointer q-ml-xs" :class="{ 'ep-gem--on': it.invested, 'ep-gem--over': it.invested && investedCount() > INVEST_LIMIT }" @click.stop="toggleInvest(it)"><q-icon name="diamond" size="15px" /><q-tooltip>{{ it.invested ? `Invested (${investedCount()}/${INVEST_LIMIT}): tap to uninvest` : `Tap to invest (${investedCount()}/${INVEST_LIMIT} invested)` }}</q-tooltip></span></q-item-label>
       <q-item-label caption class="text-grey-5"><BulkVal :v="bulkOf(it)" /></q-item-label>
     </q-item-section>
         <q-item-section side class="q-pl-none"><RowMenu :it="it" /></q-item-section>
