@@ -3,29 +3,27 @@
 // wand (one spell, once a day). Saved on the item (it.magic); the Spells tab then follows it automatically.
 import { ref, computed, watch } from 'vue'
 import { state } from '../editor-prototype/store.js'
-import { CATALOG as SPELLS, rl } from '../editor-prototype/spells.js'
+import { sp, spellInfo, rl } from '../editor-prototype/spells.js'
 import { gs, itemMagic, setMagic, noSourceWhy } from './gear.js'
 const it = computed(() => state.gear.find((g) => g.uid === gs.attach))
 const f = ref(null)
-const showAll = ref(false)
 watch(it, (x) => {
   if (!x) return
   const m = itemMagic(x)
   f.value = { kind: m?.kind || 'staff', tradition: m?.tradition || 'arcane', charges: m?.charges || 3, spells: (m?.spells || []).map((s) => s.n) }
-  showAll.value = false
 }, { immediate: true })
-const options = computed(() => SPELLS.filter((s) => s.s !== 'focus' && (showAll.value || s.t.includes(f.value.tradition) || f.value.spells.includes(s.n)))
-  .sort((a, b) => a.r - b.r || a.n.localeCompare(b.n))
-  .map((s) => ({ value: s.n, label: s.n, caption: `${rl(s.r)} · ${s.t.join(', ')}`, off: !s.t.includes(f.value.tradition) })))
-const single = computed(() => f.value.kind === 'wand')
-const model = computed({
-  get: () => (single.value ? f.value.spells[0] ?? null : f.value.spells),
-  set: (v) => { f.value.spells = single.value ? (v ? [v] : []) : v },
-})
+// Spells are chosen with the Spells tab's picker (sp.pickFor with a draft target), one at a time.
+const byRank = computed(() => [...new Set(f.value.spells.map((n) => spellInfo(n)?.r ?? 1))].sort((a, b) => a - b)
+  .map((r) => ({ r, names: f.value.spells.map((n, idx) => ({ n, idx })).filter((x) => (spellInfo(x.n)?.r ?? 1) === r) })))
+function pickSpell(idx = null) {
+  sp.pickFor = { list: 'item', rank: null, idx, draft: { name: it.value.name, tradition: f.value.tradition, slots: {}, adj: {},
+    onPick: (n, i) => { const l = [...f.value.spells]; if (f.value.kind === 'wand') f.value.spells = [n]; else if (i == null) { if (!l.includes(n)) f.value.spells = [...l, n] } else { l[i] = n; f.value.spells = [...new Set(l)] } } } }
+}
+const removeAt = (idx) => { f.value.spells = f.value.spells.filter((_, i) => i !== idx) }
 watch(() => f.value?.kind, (k) => { if (k === 'wand' && f.value.spells.length > 1) f.value.spells = f.value.spells.slice(0, 1) })
 const had = computed(() => !!itemMagic(it.value || {})?.spells?.length)
 function save() {
-  const spells = f.value.spells.map((n) => ({ n, r: SPELLS.find((s) => s.n === n)?.r ?? 1 }))
+  const spells = f.value.spells.map((n) => ({ n, r: spellInfo(n)?.r ?? 1 }))
   setMagic(it.value, { kind: f.value.kind, tradition: f.value.tradition, charges: f.value.kind === 'staff' ? Math.max(1, f.value.charges | 0) : undefined, spells })
   gs.attach = null
 }
@@ -44,10 +42,25 @@ function clear() { setMagic(it.value, null); gs.attach = null }
           <q-select v-model="f.tradition" dense outlined class="col" :options="['arcane', 'divine', 'occult', 'primal']" label="Tradition" />
           <q-input v-if="f.kind === 'staff'" v-model.number="f.charges" type="number" min="1" dense outlined class="col" label="Charges per day" />
         </div>
-        <q-select v-model="model" :multiple="!single" :use-chips="!single" dense outlined emit-value map-options clearable :options="options" :label="single ? 'Spell' : 'Spells'">
-          <template #option="{ itemProps, opt }"><q-item v-bind="itemProps" dense><q-item-section><q-item-label>{{ opt.label }}</q-item-label><q-item-label caption :class="opt.off ? 'text-warning' : ''">{{ opt.caption }}</q-item-label></q-item-section></q-item></template>
-        </q-select>
-        <q-toggle v-model="showAll" dense size="sm" label="Show ineligible" class="text-caption text-grey-5"><q-tooltip>Spells not on the {{ f.tradition }} list</q-tooltip></q-toggle>
+        <template v-if="f.kind === 'wand'">
+          <div class="cc-label q-mt-sm">Spell</div>
+          <q-list dense bordered separator class="rounded-borders">
+            <q-item v-if="f.spells.length"><q-item-section><q-item-label>{{ f.spells[0] }}</q-item-label><q-item-label caption>{{ rl(spellInfo(f.spells[0])?.r ?? 1) }}</q-item-label></q-item-section>
+              <q-item-section side><q-btn dense flat round icon="swap_horiz" @click="pickSpell(0)"><q-tooltip>Replace</q-tooltip></q-btn></q-item-section></q-item>
+            <q-item v-else clickable @click="pickSpell()"><q-item-section avatar><q-icon name="add" color="primary" /></q-item-section><q-item-section class="text-primary">Choose a spell</q-item-section></q-item>
+          </q-list>
+        </template>
+        <template v-else>
+          <div class="row items-center q-mt-sm"><div class="cc-label col">Spells</div><q-btn dense flat no-caps color="primary" icon="add" label="Add a spell" @click="pickSpell()" /></div>
+          <q-list dense bordered class="rounded-borders">
+            <template v-for="g in byRank" :key="g.r">
+              <q-item-label header class="q-py-xs text-grey-5">{{ rl(g.r) }}</q-item-label>
+              <q-item v-for="x in g.names" :key="x.n"><q-item-section>{{ x.n }}</q-item-section>
+                <q-item-section side><div class="row no-wrap"><q-btn dense flat round icon="swap_horiz" @click="pickSpell(x.idx)"><q-tooltip>Replace</q-tooltip></q-btn><q-btn dense flat round icon="delete" color="negative" @click="removeAt(x.idx)"><q-tooltip>Delete</q-tooltip></q-btn></div></q-item-section></q-item>
+            </template>
+            <q-item v-if="!f.spells.length"><q-item-section class="text-grey-6">No spells yet.</q-item-section></q-item>
+          </q-list>
+        </template>
         <div v-if="noSourceWhy({ ...it, magic: { kind: f.kind, tradition: f.tradition, spells: f.spells.map((n) => ({ n })) } }) && f.spells.length" class="text-caption text-warning"><q-icon name="warning" /> {{ noSourceWhy({ ...it, magic: { kind: f.kind, tradition: f.tradition, spells: f.spells.map((n) => ({ n })) } }) }}: it won't show on the Spells tab.</div>
       </q-card-section>
       <q-card-actions class="q-px-md q-pb-md">

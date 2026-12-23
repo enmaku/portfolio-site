@@ -3,7 +3,8 @@
 import { ref, computed, watch } from 'vue'
 import { sp, byKey, CATALOG, setSpell, eligible, rl, spellInfo, slotCount, preparedCount } from './spells.js'
 const pick = computed(() => sp.pickFor)
-const c = computed(() => byKey(pick.value.key))
+// #668: `draft` lets another dialog (Attach spells on an item) use this picker: { name, tradition, slots, adj, onPick(name, idx) }.
+const c = computed(() => pick.value.draft || byKey(pick.value.key))
 const q = ref(''); const staged = ref(null); const offList = ref(false); const showHigher = ref(false); const showBad = ref(false)
 const offTradition = (s) => s.why.some((w) => w.startsWith('Not on the'))
 const isHigher = (s) => s.why.some((w) => w.includes('above your highest slot rank'))
@@ -21,7 +22,7 @@ const rows = computed(() => fromBook.value ? bookRows.value : CATALOG.filter((s)
   .filter((s) => !wrongKind(s) && (offList.value || !offTradition(s)) && (showHigher.value || !isHigher(s)) && (showBad.value || !s.why.some((w) => !w.startsWith('Not on the') && !w.includes('above your highest slot rank')))).sort((a, b) => a.r - b.r || a.n.localeCompare(b.n)))
 const cur = computed(() => rows.value.find((r) => r.n === staged.value) || CATALOG.find((r) => r.n === staged.value))
 const title = computed(() => ({ cantrips: 'Cantrip', book: 'Add to spellbook', prep: `Prepare in a rank ${pick.value.rank} slot`, rep: pick.value.rank == null ? 'Add to repertoire' : `Repertoire, rank ${pick.value.rank}`, item: 'Add a spell', heighten: `Heighten into a rank ${pick.value.rank} slot`, again: `Prepare again in a rank ${pick.value.rank} slot` })[pick.value.list])
-function accept() { if (staged.value) setSpell(askRank.value ? { ...pick.value, rank: learnRank.value } : pick.value, staged.value); sp.pickFor = null }
+function accept() { if (staged.value && pick.value.draft) { pick.value.draft.onPick(staged.value, pick.value.idx); sp.pickFor = null; return } if (staged.value) setSpell(askRank.value ? { ...pick.value, rank: learnRank.value } : pick.value, staged.value); sp.pickFor = null }
 </script>
 <template>
   <q-dialog :model-value="true" @hide="sp.pickFor = null">
