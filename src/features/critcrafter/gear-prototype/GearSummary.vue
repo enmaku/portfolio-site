@@ -33,15 +33,16 @@ const setCoin = (k, v) => { const n = Math.max(0, Math.floor(+v || 0)); if (n !=
         </q-tooltip>
       </div>
     </div>
-    <div class="row items-center q-gutter-xs">
+    <div class="row items-center no-wrap">
       <div class="row items-center no-wrap q-mr-sm ep-coins">
         <label v-for="k in COINS" :key="k.k" class="row items-center no-wrap" style="margin-right: 14px">
           <span class="ep-coin" :style="{ background: k.c }" /><q-input :model-value="state.money[k.k]" type="number" min="0" dense borderless debounce="600" input-class="ep-coin-input" :aria-label="k.name" @update:model-value="(v) => setCoin(k.k, v)" />
           <q-tooltip>{{ k.name }}</q-tooltip>
         </label>
       </div>
-      <q-chip icon="diamond" :color="investedCount() > INVEST_LIMIT ? 'warning' : 'grey-9'" :text-color="investedCount() > INVEST_LIMIT ? 'black' : 'white'">{{ investedCount() }}/{{ INVEST_LIMIT }} invested<q-tooltip>You can invest up to 10 items a day.</q-tooltip></q-chip>
       <q-chip v-if="state.abp" clickable dense icon="trending_up" color="teal-9" text-color="white" @click="state.settingsOpen = true">Automatic bonus progression<q-tooltip>Variant rule on for this character. Click to open Settings.</q-tooltip></q-chip>
+      <q-space />
+      <q-chip icon="diamond" :color="investedCount() > INVEST_LIMIT ? 'warning' : 'grey-9'" :text-color="investedCount() > INVEST_LIMIT ? 'black' : 'white'">{{ investedCount() }}/{{ INVEST_LIMIT }} invested<q-tooltip>You can invest up to 10 items a day.</q-tooltip></q-chip>
     </div>
   </div>
 </template>
