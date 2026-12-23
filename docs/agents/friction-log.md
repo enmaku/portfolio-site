@@ -61,3 +61,12 @@ Entry format: `N. **Short title** (date logged; where it bit). Symptom, cause, w
    - **Avoid causing it:** an end-of-line `//` comment inserted into a one-line block swallowed the code after
      it (a `return`, then an object's other fields). Put new comments on their own line in these dense
      one-liner files.
+
+3. **`needs-triage` is not a real label in this repo** (2026-12-23, CritCrafter desktop map #639).
+   - **Symptom:** `gh issue create --label needs-triage` failed with "could not add label: 'needs-triage' not
+     found", and the issue was not created.
+   - **Cause:** `docs/agents/triage-labels.md` maps the canonical roles to label strings, but only
+     `ready-for-agent`, `ready-for-human` and `wontfix` exist on GitHub. `needs-triage` and `needs-info` were never
+     created. The repo also has GitHub's default labels (`bug`, `enhancement`, `documentation`, ...).
+   - **Fix:** run `gh label list -R enmaku/portfolio-site` before labelling. A bug that is already specified
+     went in as `bug` plus `ready-for-agent` (#679).
