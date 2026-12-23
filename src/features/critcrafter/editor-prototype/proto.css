@@ -104,3 +104,8 @@
 
 /* #668: a futhark rune (raido, U+16B1) stands in for an icon on rune actions; sized to match a 24px Material icon. */
 .ep-rune { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; font-size: 24px; line-height: 1; -webkit-text-stroke: 1.4px currentColor; font-family: 'Noto Sans Runic', 'Segoe UI Historic', 'Apple Symbols', sans-serif; }
+
+/* #669: a plan row owned by the row above it (a choice inside a feat, a granted slot), indented with a guide line per level */
+.ep-nested { padding-left: calc(16px + 18px * var(--ep-depth, 1)) !important; position: relative; }
+.ep-nested::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(10px + 18px * (var(--ep-depth, 1) - 1)); border-left: 2px solid rgba(255,255,255,.18); }
+.ep-nested::after { content: ''; position: absolute; top: 50%; width: 10px; left: calc(10px + 18px * (var(--ep-depth, 1) - 1)); border-top: 2px solid rgba(255,255,255,.18); }

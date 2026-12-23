@@ -32,6 +32,19 @@ function openLevel(l) { // at the first unfinished step; a finished (or blank) l
   else if (pets[0]) openPet(pets[0])
 }
 const byId = (id) => state.slots.find((s) => s.id === id)
+// #669: a row owned by another (a choice inside a feat, a slot a feat grants) is indented under its owner, one step per
+// level of nesting, but only when it sits right under the owner or the owner's other rows; otherwise it stays flush.
+function depth(s) {
+  if (!s.grantedBy) return 0
+  const i = state.slots.indexOf(s)
+  for (let j = i - 1; j >= 0; j--) {
+    const p = state.slots[j]
+    if (p.id === s.grantedBy) return depth(p) + 1
+    let o = p; while (o && o.grantedBy && o.grantedBy !== s.grantedBy) o = byId(o.grantedBy)
+    if (!o || o.grantedBy !== s.grantedBy) return 0
+  }
+  return 0
+}
 function why(s) {
   const a = analysis.value[s.id]
   if (!a) return ''
@@ -59,7 +72,7 @@ function tags(s) {
           <q-tooltip v-if="lvl === 1 && laidOut && blank && !state.picking && !state.petChoice && !lv.quick" :model-value="true" no-parent-event anchor="center right" self="center left" :offset="[12, 0]" class="ep-begin bg-amber-8 text-black text-body2 text-weight-bold">Click here to begin</q-tooltip>
         </q-btn>
       </div>
-      <q-item v-for="s in state.slots.filter((x) => x.level === lvl)" :key="s.id" clickable v-ripple :class="[s.kind === 'sub' ? 'q-pl-lg' : '', lvl > state.level ? 'ep-unreached' : '', lvl === lv.fresh && statusOf(s) === 'todo' ? 'ep-fresh' : '']" @click="state.picking = s.id">
+      <q-item v-for="s in state.slots.filter((x) => x.level === lvl)" :key="s.id" clickable v-ripple :class="[depth(s) ? 'ep-nested' : '', lvl > state.level ? 'ep-unreached' : '', lvl === lv.fresh && statusOf(s) === 'todo' ? 'ep-fresh' : '']" @click="state.picking = s.id" :style="depth(s) ? { '--ep-depth': depth(s) } : null">
         <q-item-section>
           <q-item-label caption>{{ s.label }}<template v-for="t in tags(s)" :key="t"> · {{ t }}</template></q-item-label>
           <q-item-label>{{ slotText(s) || 'Not selected' }}</q-item-label>
