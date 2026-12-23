@@ -26,8 +26,8 @@ const runes = computed(() => !!runeKind(props.it) && !props.it.unsupported)
   <q-btn flat round dense size="sm" icon="more_horiz" class="ep-row-menu" :class="{ 'ep-row-menu--open': open }" aria-label="Item actions" @click.stop>
     <q-menu v-model="open" anchor="bottom right" self="top right">
       <q-list dense style="min-width: 220px">
-        <q-item v-close-popup clickable @click="gs.detail = it.uid"><q-item-section avatar><span v-if="runes" class="ep-rune" aria-hidden="true">ᚱ</span><q-icon v-else name="tune" /></q-item-section><q-item-section>{{ runes ? 'Edit, runes and quantity' : 'Edit' }}</q-item-section></q-item>
         <q-item v-close-popup clickable @click="askNick"><q-item-section avatar><q-icon name="edit" /></q-item-section><q-item-section>{{ it.nick ? 'Change nickname' : 'Nickname' }}</q-item-section></q-item>
+        <q-item v-close-popup clickable @click="gs.detail = it.uid"><q-item-section avatar><span v-if="runes" class="ep-rune" aria-hidden="true">ᚱ</span><q-icon v-else name="tune" /></q-item-section><q-item-section>{{ runes ? 'Edit, runes and quantity' : 'Edit' }}</q-item-section></q-item>
         <q-item v-if="homeOf(it)" v-close-popup clickable @click="goTo(it)"><q-item-section avatar><q-icon name="open_in_new" /></q-item-section><q-item-section>Show on {{ homeOf(it).tab }} tab</q-item-section></q-item>
         <q-item clickable>
           <q-item-section avatar><q-icon name="drive_file_move" /></q-item-section><q-item-section>Move to</q-item-section><q-item-section side><q-icon name="chevron_right" /></q-item-section>
