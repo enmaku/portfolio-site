@@ -9,6 +9,11 @@ import { EQUIP_ICON, RAISE_ICON } from './gearIcons.js'
 import { inspect, state, engine, fmt, MAX_HANDS, handsInUse, toggleGrip, toggleEquip, toggleRaise, todos, issues, slotStatus, STATUS_TEXT } from './store.js'
 import ReviewPanel from './ReviewPanel.vue'
 import SpellsRoot from './SpellsRoot.vue'
+// #668 gear and inventory: ?gear=A|B|C
+import GearTabA from '../gear-prototype/GearTabA.vue'
+import GearTabB from '../gear-prototype/GearTabB.vue'
+import GearTabC from '../gear-prototype/GearTabC.vue'
+import { gs, fullName } from '../gear-prototype/gear.js'
 const props = defineProps({ tabs: { type: Array, default: () => ['Weapons', 'Defense', 'Gear', 'Spells', 'Feats', 'Actions', 'Details'] } })
 const tab = ref(props.tabs[0])
 // The tab header stays put and only the panel scrolls; a newly chosen tab starts at the top.
@@ -32,8 +37,8 @@ const e = engine
     <q-tab-panels v-model="tab" animated class="bg-transparent q-px-sm q-pb-sm">
       <q-tab-panel name="Weapons" class="q-pa-sm">
         <div class="cc-label">Weapons · Hands {{ handsInUse() }}/{{ MAX_HANDS }}</div>
-        <div v-for="w in e.weapons" :key="w.name" class="cc-card q-mb-sm" :style="w.item.on ? '' : 'opacity:.6'">
-          <div class="row items-center no-wrap"><div class="col text-weight-bold">{{ w.name }}</div><q-chip dense clickable :color="engine.byKey[w.key].condDelta ? 'grey-10' : 'primary'" text-color="white" @click="inspect(w.key)">Strike&nbsp;<CondNum :row="engine.byKey[w.key]">{{ fmt(w.atk) }}</CondNum></q-chip>
+        <div v-for="w in e.weapons" :key="w.key" class="cc-card q-mb-sm" :style="w.item.on ? '' : 'opacity:.6'">
+          <div class="row items-center no-wrap"><div class="col text-weight-bold">{{ fullName(w.item) }}</div><q-chip dense clickable :color="engine.byKey[w.key].condDelta ? 'grey-10' : 'primary'" text-color="white" @click="inspect(w.key)">Strike&nbsp;<CondNum :row="engine.byKey[w.key]">{{ fmt(w.atk) }}</CondNum></q-chip>
             <span class="cc-hands row no-wrap items-center" :class="{ 'cc-hands--tap': w.item.versatile }" @click.stop="w.item.versatile && toggleGrip(w.item)"><q-icon v-if="w.item.versatile" name="swap_horiz" size="16px" class="q-mr-xs" /><q-icon v-for="i in w.item.grip" :key="i" name="pan_tool" size="20px" /></span>
             <span class="cc-equip row items-center justify-center" :class="{ 'cc-equip--on': w.item.on }" @click.stop="toggleEquip(w.item)"><q-icon :name="EQUIP_ICON.weapon" size="30px" /><q-tooltip>{{ w.item.on ? 'Held: tap to put away' : 'Tap to hold' }}</q-tooltip></span></div>
           <div>Damage {{ w.dmg }}</div><div class="text-caption text-grey-5">{{ w.traits.join(', ') }}</div></div>
@@ -51,7 +56,7 @@ const e = engine
             <span class="cc-equip row items-center justify-center" :class="{ 'cc-equip--on': g.on }" @click.stop="toggleEquip(g)"><q-icon :name="EQUIP_ICON.shield" size="30px" /><q-tooltip>{{ g.on ? 'Equipped: tap to remove' : 'Tap to equip' }}</q-tooltip></span></div></div>
         <div class="cc-card q-mt-sm text-caption text-grey-5">AC {{ e.byKey.ac.value }}: tap the AC tile for the breakdown.</div>
       </q-tab-panel>
-      <q-tab-panel name="Gear" class="q-pa-sm"><q-list dense separator><q-item v-for="g in e.gear" :key="g[0]"><q-item-section>{{ g[0] }}</q-item-section><q-item-section side>x{{ g[1] }}</q-item-section><q-item-section side><q-chip dense outline>Bulk {{ g[2] }}</q-chip></q-item-section></q-item></q-list></q-tab-panel>
+      <q-tab-panel name="Gear" class="q-pa-sm"><GearTabB v-if="gs.variant === 'B'" /><GearTabC v-else-if="gs.variant === 'C'" /><GearTabA v-else /></q-tab-panel>
       <q-tab-panel name="Spells" class="q-pa-sm"><SpellsRoot /></q-tab-panel>
       <q-tab-panel name="Feats" class="q-pa-sm">
         <q-banner v-if="todos.length" dense rounded class="bg-warning text-black q-mb-sm">You have {{ todos.length }} unselected choices up to this level in your plan.</q-banner>

@@ -29,8 +29,14 @@ import CondSwatches from '../../features/critcrafter/conditions-prototype/CondSw
 import StepDialog from '../../features/critcrafter/levelup-prototype/StepDialog.vue'
 import RippleDialog from '../../features/critcrafter/levelup-prototype/RippleDialog.vue'
 import QuickStart from '../../features/critcrafter/levelup-prototype/QuickStart.vue'
-import LvlSwitcher from '../../features/critcrafter/levelup-prototype/LvlSwitcher.vue'
 import { lv, startGuide } from '../../features/critcrafter/levelup-prototype/build.js'
+// #668 gear and inventory: ?gear=A|B|C (floating bar or arrow keys). The level-up switcher is no longer mounted (A decided);
+// ?lvl=B|C still works by URL.
+import { gs } from '../../features/critcrafter/gear-prototype/gear.js'
+import GearSwitcher from '../../features/critcrafter/gear-prototype/GearSwitcher.vue'
+import ItemPicker from '../../features/critcrafter/gear-prototype/ItemPicker.vue'
+import ItemDialog from '../../features/critcrafter/gear-prototype/ItemDialog.vue'
+import RunePicker from '../../features/critcrafter/gear-prototype/RunePicker.vue'
 
 const route = useRoute(); const router = useRouter()
 const char = computed({ get: () => (['new', 'levelup', 'import'].includes(route.query.char) ? route.query.char : 'levelup'), set: (v) => setQ('char', v) })
@@ -44,7 +50,10 @@ function begin() {
   if (char.value === 'new' && lvl.value === 'C') lv.quick = true
 }
 watch([char, lvl], begin, { immediate: true })
-const cycleLvl = (d) => setQ('lvl', LVL[(LVL.indexOf(lvl.value) + d + LVL.length) % LVL.length])
+const GEAR = ['A', 'B', 'C']
+const gearV = computed(() => (GEAR.includes(route.query.gear) ? route.query.gear : 'A'))
+watch(gearV, (v) => { gs.variant = v }, { immediate: true })
+const cycleGear = (d) => setQ('gear', GEAR[(GEAR.indexOf(gearV.value) + d + GEAR.length) % GEAR.length])
 const COND = ['A', 'B', 'C']
 watch(() => route.query.nums, (v) => { state.numStyle = v === 'stroke' || v === 'white' ? v : 'fill' }, { immediate: true })
 watch(() => route.query.cond, (v) => { state.condVariant = COND.includes(v) ? v : 'A' }, { immediate: true })
@@ -72,7 +81,7 @@ function setQ(k, v) { router.replace({ query: { ...route.query, [k]: v } }) }
 function onKey(e) {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable) return
   if (e.key === 'Escape') { state.inspect = null }
-  if (!state.picking && !state.petChoice && !lv.ripple && !lv.guide && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) cycleLvl(e.key === 'ArrowLeft' ? -1 : 1)
+  if (!state.picking && !state.petChoice && !lv.ripple && !lv.guide && !gs.picker && !gs.detail && !gs.runePick && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) cycleGear(e.key === 'ArrowLeft' ? -1 : 1)
 }
 onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
@@ -90,7 +99,10 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     <StepDialog v-if="state.picking || state.petChoice" />
     <RippleDialog />
     <QuickStart />
-    <LvlSwitcher :current="lvl" @cycle="cycleLvl" />
+    <GearSwitcher :current="gearV" @cycle="cycleGear" />
+    <ItemPicker v-if="gs.picker" :key="JSON.stringify(gs.picker)" />
+    <ItemDialog />
+    <RunePicker v-if="gs.runePick" :key="JSON.stringify(gs.runePick)" />
     <InspectorPanel />
     <EditModDialog />
     <SpellPicker v-if="sp.pickFor" :key="JSON.stringify(sp.pickFor)" />

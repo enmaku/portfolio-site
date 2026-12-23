@@ -3,6 +3,9 @@
 import { reactive, computed } from 'vue'
 import { resolveActive, linesFor, condColor } from '../conditions-prototype/conditions.js'
 import { ANIMALS, INCREDIBLE, EIDOLON_TYPES, FA_BY } from '../pets-prototype/petData.js'
+// #668 gear: catalogue, runes and ABP table. The inventory model (gear-prototype/gear.js) registers itself in `hooks`.
+import { ITEM, RUNES, abpAt } from '../gear-prototype/gearData.js'
+export const hooks = { inventory: null }
 
 export const ABILS = ['Str', 'Dex', 'Con', 'Int', 'Wis', 'Cha']
 export const SK = { Acrobatics: 'Dex', Arcana: 'Int', Athletics: 'Str', Crafting: 'Int', Deception: 'Cha', Diplomacy: 'Cha', Intimidation: 'Cha', Medicine: 'Wis', Nature: 'Wis', Occultism: 'Int', Performance: 'Cha', Religion: 'Wis', Society: 'Int', Stealth: 'Dex', Survival: 'Wis', Thievery: 'Dex' }
@@ -19,7 +22,7 @@ function fill(slots, vals, imported) {
   }
 }
 
-export const state = reactive({ preset: 'levelup', level: 5, slots: [], overrides: [], diffs: [], history: [], future: [], picking: null, inspect: null, editing: null, hpCur: null, hpTemp: 0, hpDialog: false, gear: [], notice: '',
+export const state = reactive({ preset: 'levelup', level: 5, slots: [], overrides: [], diffs: [], history: [], future: [], picking: null, inspect: null, editing: null, hpCur: null, hpTemp: 0, hpDialog: false, gear: [], money: { pp: 0, gp: 0, sp: 0, cp: 0 }, abp: false, notice: '',
   // #666 conditions prototype: applied conditions per creature, pet HP, the 0 HP offer, hovered condition, HP dialog target.
   conds: { self: [], companion: [], eidolon: [], familiar: [] }, petHp: { companion: null, familiar: null }, offer: null, condHover: null, hpWho: 'self', condPicker: null, condFocus: 0, boardWho: 'self', condVariant: 'A', refTabReq: null, numStyle: 'fill',
   // #667: how a number with several conditions looks. E (cycle), soft, non-stacking counted, is the decision.
@@ -31,7 +34,7 @@ export const state = reactive({ preset: 'levelup', level: 5, slots: [], override
 
 export function loadPreset(name) {
   state.preset = name
-  state.gear = starterGear()
+  { const inv = hooks.inventory ? hooks.inventory(name) : { items: starterGear(), money: state.money }; state.gear = inv.items; state.money = inv.money; state.abp = false }
   state.overrides = []
   state.diffs = []
   state.history = []
@@ -85,10 +88,11 @@ export function loadPreset(name) {
 
 // #666: play actions (conditions, HP, rests) share the undo stack with edits (#661), so the snapshot carries them.
 // #664: the whole slot list and the level (granted slots come and go; level changes are undoable).
-function snap() { return JSON.stringify({ s: state.slots, L: state.level, o: state.overrides, c: state.conds, h: [state.hpCur, state.hpTemp, state.petHp], p: state.pets }) }
+function snap() { return JSON.stringify({ s: state.slots, L: state.level, o: state.overrides, c: state.conds, h: [state.hpCur, state.hpTemp, state.petHp], p: state.pets, g: [state.gear, state.money, state.abp] }) }
 export const snapshot = snap
 export function restore(j) {
-  const { s, L, o, c, h, p } = JSON.parse(j)
+  const { s, L, o, c, h, p, g } = JSON.parse(j)
+  if (g) [state.gear, state.money, state.abp] = g
   state.conds = c; [state.hpCur, state.hpTemp, state.petHp] = h; state.pets = p
   state.slots = s; state.level = L
   state.overrides = o
@@ -151,7 +155,9 @@ export const starterGear = () => [
   { name: 'Buckler', kind: 'shield', buckler: true, on: false, raised: false, ac: 1, hardness: 3, hp: 20, maxHp: 20, bt: 10 },
 ]
 export const MAX_HANDS = 2
-const heldWeapons = () => state.gear.filter((g) => g.kind === 'weapon' && g.on)
+// #668: a staff with weapon stats is held like a weapon.
+export const isWeapon = (g) => g.kind === 'weapon' || g.kind === 'staff'
+const heldWeapons = () => state.gear.filter((g) => isWeapon(g) && g.on)
 const shieldNow = () => state.gear.find((g) => g.kind === 'shield' && g.on)
 export const shieldHands = (g) => (!g || !g.on ? 0 : g.buckler ? (g.raised ? 1 : 0) : 1)
 export const handsInUse = () => heldWeapons().reduce((n, g) => n + g.grip, 0) + shieldHands(shieldNow())
@@ -170,7 +176,7 @@ function fitShield() {
 }
 export function toggleGrip(g) { g.grip = g.grip === 1 ? 2 : 1; if (g.on) enforceHands(g) }
 export function toggleEquip(g) {
-  if (g.kind === 'weapon') { g.on = !g.on; if (g.on) enforceHands(g); return }
+  if (isWeapon(g)) { g.on = !g.on; if (g.on) { if (g.in === 'stash') g.in = null; enforceHands(g) } return }
   if (g.kind === 'armor' && !g.on) state.gear.filter((a) => a.kind === 'armor').forEach((a) => (a.on = false))
   if (g.kind === 'shield') { const was = g.on; state.gear.filter((a) => a.kind === 'shield').forEach((a) => { a.on = false; a.raised = false }); g.on = !was; if (g.on) fitShield(); return }
   if (g.kind === 'armor' && g.on) return // always wearing something: clothing is the fallback
@@ -238,6 +244,20 @@ export const engine = computed(() => {
   }
   const tg = (kind, abil, ...tags) => ({ kind, abil, tags })
   const hasAnc = state.slots.find((x) => x.id === 'anc')?.value
+  // #668 item bonuses: ABP, resilient runes, invested items and armor property runes. Item bonuses don't stack: highest wins.
+  const abp = state.abp ? abpAt(L) : null
+  const bodyArmor = state.gear.find((g) => g.kind === 'armor' && g.on)
+  const saveItem = state.abp ? (abp.save ? [{ label: 'Saving throw potency (automatic bonus progression)', v: abp.save }] : []) : bodyArmor?.runes?.str ? [{ label: `${RUNES.armor.str[bodyArmor.runes.str].name} rune (${bodyArmor.name})`, v: RUNES.armor.str[bodyArmor.runes.str].save }] : []
+  const itemBonus = (key) => {
+    const c = []
+    for (const g of state.gear) {
+      const b = ITEM[g.id]?.bonus
+      if (b && b.stat === key && g.invested) c.push({ label: `${g.name} (invested)`, v: b.v })
+      if (g === bodyArmor) for (const p of g.runes?.props || []) { const r = RUNES.armor.props.find((x) => x.name === p); if (r?.bonus?.stat === key) c.push({ label: `${p} rune (${g.name})`, v: r.bonus.v }) }
+    }
+    const best = c.sort((a, b) => b.v - a.v)[0]
+    return best ? [best] : []
+  }
   const toughness = has('Toughness') ? L : 0
   add('hp', 'Max HP', [
     { label: 'Ancestry', v: hasAnc ? 8 : 0 },
@@ -250,34 +270,44 @@ export const engine = computed(() => {
     const sh = state.gear.find((g) => g.kind === 'shield' && g.on && g.raised)
     const worn = body && body.ac ? body : null
     const trained = !worn || worn.trained
-    const parts = [{ label: 'Base', v: 10 }, { label: 'Dex', v: worn ? Math.min(mods.Dex, 4) : mods.Dex }, { label: 'Level', v: trained ? L : 0 }, { label: worn ? (trained ? `${worn.name} (trained)` : `${worn.name} (untrained)`) : 'Unarmored (trained)', v: trained ? 2 : 0 }]
-    if (worn) parts.push({ label: 'Armor item bonus', v: worn.ac })
+    const cap = body && ITEM[body.id]?.armor ? ITEM[body.id].armor.dexCap : 99
+    const parts = [{ label: 'Base', v: 10 }, { label: cap < mods.Dex ? `Dex (capped at ${cap})` : 'Dex', v: Math.min(mods.Dex, cap) }, { label: 'Level', v: trained ? L : 0 }, { label: worn ? (trained ? `${worn.name} (trained)` : `${worn.name} (untrained)`) : 'Unarmored (trained)', v: trained ? 2 : 0 }]
+    // #668: the armor's item bonus plus its potency rune, or defense potency under ABP (the rune does not exist then).
+    const pot = state.abp ? abp.def : body?.runes?.pot || 0
+    if (worn || pot) parts.push({ label: worn ? `${worn.name} item bonus${pot ? (state.abp ? '' : ` (incl. +${pot} potency)`) : ''}` : `Armor potency +${pot}`, v: (worn ? worn.ac : 0) + (state.abp ? 0 : pot) })
+    if (state.abp && abp.def) parts.push({ label: `Defense potency (automatic bonus progression)`, v: abp.def })
     if (sh) parts.push({ label: `${sh.name} raised`, v: sh.ac })
     add('ac', 'Armor Class', parts, {}, tg('ac', 'dex'))
   }
-  add('fort', 'Fortitude', [{ label: 'Con', v: mods.Con }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 }, tg('check', 'con', 'save', 'fortitude'))
-  add('ref', 'Reflex', [{ label: 'Dex', v: mods.Dex }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 }, tg('check', 'dex', 'save', 'reflex'))
-  add('will', 'Will', [{ label: 'Wis', v: mods.Wis }, { label: 'Level', v: L }, { label: 'Expert', v: 4 }], { rank: 4 }, tg('check', 'wis', 'save', 'will'))
-  add('perc', 'Perception', [{ label: 'Wis', v: mods.Wis }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 }, tg('check', 'wis', 'perception'))
+  add('fort', 'Fortitude', [{ label: 'Con', v: mods.Con }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }, ...saveItem], { rank: 2 }, tg('check', 'con', 'save', 'fortitude'))
+  add('ref', 'Reflex', [{ label: 'Dex', v: mods.Dex }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }, ...saveItem], { rank: 2 }, tg('check', 'dex', 'save', 'reflex'))
+  add('will', 'Will', [{ label: 'Wis', v: mods.Wis }, { label: 'Level', v: L }, { label: 'Expert', v: 4 }, ...saveItem], { rank: 4 }, tg('check', 'wis', 'save', 'will'))
+  add('perc', 'Perception', [{ label: 'Wis', v: mods.Wis }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }, ...(abp?.perc ? [{ label: 'Perception potency (automatic bonus progression)', v: abp.perc }] : [])], { rank: 2 }, tg('check', 'wis', 'perception'))
   add('init', 'Initiative', [{ label: 'Perception', v: mods.Wis + L + 2 }], {}, tg('check', 'wis', 'initiative'))
   add('spelldc', 'Spell DC', [{ label: 'Base', v: 10 }, { label: 'Int', v: mods.Int }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 }, tg('dc', 'int', 'spell'))
   add('spellatk', 'Spell attack', [{ label: 'Int', v: mods.Int }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 }, tg('check', 'int', 'spell', 'attack'))
   add('classdc', 'Class DC', [{ label: 'Base', v: 10 }, { label: 'Int', v: mods.Int }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 }, tg('dc', 'int', 'classdc'))
   const skills = SKILLS.map((name) => {
     const r = rank(name)
-    const row = add('sk:' + name, name, [{ label: SK[name], v: mods[SK[name]] }, { label: 'Level', v: r ? L : 0 }, { label: `Rank ${RANK_LETTER[r]}`, v: r }], { rank: r, abil: SK[name] }, tg('check', SK[name].toLowerCase(), 'skill', name.toLowerCase()))
+    const row = add('sk:' + name, name, [{ label: SK[name], v: mods[SK[name]] }, { label: 'Level', v: r ? L : 0 }, { label: `Rank ${RANK_LETTER[r]}`, v: r }, ...itemBonus('sk:' + name)], { rank: r, abil: SK[name] }, tg('check', SK[name].toLowerCase(), 'skill', name.toLowerCase()))
     return row
   })
-  const weapons = WEAPONS.map((w) => {
-    const item = state.gear.find((g) => g.name === w.name)
+  // #668: weapons come from the inventory (anything with weapon stats that is carried), with runes or ABP.
+  const weapons = state.gear.filter((g) => g.in !== 'stash' && (g.id ? ITEM[g.id]?.weapon : WEAPONS.find((w) => w.name === g.name))).map((item) => {
+    const c = item.id ? ITEM[item.id].weapon : null
+    const w = c ? { name: item.name, die: '1' + c.die, type: c.type, traits: c.traits, abil: c.melee ? 'Str' : 'Dex', melee: c.melee, finesse: !!c.finesse } : WEAPONS.find((x) => x.name === item.name)
     const a = w.finesse ? Math.max(mods.Str, mods.Dex) : mods[w.abil]
     const useAbil = w.finesse ? (mods.Dex >= mods.Str ? 'Dex' : 'Str') : w.abil
-    const r = add('w:' + w.name, `${w.name} Strike`, [{ label: useAbil, v: a }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], {}, tg('check', useAbil.toLowerCase(), 'attack', w.melee ? 'melee' : 'ranged'))
+    const pot = state.abp ? abp.atk : item.runes?.pot || 0
+    const potLine = pot ? [{ label: state.abp ? 'Attack potency (automatic bonus progression)' : `+${pot} weapon potency rune`, v: pot }] : []
+    const r = add('w:' + item.uid, `${item.name} Strike`, [{ label: useAbil, v: a }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }, ...potLine], {}, tg('check', useAbil.toLowerCase(), 'attack', w.melee ? 'melee' : 'ranged'))
     const atk = r.value
     const enf = activeBy.self.find((c) => c.id === 'enfeebled' && !c.suppressedBy)
     const dmgBonus = (w.melee ? mods.Str : 0) - (enf && w.melee ? enf.value : 0)
-    const die = w.name === 'Staff' && item?.grip === 2 ? '1d8' : w.die
-    return { ...w, item, atk, key: 'w:' + w.name, dmg: `${die}${dmgBonus ? sg(dmgBonus) : ''} ${w.type}`, lines: r.lines }
+    const dice = state.abp ? abp.dice : 1 + (item.runes?.str || 0)
+    const dieSize = (c?.versatileGrip && item.grip === 2) || (!c && w.name === 'Staff' && item.grip === 2) ? 'd8' : w.die.replace(/^\d+/, '')
+    const extra = (item.runes?.props || []).map((p) => RUNES.weapon.props.find((x) => x.name === p)?.dmg).filter(Boolean)
+    return { ...w, item, atk, key: 'w:' + item.uid, dmg: `${dice}${dieSize}${dmgBonus ? sg(dmgBonus) : ''} ${w.type}${extra.length ? ' + ' + extra.join(' + ') : ''}`, lines: r.lines }
   })
   const featList = act.filter((x) => x.kind === 'feat').map((x) => ({ slot: x, name: x.value, cat: x.cat, level: x.level, act: FEAT_ACTS[x.value] || null }))
   // #663 toy pets from their build records. Made-up advancement numbers; the shape (Breakdown lines named after the

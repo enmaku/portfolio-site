@@ -1,0 +1,63 @@
+<script setup>
+// PROTOTYPE (#668). One item's details and edits: quantity, where it is, state toggles, runes, contents, spellcasting
+// source (staff / wand), sell and delete. Opened by clicking an item row in variants A and C (B edits on the card).
+import { computed } from 'vue'
+import { useQuasar } from 'quasar'
+import { state } from '../editor-prototype/store.js'
+import { money, bulkText } from './gearData.js'
+import { gs, cat, fullName, setQty, moveItem, containers, contents, sellItem, removeItem, runeKind, isCaster, sourceOf, makeSource, bulkOf, containerLoad, destName } from './gear.js'
+import EquipControls from './EquipControls.vue'
+import RuneRow from './RuneRow.vue'
+const $q = useQuasar()
+const it = computed(() => state.gear.find((g) => g.uid === gs.detail))
+const c = computed(() => (it.value ? cat(it.value) : {}))
+const dests = computed(() => [{ label: 'Carried (loose)', value: null }, ...containers().filter((x) => x.uid !== it.value?.uid).map((x) => ({ label: 'In ' + x.name, value: x.uid })), { label: 'Not carried (stash)', value: 'stash' }])
+const where = computed({ get: () => it.value.in ?? null, set: (v) => moveItem(it.value, v) })
+function sell() { const n = it.value.qty; $q.dialog({ title: 'Sell', message: `Sell ${n > 1 ? n + ' × ' : ''}${it.value.name} for ${money(Math.floor((c.value.price || 0) / 2) * n)} (half price)?`, cancel: true, ok: { label: 'Sell', flat: true }, dark: true }).onOk(() => sellItem(it.value)) }
+function del() { $q.dialog({ title: 'Delete item', message: `Delete ${it.value.name}${contents(it.value).length ? '? What is inside stays, loose' : ''}? No coins come back.`, cancel: true, ok: { label: 'Delete', color: 'negative', flat: true }, dark: true }).onOk(() => removeItem(it.value)) }
+function openSpells() { state.refTabReq = 'Spells'; gs.detail = null }
+</script>
+<template>
+  <q-dialog :model-value="!!it" @hide="gs.detail = null">
+    <q-card v-if="it" class="tt-dialog-card" style="width:560px;max-width:96vw">
+      <q-card-section class="row items-start no-wrap q-pb-sm">
+        <div class="col">
+          <div class="text-h6">{{ fullName(it) }}</div>
+          <div class="text-caption text-grey-5">{{ it.unsupported ? 'Unsupported entry, kept as imported' : `Item ${c.lvl} · ${c.cat} · ${money(c.price)} · Bulk ${bulkText(c.bulk)}` }}<span v-if="it.imported"> · imported</span></div>
+        </div>
+        <q-btn flat round dense icon="close" @click="gs.detail = null"><q-tooltip>Close</q-tooltip></q-btn>
+      </q-card-section>
+      <q-card-section class="q-pt-none">
+        <q-banner v-if="it.unsupported" dense rounded class="bg-grey-9 text-warning q-mb-sm"><template #avatar><q-icon name="extension" /></template>{{ it.unsupported }} is outside the rules bundle. It is kept as Pathbuilder sent it and written back on export; the editor has no numbers for it.</q-banner>
+        <div v-if="c.traits?.length" class="q-mb-xs"><q-chip v-for="t in c.traits" :key="t" dense outline size="sm">{{ t }}</q-chip></div>
+        <div v-if="c.fx" class="text-grey-4 q-mb-md">{{ c.fx }}</div>
+        <div class="row items-center q-gutter-sm q-mb-md no-wrap">
+          <div class="row items-center no-wrap"><q-btn dense flat round icon="remove" :disable="it.qty <= 1" @click="setQty(it, it.qty - 1)" /><div class="text-h6 q-px-xs" style="min-width:32px;text-align:center">{{ it.qty }}</div><q-btn dense flat round icon="add" @click="setQty(it, it.qty + 1)" /></div>
+          <q-select v-model="where" :options="dests" emit-value map-options dense outlined label="Where" class="col" />
+          <EquipControls :it="it" size="28px" />
+        </div>
+        <div class="text-caption text-grey-5 q-mb-md">Counts {{ bulkText(bulkOf(it)) }} Bulk where it is ({{ destName(it.in) }}).</div>
+        <template v-if="runeKind(it)">
+          <div class="cc-label">Runes</div>
+          <RuneRow :it="it" class="q-mb-md" />
+        </template>
+        <template v-if="c.container">
+          <div class="cc-label">Contents · {{ bulkText(containerLoad(it)) }} of {{ bulkText(c.container.cap) }} Bulk<span v-if="c.container.extradimensional"> · contents don't count toward your Bulk</span><span v-else-if="c.container.wornIgnores"> · worn: first {{ c.container.wornIgnores }} Bulk don't count</span></div>
+          <q-list dense class="q-mb-md"><q-item v-for="x in contents(it)" :key="x.uid" clickable @click="gs.detail = x.uid"><q-item-section>{{ fullName(x) }}</q-item-section><q-item-section side>{{ x.qty > 1 ? '×' + x.qty : '' }}</q-item-section></q-item>
+            <q-item v-if="!contents(it).length"><q-item-section class="text-grey-6">Empty.</q-item-section></q-item></q-list>
+        </template>
+        <template v-if="isCaster(it)">
+          <div class="cc-label">Spellcasting</div>
+          <div v-if="sourceOf(it)" class="row items-center q-mb-md"><q-icon name="link" class="q-mr-sm" /><div class="col">{{ gs.staffMode === 'auto' ? 'Its spells are a source on the Spells tab while you carry it; it goes when the item goes.' : 'Added as a source on the Spells tab. It stays there if the item goes; delete it there.' }}</div><q-btn flat dense no-caps color="primary" icon-right="open_in_new" label="Spells tab" @click="openSpells" /></div>
+          <div v-else-if="gs.staffMode === 'manual'" class="row items-center q-mb-md"><div class="col text-grey-5">Spells: {{ (c.staff || c.wand).spells.map((x) => x.n).join(', ') }}</div><q-btn outline dense no-caps color="primary" icon="auto_fix_high" label="Add as spellcasting source" @click="makeSource(it)" /></div>
+          <div v-else class="text-grey-5 q-mb-md">Not carried, so it has no source on the Spells tab.</div>
+        </template>
+      </q-card-section>
+      <q-card-actions class="q-px-md q-pb-md">
+        <q-btn v-if="!it.unsupported && c.price" flat no-caps icon="sell" label="Sell (half price)" @click="sell" />
+        <q-space />
+        <q-btn flat round icon="delete" color="negative" @click="del"><q-tooltip>Delete</q-tooltip></q-btn>
+      </q-card-actions>
+    </q-card>
+  </q-dialog>
+</template>

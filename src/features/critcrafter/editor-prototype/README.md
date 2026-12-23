@@ -313,6 +313,41 @@ The takes:
   level asks how: **retrain** at the current level (earlier levels keep the old pick, shown as "retrained at L5 from ...")
   or **rewrite history**. Creation: a short form (ancestry, heritage, background, class, level), then the planner.
 
+## Gear and inventory (in progress, #668)
+
+Prototype for [What does gear and inventory look like in the desktop editor?](https://github.com/enmaku/portfolio-site/issues/668),
+built on branch `prototype/critcrafter-gear` (code in `src/features/critcrafter/gear-prototype/`). Three takes of the Gear
+tab, switched with `?gear=A|B|C` from the floating bar (or the arrow keys); the bar also switches the staff / wand rule and
+has demo buttons (Loot pile, Find a staff, Gold). Open `?char=import`, `?char=new` (15 gp to spend) or `?char=levelup`.
+
+Shared by all three:
+- **Catalogue picker** (`ItemPicker.vue`, about 3,600 entries, mostly generated filler): the feat picker's pattern, with
+  category tabs, search, Show ineligible (uncommon or rare, or can't afford when buying) and Show higher-level, both off,
+  sort by level, price or name, a detail pane, and a footer for **Buy** (coins go down) or **Add free**, quantity and where it goes.
+- **Item details** (`ItemDialog.vue`): quantity, where (carried, a container, not carried), state toggles, runes, contents,
+  spellcasting source, Sell (half price) and a red trash can for Delete (no coins back).
+- **Runes** (`RuneRow.vue`, `RunePicker.vue`): potency, striking / resilient and one pill per property slot (potency gives
+  the slots), each opening a rune picker with Buy and etch / Etch. Runes feed the Strike, damage, AC and saves Breakdowns.
+- **Automatic bonus progression**: a toggle in the Gear summary. Fundamental runes disappear; Breakdown lines read
+  "Attack potency (automatic bonus progression)" and so on; property slots follow level.
+- **Bulk** (`GearSummary.vue`): total against 5 + Str and 10 + Str, 10 light = 1, coins by the thousand, a worn backpack
+  ignores its first 2 Bulk, an extradimensional container's contents don't count, not-carried items don't count.
+  Crossing the limit puts **Encumbered** on the condition strip (Speed and AC follow); dropping back under takes it off.
+- **Investment**: a gem toggle on investable items, n/10 shown; an 11th is warned and allowed.
+- **Staves and wands**: `Automatic` makes a spellcasting source on the Spells tab for every carried staff or wand, which
+  goes when the item goes (and comes back with undo); `User-added` gives the item an "Add as spellcasting source" button,
+  and the source stays (as a deletable user-added source) if the item goes.
+- Every gear change is one undo entry. The imported character has an Unsupported item (Gunpowder horn) kept as sent.
+
+The takes:
+- **A, where it is:** worn and held, carried, one collapsible section per container with its load, not carried. Rows
+  open the item details.
+- **B, loadout and cards:** "On you" slots (two hands, body, shield, ten investment cells), a card per weapon, armor and
+  shield with its runes edited on the card, a pack list with steppers, a move menu and delete; buying is a **Shop** with a
+  cart and one Check out.
+- **C, ledger:** one table edited in place (quantity, where, state), an add row that searches the catalogue as you type,
+  Browse for the full picker, a coin ledger of purchases and sales.
+
 ## Still open (not decided by this prototype)
 
 The Gear tab has no equip controls yet; spells: undo for spell edits, how the export projects heightened and repeat

@@ -10,7 +10,7 @@ function del() { $q.dialog({ title: 'Delete source', message: `Delete ${props.c.
 </script>
 <template>
   <div class="row items-center no-wrap q-gutter-x-sm">
-    <div class="col"><div class="cc-source-name">{{ c.name }}</div><div class="text-caption" :class="c.type === 'unsupported' ? 'text-warning' : 'text-grey-5'" style="text-transform:capitalize">{{ c.tradition }} · {{ c.type }}</div></div>
+    <div class="col"><div class="cc-source-name">{{ c.name }}</div><div class="text-caption" :class="c.type === 'unsupported' ? 'text-warning' : 'text-grey-5'" style="text-transform:capitalize">{{ c.tradition }} · {{ c.type }}<span v-if="c.fromItem" style="text-transform:none"> · <q-icon name="link" /> {{ c.custom ? 'added from an item' : 'from an item you carry' }}<q-tooltip v-if="!c.custom">#668: this source follows the item in Gear; remove the item to remove it.</q-tooltip></span></div></div>
     <template v-if="c.type !== 'unsupported' && c.type !== 'item'"><q-chip v-if="!compact && !edit" dense outline>DC {{ stats(c, engine).dc }}</q-chip><q-chip v-if="!compact && !edit" dense outline>{{ fmt(stats(c, engine).atk) }} atk</q-chip></template>
     <q-chip v-if="edit && c.type !== 'unsupported'" dense outline clickable icon="add" @click.stop="addSpell">Spell<q-tooltip>{{ { prepared: 'Add a spell to the spellbook', spontaneous: 'Add a spell to the repertoire', item: 'Add a spell to this item' }[c.type] }}</q-tooltip></q-chip>
     <q-chip v-if="edit && c.type !== 'item'" dense outline clickable @click.stop="sp.adjust = c.key">Spell slots<q-tooltip> {{ c.table.label }}. Click for the source and a custom modifier.</q-tooltip></q-chip>
