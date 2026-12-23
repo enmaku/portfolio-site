@@ -359,8 +359,9 @@ The Gear tab is about **how things are organised**, not their combat state:
   the ways in are hidden: rules staves and wands still make sources, and items saved or imported with attached spells
   keep working.
 - **Settings panel** (cog at the top right of the top bar): **Variant rules** for this character (saved with it and in
-  its export): ABP is live; Free Archetype, Ancestry Paragon, Dual-class, Gradual ability boosts, Proficiency without
-  level and Stamina are placeholders. **Editor options** for the user on every character. From now on every variant
+  its export): ABP is live; Free Archetype, Ancestry Paragon and Proficiency without level are placeholders.
+  Dual-class, Gradual ability boosts, Stamina, Level 0 characters and Skill Paragon were dropped (owner, after #674);
+  Dual-class characters import with their second class as Unsupported entries. **Editor options** for the user on every character. From now on every variant
   rule toggle lives here and nowhere else.
 
 ### Edits outside the Gear tab (made during #668, technically out of its scope)

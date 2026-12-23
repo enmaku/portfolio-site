@@ -8,19 +8,13 @@ import { state } from './store.js'
 import { setAbp } from '../gear-prototype/gear.js'
 const RULES = [
   { key: 'abp', name: 'Automatic bonus progression', flag: 'abp', live: true,
-    text: 'Potency, striking and resilient runes go away; their bonuses come with level instead. Property rune slots follow level too.' },
+    text: 'Potency, striking and resilient runes go away; their bonuses come with level instead. Property rune slots equal the automatic potency bonus.' },
   { key: 'freeArchetype', name: 'Free Archetype', flag: 'freeArchetype',
     text: 'An extra feat at every even level, for archetype feats only.' },
   { key: 'ancestryParagon', name: 'Ancestry Paragon', flag: 'ancestryParagon',
     text: 'Extra ancestry feats as you level.' },
-  { key: 'dualClass', name: 'Dual-class characters', flag: 'dualClass',
-    text: 'A second class at level 1, with its features and feats.' },
-  { key: 'gradualBoosts', name: 'Gradual ability boosts', flag: 'gradualAbilityBoost',
-    text: 'Ability boosts arrive one at a time across levels instead of four at once.' },
   { key: 'pwl', name: 'Proficiency without level', flag: 'addLevelToProficiency (off)',
     text: "Proficiency bonuses don't add your level." },
-  { key: 'stamina', name: 'Stamina', flag: 'useStamina',
-    text: 'Hit Points split into Stamina and Resolve.' },
 ]
 const on = (r) => (r.key === 'abp' ? state.abp : !!state.variants[r.key])
 const set = (r, v) => { if (r.key === 'abp') setAbp(v) }
