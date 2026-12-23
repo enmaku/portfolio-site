@@ -81,6 +81,6 @@ const open = (key, list, rank, idx) => (sp.pickFor = { key, list, rank, idx })
 .cc-caster :deep(> .q-expansion-item__container > .q-item) { border-bottom: 1px solid rgba(255, 255, 255, 0.18); padding-top: 10px; padding-bottom: 10px; }
 .cc-caster :deep(.cc-source-name) { font-size: 18px; font-weight: 700; letter-spacing: 0.01em; }
 /* Filled vs hollow bolt from the one filled Material glyph (the project loads no outlined icon font): hollow = transparent fill + outline stroke. */
-.cc-bolt--on { color: #ffc107; }
+.cc-bolt--on { color: #ffca28; filter: drop-shadow(0 0 4px rgba(255,202,40,.85)) drop-shadow(0 0 9px rgba(255,202,40,.45)); } /* #668: same glow as a live spell source in Gear */
 .cc-bolt--off { color: transparent; -webkit-text-stroke: 1.5px #9e9e9e; }
 </style>
