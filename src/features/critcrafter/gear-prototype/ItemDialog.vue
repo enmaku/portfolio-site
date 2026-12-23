@@ -6,9 +6,8 @@ import { useQuasar } from 'quasar'
 import { state } from '../editor-prototype/store.js'
 import { money } from './gearData.js'
 import BulkVal from './BulkVal.vue'
-import { gs, cat, fullName, setQty, moveItem, containers, contents, sellItem, removeItem, runeKind, isCaster, itemMagic, noSourceWhy, bulkOf, containerLoad, destName, setNick } from './gear.js'
+import { gs, cat, fullName, setQty, moveItem, containers, contents, sellItem, removeItem, isCaster, itemMagic, noSourceWhy, bulkOf, containerLoad, destName, setNick } from './gear.js'
 import EquipControls from './EquipControls.vue'
-import RuneRow from './RuneRow.vue'
 const $q = useQuasar()
 const it = computed(() => state.gear.find((g) => g.uid === gs.detail))
 const c = computed(() => (it.value ? cat(it.value) : {}))
@@ -39,10 +38,6 @@ function openSpells() { state.refTabReq = 'Spells'; gs.detail = null }
           <EquipControls :it="it" size="28px" />
         </div>
         <div class="text-caption text-grey-5 q-mb-md">Counts <BulkVal :v="bulkOf(it)" /> where it is ({{ destName(it.in) }}).</div>
-        <template v-if="runeKind(it)">
-          <div class="cc-label">Runes</div>
-          <RuneRow :it="it" class="q-mb-md" />
-        </template>
         <template v-if="c.container">
           <div class="cc-label">Contents · <BulkVal :v="containerLoad(it)" :max="c.container.cap" /><span v-if="c.container.extradimensional"> · contents don't count toward your Bulk</span><span v-else-if="c.container.wornIgnores"> · worn: first {{ c.container.wornIgnores }} Bulk don't count</span></div>
           <q-list dense class="q-mb-md"><q-item v-for="x in contents(it)" :key="x.uid" clickable @click="gs.detail = x.uid"><q-item-section>{{ fullName(x) }}</q-item-section><q-item-section side>{{ x.qty > 1 ? '×' + x.qty : '' }}</q-item-section></q-item>

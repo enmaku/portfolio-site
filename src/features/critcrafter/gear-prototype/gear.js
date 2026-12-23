@@ -10,7 +10,7 @@ import { ITEM, ITEM_BY_NAME, RUNES, L, money } from './gearData.js'
 // UI state for the gear prototype.
 export const gs = reactive({
   // flash and otherOpen: jumping from the Gear tab to an item's tab; attach: the item whose spells are being edited (#668)
-  flash: null, otherOpen: { Weapons: false, Defense: false }, drag: null, over: null, attach: null, variant: 'A', picker: null, detail: null, runePick: null, shop: [], log: [] })
+  flash: null, otherOpen: { Weapons: false, Defense: false }, drag: null, over: null, attach: null, variant: 'A', picker: null, detail: null, runes: null, runePick: null, shop: [], log: [] })
 
 let seq = 0
 const uid = () => 'g' + ++seq

@@ -37,6 +37,7 @@ import GearSwitcher from '../../features/critcrafter/gear-prototype/GearSwitcher
 import ItemPicker from '../../features/critcrafter/gear-prototype/ItemPicker.vue'
 import ItemDialog from '../../features/critcrafter/gear-prototype/ItemDialog.vue'
 import RunePicker from '../../features/critcrafter/gear-prototype/RunePicker.vue'
+import RunesDialog from '../../features/critcrafter/gear-prototype/RunesDialog.vue'
 import AttachSpells from '../../features/critcrafter/gear-prototype/AttachSpells.vue'
 
 const route = useRoute(); const router = useRouter()
@@ -82,7 +83,7 @@ function setQ(k, v) { router.replace({ query: { ...route.query, [k]: v } }) }
 function onKey(e) {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable) return
   if (e.key === 'Escape') { state.inspect = null }
-  if (!state.picking && !state.petChoice && !lv.ripple && !lv.guide && !gs.picker && !gs.detail && !gs.runePick && !gs.attach && !state.settingsOpen && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) cycleGear(e.key === 'ArrowLeft' ? -1 : 1)
+  if (!state.picking && !state.petChoice && !lv.ripple && !lv.guide && !gs.picker && !gs.detail && !gs.runePick && !gs.runes && !gs.attach && !state.settingsOpen && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) cycleGear(e.key === 'ArrowLeft' ? -1 : 1)
 }
 onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
@@ -104,6 +105,7 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     <ItemPicker v-if="gs.picker" :key="JSON.stringify(gs.picker)" />
     <ItemDialog />
     <AttachSpells />
+    <RunesDialog />
     <RunePicker v-if="gs.runePick" :key="JSON.stringify(gs.runePick)" />
     <InspectorPanel />
     <EditModDialog />
