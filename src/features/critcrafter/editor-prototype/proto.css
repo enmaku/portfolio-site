@@ -101,3 +101,6 @@
 /* #668: an item that holds spells; amber glow while it is a source on the Spells tab */
 .ep-bolt { color: rgba(255,255,255,.28); display: inline-flex; vertical-align: -2px; transition: color .2s, filter .2s; }
 .ep-bolt--on { color: #ffca28; filter: drop-shadow(0 0 4px rgba(255,202,40,.85)) drop-shadow(0 0 9px rgba(255,202,40,.45)); }
+
+/* #668: a futhark rune (raido, U+16B1) stands in for an icon on rune actions; sized to match a 24px Material icon. */
+.ep-rune { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; font-size: 24px; line-height: 1; -webkit-text-stroke: 1.4px currentColor; font-family: 'Noto Sans Runic', 'Segoe UI Historic', 'Apple Symbols', sans-serif; }
