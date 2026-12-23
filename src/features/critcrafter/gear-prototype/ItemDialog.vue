@@ -44,12 +44,11 @@ function openSpells() { state.refTabReq = 'Spells'; gs.detail = null }
             <q-item v-if="!contents(it).length"><q-item-section class="text-grey-6">Empty.</q-item-section></q-item></q-list>
         </template>
         <template v-if="isCaster(it)">
-          <div class="cc-label">Spellcasting · {{ itemMagic(it).kind === 'wand' ? 'wand' : 'staff' }}, {{ itemMagic(it).tradition }}</div>
+          <div class="cc-label row items-center no-wrap">Spellcasting · {{ itemMagic(it).kind === 'wand' ? 'wand' : 'staff' }}, {{ itemMagic(it).tradition }}<q-btn v-if="state.options.attachSpells" flat round dense size="xs" icon="edit" class="q-ml-xs" aria-label="Edit spells" @click="gs.attach = it.uid; gs.detail = null"><q-tooltip>Edit spells</q-tooltip></q-btn></div>
           <div class="text-grey-4 q-mb-xs">{{ itemMagic(it).spells.map((x) => x.n).join(', ') }}</div>
           <div class="row items-center q-mb-md">
             <q-icon :name="noSourceWhy(it) ? 'link_off' : 'bolt'" :color="noSourceWhy(it) ? 'grey-6' : 'amber'" class="q-mr-sm" />
             <div class="col" :class="noSourceWhy(it) ? 'text-grey-5' : ''">{{ noSourceWhy(it) ? noSourceWhy(it) + ': not on the Spells tab.' : itemMagic(it).kind === 'wand' ? 'On the Spells tab, under Wands.' : 'On the Spells tab as its own section.' }}</div>
-            <q-btn v-if="state.options.attachSpells" flat dense no-caps color="primary" icon="bolt" label="Edit spells" @click="gs.attach = it.uid; gs.detail = null" />
             <q-btn v-if="!noSourceWhy(it)" flat dense no-caps color="primary" icon-right="open_in_new" label="Spells tab" @click="openSpells" />
           </div>
         </template>
