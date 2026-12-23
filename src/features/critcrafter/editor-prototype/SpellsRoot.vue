@@ -3,6 +3,7 @@
 import { ref, watch } from 'vue'
 import SpellsS1 from './SpellsS1.vue'
 import { sp, byKey, SOURCE_KINDS, addSource, updateSource } from './spells.js'
+import { state } from './store.js'
 const edit = ref(false)
 const adding = ref(false)
 const blank = () => ({ name: '', kind: 'staff', tradition: 'arcane', abil: 'Int', charges: 2 })
@@ -29,7 +30,7 @@ function save() { if (editing.value) updateSource(editing.value, f.value); else 
           <q-input v-if="f.kind === 'staff' || f.kind === 'wand'" v-model.number="f.charges" type="number" min="1" dense outlined :label="f.kind === 'staff' ? 'Charges per day' : 'Uses per day'" />
           <div class="row q-gutter-sm"><q-select v-model="f.tradition" dense outlined class="col" :options="['arcane', 'divine', 'occult', 'primal']" label="Tradition" />
             <q-select v-model="f.abil" dense outlined class="col" :options="['Int', 'Wis', 'Cha']" label="Ability" /></div>
-          <div v-if="!editing" class="text-caption text-grey-5"><q-icon name="bolt" class="q-mr-xs" />For a staff, wand or other item you carry, use <b>Attach spells</b> in its … menu on the Gear tab instead: it follows the item.</div>
+          <div v-if="!editing && state.options.attachSpells" class="text-caption text-grey-5"><q-icon name="bolt" class="q-mr-xs" />For an item you carry, use <b>Attach spells</b> in its … menu on the Gear tab instead: it follows the item.</div>
           <div class="text-caption text-grey-6">Custom sources are yours: they are not checked against the rules, and you can delete them in Edit mode.</div>
         </q-card-section>
         <q-card-actions align="right"><q-btn flat no-caps label="Cancel" v-close-popup /><q-btn color="primary" no-caps :label="editing ? 'Save' : 'Add'" :disable="!f.name.trim()" @click="save" /></q-card-actions>

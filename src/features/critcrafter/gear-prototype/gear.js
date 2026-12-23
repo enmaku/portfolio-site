@@ -36,7 +36,9 @@ export function starterInventory(preset) {
   const pouch = byName('Belt pouch', { worn: true, imported: imp })
   const items = [
     byName('Staff', { on: true, grip: 2, imported: imp, runes: { pot: 1, str: 0, props: [] } }),
-    byName('Dagger', { imported: imp }),
+    // #668: the imported character's dagger arrives with spells attached (as a save made with "Attach spells" would), so
+    // the option being off can be checked: it still works as a wand.
+    byName('Dagger', { imported: imp, ...(imp ? { magic: { kind: 'wand', tradition: 'arcane', spells: [{ n: 'Sure Strike', r: 1 }] } } : {}) }),
     byName('Light crossbow', { imported: imp }),
     byName("Explorer's clothing", { on: true, imported: imp }),
     byName('Leather armor', { imported: imp, in: bp.uid }),

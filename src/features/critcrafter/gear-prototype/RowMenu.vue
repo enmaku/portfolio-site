@@ -35,7 +35,7 @@ const runes = computed(() => !!runeKind(props.it) && !props.it.unsupported)
             </q-list>
           </q-menu>
         </q-item>
-        <q-item v-if="!it.unsupported" v-close-popup clickable @click="gs.attach = it.uid"><q-item-section avatar><q-icon name="bolt" /></q-item-section><q-item-section>{{ isCaster(it) ? 'Edit spells' : 'Attach spells' }}</q-item-section></q-item>
+        <q-item v-if="state.options.attachSpells && !it.unsupported" v-close-popup clickable @click="gs.attach = it.uid"><q-item-section avatar><q-icon name="bolt" /></q-item-section><q-item-section>{{ isCaster(it) ? 'Edit spells' : 'Attach spells' }}</q-item-section></q-item>
         <q-item v-if="investable(it)" v-close-popup clickable @click="toggleInvest(it)"><q-item-section avatar><q-icon name="diamond" /></q-item-section><q-item-section>{{ it.invested ? 'Uninvest' : 'Invest' }}</q-item-section></q-item>
         <q-item v-if="it.id" v-close-popup clickable @click="addItem(it.id, { buy: true, into: it.in ?? null })"><q-item-section avatar><q-icon name="add_shopping_cart" /></q-item-section><q-item-section>Buy another</q-item-section><q-item-section side>{{ money(c.price || 0) }}</q-item-section></q-item>
         <q-separator />

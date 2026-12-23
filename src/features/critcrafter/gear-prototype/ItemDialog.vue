@@ -53,7 +53,7 @@ function openSpells() { state.refTabReq = 'Spells'; gs.detail = null }
           <div class="row items-center q-mb-md">
             <q-icon :name="noSourceWhy(it) ? 'link_off' : 'bolt'" :color="noSourceWhy(it) ? 'grey-6' : 'amber'" class="q-mr-sm" />
             <div class="col" :class="noSourceWhy(it) ? 'text-grey-5' : ''">{{ noSourceWhy(it) ? noSourceWhy(it) + ': not on the Spells tab.' : itemMagic(it).kind === 'wand' ? 'On the Spells tab, under Wands.' : 'On the Spells tab as its own section.' }}</div>
-            <q-btn flat dense no-caps color="primary" icon="bolt" label="Edit spells" @click="gs.attach = it.uid; gs.detail = null" />
+            <q-btn v-if="state.options.attachSpells" flat dense no-caps color="primary" icon="bolt" label="Edit spells" @click="gs.attach = it.uid; gs.detail = null" />
             <q-btn v-if="!noSourceWhy(it)" flat dense no-caps color="primary" icon-right="open_in_new" label="Spells tab" @click="openSpells" />
           </div>
         </template>

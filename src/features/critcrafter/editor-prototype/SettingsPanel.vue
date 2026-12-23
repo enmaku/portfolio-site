@@ -2,7 +2,8 @@
 // PROTOTYPE (#668 decision): the settings panel behind the top bar's cog. Variant rules live here from now on. They are per
 // character (Pathbuilder exports each as a flag on the build), so turning one on is an undo step like any other edit.
 // Only automatic bonus progression is built in the prototype; the rest are placeholders for rules the MVP includes
-// (GM Core character-affecting variant rules are inside the content boundary).
+// (GM Core character-affecting variant rules are inside the content boundary). Editor options below them are preferences
+// for the user, not per character and not undo steps.
 import { state } from './store.js'
 import { setAbp } from '../gear-prototype/gear.js'
 const RULES = [
@@ -45,6 +46,19 @@ const set = (r, v) => { if (r.key === 'abp') setAbp(v) }
               <q-item-section side top>
                 <q-toggle :model-value="on(r)" :disable="!r.live" color="teal" @update:model-value="(v) => set(r, v)" />
               </q-item-section>
+            </q-item>
+          </q-list>
+        </q-card-section>
+        <q-card-section class="q-pt-none">
+          <div class="cc-label">Editor options</div>
+          <div class="text-caption text-grey-5 q-mb-sm">For you, on every character.</div>
+          <q-list dark separator>
+            <q-item tag="label">
+              <q-item-section>
+                <q-item-label>Attach spells to any item</q-item-label>
+                <q-item-label caption class="text-grey-5">Adds Attach spells to each item's … menu on the Gear tab, to turn any item into a staff or wand. Staves and wands from the rules, and items that already have spells attached, work either way.</q-item-label>
+              </q-item-section>
+              <q-item-section side top><q-toggle v-model="state.options.attachSpells" color="teal" /></q-item-section>
             </q-item>
           </q-list>
         </q-card-section>
