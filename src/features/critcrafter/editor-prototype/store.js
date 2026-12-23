@@ -15,6 +15,8 @@ export const RANK_LETTER = { 0: 'U', 2: 'T', 4: 'E', 6: 'M', 8: 'L' }
 // #664: the slot progression, catalogue, prerequisite checks and change pipeline live in the level-up prototype.
 import { lv, progression, syncGrants, valAt, analysis, statusOf, candidates, scoresAt, whoAt, skillsAt, requestChange, clearPick, ackPick, changeLevel, startGuide, flagged, open } from '../levelup-prototype/build.js'
 import { tally, summary } from '../levelup-prototype/boosts.js'
+// A nickname (#668) replaces the item's name wherever it is shown; the item itself, and its real name, stay as they are.
+export function shown(g) { return g.nick || g.name }
 function fill(slots, vals, imported) {
   for (const [id, v] of Object.entries(vals)) {
     const s = slots.find((x) => x.id === id)
@@ -172,14 +174,14 @@ export const handsInUse = () => heldWeapons().reduce((n, g) => n + (g.grip ?? 1)
 const released = (names) => { if (names.length) state.notice = `Hands full: put away ${names.join(', ')}` }
 function enforceHands(g) {
   const dropped = []
-  for (const w of heldWeapons().filter((x) => x !== g)) { if (handsInUse() <= MAX_HANDS) break; w.on = false; dropped.push(w.name) }
+  for (const w of heldWeapons().filter((x) => x !== g)) { if (handsInUse() <= MAX_HANDS) break; w.on = false; dropped.push(shown(w)) }
   const sh = shieldNow()
-  if (handsInUse() > MAX_HANDS && sh) { if (sh.buckler) sh.raised = false; else { sh.on = false; sh.raised = false } dropped.push(sh.name + (sh.buckler ? ' (lowered)' : '')) }
+  if (handsInUse() > MAX_HANDS && sh) { if (sh.buckler) sh.raised = false; else { sh.on = false; sh.raised = false } dropped.push(shown(sh) + (sh.buckler ? ' (lowered)' : '')) }
   released(dropped)
 }
 function fitShield() {
   const dropped = []
-  for (const w of heldWeapons()) { if (handsInUse() <= MAX_HANDS) break; w.on = false; dropped.push(w.name) }
+  for (const w of heldWeapons()) { if (handsInUse() <= MAX_HANDS) break; w.on = false; dropped.push(shown(w)) }
   released(dropped)
 }
 export function toggleGrip(g) { g.grip = g.grip === 1 ? 2 : 1; if (g.on) enforceHands(g) }
@@ -255,13 +257,13 @@ export const engine = computed(() => {
   // #668 item bonuses: ABP, resilient runes, invested items and armor property runes. Item bonuses don't stack: highest wins.
   const abp = state.abp ? abpAt(L) : null
   const bodyArmor = state.gear.find((g) => g.kind === 'armor' && g.on)
-  const saveItem = state.abp ? (abp.save ? [{ label: 'Saving throw potency (automatic bonus progression)', v: abp.save }] : []) : bodyArmor?.runes?.str ? [{ label: `${RUNES.armor.str[bodyArmor.runes.str].name} rune (${bodyArmor.name})`, v: RUNES.armor.str[bodyArmor.runes.str].save }] : []
+  const saveItem = state.abp ? (abp.save ? [{ label: 'Saving throw potency (automatic bonus progression)', v: abp.save }] : []) : bodyArmor?.runes?.str ? [{ label: `${RUNES.armor.str[bodyArmor.runes.str].name} rune (${shown(bodyArmor)})`, v: RUNES.armor.str[bodyArmor.runes.str].save }] : []
   const itemBonus = (key) => {
     const c = []
     for (const g of state.gear) {
       const b = ITEM[g.id]?.bonus
-      if (b && b.stat === key && g.invested) c.push({ label: `${g.name} (invested)`, v: b.v })
-      if (g === bodyArmor) for (const p of g.runes?.props || []) { const r = RUNES.armor.props.find((x) => x.name === p); if (r?.bonus?.stat === key) c.push({ label: `${p} rune (${g.name})`, v: r.bonus.v }) }
+      if (b && b.stat === key && g.invested) c.push({ label: `${shown(g)} (invested)`, v: b.v })
+      if (g === bodyArmor) for (const p of g.runes?.props || []) { const r = RUNES.armor.props.find((x) => x.name === p); if (r?.bonus?.stat === key) c.push({ label: `${p} rune (${shown(g)})`, v: r.bonus.v }) }
     }
     const best = c.sort((a, b) => b.v - a.v)[0]
     return best ? [best] : []
@@ -279,12 +281,12 @@ export const engine = computed(() => {
     const worn = body && body.ac ? body : null
     const trained = !worn || worn.trained
     const cap = body && ITEM[body.id]?.armor ? ITEM[body.id].armor.dexCap : 99
-    const parts = [{ label: 'Base', v: 10 }, { label: cap < mods.Dex ? `Dex (capped at ${cap})` : 'Dex', v: Math.min(mods.Dex, cap) }, { label: 'Level', v: trained ? L : 0 }, { label: worn ? (trained ? `${worn.name} (trained)` : `${worn.name} (untrained)`) : 'Unarmored (trained)', v: trained ? 2 : 0 }]
+    const parts = [{ label: 'Base', v: 10 }, { label: cap < mods.Dex ? `Dex (capped at ${cap})` : 'Dex', v: Math.min(mods.Dex, cap) }, { label: 'Level', v: trained ? L : 0 }, { label: worn ? (trained ? `${shown(worn)} (trained)` : `${shown(worn)} (untrained)`) : 'Unarmored (trained)', v: trained ? 2 : 0 }]
     // #668: the armor's item bonus plus its potency rune, or defense potency under ABP (the rune does not exist then).
     const pot = state.abp ? abp.def : body?.runes?.pot || 0
-    if (worn || pot) parts.push({ label: worn ? `${worn.name} item bonus${pot ? (state.abp ? '' : ` (incl. +${pot} potency)`) : ''}` : `Armor potency +${pot}`, v: (worn ? worn.ac : 0) + (state.abp ? 0 : pot) })
+    if (worn || pot) parts.push({ label: worn ? `${shown(worn)} item bonus${pot ? (state.abp ? '' : ` (incl. +${pot} potency)`) : ''}` : `Armor potency +${pot}`, v: (worn ? worn.ac : 0) + (state.abp ? 0 : pot) })
     if (state.abp && abp.def) parts.push({ label: `Defense potency (automatic bonus progression)`, v: abp.def })
-    if (sh) parts.push({ label: `${sh.name} raised`, v: sh.ac })
+    if (sh) parts.push({ label: `${shown(sh)} raised`, v: sh.ac })
     add('ac', 'Armor Class', parts, {}, tg('ac', 'dex'))
   }
   add('fort', 'Fortitude', [{ label: 'Con', v: mods.Con }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }, ...saveItem], { rank: 2 }, tg('check', 'con', 'save', 'fortitude'))
@@ -308,7 +310,7 @@ export const engine = computed(() => {
     const useAbil = w.finesse ? (mods.Dex >= mods.Str ? 'Dex' : 'Str') : w.abil
     const pot = state.abp ? abp.atk : item.runes?.pot || 0
     const potLine = pot ? [{ label: state.abp ? 'Attack potency (automatic bonus progression)' : `+${pot} weapon potency rune`, v: pot }] : []
-    const r = add('w:' + item.uid, `${item.name} Strike`, [{ label: useAbil, v: a }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }, ...potLine], {}, tg('check', useAbil.toLowerCase(), 'attack', w.melee ? 'melee' : 'ranged'))
+    const r = add('w:' + item.uid, `${shown(item)} Strike`, [{ label: useAbil, v: a }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }, ...potLine], {}, tg('check', useAbil.toLowerCase(), 'attack', w.melee ? 'melee' : 'ranged'))
     const atk = r.value
     const enf = activeBy.self.find((c) => c.id === 'enfeebled' && !c.suppressedBy)
     const dmgBonus = (w.melee ? mods.Str : 0) - (enf && w.melee ? enf.value : 0)

@@ -23,7 +23,7 @@ const kit = computed(() => carriedNow.value.filter((g) => runeKind(g) || g.kind 
 const pack = computed(() => state.gear.filter((g) => !kit.value.includes(g)))
 const cartTotal = computed(() => gs.shop.reduce((n, x) => n + x.price * x.qty, 0))
 const dests = computed(() => [{ label: 'Carried (loose)', value: null }, ...containers().map((x) => ({ label: 'In ' + x.name, value: x.uid })), { label: 'Not carried (stash)', value: 'stash' }])
-function del(g) { $q.dialog({ title: 'Delete item', message: `Delete ${g.name}? No coins come back.`, cancel: true, ok: { label: 'Delete', color: 'negative', flat: true }, dark: true }).onOk(() => removeItem(g)) }
+function del(g) { $q.dialog({ title: 'Delete item', message: `Delete ${g.nick || g.name}? No coins come back.`, cancel: true, ok: { label: 'Delete', color: 'negative', flat: true }, dark: true }).onOk(() => removeItem(g)) }
 </script>
 <template>
   <div>
@@ -37,7 +37,7 @@ function del(g) { $q.dialog({ title: 'Delete item', message: `Delete ${g.name}? 
       <div class="row items-center q-mt-sm"><span class="cc-label" style="margin:0">Invested {{ investedCount() }}/{{ INVEST_LIMIT }}</span></div>
       <div class="ep-invest q-mt-xs">
         <div v-for="i in Math.max(INVEST_LIMIT, invested.length)" :key="i" class="ep-invest__cell" :class="{ 'ep-invest__cell--on': invested[i - 1], 'ep-invest__cell--over': i > INVEST_LIMIT }" @click="invested[i - 1] && (gs.detail = invested[i - 1].uid)">
-          <q-icon name="diamond" size="14px" /><span v-if="invested[i - 1]" class="ellipsis">{{ invested[i - 1].name }}</span><q-tooltip v-if="invested[i - 1]">{{ invested[i - 1].name }}</q-tooltip>
+          <q-icon name="diamond" size="14px" /><span v-if="invested[i - 1]" class="ellipsis">{{ fullName(invested[i - 1]) }}</span><q-tooltip v-if="invested[i - 1]">{{ fullName(invested[i - 1]) }}</q-tooltip>
         </div>
       </div>
     </div>

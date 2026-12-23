@@ -51,7 +51,7 @@ const worth = computed(() => state.gear.reduce((n, g) => n + (cat(g).price || 0)
       <tbody>
         <tr v-for="g in rows" :key="g.uid" :class="g.in === 'stash' ? 'text-grey-6' : ''">
           <td class="text-left cursor-pointer" style="max-width:150px" @click="gs.detail = g.uid">
-            <div class="ellipsis" :class="g.unsupported ? 'text-warning' : ''"><q-icon v-if="g.unsupported" name="extension" class="q-mr-xs" />{{ g.name }}</div>
+            <div class="ellipsis" :class="g.unsupported ? 'text-warning' : ''"><q-icon v-if="g.unsupported" name="extension" class="q-mr-xs" />{{ g.nick || g.name }}</div>
             <div class="text-caption ellipsis"><span v-if="runeLabel(g)" class="text-deep-purple-3">{{ runeLabel(g) }} · </span><span class="text-grey-6">{{ g.id ? money((cat(g).price || 0) * g.qty) : 'no price' }}</span></div>
           </td>
           <td class="text-center" style="white-space:nowrap"><q-btn dense flat round size="xs" icon="remove" :disable="g.qty <= 1" @click="setQty(g, g.qty - 1)" />{{ g.qty }}<q-btn dense flat round size="xs" icon="add" @click="setQty(g, g.qty + 1)" /></td>

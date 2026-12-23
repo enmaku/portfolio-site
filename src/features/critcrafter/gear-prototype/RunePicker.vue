@@ -5,7 +5,7 @@
 import { ref, computed } from 'vue'
 import { state } from '../editor-prototype/store.js'
 import { RUNES, money } from './gearData.js'
-import { gs, setRune, coinsCp, runeKind } from './gear.js'
+import { gs, setRune, coinsCp, runeKind, fullName } from './gear.js'
 const p = gs.runePick
 const it = computed(() => state.gear.find((g) => g.uid === p.uid))
 const k = runeKind(it.value)
@@ -33,7 +33,7 @@ function clear() { setRune(it.value, p.slot, p.slot === 'props' ? null : 0, { id
   <q-dialog :model-value="true" @hide="gs.runePick = null">
     <q-card class="tt-dialog-card" style="width:520px">
       <q-card-section class="row items-center no-wrap q-pb-none">
-        <div class="col"><div class="text-h6">{{ title }}</div><div class="text-caption text-grey-5">{{ it.name }} · coins {{ money(coinsCp()) }}</div></div>
+        <div class="col"><div class="text-h6">{{ title }}</div><div class="text-caption text-grey-5">{{ fullName(it) }} · coins {{ money(coinsCp()) }}</div></div>
         <q-btn flat round dense icon="close" @click="gs.runePick = null"><q-tooltip>Close</q-tooltip></q-btn>
       </q-card-section>
       <q-card-section class="q-pb-none"><q-toggle v-model="showBad" dense label="Show ineligible" /></q-card-section>

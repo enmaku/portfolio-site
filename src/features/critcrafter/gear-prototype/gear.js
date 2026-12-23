@@ -3,7 +3,7 @@
 // The inventory is build data (it is in the export); held / worn / raised and charges spent are table state (#661), but the
 // prototype keeps them on the item for simplicity.
 import { reactive, computed, watch } from 'vue'
-import { state, commit, engine, hooks, isWeapon, isHeldItem, notCarried } from '../editor-prototype/store.js'
+import { state, commit, engine, hooks, isWeapon, isHeldItem, notCarried, shown } from '../editor-prototype/store.js'
 import { sp } from '../editor-prototype/spells.js'
 import { ITEM, ITEM_BY_NAME, RUNES, L, money } from './gearData.js'
 
@@ -124,10 +124,11 @@ export function runeLabel(it) {
   parts.push(...r.props)
   return parts.join(' ')
 }
-export const fullName = (it) => (runeLabel(it) ? `${runeLabel(it)} ${it.name.toLowerCase()}` : it.name)
+export { shown }
+export const fullName = (it) => it.nick || (runeLabel(it) ? `${runeLabel(it)} ${it.name.toLowerCase()}` : it.name)
 export function setRune(it, slot, value, { buy = false, idx } = {}) {
   const k = runeKind(it)
-  const label = slot === 'props' ? (value ? `${value} rune on ${it.name}` : `Rune removed from ${it.name}`) : `${it.name}: ${value ? RUNES[k][slot][value].name : 'no ' + (slot === 'pot' ? 'potency' : RUNES.weapon.str[1] && k === 'weapon' ? 'striking' : 'resilient') + ' rune'}`
+  const label = slot === 'props' ? (value ? `${value} rune on ${shown(it)}` : `Rune removed from ${shown(it)}`) : `${shown(it)}: ${value ? RUNES[k][slot][value].name : 'no ' + (slot === 'pot' ? 'potency' : RUNES.weapon.str[1] && k === 'weapon' ? 'striking' : 'resilient') + ' rune'}`
   commit(label)
   if (buy) { const p = slot === 'props' ? RUNES[k].props.find((x) => x.name === value)?.price : RUNES[k][slot][value]?.price; if (p) pay(p, label) }
   if (slot === 'props') { if (idx == null) it.runes.props.push(value); else if (value) it.runes.props[idx] = value; else it.runes.props.splice(idx, 1) }
@@ -157,27 +158,29 @@ export function checkout() {
   state.notice = label
 }
 export function removeItem(it) {
-  commit(`Removed ${it.name}`)
+  commit(`Removed ${shown(it)}`)
   for (const x of contents(it)) x.in = it.in && it.in !== it.uid ? it.in : null
   state.gear.splice(state.gear.indexOf(it), 1)
   if (gs.detail === it.uid) gs.detail = null
 }
 export function sellItem(it, n = it.qty) {
   const price = Math.floor((cat(it).price || 0) / 2) * n
-  commit(`Sold ${n > 1 ? n + ' × ' : ''}${it.name}`)
-  earn(price, `Sold ${it.name}`)
+  commit(`Sold ${n > 1 ? n + ' × ' : ''}${shown(it)}`)
+  earn(price, `Sold ${shown(it)}`)
   if (n >= it.qty) { for (const x of contents(it)) x.in = null; state.gear.splice(state.gear.indexOf(it), 1); if (gs.detail === it.uid) gs.detail = null } else it.qty -= n
 }
-export function setQty(it, q) { q = Math.max(1, q | 0); if (q === it.qty) return; commit(`${it.name} × ${q}`); it.qty = q }
+// A nickname is a label on the item, nothing more: blank (or the real name) clears it.
+export function setNick(it, v) { v = (v || '').trim(); if (v === it.name) v = ''; if (v === (it.nick || '')) return; commit(v ? `Nicknamed ${it.name} "${v}"` : `Cleared the nickname on ${it.name}`); if (v) it.nick = v; else delete it.nick }
+export function setQty(it, q) { q = Math.max(1, q | 0); if (q === it.qty) return; commit(`${shown(it)} × ${q}`); it.qty = q }
 export function moveItem(it, dest) {
   if (dest === it.uid) return
-  commit(`Moved ${it.name} to ${destName(dest)}`)
+  commit(`Moved ${shown(it)} to ${destName(dest)}`)
   it.in = dest
   if (dest === 'stash') { it.on = false; it.raised = false; it.worn = false; it.invested = false }
 }
-export const destName = (d) => (d == null ? 'carried' : d === 'stash' ? 'Not carried' : state.gear.find((g) => g.uid === d)?.name || '?')
-export function toggleInvest(it) { commit(`${it.invested ? 'Uninvested' : 'Invested'} ${it.name}`); it.invested = !it.invested; if (it.invested) { it.worn = true; if (it.in === 'stash') it.in = null } }
-export function toggleWorn(it) { commit(`${it.worn ? 'Took off' : 'Put on'} ${it.name}`); it.worn = !it.worn; if (!it.worn) it.invested = false; if (it.worn && it.in) it.in = null }
+export const destName = (d) => (d == null ? 'carried' : d === 'stash' ? 'Not carried' : (shown(state.gear.find((g) => g.uid === d) || {}) || '?'))
+export function toggleInvest(it) { commit(`${it.invested ? 'Uninvested' : 'Invested'} ${shown(it)}`); it.invested = !it.invested; if (it.invested) { it.worn = true; if (it.in === 'stash') it.in = null } }
+export function toggleWorn(it) { commit(`${it.worn ? 'Took off' : 'Put on'} ${shown(it)}`); it.worn = !it.worn; if (!it.worn) it.invested = false; if (it.worn && it.in) it.in = null }
 export function setAbp(v) { commit(v ? 'Automatic bonus progression on' : 'Automatic bonus progression off'); state.abp = v }
 export function reorder() {}
 
@@ -220,11 +223,11 @@ function syncItemSources() {
       spells: wands.flatMap((w) => itemMagic(w).spells.map((x) => ({ ...x, tradition: itemMagic(w).tradition, wand: { uid: w.uid, name: fullName(w), where: whereText(w) } }))) })
   }
 }
-watch(() => JSON.stringify([state.gear.map((g) => [g.uid, g.name, g.in, g.on, g.worn, g.magic, g.runes]), sp.casters.filter((c) => !c.fromItem && !c.fromWands).map((c) => c.tradition)]), syncItemSources, { immediate: true })
+watch(() => JSON.stringify([state.gear.map((g) => [g.uid, g.name, g.nick, g.in, g.on, g.worn, g.magic, g.runes]), sp.casters.filter((c) => !c.fromItem && !c.fromWands).map((c) => c.tradition)]), syncItemSources, { immediate: true })
 
 /* ---------- attach spells to any item ---------- */
 export function setMagic(it, magic) {
-  commit(magic ? `Attached spells to ${it.name}` : `Removed spells from ${it.name}`)
+  commit(magic ? `Attached spells to ${shown(it)}` : `Removed spells from ${shown(it)}`)
   if (magic) it.magic = magic
   else if (cat(it).staff || cat(it).wand) it.magic = { kind: cat(it).staff ? 'staff' : 'wand', tradition: (cat(it).staff || cat(it).wand).tradition, spells: [] }
   else delete it.magic
