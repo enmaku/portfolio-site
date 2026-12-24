@@ -190,6 +190,31 @@ export function share(id) {
 
 export const viewerUrl = (c) => `${location.origin}/projects/critcrafter?c=${c.shareKey?.replace('…', '')}`
 
+// Import from disk: a CritCrafter character file opens as a new, unsaved character (Save then asks where it goes).
+// Prototype: any JSON is accepted; the name comes from the file's details.name, else the file name.
+export function importFromDisk() {
+  const inp = document.createElement('input')
+  inp.type = 'file'; inp.accept = '.json,application/json'
+  inp.onchange = async () => {
+    const f = inp.files?.[0]; if (!f) return
+    let name = f.name.replace(/\.critcrafter\.json$|\.json$/i, '')
+    try { const j = JSON.parse(await f.text()); if (j?.details?.name) name = j.details.name } catch { /* prototype: not JSON, keep the file name */ }
+    guard(() => { lib.draft = entry({ name, preset: 'import', edited: Date.now() }); lib.dirty = true; nav.open('new'); nav.notify(`Opened “${name}” from disk. Save it to keep it.`, 'info') })
+  }
+  inp.click()
+}
+
+// Export to disk: downloads the character in CritCrafter's own format (#681). Prototype: a stub file with the list's fields.
+export function exportToDisk(id) {
+  const c = lib.chars.find((x) => x.id === id); if (!c) return
+  const doc = { format: 'critcrafter-character', schemaVersion: 1, id: c.id, prototype: 'PROTOTYPE stub, not the real format', details: { name: c.name }, choices: { class: c.cls, level: c.level, ancestry: c.ancestry, heritage: c.heritage } }
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' }))
+  a.download = `${c.name.replace(/[^\w\- ]+/g, '').trim() || 'character'}.critcrafter.json`
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  nav.notify(`Exported “${c.name}” to disk`)
+}
+
 // Prototype stand-ins for the next tickets.
 export const importChar = () => nav.notify('Import: by Pathbuilder id, URL or file. The import screens are their own prototype (#698).', 'info')
 export const exportChar = () => nav.notify('Export: native file, Pathbuilder JSON, backup. Its own prototype (#699).', 'info')

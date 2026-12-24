@@ -3,7 +3,7 @@
 // grown into a page). Folders on the left, one table of browser and cloud characters, New / Import on top.
 // Opening a character swaps the page for the editor; its "Characters" button (and File → Close) comes back here.
 import { computed } from 'vue'
-import { lib, visible, listed, locked, folders, openChar, newChar, importChar, rel, whereLabel, whereIcon } from './library.js'
+import { lib, visible, listed, locked, folders, openChar, newChar, importChar, importFromDisk, rel, whereLabel, whereIcon } from './library.js'
 import RowActions from './RowActions.vue'
 import EmptyState from './EmptyState.vue'
 const count = (f) => visible.value.filter((c) => f === '*' || c.folder === f).length
@@ -40,6 +40,7 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
         <template v-else>
           <div class="row items-center q-gutter-sm q-mb-md no-wrap">
             <q-btn unelevated no-caps color="primary" icon="note_add" label="New character" @click="newChar()" />
+            <q-btn outline no-caps icon="file_upload" label="Import from disk" @click="importFromDisk" />
             <q-btn outline no-caps icon="upload_file" label="Import from Pathbuilder" @click="importChar" />
             <q-space />
             <q-input v-model="lib.view.search" dense outlined clearable placeholder="Search" style="width:240px"><template #prepend><q-icon name="search" /></template></q-input>
