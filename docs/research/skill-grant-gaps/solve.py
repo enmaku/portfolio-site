@@ -28,6 +28,9 @@ ALIASES = json.load(open(os.path.join(HERE, 'aliases.json')))
 HAND_BY_ID = collections.defaultdict(list)
 for _e in HAND['grants']:
     HAND_BY_ID[_e['id']].append(_e)
+SUPPRESS = collections.defaultdict(set)  # content id -> rule-element paths a hand entry replaces
+for _e in HAND['grants']:
+    SUPPRESS[_e['id']].update(_e.get('suppress', []))
 LORE_ALIAS = {re.sub(r' lore$', '', a['name'].lower()): a['id'][5:].lower() for a in ALIASES['lore']}
 TRADITION_SKILL = {'arcane': 'arcana', 'divine': 'religion', 'occult': 'occultism', 'primal': 'nature'}
 CTX = {}  # the export being solved: build, notes, deity skill
@@ -278,6 +281,8 @@ def item_grants(fd, item, level, preselect=None, depth=0, seen=None, granted=Non
         if r.get('key') != 'ActiveEffectLike' or r.get('mode') not in ('upgrade', 'override'):
             continue
         path = r.get('path', '')
+        if path in SUPPRESS.get(item.get('_ref'), ()):
+            continue  # hand-grants.json replaces this rule element (Foundry simplified a choice)
         if not isinstance(path, str) or 'skills' not in path and 'rulesSelections' not in path:
             continue
         sched = parse_rank(r.get('value'))

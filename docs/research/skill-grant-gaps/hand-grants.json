@@ -736,6 +736,26 @@
     }
    ],
    "foundry": "none"
+  },
+  {
+   "id": "feats:lizardfolk-lore",
+   "name": "Lizardfolk Lore",
+   "source": "Player Core 2",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": [
+       "nature",
+       "occultism"
+      ]
+     }
+    }
+   ],
+   "suppress": [
+    "system.skills.nature.rank"
+   ],
+   "foundry": "rule element always upgrades Nature; the text says Nature or Occultism"
   }
  ],
  "apparitions": {
