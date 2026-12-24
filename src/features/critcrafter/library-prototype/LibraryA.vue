@@ -21,13 +21,13 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
         <q-btn v-else flat dense no-caps icon="login" label="Sign in" @click="lib.signedIn = true" />
       </q-toolbar>
     </q-header>
-    <q-drawer v-if="lib.chars.length" :model-value="true" side="left" bordered :width="240" :breakpoint="0">
+    <q-drawer v-if="lib.chars.length" :model-value="true" side="left" bordered :width="320" :breakpoint="0">
       <q-list dense class="q-pt-sm">
         <q-item-label header class="cc-label row items-center no-wrap">Folders<q-space /><q-btn flat round dense size="sm" icon="create_new_folder" aria-label="New folder" @click="lib.dlg = { kind: 'folderName' }"><q-tooltip>New folder</q-tooltip></q-btn></q-item-label>
         <q-item clickable :active="lib.view.folder === '*'" @click="lib.view.folder = '*'"><q-item-section avatar><q-icon name="inventory_2" /></q-item-section><q-item-section>All characters</q-item-section><q-item-section side>{{ count('*') }}</q-item-section></q-item>
         <q-item v-for="f in folders" :key="f" clickable :active="lib.view.folder === f" class="lp-folder" @click="lib.view.folder = f">
           <q-item-section avatar><q-icon :name="lib.view.folder === f ? 'folder_open' : 'folder'" /></q-item-section>
-          <q-item-section class="ellipsis">{{ f }}</q-item-section>
+          <q-item-section class="ellipsis">{{ f }}<q-tooltip v-if="f.length > 28">{{ f }}</q-tooltip></q-item-section>
           <q-item-section side class="lp-folder__count">{{ count(f) }}</q-item-section>
           <q-item-section side class="lp-folder__acts"><div class="row no-wrap">
             <q-btn flat round dense size="sm" icon="edit" aria-label="Rename folder" @click.stop="lib.dlg = { kind: 'folderName', old: f }"><q-tooltip>Rename</q-tooltip></q-btn>
