@@ -57,7 +57,7 @@ function accept() {
           <q-item-section side>free</q-item-section>
         </q-item>
         <q-item v-for="r in list" :key="r.value" clickable :active="staged === r.value" active-class="bg-primary text-white" @click="staged = r.value; energy = null" @dblclick="staged = r.value; !r.energy && accept()">
-          <q-item-section><q-item-label>{{ r.name }}</q-item-label><q-item-label caption :class="staged === r.value ? 'text-white' : r.why ? 'text-warning' : 'text-grey-6'">{{ r.why || r.fx || '' }}</q-item-label></q-item-section>
+          <q-item-section><q-item-label><span :style="r.why && r.why !== 'On it now' ? 'text-decoration:line-through' : ''">{{ r.name }}</span></q-item-label><q-item-label caption :class="staged === r.value ? 'text-white' : r.why ? 'text-warning' : 'text-grey-6'">{{ r.why || r.fx || '' }}</q-item-label></q-item-section>
           <q-item-section side :class="staged === r.value ? 'text-white' : ''"><div class="text-right"><span :style="free ? 'text-decoration:line-through' : ''">{{ money(r.cost) }}</span><div v-if="r.cost !== r.price" class="text-caption">upgrade, price {{ money(r.price) }}</div></div></q-item-section>
           <q-item-section side><q-badge color="blue-grey-8" :label="r.lvl" /></q-item-section>
         </q-item>
