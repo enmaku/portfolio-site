@@ -82,6 +82,12 @@ The Firestore `rulesEntries` collection (plus `rulesMeta/current`) built from th
 
 _Avoid_: Hotlinking or scraping Archives of Nethys at runtime; client-side lookup.
 
+### Rules bundle
+
+The **Desktop editor**'s static copy of the rules content, built from the same pinned ingest run as the **rules corpus**, split per category and published with the site. Only the current bundle exists: an **Editor character** records the bundle it was last saved against and moves to the current one when opened, and the user is told which of its entries were renamed, changed numbers or became unresolved. See [ADR 0033](../../../docs/adr/0033-critcrafter-editor-ships-static-rules-bundle.md).
+
+_Avoid_: "Offline data"; "rules cache" (the browser's copy is a cache of the bundle, not the bundle); keeping a character on an older bundle.
+
 ### Name resolution
 
 How the **sheet function** matches an export name to a **rules corpus** entry: exact `nameKey`, then alias, then miss. Ambiguity resolves to the remaster entry, then by the export field's type hint. A miss is never given a placeholder: the entry has `rules: null` and an AoN search link.
