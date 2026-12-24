@@ -184,73 +184,6 @@ pet column beside the sheet with a builder dialog). Their floating switcher was 
 were not re-checked after the later rounds on A. In A, changing an earlier choice simply changes it: there is no separate
 retrain action and no retrain history (only take C has them).
 
-Shared by all three: numbers changed by a condition turn red (green for a bonus) and are outlined while their condition
-is hovered; the Breakdown lists condition lines with their type, strikes through a penalty that does not stack, and
-lists situational lines apart ("not included"); drained lowers max HP and takes HP on an increase (a toast says so);
-reaching 0 HP offers dying (hit, critical hit with wounded added, nonlethal), damage while dying offers more, and
-healing above 0 offers to clear dying with wounded + 1; a rest's toast lists what it did to conditions and what it
-kept; a toy Pets tab has an animal companion (own HP) and an eidolon (shared HP: its own drained changes no HP).
-Rules model: `src/features/critcrafter/conditions-prototype/conditions.js` (paraphrased Player Core, unverified).
-
-**Owner's choice: A**, with two tweaks done: (1) a valued condition's pill has its stepper built in, (−| Frightened 2 |+),
-and − at 1 removes it (a condition without a value has the − too, which removes it), and a red trash can at the far right of the header strip removes all the character's conditions
-(one undo entry; UI copy never explains undo); (2) every condition has its own colour (`COND_COLOR`, a light palette so every colour reads as text on the dark background; pills always take near-black text; themed: sickened bilious yellow-green, frightened violet,
-off-guard orange; persistent damage takes its damage type's colour), used by its pill and by every number it changes
-(AC, saves, skills, strikes, max HP, speed, pet stats, Breakdown lines): the number itself is coloured, with no boxes or hover outlines (they overlapped nearby text). Sickened is a bilious yellow-green so it does not read as a buff or healing. A number changed by **several** conditions
-cycles through them (#667, below).
-`?nums=stroke` shows the numbers with a 2px outline in the condition colour (white text) and `?nums=white` shows condition-coloured text with a white outline, instead of plain coloured text; the swatch grid
-(`?swatches=1`) shows both. The swatch grid (`?swatches=1`) also tries a second visual channel, CSS effects layered on the colour (`conditions-prototype/condFx.js`:
-glow, blur, fade, ghost, wavy underline, gradient, stripes, speckle, drop shadow, double line, pressed, italic, thin, wide, square,
-arrow tail, icon, and animated pulse, flicker, tremble, wobble), with suggested toggles per condition, a More menu,
-choices kept in localStorage under a PROTOTYPE key, and Copy choices. Rests stay rules-as-written (drained, doomed, fatigued, wounded) for now; the owner is weighing a time-passed tier.
-
-## Several conditions on one number (decided, #667)
-
-**A number with more than one condition behind it cycles through them** (take E). Open
-`/projects/critcrafter-editor-prototype?char=import&load=rainbow`.
-
-1. Each state is that condition's own colour and effect. All numbers change on one clock, every 1.5 s.
-2. **Soft** cross-fade: hold, then ease over half the step. The states are stacked layers and only their opacity moves,
-   so gradients, weight and underlines fade like colour does (`conditions-prototype/CondNum.vue`, `cycleClock.js`).
-3. **Non-stacking conditions are in the cycle** (a penalty that loses the stacking rule still gets its turn). The
-   Breakdown still strikes it through and leaves it out of the total.
-4. A number with one condition is steady. Hovering a number names the conditions behind it. Situational-only lines
-   do not colour a number.
-
-Test sets: `?load=tie|stack|pile|rainbow|clear`. Rejected takes, still reachable by URL: `multi=A` (biggest penalty
-wins), `B` (split digits), `C` (winner plus dots), `D` (neutral "multiple"). The floating bar that switched them is
-`MultiSwitcher.vue`, no longer mounted (restore it from the commit before this decision).
-
-Not decided, for the spec: what the cycle does under the reduced-motion setting (the prototype ignores it).
-
-## Pets (decided, #663)
-
-Prototype for [What do pets look like in the desktop editor](https://github.com/enmaku/portfolio-site/issues/663)
-(code in `src/features/critcrafter/pets-prototype/`). **Owner's choice: A, the Pets tab.** Open
-`/projects/critcrafter-editor-prototype?char=import` and the Pets tab. The toy character owns an animal companion
-(Ashfang), a familiar (Whiskers), an eidolon, and, on the imported character, a follower from an out-of-boundary
-Captain Dedication (unsupported, no numbers). The level control goes to 20 so companion advancement (mature 4,
-incredible 8, specialized 14) and eidolon boosts (5, 10, 15, 20) show. Numbers and rules text are made up
-(`pets-prototype/petData.js`).
-
-1. **Where:** a Pets tab in the reference area (left half when split). The character's sheet never leaves the screen.
-2. **A card per pet:** name, kind and summary; a row of numbers (HP, AC, saves, Perception, main Strike or skill), each
-   opening its Breakdown or the HP keypad; speed, size and senses; its condition strip; a collapsible **Choices** list
-   (open while something is unchosen) and **Abilities**.
-3. **Choices are rows** (label, level, answer or "Not chosen"); a row opens a picker dialog like the feat picker. The
-   **planner** lists the same choices at their levels, planned levels can be chosen ahead, and unchosen ones count in
-   the badges. Every change is one undo entry.
-4. Familiar abilities are re-chosen daily like prepared spells (build data); eidolon boosts are four different
-   attributes per level; evolution feats are class feats in the plan, shown on the eidolon.
-5. **Kind icons:** eidolon blue sparkle, companion green paw, follower deep purple shield, familiar the amber
-   prepared-spell bolt (scaled up to match the others).
-
-Rejected, still reachable by URL: `pets=B` (a creature switcher that swaps the whole screen to the pet) and `pets=C` (a
-pet column beside the sheet with a builder dialog). Their floating switcher was removed (restore it from commit
-`62017cc`).
-
-## Level-up and creation flow (decided, #664: take A)
-
 Prototype for [What is the level-up and creation flow](https://github.com/enmaku/portfolio-site/issues/664), built on
 branch `prototype/critcrafter-levelup` (code in `src/features/critcrafter/levelup-prototype/`). Three takes, switched
 with `?lvl=A|B|C` from the floating bar (or the arrow keys). The bar's demo buttons make changes through the same path as
@@ -297,12 +230,13 @@ Shared by all three:
   Foundry class data; background feats (Assurance, Battle Medicine, ...) are granted automatically.
 - **Skills show ranks as letters in circles** (grey U, brighter orange per rank, the same circles as the sheet): the step
   this choice adds is dashed, ringed once chosen.
-- **Not modelled:** spells learned at level-up (the Spells tab holds them), choices inside a feat (which skill for
-  Assurance, a dedication's trainings), Lore skills, gear, and name and other details.
+- **Not modelled here:** gear (decided in #668). Spells learned at level-up, choices inside a feat, Lore skills, and name
+  and other details were decided in #669 (below).
 
 The takes:
 - **A, planner + attention list:** changes apply at once; a toast says what was flagged; a "Needs attention" list at the
-  top of the planner holds each problem with its repairs, Choose another and Keep it. Creation: a blank character gets an always-on "Click here to begin" tooltip on the Level 1 button, then
+  top of the planner names each flagged row (changed in #669: one short line each; the reason, repairs and Keep it live
+  on the row and in its step dialog). Creation: a blank character gets an always-on "Click here to begin" tooltip on the Level 1 button, then
   Forward walks level 1. "+" on the level just levels up; the new level's rows are marked New.
 - **B, guided level-up:** "Level up to N" (or "+") turns the planner drawer into steps: earlier choices still open, then
   the new level's choices (pre-filled when planned ahead), then Review (what the level gives, which numbers moved).
@@ -312,6 +246,46 @@ The takes:
   listing what it flags, removes and fixes, with an option to clear the flagged picks. Changing a pick below the current
   level asks how: **retrain** at the current level (earlier levels keep the old pick, shown as "retrained at L5 from ...")
   or **rewrite history**. Creation: a short form (ancestry, heritage, background, class, level), then the planner.
+
+## Choices the level-up flow left out (decided, #669: take A)
+
+Prototype for [How are the level-up choices the prototype leaves out made?](https://github.com/enmaku/portfolio-site/issues/669),
+built on branch `prototype/critcrafter-levelup-choices` (code in `src/features/critcrafter/choices-prototype/`, plus hooks in
+`levelup-prototype/build.js`, `StepDialog.vue`, `SkillList.vue`, `FeatPicker.vue` and the editor files). **Take A, "every
+choice is a plan step", won.** B (inside the step it belongs to) and C (where it shows) stay reachable with `?ch=B|C` as
+the record; their floating switcher, `ChSwitcher.vue`, is no longer mounted. Open `?char=levelup` (Assurance at level 2
+with its skill still open, level 5 owing two spells), `?char=new` or `?char=import` (Additional Lore and Adapted Cantrip
+answered).
+
+1. **Spells learned at level-up are a plan step at every level** ("Spellbook: starting spells" at level 1, "Spellbook: new
+   spells" after), placed before that level's feats. The step counts cantrips and spells apart, hides spells above the
+   level's rank cap until "Show higher-rank" is on, and shows spells learned at other levels (or copied from a scroll) as
+   already in the book. The Spells tab's spellbook follows what was learned; spells added outside level-up (Learn a
+   Spell) stay. Only the wizard is modelled. A spontaneous caster's repertoire picks, and any other class that learns
+   spells as it levels, are the same kind of step in the same place.
+2. **A choice inside a feat is its own step, right under the feat** ("Assurance: skill"), walked by the step dialog like
+   any other. It is keyed by slot and feat, so changing the feat drops the answer. Covers Assurance (a skill you are
+   trained in), Skill Training and a dedication's training (a skill you are not), Additional Lore (a Lore) and Adapted
+   Cantrip (a cantrip). Skill options show the rank letters; ineligible ones are hidden behind "Show ineligible".
+3. **Rows owned by the row above are indented**, one step per level of nesting, with no guide lines (owner): a choice
+   inside a feat, and a slot a feat grants (Natural Ambition's class feat). A granted slot that does not sit right under
+   its owner (Versatile Human's general feat, after the level-1 feats) stays flush and keeps its "granted" tag.
+4. **Lore skills:** the background's Lore is automatic. Every trained-skills step (class skills, a new skill from
+   Intelligence) has "Add a Lore", which counts as one of its picks (type any Lore or pick a common one). Skill increases
+   list the Lores you have. Additional Lore rises on its own at 3, 7 and 15. Lores are listed under the sixteen skills
+   on the sheet, with where each came from.
+5. **Name and details are the first step of level 1** ("Name and details": name, player, pronouns, age, height, weight,
+   deity when it is not a class choice, ethnicity, nationality, birthplace, appearance, personality, notes). Only the name
+   is needed for the step to count as done. The Details tab shows them read-only and says where they are edited.
+6. **Needs attention is one short line per flagged row** (icon, pick, level). A click scrolls the planner to the row and
+   flashes it with the same animation as the Gear tab's jump to Weapons (`ep-flash`), in the row's severity colour
+   (warning yellow, amber for a pick that leans on a flagged one, red for an error). The reason, repairs and Keep it are
+   on the row and in its step dialog.
+7. **Dimmed rows dim their contents, not the row** (`.ep-unreached > *`), so a flash or highlight on a planned row stays
+   at full strength (owner).
+
+Toy numbers: level 1 asks for 5 cantrips (Player Core: 10) because the toy catalogue has only 8 arcane cantrips; feat and
+spell data are toy data.
 
 ## Gear and inventory (decided, #668)
 
@@ -386,7 +360,8 @@ Runes (placeholder dialog; own research and prototype tickets); the variant rule
 Settings; own tickets); how the export projects gear (nicknames, containers, worn and invested, attached spells, coins)
 and spellcasting (heightened and repeat preparations, repertoire ranks, custom and item sources into Pathbuilder's
 `spellCasters` and its `Other Spells (Staves etc)` pseudo-caster); where per-user editor options are stored; undo for
-spell edits; choices the planner does not model yet (see Not modelled above); accessibility; mobile (out of scope, see
+spell edits; how other classes' level-up spell choices and the spontaneous repertoire look (#669 modelled only the wizard's
+spellbook, and decided they are a plan step); accessibility; mobile (out of scope, see
 map #640).
 
 ## Provenance
