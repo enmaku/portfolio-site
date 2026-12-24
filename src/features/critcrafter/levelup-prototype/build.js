@@ -54,7 +54,7 @@ function wanted() {
     if (!on && !(ex && ex.value)) return
     const sib = key === 'freeArchetype' ? 'cf' + L : L === 1 ? 'af1' : null
     add(id, L, 'feat', r.cat, slotLabel(key), { offBy: on ? null : key, nestUnder: vs.variant === 'C' && sib && out.some((x) => x.id === sib) ? sib : null })
-    grant(id, L)
+    if (on || slotById('g:' + id)?.value) grant(id, L)
   }
   const inPlace = !dormantTake()
   for (let L = 1; L <= 20; L++) {

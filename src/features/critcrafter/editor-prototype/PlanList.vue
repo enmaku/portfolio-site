@@ -7,7 +7,9 @@ import { state, slotText, petName } from './store.js'
 import { choicesFor, petIds, openChoice, ICON, iconTint, STATUS_ICON } from '../pets-prototype/pets.js'
 import { lv, analysis, statusOf, valNow } from '../levelup-prototype/build.js'
 import { cx, subDef, subVal } from '../choices-prototype/choices.js' // #669
-import { vs, RULES, ruleOfSlot, rowTint } from '../variants-prototype/variants.js' // #675
+import { vs, RULES, ruleOfSlot, rowTint, rowRule, deleteDormant } from '../variants-prototype/variants.js' // #675
+// #675 takes B and D: the dormant rows of a rule's group at one level (its slots and what they grant).
+const groupRows = (s) => state.slots.filter((x) => x.level === s.level && rowRule(x) === ruleOfSlot(s) && statusOf(x) === 'dormant' && x.value)
 const props = defineProps({ levelOnly: { type: Number, default: 0 } })
 // #663: in layouts A and C the planner also lists each pet's choices at their level (B gives each pet its own plan).
 const petRows = () => (state.petVariant === 'B' ? [] : petIds().flatMap((id) => choicesFor(id).filter((r) => r.kind !== 'name' && !r.sub)))
@@ -86,7 +88,12 @@ function tags(s) {
         </q-btn>
       </div>
       <template v-for="s in state.slots.filter((x) => x.level === lvl)" :key="s.id">
-      <div v-if="groupHead(s)" class="row items-center no-wrap q-px-md q-pt-xs text-caption text-weight-bold" :class="{ 'ep-unreached': lvl > state.level }" :style="{ color: groupHead(s).color }"><q-icon :name="groupHead(s).icon" size="14px" class="q-mr-xs" />{{ groupHead(s).name }}<span v-if="!state.variants[ruleOfSlot(s)]" class="text-grey-6 text-weight-regular q-ml-xs">· off</span></div>
+      <div v-if="groupHead(s)" class="row items-center no-wrap q-px-md q-pt-xs text-caption text-weight-bold" :class="{ 'ep-unreached': lvl > state.level }" :style="{ color: groupHead(s).color }">
+        <span class="row items-center no-wrap" :class="{ 'ep-struck': !state.variants[ruleOfSlot(s)] }"><q-icon :name="groupHead(s).icon" size="14px" class="q-mr-xs" />{{ groupHead(s).name }}</span>
+        <span v-if="!state.variants[ruleOfSlot(s)]" class="text-grey-6 text-weight-regular q-ml-xs">· off</span>
+        <q-space />
+        <q-btn v-if="!state.variants[ruleOfSlot(s)] && groupRows(s).length" flat round dense size="sm" icon="delete" color="negative" :aria-label="`Delete the dormant ${groupHead(s).name} picks at level ${lvl}`" @click.stop="deleteDormant(groupRows(s))"><q-tooltip>Delete {{ groupRows(s).length > 1 ? `these ${groupRows(s).length} dormant picks` : 'this dormant pick' }} at level {{ lvl }}</q-tooltip></q-btn>
+      </div>
       <q-item clickable v-ripple :class="[depth(s) ? 'ep-nested' : '', lvl > state.level ? 'ep-unreached' : '', lvl === lv.fresh && statusOf(s) === 'todo' ? 'ep-fresh' : '', statusOf(s) === 'dormant' ? 'ep-dormant' : '']" :data-plan-row="s.id" @click="state.picking = s.id" :style="{ ...(depth(s) ? { '--ep-depth': depth(s) } : {}), ...(rowTint(s, statusOf(s) === 'dormant') || {}) }">
         <q-item-section>
           <q-item-label caption><q-icon v-if="ruleOfSlot(s) && ['A', 'C'].includes(vs.variant)" :name="RULES[ruleOfSlot(s)].icon" size="13px" :style="{ color: RULES[ruleOfSlot(s)].color }" class="q-mr-xs" />{{ s.label }}<template v-for="t in tags(s)" :key="t"> · {{ t }}</template></q-item-label>
@@ -95,7 +102,8 @@ function tags(s) {
           <q-item-label v-if="cx.variant === 'B' && subDef(s) && !subVal(s)" caption class="text-warning">Choose a {{ subDef(s).label.toLowerCase() }}</q-item-label>
           <q-item-label v-if="why(s)" caption :class="['acked', 'dormant'].includes(statusOf(s)) ? 'text-grey-6' : statusOf(s) === 'shaky' ? 'text-amber-3' : 'text-warning'" lines="2">{{ why(s) }}</q-item-label>
         </q-item-section>
-        <q-item-section side><q-icon :name="ICONS[statusOf(s)]" :color="COLORS[statusOf(s)]" size="18px" /></q-item-section>
+        <q-item-section v-if="statusOf(s) === 'dormant' && s.value" side style="opacity:1"><q-btn flat round dense size="sm" icon="delete" color="negative" :aria-label="`Delete ${s.value}`" @click.stop="deleteDormant([s])"><q-tooltip>Delete {{ s.value }}</q-tooltip></q-btn></q-item-section>
+        <q-item-section v-else side><q-icon :name="ICONS[statusOf(s)]" :color="COLORS[statusOf(s)]" size="18px" /></q-item-section>
       </q-item>
       </template>
       <q-item v-for="r in petRows().filter((x) => x.level === lvl)" :key="r.pet + r.key" clickable v-ripple :class="{ 'ep-unreached': lvl > state.level }" @click="openPet(r)">

@@ -72,6 +72,20 @@ export function moveTo(s, t) {
   s.value = null; s.ack = null
   ops.sync()
 }
+// Takes B and D: delete dormant picks (one row, or a level's whole group) and everything they granted. A rule that is off
+// keeps a slot only while it holds a pick, so the slots, and the group header with them, go once they are empty.
+export function deleteDormant(rows) {
+  const all = new Set()
+  const walk = (s) => { if (!s || all.has(s)) return; all.add(s); for (const x of state.slots) if (x.grantedBy === s.id) walk(x) }
+  rows.forEach(walk)
+  const named = [...all].filter((s) => s.value).map((s) => ({ value: s.value, level: s.level }))
+  if (!named.length) return
+  commit(named.length === 1 ? `Delete ${named[0].value} (dormant, L${named[0].level})` : `Delete ${named.length} dormant picks`)
+  for (const s of all) { s.value = null; s.ack = null }
+  ops.sync()
+  state.slots = state.slots.filter((s) => !(s.orphan && !s.value && all.has(s)))
+  vs.toast = { message: named.length === 1 ? `Deleted ${named[0].value}` : `Deleted ${named.length} dormant picks`, caption: named.length > 1 ? named.map((s) => s.value).join(', ') : '', at: Date.now() }
+}
 export function removePick(s) {
   commit(`Remove ${s.value} (${s.label}, L${s.level})`)
   s.value = null; s.ack = null

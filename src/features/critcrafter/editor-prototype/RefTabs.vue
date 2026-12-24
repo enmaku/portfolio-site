@@ -20,7 +20,7 @@ import { cx, subDef, subVal } from '../choices-prototype/choices.js'
 import LearnedCard from '../choices-prototype/LearnedCard.vue'
 import DetailsTab from '../choices-prototype/DetailsTab.vue'
 import FeatSubInline from '../choices-prototype/FeatSubInline.vue'
-import { RULES, ruleOfSlot, isDormant, rowTint } from '../variants-prototype/variants.js' // #675
+import { RULES, ruleOfSlot, isDormant, rowTint, deleteDormant } from '../variants-prototype/variants.js' // #675
 const dormant = computed(() => state.slots.filter((s) => s.kind === 'feat' && s.value && s.level <= state.level && isDormant(s)))
 import { elsewhereTodos } from '../choices-prototype/choices.js'
 // #668: held and worn gear that isn't a weapon, armor or shield, under a closed-by-default expansion on each tab
@@ -93,7 +93,7 @@ const e = engine
           <q-item-section side><q-chip dense outline :icon="ruleOfSlot(f.slot) ? RULES[ruleOfSlot(f.slot)].icon : undefined" :style="ruleOfSlot(f.slot) ? { color: RULES[ruleOfSlot(f.slot)].color } : {}">L{{ f.level }} {{ f.cat.replace('-', ' ') }}</q-chip></q-item-section></q-item></q-list>
         <!-- #675 take B: dormant picks are listed apart, not counted. -->
         <q-expansion-item v-if="dormant.length" dense icon="bedtime" header-class="text-grey-5" :label="`Dormant (${dormant.length}): their variant rule is off`" class="q-mt-sm">
-          <q-list dense><q-item v-for="s in dormant" :key="s.id" clickable class="ep-dormant" :style="rowTint(s, true)" @click="state.picking = s.id"><q-item-section style="text-decoration:line-through">{{ s.value }}</q-item-section><q-item-section side><q-chip dense outline>L{{ s.level }} {{ s.cat.replace('-', ' ') }}</q-chip></q-item-section></q-item></q-list>
+          <q-list dense><q-item v-for="s in dormant" :key="s.id" clickable class="ep-dormant" :style="rowTint(s, true)" @click="state.picking = s.id"><q-item-section style="text-decoration:line-through">{{ s.value }}</q-item-section><q-item-section side><q-chip dense outline>L{{ s.level }} {{ s.cat.replace('-', ' ') }}</q-chip></q-item-section><q-item-section side style="opacity:1"><q-btn flat round dense size="sm" icon="delete" color="negative" :aria-label="`Delete ${s.value}`" @click.stop="deleteDormant([s])"><q-tooltip>Delete {{ s.value }}</q-tooltip></q-btn></q-item-section></q-item></q-list>
         </q-expansion-item>
       </q-tab-panel>
       <q-tab-panel name="Actions" class="q-pa-sm">
