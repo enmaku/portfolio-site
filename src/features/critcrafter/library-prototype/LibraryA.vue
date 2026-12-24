@@ -24,13 +24,13 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
     <!-- Left panel: Saved filters and the Folders heading stay pinned; only the folder list scrolls (owner, #695). -->
     <q-drawer v-if="lib.chars.length" :model-value="true" side="left" bordered :width="320" :breakpoint="0">
       <div class="column no-wrap fit">
-        <q-list dense class="col-auto q-pt-sm">
-          <q-item-label header class="cc-label">Saved</q-item-label>
+        <q-list dense class="col-auto q-pt-xs">
+          <q-item-label header class="cc-label lp-head">Saved</q-item-label>
         <q-item v-for="w in ['*', 'browser', 'cloud']" :key="w" clickable :active="lib.view.where === w" @click="lib.view.where = w">
           <q-item-section avatar><q-icon :name="w === '*' ? 'all_inclusive' : whereIcon(w)" /></q-item-section><q-item-section>{{ w === '*' ? 'Anywhere' : w === 'cloud' ? 'In the cloud' : 'In this browser' }}</q-item-section>
         </q-item>
-          <q-separator class="q-mt-sm" />
-          <q-item-label header class="cc-label row items-center no-wrap">Folders<q-space /><q-btn flat round dense size="sm" icon="create_new_folder" aria-label="New folder" @click="lib.dlg = { kind: 'folderName' }"><q-tooltip>New folder</q-tooltip></q-btn></q-item-label>
+          <q-separator class="q-mt-xs" />
+          <q-item-label header class="cc-label lp-head row items-center no-wrap">Folders<q-space /><q-btn flat round dense size="sm" icon="create_new_folder" aria-label="New folder" @click="lib.dlg = { kind: 'folderName' }"><q-tooltip>New folder</q-tooltip></q-btn></q-item-label>
         </q-list>
         <q-scroll-area class="col" :content-style="{ width: '100%' }" :content-active-style="{ width: '100%' }">
           <q-list dense class="q-pb-md">
@@ -90,6 +90,8 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
   </q-layout>
 </template>
 <style scoped>
+/* Section headings in the left panel: tight, not Quasar's 16px header padding (owner). */
+.lp-head { padding: 6px 16px 2px; min-height: 0; line-height: 20px }
 .lp-folder .lp-folder__acts { display: none }
 .lp-folder:hover .lp-folder__acts { display: flex }
 .lp-folder:hover .lp-folder__count { display: none }
