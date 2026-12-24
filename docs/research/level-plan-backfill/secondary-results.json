@@ -1,0 +1,3210 @@
+{
+ "rows": [
+  {
+   "file": "pathmuncher/exports/142926-wizard20.json",
+   "background_boost": [
+    "unfinished",
+    "0 background boost(s) chosen"
+   ],
+   "abilities": [
+    "no levelled boosts, scores differ",
+    "{'str': 4, 'dex': 8, 'con': 9, 'int': 12, 'wis': 10, 'cha': 8}"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/304883-thaumaturge1.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/314710-gunslinger1.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/315329-magus9.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [5] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/345816-guardian3.json",
+   "background_boost": [
+    "unfinished",
+    "0 background boost(s) chosen"
+   ],
+   "abilities": [
+    "differs",
+    "{'str': 6, 'con': 6, 'int': -2, 'wis': 2, 'cha': -2} missing [] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/422753-fighter5.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/477013-fighter4-archer.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/barbarian-01.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/champion-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/champion-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/champion-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/champion-05.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/cleric-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/cleric-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/cleric-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "no levelled boosts, scores differ",
+    "{'con': 8}"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/cleric-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/commander-02.json",
+   "background_boost": [
+    "unfinished",
+    "3 background boost(s) chosen"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/kineticist-01.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/kineticist-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/kineticist-03.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/kineticist-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/kineticist-05.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/kineticist-06.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/oracle-11.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/psychic-01.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/rogue-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/sorcerer-07.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/sorcerer-10.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/sorcerer-17.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/edge/thaumaturge-02.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15, 20] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/alchemist-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/alchemist-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/alchemist-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/alchemist-04.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/animist-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/animist-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/animist-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/animist-04.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/barbarian-01.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/barbarian-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/barbarian-03.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/barbarian-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/barbarian-05.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "differs",
+    "{'str': -1} missing [] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/barbarian-06.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/barbarian-07.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/barbarian-08.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/barbarian-09.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/barbarian-10.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/bard-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/bard-02.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/bard-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/bard-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/bard-05.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/champion-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/champion-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/champion-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/champion-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/champion-05.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/champion-06.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/champion-07.json",
+   "background_boost": [
+    "unfinished",
+    "3 background boost(s) chosen"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/cleric-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/cleric-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/cleric-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "differs",
+    "{'con': 2} missing [] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/cleric-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/commander-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/commander-02.json",
+   "background_boost": [
+    "unfinished",
+    "3 background boost(s) chosen"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/commander-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/commander-04.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/druid-01.json",
+   "background_boost": [
+    "unfinished",
+    "3 background boost(s) chosen"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/druid-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/druid-03.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/druid-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/druid-05.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/druid-06.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/druid-07.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/druid-08.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/druid-09.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/exemplar-01.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/exemplar-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/exemplar-03.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/exemplar-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/exemplar-05.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "differs",
+    "{'str': -1} missing [] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/exemplar-06.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/exemplar-07.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/fighter-01.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/fighter-02.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/guardian-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/guardian-02.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/gunslinger-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/gunslinger-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/gunslinger-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/gunslinger-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/gunslinger-05.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/inventor-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/inventor-02.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/inventor-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/investigator-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/investigator-02.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/investigator-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/investigator-04.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/kineticist-01.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/kineticist-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/kineticist-03.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/kineticist-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/kineticist-05.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/kineticist-06.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/kineticist-07.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/kineticist-08.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/kineticist-09.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/kineticist-10.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/kineticist-11.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/kineticist-12.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/kineticist-13.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/kineticist-14.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/magus-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/magus-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/magus-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/magus-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/magus-05.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/magus-06.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/magus-07.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/magus-08.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/magus-09.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/magus-10.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/monk-01.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/monk-02.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/necromancer-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/necromancer-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/necromancer-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/necromancer-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/oracle-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/oracle-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/oracle-03.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/oracle-04.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/oracle-05.json",
+   "background_boost": [
+    "unfinished",
+    "1 background boost(s) chosen"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/oracle-06.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/oracle-07.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/oracle-08.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/oracle-09.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/oracle-10.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/oracle-11.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/psychic-01.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/psychic-02.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/psychic-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/psychic-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/psychic-05.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/psychic-06.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/ranger-01.json",
+   "background_boost": [
+    "unfinished",
+    "1 background boost(s) chosen"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/ranger-02.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "differs",
+    "{'str': -1} missing [] []"
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/ranger-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/rogue-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/rogue-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/rogue-03.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/rogue-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/rogue-05.json",
+   "background_boost": [
+    "unmodelled",
+    "background not in Foundry"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/runesmith-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/runesmith-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-01.json",
+   "background_boost": [
+    "unmodelled",
+    "background not in Foundry"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-05.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-06.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-07.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-08.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-09.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-10.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-11.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-12.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-13.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-14.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-15.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-16.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-17.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-18.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-19.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-20.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-21.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-22.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-23.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-24.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-25.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-26.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-27.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-28.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-29.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/sorcerer-30.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-02.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-05.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-06.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-07.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-08.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-09.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-10.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-11.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-12.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-13.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-14.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-15.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-16.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-17.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-18.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-19.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/summoner-20.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/swashbuckler-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/swashbuckler-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/swashbuckler-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/swashbuckler-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/swashbuckler-05.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/swashbuckler-06.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/thaumaturge-01.json",
+   "background_boost": [
+    "unfinished",
+    "1 background boost(s) chosen"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/thaumaturge-02.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/thaumaturge-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/thaumaturge-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/thaumaturge-05.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/thaumaturge-06.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/thaumaturge-07.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/thaumaturge-08.json",
+   "background_boost": [
+    "unmodelled",
+    "background not in Foundry"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/thaumaturge-09.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/thaumaturge-10.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/thaumaturge-11.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/witch-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/witch-02.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/witch-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/witch-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/witch-05.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/witch-06.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/witch-07.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/witch-08.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/witch-09.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/witch-10.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/witch-11.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/witch-12.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/witch-13.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/witch-14.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/witch-15.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/witch-16.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-01.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-02.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-03.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-04.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-05.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-06.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-07.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-08.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-09.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-10.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-11.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-12.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-13.json",
+   "background_boost": [
+    "impossible",
+    "the same attribute boosted twice"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-14.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-15.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-16.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-17.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-18.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/generated/wizard-19.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/jack-necromancer9.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathmuncher/exports/mythic-sorcerer12.json",
+   "background_boost": [
+    "unmodelled",
+    "background not in Foundry"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/animal-companions-incredible.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15] []"
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/animal-companions-mature.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5] []"
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/anya.json",
+   "background_boost": [
+    "unfinished",
+    "1 background boost(s) chosen"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/captain-followers.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10] []"
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/clockwork-reanimator-construct.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5] []"
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/cy-an-copperbottom.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/dwarf-fighter-barbarian-resiliency.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [5] []"
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/dwarf-fighter-toughness.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [5] []"
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/inventor-advanced-construct.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [5] []"
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/inventor-construct-modifications.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10, 15] []"
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/inventor-construct-test.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/lightning-surgeon-construct.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5] []"
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/lithrei-woeborn.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/many-pets-oracle.json",
+   "background_boost": [
+    "unmodelled",
+    "background not in Foundry"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/necrologist-horde.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5, 10] []"
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/pet-feat-familiar.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1] []"
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/solanum-calabash.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/summoner-dedication-eidolon.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5] []"
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/summoner-dragon-eidolon.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/summoner-eidolon-format-test.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/summoner-eidolon-level5.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [5] []"
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/swarmkeeper-swarm.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1, 5] []"
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/taraan-skyseeker.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/witch-familiar-perception.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/witch-familiar-skilled-resistance.json",
+   "background_boost": [
+    "unique",
+    "1 way(s)"
+   ],
+   "abilities": [
+    "rebuilds, levels unfilled",
+    "missing [1] []"
+   ]
+  },
+  {
+   "file": "pathbuilder-exports/yggostrus.json",
+   "background_boost": [
+    "ambiguous",
+    "2 way(s)"
+   ],
+   "abilities": [
+    "rebuilds",
+    ""
+   ]
+  }
+ ],
+ "background": {
+  "unfinished": 10,
+  "unique": 200,
+  "impossible": 51,
+  "ambiguous": 21,
+  "unmodelled": 5
+ },
+ "abilities": {
+  "no levelled boosts, scores differ": 2,
+  "rebuilds": 241,
+  "rebuilds, levels unfilled": 39,
+  "differs": 5
+ },
+ "specials": {
+  "subclass or option, level from its parent feature": 464,
+  "not a class feature (label, skill, sense, spell or unmatched)": 1893,
+  "class feature, level from class table": 4120,
+  "option of a repeated choice: level ambiguous": 290
+ },
+ "families": {
+  "Wizard thesis (one pick at 1: not repeated, listed to check)": 21,
+  "Thaumaturge implements (1, 5, 7/15, 17)": 128,
+  "Magus Studious Spells": 73,
+  "Kineticist Gate's Threshold junctions (5, 9, 13, 17)": 52,
+  "Animist apparitions (1, 7, 15)": 16
+ },
+ "awarded": {
+  "fixed grant: no slot of its own": 561,
+  "granter not found": 36,
+  "named in a granter's text only (choice or prose grant)": 22
+ },
+ "awarded_not_found": {
+  "Breath Control": 8,
+  "Experienced Smuggler": 2,
+  "Hefty Hauler": 2,
+  "Underwater Marauder": 2,
+  "Spirit Familiar": 1,
+  "Intimidating Glare": 5,
+  "Prescient Planner": 1,
+  "Prescient Consumable": 1,
+  "Student of the Canon": 4,
+  "Familiar": 4,
+  "Wizard Dedication": 1,
+  "Oracle Dedication": 1,
+  "Experienced Tracker": 1,
+  "Recognize Spell": 1,
+  "Mask Familiar": 1,
+  "Adaptive Mask Familiar": 1
+ }
+}
