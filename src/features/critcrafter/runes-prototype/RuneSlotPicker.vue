@@ -21,6 +21,8 @@ const q = ref('')
 const title = { pot: 'Potency rune', str: k === 'weapon' ? 'Striking rune' : 'Resilient rune', reinf: 'Reinforcing rune', props: 'Property rune' }[p.slot]
 const all = computed(() => choices(it.value, p.slot, p.idx, how.value))
 const list = computed(() => all.value.filter((r) => (showBad.value || !r.why) && (!q.value || r.name.toLowerCase().includes(q.value.toLowerCase()))))
+// Everything hidden only because of coins: say so, and offer Free in one click.
+const unaffordable = computed(() => how.value !== 'free' && !list.value.length && all.value.some((r) => r.why.startsWith('Costs')))
 const pick = computed(() => all.value.find((r) => r.value === staged.value))
 const value = computed(() => (pick.value?.energy ? (energy.value ? `${pick.value.name} (${energy.value})` : null) : staged.value))
 // Runes waiting in runestones: moving one out is free (the stone is destroyed).
@@ -56,7 +58,10 @@ function accept() {
           <q-item-section side :class="staged === r.value ? 'text-white' : ''"><div class="text-right">{{ money(r.cost) }}<div v-if="r.cost !== r.price" class="text-caption">upgrade, price {{ money(r.price) }}</div></div></q-item-section>
           <q-item-section side><q-badge color="blue-grey-8" :label="r.lvl" /></q-item-section>
         </q-item>
-        <q-item v-if="!list.length"><q-item-section class="text-grey-6">Nothing eligible. Turn on Show ineligible to see every rune.</q-item-section></q-item>
+        <q-item v-if="!list.length && !stones.length"><q-item-section class="text-grey-6">
+          <div>{{ unaffordable ? `Nothing you can afford to buy: you have ${money(coinsCp())}.` : 'Nothing eligible.' }}</div>
+          <div class="row q-gutter-sm q-mt-xs"><q-btn v-if="unaffordable" outline dense no-caps color="primary" label="Add it free instead" @click="how = 'free'" /><q-btn outline dense no-caps color="primary" label="Show ineligible" @click="showBad = true" /></div>
+        </q-item-section></q-item>
       </q-list>
       <q-card-section v-if="pick?.energy" class="q-py-sm"><div class="text-caption text-grey-5 q-mb-xs">Damage type, chosen when it is etched</div>
         <q-btn-toggle v-model="energy" no-caps unelevated dense toggle-color="primary" color="grey-9" :options="ENERGY.map((e) => ({ label: e, value: e }))" /></q-card-section>

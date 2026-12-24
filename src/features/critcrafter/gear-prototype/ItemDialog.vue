@@ -8,6 +8,7 @@ import { money } from './gearData.js'
 import BulkVal from './BulkVal.vue'
 import { gs, cat, fullName, setQty, moveItem, containers, contents, sellItem, removeItem, isCaster, itemMagic, noSourceWhy, bulkOf, containerLoad, destName, setNick } from './gear.js'
 import EquipControls from './EquipControls.vue'
+import { takesRunes } from '../runes-prototype/runeRules.js' // #673
 const $q = useQuasar()
 const it = computed(() => state.gear.find((g) => g.uid === gs.detail))
 const c = computed(() => (it.value ? cat(it.value) : {}))
@@ -54,6 +55,7 @@ function openSpells() { state.refTabReq = 'Spells'; gs.detail = null }
         </template>
       </q-card-section>
       <q-card-actions class="q-px-md q-pb-md">
+        <q-btn v-if="takesRunes(it)" flat no-caps color="deep-purple-3" label="Runes" @click="gs.runes = it.uid; gs.detail = null"><span class="ep-rune q-mr-xs" aria-hidden="true" style="order:-1">ᚱ</span></q-btn>
         <q-btn v-if="!it.unsupported && c.price" flat no-caps icon="sell" label="Sell (half price)" @click="sell" />
         <q-space />
         <q-btn flat round icon="delete" color="negative" @click="del"><q-tooltip>Delete</q-tooltip></q-btn>

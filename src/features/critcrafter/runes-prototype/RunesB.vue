@@ -61,8 +61,8 @@ function run(p) { transfer(p.fromG, p.a.slot, p.a.idx, p.toG, { swapIdx: p.b?.sl
 const cat = computed(() => {
   if (right.value) return []
   const out = []
-  for (const [slot, label] of FUND[k.value]) if (!(state.abp && k.value !== 'shield')) out.push({ head: label + ' rune', list: choices(props.it, slot, null, how.value).filter((x) => showBad.value || !x.why).map((x) => ({ ...x, slot })) })
-  if (k.value !== 'shield') out.push({ head: 'Property runes', list: choices(props.it, 'props', null, how.value).filter((x) => showBad.value || !x.why).map((x) => ({ ...x, slot: 'props' })) })
+  for (const [slot, label] of FUND[k.value]) if (!(state.abp && k.value !== 'shield')) { const all = choices(props.it, slot, null, how.value); out.push({ head: label + ' rune', poor: all.some((x) => x.why.startsWith('Costs')), list: all.filter((x) => showBad.value || !x.why).map((x) => ({ ...x, slot })) }) }
+  if (k.value !== 'shield') { const all = choices(props.it, 'props', null, how.value); out.push({ head: 'Property runes', poor: all.some((x) => x.why.startsWith('Costs')), list: all.filter((x) => showBad.value || !x.why).map((x) => ({ ...x, slot: 'props' })) }) }
   return out
 })
 function buy(x) { if (x.energy) { rs.pick = { uid: props.it.uid, slot: 'props', idx: null, how: how.value }; return } etch(props.it, x.slot, x.value, how.value, null) }
@@ -117,7 +117,7 @@ function buy(x) { if (x.energy) { rs.pick = { uid: props.it.uid, slot: 'props', 
                 <div class="col"><div>{{ x.name }} <q-badge color="blue-grey-8" :label="x.lvl" class="q-ml-xs" /></div><div class="text-caption ellipsis" :class="x.why ? 'text-warning' : 'text-grey-6'">{{ x.why || x.fx }}</div></div>
                 <div class="text-caption q-ml-sm">{{ how === 'free' ? 'free' : money(x.cost) }}</div>
               </div>
-              <div v-if="!sec.list.length" class="text-caption text-grey-6">Nothing eligible.</div>
+              <div v-if="!sec.list.length" class="text-caption text-grey-6">{{ sec.poor && how !== 'free' ? 'Nothing you can afford to buy.' : 'Nothing eligible.' }}<q-btn v-if="sec.poor && how !== 'free'" flat dense no-caps color="primary" label="Add free instead" class="q-ml-xs" @click="how = 'free'" /></div>
             </template>
           </div>
         </template>

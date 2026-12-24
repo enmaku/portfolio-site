@@ -55,7 +55,10 @@ const sh = computed(() => (k.value === 'shield' ? shieldStats(props.it) : null))
           </RuneTile>
         </div>
         <div v-for="i in empty" :key="'e' + i" class="col-4"><RuneTile empty title="+ Property rune" @click="pick('props')" @keyup.enter="pick('props')" /></div>
-        <div v-if="!n && !ps.length" class="col-12 text-caption text-grey-6">{{ state.abp ? 'Property-rune slots come with attack or defense potency.' : 'A potency rune gives property-rune slots, one per +1.' }}</div>
+        <div v-if="!n && !ps.length" class="col-4">
+          <RuneTile v-if="!state.abp" empty title="+ Property rune" sub="Needs a potency rune first: one slot per +1" @click="pick('pot')" @keyup.enter="pick('pot')" />
+          <RuneTile v-else empty title="No slots yet" sub="Slots come with attack or defense potency" style="cursor:default" />
+        </div>
       </div>
       <template v-if="dormant.length">
         <div class="cc-label q-mt-md text-amber-4">Dormant · no slot</div>
