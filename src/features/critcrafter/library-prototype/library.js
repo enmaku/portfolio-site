@@ -112,11 +112,12 @@ export function markChanged() {
 export function save(opts = {}) {
   const c = current.value
   if (!c) return
+  if (lib.saving) return
   if (lib.openId === 'new') { lib.dlg = { kind: 'firstSave' }; return }
   if (lib.conflictNext && !opts.force) { lib.conflictNext = false; lib.dlg = { kind: 'conflict' }; return }
   const m = nav.meta(); if (m.name) c.name = m.name; c.level = m.level
   lib.saving = true
-  setTimeout(() => { lib.saving = false }, 500)
+  setTimeout(() => { lib.saving = false }, 1200)
   c.edited = Date.now(); lib.dirty = false
 }
 
