@@ -442,7 +442,7 @@ Shared by all three takes (rules from the rune research, #672; toy numbers):
   longer says "worn" ("2.9 bulk (4 max) · first 2 free"): it is already under Worn and held. Turning No bulk tracking on turns Weightless coins off (one undo step), and its toggle is disabled (the reason in a tooltip, so
   the row keeps its height) until No bulk tracking goes off again. Neither is in the Pathbuilder
   export (it has no flag for them); CritCrafter's own format carries them. Settings marks such rules with a red
-  "PB" pill with a no symbol before it (Material `block` icon) by the name (tooltip: not included in Pathbuilder exports; `NoPbPill.vue`, also on the Attach spells to any item
+  "PB" pill with a no symbol before it (Material `block` icon) by the name (tooltip: Pathbuilder's data format has no support for the setting, so no Pathbuilder-compatible export carries it; `NoPbPill.vue`, also on the Attach spells to any item
   option) instead of repeating a caption.
 
 The takes differ in the dialog:

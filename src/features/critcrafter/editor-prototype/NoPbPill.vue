@@ -2,7 +2,7 @@
 // PROTOTYPE (#673, owner): the pill that marks a setting the Pathbuilder export can't carry: a red "PB" with a no symbol
 // before it, explained in a tooltip. Use it next to the name of any setting, rule or option that Pathbuilder has no
 // place for. `tip` overrides the tooltip when the generic one doesn't fit.
-defineProps({ tip: { type: String, default: 'Not included in Pathbuilder exports: Pathbuilder has no setting for it.' } })
+defineProps({ tip: { type: String, default: "Pathbuilder's data format has no support for this setting, it will not be included in any Pathbuilder-compatible exports." } })
 </script>
 <template>
   <q-badge rounded color="red-8" text-color="white" class="q-ml-sm ep-nopb"><q-icon name="block" size="13px" class="q-mr-xs ep-nopb-icon" />PB<q-tooltip>{{ tip }}</q-tooltip></q-badge>
