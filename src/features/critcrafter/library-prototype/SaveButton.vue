@@ -19,7 +19,7 @@ const look = computed(() => {
 function toggleAuto() { if (current.value && !isNew.value) current.value.autosave = !current.value.autosave }
 </script>
 <template>
-  <q-btn-dropdown v-if="current" split flat dense :disable-main-btn="lib.saving" dropdown-icon="arrow_drop_down" class="q-ml-sm" @click="save()">
+  <q-btn-dropdown v-if="current" split outline dense :disable-main-btn="lib.saving" dropdown-icon="arrow_drop_down" class="q-ml-sm lp-savebtn" @click="save()">
     <template #label>
       <q-spinner v-if="lib.saving" size="22px" />
       <q-icon v-else :name="look.icon" :color="look.color" size="24px" />
@@ -36,3 +36,11 @@ function toggleAuto() { if (current.value && !isNew.value) current.value.autosav
     </q-list>
   </q-btn-dropdown>
 </template>
+<style scoped>
+/* One bordered control: the outline wraps the save icon and the arrow; the arrow is smaller and narrower. */
+.lp-savebtn { border-radius: 6px }
+.lp-savebtn :deep(.q-btn):before { border-color: rgba(255,255,255,.45) }
+.lp-savebtn :deep(.q-btn-dropdown__arrow-container) { padding: 0 2px; min-width: 0 }
+.lp-savebtn :deep(.q-btn-dropdown__arrow-container .q-icon) { font-size: 16px }
+.lp-savebtn :deep(.q-btn:first-child) { padding: 2px 6px }
+</style>
