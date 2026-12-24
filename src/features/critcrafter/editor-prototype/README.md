@@ -478,7 +478,6 @@ The user decides which property runes go dormant (owner, 2026-12-24); how is bei
 `../dormancy-prototype/`, on branch `prototype/critcrafter-rune-dormancy`. `?dorm=A|B|C|now`, `?demo=one|two|lose|abp`:
 
 - **A, sockets and shelf**: numbered slots, dormant runes on a shelf under them; drag one onto a slot, or click it and then the slot.
-  Owner likes this one. Works both ways (owner): an active rune dragged into the dormant box swaps with the rune it lands on, or the first.
 - **B, checklist**: one list that never reorders, ticked when active; also a popover on the Weapons and Defense cards' chips.
 - **C, ask when it happens**: a change that leaves too few slots asks which runes stay active, once for every item it hit.
 - **now**: what #673 left, "Make active instead of ..." in each dormant rune's menu.
