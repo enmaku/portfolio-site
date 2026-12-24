@@ -27,7 +27,7 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
         <q-item clickable :active="lib.view.folder === '*'" @click="lib.view.folder = '*'"><q-item-section avatar><q-icon name="inventory_2" /></q-item-section><q-item-section>All characters</q-item-section><q-item-section side>{{ count('*') }}</q-item-section></q-item>
         <q-item v-for="f in folders" :key="f" clickable :active="lib.view.folder === f" class="lp-folder" @click="lib.view.folder = f">
           <q-item-section avatar><q-icon :name="lib.view.folder === f ? 'folder_open' : 'folder'" /></q-item-section>
-          <q-item-section class="ellipsis">{{ f }}<q-tooltip v-if="f.length > 28">{{ f }}</q-tooltip></q-item-section>
+          <q-item-section style="min-width:0;overflow:hidden"><div class="ellipsis" style="max-width:100%">{{ f }}</div><q-tooltip v-if="f.length > 28">{{ f }}</q-tooltip></q-item-section>
           <q-item-section side class="lp-folder__count">{{ count(f) }}</q-item-section>
           <q-item-section side class="lp-folder__acts"><div class="row no-wrap">
             <q-btn flat round dense size="sm" icon="edit" aria-label="Rename folder" @click.stop="lib.dlg = { kind: 'folderName', old: f }"><q-tooltip>Rename</q-tooltip></q-btn>
@@ -61,7 +61,7 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
                 <td class="text-weight-medium">{{ c.name }}<q-badge v-if="lib.variant === 'C' && lib.openTabs.includes(c.id)" color="grey-7" label="open" class="q-ml-sm" /></td>
                 <td>{{ c.cls }} {{ c.level }}</td>
                 <td>{{ c.ancestry }} <span class="text-grey-5">· {{ c.heritage }}</span></td>
-                <td v-if="lib.view.folder === '*'" class="text-grey-5">{{ c.folder || '—' }}</td>
+                <td v-if="lib.view.folder === '*'" class="text-grey-5"><div class="ellipsis" style="max-width:200px">{{ c.folder || '—' }}<q-tooltip v-if="c.folder.length > 24">{{ c.folder }}</q-tooltip></div></td>
                 <td><q-icon :name="whereIcon(c.where)" size="18px" class="q-mr-xs" />{{ whereLabel(c.where) }}</td>
                 <td class="text-grey-5">{{ rel(c.edited) }}</td>
                 <td class="text-right" style="width:1%;white-space:nowrap"><q-btn v-if="locked(c)" flat dense no-caps no-wrap color="primary" icon="login" label="Sign in to open" class="lp-signin" @click.stop="openChar(c.id)" /><RowActions v-else :c="c" /></td>

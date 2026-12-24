@@ -25,17 +25,22 @@ const FEW = () => [
 const CLASSES = ['Alchemist', 'Barbarian', 'Bard', 'Champion', 'Cleric', 'Druid', 'Fighter', 'Investigator', 'Kineticist', 'Magus', 'Monk', 'Oracle', 'Psychic', 'Ranger', 'Rogue', 'Sorcerer', 'Summoner', 'Swashbuckler', 'Thaumaturge', 'Witch', 'Wizard']
 const ANC = [['Human', 'Skilled Human'], ['Elf', 'Ancient Elf'], ['Dwarf', 'Rock Dwarf'], ['Goblin', 'Charhide Goblin'], ['Orc', 'Hold-Scarred Orc'], ['Leshy', 'Gourd Leshy'], ['Kobold', 'Dragonscaled Kobold'], ['Halfling', 'Jinxed Halfling']]
 const NAMES = ['Aldric', 'Bex', 'Corwin', 'Dara', 'Elowen', 'Fenn', 'Gisla', 'Hob', 'Iska', 'Jorrin', 'Kael', 'Lio', 'Mott', 'Nyx', 'Oda', 'Perrin', 'Quill', 'Rook', 'Sable', 'Tamsin']
-const FOLDERS = ['Abomination Vaults', 'Sunday one-shots', 'Season of Ghosts', 'Retired', 'PFS', '']
-const MANY = () => [...FEW(), ...Array.from({ length: 34 }, (_, i) => {
+const FOLDERS = ['Abomination Vaults', 'Sunday one-shots', 'Season of Ghosts', 'Retired', 'PFS', '', 'Strength of Thousands', 'Kingmaker',
+  'Outlaws of Alkenstar', 'Blood Lords', 'Agents of Edgewatch', 'Extinction Curse', 'Age of Ashes', 'Gatewalkers', 'Stolen Fate',
+  'Sky King\'s Tomb', 'Wardens of Wildwood', 'Curtain Call', 'Spore War', 'Triumph of the Tusk', 'Rusthenge', 'Malevolence',
+  'Beginner Box', 'Troubles in Otari', 'Night of the Gray Death', 'Test builds and theorycrafting', 'Characters for the new player at Thursday game night', '']
+// Folders with no characters yet (made with New folder).
+const EMPTY_FOLDERS = ['Fists of the Ruby Phoenix', 'Prey for Death', 'Seven Dooms for Sandpoint', 'Homebrew ideas']
+const MANY = () => [...FEW(), ...Array.from({ length: 60 }, (_, i) => {
   const [a, h] = ANC[i % ANC.length]
-  return entry({ name: NAMES[i % NAMES.length] + (i >= NAMES.length ? ' II' : ''), cls: CLASSES[(i * 5) % CLASSES.length], level: 1 + ((i * 5) % 20), ancestry: a, heritage: h, edited: ago((i + 1) * 2.3 * day), where: i % 3 ? 'browser' : 'cloud', folder: FOLDERS[i % FOLDERS.length], preset: ['import', 'levelup', 'new'][i % 3], shareKey: i % 3 ? null : key() })
+  return entry({ name: NAMES[i % NAMES.length] + ['', ' II', ' III'][Math.floor(i / NAMES.length) % 3], cls: CLASSES[(i * 5) % CLASSES.length], level: 1 + ((i * 5) % 20), ancestry: a, heritage: h, edited: ago((i + 1) * 2.3 * day), where: i % 3 ? 'browser' : 'cloud', folder: FOLDERS[i % FOLDERS.length], preset: ['import', 'levelup', 'new'][i % 3], shareKey: i % 3 ? null : key() })
 })]
 
 export const lib = reactive({
   variant: 'A',
   signedIn: true,
-  chars: MANY(), // owner: enough characters to see scrolling; Data → A few characters for the short list
-  extraFolders: [], // folders made with "New folder" that have no characters yet
+  chars: MANY(), // owner: enough characters and folders to see scrolling; Data → A few characters for the short list
+  extraFolders: [...EMPTY_FOLDERS], // folders made with "New folder" that have no characters yet
   // The open character: an entry id, or 'new' for one never saved (it lives only in the tab until the first Save).
   openId: null,
   draft: null, // the never-saved character's entry (name, preset) while openId === 'new'
@@ -51,7 +56,7 @@ export const lib = reactive({
 
 export function setData(k) {
   lib.chars = k === 'empty' ? [] : k === 'many' ? MANY() : FEW()
-  lib.extraFolders = []
+  lib.extraFolders = k === 'many' ? [...EMPTY_FOLDERS] : []
 }
 
 export const current = computed(() => (lib.openId === 'new' ? lib.draft : lib.chars.find((c) => c.id === lib.openId) || null))
