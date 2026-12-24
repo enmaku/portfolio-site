@@ -4,10 +4,12 @@
 // without a choice, the runes at the end of the list are the dormant ones. Model unchanged: list order, first N active.
 import { reactive, watch } from 'vue'
 import { state, commit, shown, restores } from '../editor-prototype/store.js'
+import { gs } from '../gear-prototype/gear.js'
 import { slotCount } from '../runes-prototype/runeRules.js'
 
 // ask: C's dialog, { uids, fresh }. fresh: raised by a change just made, so the answer joins that change's undo entry.
-export const dorm = reactive({ take: 'A', ask: null })
+// notice: the items DormNotice names. queue: those items as tabs in the Runes dialog. files: the prototype-only file panel.
+export const dorm = reactive({ take: 'A', ask: null, notice: null, queue: [], files: false })
 
 /** Put these runes (indexes into the list) in the slots; the rest go dormant. */
 export function setActive(it, idxs, { silent = false } = {}) {
@@ -26,8 +28,13 @@ export function startAsking() {
   seen = read()
   return watch(() => JSON.stringify(read()), (j) => {
     const now = JSON.parse(j); const was = seen; seen = now
-    if (tick !== restores.n || !state.history.length) { tick = restores.n; return }
-    if (dorm.take !== 'C') return
+    if (tick !== restores.n || !state.history.length) { tick = restores.n; dorm.notice = null; return }
+    if (dorm.take !== 'C') {
+      const dormant = (x) => Math.max(0, x.len - x.n)
+      const hit = Object.keys(now).filter((u) => was[u] && dormant(now[u]) > dormant(was[u]))
+      if (hit.length && !(hit.length === 1 && gs.runes === hit[0])) dorm.notice = hit
+      return
+    }
     const uids = Object.keys(now).filter((u) => was[u] && now[u].n > 0 && now[u].len > now[u].n && (now[u].n !== was[u].n || now[u].len > was[u].len))
     if (uids.length) dorm.ask = { uids, fresh: true }
   })

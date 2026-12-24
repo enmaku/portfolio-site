@@ -482,6 +482,14 @@ The user decides which property runes go dormant (owner, 2026-12-24); how is bei
 - **C, ask when it happens**: a change that leaves too few slots asks which runes stay active, once for every item it hit.
 - **now**: what #673 left, "Make active instead of ..." in each dormant rune's menu.
 
+Agreed so far (owner, 2026-12-24); the take itself is not final (A is the favourite):
+
+- **Notice** (`DormNotice.vue`): a change that leaves more runes dormant names the items and runes, with Show runes (a tab per
+  item when there are several). It stays until closed or used, and undo clears it. Not shown for the item whose Runes dialog is open.
+- **Files** (`runeFiles.js`): the saved character keeps one ordered list, active runes first, and no dormant flag. The
+  Pathbuilder export writes every rune in that order; `extraDamage` and `display` carry only the active ones. The Files
+  button on the demo bar (`?files=1`) shows both live, with what reading them back gives. The panel is not part of the design.
+
 ## Character library (decided, #695: take C with A's library page)
 
 How a user lands in the editor and moves between characters, following the lifecycle decision

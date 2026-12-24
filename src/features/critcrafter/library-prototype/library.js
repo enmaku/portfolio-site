@@ -2,6 +2,8 @@
 // In memory only. Nothing is written to IndexedDB or Firestore; "saved" is a flag on a toy entry.
 // Opening any character shows the editor prototype's toy wizard with that character's name (the toy store holds one wizard).
 import { reactive, computed } from 'vue'
+import { state } from '../editor-prototype/store.js'
+import { nativeItem } from '../dormancy-prototype/runeFiles.js' // #704: the open character's gear, runes in order
 
 const day = 864e5
 const ago = (ms) => Date.now() - ms
@@ -236,7 +238,7 @@ export function importFromDisk() {
 // Export to disk: downloads the character in CritCrafter's own format (#681). Prototype: a stub file with the list's fields.
 export function exportToDisk(id) {
   const c = lib.chars.find((x) => x.id === id); if (!c) return
-  const doc = { format: 'critcrafter-character', schemaVersion: 1, id: c.id, prototype: 'PROTOTYPE stub, not the real format', details: { name: c.name }, choices: { class: c.cls, level: c.level, ancestry: c.ancestry, heritage: c.heritage } }
+  const doc = { format: 'critcrafter-character', schemaVersion: 1, id: c.id, prototype: 'PROTOTYPE stub, not the real format', details: { name: c.name }, choices: { class: c.cls, level: c.level, ancestry: c.ancestry, heritage: c.heritage, ...(id === lib.openId ? { inventory: { items: state.gear.map(nativeItem) } } : {}) } }
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' }))
   a.download = `${c.name.replace(/[^\w\- ]+/g, '').trim() || 'character'}.critcrafter.json`

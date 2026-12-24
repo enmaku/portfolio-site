@@ -64,6 +64,7 @@ import LibDialogs from '../../features/critcrafter/library-prototype/LibDialogs.
 // #704 which runes go dormant: ?dorm=A|B|C|now, ?demo=one|two|lose|abp. Its bar replaces the library demo bar on this branch.
 import { dorm } from '../../features/critcrafter/dormancy-prototype/dorm.js'
 import DormAsk from '../../features/critcrafter/dormancy-prototype/DormAsk.vue'
+import DormNotice from '../../features/critcrafter/dormancy-prototype/DormNotice.vue'
 import DormSwitcher from '../../features/critcrafter/dormancy-prototype/DormSwitcher.vue'
 import { charName } from '../../features/critcrafter/choices-prototype/choices.js'
 const VAR = ['A', 'B', 'C', 'D']
@@ -209,6 +210,7 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     <LoadDialogB />
     <LibDialogs />
     <DormSwitcher />
+    <DormNotice />
     <DormAsk v-if="dorm.ask" :key="JSON.stringify(dorm.ask)" />
     <StepDialog v-if="state.picking || state.petChoice" />
     <RippleDialog />
