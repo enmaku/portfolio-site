@@ -401,8 +401,10 @@ Shared by all three takes (rules from the rune research, #672; toy numbers):
 
 - **Slots and dormancy**: property-rune slots = potency, or the ABP potency bonus under ABP (owner). Runes past the slot
   count stay etched and are **dormant**; the list's order says which (the first N are active), so the user picks by
-  reordering or "Make active instead of …". Only the highest copy of a rune counts (Flaming under Greater flaming is
-  "not counted"); Energy-resistant once per damage type, its type chosen in the picker.
+  reordering or "Make active instead of …". The same rune can be etched twice, but only the highest copy counts
+  (GM Core p. 225): Flaming under Greater flaming, or a second Flaming, is "not counted" (it still fills a slot). The
+  picker hides an exact duplicate behind Show ineligible. Energy-resistant counts once per damage type; its type is
+  chosen in the picker, which warns when the armor already resists that type.
 - **Adding**: Buy (pay the price), Craft (pay the price, etch it yourself; warned, not blocked, without magical
   crafting), Free. An upgrade costs the difference. Picker rules as everywhere: ineligible runes (level, rarity, usage
   such as thrown-only or not on clothing, already on it, can't afford) hidden behind Show ineligible.

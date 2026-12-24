@@ -37,13 +37,15 @@ export function propStatus(it, st) {
   const key = (x) => (x.def?.base || baseName(x.name)) + (x.def?.energy ? '|' + energyOf(x.name) : '')
   for (const x of out) {
     if (x.status !== 'active') continue
-    const better = out.find((y) => y !== x && y.status === 'active' && key(y) === key(x) && (y.def?.lvl || 0) > (x.def?.lvl || 0))
+    // A higher-level copy wins; between equal copies (Flaming twice) the first in the list applies.
+    const lv = (z) => z.def?.lvl || 0
+    const better = out.find((y) => y !== x && y.status === 'active' && key(y) === key(x) && (lv(y) > lv(x) || (lv(y) === lv(x) && y.i < x.i)))
     if (better) { x.status = 'outranked'; x.by = better.name }
   }
   return out
 }
 export const activeProps = (it, st) => propStatus(it, st).filter((x) => x.status === 'active')
-export const statusNote = (x) => (x.status === 'dormant' ? 'Dormant: no property-rune slot' : x.status === 'outranked' ? `Not counted: ${x.by} applies` : '')
+export const statusNote = (x) => (x.status === 'dormant' ? 'Dormant: no property-rune slot' : x.status === 'outranked' ? (x.by === x.name ? 'Not counted: a second copy of the same rune' : `Not counted: ${x.by} applies`) : '')
 
 /** Why a property rune can't go on this item ('' when it can). Usage lines are toy versions of Foundry's usage values. */
 export function usageWhy(it, r) {

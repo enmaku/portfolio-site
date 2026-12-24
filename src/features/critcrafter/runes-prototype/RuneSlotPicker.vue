@@ -64,7 +64,8 @@ function accept() {
         </q-item-section></q-item>
       </q-list>
       <q-card-section v-if="pick?.energy" class="q-py-sm"><div class="text-caption text-grey-5 q-mb-xs">Damage type, chosen when it is etched</div>
-        <q-btn-toggle v-model="energy" no-caps unelevated dense toggle-color="primary" color="grey-9" :options="ENERGY.map((e) => ({ label: e, value: e }))" /></q-card-section>
+        <q-btn-toggle v-model="energy" no-caps unelevated dense toggle-color="primary" color="grey-9" :options="ENERGY.map((e) => ({ label: e, value: e }))" />
+        <div v-if="energy && it.runes.props.some((x, i) => i !== p.idx && x.endsWith(`(${energy})`))" class="text-caption text-amber-4 q-mt-xs"><q-icon name="warning" /> Already resistant to {{ energy }} from this armor: only the higher copy counts.</div></q-card-section>
       <q-card-section v-if="how === 'craft' && !canCraftMagic()" class="q-py-none"><div class="text-caption text-amber-4"><q-icon name="warning" /> Etching runes needs magical crafting and the rune's formula; this character has neither. Allowed, and listed under Needs attention.</div></q-card-section>
       <q-card-actions class="q-px-md">
         <q-btn-toggle v-model="how" no-caps unelevated dense toggle-color="primary" color="grey-9" :options="HOW" />

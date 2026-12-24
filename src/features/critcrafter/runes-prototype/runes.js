@@ -129,7 +129,7 @@ export function choices(it, slot, idx, how) {
     if (x.value === current) why = 'On it now'
     else if (x.lvl > state.level) why = `Rune ${x.lvl}, above your level`
     else if (x.rarity && x.rarity !== 'common') why = 'Uncommon: needs access'
-    else if (slot === 'props' && !x.energy && r.props.some((p, i) => i !== idx && baseName(p) === x.name)) why = 'Already on this item'
+    else if (slot === 'props' && !x.energy && r.props.some((p, i) => i !== idx && baseName(p) === x.name)) why = 'Already on this item: a second copy would not count'
     else if (slot === 'props') why = usageWhy(it, x)
     if (!why && slot !== 'props' && current && x.value < current) why = 'Lower than the rune on it'
     if (!why && how !== 'free' && cost > coinsCp()) why = `Costs ${money(cost)}; you have ${money(coinsCp())}`
