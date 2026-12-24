@@ -7,13 +7,16 @@ import { state } from '../editor-prototype/store.js'
 import { statusOf, valNow } from './build.js'
 const ICON = { unmet: 'warning', unchecked: 'help', shaky: 'link', 'orphan-empty': 'link_off' }
 const COLOR = { unmet: 'warning', unchecked: 'warning', shaky: 'amber-3', 'orphan-empty': 'warning' }
+// The flash takes the same severity colour as the row's icon (an error status would be 'negative', red).
+const CSS = { warning: 'var(--q-warning)', negative: 'var(--q-negative)', 'amber-3': '#ffe082' }
 const items = computed(() => state.slots.filter((s) => ['unmet', 'unchecked', 'shaky', 'orphan-empty'].includes(statusOf(s))))
 function go(s) {
   const el = document.querySelector(`[data-plan-row="${s.id}"]`)
   if (!el) return
   el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  el.style.setProperty('--ep-flash-c', CSS[COLOR[statusOf(s)]] || 'var(--q-warning)')
   el.classList.remove('ep-attn-flash'); void el.offsetWidth; el.classList.add('ep-attn-flash')
-  setTimeout(() => el.classList.remove('ep-attn-flash'), 3300)
+  setTimeout(() => el.classList.remove('ep-attn-flash'), 1900)
 }
 </script>
 <template>
