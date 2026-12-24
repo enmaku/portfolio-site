@@ -17,7 +17,7 @@ const ICONS = { ok: 'check', acked: 'check', todo: 'radio_button_unchecked', unm
 const COLORS = { ok: 'positive', acked: 'grey-5', todo: 'grey-6', unmet: 'warning', unchecked: 'warning', shaky: 'amber-3', unsupported: 'info', 'orphan-empty': 'warning', dormant: 'grey-6' }
 // #675 take B: a small header above each rule's group of extra slots at a level.
 function groupHead(s) {
-  if (vs.variant !== 'B') return null
+  if (!['B', 'D'].includes(vs.variant)) return null
   const k = ruleOfSlot(s); if (!k) return null
   const at = state.slots.filter((x) => x.level === s.level)
   const prev = at[at.indexOf(s) - 1]

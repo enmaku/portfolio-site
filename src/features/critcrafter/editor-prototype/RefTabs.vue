@@ -20,7 +20,7 @@ import { cx, subDef, subVal } from '../choices-prototype/choices.js'
 import LearnedCard from '../choices-prototype/LearnedCard.vue'
 import DetailsTab from '../choices-prototype/DetailsTab.vue'
 import FeatSubInline from '../choices-prototype/FeatSubInline.vue'
-import { vs, RULES, ruleOfSlot, isDormant, rowTint } from '../variants-prototype/variants.js' // #675
+import { RULES, ruleOfSlot, isDormant, rowTint } from '../variants-prototype/variants.js' // #675
 const dormant = computed(() => state.slots.filter((s) => s.kind === 'feat' && s.value && s.level <= state.level && isDormant(s)))
 import { elsewhereTodos } from '../choices-prototype/choices.js'
 // #668: held and worn gear that isn't a weapon, armor or shield, under a closed-by-default expansion on each tab
@@ -90,7 +90,7 @@ const e = engine
         <q-list dense separator><q-item v-for="f in e.featList" :key="f.slot.id" clickable :style="rowTint(f.slot, false)" :class="{ 'ep-flash': cx.flash === 'sub' && subDef(f.slot) && !subVal(f.slot) }" @click="state.picking = f.slot.id"><q-item-section>{{ f.name || '— not selected —' }}<span v-if="cx.variant !== 'C' && subVal(f.slot)" class="text-grey-5 text-caption">{{ subVal(f.slot) }}</span><span v-else-if="cx.variant !== 'C' && subDef(f.slot)" class="text-warning text-caption">Choose a {{ subDef(f.slot).label.toLowerCase() }}</span></q-item-section>
           <q-item-section v-if="cx.variant === 'C' && subDef(f.slot)" side><FeatSubInline :feat-slot="f.slot" /></q-item-section>
           <q-item-section v-if="STATUS_TEXT[slotStatus(f.slot)] && slotStatus(f.slot) !== 'todo'" side><q-chip dense color="warning" text-color="black" icon="warning">{{ STATUS_TEXT[slotStatus(f.slot)] }}</q-chip></q-item-section>
-          <q-item-section side><q-chip dense outline :icon="ruleOfSlot(f.slot) && vs.variant !== 'D' ? RULES[ruleOfSlot(f.slot)].icon : undefined" :style="ruleOfSlot(f.slot) && vs.variant !== 'D' ? { color: RULES[ruleOfSlot(f.slot)].color } : {}">L{{ f.level }} {{ f.cat.replace('-', ' ') }}</q-chip></q-item-section></q-item></q-list>
+          <q-item-section side><q-chip dense outline :icon="ruleOfSlot(f.slot) ? RULES[ruleOfSlot(f.slot)].icon : undefined" :style="ruleOfSlot(f.slot) ? { color: RULES[ruleOfSlot(f.slot)].color } : {}">L{{ f.level }} {{ f.cat.replace('-', ' ') }}</q-chip></q-item-section></q-item></q-list>
         <!-- #675 take B: dormant picks are listed apart, not counted. -->
         <q-expansion-item v-if="dormant.length" dense icon="bedtime" header-class="text-grey-5" :label="`Dormant (${dormant.length}): their variant rule is off`" class="q-mt-sm">
           <q-list dense><q-item v-for="s in dormant" :key="s.id" clickable class="ep-dormant" :style="rowTint(s, true)" @click="state.picking = s.id"><q-item-section style="text-decoration:line-through">{{ s.value }}</q-item-section><q-item-section side><q-chip dense outline>L{{ s.level }} {{ s.cat.replace('-', ' ') }}</q-chip></q-item-section></q-item></q-list>

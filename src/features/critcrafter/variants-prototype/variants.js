@@ -6,7 +6,7 @@
 //      rule off makes filled picks dormant (greyed, not counted, not nagged); turning it back on restores them.
 //   C  nested: an extra slot is indented under its sibling slot; turning a rule off opens a dialog that asks what to do
 //      with each filled pick (move, keep flagged, remove), applied as one undo step.
-//   D  B with colour instead of words: no group header or rule icons; every row a rule affects (its slots and what they
+//   D  B plus colour: the same group header (rule name and icon), and every row a rule affects (its slots and what they
 //      grant) has a background tint in the rule's colour, in the planner and on the Feats tab. Dormant as in B.
 // Proficiency without Level is live in all three; its Breakdown line differs per take (A drops the Level line, B strikes
 // it through, C shows it at 0). Slot schedules follow the variant rules research (#674): Free Archetype at every even
