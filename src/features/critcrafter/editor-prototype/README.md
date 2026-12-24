@@ -441,7 +441,8 @@ Shared by all three takes (rules from the rune research, #672; toy numbers):
   is ever encumbered or over the maximum. Gear rows drop their Bulk subtitle too, and Not carried drops "doesn't count toward Bulk" (owner). A worn container's subtitle no
   longer says "worn" ("2.9 bulk (4 max) · first 2 free"): it is already under Worn and held. Turning No bulk tracking on turns Weightless coins off (one undo step), and its toggle is disabled (the reason in a tooltip, so
   the row keeps its height) until No bulk tracking goes off again. Neither is in the Pathbuilder
-  export (it has no flag for them); CritCrafter's own format carries them.
+  export (it has no flag for them); CritCrafter's own format carries them. Settings marks such rules with a red
+  struck-through "PB" pill by the name (tooltip: not included in Pathbuilder exports) instead of repeating a caption.
 
 The takes differ in the dialog:
 
