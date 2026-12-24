@@ -5,6 +5,7 @@
 // (GM Core character-affecting variant rules are inside the content boundary). Editor options below them are preferences
 // for the user, not per character and not undo steps.
 import { state } from './store.js'
+import NoPbPill from './NoPbPill.vue'
 import { setAbp } from '../gear-prototype/gear.js'
 // #675: Free Archetype, Ancestry Paragon and Proficiency without level are live (variants-prototype/variants.js).
 import { vs, setRule, dormantTake, RULES as VR } from '../variants-prototype/variants.js'
@@ -45,7 +46,7 @@ const fromImport = (k) => (state.variantsFromImport || []).includes(k)
           <q-list dark separator>
             <q-item v-for="r in RULES" :key="r.key" tag="label" :class="r.live ? '' : 'ep-setting--soon'">
               <q-item-section>
-                <q-item-label class="row items-center no-wrap"><span v-if="vs.variant === 'D' && VR[r.key]" class="q-mr-sm" :style="{ width: '14px', height: '14px', borderRadius: '3px', background: VR[r.key].color + '80', display: 'inline-block' }" />{{ r.name }}<q-badge v-if="r.flag === null" rounded color="red-8" text-color="white" class="q-ml-sm ep-nopb"><q-icon name="block" size="13px" class="q-mr-xs ep-nopb-icon" />PB<q-tooltip>Not included in Pathbuilder exports: Pathbuilder has no setting for it.</q-tooltip></q-badge><q-badge v-if="!r.live" outline color="grey-6" class="q-ml-sm" label="Placeholder" /></q-item-label>
+                <q-item-label class="row items-center no-wrap"><span v-if="vs.variant === 'D' && VR[r.key]" class="q-mr-sm" :style="{ width: '14px', height: '14px', borderRadius: '3px', background: VR[r.key].color + '80', display: 'inline-block' }" />{{ r.name }}<NoPbPill v-if="r.flag === null" /><q-badge v-if="!r.live" outline color="grey-6" class="q-ml-sm" label="Placeholder" /></q-item-label>
                 <q-item-label caption class="text-grey-5">{{ r.text }}</q-item-label>
                 <q-item-label v-if="fromImport(r.key)" caption class="text-info">Turned on by the import: the Pathbuilder export has {{ VR[r.key].name }} slots.</q-item-label>
                 <q-item-label v-if="!on(r) && VR[r.key] && kept(r.key)" caption :class="dormantTake() ? 'text-grey-4' : 'text-warning'">{{ kept(r.key) }} pick{{ kept(r.key) > 1 ? 's' : '' }} {{ dormantTake() ? 'dormant: turn it back on to use them again' : 'kept and flagged in Needs attention' }}</q-item-label>
@@ -68,7 +69,7 @@ const fromImport = (k) => (state.variantsFromImport || []).includes(k)
           <q-list dark separator>
             <q-item tag="label">
               <q-item-section>
-                <q-item-label class="row items-center no-wrap">Attach spells to any item<q-badge rounded color="red-8" text-color="white" class="q-ml-sm ep-nopb"><q-icon name="block" size="13px" class="q-mr-xs ep-nopb-icon" />PB<q-tooltip>Not included in Pathbuilder exports: Pathbuilder has no setting for it.</q-tooltip></q-badge></q-item-label>
+                <q-item-label class="row items-center no-wrap">Attach spells to any item<NoPbPill /></q-item-label>
                 <q-item-label caption class="text-grey-5">Adds Attach spells to each item's … menu on the Gear tab, to turn any item into a staff or wand. Staves and wands from the rules, and items that already have spells attached, work either way.</q-item-label>
               </q-item-section>
               <q-item-section side top><q-toggle v-model="state.options.attachSpells" color="teal" /></q-item-section>
@@ -79,9 +80,3 @@ const fromImport = (k) => (state.variantsFromImport || []).includes(k)
     </q-card>
   </q-dialog>
 </template>
-<style scoped>
-/* #673: a "no" symbol and "PB" pill on settings that the Pathbuilder export can't carry. */
-.ep-nopb { font-weight: 700; cursor: help; }
-/* Material Icons has one weight, so a thin stroke thickens the glyph. */
-.ep-nopb-icon { -webkit-text-stroke: 0.9px currentColor; }
-</style>
