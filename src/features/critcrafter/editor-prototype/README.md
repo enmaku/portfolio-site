@@ -438,7 +438,8 @@ Shared by all three takes (rules from the rune research, #672; toy numbers):
   Enter sets the value at once and leaves the box.
 - **Bulk house rules (owner)**: two more rules in Settings, both off by default and per character like the others.
   *Weightless coins*: coins count no Bulk. *No carrying limit*: the summary's Bulk bar and total go away entirely, and nothing
-  is ever encumbered or over the maximum (items still show their own Bulk). Neither is in the Pathbuilder
+  is ever encumbered or over the maximum. Gear rows drop their Bulk subtitle too, and Not carried drops "doesn't count toward Bulk" (owner). A worn container's subtitle no
+  longer says "worn" ("2.9 bulk (4 max) · first 2 free"): it is already under Worn and held. Neither is in the Pathbuilder
   export (it has no flag for them); CritCrafter's own format carries them.
 
 The takes differ in the dialog:
