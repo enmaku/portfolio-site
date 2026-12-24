@@ -12,9 +12,9 @@ _Avoid_: Calling the mobile viewer a character builder or editor (that is the **
 
 ### Character viewer
 
-The CritCrafter surface that renders one **CritCrafter sheet** plus **table state**. Does no rules lookup and no derived-stat math beyond recombining sheet numbers with **table state** (live AC, hands limit, HP, rests).
+The mobile CritCrafter surface that renders one **CritCrafter sheet** plus **table state**, for **Pathbuilder exports** only. A mobile-friendly version of the **Desktop editor** will later replace it; until then it gets bug fixes only. Does no rules lookup and no derived-stat math beyond recombining sheet numbers with **table state** (live AC, hands limit, HP, rests).
 
-_Avoid_: Computing bonuses client-side; offline or PWA caching in v1.
+_Avoid_: Using it for an **Editor character** (a **Viewer link** opens the **Desktop editor**); computing bonuses client-side; offline or PWA caching in v1.
 
 ### Desktop editor
 
@@ -46,9 +46,15 @@ A delta on one named stat on an **Editor character**, with an optional note, app
 
 ### Share key
 
-The random key (at least 128 bits, stable for the character's lifetime, regenerable) of a **Cloud character**. Every cloud character is always published at its last saved values; the key is what makes it readable, as `/projects/critcrafter?c=<key>`. Only a **Cloud character** has one; a **Browser character** must move to the cloud before it can be shared. Deleting the character deletes its share document.
+The random key (at least 128 bits, stable for the character's lifetime, regenerable) of a **Cloud character**. Every cloud character is always published at its last saved values; the key is what makes it readable, through its **Viewer link**. Only a **Cloud character** has one; a **Browser character** must move to the cloud before it can be shared. Deleting the character deletes its share document.
 
 _Avoid_: "Publish" or "unpublish" as user actions; confusing it with the **Pathbuilder id** (`?id=`).
+
+### Viewer link
+
+The address that shares a **Cloud character**: `/projects/critcrafter/view/<share key>`. Opens the character read-only in the **Desktop editor**, always at its last saved choices and computed with the current **Rules bundle**. A visitor can only save a copy. Carries no **table state** and nothing about the owner's account.
+
+_Avoid_: `?c=`; assuming it opens the **Character viewer**.
 
 ### Unsupported entry
 
@@ -158,13 +164,13 @@ _Avoid_: "Level-up" (the companion's level just follows the character's).
 
 ### Table state
 
-What changes while playing a character, as opposed to what the character is: spell slot and focus usage, consumed counts, equip toggles, shield raised, current HP, temp HP and shield HP, and each **pet**'s own current HP and temp HP (an eidolon has none: it shares the character's pool). Kept as deltas over the sheet and clamped to its maxima; never part of an **Editor character** or an export. The shipped v1 **character viewer** keeps it per device, without **Conditions**. Planned with the **Desktop editor**: both surfaces track it, **Conditions** are included, and it syncs privately to the owner's account for a **Cloud character** (it stays in the browser for a **Browser character**), never through the **Share key**. Slot use is counted per rank of a **spellcasting source**, not per spell; which spells are prepared (including heightened and repeat preparations) is build data on the **Editor character**, not table state.
+What changes while playing a character, as opposed to what the character is: spell slot and focus usage, consumed counts, equip toggles, shield raised, current HP, temp HP and shield HP, and each **pet**'s own current HP and temp HP (an eidolon has none: it shares the character's pool). Kept as deltas over the sheet and clamped to its maxima; never part of an **Editor character** or an export. The shipped v1 **character viewer** keeps it per device, without **Conditions**. Planned with the **Desktop editor**: the editor tracks it too, with **Conditions**, and it syncs privately to the owner's account for a **Cloud character** (it stays in the browser for a **Browser character**), never through the **Share key**. Slot use is counted per rank of a **spellcasting source**, not per spell; which spells are prepared (including heightened and repeat preparations) is build data on the **Editor character**, not table state.
 
 _Avoid_: Treating stored state as the source of truth over the sheet; per-day ability tracking.
 
 ### Condition
 
-Planned with the **Desktop editor**, for both it and the **character viewer**: a Player Core condition (frightened, drained, off-guard, ...), with its value where it has one, applied to a character or to a **pet** with its own stats. Part of **table state**. Changes by itself only through a **rest**. In the **Desktop editor**, one without a value is lowered away like a valued one at 1: the − on its pill removes it.
+Planned with the **Desktop editor** (never added to the **character viewer**): a Player Core condition (frightened, drained, off-guard, ...), with its value where it has one, applied to a character or to a **pet** with its own stats. Part of **table state**. Changes by itself only through a **rest**. In the **Desktop editor**, one without a value is lowered away like a valued one at 1: the − on its pill removes it.
 
 _Avoid_: Calling a situational bonus or an **Override** a condition; turn tracking.
 
