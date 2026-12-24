@@ -1,6 +1,6 @@
 <script setup>
-// PROTOTYPE (#668). Bulk against the limits, coins (an input per denomination), invested count, and a chip when automatic bonus progression
-// is on (the switch itself is in Settings). Shared by the three Gear tab takes; `inline` lays it out as one footer row (take C).
+// PROTOTYPE (#668). Bulk against the limits, coins (an input per denomination) and invested count. No automatic bonus progression chip
+// here (owner, #673: it forced the Gear tab wider than its column); the switch is in Settings. Shared by the three Gear tab takes; `inline` lays it out as one footer row (take C).
 import { state } from '../editor-prototype/store.js'
 import { bulk, encumbered, overMax, investedCount, INVEST_LIMIT, setCoins } from './gear.js'
 defineProps({ inline: Boolean })
@@ -40,7 +40,6 @@ const setCoin = (k, v) => { const n = Math.max(0, Math.floor(+v || 0)); if (n !=
           <q-tooltip>{{ k.name }}</q-tooltip>
         </label>
       </div>
-      <q-chip v-if="state.abp" clickable dense icon="trending_up" color="teal-9" text-color="white" @click="state.settingsOpen = true">Automatic bonus progression<q-tooltip>Variant rule on for this character. Click to open Settings.</q-tooltip></q-chip>
       <q-space />
       <q-chip icon="diamond" :color="investedCount() > INVEST_LIMIT ? 'warning' : 'grey-9'" :text-color="investedCount() > INVEST_LIMIT ? 'black' : 'white'">{{ investedCount() }}/{{ INVEST_LIMIT }} invested<q-tooltip>You can invest up to 10 items a day.</q-tooltip></q-chip>
     </div>
