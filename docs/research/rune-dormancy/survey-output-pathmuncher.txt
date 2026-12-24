@@ -1,0 +1,16 @@
+# Pathmuncher 0a049efcd20c4eb875d3ef57e27d24cc21a795bb, tests/fixtures/pathbuilder (261 files)
+files: 261
+  armor items: 10
+  armor with property runes: 1
+  exports: 261
+  weapons items: 9
+
+(kind, pot, number of property runes): count
+  ('armor', 0, 0): 7
+  ('armor', 0, 1): 1
+  ('armor', 1, 0): 2
+  ('weapons', 0, 0): 7
+  ('weapons', 1, 0): 2
+
+items with more property runes than pot: 1
+   ('jack-necromancer9.json', 'armor', 'Steel Shield', 0, ['Reinforcing (Lesser)'])

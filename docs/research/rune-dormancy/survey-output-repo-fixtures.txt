@@ -1,0 +1,16 @@
+# portfolio-site origin/main a7e0f96, docs/critcrafter/fixtures/pathbuilder-exports (includes 2 .answers.json files)
+files: 28
+  armor items: 8
+  armor with property runes: 2
+  exports: 28
+  weapons items: 17
+  weapons with property runes: 2
+
+(kind, pot, number of property runes): count
+  ('armor', 0, 0): 6
+  ('armor', 1, 1): 2
+  ('weapons', 0, 0): 14
+  ('weapons', 1, 0): 1
+  ('weapons', 1, 1): 2
+
+items with more property runes than pot: 0
