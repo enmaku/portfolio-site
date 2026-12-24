@@ -121,3 +121,5 @@
 .q-drawer .q-item { padding-top: 5px; padding-bottom: 5px; }
 .ep-plan > .q-px-sm { padding-top: 10px !important; padding-bottom: 6px !important; }
 .ep-plan > .text-caption { padding-top: 6px !important; padding-bottom: 2px; }
+/* #675: the same hairline above a variant group header when a row sits above it */
+.ep-plan > .q-item + .text-caption { border-top: 1px solid rgba(255, 255, 255, .08); }
