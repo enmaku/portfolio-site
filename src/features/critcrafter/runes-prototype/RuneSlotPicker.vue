@@ -10,6 +10,7 @@ import { state } from '../editor-prototype/store.js'
 import { money, ENERGY } from '../gear-prototype/gearData.js'
 import { fullName, coinsCp } from '../gear-prototype/gear.js'
 import { kindOf, isSpecific } from './runeRules.js'
+import RuneTags from './RuneTags.vue'
 import { rs, find, choices, etch, transfer, runeName } from './runes.js'
 const p = rs.pick
 const it = computed(() => find(p.uid))
@@ -24,7 +25,7 @@ const title = { pot: 'Potency rune', str: k === 'weapon' ? 'Striking rune' : 'Re
 const all = computed(() => choices(it.value, p.slot, p.idx, how.value))
 const list = computed(() => all.value.filter((r) => (showBad.value || !r.why) && (!q.value || r.name.toLowerCase().includes(q.value.toLowerCase()))))
 // Everything hidden only because of coins: say so (Give for free and Show ineligible are right there; no shortcut buttons, owner).
-const unaffordable = computed(() => how.value !== 'free' && !list.value.length && all.value.some((r) => r.why.startsWith('Costs')))
+const unaffordable = computed(() => how.value !== 'free' && !list.value.length && all.value.some((r) => r.struck.cost))
 const pick = computed(() => all.value.find((r) => r.value === staged.value))
 const value = computed(() => (pick.value?.energy ? (energy.value ? `${pick.value.name} (${energy.value})` : null) : staged.value))
 // Runes waiting in runestones: moving one out is free (the stone is destroyed).
@@ -56,10 +57,10 @@ function accept() {
           <q-item-section><q-item-label>{{ runeName(k, p.slot, g.stone.value) }}</q-item-label><q-item-label caption>In a runestone you carry: moving it out is free, and the stone is destroyed.</q-item-label></q-item-section>
           <q-item-section side>free</q-item-section>
         </q-item>
-        <q-item v-for="r in list" :key="r.value" clickable :active="staged === r.value" active-class="bg-primary text-white" @click="staged = r.value; energy = null" @dblclick="staged = r.value; !r.energy && accept()">
-          <q-item-section><q-item-label>{{ r.name }}</q-item-label><q-item-label caption :class="staged === r.value ? 'text-white' : r.why ? 'text-warning' : 'text-grey-6'">{{ r.why || r.fx || '' }}</q-item-label></q-item-section>
-          <q-item-section side :class="staged === r.value ? 'text-white' : ''"><div class="text-right"><span :style="free ? 'text-decoration:line-through' : ''">{{ money(r.cost) }}</span><div v-if="r.cost !== r.price" class="text-caption">upgrade, price {{ money(r.price) }}</div></div></q-item-section>
-          <q-item-section side><q-badge color="blue-grey-8" :label="r.lvl" :style="r.lvl > state.level ? 'text-decoration:line-through' : ''" /></q-item-section>
+        <q-item v-for="r in list" :key="r.value" :clickable="!r.current" :active="staged === r.value" active-class="bg-primary text-white" @click="!r.current && (staged = r.value, energy = null)" @dblclick="!r.current && (staged = r.value, !r.energy && accept())">
+          <q-item-section><q-item-label><span :style="r.struck.name ? 'text-decoration:line-through' : ''">{{ r.name }}</span><RuneTags :r="r" /></q-item-label><q-item-label caption :class="staged === r.value ? 'text-white' : r.why ? 'text-warning' : 'text-grey-6'">{{ r.why || r.fx || '' }}</q-item-label></q-item-section>
+          <q-item-section side :class="staged === r.value ? 'text-white' : ''"><div class="text-right"><span :style="free || r.struck.cost ? 'text-decoration:line-through' : ''">{{ money(r.cost) }}</span><div v-if="r.cost !== r.price" class="text-caption">upgrade, price {{ money(r.price) }}</div></div></q-item-section>
+          <q-item-section side><q-badge color="blue-grey-8" :label="r.lvl" :style="r.struck.level ? 'text-decoration:line-through' : ''" /></q-item-section>
         </q-item>
         <q-item v-if="!list.length && !stones.length"><q-item-section class="text-grey-6">
           {{ unaffordable ? `Nothing you can afford: you have ${money(coinsCp())}.` : 'Nothing eligible.' }}

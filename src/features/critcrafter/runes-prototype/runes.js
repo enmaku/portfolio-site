@@ -112,22 +112,27 @@ export function toStone(it, slot, idx, { free = false } = {}) {
   return label
 }
 
-/** Pick list for one slot. Ineligible entries carry `why` and are hidden by the picker until "Show ineligible". */
+/** Pick list for one slot. Every reason a rune would be refused is collected (`whys`, each with the part of the row it
+ * strikes: level, cost, rarity, usage or name); `why` joins them for the caption, and a rune with any is hidden by the
+ * picker until "Show ineligible". "On it now" is not a refusal: `current` marks the rune already in the slot. */
 export function choices(it, slot, idx, how) {
   const k = kindOf(it); const r = ensure(it)
   const src = slot === 'props' ? RUNES[k].props.map((x) => ({ ...x, value: x.name })) : RUNES[k][slot].map((x, i) => (x ? { ...x, value: i } : null)).filter(Boolean)
   const current = slot === 'props' ? (idx != null ? r.props[idx] : null) : r[slot]
   return src.map((x) => {
-    let why = ''
     const cost = etchCost(it, slot, x.value, idx).cp
-    if (x.value === current) why = 'On it now'
-    else if (x.lvl > state.level) why = `Rune ${x.lvl}, above your level`
-    else if (x.rarity && x.rarity !== 'common') why = 'Uncommon: needs access'
-    else if (slot === 'props' && !x.energy && r.props.some((p, i) => i !== idx && baseName(p) === x.name)) why = 'Already on this item: a second copy would not count'
-    else if (slot === 'props') why = usageWhy(it, x)
-    if (!why && slot !== 'props' && current && x.value < current) why = 'Lower than the rune on it'
-    if (!why && how !== 'free' && cost > coinsCp()) why = `Costs ${money(cost)}; you have ${money(coinsCp())}`
-    return { ...x, cost, why }
+    const whys = []
+    if (x.value !== current) {
+      if (x.lvl > state.level) whys.push({ k: 'level', text: `Rune ${x.lvl}, above your level` })
+      if (x.rarity && x.rarity !== 'common') whys.push({ k: 'rarity', text: `${x.rarity[0].toUpperCase() + x.rarity.slice(1)}: needs access` })
+      if (slot === 'props' && !x.energy && r.props.some((p, i) => i !== idx && baseName(p) === x.name)) whys.push({ k: 'name', text: 'Already on this item: a second copy would not count' })
+      const u = slot === 'props' ? usageWhy(it, x) : ''
+      if (u) whys.push({ k: 'usage', text: u })
+      if (slot !== 'props' && current && x.value < current) whys.push({ k: 'name', text: 'Lower than the rune on it' })
+      if (how !== 'free' && cost > coinsCp()) whys.push({ k: 'cost', text: `Costs ${money(cost)}; you have ${money(coinsCp())}` })
+    }
+    const struck = Object.fromEntries(whys.map((w) => [w.k, true]))
+    return { ...x, cost, whys, struck, why: whys.map((w) => w.text).join(' · '), current: x.value === current }
   })
 }
 

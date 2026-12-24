@@ -10,6 +10,7 @@ import { fullName, whereText } from '../gear-prototype/gear.js'
 import { kindOf, slotCount, propStatus, statusNote, FUND, runeDef, usageWhy, isSpecific } from './runeRules.js'
 import { rs, fundFx, removeRune, transfer, fee, runeName, choices, etch, targetsFor } from './runes.js'
 import AbpBand from './AbpBand.vue'
+import RuneTags from './RuneTags.vue'
 const props = defineProps({ it: { type: Object, required: true } })
 const k = computed(() => kindOf(props.it))
 const other = ref(rs.bench || 'catalogue')
@@ -62,8 +63,8 @@ function run(p) { transfer(p.fromG, p.a.slot, p.a.idx, p.toG, { swapIdx: p.b?.sl
 const cat = computed(() => {
   if (right.value) return []
   const out = []
-  for (const [slot, label] of FUND[k.value]) if (!(state.abp && k.value !== 'shield')) { const all = choices(props.it, slot, null, how.value); out.push({ head: label + ' rune', poor: all.some((x) => x.why.startsWith('Costs')), list: all.filter((x) => showBad.value || !x.why).map((x) => ({ ...x, slot })) }) }
-  if (k.value !== 'shield') { const all = choices(props.it, 'props', null, how.value); out.push({ head: 'Property runes', poor: all.some((x) => x.why.startsWith('Costs')), list: all.filter((x) => showBad.value || !x.why).map((x) => ({ ...x, slot: 'props' })) }) }
+  for (const [slot, label] of FUND[k.value]) if (!(state.abp && k.value !== 'shield')) { const all = choices(props.it, slot, null, how.value); out.push({ head: label + ' rune', poor: all.some((x) => x.struck.cost), list: all.filter((x) => showBad.value || !x.why).map((x) => ({ ...x, slot })) }) }
+  if (k.value !== 'shield') { const all = choices(props.it, 'props', null, how.value); out.push({ head: 'Property runes', poor: all.some((x) => x.struck.cost), list: all.filter((x) => showBad.value || !x.why).map((x) => ({ ...x, slot: 'props' })) }) }
   return out
 })
 function buy(x) { if (x.energy) { rs.pick = { uid: props.it.uid, slot: 'props', idx: null, how: how.value }; return } etch(props.it, x.slot, x.value, how.value, null) }
@@ -113,9 +114,9 @@ function buy(x) { if (x.energy) { rs.pick = { uid: props.it.uid, slot: 'props', 
             <template v-for="sec in cat" :key="sec.head">
               <div class="text-caption text-grey-5 q-mt-sm">{{ sec.head }}</div>
               <div v-for="x in sec.list" :key="sec.head + x.value" class="rn-row row items-center no-wrap">
-                <q-btn flat dense no-caps color="primary" icon="west" :disable="!!x.why" class="q-mr-xs" @click="buy(x)"><q-tooltip>{{ how === 'free' ? 'Add' : 'Buy and etch' }}</q-tooltip></q-btn>
-                <div class="col"><div>{{ x.name }} <q-badge color="blue-grey-8" :label="x.lvl" class="q-ml-xs" :style="x.lvl > state.level ? 'text-decoration:line-through' : ''" /></div><div class="text-caption ellipsis" :class="x.why ? 'text-warning' : 'text-grey-6'">{{ x.why || x.fx }}</div></div>
-                <div class="text-caption q-ml-sm" :style="how === 'free' ? 'text-decoration:line-through' : ''">{{ money(x.cost) }}</div>
+                <q-btn flat dense no-caps color="primary" icon="west" :disable="!!x.why || x.current" class="q-mr-xs" @click="buy(x)"><q-tooltip>{{ how === 'free' ? 'Add' : 'Buy and etch' }}</q-tooltip></q-btn>
+                <div class="col"><div><span :style="x.struck.name ? 'text-decoration:line-through' : ''">{{ x.name }}</span><RuneTags :r="x" /> <q-badge color="blue-grey-8" :label="x.lvl" class="q-ml-xs" :style="x.struck.level ? 'text-decoration:line-through' : ''" /></div><div class="text-caption ellipsis" :class="x.why ? 'text-warning' : 'text-grey-6'">{{ x.why || x.fx }}</div></div>
+                <div class="text-caption q-ml-sm" :style="how === 'free' || x.struck.cost ? 'text-decoration:line-through' : ''">{{ money(x.cost) }}</div>
               </div>
               <div v-if="!sec.list.length" class="text-caption text-grey-6">{{ sec.poor && how !== 'free' ? 'Nothing you can afford.' : 'Nothing eligible.' }}</div>
             </template>
