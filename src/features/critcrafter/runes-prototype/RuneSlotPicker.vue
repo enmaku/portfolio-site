@@ -21,7 +21,7 @@ const q = ref('')
 const title = { pot: 'Potency rune', str: k === 'weapon' ? 'Striking rune' : 'Resilient rune', reinf: 'Reinforcing rune', props: 'Property rune' }[p.slot]
 const all = computed(() => choices(it.value, p.slot, p.idx, how.value))
 const list = computed(() => all.value.filter((r) => (showBad.value || !r.why) && (!q.value || r.name.toLowerCase().includes(q.value.toLowerCase()))))
-// Everything hidden only because of coins: say so, and offer Free in one click.
+// Everything hidden only because of coins: say so (the Free toggle and Show ineligible are right there; no shortcut buttons, owner).
 const unaffordable = computed(() => how.value !== 'free' && !list.value.length && all.value.some((r) => r.why.startsWith('Costs')))
 const pick = computed(() => all.value.find((r) => r.value === staged.value))
 const value = computed(() => (pick.value?.energy ? (energy.value ? `${pick.value.name} (${energy.value})` : null) : staged.value))
@@ -59,8 +59,7 @@ function accept() {
           <q-item-section side><q-badge color="blue-grey-8" :label="r.lvl" /></q-item-section>
         </q-item>
         <q-item v-if="!list.length && !stones.length"><q-item-section class="text-grey-6">
-          <div>{{ unaffordable ? `Nothing you can afford to buy: you have ${money(coinsCp())}.` : 'Nothing eligible.' }}</div>
-          <div class="row q-gutter-sm q-mt-xs"><q-btn v-if="unaffordable" outline dense no-caps color="primary" label="Add it free instead" @click="how = 'free'" /><q-btn outline dense no-caps color="primary" label="Show ineligible" @click="showBad = true" /></div>
+          {{ unaffordable ? `Nothing you can afford to buy: you have ${money(coinsCp())}.` : 'Nothing eligible.' }}
         </q-item-section></q-item>
       </q-list>
       <q-card-section v-if="pick?.energy" class="q-py-sm"><div class="text-caption text-grey-5 q-mb-xs">Damage type, chosen when it is etched</div>
