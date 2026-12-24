@@ -406,7 +406,7 @@ Shared by all three takes (rules from the rune research, #672; toy numbers):
   picker hides an exact duplicate behind Show ineligible. Energy-resistant counts once per damage type; its type is
   chosen in the picker, which warns when the armor already resists that type.
 - **Adding**: bought at its price, or with **Give for free** on (a toggle beside Show ineligible, under the search bar),
-  added without paying. No Craft option (owner): players who craft runes give them to themselves and do their own gold
+  added without paying (prices stay listed, struck through). No Craft option (owner): players who craft runes give them to themselves and do their own gold
   accounting, since crafting costs anywhere from half to full price depending on downtime. An upgrade costs the difference. Picker rules as everywhere: ineligible runes (level, rarity, usage
   such as thrown-only or not on clothing, already on it, can't afford) hidden behind Show ineligible.
 - **Moving**: to another item of the same kind, like for like (a fundamental swaps with the same fundamental; a property

@@ -115,7 +115,7 @@ function buy(x) { if (x.energy) { rs.pick = { uid: props.it.uid, slot: 'props', 
               <div v-for="x in sec.list" :key="sec.head + x.value" class="rn-row row items-center no-wrap">
                 <q-btn flat dense no-caps color="primary" icon="west" :disable="!!x.why" class="q-mr-xs" @click="buy(x)"><q-tooltip>{{ how === 'free' ? 'Add' : 'Buy and etch' }}</q-tooltip></q-btn>
                 <div class="col"><div>{{ x.name }} <q-badge color="blue-grey-8" :label="x.lvl" class="q-ml-xs" /></div><div class="text-caption ellipsis" :class="x.why ? 'text-warning' : 'text-grey-6'">{{ x.why || x.fx }}</div></div>
-                <div class="text-caption q-ml-sm">{{ how === 'free' ? 'free' : money(x.cost) }}</div>
+                <div class="text-caption q-ml-sm" :style="how === 'free' ? 'text-decoration:line-through' : ''">{{ money(x.cost) }}</div>
               </div>
               <div v-if="!sec.list.length" class="text-caption text-grey-6">{{ sec.poor && how !== 'free' ? 'Nothing you can afford.' : 'Nothing eligible.' }}</div>
             </template>
