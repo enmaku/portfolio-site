@@ -7,7 +7,7 @@
 import { state } from './store.js'
 import { setAbp } from '../gear-prototype/gear.js'
 // #675: Free Archetype, Ancestry Paragon and Proficiency without level are live (variants-prototype/variants.js).
-import { vs, setRule, RULES as VR } from '../variants-prototype/variants.js'
+import { vs, setRule, dormantTake, RULES as VR } from '../variants-prototype/variants.js'
 const RULES = [
   { key: 'abp', name: 'Automatic bonus progression', flag: 'abp', live: true,
     text: 'Potency, striking and resilient runes go away; their bonuses come with level instead. Property rune slots equal the automatic potency bonus.' },
@@ -38,10 +38,10 @@ const fromImport = (k) => (state.variantsFromImport || []).includes(k)
           <q-list dark separator>
             <q-item v-for="r in RULES" :key="r.key" tag="label" :class="r.live ? '' : 'ep-setting--soon'">
               <q-item-section>
-                <q-item-label class="row items-center no-wrap">{{ r.name }}<q-badge v-if="!r.live" outline color="grey-6" class="q-ml-sm" label="Placeholder" /></q-item-label>
+                <q-item-label class="row items-center no-wrap"><span v-if="vs.variant === 'D' && VR[r.key]" class="q-mr-sm" :style="{ width: '14px', height: '14px', borderRadius: '3px', background: VR[r.key].color + '80', display: 'inline-block' }" />{{ r.name }}<q-badge v-if="!r.live" outline color="grey-6" class="q-ml-sm" label="Placeholder" /></q-item-label>
                 <q-item-label caption class="text-grey-5">{{ r.text }}</q-item-label>
                 <q-item-label v-if="fromImport(r.key)" caption class="text-info">Turned on by the import: the Pathbuilder export has {{ VR[r.key].name }} slots.</q-item-label>
-                <q-item-label v-if="!on(r) && VR[r.key] && kept(r.key)" caption :class="vs.variant === 'B' ? 'text-grey-4' : 'text-warning'">{{ kept(r.key) }} pick{{ kept(r.key) > 1 ? 's' : '' }} {{ vs.variant === 'B' ? 'dormant: turn it back on to use them again' : 'kept and flagged in Needs attention' }}</q-item-label>
+                <q-item-label v-if="!on(r) && VR[r.key] && kept(r.key)" caption :class="dormantTake() ? 'text-grey-4' : 'text-warning'">{{ kept(r.key) }} pick{{ kept(r.key) > 1 ? 's' : '' }} {{ dormantTake() ? 'dormant: turn it back on to use them again' : 'kept and flagged in Needs attention' }}</q-item-label>
                 <div v-if="r.key === 'pwl' && on(r)" class="row items-center no-wrap q-mt-xs" @click.stop.prevent>
                   <span class="text-caption text-grey-5 q-mr-sm">Untrained</span>
                   <q-btn-toggle v-model="vs.untrained" dense no-caps unelevated size="sm" toggle-color="teal" color="grey-9" :options="[{ label: '−2 (GM Core)', value: -2 }, { label: '+0 (as Pathbuilder)', value: 0 }]" />

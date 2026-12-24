@@ -6,6 +6,8 @@
 //      rule off makes filled picks dormant (greyed, not counted, not nagged); turning it back on restores them.
 //   C  nested: an extra slot is indented under its sibling slot; turning a rule off opens a dialog that asks what to do
 //      with each filled pick (move, keep flagged, remove), applied as one undo step.
+//   D  B with colour instead of words: no group header or rule icons; every row a rule affects (its slots and what they
+//      grant) has a background tint in the rule's colour, in the planner and on the Feats tab. Dormant as in B.
 // Proficiency without Level is live in all three; its Breakdown line differs per take (A drops the Level line, B strikes
 // it through, C shows it at 0). Slot schedules follow the variant rules research (#674): Free Archetype at every even
 // level (GM Core p. 84), Ancestry Paragon at 1 and every odd level (Gamemastery Guide p. 192, legacy, OGL), which adds
@@ -22,12 +24,23 @@ export const RULES = {
     levels: [1, 3, 7, 11, 15, 19], id: (L) => 'ap' + L },
 }
 export const ruleOfSlot = (s) => (s?.id?.match(/^fa\d+$/) ? 'freeArchetype' : s?.id?.match(/^ap\d+$/) ? 'ancestryParagon' : null)
+// Takes B and D keep picks dormant when their rule is off and group the extra slots at the end of the level.
+export const dormantTake = () => ['B', 'D'].includes(vs.variant)
+// Take D: the rule a row belongs to (its own, or that of the slot that granted it), and its background tint.
+export function rowRule(s) {
+  if (!s) return null
+  return ruleOfSlot(s) || (s.grantedBy ? rowRule(state.slots.find((x) => x.id === s.grantedBy)) : null)
+}
+export function rowTint(s, dormant) {
+  const k = vs.variant === 'D' && rowRule(s)
+  return k ? { background: RULES[k].color + (dormant ? '33' : '47') } : null
+}
 export const ruleOfCat = (cat) => Object.keys(RULES).find((k) => RULES[k].cat === cat) || null
 
 // The label a variant slot gets in each take.
 export function slotLabel(key) {
   const r = RULES[key]
-  if (vs.variant === 'B') return key === 'freeArchetype' ? 'Archetype feat' : 'Ancestry feat'
+  if (dormantTake()) return key === 'freeArchetype' ? 'Archetype feat' : 'Ancestry feat'
   if (vs.variant === 'C') return r.name
   return key === 'freeArchetype' ? 'Free Archetype feat' : 'Ancestry feat (Ancestry Paragon)'
 }
@@ -35,7 +48,7 @@ export function slotLabel(key) {
 const byId = (id) => state.slots.find((s) => s.id === id)
 // Dormant (take B): the rule is off and the slot still holds a pick; also anything a dormant pick grants.
 export function isDormant(s) {
-  if (vs.variant !== 'B' || !s) return false
+  if (!dormantTake() || !s) return false
   if (s.offBy) return true
   return s.grantedBy ? isDormant(byId(s.grantedBy)) : false
 }
@@ -92,8 +105,8 @@ export function setRule(key, on, { fromDialog = false } = {}) {
   const kept = state.slots.filter((s) => ruleOfSlot(s) === key && s.value)
   const caption = on
     ? [now.length ? `${now.length} new slot${now.length > 1 ? 's' : ''} to fill (level ${now.map((s) => s.level).join(', ')})` : '', added.length - now.length ? `${added.length - now.length} planned` : '', kept.length ? `${kept.length} kept pick${kept.length > 1 ? 's' : ''} back in use` : ''].filter(Boolean).join(' · ')
-    : kept.length ? (vs.variant === 'B' ? `${kept.length} pick${kept.length > 1 ? 's' : ''} dormant until you turn it back on` : `${kept.length} pick${kept.length > 1 ? 's' : ''} kept and flagged`) : 'Its empty slots are gone'
-  vs.toast = { message: `${r.name} ${on ? 'on' : 'off'}`, caption, at: Date.now(), attention: !on && vs.variant !== 'B' && kept.length > 0 }
+    : kept.length ? (dormantTake() ? `${kept.length} pick${kept.length > 1 ? 's' : ''} dormant until you turn it back on` : `${kept.length} pick${kept.length > 1 ? 's' : ''} kept and flagged`) : 'Its empty slots are gone'
+  vs.toast = { message: `${r.name} ${on ? 'on' : 'off'}`, caption, at: Date.now(), attention: !on && !dormantTake() && kept.length > 0 }
 }
 
 // Take C: apply the dialog's per-pick choices, then turn the rule off, all as one undo step.
@@ -121,7 +134,7 @@ export function levelLines(L, rank) {
   if (!state.variants.pwl) return [{ label: 'Level', v: rank ? L : 0 }]
   const out = []
   if (rank) {
-    if (vs.variant === 'B') out.push({ label: `Level ${L}`, v: L, struck: true, note: 'not added: Proficiency without level' })
+    if (dormantTake()) out.push({ label: `Level ${L}`, v: L, struck: true, note: 'not added: Proficiency without level' })
     else if (vs.variant === 'C') out.push({ label: 'Level (not added: Proficiency without level)', v: 0 })
   } else if (vs.untrained) out.push({ label: 'Untrained (Proficiency without level)', v: vs.untrained })
   return out

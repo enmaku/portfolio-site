@@ -7,7 +7,7 @@ import { state, slotText, petName } from './store.js'
 import { choicesFor, petIds, openChoice, ICON, iconTint, STATUS_ICON } from '../pets-prototype/pets.js'
 import { lv, analysis, statusOf, valNow } from '../levelup-prototype/build.js'
 import { cx, subDef, subVal } from '../choices-prototype/choices.js' // #669
-import { vs, RULES, ruleOfSlot } from '../variants-prototype/variants.js' // #675
+import { vs, RULES, ruleOfSlot, rowTint } from '../variants-prototype/variants.js' // #675
 const props = defineProps({ levelOnly: { type: Number, default: 0 } })
 // #663: in layouts A and C the planner also lists each pet's choices at their level (B gives each pet its own plan).
 const petRows = () => (state.petVariant === 'B' ? [] : petIds().flatMap((id) => choicesFor(id).filter((r) => r.kind !== 'name' && !r.sub)))
@@ -87,9 +87,9 @@ function tags(s) {
       </div>
       <template v-for="s in state.slots.filter((x) => x.level === lvl)" :key="s.id">
       <div v-if="groupHead(s)" class="row items-center no-wrap q-px-md q-pt-xs text-caption text-weight-bold" :class="{ 'ep-unreached': lvl > state.level }" :style="{ color: groupHead(s).color }"><q-icon :name="groupHead(s).icon" size="14px" class="q-mr-xs" />{{ groupHead(s).name }}<span v-if="!state.variants[ruleOfSlot(s)]" class="text-grey-6 text-weight-regular q-ml-xs">· off</span></div>
-      <q-item clickable v-ripple :class="[depth(s) ? 'ep-nested' : '', lvl > state.level ? 'ep-unreached' : '', lvl === lv.fresh && statusOf(s) === 'todo' ? 'ep-fresh' : '', statusOf(s) === 'dormant' ? 'ep-dormant' : '']" :data-plan-row="s.id" @click="state.picking = s.id" :style="depth(s) ? { '--ep-depth': depth(s) } : null">
+      <q-item clickable v-ripple :class="[depth(s) ? 'ep-nested' : '', lvl > state.level ? 'ep-unreached' : '', lvl === lv.fresh && statusOf(s) === 'todo' ? 'ep-fresh' : '', statusOf(s) === 'dormant' ? 'ep-dormant' : '']" :data-plan-row="s.id" @click="state.picking = s.id" :style="{ ...(depth(s) ? { '--ep-depth': depth(s) } : {}), ...(rowTint(s, statusOf(s) === 'dormant') || {}) }">
         <q-item-section>
-          <q-item-label caption><q-icon v-if="ruleOfSlot(s) && vs.variant !== 'B'" :name="RULES[ruleOfSlot(s)].icon" size="13px" :style="{ color: RULES[ruleOfSlot(s)].color }" class="q-mr-xs" />{{ s.label }}<template v-for="t in tags(s)" :key="t"> · {{ t }}</template></q-item-label>
+          <q-item-label caption><q-icon v-if="ruleOfSlot(s) && ['A', 'C'].includes(vs.variant)" :name="RULES[ruleOfSlot(s)].icon" size="13px" :style="{ color: RULES[ruleOfSlot(s)].color }" class="q-mr-xs" />{{ s.label }}<template v-for="t in tags(s)" :key="t"> · {{ t }}</template></q-item-label>
           <q-item-label :style="statusOf(s) === 'dormant' ? 'text-decoration:line-through' : ''">{{ slotText(s) || 'Not selected' }}</q-item-label>
           <q-item-label v-if="cx.variant === 'C' && subDef(s) && !subVal(s)" caption class="text-amber-4">Choose a {{ subDef(s).label.toLowerCase() }} on the Feats tab</q-item-label>
           <q-item-label v-if="cx.variant === 'B' && subDef(s) && !subVal(s)" caption class="text-warning">Choose a {{ subDef(s).label.toLowerCase() }}</q-item-label>

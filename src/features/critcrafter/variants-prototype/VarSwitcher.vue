@@ -7,7 +7,7 @@ import { state } from '../editor-prototype/store.js'
 import { vs, setRule } from './variants.js'
 defineProps({ current: { type: String, required: true } })
 const emit = defineEmits(['cycle'])
-const NAMES = { A: 'Rows in place · flag when off', B: 'Variant group · dormant when off', C: 'Nested · ask when off' }
+const NAMES = { A: 'Rows in place · flag when off', B: 'Variant group · dormant when off', C: 'Nested · ask when off', D: 'B, colour-coded rows' }
 const $q = useQuasar()
 watch(() => vs.toast?.at, () => { const t = vs.toast; if (t) $q.notify({ message: t.message, caption: t.caption, icon: t.attention ? 'warning' : 'tune', color: 'grey-9', timeout: 4500, position: 'top' }) })
 const T = [['freeArchetype', 'FA'], ['ancestryParagon', 'AP'], ['pwl', 'PwL']]

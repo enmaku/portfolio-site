@@ -48,7 +48,7 @@ import { syncGrants } from '../../features/critcrafter/levelup-prototype/build.j
 import { vs } from '../../features/critcrafter/variants-prototype/variants.js'
 import VarSwitcher from '../../features/critcrafter/variants-prototype/VarSwitcher.vue'
 import OffDialog from '../../features/critcrafter/variants-prototype/OffDialog.vue'
-const VAR = ['A', 'B', 'C']
+const VAR = ['A', 'B', 'C', 'D']
 
 const route = useRoute(); const router = useRouter()
 const char = computed({ get: () => (['new', 'levelup', 'import'].includes(route.query.char) ? route.query.char : 'levelup'), set: (v) => setQ('char', v) })

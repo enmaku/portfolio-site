@@ -11,7 +11,7 @@ Object.assign(PICKS, CLASS_PICKS)
 // #669 choices prototype: extra plan rows (take A: spellbook, sub-choice and details steps; take B: class-features steps) and lores.
 import { cx, subVal, learnStatus, SUBS } from '../choices-prototype/choices.js'
 // #675 variant rules prototype: Free Archetype and Ancestry Paragon slots, dormant picks (take B), off-rule repairs.
-import { vs, RULES, slotLabel, isDormant, moveTargets, targetLabel, moveTo, removePick, setRule, ops } from '../variants-prototype/variants.js'
+import { vs, RULES, slotLabel, dormantTake, isDormant, moveTargets, targetLabel, moveTo, removePick, setRule, ops } from '../variants-prototype/variants.js'
 
 // UI state of the level-up prototype. variant: A planner + attention list, B guided level-up, C timeline + consequences.
 export const lv = reactive({ variant: 'A', guide: null, ripple: null, quick: false, focus: null, fresh: null, broke: null, retrainMode: 'ask' })
@@ -56,7 +56,7 @@ function wanted() {
     add(id, L, 'feat', r.cat, slotLabel(key), { offBy: on ? null : key, nestUnder: vs.variant === 'C' && sib && out.some((x) => x.id === sib) ? sib : null })
     grant(id, L)
   }
-  const inPlace = vs.variant !== 'B'
+  const inPlace = !dormantTake()
   for (let L = 1; L <= 20; L++) {
     if (L === 1) {
       add('anc', 1, 'pick', 'ancestry', 'Ancestry'); add('her', 1, 'pick', 'heritage', 'Heritage'); add('bg', 1, 'pick', 'background', 'Background'); add('cls', 1, 'pick', 'class', 'Class')
@@ -280,7 +280,7 @@ export function problemsFor(s, v = valNow(s)) {
   }
   const e = entryFor(s, v)
   // #675 takes A and C: a pick whose rule is off still counts, flagged, with repairs.
-  if (s.offBy && vs.variant !== 'B') {
+  if (s.offBy && !dormantTake()) {
     const name = RULES[s.offBy].name; const key = s.offBy
     out.push({ ok: false, text: `${name} is off`, why: `this slot only exists with ${name} on`, fixes: [
       ...moveTargets(s, e?.lvl).slice(0, 2).map((t) => ({ label: `Move to ${targetLabel(t)}`, run: () => moveTo(s, t) })),
