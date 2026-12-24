@@ -58,8 +58,8 @@ export function starterInventory(preset) {
     byName('Wand of Magic Missile (rank 1)', { imported: imp }),
     byName('Tent (pup)', { in: 'stash', imported: imp }),
   ]
-  // #673: Pathbuilder's export can say "2 × Spear" on one row; it arrives as two spears.
-  if (imp) items.push(byName('Spear', { qty: 2, imported: true }))
+  // #673: Pathbuilder's export can say "2 × Dagger" on one row; it arrives as two daggers (light, so Bulk stays put).
+  if (imp) items.push(byName('Dagger', { qty: 2, imported: true }))
   if (imp) items.push({ uid: uid(), id: null, name: 'Gunpowder horn (Guns & Gears)', kind: 'item', qty: 1, in: bp.uid, unsupported: 'Gunpowder horn (Guns & Gears)', imported: true, bulkRaw: L, runes: { pot: 0, str: 0, props: [] } })
   return { items: splitStacks(items), money: imp ? { pp: 0, gp: 84, sp: 9, cp: 7 } : { pp: 0, gp: 31, sp: 4, cp: 0 } }
 }

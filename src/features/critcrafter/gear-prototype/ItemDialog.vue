@@ -38,8 +38,8 @@ function openSpells() { state.refTabReq = 'Spells'; gs.detail = null }
           <!-- #673 (owner): quantity only on consumables and other stackables; anything else is one row per item. -->
           <div v-if="showQty" class="row items-center no-wrap"><q-btn dense flat round icon="remove" :disable="it.qty <= 1" @click="setQty(it, it.qty - 1)" /><div class="text-h6 q-px-xs" style="min-width:32px;text-align:center">{{ it.qty }}</div><q-btn dense flat round icon="add" @click="setQty(it, it.qty + 1)" /></div>
           <q-select v-model="where" :options="dests" emit-value map-options dense outlined label="Where" class="col" />
-          <!-- #673: Runes sits in the item's control row, between Where and the hands (owner); the glyph alone, no label. -->
-          <q-btn v-if="takesRunes(it)" flat round dense color="deep-purple-3" aria-label="Runes" @click="gs.runes = it.uid; gs.detail = null"><span class="ep-rune" aria-hidden="true">ᚱ</span><q-tooltip>Runes</q-tooltip></q-btn>
+          <!-- #673: Runes sits in the item's control row, between Where and the hands (owner): glyph and label. -->
+          <q-btn v-if="takesRunes(it)" flat dense no-caps color="deep-purple-3" class="q-px-sm" @click="gs.runes = it.uid; gs.detail = null"><span class="ep-rune q-mr-xs" aria-hidden="true">ᚱ</span>Runes</q-btn>
           <EquipControls :it="it" size="28px" />
         </div>
         <div class="text-caption text-grey-5 q-mb-md">Counts <BulkVal :v="bulkOf(it)" /> where it is ({{ destName(it.in) }}).</div>
