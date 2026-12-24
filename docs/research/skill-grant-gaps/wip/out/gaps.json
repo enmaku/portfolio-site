@@ -1,0 +1,1612 @@
+[
+ {
+  "path": "backgrounds/animal-whisperer.json",
+  "name": "Animal Whisperer",
+  "pack": "backgrounds",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": null,
+  "covered": [
+   "nature"
+  ],
+  "named": [
+   "nature"
+  ],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You're trained in the Nature skill and a Lore skill related to one terrain inhabited by animals you like (such as Plains Lore or Swamp Lore)."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You're trained in the Nature skill and a Lore skill related to one terrain inhabited by animals you like (such as Plains Lore or Swamp Lore)."
+  ]
+ },
+ {
+  "path": "backgrounds/bandit.json",
+  "name": "Bandit",
+  "pack": "backgrounds",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": null,
+  "covered": [
+   "intimidation"
+  ],
+  "named": [
+   "intimidation"
+  ],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You're trained in the Intimidation skill and a Lore skill related to the terrain you worked in (such as Desert Lore or Plains Lore)."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You're trained in the Intimidation skill and a Lore skill related to the terrain you worked in (such as Desert Lore or Plains Lore)."
+  ]
+ },
+ {
+  "path": "backgrounds/blessed.json",
+  "name": "Blessed",
+  "pack": "backgrounds",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": null,
+  "covered": [],
+  "named": [],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You are trained in a Lore skill associated with the deity who blessed you (such as Shelyn Lore) if you know their identity, or else in a Lore skill of the GM's choice if you don't."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You are trained in a Lore skill associated with the deity who blessed you (such as Shelyn Lore) if you know their identity, or else in a Lore skill of the GM's choice if you don't."
+  ]
+ },
+ {
+  "path": "backgrounds/courier.json",
+  "name": "Courier",
+  "pack": "backgrounds",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": null,
+  "covered": [
+   "society"
+  ],
+  "named": [
+   "society"
+  ],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You're trained in the Society skill and the Lore skill for the city in which you were raised."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You're trained in the Society skill and the Lore skill for the city in which you were raised."
+  ]
+ },
+ {
+  "path": "backgrounds/cultist.json",
+  "name": "Cultist",
+  "pack": "backgrounds",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": null,
+  "covered": [
+   "occultism"
+  ],
+  "named": [
+   "occultism"
+  ],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You're trained in the Occultism skill and a Lore skill related to your deity or cult."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You're trained in the Occultism skill and a Lore skill related to your deity or cult."
+  ]
+ },
+ {
+  "path": "backgrounds/emissary.json",
+  "name": "Emissary",
+  "pack": "backgrounds",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": null,
+  "covered": [
+   "society"
+  ],
+  "named": [
+   "society"
+  ],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You're trained in the Society skill and a Lore skill related to one city you've visited often."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You're trained in the Society skill and a Lore skill related to one city you've visited often."
+  ]
+ },
+ {
+  "path": "backgrounds/guard.json",
+  "name": "Guard",
+  "pack": "backgrounds",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": null,
+  "covered": [
+   "intimidation"
+  ],
+  "named": [
+   "intimidation"
+  ],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You're trained in the Intimidation skill and the Legal Lore or Warfare Lore skill."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You're trained in the Intimidation skill and the Legal Lore or Warfare Lore skill."
+  ]
+ },
+ {
+  "path": "backgrounds/haunted.json",
+  "name": "Haunted",
+  "pack": "backgrounds",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": null,
+  "covered": [
+   "occultism"
+  ],
+  "named": [
+   "occultism"
+  ],
+  "lore": false,
+  "choice": false,
+  "text": [
+   "You are trained in Occultism and an additional skill in which the haunting entity is well-versed, determined by the GM."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You are trained in Occultism and an additional skill in which the haunting entity is well-versed, determined by the GM."
+  ]
+ },
+ {
+  "path": "backgrounds/noble.json",
+  "name": "Noble",
+  "pack": "backgrounds",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": null,
+  "covered": [
+   "society"
+  ],
+  "named": [
+   "society"
+  ],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You're trained in the Society skill and the Genealogy Lore or Heraldry Lore skill."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You're trained in the Society skill and the Genealogy Lore or Heraldry Lore skill."
+  ]
+ },
+ {
+  "path": "backgrounds/pilgrim.json",
+  "name": "Pilgrim",
+  "pack": "backgrounds",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": null,
+  "covered": [
+   "religion"
+  ],
+  "named": [
+   "religion"
+  ],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You're trained in the Religion skill and the Lore skill for your patron deity."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You're trained in the Religion skill and the Lore skill for your patron deity."
+  ]
+ },
+ {
+  "path": "backgrounds/raised-by-belief.json",
+  "name": "Raised by Belief",
+  "pack": "backgrounds",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": null,
+  "covered": [],
+  "named": [],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You're trained in the deity's listed Divine Skill and gain the Assurance feat with that skill.",
+   "You gain a Lore skill related to your deity (Abadar Lore, for example)."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You're trained in the deity's listed Divine Skill and gain the Assurance feat with that skill.",
+   "You gain a Lore skill related to your deity (Abadar Lore, for example)."
+  ]
+ },
+ {
+  "path": "backgrounds/refugee.json",
+  "name": "Refugee",
+  "pack": "backgrounds",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": null,
+  "covered": [
+   "society"
+  ],
+  "named": [
+   "society"
+  ],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You're trained in the Society skill and a Lore skill related to the settlement you came from."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You're trained in the Society skill and a Lore skill related to the settlement you came from."
+  ]
+ },
+ {
+  "path": "backgrounds/scavenger.json",
+  "name": "Scavenger",
+  "pack": "backgrounds",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": null,
+  "covered": [
+   "survival"
+  ],
+  "named": [
+   "survival"
+  ],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You're trained in the Survival skill and the Lore skill for the settlement you grew up scavenging in."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You're trained in the Survival skill and the Lore skill for the settlement you grew up scavenging in."
+  ]
+ },
+ {
+  "path": "backgrounds/scout.json",
+  "name": "Scout",
+  "pack": "backgrounds",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": null,
+  "covered": [
+   "survival"
+  ],
+  "named": [
+   "survival"
+  ],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You're trained in the Survival skill and a Lore skill related to one terrain you scouted in (such as Forest Lore or Cavern Lore)."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You're trained in the Survival skill and a Lore skill related to one terrain you scouted in (such as Forest Lore or Cavern Lore)."
+  ]
+ },
+ {
+  "path": "backgrounds/squire.json",
+  "name": "Squire",
+  "pack": "backgrounds",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": null,
+  "covered": [
+   "athletics"
+  ],
+  "named": [
+   "athletics"
+  ],
+  "lore": true,
+  "choice": true,
+  "text": [
+   "You're trained in the Athletics skill and your choice of the Heraldry Lore or Warfare Lore skill."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You're trained in the Athletics skill and your choice of the Heraldry Lore or Warfare Lore skill."
+  ]
+ },
+ {
+  "path": "backgrounds/street-urchin.json",
+  "name": "Street Urchin",
+  "pack": "backgrounds",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": null,
+  "covered": [
+   "thievery"
+  ],
+  "named": [
+   "thievery"
+  ],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You're trained in the Thievery skill and a Lore skill for the city you lived in as a street urchin (such as Absalom Lore or Magnimar Lore)."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You're trained in the Thievery skill and a Lore skill for the city you lived in as a street urchin (such as Absalom Lore or Magnimar Lore)."
+  ]
+ },
+ {
+  "path": "backgrounds/tax-collector.json",
+  "name": "Tax Collector",
+  "pack": "backgrounds",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": null,
+  "covered": [
+   "intimidation"
+  ],
+  "named": [
+   "intimidation"
+  ],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You're trained in the Intimidation skill and the Lore skill for the settlement that employed you."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You're trained in the Intimidation skill and the Lore skill for the settlement that employed you."
+  ]
+ },
+ {
+  "path": "class-features/curse-of-inevitable-rot.json",
+  "name": "Curse of Inevitable Rot",
+  "pack": "class-features",
+  "boundary": "wider",
+  "title": "Pathfinder Lost Omens Divine Mysteries",
+  "level": 1,
+  "covered": [],
+  "named": [],
+  "lore": false,
+  "choice": false,
+  "text": [
+   "In addition, anyone attempting to Treat your Disease, Poison, or Wounds takes a \u20131 status penalty to the associated skill check."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "In addition, anyone attempting to Treat your Disease, Poison, or Wounds takes a \u20131 status penalty to the associated skill check."
+  ]
+ },
+ {
+  "path": "class-features/deity-champion.json",
+  "name": "Deity (Champion)",
+  "pack": "class-features",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": 1,
+  "covered": [],
+  "named": [],
+  "lore": false,
+  "choice": false,
+  "text": [
+   "Skill You become trained in the divine skill listed for your deity."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "Skill You become trained in the divine skill listed for your deity."
+  ]
+ },
+ {
+  "path": "class-features/deity-cleric.json",
+  "name": "Deity (Cleric)",
+  "pack": "class-features",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": 1,
+  "covered": [],
+  "named": [],
+  "lore": false,
+  "choice": false,
+  "text": [
+   "Your deity grants you the trained proficiency rank in one skill and with the deity's favored weapon."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "Your deity grants you the trained proficiency rank in one skill and with the deity's favored weapon."
+  ]
+ },
+ {
+  "path": "class-features/expert-tactician.json",
+  "name": "Expert Tactician",
+  "pack": "class-features",
+  "boundary": "wider",
+  "title": "Pathfinder Battlecry!",
+  "level": 7,
+  "covered": [],
+  "named": [],
+  "lore": true,
+  "choice": true,
+  "text": [
+   "Your proficiency rank for your commander class DC increases to expert, and you add two new tactics to your folio; these can be any mobility or offensive tactics you don't already know, or you can choose from expert tactics you have access to.",
+   "In addition, your proficiency rank in Warfare Lore increases to master."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": true,
+  "ss": [
+   "In addition, your proficiency rank in Warfare Lore increases to master."
+  ]
+ },
+ {
+  "path": "class-features/lore.json",
+  "name": "Lore",
+  "pack": "class-features",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": 1,
+  "covered": [
+   "occultism"
+  ],
+  "named": [
+   "occultism"
+  ],
+  "lore": true,
+  "choice": true,
+  "text": [
+   "Granted Spells cantrip: Read Aura 1st: Mindlink 3rd: Hypercognition 6th: Never Mind Revelation Spells initial: Brain Drain advanced: Access Lore greater: Dread Secret Related Domains knowledge, magic, secrecy, truth Mystery Skill Occultism and one Lore skill of your choice Oracle Feat Whispers of Weakness Curse of Torrential Knowledge"
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "Granted Spells cantrip: Read Aura 1st: Mindlink 3rd: Hypercognition 6th: Never Mind Revelation Spells initial: Brain Drain advanced: Access Lore greater: Dread Secret Related Domains knowledge, magic, secrecy, truth Mystery Skill Occultism and one Lore skill of your choice Oracle Feat Whispers of Weakness Curse of Torrential Knowledge"
+  ]
+ },
+ {
+  "path": "class-features/patron-theme.json",
+  "name": "Patron Theme",
+  "pack": "class-features",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": 1,
+  "covered": [],
+  "named": [],
+  "lore": false,
+  "choice": false,
+  "text": [
+   "Patron Skill You become trained in the skill associated with your patron's magical tradition."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "Patron Skill You become trained in the skill associated with your patron's magical tradition."
+  ]
+ },
+ {
+  "path": "class-features/stylish-tricks.json",
+  "name": "Stylish Tricks",
+  "pack": "class-features",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": 3,
+  "covered": [],
+  "named": [
+   "acrobatics"
+  ],
+  "lore": false,
+  "choice": false,
+  "text": [
+   "At 3rd level, 7th level, and 15th level, you gain an additional skill increase you can apply only to Acrobatics or the skill from your swashbuckler's style."
+  ],
+  "gap": [
+   "acrobatics"
+  ],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": true,
+  "ss": [
+   "At 3rd level, 7th level, and 15th level, you gain an additional skill increase you can apply only to Acrobatics or the skill from your swashbuckler's style."
+  ]
+ },
+ {
+  "path": "class-features/thaumaturgic-expertise.json",
+  "name": "Thaumaturgic Expertise",
+  "pack": "class-features",
+  "boundary": "wider",
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "level": 9,
+  "covered": [],
+  "named": [
+   "arcana",
+   "nature",
+   "occultism",
+   "religion"
+  ],
+  "lore": false,
+  "choice": false,
+  "text": [
+   "Your proficiency rank for your thaumaturge class DC increases to expert.",
+   "You also gain an additional skill increase, which you can apply only to Arcana, Nature, Occultism, or Religion."
+  ],
+  "gap": [
+   "arcana",
+   "nature",
+   "occultism",
+   "religion"
+  ],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": true,
+  "ss": [
+   "You also gain an additional skill increase, which you can apply only to Arcana, Nature, Occultism, or Religion."
+  ]
+ },
+ {
+  "path": "class-features/thaumaturgic-mastery.json",
+  "name": "Thaumaturgic Mastery",
+  "pack": "class-features",
+  "boundary": "wider",
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "level": 17,
+  "covered": [],
+  "named": [
+   "arcana",
+   "nature",
+   "occultism",
+   "religion"
+  ],
+  "lore": false,
+  "choice": false,
+  "text": [
+   "Your proficiency rank for your thaumaturge class DC increases to master.",
+   "You also gain an additional skill increase, which you can apply only to Arcana, Nature, Occultism, or Religion."
+  ],
+  "gap": [
+   "arcana",
+   "nature",
+   "occultism",
+   "religion"
+  ],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": true,
+  "ss": [
+   "You also gain an additional skill increase, which you can apply only to Arcana, Nature, Occultism, or Religion."
+  ]
+ },
+ {
+  "path": "class-features/vindicator.json",
+  "name": "Vindicator",
+  "pack": "class-features",
+  "boundary": "wider",
+  "title": "Pathfinder War of Immortals",
+  "level": 1,
+  "covered": [
+   "religion"
+  ],
+  "named": [
+   "nature",
+   "religion"
+  ],
+  "lore": false,
+  "choice": false,
+  "text": [
+   "You are trained in Religion instead of Nature.",
+   "You are trained in your deity's favored weapon."
+  ],
+  "gap": [
+   "nature"
+  ],
+  "gaplore": false,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You are trained in Religion instead of Nature."
+  ]
+ },
+ {
+  "path": "class-features/warrior-of-legend.json",
+  "name": "Warrior of Legend",
+  "pack": "class-features",
+  "boundary": "wider",
+  "title": "Pathfinder War of Immortals",
+  "level": 1,
+  "covered": [],
+  "named": [
+   "acrobatics",
+   "athletics"
+  ],
+  "lore": false,
+  "choice": false,
+  "text": [
+   "Warrior of Legend Adjustments: You aren't trained in heavy armor.",
+   "You are trained in both Acrobatics and Athletics, rather than one or the other."
+  ],
+  "gap": [
+   "acrobatics",
+   "athletics"
+  ],
+  "gaplore": false,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You are trained in both Acrobatics and Athletics, rather than one or the other."
+  ]
+ },
+ {
+  "path": "feats/ancestry/elf/level-1/free-heart.json",
+  "name": "Free Heart",
+  "pack": "feats",
+  "boundary": "wider",
+  "title": "Pathfinder Lost Omens Shining Kingdoms",
+  "level": 1,
+  "covered": [],
+  "named": [],
+  "lore": false,
+  "choice": true,
+  "text": [
+   "Choose a common background that relates to a passion you've pursued; you're trained in the skills and gain the skill feat associated with that background in addition to those in your normal background.",
+   "As usual for backgrounds, if you would gain the trained proficiency rank for one of these skill from your class at 1st level, you instead become trained in another skill of your choice."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "Choose a common background that relates to a passion you've pursued; you're trained in the skills and gain the skill feat associated with that background in addition to those in your normal background.",
+   "As usual for backgrounds, if you would gain the trained proficiency rank for one of these skill from your class at 1st level, you instead become trained in another skill of your choice."
+  ]
+ },
+ {
+  "path": "feats/ancestry/orc/level-1/beast-trainer.json",
+  "name": "Beast Trainer",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": 1,
+  "covered": [
+   "nature"
+  ],
+  "named": [
+   "nature"
+  ],
+  "lore": false,
+  "choice": true,
+  "text": [
+   "You become trained in the Nature skill and gain your choice of the Pet general feat or the Train Animal skill feat."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You become trained in the Nature skill and gain your choice of the Pet general feat or the Train Animal skill feat."
+  ]
+ },
+ {
+  "path": "feats/ancestry/sarangay/level-9/spiritual-echo.json",
+  "name": "Spiritual Echo",
+  "pack": "feats",
+  "boundary": "wider",
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "level": 9,
+  "covered": [],
+  "named": [],
+  "lore": true,
+  "choice": true,
+  "text": [
+   "In addition, choose a Lore skill to represent knowledge the deceased had.",
+   "You become trained in that Lore skill."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "In addition, choose a Lore skill to represent knowledge the deceased had.",
+   "You become trained in that Lore skill."
+  ]
+ },
+ {
+  "path": "feats/ancestry/versatile-heritages/nephilim/hellspawn.json",
+  "name": "Hellspawn",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": 1,
+  "covered": [
+   "deception"
+  ],
+  "named": [
+   "deception"
+  ],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You are trained in Deception and Legal Lore."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You are trained in Deception and Legal Lore."
+  ]
+ },
+ {
+  "path": "feats/ancestry/versatile-heritages/reflection/progenitor-lore.json",
+  "name": "Progenitor Lore",
+  "pack": "feats",
+  "boundary": "wider",
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "level": 1,
+  "covered": [
+   "deception",
+   "occultism"
+  ],
+  "named": [
+   "deception",
+   "occultism"
+  ],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You're trained in Deception and Occultism.",
+   "You also become trained in a Lore corresponding to your ancestry (e."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You're trained in Deception and Occultism.",
+   "You also become trained in a Lore corresponding to your ancestry (e."
+  ]
+ },
+ {
+  "path": "feats/ancestry/yaksha/level-1/avowed-insight.json",
+  "name": "Avowed Insight",
+  "pack": "feats",
+  "boundary": "wider",
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "level": 1,
+  "covered": [],
+  "named": [],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You become trained in the Lore skill corresponding to one creature type mentioned by your vow (for example, Fey Lore if your heritage is deny the firstborn pursuit)."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You become trained in the Lore skill corresponding to one creature type mentioned by your vow (for example, Fey Lore if your heritage is deny the firstborn pursuit)."
+  ]
+ },
+ {
+  "path": "feats/archetype/alchemist/level-2/alchemist-dedication.json",
+  "name": "Alchemist Dedication",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": 2,
+  "covered": [
+   "crafting"
+  ],
+  "named": [
+   "crafting"
+  ],
+  "lore": false,
+  "choice": true,
+  "text": [
+   "You become trained in alchemical bombs, the alchemist class DC, and Crafting; if you were already trained in Crafting, you instead become trained in a skill of your choice."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You become trained in alchemical bombs, the alchemist class DC, and Crafting; if you were already trained in Crafting, you instead become trained in a skill of your choice."
+  ]
+ },
+ {
+  "path": "feats/archetype/barbarian/level-2/barbarian-dedication.json",
+  "name": "Barbarian Dedication",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": 2,
+  "covered": [
+   "athletics"
+  ],
+  "named": [
+   "athletics"
+  ],
+  "lore": false,
+  "choice": true,
+  "text": [
+   "You become trained in Athletics; if you were already trained in Athletics, you instead become trained in a skill of your choice.",
+   "You become trained in barbarian class DC."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You become trained in Athletics; if you were already trained in Athletics, you instead become trained in a skill of your choice."
+  ]
+ },
+ {
+  "path": "feats/archetype/bard/level-2/bard-dedication.json",
+  "name": "Bard Dedication",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": 2,
+  "covered": [
+   "occultism",
+   "performance"
+  ],
+  "named": [
+   "occultism",
+   "performance"
+  ],
+  "lore": false,
+  "choice": true,
+  "text": [
+   "You're trained in the spell attack modifier and spell DC statistics.",
+   "You become trained in Occultism and Performance; for each of these skills in which you were already trained, you instead become trained in a skill of your choice."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You become trained in Occultism and Performance; for each of these skills in which you were already trained, you instead become trained in a skill of your choice."
+  ]
+ },
+ {
+  "path": "feats/archetype/champion/champion-dedication.json",
+  "name": "Champion Dedication",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": 2,
+  "covered": [
+   "religion"
+  ],
+  "named": [
+   "religion"
+  ],
+  "lore": false,
+  "choice": true,
+  "text": [
+   "You become trained in Religion and your deity's associated skill; for each of these skills in which you were already trained, you instead become trained in a skill of your choice.",
+   "You become trained in champion class DC.",
+   "You become trained in light armor and medium armor."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You become trained in Religion and your deity's associated skill; for each of these skills in which you were already trained, you instead become trained in a skill of your choice."
+  ]
+ },
+ {
+  "path": "feats/archetype/cleric/cleric-dedication.json",
+  "name": "Cleric Dedication",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": 2,
+  "covered": [
+   "religion"
+  ],
+  "named": [
+   "religion"
+  ],
+  "lore": false,
+  "choice": true,
+  "text": [
+   "You're trained in the spell attack modifier and spell DC statistics.",
+   "You become trained in Religion and your deity's associated skill; for each of these skills in which you were already trained, you instead become trained in a skill of your choice."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You become trained in Religion and your deity's associated skill; for each of these skills in which you were already trained, you instead become trained in a skill of your choice."
+  ]
+ },
+ {
+  "path": "feats/archetype/druid/level-2/druid-dedication.json",
+  "name": "Druid Dedication",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": 2,
+  "covered": [
+   "nature"
+  ],
+  "named": [
+   "nature"
+  ],
+  "lore": false,
+  "choice": true,
+  "text": [
+   "You're trained in the spell attack modifier and spell DC statistics.",
+   "You become trained in Nature and your order's associated skill; for each of these skills in which you were already trained, you become trained in a skill of your choice."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You become trained in Nature and your order's associated skill; for each of these skills in which you were already trained, you become trained in a skill of your choice."
+  ]
+ },
+ {
+  "path": "feats/archetype/gladiator/gladiator-dedication.json",
+  "name": "Gladiator Dedication",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": 2,
+  "covered": [],
+  "named": [],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You gain the Additional Lore general feat for Gladiatorial Lore."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You gain the Additional Lore general feat for Gladiatorial Lore."
+  ]
+ },
+ {
+  "path": "feats/archetype/herbalist/herbalist-dedication.json",
+  "name": "Herbalist Dedication",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": 2,
+  "covered": [
+   "nature"
+  ],
+  "named": [
+   "crafting",
+   "nature"
+  ],
+  "lore": false,
+  "choice": false,
+  "text": [
+   "You become an expert in Nature and can use Nature instead of Crafting to Craft alchemical consumables with the healing trait."
+  ],
+  "gap": [
+   "crafting"
+  ],
+  "gaplore": false,
+  "gapchoice": false,
+  "inc": true,
+  "ss": [
+   "You become an expert in Nature and can use Nature instead of Crafting to Craft alchemical consumables with the healing trait."
+  ]
+ },
+ {
+  "path": "feats/archetype/investigator/investigator-dedication.json",
+  "name": "Investigator Dedication",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": 2,
+  "covered": [
+   "society"
+  ],
+  "named": [
+   "society"
+  ],
+  "lore": false,
+  "choice": true,
+  "text": [
+   "You become trained in Society and another skill of your choice.",
+   "You also become trained in investigator class DC."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You become trained in Society and another skill of your choice."
+  ]
+ },
+ {
+  "path": "feats/archetype/oracle/oracle-dedication.json",
+  "name": "Oracle Dedication",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": 2,
+  "covered": [
+   "religion"
+  ],
+  "named": [
+   "religion"
+  ],
+  "lore": false,
+  "choice": true,
+  "text": [
+   "Choose a Mystery.You become trained in Religion and the mystery's skill; if you were already trained, you become trained in a skill of your choice.",
+   "You're trained in the spell attack modifier and spell DC statistics."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "Choose a Mystery.You become trained in Religion and the mystery's skill; if you were already trained, you become trained in a skill of your choice."
+  ]
+ },
+ {
+  "path": "feats/archetype/ranger/ranger-dedication.json",
+  "name": "Ranger Dedication",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": 2,
+  "covered": [
+   "survival"
+  ],
+  "named": [
+   "survival"
+  ],
+  "lore": false,
+  "choice": true,
+  "text": [
+   "You become trained in Survival; if you were already trained in Survival, you instead become trained in another skill of your choice.",
+   "You become trained in ranger class DC."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You become trained in Survival; if you were already trained in Survival, you instead become trained in another skill of your choice."
+  ]
+ },
+ {
+  "path": "feats/archetype/sorcerer/sorcerer-dedication.json",
+  "name": "Sorcerer Dedication",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": 2,
+  "covered": [],
+  "named": [],
+  "lore": false,
+  "choice": true,
+  "text": [
+   "You become trained in the bloodline's two skills; for each of these skills in which you were already trained, you become trained in a skill of your choice.",
+   "You're trained in the spell attack modifier and spell DC statistics."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You become trained in the bloodline's two skills; for each of these skills in which you were already trained, you become trained in a skill of your choice."
+  ]
+ },
+ {
+  "path": "feats/archetype/viking/viking-dedication.json",
+  "name": "Viking Dedication",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": 2,
+  "covered": [],
+  "named": [],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "You gain the Additional Lore general feat for Sailing Lore and Warfare Lore."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "You gain the Additional Lore general feat for Sailing Lore and Warfare Lore."
+  ]
+ },
+ {
+  "path": "feats/archetype/witch/witch-dedication.json",
+  "name": "Witch Dedication",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": 2,
+  "covered": [],
+  "named": [],
+  "lore": false,
+  "choice": true,
+  "text": [
+   "You're trained in the spell attack modifier and spell DC statistics.",
+   "You become trained in the skill associated with the patron's tradition; if you were already trained in it, you instead become trained in a skill of your choice."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You become trained in the skill associated with the patron's tradition; if you were already trained in it, you instead become trained in a skill of your choice."
+  ]
+ },
+ {
+  "path": "feats/archetype/wizard/level-2/wizard-dedication.json",
+  "name": "Wizard Dedication",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": 2,
+  "covered": [
+   "arcana"
+  ],
+  "named": [
+   "arcana"
+  ],
+  "lore": false,
+  "choice": true,
+  "text": [
+   "You're trained in the spell attack modifier and spell DC statistics.",
+   "You become trained in Arcana; if you were already trained in Arcana, you instead become trained in a skill of your choice."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You become trained in Arcana; if you were already trained in Arcana, you instead become trained in a skill of your choice."
+  ]
+ },
+ {
+  "path": "feats/class/champion/level-16/auspicious-mount.json",
+  "name": "Auspicious Mount",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": 16,
+  "covered": [],
+  "named": [
+   "religion"
+  ],
+  "lore": false,
+  "choice": false,
+  "text": [
+   "Its proficiency rank in Religion increases to expert."
+  ],
+  "gap": [
+   "religion"
+  ],
+  "gaplore": false,
+  "gapchoice": false,
+  "inc": true,
+  "ss": [
+   "Its proficiency rank in Religion increases to expert."
+  ]
+ },
+ {
+  "path": "feats/class/sorcerer/level-4/arcane-evolution.json",
+  "name": "Arcane Evolution",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": 4,
+  "covered": [],
+  "named": [],
+  "lore": false,
+  "choice": true,
+  "text": [
+   "You become trained in one skill of your choice."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You become trained in one skill of your choice."
+  ]
+ },
+ {
+  "path": "feats/class/sorcerer/level-4/occult-evolution.json",
+  "name": "Occult Evolution",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": 4,
+  "covered": [],
+  "named": [],
+  "lore": false,
+  "choice": true,
+  "text": [
+   "You become trained in one skill of your choice."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You become trained in one skill of your choice."
+  ]
+ },
+ {
+  "path": "feats/skill/level-1/multilingual.json",
+  "name": "Multilingual",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": 1,
+  "covered": [],
+  "named": [
+   "society"
+  ],
+  "lore": false,
+  "choice": false,
+  "text": [
+   "You learn an additional language if you are or become a master in Society and again if you are or become legendary."
+  ],
+  "gap": [
+   "society"
+  ],
+  "gaplore": false,
+  "gapchoice": false,
+  "inc": true,
+  "ss": [
+   "You learn an additional language if you are or become a master in Society and again if you are or become legendary."
+  ]
+ },
+ {
+  "path": "feats/skill/level-2/magical-shorthand.json",
+  "name": "Magical Shorthand",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": 2,
+  "covered": [],
+  "named": [],
+  "lore": false,
+  "choice": true,
+  "text": [
+   "This works as if you were using Earn Income with the tradition's associated skill, but instead of gaining money, you choose a spell available to you to learn and gain a discount on learning it, learning it for free if your earned income equals or exceeds its cost."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "This works as if you were using Earn Income with the tradition's associated skill, but instead of gaining money, you choose a spell available to you to learn and gain a discount on learning it, learning it for free if your earned income equals or exceeds its cost."
+  ]
+ },
+ {
+  "path": "feats/skill/level-2/underground-network.json",
+  "name": "Underground Network",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": 2,
+  "covered": [],
+  "named": [],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "The GM might change the Lore skill related to the network depending on your location or the specifics of the network you're tapping into."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "The GM might change the Lore skill related to the network depending on your location or the specifics of the network you're tapping into."
+  ]
+ },
+ {
+  "path": "feats/skill/level-7/quick-recognition.json",
+  "name": "Quick Recognition",
+  "pack": "feats",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core",
+  "level": 7,
+  "covered": [],
+  "named": [],
+  "lore": false,
+  "choice": false,
+  "text": [
+   "Once per round, you can Recognize a Spell using a skill in which you're a master as a free action."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": false,
+  "inc": true,
+  "ss": [
+   "Once per round, you can Recognize a Spell using a skill in which you're a master as a free action."
+  ]
+ },
+ {
+  "path": "heritages/kholo/ant-kholo.json",
+  "name": "Ant Kholo",
+  "pack": "heritages",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": null,
+  "covered": [
+   "deception"
+  ],
+  "named": [
+   "deception"
+  ],
+  "lore": false,
+  "choice": false,
+  "text": [
+   "You are trained in Deception (or another skill if you were already trained in Deception)."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You are trained in Deception (or another skill if you were already trained in Deception)."
+  ]
+ },
+ {
+  "path": "heritages/kholo/sweetbreath-kholo.json",
+  "name": "Sweetbreath Kholo",
+  "pack": "heritages",
+  "boundary": "PC",
+  "title": "Pathfinder Player Core 2",
+  "level": null,
+  "covered": [
+   "diplomacy"
+  ],
+  "named": [
+   "diplomacy"
+  ],
+  "lore": false,
+  "choice": false,
+  "text": [
+   "You are trained in Diplomacy (or another skill if you were already trained in Diplomacy)."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You are trained in Diplomacy (or another skill if you were already trained in Diplomacy)."
+  ]
+ },
+ {
+  "path": "heritages/minotaur/roaming-minotaur.json",
+  "name": "Roaming Minotaur",
+  "pack": "heritages",
+  "boundary": "wider",
+  "title": "Pathfinder Howl of the Wild",
+  "level": null,
+  "covered": [
+   "survival"
+  ],
+  "named": [
+   "survival"
+  ],
+  "lore": false,
+  "choice": false,
+  "text": [
+   "You become trained in Survival (or another skill if you were already trained in Survival) and gain the Terrain Expertise skill feat."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You become trained in Survival (or another skill if you were already trained in Survival) and gain the Terrain Expertise skill feat."
+  ]
+ },
+ {
+  "path": "heritages/minotaur/stalker-minotaur.json",
+  "name": "Stalker Minotaur",
+  "pack": "heritages",
+  "boundary": "wider",
+  "title": "Pathfinder Howl of the Wild",
+  "level": null,
+  "covered": [
+   "stealth"
+  ],
+  "named": [
+   "stealth"
+  ],
+  "lore": false,
+  "choice": true,
+  "text": [
+   "You become trained in Stealth (or another skill if you were already trained in Stealth) and gain the Terrain Stalker skill feat, except you must choose rubble and you can Sneak no more than 10 feet instead of 5 feet without attempting a Stealth check."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You become trained in Stealth (or another skill if you were already trained in Stealth) and gain the Terrain Stalker skill feat, except you must choose rubble and you can Sneak no more than 10 feet instead of 5 feet without attempting a Stealth check."
+  ]
+ },
+ {
+  "path": "heritages/sprite/kanchil.json",
+  "name": "Kanchil",
+  "pack": "heritages",
+  "boundary": "wider",
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "level": null,
+  "covered": [
+   "deception"
+  ],
+  "named": [
+   "deception"
+  ],
+  "lore": false,
+  "choice": false,
+  "text": [
+   "You become trained in Deception (or another skill if you were already trained in Deception)."
+  ],
+  "gap": [],
+  "gaplore": false,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "You become trained in Deception (or another skill if you were already trained in Deception)."
+  ]
+ },
+ {
+  "path": "heritages/yaksha/respite-of-a-thousand-roofs.json",
+  "name": "Respite of a Thousand Roofs",
+  "pack": "heritages",
+  "boundary": "wider",
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "level": null,
+  "covered": [
+   "crafting"
+  ],
+  "named": [
+   "crafting"
+  ],
+  "lore": true,
+  "choice": false,
+  "text": [
+   "Your vow grants you adroitness with carpentry, cook pot, and cloth; you become trained in Crafting and Cooking Lore, and you gain the Improvise Tool skill feat."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": false,
+  "inc": false,
+  "ss": [
+   "Your vow grants you adroitness with carpentry, cook pot, and cloth; you become trained in Crafting and Cooking Lore, and you gain the Improvise Tool skill feat."
+  ]
+ },
+ {
+  "path": "heritages/yaoguai/born-of-item.json",
+  "name": "Born of Item",
+  "pack": "heritages",
+  "boundary": "wider",
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "level": null,
+  "covered": [],
+  "named": [],
+  "lore": true,
+  "choice": true,
+  "text": [
+   "Choose one Lore skill related to what kind of tool you were; for instance, Cooking Lore for a cleaver or Farming Lore for a rake.",
+   "You become trained in this skill.",
+   "You gain a +1 circumstance bonus to the Lore skill you obtained through this heritage."
+  ],
+  "gap": [],
+  "gaplore": true,
+  "gapchoice": true,
+  "inc": false,
+  "ss": [
+   "Choose one Lore skill related to what kind of tool you were; for instance, Cooking Lore for a cleaver or Farming Lore for a rake.",
+   "You become trained in this skill."
+  ]
+ }
+]

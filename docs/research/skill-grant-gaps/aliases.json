@@ -1,0 +1,77 @@
+{
+ "about": "Proposed alias entries (research #690). The bundle's alias-table format is not settled (#681), so this is a simple name -> id list per kind. 'pathbuilder' entries map a Pathbuilder display name to a content id; 'lore' entries map a Lore name to the Lore skill id the book uses.",
+ "pathbuilder": [
+  {
+   "kind": "background",
+   "name": "Raised by Belief [PlaceHolder]",
+   "id": "backgrounds:raised-by-belief",
+   "why": "Pathbuilder appends a placeholder tag to the name"
+  },
+  {
+   "kind": "background",
+   "name": "Academic (Nature)",
+   "id": "backgrounds:magaambya-academic",
+   "choice": {
+    "skill": "nature"
+   },
+   "why": "Pathbuilder's 'Academic' with the Arcana-or-Nature choice and Academia Lore is Foundry's Magaambya Academic (Lost Omens World Guide, legacy, OGL): out of the boundary, imports as an Unsupported entry"
+  },
+  {
+   "kind": "heritage",
+   "name": "Battle Ready",
+   "ancestry": "Orc",
+   "id": "heritages:battle-ready-orc",
+   "why": "Pathbuilder drops the ancestry from the heritage name"
+  },
+  {
+   "kind": "heritage",
+   "name": "Ancient-Blooded",
+   "ancestry": "Dwarf",
+   "id": "heritages:ancient-blooded-dwarf",
+   "why": "as above"
+  },
+  {
+   "kind": "feat",
+   "name": "Tusks",
+   "ancestry": "Orc",
+   "id": "feats:tusks-orc",
+   "why": "Foundry disambiguates shared names with a suffix (#686)"
+  }
+ ],
+ "rules": [
+  {
+   "kind": "heritage",
+   "rule": "if '<name>' is not found, try '<name> <Ancestry>'",
+   "covers": [
+    "Battle Ready (Orc)",
+    "Ancient-Blooded (Dwarf)"
+   ]
+  },
+  {
+   "kind": "feat",
+   "rule": "if '<name>' is not found, try '<name> (<Ancestry>)', then '<name> (<Class>)'",
+   "covers": [
+    "Tusks",
+    "Trample",
+    "Irrepressible",
+    "Tumble Behind",
+    "Mature Animal Companion",
+    "Specialized Companion",
+    "Incredible Companion",
+    "Shattering Strike",
+    "Guardian's Deflection",
+    "Tree Climber",
+    "Spirit Familiar",
+    "Predictive Purchase",
+    "Soulsight"
+   ]
+  }
+ ],
+ "lore": [
+  {
+   "name": "Gladatorial Lore",
+   "id": "lore:Gladiatorial",
+   "why": "Foundry's misspelling in backgrounds/gladiator.json trainedSkills.lore; the book, Foundry's own description and Pathbuilder say Gladiatorial"
+  }
+ ]
+}

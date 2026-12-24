@@ -1,0 +1,881 @@
+{
+ "about": "Hand-authored skill grants Foundry pf2e ships as text only (research #690). Skill ids: the 16 slugs or lore:<Name> (#681). Content ids: <category>:<slug> (#681), category = Foundry pack folder.",
+ "foundry": "909e0d084efa09a58c66da24c75f85d2fcc7ced1",
+ "grants": [
+  {
+   "id": "classes:animist",
+   "name": "Animist",
+   "source": "War of Immortals",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": [
+       "nature",
+       "occultism"
+      ]
+     }
+    }
+   ],
+   "foundry": "trainedSkills lists Religion only; the Nature-or-Occultism choice is only in the class journal page"
+  },
+  {
+   "id": "class-features:apparition-attunement",
+   "name": "Apparition Attunement",
+   "source": "War of Immortals",
+   "level": 1,
+   "grants": [
+    {
+     "apparitionLores": {
+      "attuned": {
+       "1": 2,
+       "7": 3,
+       "15": 4
+      },
+      "rank": {
+       "1": 1,
+       "8": 2,
+       "16": 3
+      }
+     }
+    }
+   ],
+   "foundry": "none: apparitions name their Lores in text (\"Apparition Skills\"); the rank rule is not in Foundry at all",
+   "note": "Ranks from War of Immortals, \"Reading an apparition entry\" (trained, expert at 8th, master at 16th); counts from Third and Fourth Apparition. Attunement is daily, so the Lores are not plan picks."
+  },
+  {
+   "id": "class-features:deity-cleric",
+   "name": "Deity (Cleric)",
+   "source": "Player Core",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "from": "deity.skill"
+     }
+    }
+   ],
+   "foundry": "deity ChoiceSet + GrantItem; the deity item has system.skill, but nothing sets the rank"
+  },
+  {
+   "id": "class-features:deity-champion",
+   "name": "Deity (Champion)",
+   "source": "Player Core 2",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "from": "deity.skill"
+     }
+    }
+   ],
+   "foundry": "as Deity (Cleric)"
+  },
+  {
+   "id": "class-features:thaumaturgic-expertise",
+   "name": "Thaumaturgic Expertise",
+   "source": "Dark Archive (Remastered)",
+   "level": 9,
+   "grants": [
+    {
+     "increase": {
+      "choose": [
+       "arcana",
+       "nature",
+       "occultism",
+       "religion"
+      ]
+     }
+    }
+   ],
+   "foundry": "none"
+  },
+  {
+   "id": "class-features:thaumaturgic-mastery",
+   "name": "Thaumaturgic Mastery",
+   "source": "Dark Archive (Remastered)",
+   "level": 17,
+   "grants": [
+    {
+     "increase": {
+      "choose": [
+       "arcana",
+       "nature",
+       "occultism",
+       "religion"
+      ]
+     }
+    }
+   ],
+   "foundry": "none"
+  },
+  {
+   "id": "class-features:stylish-tricks",
+   "name": "Stylish Tricks",
+   "source": "Player Core 2",
+   "level": 3,
+   "grants": [
+    {
+     "increase": {
+      "choose": [
+       "acrobatics",
+       {
+        "from": "class:style.skill"
+       }
+      ]
+     },
+     "levels": [
+      3,
+      7,
+      15
+     ]
+    }
+   ],
+   "foundry": "none"
+  },
+  {
+   "id": "class-features:gate-junction",
+   "name": "Gate Junction",
+   "source": "Rage of Elements",
+   "level": 5,
+   "grants": [
+    {
+     "train": {
+      "from": "gate.junctionSkill"
+     },
+     "level": {
+      "from": "junction"
+     }
+    }
+   ],
+   "foundry": "junction-type ChoiceSet only; the skill is in each gate's text",
+   "note": "Taken at Gate's Threshold (5, 9, 13, 17). Pathbuilder lists the junction's skill feat as an Awarded Feat at the threshold level, which dates the junction."
+  },
+  {
+   "id": "class-features:lore",
+   "name": "Lore (oracle mystery)",
+   "source": "Player Core 2",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": "lore"
+     }
+    }
+   ],
+   "foundry": "Occultism has a rule element; the \"one Lore skill of your choice\" has none"
+  },
+  {
+   "id": "class-features:avenger",
+   "name": "Avenger",
+   "source": "War of Immortals",
+   "level": 1,
+   "grants": [
+    {
+     "train": "stealth"
+    },
+    {
+     "train": {
+      "from": "deity.skill"
+     }
+    },
+    {
+     "initialFreeSkills": 3
+    }
+   ],
+   "foundry": "Intimidation and Religion have rule elements",
+   "note": "Replaces the rogue's starting skills (3 + Int instead of 7 + Int)."
+  },
+  {
+   "id": "class-features:bloodrager",
+   "name": "Bloodrager",
+   "source": "War of Immortals",
+   "level": 1,
+   "grants": [
+    {
+     "train": "athletics"
+    },
+    {
+     "train": "medicine"
+    },
+    {
+     "initialFreeSkills": 2
+    }
+   ],
+   "foundry": "none for the skills",
+   "note": "Replaces the sorcerer's starting skills."
+  },
+  {
+   "id": "class-features:vindicator",
+   "name": "Vindicator",
+   "source": "War of Immortals",
+   "level": 1,
+   "grants": [
+    {
+     "removeTrain": "nature"
+    }
+   ],
+   "foundry": "Religion has a rule element; dropping the ranger's Nature is text only",
+   "note": "\"Trained in Religion instead of Nature\"."
+  },
+  {
+   "id": "class-features:warrior-of-legend",
+   "name": "Warrior of Legend",
+   "source": "War of Immortals",
+   "level": 1,
+   "grants": [
+    {
+     "train": "acrobatics"
+    },
+    {
+     "train": "athletics"
+    }
+   ],
+   "foundry": "none",
+   "note": "\"Both Acrobatics and Athletics, rather than one or the other\" (fighter class choice)."
+  },
+  {
+   "id": "backgrounds:animal-whisperer",
+   "name": "Animal Whisperer",
+   "source": "Player Core",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": "lore"
+     }
+    }
+   ],
+   "foundry": "the core skill is in trainedSkills; the Lore is named by the player in text only"
+  },
+  {
+   "id": "backgrounds:bandit",
+   "name": "Bandit",
+   "source": "Player Core",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": "lore"
+     }
+    }
+   ],
+   "foundry": "the core skill is in trainedSkills; the Lore is named by the player in text only"
+  },
+  {
+   "id": "backgrounds:courier",
+   "name": "Courier",
+   "source": "Player Core 2",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": "lore"
+     }
+    }
+   ],
+   "foundry": "the core skill is in trainedSkills; the Lore is named by the player in text only"
+  },
+  {
+   "id": "backgrounds:emissary",
+   "name": "Emissary",
+   "source": "Player Core",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": "lore"
+     }
+    }
+   ],
+   "foundry": "the core skill is in trainedSkills; the Lore is named by the player in text only"
+  },
+  {
+   "id": "backgrounds:hermit",
+   "name": "Hermit",
+   "source": "Player Core",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": "lore"
+     }
+    }
+   ],
+   "foundry": "the core skill is in trainedSkills; the Lore is named by the player in text only"
+  },
+  {
+   "id": "backgrounds:nomad",
+   "name": "Nomad",
+   "source": "Player Core",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": "lore"
+     }
+    }
+   ],
+   "foundry": "the core skill is in trainedSkills; the Lore is named by the player in text only"
+  },
+  {
+   "id": "backgrounds:refugee",
+   "name": "Refugee",
+   "source": "Player Core 2",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": "lore"
+     }
+    }
+   ],
+   "foundry": "the core skill is in trainedSkills; the Lore is named by the player in text only"
+  },
+  {
+   "id": "backgrounds:scavenger",
+   "name": "Scavenger",
+   "source": "Player Core 2",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": "lore"
+     }
+    }
+   ],
+   "foundry": "the core skill is in trainedSkills; the Lore is named by the player in text only"
+  },
+  {
+   "id": "backgrounds:scout",
+   "name": "Scout",
+   "source": "Player Core",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": "lore"
+     }
+    }
+   ],
+   "foundry": "the core skill is in trainedSkills; the Lore is named by the player in text only"
+  },
+  {
+   "id": "backgrounds:street-urchin",
+   "name": "Street Urchin",
+   "source": "Player Core",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": "lore"
+     }
+    }
+   ],
+   "foundry": "the core skill is in trainedSkills; the Lore is named by the player in text only"
+  },
+  {
+   "id": "backgrounds:tax-collector",
+   "name": "Tax Collector",
+   "source": "Player Core 2",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": "lore"
+     }
+    }
+   ],
+   "foundry": "the core skill is in trainedSkills; the Lore is named by the player in text only"
+  },
+  {
+   "id": "backgrounds:guard",
+   "name": "Guard",
+   "source": "Player Core",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": [
+       "lore:Legal",
+       "lore:Warfare"
+      ]
+     }
+    }
+   ],
+   "foundry": "trainedSkills.lore is empty; the two Lores are named in text"
+  },
+  {
+   "id": "backgrounds:noble",
+   "name": "Noble",
+   "source": "Player Core",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": [
+       "lore:Genealogy",
+       "lore:Heraldry"
+      ]
+     }
+    }
+   ],
+   "foundry": "trainedSkills.lore is empty; the two Lores are named in text"
+  },
+  {
+   "id": "backgrounds:squire",
+   "name": "Squire",
+   "source": "Player Core 2",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": [
+       "lore:Heraldry",
+       "lore:Warfare"
+      ]
+     }
+    }
+   ],
+   "foundry": "trainedSkills.lore is empty; the two Lores are named in text"
+  },
+  {
+   "id": "backgrounds:blessed",
+   "name": "Blessed",
+   "source": "Player Core 2",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "from": "deity.lore"
+     }
+    }
+   ],
+   "foundry": "trainedSkills.lore is empty; a Lore named after the deity (or cult)"
+  },
+  {
+   "id": "backgrounds:cultist",
+   "name": "Cultist",
+   "source": "Player Core",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "from": "deity.lore"
+     }
+    }
+   ],
+   "foundry": "trainedSkills.lore is empty; a Lore named after the deity (or cult)"
+  },
+  {
+   "id": "backgrounds:pilgrim",
+   "name": "Pilgrim",
+   "source": "Player Core 2",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "from": "deity.lore"
+     }
+    }
+   ],
+   "foundry": "trainedSkills.lore is empty; a Lore named after the deity (or cult)"
+  },
+  {
+   "id": "backgrounds:raised-by-belief",
+   "name": "Raised by Belief",
+   "source": "Player Core",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "from": "deity.skill"
+     }
+    },
+    {
+     "train": {
+      "from": "deity.lore"
+     }
+    }
+   ],
+   "foundry": "Assurance is in system.items (its skill is the deity's); no skill or Lore data"
+  },
+  {
+   "id": "backgrounds:haunted",
+   "name": "Haunted",
+   "source": "Player Core 2",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": "skill"
+     }
+    }
+   ],
+   "foundry": "Occultism is in trainedSkills; the second skill is \"determined by the GM\""
+  },
+  {
+   "id": "feats:arcane-evolution",
+   "name": "Arcane Evolution",
+   "source": "Player Core 2",
+   "level": 4,
+   "grants": [
+    {
+     "train": {
+      "choose": "skill"
+     }
+    }
+   ],
+   "foundry": "none"
+  },
+  {
+   "id": "feats:occult-evolution",
+   "name": "Occult Evolution",
+   "source": "Player Core 2",
+   "level": 4,
+   "grants": [
+    {
+     "train": {
+      "choose": "skill"
+     }
+    }
+   ],
+   "foundry": "none"
+  },
+  {
+   "id": "feats:underworld-investigator",
+   "name": "Underworld Investigator",
+   "source": "Player Core 2",
+   "level": 1,
+   "grants": [
+    {
+     "train": "lore:Underworld"
+    }
+   ],
+   "foundry": "none"
+  },
+  {
+   "id": "feats:investigator-dedication",
+   "name": "Investigator Dedication",
+   "source": "Player Core 2",
+   "level": 2,
+   "grants": [
+    {
+     "train": {
+      "choose": "skill"
+     }
+    }
+   ],
+   "foundry": "Society has a rule element; \"another skill of your choice\" has none"
+  },
+  {
+   "id": "feats:rogue-dedication",
+   "name": "Rogue Dedication",
+   "source": "Player Core",
+   "level": 2,
+   "grants": [
+    {
+     "train": {
+      "choose": "skill"
+     }
+    }
+   ],
+   "foundry": "Stealth-or-Thievery ChoiceSet; \"plus one skill of your choice\" has none"
+  },
+  {
+   "id": "feats:champion-dedication",
+   "name": "Champion Dedication",
+   "source": "Player Core 2",
+   "level": 2,
+   "grants": [
+    {
+     "train": {
+      "from": "deity.skill"
+     }
+    }
+   ],
+   "foundry": "Religion has a rule element; the deity's skill has none"
+  },
+  {
+   "id": "feats:gladiator-dedication",
+   "name": "Gladiator Dedication",
+   "source": "Player Core 2",
+   "level": 2,
+   "grants": [
+    {
+     "additionalLore": "lore:Gladiatorial"
+    }
+   ],
+   "foundry": "none (no GrantItem for Additional Lore)"
+  },
+  {
+   "id": "feats:viking-dedication",
+   "name": "Viking Dedication",
+   "source": "Player Core 2",
+   "level": 2,
+   "grants": [
+    {
+     "additionalLore": "lore:Sailing"
+    },
+    {
+     "additionalLore": "lore:Warfare"
+    }
+   ],
+   "foundry": "none (no GrantItem for Additional Lore)"
+  },
+  {
+   "id": "feats:hellspawn",
+   "name": "Hellspawn",
+   "source": "Player Core",
+   "level": 1,
+   "grants": [
+    {
+     "train": "lore:Legal"
+    }
+   ],
+   "foundry": "Deception has a rule element; Legal Lore has none"
+  },
+  {
+   "id": "feats:progenitor-lore",
+   "name": "Progenitor Lore",
+   "source": "Dark Archive (Remastered)",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": "lore"
+     }
+    }
+   ],
+   "foundry": "Deception and Occultism have rule elements; the ancestry Lore has none"
+  },
+  {
+   "id": "feats:avowed-insight",
+   "name": "Avowed Insight",
+   "source": "Lost Omens Tian Xia Character Guide",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": "lore"
+     }
+    }
+   ],
+   "foundry": "none"
+  },
+  {
+   "id": "feats:spiritual-echo",
+   "name": "Spiritual Echo",
+   "source": "Lost Omens Tian Xia Character Guide",
+   "level": 9,
+   "grants": [
+    {
+     "train": {
+      "choose": "lore"
+     }
+    }
+   ],
+   "foundry": "none"
+  },
+  {
+   "id": "feats:free-heart",
+   "name": "Free Heart",
+   "source": "Lost Omens Shining Kingdoms",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "from": "background:common"
+     }
+    }
+   ],
+   "foundry": "none",
+   "note": "The second background's skills; Pathbuilder exports only its skill feat (as a level-1 Skill Feat), not its name."
+  },
+  {
+   "id": "heritages:half-moon-sarangay",
+   "name": "Half Moon Sarangay",
+   "source": "Lost Omens Tian Xia Character Guide",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": "lore"
+     }
+    },
+    {
+     "train": {
+      "choose": "lore"
+     }
+    }
+   ],
+   "foundry": "none"
+  },
+  {
+   "id": "heritages:respite-of-a-thousand-roofs",
+   "name": "Respite of a Thousand Roofs",
+   "source": "Lost Omens Tian Xia Character Guide",
+   "level": 1,
+   "grants": [
+    {
+     "train": "lore:Cooking"
+    }
+   ],
+   "foundry": "Crafting has a rule element; Cooking Lore has none"
+  },
+  {
+   "id": "heritages:born-of-item",
+   "name": "Born of Item",
+   "source": "Lost Omens Tian Xia Character Guide",
+   "level": 1,
+   "grants": [
+    {
+     "train": {
+      "choose": "lore"
+     }
+    }
+   ],
+   "foundry": "none"
+  }
+ ],
+ "apparitions": {
+  "class-features:lamentation-of-sinister-deals": {
+   "name": "Lamentation of Sinister Deals",
+   "source": "#223: Hell's Destiny",
+   "skills": [
+    "lore:Legal",
+    "lore:Scribing"
+   ]
+  },
+  "class-features:crafter-in-the-vault": {
+   "name": "Crafter in the Vault",
+   "source": "War of Immortals",
+   "skills": [
+    "lore:Architecture",
+    "lore:Engineering"
+   ]
+  },
+  "class-features:custodian-of-groves-and-gardens": {
+   "name": "Custodian of Groves and Gardens",
+   "source": "War of Immortals",
+   "skills": [
+    "lore:Farming",
+    "lore:Herbalism"
+   ]
+  },
+  "class-features:echo-of-lost-moments": {
+   "name": "Echo of Lost Moments",
+   "source": "War of Immortals",
+   "skills": [
+    "lore:Fortune-Telling",
+    "lore:Genealogy"
+   ]
+  },
+  "class-features:impostor-in-hidden-places": {
+   "name": "Impostor in Hidden Places",
+   "source": "War of Immortals",
+   "skills": [
+    "lore:Fortune-Telling",
+    "lore:Underworld"
+   ]
+  },
+  "class-features:lurker-in-devouring-dark": {
+   "name": "Lurker in Devouring Dark",
+   "source": "War of Immortals",
+   "skills": [
+    "lore:Ocean",
+    "lore:Sailing"
+   ]
+  },
+  "class-features:monarch-of-the-fey-courts": {
+   "name": "Monarch of the Fey Courts",
+   "source": "War of Immortals",
+   "skills": [
+    "lore:Art",
+    "lore:Fey"
+   ]
+  },
+  "class-features:reveler-in-lost-glee": {
+   "name": "Reveler in Lost Glee",
+   "source": "War of Immortals",
+   "skills": [
+    "lore:Circus",
+    "lore:Fortune-Telling"
+   ]
+  },
+  "class-features:shepherd-of-errant-winds": {
+   "name": "Shepherd of Errant Winds",
+   "source": "#216: The Acropolis Pyre",
+   "skills": [
+    "lore:Sailing",
+    "lore:Scouting"
+   ]
+  },
+  "class-features:speaker-in-sibilance": {
+   "name": "Speaker in Sibilance",
+   "source": "#216: The Acropolis Pyre",
+   "skills": [
+    "lore:Fortune-Telling",
+    "lore:Mountain"
+   ]
+  },
+  "class-features:stalker-in-darkened-boughs": {
+   "name": "Stalker in Darkened Boughs",
+   "source": "War of Immortals",
+   "skills": [
+    "lore:Forest",
+    "lore:Hunting"
+   ]
+  },
+  "class-features:steward-of-stone-and-fire": {
+   "name": "Steward of Stone and Fire",
+   "source": "War of Immortals",
+   "skills": [
+    "lore:Mountain",
+    "lore:Volcano"
+   ]
+  },
+  "class-features:vanguard-of-roaring-waters": {
+   "name": "Vanguard of Roaring Waters",
+   "source": "War of Immortals",
+   "skills": [
+    "lore:Mountain",
+    "lore:River"
+   ]
+  },
+  "class-features:witness-to-ancient-battles": {
+   "name": "Witness to Ancient Battles",
+   "source": "War of Immortals",
+   "skills": [
+    "lore:Battlegrounds",
+    "lore:Heraldry"
+   ]
+  }
+ },
+ "gateJunctions": {
+  "class-features:air-gate": {
+   "skill": "stealth",
+   "feat": "Experienced Smuggler"
+  },
+  "class-features:earth-gate": {
+   "skill": "athletics",
+   "feat": "Hefty Hauler"
+  },
+  "class-features:fire-gate": {
+   "skill": "intimidation",
+   "feat": "Intimidating Glare"
+  },
+  "class-features:metal-gate": {
+   "skill": "crafting",
+   "feat": "Quick Repair"
+  },
+  "class-features:water-gate": {
+   "skill": "athletics",
+   "feat": "Underwater Marauder"
+  },
+  "class-features:wood-gate": {
+   "skill": "survival",
+   "feat": "Terrain Expertise"
+  }
+ }
+}

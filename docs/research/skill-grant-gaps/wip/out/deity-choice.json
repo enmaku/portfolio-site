@@ -1,0 +1,1215 @@
+[
+ {
+  "file": "pathmuncher/exports/142926-wizard20.json",
+  "cls": "Wizard",
+  "level": 20,
+  "notes": [
+   "feat-unknown:Dwarven Hold Education",
+   "feat-unknown:Counterspell",
+   "feat-unknown:Eschew Materials",
+   "hand:Deity (Cleric)",
+   "deity-unknown",
+   "feat-unknown:Impeccable Crafter",
+   "feat-unknown:Scroll Savant",
+   "feat-unknown:Improved Communal Healing",
+   "abilities-not-rebuilt"
+  ],
+  "untrained_grants": [],
+  "scheduled_variants": 3,
+  "increase_slots": 9,
+  "relaxed": [
+   13,
+   0
+  ],
+  "status": "impossible",
+  "cause": "13 rank step(s) unexplained {'lore:dwarven sub culture': 2, 'lore:firearm': 4, 'nature': 1, 'occultism': 2, 'religion': 1, 'stealth': 1, 'survival': 1, 'thievery': 1}"
+ },
+ {
+  "file": "pathmuncher/exports/edge/champion-01.json",
+  "cls": "Champion",
+  "level": 20,
+  "notes": [
+   "hand:Deity (Champion)",
+   "deity-unknown",
+   "hand:Hermit",
+   "feat-unknown:Wild Steed",
+   "awarded-granted-by-rules"
+  ],
+  "untrained_grants": [],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "relaxed": [
+   0,
+   12
+  ],
+  "status": "unfinished",
+  "cause": "12 pick(s) left unused"
+ },
+ {
+  "file": "pathmuncher/exports/edge/champion-02.json",
+  "cls": "Champion",
+  "level": 20,
+  "notes": [
+   "hand:Deity (Champion)",
+   "deity-unknown",
+   "hand:Noble",
+   "feat-unknown:Wild Steed",
+   "feat-unknown:Steadfast Steed",
+   "awarded-granted-by-rules",
+   "awarded-granted-by-rules"
+  ],
+  "untrained_grants": [
+   "acrobatics<Catfolk Lore",
+   "survival<Catfolk Lore"
+  ],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "relaxed": [
+   0,
+   15
+  ],
+  "status": "unfinished",
+  "cause": "15 pick(s) left unused"
+ },
+ {
+  "file": "pathmuncher/exports/edge/champion-03.json",
+  "cls": "Champion",
+  "level": 20,
+  "notes": [
+   "hand:Deity (Champion)",
+   "deity-unknown",
+   "feat-unknown:Wild Steed",
+   "awarded-granted-by-rules",
+   "awarded-granted-by-rules"
+  ],
+  "untrained_grants": [],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "relaxed": [
+   0,
+   15
+  ],
+  "status": "unfinished",
+  "cause": "15 pick(s) left unused"
+ },
+ {
+  "file": "pathmuncher/exports/edge/champion-05.json",
+  "cls": "Champion",
+  "level": 20,
+  "notes": [
+   "hand:Deity (Champion)",
+   "deity-unknown",
+   "awarded-granted-by-rules"
+  ],
+  "untrained_grants": [],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "relaxed": [
+   0,
+   11
+  ],
+  "status": "unfinished",
+  "cause": "11 pick(s) left unused"
+ },
+ {
+  "file": "pathmuncher/exports/edge/cleric-01.json",
+  "cls": "Cleric",
+  "level": 20,
+  "notes": [
+   "awarded-granted-by-rules"
+  ],
+  "untrained_grants": [
+   "thievery<Vandal"
+  ],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "relaxed": [
+   0,
+   14
+  ],
+  "status": "unfinished",
+  "cause": "14 pick(s) left unused"
+ },
+ {
+  "file": "pathmuncher/exports/edge/cleric-02.json",
+  "cls": "Cleric",
+  "level": 20,
+  "notes": [],
+  "untrained_grants": [],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "relaxed": [
+   0,
+   10
+  ],
+  "status": "unfinished",
+  "cause": "10 pick(s) left unused"
+ },
+ {
+  "file": "pathmuncher/exports/edge/cleric-03.json",
+  "cls": "Cleric",
+  "level": 20,
+  "notes": [
+   "awarded-granted-by-rules",
+   "abilities-not-rebuilt"
+  ],
+  "untrained_grants": [
+   "nature<Beast Trainer"
+  ],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "relaxed": [
+   0,
+   12
+  ],
+  "status": "unfinished",
+  "cause": "12 pick(s) left unused"
+ },
+ {
+  "file": "pathmuncher/exports/edge/cleric-04.json",
+  "cls": "Cleric",
+  "level": 20,
+  "notes": [
+   "hand:Refugee",
+   "awarded-granted-by-rules",
+   "awarded-granted-by-rules"
+  ],
+  "untrained_grants": [
+   "athletics<Athamaru Lore",
+   "nature<Athamaru Lore"
+  ],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "relaxed": [
+   0,
+   11
+  ],
+  "status": "unfinished",
+  "cause": "11 pick(s) left unused"
+ },
+ {
+  "file": "pathmuncher/exports/generated/champion-01.json",
+  "cls": "Champion",
+  "level": 20,
+  "notes": [
+   "hand:Deity (Champion)",
+   "deity-unknown",
+   "hand:Hermit",
+   "awarded-granted-by-rules"
+  ],
+  "untrained_grants": [],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "plans": 8424,
+  "increase_sequences": 432,
+  "status": "ambiguous",
+  "forced_increases": 0,
+  "inc_options": {
+   "3": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "5": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "7": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "9": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "11": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "13": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "15": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "17": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "19": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ]
+  },
+  "pick_events": 5,
+  "forced_picks": 1,
+  "tiebreak": {
+   "front-load": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "acrobatics",
+     "medicine",
+     "survival",
+     "acrobatics",
+     "medicine",
+     "survival",
+     "acrobatics",
+     "medicine",
+     "survival"
+    ]
+   },
+   "breadth-first": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "acrobatics",
+     "medicine",
+     "survival",
+     "acrobatics",
+     "medicine",
+     "survival",
+     "acrobatics",
+     "medicine",
+     "survival"
+    ]
+   },
+   "alphabetical": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "acrobatics",
+     "medicine",
+     "acrobatics",
+     "medicine",
+     "survival",
+     "survival",
+     "acrobatics",
+     "medicine",
+     "survival"
+    ]
+   }
+  }
+ },
+ {
+  "file": "pathmuncher/exports/generated/champion-02.json",
+  "cls": "Champion",
+  "level": 20,
+  "notes": [
+   "hand:Deity (Champion)",
+   "deity-unknown",
+   "hand:Noble",
+   "awarded-granted-by-rules"
+  ],
+  "untrained_grants": [],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "plans": 57600,
+  "increase_sequences": 432,
+  "status": "ambiguous",
+  "forced_increases": 0,
+  "inc_options": {
+   "3": [
+    "deception",
+    "religion",
+    "stealth"
+   ],
+   "5": [
+    "deception",
+    "religion",
+    "stealth"
+   ],
+   "7": [
+    "deception",
+    "religion",
+    "stealth"
+   ],
+   "9": [
+    "deception",
+    "religion",
+    "stealth"
+   ],
+   "11": [
+    "deception",
+    "religion",
+    "stealth"
+   ],
+   "13": [
+    "deception",
+    "religion",
+    "stealth"
+   ],
+   "15": [
+    "deception",
+    "religion",
+    "stealth"
+   ],
+   "17": [
+    "deception",
+    "religion",
+    "stealth"
+   ],
+   "19": [
+    "deception",
+    "religion",
+    "stealth"
+   ]
+  },
+  "pick_events": 5,
+  "forced_picks": 1,
+  "tiebreak": {
+   "front-load": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "deception",
+     "religion",
+     "stealth",
+     "deception",
+     "religion",
+     "stealth",
+     "deception",
+     "religion",
+     "stealth"
+    ]
+   },
+   "breadth-first": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "deception",
+     "religion",
+     "stealth",
+     "deception",
+     "religion",
+     "stealth",
+     "deception",
+     "religion",
+     "stealth"
+    ]
+   },
+   "alphabetical": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "deception",
+     "religion",
+     "deception",
+     "religion",
+     "stealth",
+     "stealth",
+     "deception",
+     "religion",
+     "stealth"
+    ]
+   }
+  }
+ },
+ {
+  "file": "pathmuncher/exports/generated/champion-03.json",
+  "cls": "Champion",
+  "level": 20,
+  "notes": [
+   "hand:Deity (Champion)",
+   "deity-unknown",
+   "awarded-granted-by-rules",
+   "awarded-granted-by-rules"
+  ],
+  "untrained_grants": [],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "plans": 90720,
+  "increase_sequences": 432,
+  "status": "ambiguous",
+  "forced_increases": 0,
+  "inc_options": {
+   "3": [
+    "arcana",
+    "nature",
+    "performance"
+   ],
+   "5": [
+    "arcana",
+    "nature",
+    "performance"
+   ],
+   "7": [
+    "arcana",
+    "nature",
+    "performance"
+   ],
+   "9": [
+    "arcana",
+    "nature",
+    "performance"
+   ],
+   "11": [
+    "arcana",
+    "nature",
+    "performance"
+   ],
+   "13": [
+    "arcana",
+    "nature",
+    "performance"
+   ],
+   "15": [
+    "arcana",
+    "nature",
+    "performance"
+   ],
+   "17": [
+    "arcana",
+    "nature",
+    "performance"
+   ],
+   "19": [
+    "arcana",
+    "nature",
+    "performance"
+   ]
+  },
+  "pick_events": 4,
+  "forced_picks": 0,
+  "tiebreak": {
+   "front-load": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "arcana",
+     "nature",
+     "performance",
+     "arcana",
+     "nature",
+     "performance",
+     "arcana",
+     "nature",
+     "performance"
+    ]
+   },
+   "breadth-first": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "arcana",
+     "nature",
+     "performance",
+     "arcana",
+     "nature",
+     "performance",
+     "arcana",
+     "nature",
+     "performance"
+    ]
+   },
+   "alphabetical": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "arcana",
+     "nature",
+     "arcana",
+     "nature",
+     "performance",
+     "performance",
+     "arcana",
+     "nature",
+     "performance"
+    ]
+   }
+  }
+ },
+ {
+  "file": "pathmuncher/exports/generated/champion-04.json",
+  "cls": "Champion",
+  "level": 20,
+  "notes": [
+   "hand:Deity (Champion)",
+   "deity-unknown",
+   "awarded-granted-by-rules"
+  ],
+  "untrained_grants": [],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "plans": 8208,
+  "increase_sequences": 432,
+  "status": "ambiguous",
+  "forced_increases": 0,
+  "inc_options": {
+   "3": [
+    "diplomacy",
+    "medicine",
+    "survival"
+   ],
+   "5": [
+    "diplomacy",
+    "medicine",
+    "survival"
+   ],
+   "7": [
+    "diplomacy",
+    "medicine",
+    "survival"
+   ],
+   "9": [
+    "diplomacy",
+    "medicine",
+    "survival"
+   ],
+   "11": [
+    "diplomacy",
+    "medicine",
+    "survival"
+   ],
+   "13": [
+    "diplomacy",
+    "medicine",
+    "survival"
+   ],
+   "15": [
+    "diplomacy",
+    "medicine",
+    "survival"
+   ],
+   "17": [
+    "diplomacy",
+    "medicine",
+    "survival"
+   ],
+   "19": [
+    "diplomacy",
+    "medicine",
+    "survival"
+   ]
+  },
+  "pick_events": 4,
+  "forced_picks": 0,
+  "tiebreak": {
+   "front-load": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "diplomacy",
+     "medicine",
+     "survival",
+     "diplomacy",
+     "medicine",
+     "survival",
+     "diplomacy",
+     "medicine",
+     "survival"
+    ]
+   },
+   "breadth-first": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "diplomacy",
+     "medicine",
+     "survival",
+     "diplomacy",
+     "medicine",
+     "survival",
+     "diplomacy",
+     "medicine",
+     "survival"
+    ]
+   },
+   "alphabetical": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "diplomacy",
+     "medicine",
+     "diplomacy",
+     "medicine",
+     "survival",
+     "survival",
+     "diplomacy",
+     "medicine",
+     "survival"
+    ]
+   }
+  }
+ },
+ {
+  "file": "pathmuncher/exports/generated/champion-05.json",
+  "cls": "Champion",
+  "level": 20,
+  "notes": [
+   "hand:Deity (Champion)",
+   "deity-unknown",
+   "awarded-granted-by-rules",
+   "awarded-granted-by-rules"
+  ],
+  "untrained_grants": [
+   "nature<Lizardfolk Lore"
+  ],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "relaxed": [
+   1,
+   1
+  ],
+  "status": "impossible",
+  "cause": "1 rank step(s) unexplained {'religion': 1}; 1 pick(s) unused"
+ },
+ {
+  "file": "pathmuncher/exports/generated/champion-06.json",
+  "cls": "Champion",
+  "level": 20,
+  "notes": [
+   "hand:Deity (Champion)",
+   "deity-unknown",
+   "hand:Refugee",
+   "awarded-granted-by-rules",
+   "awarded-granted-by-rules",
+   "awarded-granted-by-rules"
+  ],
+  "untrained_grants": [],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "plans": 43200,
+  "increase_sequences": 432,
+  "status": "ambiguous",
+  "forced_increases": 0,
+  "inc_options": {
+   "3": [
+    "arcana",
+    "nature",
+    "thievery"
+   ],
+   "5": [
+    "arcana",
+    "nature",
+    "thievery"
+   ],
+   "7": [
+    "arcana",
+    "nature",
+    "thievery"
+   ],
+   "9": [
+    "arcana",
+    "nature",
+    "thievery"
+   ],
+   "11": [
+    "arcana",
+    "nature",
+    "thievery"
+   ],
+   "13": [
+    "arcana",
+    "nature",
+    "thievery"
+   ],
+   "15": [
+    "arcana",
+    "nature",
+    "thievery"
+   ],
+   "17": [
+    "arcana",
+    "nature",
+    "thievery"
+   ],
+   "19": [
+    "arcana",
+    "nature",
+    "thievery"
+   ]
+  },
+  "pick_events": 5,
+  "forced_picks": 1,
+  "tiebreak": {
+   "front-load": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "arcana",
+     "nature",
+     "thievery",
+     "arcana",
+     "nature",
+     "thievery",
+     "arcana",
+     "nature",
+     "thievery"
+    ]
+   },
+   "breadth-first": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "arcana",
+     "nature",
+     "thievery",
+     "arcana",
+     "nature",
+     "thievery",
+     "arcana",
+     "nature",
+     "thievery"
+    ]
+   },
+   "alphabetical": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "arcana",
+     "nature",
+     "arcana",
+     "nature",
+     "thievery",
+     "thievery",
+     "arcana",
+     "nature",
+     "thievery"
+    ]
+   }
+  }
+ },
+ {
+  "file": "pathmuncher/exports/generated/champion-07.json",
+  "cls": "Champion",
+  "level": 20,
+  "notes": [
+   "hand:Deity (Champion)",
+   "deity-unknown",
+   "feat-unknown:Harbinger's Claw",
+   "awarded-granted-by-rules",
+   "awarded-granted-by-rules"
+  ],
+  "untrained_grants": [],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "plans": 2491200,
+  "increase_sequences": 432,
+  "status": "ambiguous",
+  "forced_increases": 0,
+  "inc_options": {
+   "3": [
+    "diplomacy",
+    "society",
+    "survival"
+   ],
+   "5": [
+    "diplomacy",
+    "society",
+    "survival"
+   ],
+   "7": [
+    "diplomacy",
+    "society",
+    "survival"
+   ],
+   "9": [
+    "diplomacy",
+    "society",
+    "survival"
+   ],
+   "11": [
+    "diplomacy",
+    "society",
+    "survival"
+   ],
+   "13": [
+    "diplomacy",
+    "society",
+    "survival"
+   ],
+   "15": [
+    "diplomacy",
+    "society",
+    "survival"
+   ],
+   "17": [
+    "diplomacy",
+    "society",
+    "survival"
+   ],
+   "19": [
+    "diplomacy",
+    "society",
+    "survival"
+   ]
+  },
+  "pick_events": 7,
+  "forced_picks": 0,
+  "tiebreak": {
+   "front-load": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "diplomacy",
+     "society",
+     "survival",
+     "diplomacy",
+     "society",
+     "survival",
+     "diplomacy",
+     "society",
+     "survival"
+    ]
+   },
+   "breadth-first": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "diplomacy",
+     "society",
+     "survival",
+     "diplomacy",
+     "society",
+     "survival",
+     "diplomacy",
+     "society",
+     "survival"
+    ]
+   },
+   "alphabetical": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "diplomacy",
+     "society",
+     "diplomacy",
+     "society",
+     "survival",
+     "survival",
+     "diplomacy",
+     "society",
+     "survival"
+    ]
+   }
+  }
+ },
+ {
+  "file": "pathmuncher/exports/generated/cleric-01.json",
+  "cls": "Cleric",
+  "level": 20,
+  "notes": [
+   "awarded-granted-by-rules"
+  ],
+  "untrained_grants": [],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "relaxed": [
+   1,
+   0
+  ],
+  "status": "impossible",
+  "cause": "1 rank step(s) unexplained {'survival': 1}"
+ },
+ {
+  "file": "pathmuncher/exports/generated/cleric-02.json",
+  "cls": "Cleric",
+  "level": 20,
+  "notes": [],
+  "untrained_grants": [],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "relaxed": [
+   1,
+   0
+  ],
+  "status": "impossible",
+  "cause": "1 rank step(s) unexplained {'stealth': 1}"
+ },
+ {
+  "file": "pathmuncher/exports/generated/cleric-03.json",
+  "cls": "Cleric",
+  "level": 20,
+  "notes": [
+   "alias:Tusks",
+   "awarded-granted-by-rules",
+   "abilities-not-rebuilt"
+  ],
+  "untrained_grants": [],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "relaxed": [
+   1,
+   0
+  ],
+  "status": "impossible",
+  "cause": "1 rank step(s) unexplained {'performance': 1}"
+ },
+ {
+  "file": "pathmuncher/exports/generated/cleric-04.json",
+  "cls": "Cleric",
+  "level": 20,
+  "notes": [
+   "hand:Refugee",
+   "awarded-granted-by-rules"
+  ],
+  "untrained_grants": [],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "relaxed": [
+   1,
+   0
+  ],
+  "status": "impossible",
+  "cause": "1 rank step(s) unexplained {'survival': 1}"
+ },
+ {
+  "file": "pathmuncher/exports/generated/rogue-05.json",
+  "cls": "Rogue",
+  "level": 20,
+  "notes": [
+   "alias:Raised by Belief [PlaceHolder]",
+   "hand:Raised by Belief",
+   "deity-unknown",
+   "suffix:Tumble Behind",
+   "awarded-granted-by-rules"
+  ],
+  "untrained_grants": [],
+  "scheduled_variants": 1,
+  "increase_slots": 19,
+  "relaxed": [
+   0,
+   1
+  ],
+  "status": "unfinished",
+  "cause": "1 pick(s) left unused"
+ },
+ {
+  "file": "pathmuncher/exports/generated/sorcerer-01.json",
+  "cls": "Sorcerer",
+  "level": 20,
+  "notes": [
+   "alias:Raised by Belief [PlaceHolder]",
+   "hand:Raised by Belief",
+   "deity-unknown"
+  ],
+  "untrained_grants": [],
+  "scheduled_variants": 1,
+  "increase_slots": 9,
+  "plans": 4752,
+  "increase_sequences": 432,
+  "status": "ambiguous",
+  "forced_increases": 0,
+  "inc_options": {
+   "3": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "5": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "7": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "9": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "11": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "13": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "15": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "17": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "19": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ]
+  },
+  "pick_events": 6,
+  "forced_picks": 1,
+  "tiebreak": {
+   "front-load": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "acrobatics",
+     "medicine",
+     "survival",
+     "acrobatics",
+     "medicine",
+     "survival",
+     "acrobatics",
+     "medicine",
+     "survival"
+    ]
+   },
+   "breadth-first": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "acrobatics",
+     "medicine",
+     "survival",
+     "acrobatics",
+     "medicine",
+     "survival",
+     "acrobatics",
+     "medicine",
+     "survival"
+    ]
+   },
+   "alphabetical": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "acrobatics",
+     "medicine",
+     "acrobatics",
+     "medicine",
+     "survival",
+     "survival",
+     "acrobatics",
+     "medicine",
+     "survival"
+    ]
+   }
+  }
+ },
+ {
+  "file": "pathmuncher/exports/generated/thaumaturge-08.json",
+  "cls": "Thaumaturge",
+  "level": 20,
+  "notes": [
+   "hand:Thaumaturgic Expertise",
+   "hand:Thaumaturgic Mastery",
+   "alias:Raised by Belief [PlaceHolder]",
+   "hand:Raised by Belief",
+   "deity-unknown",
+   "awarded-granted-by-rules",
+   "awarded-granted-by-rules",
+   "awarded-granted-by-rules",
+   "awarded-granted-by-rules"
+  ],
+  "untrained_grants": [],
+  "scheduled_variants": 1,
+  "increase_slots": 11,
+  "relaxed": [
+   0,
+   8
+  ],
+  "status": "unfinished",
+  "cause": "8 pick(s) left unused"
+ },
+ {
+  "file": "pathmuncher/exports/mythic-sorcerer12.json",
+  "cls": "Sorcerer",
+  "level": 12,
+  "notes": [
+   "alias:Raised by Belief [PlaceHolder]",
+   "hand:Raised by Belief",
+   "deity-unknown"
+  ],
+  "untrained_grants": [],
+  "scheduled_variants": 1,
+  "increase_slots": 5,
+  "plans": 132,
+  "increase_sequences": 24,
+  "status": "ambiguous",
+  "forced_increases": 0,
+  "inc_options": {
+   "3": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "5": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "7": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "9": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "11": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ]
+  },
+  "pick_events": 5,
+  "forced_picks": 1,
+  "tiebreak": {
+   "front-load": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "acrobatics",
+     "medicine",
+     "acrobatics",
+     "medicine",
+     "survival"
+    ]
+   },
+   "breadth-first": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "acrobatics",
+     "medicine",
+     "survival",
+     "acrobatics",
+     "medicine"
+    ]
+   },
+   "alphabetical": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "acrobatics",
+     "medicine",
+     "acrobatics",
+     "medicine",
+     "survival"
+    ]
+   }
+  }
+ },
+ {
+  "file": "pathbuilder-exports/taraan-skyseeker.json",
+  "cls": "Cleric",
+  "level": 2,
+  "notes": [],
+  "status": "unmodelled",
+  "cause": "Dual-Class (second class imports as Unsupported entries, not in MVP)"
+ }
+]

@@ -1,0 +1,132 @@
+63 Counter({'feats': 28, 'backgrounds': 17, 'class-features': 11, 'heritages': 7})
+## backg PC Animal Whisperer L None Player Core cov ['nature'] gap [] L  
+     You're trained in the Nature skill and a Lore skill related to one terrain inhabited by animals you like (such as Plains Lore or Swamp Lore).
+## backg PC Bandit L None Player Core cov ['intimidation'] gap [] L  
+     You're trained in the Intimidation skill and a Lore skill related to the terrain you worked in (such as Desert Lore or Plains Lore).
+## backg PC Blessed L None Player Core 2 cov [] gap [] L  
+     You are trained in a Lore skill associated with the deity who blessed you (such as Shelyn Lore) if you know their identity, or else in a Lore skill of the GM's choice if you don't.
+## backg PC Courier L None Player Core 2 cov ['society'] gap [] L  
+     You're trained in the Society skill and the Lore skill for the city in which you were raised.
+## backg PC Cultist L None Player Core cov ['occultism'] gap [] L  
+     You're trained in the Occultism skill and a Lore skill related to your deity or cult.
+## backg PC Emissary L None Player Core cov ['society'] gap [] L  
+     You're trained in the Society skill and a Lore skill related to one city you've visited often.
+## backg PC Guard L None Player Core cov ['intimidation'] gap [] L  
+     You're trained in the Intimidation skill and the Legal Lore or Warfare Lore skill.
+## backg PC Haunted L None Player Core 2 cov ['occultism'] gap []  C 
+     You are trained in Occultism and an additional skill in which the haunting entity is well-versed, determined by the GM.
+## backg PC Noble L None Player Core cov ['society'] gap [] L  
+     You're trained in the Society skill and the Genealogy Lore or Heraldry Lore skill.
+## backg PC Pilgrim L None Player Core 2 cov ['religion'] gap [] L  
+     You're trained in the Religion skill and the Lore skill for your patron deity.
+## backg PC Raised by Belief L None Player Core cov [] gap [] L C 
+     You're trained in the deity's listed Divine Skill and gain the Assurance feat with that skill.
+     You gain a Lore skill related to your deity (Abadar Lore, for example).
+## backg PC Refugee L None Player Core 2 cov ['society'] gap [] L  
+     You're trained in the Society skill and a Lore skill related to the settlement you came from.
+## backg PC Scavenger L None Player Core 2 cov ['survival'] gap [] L  
+     You're trained in the Survival skill and the Lore skill for the settlement you grew up scavenging in.
+## backg PC Scout L None Player Core cov ['survival'] gap [] L  
+     You're trained in the Survival skill and a Lore skill related to one terrain you scouted in (such as Forest Lore or Cavern Lore).
+## backg PC Squire L None Player Core 2 cov ['athletics'] gap [] L C 
+     You're trained in the Athletics skill and your choice of the Heraldry Lore or Warfare Lore skill.
+## backg PC Street Urchin L None Player Core cov ['thievery'] gap [] L  
+     You're trained in the Thievery skill and a Lore skill for the city you lived in as a street urchin (such as Absalom Lore or Magnimar Lore).
+## backg PC Tax Collector L None Player Core 2 cov ['intimidation'] gap [] L  
+     You're trained in the Intimidation skill and the Lore skill for the settlement that employed you.
+## class wider Curse of Inevitable Rot L 1 Lost Omens Divine Myst cov [] gap []  C 
+     In addition, anyone attempting to Treat your Disease, Poison, or Wounds takes a –1 status penalty to the associated skill check.
+## class PC Deity (Champion) L 1 Player Core 2 cov [] gap []  C 
+     Skill You become trained in the divine skill listed for your deity.
+## class PC Deity (Cleric) L 1 Player Core cov [] gap []  C 
+     Your deity grants you the trained proficiency rank in one skill and with the deity's favored weapon.
+## class wider Expert Tactician L 7 Battlecry! cov [] gap [] L  I
+     In addition, your proficiency rank in Warfare Lore increases to master.
+## class PC Lore L 1 Player Core 2 cov ['occultism'] gap [] L C 
+     Granted Spells cantrip: Read Aura 1st: Mindlink 3rd: Hypercognition 6th: Never Mind Revelation Spells initial: Brain Drain advanced: Access Lore greater: Dread Secret Related Domains knowledge, magic,
+## class PC Patron Theme L 1 Player Core cov [] gap []  C 
+     Patron Skill You become trained in the skill associated with your patron's magical tradition.
+## class PC Stylish Tricks L 3 Player Core 2 cov [] gap ['acrobatics']  C I
+     At 3rd level, 7th level, and 15th level, you gain an additional skill increase you can apply only to Acrobatics or the skill from your swashbuckler's style.
+## class wider Thaumaturgic Expertise L 9 Dark Archive (Remaster cov [] gap ['arcana', 'nature', 'occultism', 'religion']  C I
+     You also gain an additional skill increase, which you can apply only to Arcana, Nature, Occultism, or Religion.
+## class wider Thaumaturgic Mastery L 17 Dark Archive (Remaster cov [] gap ['arcana', 'nature', 'occultism', 'religion']  C I
+     You also gain an additional skill increase, which you can apply only to Arcana, Nature, Occultism, or Religion.
+## class wider Vindicator L 1 War of Immortals cov ['religion'] gap ['nature']   
+     You are trained in Religion instead of Nature.
+## class wider Warrior of Legend L 1 War of Immortals cov [] gap ['acrobatics', 'athletics']   
+     You are trained in both Acrobatics and Athletics, rather than one or the other.
+## feats wider Free Heart L 1 Lost Omens Shining Kin cov [] gap []  C 
+     Choose a common background that relates to a passion you've pursued; you're trained in the skills and gain the skill feat associated with that background in addition to those in your normal background
+     As usual for backgrounds, if you would gain the trained proficiency rank for one of these skill from your class at 1st level, you instead become trained in another skill of your choice.
+## feats PC Beast Trainer L 1 Player Core cov ['nature'] gap []  C 
+     You become trained in the Nature skill and gain your choice of the Pet general feat or the Train Animal skill feat.
+## feats wider Spiritual Echo L 9 Lost Omens Tian Xia Ch cov [] gap [] L C 
+     In addition, choose a Lore skill to represent knowledge the deceased had.
+     You become trained in that Lore skill.
+## feats PC Hellspawn L 1 Player Core cov ['deception'] gap [] L  
+     You are trained in Deception and Legal Lore.
+## feats wider Progenitor Lore L 1 Dark Archive (Remaster cov ['deception', 'occultism'] gap [] L  
+     You're trained in Deception and Occultism.
+     You also become trained in a Lore corresponding to your ancestry (e.
+## feats wider Avowed Insight L 1 Lost Omens Tian Xia Ch cov [] gap [] L  
+     You become trained in the Lore skill corresponding to one creature type mentioned by your vow (for example, Fey Lore if your heritage is deny the firstborn pursuit).
+## feats PC Alchemist Dedication L 2 Player Core 2 cov ['crafting'] gap []  C 
+     You become trained in alchemical bombs, the alchemist class DC, and Crafting; if you were already trained in Crafting, you instead become trained in a skill of your choice.
+## feats PC Barbarian Dedication L 2 Player Core 2 cov ['athletics'] gap []  C 
+     You become trained in Athletics; if you were already trained in Athletics, you instead become trained in a skill of your choice.
+## feats PC Bard Dedication L 2 Player Core cov ['occultism', 'performance'] gap []  C 
+     You become trained in Occultism and Performance; for each of these skills in which you were already trained, you instead become trained in a skill of your choice.
+## feats PC Champion Dedication L 2 Player Core 2 cov ['religion'] gap []  C 
+     You become trained in Religion and your deity's associated skill; for each of these skills in which you were already trained, you instead become trained in a skill of your choice.
+## feats PC Cleric Dedication L 2 Player Core cov ['religion'] gap []  C 
+     You become trained in Religion and your deity's associated skill; for each of these skills in which you were already trained, you instead become trained in a skill of your choice.
+## feats PC Druid Dedication L 2 Player Core cov ['nature'] gap []  C 
+     You become trained in Nature and your order's associated skill; for each of these skills in which you were already trained, you become trained in a skill of your choice.
+## feats PC Gladiator Dedication L 2 Player Core 2 cov [] gap [] L  
+     You gain the Additional Lore general feat for Gladiatorial Lore.
+## feats PC Herbalist Dedication L 2 Player Core 2 cov ['nature'] gap ['crafting']   I
+     You become an expert in Nature and can use Nature instead of Crafting to Craft alchemical consumables with the healing trait.
+## feats PC Investigator Dedication L 2 Player Core 2 cov ['society'] gap []  C 
+     You become trained in Society and another skill of your choice.
+## feats PC Oracle Dedication L 2 Player Core 2 cov ['religion'] gap []  C 
+     Choose a Mystery.You become trained in Religion and the mystery's skill; if you were already trained, you become trained in a skill of your choice.
+## feats PC Ranger Dedication L 2 Player Core cov ['survival'] gap []  C 
+     You become trained in Survival; if you were already trained in Survival, you instead become trained in another skill of your choice.
+## feats PC Sorcerer Dedication L 2 Player Core 2 cov [] gap []  C 
+     You become trained in the bloodline's two skills; for each of these skills in which you were already trained, you become trained in a skill of your choice.
+## feats PC Viking Dedication L 2 Player Core 2 cov [] gap [] L  
+     You gain the Additional Lore general feat for Sailing Lore and Warfare Lore.
+## feats PC Witch Dedication L 2 Player Core cov [] gap []  C 
+     You become trained in the skill associated with the patron's tradition; if you were already trained in it, you instead become trained in a skill of your choice.
+## feats PC Wizard Dedication L 2 Player Core cov ['arcana'] gap []  C 
+     You become trained in Arcana; if you were already trained in Arcana, you instead become trained in a skill of your choice.
+## feats PC Auspicious Mount L 16 Player Core 2 cov [] gap ['religion']   I
+     Its proficiency rank in Religion increases to expert.
+## feats PC Arcane Evolution L 4 Player Core 2 cov [] gap []  C 
+     You become trained in one skill of your choice.
+## feats PC Occult Evolution L 4 Player Core 2 cov [] gap []  C 
+     You become trained in one skill of your choice.
+## feats PC Multilingual L 1 Player Core cov [] gap ['society']   I
+     You learn an additional language if you are or become a master in Society and again if you are or become legendary.
+## feats PC Magical Shorthand L 2 Player Core cov [] gap []  C 
+     This works as if you were using Earn Income with the tradition's associated skill, but instead of gaining money, you choose a spell available to you to learn and gain a discount on learning it, learni
+## feats PC Underground Network L 2 Player Core 2 cov [] gap [] L  
+     The GM might change the Lore skill related to the network depending on your location or the specifics of the network you're tapping into.
+## feats PC Quick Recognition L 7 Player Core cov [] gap []   I
+     Once per round, you can Recognize a Spell using a skill in which you're a master as a free action.
+## herit PC Ant Kholo L None Player Core 2 cov ['deception'] gap []  C 
+     You are trained in Deception (or another skill if you were already trained in Deception).
+## herit PC Sweetbreath Kholo L None Player Core 2 cov ['diplomacy'] gap []  C 
+     You are trained in Diplomacy (or another skill if you were already trained in Diplomacy).
+## herit wider Roaming Minotaur L None Howl of the Wild cov ['survival'] gap []  C 
+     You become trained in Survival (or another skill if you were already trained in Survival) and gain the Terrain Expertise skill feat.
+## herit wider Stalker Minotaur L None Howl of the Wild cov ['stealth'] gap []  C 
+     You become trained in Stealth (or another skill if you were already trained in Stealth) and gain the Terrain Stalker skill feat, except you must choose rubble and you can Sneak no more than 10 feet in
+## herit wider Kanchil L None Lost Omens Tian Xia Ch cov ['deception'] gap []  C 
+     You become trained in Deception (or another skill if you were already trained in Deception).
+## herit wider Respite of a Thousand Roofs L None Lost Omens Tian Xia Ch cov ['crafting'] gap [] L  
+     Your vow grants you adroitness with carpentry, cook pot, and cloth; you become trained in Crafting and Cooking Lore, and you gain the Improvise Tool skill feat.
+## herit wider Born of Item L None Lost Omens Tian Xia Ch cov [] gap [] L C 
+     Choose one Lore skill related to what kind of tool you were; for instance, Cooking Lore for a cleaver or Farming Lore for a rake.
+     You become trained in this skill.
