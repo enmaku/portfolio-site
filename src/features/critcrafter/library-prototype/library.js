@@ -28,13 +28,13 @@ const NAMES = ['Aldric', 'Bex', 'Corwin', 'Dara', 'Elowen', 'Fenn', 'Gisla', 'Ho
 const FOLDERS = ['Abomination Vaults', 'Sunday one-shots', 'Season of Ghosts', 'Retired', 'PFS', '']
 const MANY = () => [...FEW(), ...Array.from({ length: 34 }, (_, i) => {
   const [a, h] = ANC[i % ANC.length]
-  return entry({ name: NAMES[i % NAMES.length] + (i >= NAMES.length ? ' II' : ''), cls: CLASSES[(i * 7) % CLASSES.length], level: 1 + ((i * 5) % 20), ancestry: a, heritage: h, edited: ago((i + 1) * 2.3 * day), where: i % 3 ? 'browser' : 'cloud', folder: FOLDERS[i % FOLDERS.length], preset: ['import', 'levelup', 'new'][i % 3], shareKey: i % 3 ? null : key() })
+  return entry({ name: NAMES[i % NAMES.length] + (i >= NAMES.length ? ' II' : ''), cls: CLASSES[(i * 5) % CLASSES.length], level: 1 + ((i * 5) % 20), ancestry: a, heritage: h, edited: ago((i + 1) * 2.3 * day), where: i % 3 ? 'browser' : 'cloud', folder: FOLDERS[i % FOLDERS.length], preset: ['import', 'levelup', 'new'][i % 3], shareKey: i % 3 ? null : key() })
 })]
 
 export const lib = reactive({
   variant: 'A',
   signedIn: true,
-  chars: FEW(),
+  chars: MANY(), // owner: enough characters to see scrolling; Data → A few characters for the short list
   extraFolders: [], // folders made with "New folder" that have no characters yet
   // The open character: an entry id, or 'new' for one never saved (it lives only in the tab until the first Save).
   openId: null,
