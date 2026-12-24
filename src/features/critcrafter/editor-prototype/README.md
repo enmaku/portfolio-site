@@ -414,9 +414,10 @@ Shared by all three takes (rules from the rune research, #672; toy numbers):
 - **Shields** take only a reinforcing rune; Hardness, HP and BT include it. **Specific magic items** get a warning on
   property runes, not a block.
 - **Cards**: the name carries the fundamental runes and the active property runes ("+1 striking flaming longsword");
-  chips under it show dormant (moon) and not-counted (block) runes struck through, and free slots; a runeless weapon,
-  armor or shield gets an "Add runes" chip (the item dialog has a Runes button too). When coins hide every rune under
-  Buy, the picker says so and offers Free in one click instead of a bare "Nothing eligible". Defense gains a
+  chips under it show dormant (moon) and not-counted (block) runes struck through. No add buttons on the cards (owner,
+  after an "Add runes" chip was tried): runes are added from the item dialog's Runes button or the Gear tab's "..."
+  menu. When coins hide every rune under Buy, the picker says so and offers Free in one click instead of a bare
+  "Nothing eligible". Defense gains a
   Resistances card from the worn armor's Energy-resistant runes.
 - **Breakdowns**: armor potency is its own AC line named after the rune; a Strike's breakdown gains a Damage block (dice
   and where they come from, Str, each property rune; dormant and not-counted ones struck through with the reason).
