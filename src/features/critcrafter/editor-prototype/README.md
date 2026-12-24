@@ -390,7 +390,7 @@ Not decided here: Free Archetype's cap on Resiliency-type feats (half level, a w
 archetype" options; whether the untrained setting is per character (the prototype keeps it per session); how dormant
 picks are stored in the native format and left out of the Pathbuilder export.
 
-## Rune editing (open, #673: takes A, B, C)
+## Rune editing (open, #673: take A chosen, design still being refined; B and C by URL)
 
 `?runes=A|B|C` (floating bar or arrow keys; the gear bar is no longer mounted, `?gear=B|C` still works by URL). Code in
 `src/features/critcrafter/runes-prototype/`; it replaces the #668 placeholder (`gear-prototype/RunesDialog.vue`,
@@ -418,7 +418,8 @@ Shared by all three takes (rules from the rune research, #672; toy numbers):
 - **Cards**: the name carries the fundamental runes and the active property runes ("+1 striking flaming longsword");
   chips under it show dormant (moon) and not-counted (block) runes struck through. No add buttons on the cards (owner,
   after an "Add runes" chip was tried): runes are added from the item dialog's Runes button or the Gear tab's "..."
-  menu. When coins hide every rune under Buy, the picker says so and offers Free in one click instead of a bare
+  menu. The item dialog's Runes button is the bare ᚱ glyph in the item's control row, between Where and the hands
+  (Where gives up the width). When coins hide every rune under Buy, the picker says so and offers Free in one click instead of a bare
   "Nothing eligible". Defense gains a
   Resistances card from the worn armor's Energy-resistant runes.
 - **Breakdowns**: armor potency is its own AC line named after the rune; a Strike's breakdown gains a Damage block (dice

@@ -36,6 +36,8 @@ function openSpells() { state.refTabReq = 'Spells'; gs.detail = null }
         <div class="row items-center q-gutter-sm q-mb-md no-wrap">
           <div class="row items-center no-wrap"><q-btn dense flat round icon="remove" :disable="it.qty <= 1" @click="setQty(it, it.qty - 1)" /><div class="text-h6 q-px-xs" style="min-width:32px;text-align:center">{{ it.qty }}</div><q-btn dense flat round icon="add" @click="setQty(it, it.qty + 1)" /></div>
           <q-select v-model="where" :options="dests" emit-value map-options dense outlined label="Where" class="col" />
+          <!-- #673: Runes sits in the item's control row, between Where and the hands (owner); the glyph alone, no label. -->
+          <q-btn v-if="takesRunes(it)" flat round dense color="deep-purple-3" aria-label="Runes" @click="gs.runes = it.uid; gs.detail = null"><span class="ep-rune" aria-hidden="true">ᚱ</span><q-tooltip>Runes</q-tooltip></q-btn>
           <EquipControls :it="it" size="28px" />
         </div>
         <div class="text-caption text-grey-5 q-mb-md">Counts <BulkVal :v="bulkOf(it)" /> where it is ({{ destName(it.in) }}).</div>
@@ -55,7 +57,6 @@ function openSpells() { state.refTabReq = 'Spells'; gs.detail = null }
         </template>
       </q-card-section>
       <q-card-actions class="q-px-md q-pb-md">
-        <q-btn v-if="takesRunes(it)" flat no-caps color="deep-purple-3" label="Runes" @click="gs.runes = it.uid; gs.detail = null"><span class="ep-rune q-mr-xs" aria-hidden="true" style="order:-1">ᚱ</span></q-btn>
         <q-btn v-if="!it.unsupported && c.price" flat no-caps icon="sell" label="Sell (half price)" @click="sell" />
         <q-space />
         <q-btn flat round icon="delete" color="negative" @click="del"><q-tooltip>Delete</q-tooltip></q-btn>
