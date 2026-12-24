@@ -199,7 +199,7 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
   <div class="column no-wrap" style="height:100vh">
     <div class="row items-center q-px-md q-py-sm q-gutter-md no-wrap bg-amber-10 text-white">
       <div class="text-subtitle2">PROTOTYPE<span class="gt-md"> · illustrative data, toy engine</span></div><q-space />
-      <div class="text-caption gt-sm">#704 which property runes go dormant. Demo buttons on the bar below; dormant runes also show as chips on the Weapons tab. Real URL would be /projects/critcrafter/edit{{ lib.openId ? '/' + lib.openId : '' }}</div>
+      <div class="text-caption gt-sm">CritCrafter desktop editor, reference prototype. Opening any character shows the toy wizard with its name. Real URL would be /projects/critcrafter/edit{{ lib.openId ? '/' + lib.openId : '' }}</div>
     </div>
     <div v-if="route.query.swatches" class="col scroll"><CondSwatches /></div>
     <template v-else>
