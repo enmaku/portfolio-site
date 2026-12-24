@@ -28,13 +28,25 @@ The **Desktop editor**'s stored record: a versioned selections-by-slot record (a
 
 _Avoid_: Calling the stored record "the build" or a Pathbuilder export.
 
+### Browser character
+
+An **Editor character** saved in this browser's storage on this device, as Pathbuilder keeps local saves. Belongs to the browser, not to an account: signing in or out leaves it alone. Has no **Share key**. Lost if the browser's site data is cleared.
+
+_Avoid_: "Draft", "local-only copy", or calling a downloaded file a save (a file is an export, and opening one is an import).
+
+### Cloud character
+
+An **Editor character** saved to the signed-in user's account. Always has a **Share key**. A character is either a cloud character or a **Browser character**, never both; the user moves it between the two.
+
+_Avoid_: "Synced copy" (there is no local working copy behind it).
+
 ### Override
 
 A delta on one named stat on an **Editor character**, with an optional note, applied after the engine and shown as an "Override" line in the **Breakdown**. Never silently dropped.
 
 ### Share key
 
-The random key (at least 128 bits, stable for the character's lifetime, regenerable) of a synced **Desktop editor** character. Every synced character is always published at its last saved values; the key is what makes it readable, as `/projects/critcrafter?c=<key>`. Deleting the character deletes its share document. A signed-out draft has no key.
+The random key (at least 128 bits, stable for the character's lifetime, regenerable) of a **Cloud character**. Every cloud character is always published at its last saved values; the key is what makes it readable, as `/projects/critcrafter?c=<key>`. Only a **Cloud character** has one; a **Browser character** must move to the cloud before it can be shared. Deleting the character deletes its share document.
 
 _Avoid_: "Publish" or "unpublish" as user actions; confusing it with the **Pathbuilder id** (`?id=`).
 
@@ -140,7 +152,7 @@ _Avoid_: "Level-up" (the companion's level just follows the character's).
 
 ### Table state
 
-What changes while playing a character, as opposed to what the character is: spell slot and focus usage, consumed counts, equip toggles, shield raised, current HP, temp HP and shield HP, and each **pet**'s own current HP and temp HP (an eidolon has none: it shares the character's pool). Kept as deltas over the sheet and clamped to its maxima; never part of an **Editor character** or an export. The shipped v1 **character viewer** keeps it per device, without **Conditions**. Planned with the **Desktop editor**: both surfaces track it, **Conditions** are included, and it syncs privately to the owner's account, never through the **Share key**. Slot use is counted per rank of a **spellcasting source**, not per spell; which spells are prepared (including heightened and repeat preparations) is build data on the **Editor character**, not table state.
+What changes while playing a character, as opposed to what the character is: spell slot and focus usage, consumed counts, equip toggles, shield raised, current HP, temp HP and shield HP, and each **pet**'s own current HP and temp HP (an eidolon has none: it shares the character's pool). Kept as deltas over the sheet and clamped to its maxima; never part of an **Editor character** or an export. The shipped v1 **character viewer** keeps it per device, without **Conditions**. Planned with the **Desktop editor**: both surfaces track it, **Conditions** are included, and it syncs privately to the owner's account for a **Cloud character** (it stays in the browser for a **Browser character**), never through the **Share key**. Slot use is counted per rank of a **spellcasting source**, not per spell; which spells are prepared (including heightened and repeat preparations) is build data on the **Editor character**, not table state.
 
 _Avoid_: Treating stored state as the source of truth over the sheet; per-day ability tracking.
 
