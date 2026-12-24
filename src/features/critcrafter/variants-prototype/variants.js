@@ -15,7 +15,7 @@
 import { reactive } from 'vue'
 import { state, commit } from '../editor-prototype/store.js'
 
-export const vs = reactive({ variant: 'A', offDialog: null, untrained: -2, toast: null })
+export const vs = reactive({ variant: 'D', offDialog: null, untrained: -2, toast: null })
 
 export const RULES = {
   freeArchetype: { name: 'Free Archetype', short: 'Free Archetype', icon: 'alt_route', color: '#b39ddb', cat: 'free-archetype', sibling: 'class-feat', siblingLabel: 'class feat',

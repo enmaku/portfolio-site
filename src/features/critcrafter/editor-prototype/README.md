@@ -333,7 +333,7 @@ The Gear tab is about **how things are organised**, not their combat state:
   the ways in are hidden: rules staves and wands still make sources, and items saved or imported with attached spells
   keep working.
 - **Settings panel** (cog at the top right of the top bar): **Variant rules** for this character (saved with it and in
-  its export): ABP is live; Free Archetype, Ancestry Paragon and Proficiency without level are placeholders.
+  its export): all four are live (Free Archetype, Ancestry Paragon and Proficiency without level since #675, below).
   Dual-class, Gradual ability boosts, Stamina, Level 0 characters and Skill Paragon were dropped (owner, after #674);
   Dual-class characters import with their second class as Unsupported entries. **Editor options** for the user on every character. From now on every variant
   rule toggle lives here and nowhere else.
@@ -354,10 +354,45 @@ These touch decided parts of the prototype; the spec should treat them as part o
   takes it out of its container, `options`, `variants`, `settingsOpen`, and `shown()` (nickname or name) used in
   Breakdown labels and hand-limit messages.
 
+## Variant rules in the planner and on the sheet (decided, #675: take D)
+
+Free Archetype, Ancestry Paragon and Proficiency without level are live in Settings (`variants-prototype/variants.js`,
+wired into `levelup-prototype/build.js` and the toy engine). `?var=A|B|C` still shows the rejected takes (A: rows next
+to their sibling slot, flagged when the rule goes off; B: D without the tints; C: rows nested under the sibling slot, a
+dialog asks per pick when the rule goes off); their floating switcher is unmounted.
+
+1. **Slots.** Free Archetype adds an archetype-feat slot at 2 and every even level (GM Core p. 84); Ancestry Paragon an
+   ancestry-feat slot at 1, 3, 7, 11, 15, 19 (Gamemastery Guide p. 192, legacy, OGL), on top of the normal ones. The
+   picker for each offers only its own kind of feat. Turning a rule on adds empty slots at once (past levels become open
+   steps) and a toast says how many and where; each toggle is one undo step, and the variant rules join the undo snapshot.
+2. **Where they sit.** At the end of their level, under a small header in the rule's colour with its icon and name
+   (Free Archetype purple `alt_route`, Ancestry Paragon teal `family_restroom`). **Every row a rule affects has a
+   background tint in that colour**: its slots and whatever their picks grant (General Training's general feat), on the
+   planner and on the Feats tab (whose chips keep the rule icon). Settings shows each rule's colour as a swatch.
+3. **Turning a rule off.** Empty slots go. Filled picks go **dormant**: kept, struck through and dimmed (tint lighter),
+   not counted on the sheet, not in Needs attention; what they grant goes dormant with them, and anything that leans on
+   a dormant feat is flagged as usual. The header's icon and name are struck through, with "· off". The Feats tab lists
+   them in a Dormant group. Turning the rule back on restores them.
+4. **Deleting dormant picks.** A red trash can on the header deletes that level's dormant group; one on each dormant
+   row (planner and Feats tab) deletes that pick. Deleting takes what the pick granted with it. When a group's last
+   pick goes, its slots and header go too. Each delete is one undo step.
+5. **Proficiency without level** (ships in the MVP, owner: it costs little). Every proficiency-based number, pets
+   included, loses the level term. The Breakdown shows the **Level line struck through** with "not added: Proficiency
+   without level" (the struck-line style the conditions Breakdown already uses). **Untrained is −2 by default** (GM
+   Core's advice); Settings offers +0 (as Pathbuilder) under the toggle. A toast lists the changed numbers on toggle.
+6. **Imports.** A Pathbuilder export with `Free Archetype <n>` or `Ancestry Paragon <n>` slot keys turns that rule on;
+   Settings says "Turned on by the import".
+7. **Plan pane look** (owner, same session, all takes): a hairline between neighbouring rows and above a group header
+   (not under a level button), and a little more vertical padding on rows, Needs attention lines, level buttons and
+   group headers.
+
+Not decided here: Free Archetype's cap on Resiliency-type feats (half level, a warning) and the GM's "one shared
+archetype" options; whether the untrained setting is per character (the prototype keeps it per session); how dormant
+picks are stored in the native format and left out of the Pathbuilder export.
+
 ## Still open (not decided by this prototype)
 
-Runes (placeholder dialog; own research and prototype tickets); the variant rules other than ABP (placeholders in
-Settings; own tickets); how the export projects gear (nicknames, containers, worn and invested, attached spells, coins)
+Runes (placeholder dialog; own research and prototype tickets); how the export projects gear (nicknames, containers, worn and invested, attached spells, coins)
 and spellcasting (heightened and repeat preparations, repertoire ranks, custom and item sources into Pathbuilder's
 `spellCasters` and its `Other Spells (Staves etc)` pseudo-caster); where per-user editor options are stored; undo for
 spell edits; how other classes' level-up spell choices and the spontaneous repertoire look (#669 modelled only the wizard's

@@ -43,11 +43,12 @@ import AttachSpells from '../../features/critcrafter/gear-prototype/AttachSpells
 import { cx, presetCh, startSync } from '../../features/critcrafter/choices-prototype/choices.js'
 import LearnDialog from '../../features/critcrafter/choices-prototype/LearnDialog.vue'
 import { syncGrants } from '../../features/critcrafter/levelup-prototype/build.js'
-// #675 variant rules: ?var=A|B|C from the floating bar (arrow keys too). The gear bar is unmounted (A decided); ?gear=B|C
-// still works by URL. Level up and Imported start with Free Archetype and Ancestry Paragon on and picks in their slots.
+// #675 variant rules: take D is decided (B's per-level group with its header, plus colour-tinted rows). ?var=A|B|C still
+// shows the rejected takes; their floating switcher (VarSwitcher.vue) is no longer mounted, and the gear bar is back.
+// Level up and Imported start with Free Archetype and Ancestry Paragon on and picks in their slots.
 import { vs } from '../../features/critcrafter/variants-prototype/variants.js'
-import VarSwitcher from '../../features/critcrafter/variants-prototype/VarSwitcher.vue'
 import OffDialog from '../../features/critcrafter/variants-prototype/OffDialog.vue'
+import GearSwitcher from '../../features/critcrafter/gear-prototype/GearSwitcher.vue'
 const VAR = ['A', 'B', 'C', 'D']
 
 const route = useRoute(); const router = useRouter()
@@ -57,8 +58,7 @@ const lvl = computed(() => (LVL.includes(route.query.lvl) ? route.query.lvl : 'A
 // A new character starts the variant's creation flow: A the planner's "Start here", B the guided steps, C the quick form.
 const CH = ['A', 'B', 'C']
 const chV = computed(() => (CH.includes(route.query.ch) ? route.query.ch : 'A'))
-const varV = computed(() => (VAR.includes(route.query.var) ? route.query.var : 'A'))
-const cycleVar = (d) => setQ('var', VAR[(VAR.indexOf(varV.value) + d + VAR.length) % VAR.length])
+const varV = computed(() => (VAR.includes(route.query.var) ? route.query.var : 'D'))
 function begin() {
   cx.variant = chV.value
   vs.variant = varV.value; vs.offDialog = null
@@ -92,7 +92,6 @@ startSync()
 const GEAR = ['A', 'B', 'C']
 const gearV = computed(() => (GEAR.includes(route.query.gear) ? route.query.gear : 'A'))
 watch(gearV, (v) => { gs.variant = v }, { immediate: true })
-// eslint-disable-next-line no-unused-vars
 const cycleGear = (d) => setQ('gear', GEAR[(GEAR.indexOf(gearV.value) + d + GEAR.length) % GEAR.length])
 const COND = ['A', 'B', 'C']
 watch(() => route.query.nums, (v) => { state.numStyle = v === 'stroke' || v === 'white' ? v : 'fill' }, { immediate: true })
@@ -121,7 +120,7 @@ function setQ(k, v) { router.replace({ query: { ...route.query, [k]: v } }) }
 function onKey(e) {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable) return
   if (e.key === 'Escape') { state.inspect = null }
-  if (!state.picking && !state.petChoice && !lv.ripple && !lv.guide && !gs.picker && !gs.detail && !gs.runePick && !gs.runes && !gs.attach && !state.settingsOpen && !cx.learnFor && !cx.detailsOpen && !vs.offDialog && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) cycleVar(e.key === 'ArrowLeft' ? -1 : 1)
+  if (!state.picking && !state.petChoice && !lv.ripple && !lv.guide && !gs.picker && !gs.detail && !gs.runePick && !gs.runes && !gs.attach && !state.settingsOpen && !cx.learnFor && !cx.detailsOpen && !vs.offDialog && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) cycleGear(e.key === 'ArrowLeft' ? -1 : 1)
 }
 onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
@@ -139,7 +138,7 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     <StepDialog v-if="state.picking || state.petChoice" />
     <RippleDialog />
     <QuickStart />
-    <VarSwitcher :current="varV" @cycle="cycleVar" />
+    <GearSwitcher :current="gearV" @cycle="cycleGear" />
     <OffDialog />
     <LearnDialog v-if="cx.learnFor" :key="cx.learnFor" />
     <ItemPicker v-if="gs.picker" :key="JSON.stringify(gs.picker)" />
