@@ -1,15 +1,15 @@
 <script setup>
 // PROTOTYPE (#673). Picks a rune for one slot (fundamental, reinforcing or property). Same picker rules as everywhere:
 // ineligible entries (above your level, uncommon, wrong kind of item, already on it, can't afford) are hidden until
-// "Show ineligible", and say why. How: Buy (pay the price), Craft (pay the price and etch it yourself; warned when the
-// character can't craft magic items) or Free. An upgrade costs the difference. Energy-resistant asks for its damage type.
+// "Show ineligible", and say why. How: Buy (pay the price), Craft (pay the price and etch it yourself; no requirement
+// checks, owner) or Free. An upgrade costs the difference. Energy-resistant asks for its damage type.
 // In variant C (rs.pick.stage) the choice goes onto the work order instead of the item.
 import { ref, computed } from 'vue'
 import { state } from '../editor-prototype/store.js'
 import { money, ENERGY } from '../gear-prototype/gearData.js'
 import { fullName, coinsCp } from '../gear-prototype/gear.js'
 import { kindOf, isSpecific } from './runeRules.js'
-import { rs, find, choices, etch, transfer, HOW, HOW_TIP, canCraftMagic, runeName } from './runes.js'
+import { rs, find, choices, etch, transfer, HOW, HOW_TIP, runeName } from './runes.js'
 const p = rs.pick
 const it = computed(() => find(p.uid))
 const k = kindOf(it.value)
@@ -59,13 +59,12 @@ function accept() {
           <q-item-section side><q-badge color="blue-grey-8" :label="r.lvl" /></q-item-section>
         </q-item>
         <q-item v-if="!list.length && !stones.length"><q-item-section class="text-grey-6">
-          {{ unaffordable ? `Nothing you can afford to buy: you have ${money(coinsCp())}.` : 'Nothing eligible.' }}
+          {{ unaffordable ? `Nothing you can afford: you have ${money(coinsCp())}.` : 'Nothing eligible.' }}
         </q-item-section></q-item>
       </q-list>
       <q-card-section v-if="pick?.energy" class="q-py-sm"><div class="text-caption text-grey-5 q-mb-xs">Damage type, chosen when it is etched</div>
         <q-btn-toggle v-model="energy" no-caps unelevated dense toggle-color="primary" color="grey-9" :options="ENERGY.map((e) => ({ label: e, value: e }))" />
         <div v-if="energy && it.runes.props.some((x, i) => i !== p.idx && x.endsWith(`(${energy})`))" class="text-caption text-amber-4 q-mt-xs"><q-icon name="warning" /> Already resistant to {{ energy }} from this armor: only the higher copy counts.</div></q-card-section>
-      <q-card-section v-if="how === 'craft' && !canCraftMagic()" class="q-py-none"><div class="text-caption text-amber-4"><q-icon name="warning" /> Etching runes needs magical crafting and the rune's formula; this character has neither. Allowed, and listed under Needs attention.</div></q-card-section>
       <q-card-actions class="q-px-md">
         <q-btn-toggle v-model="how" no-caps unelevated dense toggle-color="primary" color="grey-9" :options="HOW" />
         <span class="text-caption text-grey-6 q-ml-sm" style="max-width:190px;line-height:1.2">{{ HOW_TIP[how] }}</span>

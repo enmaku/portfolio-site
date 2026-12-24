@@ -405,8 +405,8 @@ Shared by all three takes (rules from the rune research, #672; toy numbers):
   (GM Core p. 225): Flaming under Greater flaming, or a second Flaming, is "not counted" (it still fills a slot). The
   picker hides an exact duplicate behind Show ineligible. Energy-resistant counts once per damage type; its type is
   chosen in the picker, which warns when the armor already resists that type.
-- **Adding**: Buy (pay the price), Craft (pay the price, etch it yourself; warned, not blocked, without magical
-  crafting), Free. An upgrade costs the difference. Picker rules as everywhere: ineligible runes (level, rarity, usage
+- **Adding**: Buy (pay the price), Craft (pay the price, etch it yourself or with the party; no checks for magical
+  crafting or formulas: the players and the GM handle those rules, owner), Free. An upgrade costs the difference. Picker rules as everywhere: ineligible runes (level, rarity, usage
   such as thrown-only or not on clothing, already on it, can't afford) hidden behind Show ineligible.
 - **Moving**: to another item of the same kind, like for like (a fundamental swaps with the same fundamental; a property
   rune goes into a free slot, dormant, or swaps), 10% of the price (the higher of a pair), 1 day; into a new runestone
@@ -422,7 +422,7 @@ Shared by all three takes (rules from the rune research, #672; toy numbers):
   (Where gives up the width), as the glyph plus a "Runes" label. The − / + quantity control shows only on consumables and other stackables (torches);
   weapons, armor and other single items don't have it (owner). They are always one row per item: buying 3 daggers
   adds 3 daggers, and an import row that says "2 × Dagger" arrives as two daggers (the Imported character has one), each
-  with its own runes, nickname and place (`gear.js` `stacks`, `splitStacks`). When coins hide every rune under Buy, the picker says so ("Nothing you can afford to buy: you have …") instead
+  with its own runes, nickname and place (`gear.js` `stacks`, `splitStacks`). When coins hide every rune under Buy, the picker says so ("Nothing you can afford: you have …") instead
   of a bare "Nothing eligible", and offers no shortcut buttons: the How toggle and Show ineligible are right there
   (owner). Defense gains a
   Resistances card from the worn armor's Energy-resistant runes.

@@ -14,11 +14,11 @@ export const rs = reactive({ variant: 'A', pick: null, transfer: null, order: []
 export const HOW = [{ label: 'Buy', value: 'buy' }, { label: 'Craft', value: 'craft' }, { label: 'Free', value: 'free' }]
 export const HOW_TIP = {
   buy: 'Pay the price; someone else etches it.',
-  craft: 'Pay the price and etch it yourself: Craft, magical crafting and the formula. At least 4 days.',
+  craft: 'Pay the price and etch it yourself, or with the party. At least 4 days.',
   free: 'Found, given or already paid for. No coins.',
 }
-// The toy wizard has no Magical Crafting: Craft is allowed with a warning (warn and allow, #659).
-export const canCraftMagic = () => false
+// Craft has no requirement checks (owner): magical crafting, formulas and who in the party does the work are left to the
+// players and the GM.
 
 export const items = () => state.gear
 export const find = (uid) => state.gear.find((g) => g.uid === uid)
