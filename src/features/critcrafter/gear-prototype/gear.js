@@ -101,13 +101,14 @@ export function carriedTenths(it) {
 export const containerLoad = (c) => contents(c).reduce((n, x) => n + carriedTenths(x), 0) / 10
 export const bulk = computed(() => {
   const items = loose().reduce((n, x) => n + carriedTenths(x), 0)
-  const coins = Math.floor(coinCount() / 1000) * 10
+  const coins = state.variants.weightlessCoins ? 0 : Math.floor(coinCount() / 1000) * 10 // #673 house rule: weightless coins
   const t = items + coins
   const str = engine.value.mods.Str
   return { total: t / 10, coins: coins / 10, enc: 5 + str, max: 10 + str, str }
 })
-export const encumbered = computed(() => Math.floor(bulk.value.total) > bulk.value.enc) // leftover light items round down
-export const overMax = computed(() => Math.floor(bulk.value.total) > bulk.value.max)
+// Leftover light items round down. #673 house rule: with no carrying limit, nothing is ever encumbered or over the maximum.
+export const encumbered = computed(() => !state.variants.noBulkLimit && Math.floor(bulk.value.total) > bulk.value.enc)
+export const overMax = computed(() => !state.variants.noBulkLimit && Math.floor(bulk.value.total) > bulk.value.max)
 export const bulkOf = (it) => carriedTenths(it) / 10
 void rollup
 

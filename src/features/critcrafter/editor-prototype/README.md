@@ -433,6 +433,13 @@ Shared by all three takes (rules from the rune research, #672; toy numbers):
   Resistances card from the worn armor's Energy-resistant runes.
 - **Breakdowns**: armor potency is its own AC line named after the rune; a Strike's breakdown gains a Damage block (dice
   and where they come from, Str, each property rune; dormant and not-counted ones struck through with the reason).
+- **Gear tab tidy-ups (owner, while refining A)**: no automatic bonus progression chip in the Gear summary (it forced the
+  tab wider than its column; the switch is in Settings). A coin input selects its number on focus, so typing replaces it;
+  Enter sets the value at once and leaves the box.
+- **Bulk house rules (owner)**: two more rules in Settings, both off by default and per character like the others.
+  *Weightless coins*: coins count no Bulk. *No carrying limit*: Bulk is still totalled, but the summary shows "N carried ·
+  no carrying limit" instead of the bar, and nothing is ever encumbered or over the maximum. Neither is in the Pathbuilder
+  export (it has no flag for them); CritCrafter's own format carries them.
 
 The takes differ in the dialog:
 

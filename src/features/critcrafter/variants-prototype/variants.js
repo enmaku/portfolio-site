@@ -102,6 +102,15 @@ export function setRule(key, on, { fromDialog = false } = {}) {
     vs.toast = { message: `Proficiency without level ${on ? 'on' : 'off'}`, caption: d.slice(0, 5).map((x) => `${x.label} ${x.from} → ${x.to}`).join(' · ') + (d.length > 5 ? ` · ${d.length - 5} more` : ''), at: Date.now() }
     return
   }
+  // #673 (owner): two Bulk house rules. No slots, so just the flag, one undo step, and a toast saying what changed.
+  const BULK = { weightlessCoins: ['Weightless coins', 'Coins count no Bulk', 'Coins count again: 1,000 make 1 Bulk'], noBulkLimit: ['No carrying limit', 'Encumbered and maximum Bulk no longer apply', 'Bulk limits apply again'] }
+  if (BULK[key]) {
+    const [name, onText, offText] = BULK[key]
+    commit(`${name} ${on ? 'on' : 'off'}`)
+    state.variants[key] = on
+    vs.toast = { message: `${name} ${on ? 'on' : 'off'}`, caption: on ? onText : offText, at: Date.now() }
+    return
+  }
   const r = RULES[key]
   const filled = state.slots.filter((s) => ruleOfSlot(s) === key && s.value)
   if (!on && vs.variant === 'C' && filled.length && !fromDialog) {

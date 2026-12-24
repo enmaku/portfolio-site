@@ -17,6 +17,11 @@ const RULES = [
     text: 'A second ancestry feat at 1st level, and one more at every odd level (3, 7, 11, 15, 19).' },
   { key: 'pwl', name: 'Proficiency without level', flag: 'addLevelToProficiency (off)', live: true,
     text: "Proficiency bonuses don't add your level: trained +2, expert +4, master +6, legendary +8." },
+  // #673 (owner): Bulk house rules, off by default. Pathbuilder's export has no flag for them; they travel in CritCrafter's own format.
+  { key: 'weightlessCoins', name: 'Weightless coins', flag: null, live: true,
+    text: 'Coins count no Bulk, however many you carry.' },
+  { key: 'noBulkLimit', name: 'No carrying limit', flag: null, live: true,
+    text: "Bulk is still shown, but you're never encumbered and there's no maximum." },
 ]
 const on = (r) => (r.key === 'abp' ? state.abp : !!state.variants[r.key])
 const set = (r, v) => { if (r.key === 'abp') setAbp(v); else setRule(r.key, v) }
@@ -40,6 +45,7 @@ const fromImport = (k) => (state.variantsFromImport || []).includes(k)
               <q-item-section>
                 <q-item-label class="row items-center no-wrap"><span v-if="vs.variant === 'D' && VR[r.key]" class="q-mr-sm" :style="{ width: '14px', height: '14px', borderRadius: '3px', background: VR[r.key].color + '80', display: 'inline-block' }" />{{ r.name }}<q-badge v-if="!r.live" outline color="grey-6" class="q-ml-sm" label="Placeholder" /></q-item-label>
                 <q-item-label caption class="text-grey-5">{{ r.text }}</q-item-label>
+                <q-item-label v-if="r.flag === null" caption class="text-grey-6">Not in the Pathbuilder export, which has no flag for it.</q-item-label>
                 <q-item-label v-if="fromImport(r.key)" caption class="text-info">Turned on by the import: the Pathbuilder export has {{ VR[r.key].name }} slots.</q-item-label>
                 <q-item-label v-if="!on(r) && VR[r.key] && kept(r.key)" caption :class="dormantTake() ? 'text-grey-4' : 'text-warning'">{{ kept(r.key) }} pick{{ kept(r.key) > 1 ? 's' : '' }} {{ dormantTake() ? 'dormant: turn it back on to use them again' : 'kept and flagged in Needs attention' }}</q-item-label>
                 <div v-if="r.key === 'pwl' && on(r)" class="row items-center no-wrap q-mt-xs" @click.stop.prevent>
