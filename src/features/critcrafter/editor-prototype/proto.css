@@ -117,3 +117,7 @@
 .ep-struck::after { content: ''; position: absolute; left: -2px; right: -2px; top: 50%; border-top: 1.5px solid currentColor; }
 /* #675: a hairline between neighbouring plan rows so they do not blend; none under a level button or group header */
 .ep-plan .q-item + .q-item { border-top: 1px solid rgba(255, 255, 255, .08); }
+/* #675: a hair more vertical room for everything in the plan panel (rows, Needs attention lines, level buttons, group headers) */
+.q-drawer .q-item { padding-top: 5px; padding-bottom: 5px; }
+.ep-plan > .q-px-sm { padding-top: 10px !important; padding-bottom: 6px !important; }
+.ep-plan > .text-caption { padding-top: 6px !important; padding-bottom: 2px; }
