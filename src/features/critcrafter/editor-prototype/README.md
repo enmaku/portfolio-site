@@ -508,7 +508,8 @@ with that character's name.
 
 Owner answers so far (2026-12-24): the viewer shows an **Edit** button on the owner's own cloud characters (straight into
 an editor tab) and hides it on anyone else's; URLs are `/projects/critcrafter/edit` (the library) and
-`/projects/critcrafter/edit/<id>` (a character). Not built in the viewer here.
+`/projects/critcrafter/edit/<id>` (a character). Not built in the viewer here. *Superseded in part:* viewer links now open a read-only
+copy in the desktop editor (owner, 2026-12-24; tickets #709 and #710), so the viewer's Edit button is in question.
 
 ## Still open (not decided by this prototype)
 
