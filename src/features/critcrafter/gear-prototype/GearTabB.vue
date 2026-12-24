@@ -11,7 +11,7 @@ import BulkVal from './BulkVal.vue'
 import { gs, cat, fullName, containers, bulkOf, setQty, moveItem, removeItem, investedCount, INVEST_LIMIT, runeKind, checkout, coinsCp, destName } from './gear.js'
 import GearSummary from './GearSummary.vue'
 import EquipControls from './EquipControls.vue'
-import RuneRow from './RuneRow.vue'
+import RuneChips from '../runes-prototype/RuneChips.vue' // #673
 const $q = useQuasar()
 const carriedNow = computed(() => state.gear.filter((g) => g.in !== 'stash'))
 const held = computed(() => state.gear.filter((g) => (isWeapon(g) && g.on) || (g.kind === 'shield' && g.on && (!g.buckler || g.raised))))
@@ -47,7 +47,7 @@ function del(g) { $q.dialog({ title: 'Delete item', message: `Delete ${g.nick ||
     <div v-for="g in kit" :key="g.uid" class="cc-card q-mb-sm" :style="g.on || g.raised ? '' : 'opacity:.75'">
       <div class="row items-center no-wrap"><div class="col"><div class="text-weight-bold">{{ fullName(g) }}<span v-if="g.imported" class="text-caption text-grey-6"> · imported</span></div><div class="text-caption text-grey-5">{{ cat(g).cat }} · <BulkVal :v="bulkOf(g)" /> · {{ destName(g.in) }}</div></div>
         <EquipControls :it="g" size="26px" /><q-btn dense flat round icon="more_horiz" @click="gs.detail = g.uid"><q-tooltip>Details</q-tooltip></q-btn></div>
-      <RuneRow v-if="runeKind(g)" :it="g" class="q-mt-xs" />
+      <RuneChips :it="g" />
     </div>
     <div class="row items-center q-mt-md"><span class="cc-label col" style="margin:0">Pack</span>
       <q-btn unelevated no-caps color="primary" icon="storefront" label="Shop" @click="gs.picker = { cart: true }" class="q-mr-xs" />

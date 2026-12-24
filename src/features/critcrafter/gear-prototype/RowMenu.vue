@@ -4,7 +4,8 @@
 import { ref, computed } from 'vue'
 import { state, notCarried } from '../editor-prototype/store.js'
 import { money } from './gearData.js'
-import { gs, cat, containers, homeOf, goTo, moveItem, investable, toggleInvest, addItem, sellItem, removeItem, runeKind, isCaster, shown } from './gear.js'
+import { gs, cat, containers, homeOf, goTo, moveItem, investable, toggleInvest, addItem, sellItem, removeItem, isCaster, shown } from './gear.js'
+import { takesRunes } from '../runes-prototype/runeRules.js'
 const props = defineProps({ it: { type: Object, required: true } })
 const open = ref(false)
 const c = computed(() => cat(props.it))
@@ -16,7 +17,7 @@ const dests = computed(() => {
   const boxes = containers().filter((b) => !inside(b, props.it)).map((b) => ({ dest: b.uid, label: shown(b), caption: notCarried(b) ? 'Not carried' : b.worn ? 'Worn' : 'Carried', icon: 'backpack' }))
   return [{ dest: null, label: 'Carried', caption: 'Loose, on you', icon: 'person' }, ...boxes, { dest: 'stash', label: 'Not carried', caption: "Doesn't count toward Bulk", icon: 'warehouse' }].filter((d) => d.dest !== here)
 })
-const runes = computed(() => !!runeKind(props.it) && !props.it.unsupported)
+const runes = computed(() => takesRunes(props.it)) // #673: shields too (reinforcing)
 </script>
 <template>
   <q-btn flat round dense size="sm" icon="more_horiz" class="ep-row-menu" :class="{ 'ep-row-menu--open': open }" aria-label="Item actions" @click.stop>

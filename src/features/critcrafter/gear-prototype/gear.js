@@ -6,6 +6,7 @@ import { reactive, computed, watch } from 'vue'
 import { state, commit, engine, hooks, isWeapon, isHeldItem, notCarried, shown } from '../editor-prototype/store.js'
 import { sp } from '../editor-prototype/spells.js'
 import { ITEM, ITEM_BY_NAME, RUNES, L, money } from './gearData.js'
+import { kindOf, slotCount, activeProps } from '../runes-prototype/runeRules.js'
 
 // UI state for the gear prototype.
 export const gs = reactive({
@@ -66,7 +67,7 @@ export const coinsCp = () => { const m = state.money; return m.pp * 1000 + m.gp 
 export const coinCount = () => { const m = state.money; return m.pp + m.gp + m.sp + m.cp }
 function setCp(total) { if (total < 0) { state.money = { pp: 0, gp: Math.ceil(total / 100), sp: 0, cp: 0 }; return } const pp = Math.min(state.money.pp, Math.floor(total / 1000)); let r = total - pp * 1000; const g = Math.floor(r / 100); r -= g * 100; const s = Math.floor(r / 10); state.money = { pp, gp: g, sp: s, cp: r - s * 10 } }
 export const canAfford = (cp) => coinsCp() >= cp
-function pay(cp, what) { setCp(coinsCp() - cp); gs.log.unshift({ what, cp: -cp }) }
+export function pay(cp, what) { setCp(coinsCp() - cp); gs.log.unshift({ what, cp: -cp }) }
 function earn(cp, what) { setCp(coinsCp() + cp); gs.log.unshift({ what, cp }) }
 export function setCoins(m) { commit('Coins changed'); state.money = { pp: +m.pp || 0, gp: +m.gp || 0, sp: +m.sp || 0, cp: +m.cp || 0 } }
 
@@ -115,17 +116,18 @@ export const investedCount = () => state.gear.filter((g) => g.invested).length
 
 /* ---------- runes ---------- */
 export const runeKind = (it) => (cat(it).weapon ? 'weapon' : cat(it).armor ? 'armor' : null)
-export const propSlots = (it) => (state.abp ? abpSlots(it) : it.runes.pot)
-function abpSlots(it) { const k = runeKind(it); const L = state.level; return k === 'weapon' ? (L >= 16 ? 3 : L >= 10 ? 2 : L >= 2 ? 1 : 0) : (L >= 18 ? 3 : L >= 11 ? 2 : L >= 5 ? 1 : 0) }
+export const propSlots = (it) => slotCount(it, state)
+// #673: the name carries the fundamental runes (not under ABP) and the property runes that are etched and active.
 export function runeLabel(it) {
-  const k = runeKind(it); if (!k) return ''
-  const r = it.runes; const parts = []
-  if (!state.abp) { if (r.pot) parts.push('+' + r.pot); if (r.str) parts.push(RUNES[k].str[r.str].name.replace('Resilient', 'resilient').replace('Striking', 'striking')) }
-  parts.push(...r.props)
+  const k = kindOf(it); if (!k || k === 'stone') return ''
+  const r = it.runes || {}; const parts = []
+  if (k === 'shield') return r.reinf ? RUNES.shield.reinf[r.reinf].name.toLowerCase() : ''
+  if (!state.abp) { if (r.pot) parts.push('+' + r.pot); if (r.str) parts.push(RUNES[k].str[r.str].name.toLowerCase()) }
+  parts.push(...activeProps(it, state).map((x) => x.name.toLowerCase()))
   return parts.join(' ')
 }
 export { shown }
-export const fullName = (it) => it.nick || (runeLabel(it) ? `${runeLabel(it)} ${it.name.toLowerCase()}` : it.name)
+export const fullName = (it) => it.nick || (runeLabel(it) ? `${runeLabel(it).replace(/^./, (c) => c.toUpperCase())} ${it.name.toLowerCase()}` : it.name)
 export function setRune(it, slot, value, { buy = false, idx } = {}) {
   const k = runeKind(it)
   const label = slot === 'props' ? (value ? `${value} rune on ${shown(it)}` : `Rune removed from ${shown(it)}`) : `${shown(it)}: ${value ? RUNES[k][slot][value].name : 'no ' + (slot === 'pot' ? 'potency' : RUNES.weapon.str[1] && k === 'weapon' ? 'striking' : 'resilient') + ' rune'}`

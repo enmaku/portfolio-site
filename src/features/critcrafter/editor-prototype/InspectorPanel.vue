@@ -21,6 +21,15 @@ const row = computed(() => engine.value.byKey[state.inspect])
           <span v-if="l.struck" class="q-ml-xs text-caption text-grey-6">· {{ l.note }}</span>
         </div>
         <div class="row no-wrap text-weight-bold q-mt-xs" style="border-top:1px solid rgba(142,141,139,.3)"><span class="ep-num">{{ row.flat ? row.value : fmt(row.value) }}</span><span class="q-ml-sm">Total</span></div>
+        <!-- #673: a Strike's damage: dice and where they come from, the ability, each property rune (dormant or not-counted ones struck through). -->
+        <template v-if="row.dmgLines">
+          <div class="cc-label q-mt-sm">Damage</div>
+          <div v-for="(l, i) in row.dmgLines" :key="'d' + i" class="row no-wrap items-baseline" :class="l.struck ? 'text-grey-7' : ''">
+            <span class="ep-num" :style="l.struck ? 'text-decoration:line-through' : ''">{{ l.text }}</span>
+            <span class="q-ml-sm text-grey-5" :style="l.struck ? 'text-decoration:line-through' : ''">{{ l.label }}</span>
+            <span v-if="l.struck" class="q-ml-xs text-caption text-grey-6">· {{ l.note }}</span>
+          </div>
+        </template>
         <template v-if="row.situational?.length">
           <div class="cc-label q-mt-sm">Situational, not included</div>
           <div v-for="(sl, i) in row.situational" :key="'s' + i" class="text-caption text-grey-4">{{ sl.label }}</div>

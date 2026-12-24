@@ -390,6 +390,51 @@ Not decided here: Free Archetype's cap on Resiliency-type feats (half level, a w
 archetype" options; whether the untrained setting is per character (the prototype keeps it per session); how dormant
 picks are stored in the native format and left out of the Pathbuilder export.
 
+## Rune editing (open, #673: takes A, B, C)
+
+`?runes=A|B|C` (floating bar or arrow keys; the gear bar is no longer mounted, `?gear=B|C` still works by URL). Code in
+`src/features/critcrafter/runes-prototype/`; it replaces the #668 placeholder (`gear-prototype/RunesDialog.vue`,
+`RuneRow.vue` and `RunePicker.vue` are gone). The Runes dialog opens from the item's "..." menu on the Gear tab (shields
+too now) or from the rune chips on the Weapons and Defense cards.
+
+Shared by all three takes (rules from the rune research, #672; toy numbers):
+
+- **Slots and dormancy**: property-rune slots = potency, or the ABP potency bonus under ABP (owner). Runes past the slot
+  count stay etched and are **dormant**; the list's order says which (the first N are active), so the user picks by
+  reordering or "Make active instead of …". Only the highest copy of a rune counts (Flaming under Greater flaming is
+  "not counted"); Energy-resistant once per damage type, its type chosen in the picker.
+- **Adding**: Buy (pay the price), Craft (pay the price, etch it yourself; warned, not blocked, without magical
+  crafting), Free. An upgrade costs the difference. Picker rules as everywhere: ineligible runes (level, rarity, usage
+  such as thrown-only or not on clothing, already on it, can't afford) hidden behind Show ineligible.
+- **Moving**: to another item of the same kind, like for like (a fundamental swaps with the same fundamental; a property
+  rune goes into a free slot, dormant, or swaps), 10% of the price (the higher of a pair), 1 day; into a new runestone
+  (3 gp plus the fee); out of a runestone free (the stone is destroyed). Runestones show up in the picker.
+- **ABP**: the fundamental-rune area becomes a teal band saying what ABP gives at this level; the item's real
+  fundamental runes are listed as set aside (kept, not counted).
+- **Shields** take only a reinforcing rune; Hardness, HP and BT include it. **Specific magic items** get a warning on
+  property runes, not a block.
+- **Cards**: the name carries the fundamental runes and the active property runes ("+1 striking flaming longsword");
+  chips under it show dormant (moon) and not-counted (block) runes struck through, and free slots. Defense gains a
+  Resistances card from the worn armor's Energy-resistant runes.
+- **Breakdowns**: armor potency is its own AC line named after the rune; a Strike's breakdown gains a Damage block (dice
+  and where they come from, Str, each property rune; dormant and not-counted ones struck through with the reason).
+
+The takes differ in the dialog:
+
+- **A, slot board**: fundamental tiles, property-slot tiles (empty ones dashed, "+ Property rune"), a Dormant tray under
+  them. Each tile's menu: Upgrade, Replace, Move to another item or a runestone (a transfer dialog), Remove. Changes
+  apply at once.
+- **B, workbench**: this item on the left; on the right a chosen partner: the rune catalogue (buy, craft, free), another
+  weapon or armor, or a runestone. Select a rune on one side (and one on the other to swap) and press the arrow; the
+  cost is on the button. Transfer is the main verb.
+- **C, work order**: fundamentals as − / + steppers, property runes dragged above or below a slot line (immediate);
+  additions, upgrades, moves and removals are staged on a work order with total price and days, applied together as
+  one undo entry.
+
+Demo buttons on the bar: Over slots (a longsword with a dormant Frost, opens its Runes dialog), Duplicate (Flaming under
+Greater flaming), Runestone (Shock), Resistant clothes (+1 resilient, Energy-resistant fire and Shadow on the worn
+clothing), ABP, Platinum.
+
 ## Still open (not decided by this prototype)
 
 Runes (placeholder dialog; own research and prototype tickets); how the export projects gear (nicknames, containers, worn and invested, attached spells, coins)

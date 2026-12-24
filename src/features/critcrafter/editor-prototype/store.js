@@ -5,6 +5,8 @@ import { resolveActive, linesFor, condColor } from '../conditions-prototype/cond
 import { ANIMALS, INCREDIBLE, EIDOLON_TYPES, FA_BY } from '../pets-prototype/petData.js'
 // #668 gear: catalogue, runes and ABP table. The inventory model (gear-prototype/gear.js) registers itself in `hooks`.
 import { ITEM, RUNES, abpAt } from '../gear-prototype/gearData.js'
+// #673 rune editing: only active runes count (dormant and outranked ones are listed struck through in the Breakdown).
+import { propStatus, activeProps, statusNote, resistances, fundName } from '../runes-prototype/runeRules.js'
 export const hooks = { inventory: null }
 
 export const ABILS = ['Str', 'Dex', 'Con', 'Int', 'Wis', 'Cha']
@@ -270,7 +272,7 @@ export const engine = computed(() => {
     for (const g of state.gear) {
       const b = ITEM[g.id]?.bonus
       if (b && b.stat === key && g.invested) c.push({ label: `${shown(g)} (invested)`, v: b.v })
-      if (g === bodyArmor) for (const p of g.runes?.props || []) { const r = RUNES.armor.props.find((x) => x.name === p); if (r?.bonus?.stat === key) c.push({ label: `${p} rune (${shown(g)})`, v: r.bonus.v }) }
+      if (g === bodyArmor) for (const x of activeProps(g, state)) { const r = x.def; if (r?.bonus?.stat === key) c.push({ label: `${x.name} rune (${shown(g)})`, v: r.bonus.v }) }
     }
     const best = c.sort((a, b) => b.v - a.v)[0]
     return best ? [best] : []
@@ -291,7 +293,9 @@ export const engine = computed(() => {
     const parts = [{ label: 'Base', v: 10 }, { label: cap < mods.Dex ? `Dex (capped at ${cap})` : 'Dex', v: Math.min(mods.Dex, cap) }, ...levelLines(L, trained ? 2 : 0), { label: worn ? (trained ? `${shown(worn)} (trained)` : `${shown(worn)} (untrained)`) : 'Unarmored (trained)', v: trained ? 2 : 0 }]
     // #668: the armor's item bonus plus its potency rune, or defense potency under ABP (the rune does not exist then).
     const pot = state.abp ? abp.def : body?.runes?.pot || 0
-    if (worn || pot) parts.push({ label: worn ? `${shown(worn)} item bonus${pot ? (state.abp ? '' : ` (incl. +${pot} potency)`) : ''}` : `Armor potency +${pot}`, v: (worn ? worn.ac : 0) + (state.abp ? 0 : pot) })
+    // #673: the potency rune is its own line (it is part of the armor's item bonus, so they add), named after the rune.
+    if (worn) parts.push({ label: `${shown(worn)} item bonus`, v: worn.ac })
+    if (pot && !state.abp) parts.push({ label: `${fundName('armor', 'pot', pot)} rune (${shown(body)})`, v: pot })
     if (state.abp && abp.def) parts.push({ label: `Defense potency (automatic bonus progression)`, v: abp.def })
     if (sh) parts.push({ label: `${shown(sh)} raised`, v: sh.ac })
     add('ac', 'Armor Class', parts, {}, tg('ac', 'dex'))
@@ -323,8 +327,15 @@ export const engine = computed(() => {
     const dmgBonus = (w.melee ? mods.Str : 0) - (enf && w.melee ? enf.value : 0)
     const dice = state.abp ? abp.dice : 1 + (item.runes?.str || 0)
     const dieSize = (c?.versatileGrip && item.grip === 2) || (!c && w.name === 'Staff' && item.grip === 2) ? 'd8' : w.die.replace(/^\d+/, '')
-    const extra = (item.runes?.props || []).map((p) => RUNES.weapon.props.find((x) => x.name === p)?.dmg).filter(Boolean)
-    return { ...w, item, atk, key: 'w:' + item.uid, dmg: `${dice}${dieSize}${dmgBonus ? sg(dmgBonus) : ''} ${w.type}${extra.length ? ' + ' + extra.join(' + ') : ''}`, lines: r.lines }
+    // #673: damage has its own block in the Strike breakdown: dice and where they come from, the ability, then each property
+    // rune's dice; dormant and outranked runes are listed struck through with the reason.
+    const ps = propStatus(item, state)
+    const extra = ps.filter((x) => x.status === 'active' && x.def?.dmg).map((x) => x.def.dmg)
+    const diceFrom = state.abp ? (abp.dice > 1 ? 'Devastating attacks (automatic bonus progression)' : 'Weapon die') : item.runes?.str ? `${fundName('weapon', 'str', item.runes.str)} rune` : 'Weapon die'
+    const dmgLines = [{ text: `${dice}${dieSize}`, label: diceFrom }, ...(dmgBonus ? [{ text: sg(dmgBonus), label: enf && w.melee ? `Str, less enfeebled ${enf.value}` : 'Str' }] : []),
+      ...ps.filter((x) => x.def?.dmg || x.status !== 'active').map((x) => ({ text: x.def?.dmg ? '+' + x.def.dmg : '—', label: `${x.name} rune`, struck: x.status !== 'active', note: statusNote(x) }))]
+    r.dmgLines = dmgLines
+    return { ...w, item, atk, key: 'w:' + item.uid, dmg: `${dice}${dieSize}${dmgBonus ? sg(dmgBonus) : ''} ${w.type}${extra.length ? ' + ' + extra.join(' + ') : ''}`, lines: r.lines, runes: ps }
   })
   const featList = act.filter((x) => x.kind === 'feat').map((x) => ({ slot: x, name: x.value, cat: x.cat, level: x.level, act: FEAT_ACTS[x.value] || null }))
   // #663 toy pets from their build records. Made-up advancement numbers; the shape (Breakdown lines named after the
@@ -387,7 +398,8 @@ export const engine = computed(() => {
       mods: m, abilities: [[e.type + ' eidolon', t.text], ...e.evolutions.map((n) => [n, 'Evolution feat (toy).'])] })
   }
   if (P.follower) pets.push({ id: 'follower', name: petName('follower'), kind: 'Follower', sub: P.follower.type ? `${P.follower.tier} ${P.follower.type}` : P.follower.tier, unsupported: P.follower.unsupported, abilities: [] })
-  return { scores, mods, rows, byKey, skills, weapons, ctx, spells: SPELLS, gear: GEAR, basic: BASIC_ACTIONS, featList, L, pets, activeBy }
+  const resist = resistances(state.gear.find((g) => g.kind === 'armor' && g.on), state) // #673
+  return { scores, mods, rows, byKey, skills, weapons, ctx, spells: SPELLS, gear: GEAR, basic: BASIC_ACTIONS, featList, L, pets, activeBy, resist }
 })
 
 // #664: the old store API, answered by the level-up prototype.

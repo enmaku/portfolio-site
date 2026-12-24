@@ -36,6 +36,8 @@ const CORE = [
   I('Sack', 'Adventuring gear', 0, gp(0.01), L, { kind: 'container', container: { cap: 2 }, fx: 'Holds up to 2 Bulk.' }),
   I('Spacious pouch (type I)', 'Worn items', 4, gp(75), 1, { kind: 'container', container: { cap: 25, extradimensional: true }, traits: ['extradimensional', 'magical'], fx: 'Holds up to 25 Bulk; what is inside does not count toward your Bulk.' }),
   // Adventuring gear
+  // #673: a runestone holds one rune for transfer; the stone is destroyed when the rune leaves it.
+  I('Runestone', 'Adventuring gear', 1, gp(3), L, { kind: 'runestone', traits: ['magical'], fx: 'Holds one rune. Transferring a rune out of a runestone costs nothing; the stone is destroyed.' }),
   I('Spellbook (blank)', 'Adventuring gear', 0, gp(1), L, { fx: 'Holds up to 100 spells.' }),
   I('Bedroll', 'Adventuring gear', 0, gp(0.02), L),
   I('Rations (1 week)', 'Adventuring gear', 0, gp(0.4), 1, { fx: 'A week of trail rations.' }),
@@ -73,8 +75,8 @@ const CORE = [
   I('Wand of Fear (occult, rank 1)', 'Staves and wands', 3, gp(60), L, { kind: 'wand', traits: ['magical', 'wand'], fx: 'Cast Fear once a day (toy: an occult wand).', wand: { tradition: 'occult', spells: [{ n: 'Fear', r: 1 }] } }),
   I('Wand of Heal (rank 1)', 'Staves and wands', 3, gp(60), L, { kind: 'wand', traits: ['magical', 'wand'], fx: 'Cast Heal once a day.', wand: { tradition: 'divine', spells: [{ n: 'Heal', r: 1 }] } }),
   // Higher-level magic weapons and armor (prices are base + runes in the real game; flat toy prices here)
-  I('Holy avenger', 'Weapons', 14, gp(4500), 1, { kind: 'weapon', ...W('d8', 'S', ['versatile P']), rarity: 'uncommon', traits: ['holy', 'magical'], fx: 'A specific magic longsword (toy).' }),
-  I('Elven chain', 'Armor', 13, gp(2500), 1, { kind: 'armor', armor: { ac: 2, dexCap: 3, cat: 'light' }, rarity: 'uncommon', traits: ['magical'], fx: 'Specific magic armor (toy).' }),
+  I('Holy avenger', 'Weapons', 14, gp(4500), 1, { kind: 'weapon', ...W('d8', 'S', ['versatile P']), rarity: 'uncommon', traits: ['holy', 'magical'], specific: true, fx: 'A specific magic longsword (toy).' }),
+  I('Elven chain', 'Armor', 13, gp(2500), 1, { kind: 'armor', armor: { ac: 2, dexCap: 3, cat: 'light' }, rarity: 'uncommon', traits: ['magical'], specific: true, fx: 'Specific magic armor (toy).' }),
 ]
 
 // Generated filler so the catalogue is about as big as the real one. Fake names, made-up numbers.
@@ -117,30 +119,42 @@ export const RUNES = {
     pot: [null, { name: '+1 weapon potency', lvl: 2, price: gp(35) }, { name: '+2 weapon potency', lvl: 10, price: gp(935) }, { name: '+3 weapon potency', lvl: 16, price: gp(8935) }],
     str: [null, { name: 'Striking', lvl: 4, price: gp(65), dice: 2 }, { name: 'Greater striking', lvl: 12, price: gp(1065), dice: 3 }, { name: 'Major striking', lvl: 19, price: gp(31065), dice: 4 }],
     props: [
-      { name: 'Returning', lvl: 3, price: gp(55), fx: 'A thrown weapon flies back to your hand.' },
+      { name: 'Returning', lvl: 3, price: gp(55), usage: 'thrown', fx: 'A thrown weapon flies back to your hand.' },
       { name: 'Ghost touch', lvl: 4, price: gp(75), fx: 'Strikes incorporeal creatures more easily.' },
-      { name: 'Shifting', lvl: 6, price: gp(225), fx: 'Change the weapon into another of the same hands.' },
+      { name: 'Shifting', lvl: 6, price: gp(225), usage: 'melee', fx: 'Change the weapon into another of the same hands.' },
       { name: 'Flaming', lvl: 8, price: gp(500), fx: '+1d6 fire damage.', dmg: '1d6 fire' },
       { name: 'Frost', lvl: 8, price: gp(500), fx: '+1d6 cold damage.', dmg: '1d6 cold' },
       { name: 'Shock', lvl: 8, price: gp(500), fx: '+1d6 electricity damage.', dmg: '1d6 electricity' },
       { name: 'Corrosive', lvl: 8, price: gp(500), fx: '+1d6 acid damage.', dmg: '1d6 acid' },
       { name: 'Thundering', lvl: 8, price: gp(500), fx: '+1d6 sonic damage.', dmg: '1d6 sonic' },
       { name: 'Vitalizing', lvl: 8, price: gp(500), fx: '+1d6 vitality damage to undead.', dmg: '1d6 vitality' },
-      { name: 'Keen', lvl: 13, price: gp(3000), rarity: 'uncommon', fx: 'Crits on a 19 when that would hit.' },
+      { name: 'Keen', lvl: 13, price: gp(3000), rarity: 'uncommon', usage: 'piercing or slashing melee', fx: 'Crits on a 19 when that would hit.' },
+      { name: 'Greater flaming', lvl: 15, price: gp(6500), base: 'Flaming', fx: '+1d6 fire damage; on a crit, persistent fire 1d10.', dmg: '1d6 fire' },
     ],
   },
   armor: {
     pot: [null, { name: '+1 armor potency', lvl: 5, price: gp(160) }, { name: '+2 armor potency', lvl: 11, price: gp(1060) }, { name: '+3 armor potency', lvl: 18, price: gp(20560) }],
     str: [null, { name: 'Resilient', lvl: 8, price: gp(340), save: 1 }, { name: 'Greater resilient', lvl: 14, price: gp(3440), save: 2 }, { name: 'Major resilient', lvl: 20, price: gp(49440), save: 3 }],
     props: [
-      { name: 'Slick', lvl: 5, price: gp(45), fx: '+1 item bonus to Escape and to Reflex against grabs (toy).' },
+      { name: 'Slick', lvl: 5, price: gp(45), usage: 'light, medium or heavy armor', fx: '+1 item bonus to Escape and to Reflex against grabs (toy).' },
       { name: 'Shadow', lvl: 5, price: gp(55), fx: '+1 item bonus to Stealth.', bonus: { stat: 'sk:Stealth', v: 1 } },
       { name: 'Glamered', lvl: 5, price: gp(140), fx: 'The armor can look like ordinary clothing.' },
-      { name: 'Energy-resistant', lvl: 8, price: gp(420), fx: 'Resistance 5 to one energy type.' },
+      { name: 'Energy-resistant', lvl: 8, price: gp(420), energy: true, resist: 5, fx: 'Resistance 5 to one energy type, chosen when etched. Several can be etched, each to a different type.' },
       { name: 'Invisibility', lvl: 8, price: gp(500), fx: 'Once a day, become invisible.' },
+      { name: 'Greater energy-resistant', lvl: 12, price: gp(1650), energy: true, resist: 10, base: 'Energy-resistant', fx: 'Resistance 10 to one energy type.' },
     ],
   },
 }
+// #673 shields take only a reinforcing rune (GM Core p. 224). Toy subset of the real table: hardness and HP added, with caps.
+RUNES.shield = {
+  reinf: [null,
+    { name: 'Minor reinforcing', lvl: 4, price: gp(75), hard: 3, hp: 44, maxHard: 8, maxHp: 64 },
+    { name: 'Lesser reinforcing', lvl: 7, price: gp(300), hard: 3, hp: 52, maxHard: 10, maxHp: 80 },
+    { name: 'Moderate reinforcing', lvl: 10, price: gp(900), hard: 3, hp: 64, maxHard: 13, maxHp: 104 },
+    { name: 'Greater reinforcing', lvl: 13, price: gp(2500), hard: 5, hp: 80, maxHard: 15, maxHp: 120 }],
+  props: [],
+}
+export const ENERGY = ['acid', 'cold', 'electricity', 'fire', 'sonic']
 export const STR_KEY = { weapon: 'Striking', armor: 'Resilient' }
 
 // GM Core variant rule: automatic bonus progression. Toy table, the shape matters: the bonuses come from level and the
