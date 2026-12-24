@@ -79,7 +79,7 @@ function tags(s) {
 }
 </script>
 <template>
-  <q-list dense>
+  <q-list dense class="ep-plan">
     <template v-for="lvl in visible" :key="lvl">
       <div class="q-px-sm q-pt-sm q-pb-xs">
         <q-btn unelevated no-caps class="full-width" :color="lvl > state.level ? 'grey-10' : 'primary'" :text-color="lvl === lv.fresh ? 'amber-5' : lvl > state.level ? 'grey-5' : 'white'" icon-right="chevron_right" :label="'Level ' + lvl" @click="openLevel(lvl)">
