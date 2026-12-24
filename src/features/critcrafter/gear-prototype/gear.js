@@ -58,8 +58,10 @@ export function starterInventory(preset) {
     byName('Wand of Magic Missile (rank 1)', { imported: imp }),
     byName('Tent (pup)', { in: 'stash', imported: imp }),
   ]
+  // #673: Pathbuilder's export can say "2 × Spear" on one row; it arrives as two spears.
+  if (imp) items.push(byName('Spear', { qty: 2, imported: true }))
   if (imp) items.push({ uid: uid(), id: null, name: 'Gunpowder horn (Guns & Gears)', kind: 'item', qty: 1, in: bp.uid, unsupported: 'Gunpowder horn (Guns & Gears)', imported: true, bulkRaw: L, runes: { pot: 0, str: 0, props: [] } })
-  return { items, money: imp ? { pp: 0, gp: 84, sp: 9, cp: 7 } : { pp: 0, gp: 31, sp: 4, cp: 0 } }
+  return { items: splitStacks(items), money: imp ? { pp: 0, gp: 84, sp: 9, cp: 7 } : { pp: 0, gp: 31, sp: 4, cp: 0 } }
 }
 
 /* ---------- coins ---------- */
@@ -137,14 +139,27 @@ export function setRune(it, slot, value, { buy = false, idx } = {}) {
   else it.runes[slot] = value
 }
 
+/* ---------- stacking (#673, owner) ----------
+ * Only consumables and other stackables (torches) carry a quantity. Anything else is one row per item: buying 3 daggers,
+ * or importing a Pathbuilder row that says 2 daggers, gives 3 (or 2) separate daggers, each with its own runes,
+ * nickname and place. */
+export const stacks = (c) => !!(c.stack || c.cat === 'Consumables')
+function put(id, qty, into) {
+  const c = ITEM[id]
+  if (stacks(c)) { const same = state.gear.find((g) => g.id === id && g.in === into); if (same) same.qty += qty; else state.gear.push(makeItem(id, { qty, in: into })); return }
+  for (let i = 0; i < qty; i++) state.gear.push(makeItem(id, { in: into }))
+}
+/** Import: a non-stackable row with a quantity above 1 becomes that many rows (each a copy, runes included). */
+export function splitStacks(items) {
+  return items.flatMap((g) => (g.id && g.qty > 1 && !stacks(ITEM[g.id]) ? Array.from({ length: g.qty }, (_, i) => ({ ...JSON.parse(JSON.stringify(g)), uid: i ? uid() : g.uid, qty: 1 })) : [g]))
+}
+
 /* ---------- actions (each one undo entry) ---------- */
 export function addItem(id, { qty = 1, buy = false, into = null } = {}) {
   const c = ITEM[id]
   const label = `${buy ? 'Bought' : 'Added'} ${qty > 1 ? qty + ' × ' : ''}${c.name}`
   commit(label)
-  const same = c.stack && state.gear.find((g) => g.id === id && g.in === into)
-  if (same) same.qty += qty
-  else state.gear.push(makeItem(id, { qty, in: into }))
+  put(id, qty, into)
   if (buy) pay(c.price * qty, label)
   state.notice = label
 }
@@ -154,7 +169,7 @@ export function checkout() {
   const total = gs.shop.reduce((n, x) => n + x.price * x.qty, 0)
   const label = `Bought ${gs.shop.length} item${gs.shop.length > 1 ? 's' : ''} for ${money(total)}`
   commit(label)
-  for (const x of gs.shop) { const c = ITEM[x.id]; const same = c.stack && state.gear.find((g) => g.id === x.id && g.in === x.into); if (same) same.qty += x.qty; else state.gear.push(makeItem(x.id, { qty: x.qty, in: x.into })) }
+  for (const x of gs.shop) put(x.id, x.qty, x.into)
   pay(total, label)
   gs.shop = []
   state.notice = label

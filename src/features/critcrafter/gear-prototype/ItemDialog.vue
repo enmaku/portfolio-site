@@ -6,13 +6,13 @@ import { useQuasar } from 'quasar'
 import { state } from '../editor-prototype/store.js'
 import { money } from './gearData.js'
 import BulkVal from './BulkVal.vue'
-import { gs, cat, fullName, setQty, moveItem, containers, contents, sellItem, removeItem, isCaster, itemMagic, noSourceWhy, bulkOf, containerLoad, destName, setNick } from './gear.js'
+import { gs, cat, fullName, setQty, moveItem, containers, contents, sellItem, removeItem, isCaster, itemMagic, noSourceWhy, bulkOf, containerLoad, destName, setNick, stacks } from './gear.js'
 import EquipControls from './EquipControls.vue'
 import { takesRunes } from '../runes-prototype/runeRules.js' // #673
 const $q = useQuasar()
 const it = computed(() => state.gear.find((g) => g.uid === gs.detail))
 const c = computed(() => (it.value ? cat(it.value) : {}))
-const stacks = computed(() => !!(c.value.stack || c.value.cat === 'Consumables' || it.value?.qty > 1))
+const showQty = computed(() => stacks(c.value))
 const dests = computed(() => [{ label: 'Carried (loose)', value: null }, ...containers().filter((x) => x.uid !== it.value?.uid).map((x) => ({ label: 'In ' + x.name, value: x.uid })), { label: 'Not carried (stash)', value: 'stash' }])
 const where = computed({ get: () => it.value.in ?? null, set: (v) => moveItem(it.value, v) })
 function sell() { const n = it.value.qty; $q.dialog({ title: 'Sell', message: `Sell ${n > 1 ? n + ' × ' : ''}${it.value.name} for ${money(Math.floor((c.value.price || 0) / 2) * n)} (half price)?`, cancel: true, ok: { label: 'Sell', flat: true }, dark: true }).onOk(() => sellItem(it.value)) }
@@ -35,8 +35,8 @@ function openSpells() { state.refTabReq = 'Spells'; gs.detail = null }
         <div v-if="c.traits?.length" class="q-mb-xs"><q-chip v-for="t in c.traits" :key="t" dense outline size="sm">{{ t }}</q-chip></div>
         <div v-if="c.fx" class="text-grey-4 q-mb-md">{{ c.fx }}</div>
         <div class="row items-center q-gutter-sm q-mb-md no-wrap">
-          <!-- #673 (owner): quantity only on consumables and other stackables; anything already more than one keeps it. -->
-          <div v-if="stacks" class="row items-center no-wrap"><q-btn dense flat round icon="remove" :disable="it.qty <= 1" @click="setQty(it, it.qty - 1)" /><div class="text-h6 q-px-xs" style="min-width:32px;text-align:center">{{ it.qty }}</div><q-btn dense flat round icon="add" @click="setQty(it, it.qty + 1)" /></div>
+          <!-- #673 (owner): quantity only on consumables and other stackables; anything else is one row per item. -->
+          <div v-if="showQty" class="row items-center no-wrap"><q-btn dense flat round icon="remove" :disable="it.qty <= 1" @click="setQty(it, it.qty - 1)" /><div class="text-h6 q-px-xs" style="min-width:32px;text-align:center">{{ it.qty }}</div><q-btn dense flat round icon="add" @click="setQty(it, it.qty + 1)" /></div>
           <q-select v-model="where" :options="dests" emit-value map-options dense outlined label="Where" class="col" />
           <!-- #673: Runes sits in the item's control row, between Where and the hands (owner); the glyph alone, no label. -->
           <q-btn v-if="takesRunes(it)" flat round dense color="deep-purple-3" aria-label="Runes" @click="gs.runes = it.uid; gs.detail = null"><span class="ep-rune" aria-hidden="true">ᚱ</span><q-tooltip>Runes</q-tooltip></q-btn>
