@@ -174,12 +174,42 @@
   "untrained_grants": [],
   "scheduled_variants": 1,
   "increase_slots": 1,
-  "relaxed": [
-   0,
-   1
-  ],
-  "status": "unfinished",
-  "cause": "1 pick(s) left unused"
+  "plans": 3,
+  "increase_sequences": 3,
+  "status": "ambiguous",
+  "forced_increases": 0,
+  "inc_options": {
+   "3": [
+    "crafting",
+    "medicine",
+    "survival"
+   ]
+  },
+  "pick_events": 1,
+  "forced_picks": 0,
+  "tiebreak": {
+   "front-load": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "survival"
+    ]
+   },
+   "breadth-first": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "survival"
+    ]
+   },
+   "alphabetical": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "survival"
+    ]
+   }
+  }
  },
  {
   "file": "pathmuncher/exports/422753-fighter5.json",
@@ -3768,20 +3798,113 @@
   "level": 20,
   "notes": [
    "hand:Deity (Champion)",
+   "hand:Lizardfolk Lore",
    "awarded-granted-by-rules",
    "awarded-granted-by-rules"
   ],
-  "untrained_grants": [
-   "nature<Lizardfolk Lore"
-  ],
+  "untrained_grants": [],
   "scheduled_variants": 1,
   "increase_slots": 9,
-  "relaxed": [
-   1,
-   1
-  ],
-  "status": "impossible",
-  "cause": "1 rank step(s) unexplained {'religion': 1}; 1 pick(s) unused"
+  "plans": 3000,
+  "increase_sequences": 432,
+  "status": "ambiguous",
+  "forced_increases": 0,
+  "inc_options": {
+   "3": [
+    "athletics",
+    "deception",
+    "religion"
+   ],
+   "5": [
+    "athletics",
+    "deception",
+    "religion"
+   ],
+   "7": [
+    "athletics",
+    "deception",
+    "religion"
+   ],
+   "9": [
+    "athletics",
+    "deception",
+    "religion"
+   ],
+   "11": [
+    "athletics",
+    "deception",
+    "religion"
+   ],
+   "13": [
+    "athletics",
+    "deception",
+    "religion"
+   ],
+   "15": [
+    "athletics",
+    "deception",
+    "religion"
+   ],
+   "17": [
+    "athletics",
+    "deception",
+    "religion"
+   ],
+   "19": [
+    "athletics",
+    "deception",
+    "religion"
+   ]
+  },
+  "pick_events": 6,
+  "forced_picks": 0,
+  "tiebreak": {
+   "front-load": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "athletics",
+     "deception",
+     "religion",
+     "athletics",
+     "deception",
+     "religion",
+     "athletics",
+     "deception",
+     "religion"
+    ]
+   },
+   "breadth-first": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "athletics",
+     "deception",
+     "religion",
+     "athletics",
+     "deception",
+     "religion",
+     "athletics",
+     "deception",
+     "religion"
+    ]
+   },
+   "alphabetical": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "religion",
+     "athletics",
+     "athletics",
+     "religion",
+     "deception",
+     "deception",
+     "athletics",
+     "deception",
+     "religion"
+    ]
+   }
+  }
  },
  {
   "file": "pathmuncher/exports/generated/champion-06.json",
@@ -5040,20 +5163,115 @@
   "cls": "Druid",
   "level": 20,
   "notes": [
+   "order-explorer:2 orders",
    "suffix:Trample",
    "awarded-granted-by-rules",
    "awarded-granted-by-rules",
    "awarded-granted-by-rules"
   ],
   "untrained_grants": [],
-  "scheduled_variants": 1,
+  "scheduled_variants": 2,
   "increase_slots": 9,
-  "relaxed": [
-   0,
-   1
-  ],
-  "status": "unfinished",
-  "cause": "1 pick(s) left unused"
+  "plans": 10368,
+  "increase_sequences": 864,
+  "status": "ambiguous",
+  "forced_increases": 0,
+  "inc_options": {
+   "3": [
+    "deception",
+    "religion",
+    "stealth"
+   ],
+   "5": [
+    "deception",
+    "religion",
+    "stealth"
+   ],
+   "7": [
+    "deception",
+    "religion",
+    "stealth"
+   ],
+   "9": [
+    "deception",
+    "religion",
+    "stealth"
+   ],
+   "11": [
+    "deception",
+    "religion",
+    "stealth"
+   ],
+   "13": [
+    "deception",
+    "religion",
+    "stealth"
+   ],
+   "15": [
+    "deception",
+    "religion",
+    "stealth"
+   ],
+   "17": [
+    "deception",
+    "religion",
+    "stealth"
+   ],
+   "19": [
+    "deception",
+    "religion",
+    "stealth"
+   ]
+  },
+  "pick_events": 4,
+  "forced_picks": 0,
+  "tiebreak": {
+   "front-load": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "deception",
+     "religion",
+     "stealth",
+     "deception",
+     "religion",
+     "stealth",
+     "deception",
+     "religion",
+     "stealth"
+    ]
+   },
+   "breadth-first": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "deception",
+     "religion",
+     "stealth",
+     "deception",
+     "religion",
+     "stealth",
+     "deception",
+     "religion",
+     "stealth"
+    ]
+   },
+   "alphabetical": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "deception",
+     "religion",
+     "deception",
+     "religion",
+     "stealth",
+     "stealth",
+     "deception",
+     "religion",
+     "stealth"
+    ]
+   }
+  }
  },
  {
   "file": "pathmuncher/exports/generated/druid-03.json",
@@ -5286,21 +5504,114 @@
   "cls": "Druid",
   "level": 20,
   "notes": [
+   "order-explorer:2 orders",
    "awarded-granted-by-rules",
    "awarded-granted-by-rules",
    "awarded-granted-by-rules"
   ],
-  "untrained_grants": [
-   "crafting<Stone Order"
-  ],
+  "untrained_grants": [],
   "scheduled_variants": 1,
   "increase_slots": 9,
-  "relaxed": [
-   0,
-   1
-  ],
-  "status": "unfinished",
-  "cause": "1 pick(s) left unused"
+  "plans": 1008,
+  "increase_sequences": 432,
+  "status": "ambiguous",
+  "forced_increases": 0,
+  "inc_options": {
+   "3": [
+    "athletics",
+    "deception",
+    "religion"
+   ],
+   "5": [
+    "athletics",
+    "deception",
+    "religion"
+   ],
+   "7": [
+    "athletics",
+    "deception",
+    "religion"
+   ],
+   "9": [
+    "athletics",
+    "deception",
+    "religion"
+   ],
+   "11": [
+    "athletics",
+    "deception",
+    "religion"
+   ],
+   "13": [
+    "athletics",
+    "deception",
+    "religion"
+   ],
+   "15": [
+    "athletics",
+    "deception",
+    "religion"
+   ],
+   "17": [
+    "athletics",
+    "deception",
+    "religion"
+   ],
+   "19": [
+    "athletics",
+    "deception",
+    "religion"
+   ]
+  },
+  "pick_events": 3,
+  "forced_picks": 0,
+  "tiebreak": {
+   "front-load": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "athletics",
+     "deception",
+     "religion",
+     "athletics",
+     "deception",
+     "religion",
+     "athletics",
+     "deception",
+     "religion"
+    ]
+   },
+   "breadth-first": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "athletics",
+     "deception",
+     "religion",
+     "athletics",
+     "deception",
+     "religion",
+     "athletics",
+     "deception",
+     "religion"
+    ]
+   },
+   "alphabetical": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "athletics",
+     "deception",
+     "athletics",
+     "deception",
+     "religion",
+     "religion",
+     "athletics",
+     "deception",
+     "religion"
+    ]
+   }
+  }
  },
  {
   "file": "pathmuncher/exports/generated/druid-06.json",
@@ -6209,6 +6520,7 @@
   "cls": "Exemplar",
   "level": 20,
   "notes": [
+   "hand:Lizardfolk Lore",
    "awarded-granted-by-rules",
    "awarded-granted-by-rules",
    "awarded-granted-by-rules",
@@ -6217,7 +6529,7 @@
   "untrained_grants": [],
   "scheduled_variants": 1,
   "increase_slots": 9,
-  "plans": 236520,
+  "plans": 186192,
   "increase_sequences": 432,
   "status": "ambiguous",
   "forced_increases": 0,
@@ -11382,18 +11694,116 @@
   "cls": "Oracle",
   "level": 20,
   "notes": [
+   "conditional-skipped:Automaton Lore|system.skills.arcana.rank|enhancement:automaton-lore:arc-expert",
+   "conditional-skipped:Automaton Lore|system.skills.crafting.rank|enhancement:automaton-lore:cra-expert",
+   "conditional-skipped:Automaton Lore|system.skills.arcana.rank|enhancement:automaton-lore:arc-master",
+   "conditional-skipped:Automaton Lore|system.skills.crafting.rank|enhancement:automaton-lore:cra-master",
    "awarded-granted-by-rules",
    "awarded-granted-by-rules"
   ],
   "untrained_grants": [],
   "scheduled_variants": 1,
   "increase_slots": 9,
-  "relaxed": [
-   0,
-   4
-  ],
-  "status": "unfinished",
-  "cause": "4 pick(s) left unused"
+  "plans": 22464,
+  "increase_sequences": 432,
+  "status": "ambiguous",
+  "forced_increases": 0,
+  "inc_options": {
+   "3": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "5": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "7": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "9": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "11": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "13": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "15": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "17": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ],
+   "19": [
+    "acrobatics",
+    "medicine",
+    "survival"
+   ]
+  },
+  "pick_events": 5,
+  "forced_picks": 0,
+  "tiebreak": {
+   "front-load": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "acrobatics",
+     "medicine",
+     "survival",
+     "acrobatics",
+     "medicine",
+     "survival",
+     "acrobatics",
+     "medicine",
+     "survival"
+    ]
+   },
+   "breadth-first": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "acrobatics",
+     "medicine",
+     "survival",
+     "acrobatics",
+     "medicine",
+     "survival",
+     "acrobatics",
+     "medicine",
+     "survival"
+    ]
+   },
+   "alphabetical": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "acrobatics",
+     "medicine",
+     "acrobatics",
+     "medicine",
+     "survival",
+     "survival",
+     "acrobatics",
+     "medicine",
+     "survival"
+    ]
+   }
+  }
  },
  {
   "file": "pathmuncher/exports/generated/oracle-02.json",
@@ -21185,6 +21595,7 @@
   "notes": [
    "hand:Thaumaturgic Expertise",
    "hand:Thaumaturgic Mastery",
+   "hand:Initiate Benefit (Tome)",
    "alias:Raised by Belief [PlaceHolder]",
    "hand:Raised by Belief",
    "deity-unknown",
@@ -21196,12 +21607,117 @@
   "untrained_grants": [],
   "scheduled_variants": 1,
   "increase_slots": 11,
-  "relaxed": [
-   0,
-   8
-  ],
-  "status": "unfinished",
-  "cause": "8 pick(s) left unused"
+  "plans": 1749600,
+  "increase_sequences": 9720,
+  "status": "ambiguous",
+  "forced_increases": 0,
+  "inc_options": {
+   "3": [
+    "acrobatics",
+    "athletics",
+    "occultism",
+    "religion"
+   ],
+   "5": [
+    "acrobatics",
+    "athletics",
+    "occultism",
+    "religion"
+   ],
+   "7": [
+    "acrobatics",
+    "athletics",
+    "occultism",
+    "religion"
+   ],
+   "9": [
+    "occultism",
+    "religion"
+   ],
+   "11": [
+    "acrobatics",
+    "athletics",
+    "occultism",
+    "religion"
+   ],
+   "13": [
+    "acrobatics",
+    "athletics",
+    "occultism",
+    "religion"
+   ],
+   "15": [
+    "acrobatics",
+    "athletics",
+    "occultism",
+    "religion"
+   ],
+   "17": [
+    "occultism",
+    "religion"
+   ],
+   "19": [
+    "acrobatics",
+    "athletics",
+    "occultism",
+    "religion"
+   ]
+  },
+  "pick_events": 5,
+  "forced_picks": 1,
+  "tiebreak": {
+   "front-load": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "athletics",
+     "occultism",
+     "religion",
+     "athletics",
+     "occultism",
+     "religion",
+     "acrobatics",
+     "athletics",
+     "occultism",
+     "religion",
+     "acrobatics"
+    ]
+   },
+   "breadth-first": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "athletics",
+     "occultism",
+     "religion",
+     "acrobatics",
+     "occultism",
+     "athletics",
+     "religion",
+     "acrobatics",
+     "athletics",
+     "occultism",
+     "religion"
+    ]
+   },
+   "alphabetical": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "acrobatics",
+     "athletics",
+     "acrobatics",
+     "athletics",
+     "occultism",
+     "occultism",
+     "religion",
+     "athletics",
+     "occultism",
+     "religion",
+     "religion"
+    ]
+   }
+  }
  },
  {
   "file": "pathmuncher/exports/generated/thaumaturge-09.json",
@@ -21210,18 +21726,124 @@
   "notes": [
    "hand:Thaumaturgic Expertise",
    "hand:Thaumaturgic Mastery",
+   "hand:Initiate Benefit (Tome)",
    "awarded-granted-by-rules",
    "awarded-granted-by-rules"
   ],
   "untrained_grants": [],
   "scheduled_variants": 1,
   "increase_slots": 11,
-  "relaxed": [
-   0,
-   8
-  ],
-  "status": "unfinished",
-  "cause": "8 pick(s) left unused"
+  "plans": 1255200,
+  "increase_sequences": 5976,
+  "status": "ambiguous",
+  "forced_increases": 0,
+  "inc_options": {
+   "3": [
+    "intimidation",
+    "nature",
+    "religion",
+    "thievery"
+   ],
+   "5": [
+    "intimidation",
+    "nature",
+    "religion",
+    "thievery"
+   ],
+   "7": [
+    "intimidation",
+    "nature",
+    "religion",
+    "thievery"
+   ],
+   "9": [
+    "nature",
+    "religion"
+   ],
+   "11": [
+    "intimidation",
+    "nature",
+    "religion",
+    "thievery"
+   ],
+   "13": [
+    "intimidation",
+    "nature",
+    "religion",
+    "thievery"
+   ],
+   "15": [
+    "intimidation",
+    "nature",
+    "religion",
+    "thievery"
+   ],
+   "17": [
+    "nature",
+    "religion"
+   ],
+   "19": [
+    "intimidation",
+    "nature",
+    "religion",
+    "thievery"
+   ]
+  },
+  "pick_events": 5,
+  "forced_picks": 0,
+  "tiebreak": {
+   "front-load": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "intimidation",
+     "nature",
+     "thievery",
+     "intimidation",
+     "nature",
+     "thievery",
+     "religion",
+     "intimidation",
+     "nature",
+     "religion",
+     "thievery"
+    ]
+   },
+   "breadth-first": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "intimidation",
+     "nature",
+     "thievery",
+     "religion",
+     "nature",
+     "intimidation",
+     "thievery",
+     "religion",
+     "intimidation",
+     "nature",
+     "thievery"
+    ]
+   },
+   "alphabetical": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "intimidation",
+     "nature",
+     "intimidation",
+     "nature",
+     "religion",
+     "religion",
+     "thievery",
+     "intimidation",
+     "thievery",
+     "nature",
+     "thievery"
+    ]
+   }
+  }
  },
  {
   "file": "pathmuncher/exports/generated/thaumaturge-10.json",

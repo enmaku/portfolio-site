@@ -475,6 +475,10 @@ def ability_timeline(b):
         int_at[L] = sc['int']
     final = {a: b['abilities'][a] for a in ABIL}
     rebuilt = {a: sc[a] for a in ABIL}
+    if rebuilt['int'] > final['int']:
+        # the breakdown is incomplete (custom heritage, no background boosts): Intelligence never
+        # falls, so no level can have had more than the final score
+        int_at = {L: min(v, final['int']) for L, v in int_at.items()}
     return int_at, rebuilt, final, bool(lv)
 
 
