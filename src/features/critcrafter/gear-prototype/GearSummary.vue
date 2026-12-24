@@ -5,7 +5,7 @@ import { state } from '../editor-prototype/store.js'
 import { bulk, encumbered, overMax, investedCount, INVEST_LIMIT, setCoins } from './gear.js'
 defineProps({ inline: Boolean })
 // Coins: one small input per denomination, each after a coin-coloured dot. An edit is one undo step (debounced). Focusing an input
-// selects its number, so typing replaces it; the arrow keys still move the caret to add a digit (owner, #673).
+// selects its number, so typing replaces it; the arrow keys still move the caret to add a digit. Enter sets the value at once (no debounce wait) and leaves the box (owner, #673).
 const COINS = [
   { k: 'pp', name: 'Platinum pieces', c: 'radial-gradient(circle at 35% 35%, #ffffff, #b9d3e6)' },
   { k: 'gp', name: 'Gold pieces', c: 'radial-gradient(circle at 35% 35%, #ffe680, #c9971c)' },
@@ -37,7 +37,7 @@ const setCoin = (k, v) => { const n = Math.max(0, Math.floor(+v || 0)); if (n !=
     <div class="row items-center no-wrap">
       <div class="row items-center no-wrap q-mr-sm ep-coins">
         <label v-for="k in COINS" :key="k.k" class="row items-center no-wrap" style="margin-right: 14px">
-          <span class="ep-coin" :style="{ background: k.c }" /><q-input :model-value="state.money[k.k]" type="number" min="0" dense borderless debounce="600" input-class="ep-coin-input" :aria-label="k.name" @focus="(e) => e.target.select()" @update:model-value="(v) => setCoin(k.k, v)" />
+          <span class="ep-coin" :style="{ background: k.c }" /><q-input :model-value="state.money[k.k]" type="number" min="0" dense borderless debounce="600" input-class="ep-coin-input" :aria-label="k.name" @focus="(e) => e.target.select()" @keydown.enter.prevent="(e) => { setCoin(k.k, e.target.value); e.target.blur() }" @update:model-value="(v) => setCoin(k.k, v)" />
           <q-tooltip>{{ k.name }}</q-tooltip>
         </label>
       </div>
