@@ -394,7 +394,8 @@ picks are stored in the native format and left out of the Pathbuilder export.
 
 **Decided: take A** (owner, 2026-12-24), with everything listed below. A is the default; `?runes=B|C` still shows the
 rejected takes as the record. Their floating switcher (`RuneSwitcher.vue`, which also holds the demo buttons listed at
-the end) is no longer mounted, and the gear bar is back. Code in
+the end) is no longer mounted, and neither is the gear bar (owner: the gear prototype, #668, was decided long ago;
+`?gear=B|C` still works by URL). Code in
 `src/features/critcrafter/runes-prototype/`; it replaces the #668 placeholder (`gear-prototype/RunesDialog.vue`,
 `RuneRow.vue` and `RunePicker.vue` are gone). The Runes dialog opens from the item's "..." menu on the Gear tab (shields
 too now) or from the rune chips on the Weapons and Defense cards.

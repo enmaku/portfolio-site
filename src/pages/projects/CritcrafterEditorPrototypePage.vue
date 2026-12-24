@@ -47,8 +47,8 @@ import { syncGrants } from '../../features/critcrafter/levelup-prototype/build.j
 import { vs } from '../../features/critcrafter/variants-prototype/variants.js'
 import OffDialog from '../../features/critcrafter/variants-prototype/OffDialog.vue'
 // #673 rune editing: take A (slot board) is decided. ?runes=B|C still shows the rejected takes; their floating switcher
-// (RuneSwitcher.vue, with the rune demo buttons) is no longer mounted, and the gear bar is back.
-import GearSwitcher from '../../features/critcrafter/gear-prototype/GearSwitcher.vue'
+// (RuneSwitcher.vue, with the rune demo buttons) is no longer mounted. Nor is the gear bar (owner: #668 is long decided);
+// ?gear=B|C still works by URL. No floating bar is mounted now, so the arrow keys no longer cycle anything.
 import RunesDialog from '../../features/critcrafter/runes-prototype/RunesDialog.vue'
 import RuneSlotPicker from '../../features/critcrafter/runes-prototype/RuneSlotPicker.vue'
 import TransferDialog from '../../features/critcrafter/runes-prototype/TransferDialog.vue'
@@ -96,7 +96,6 @@ startSync()
 const GEAR = ['A', 'B', 'C']
 const gearV = computed(() => (GEAR.includes(route.query.gear) ? route.query.gear : 'A'))
 watch(gearV, (v) => { gs.variant = v }, { immediate: true })
-const cycleGear = (d) => setQ('gear', GEAR[(GEAR.indexOf(gearV.value) + d + GEAR.length) % GEAR.length])
 const RUNESV = ['A', 'B', 'C']
 const runesV = computed(() => (RUNESV.includes(route.query.runes) ? route.query.runes : 'A'))
 watch(runesV, (v) => { rs.variant = v; rs.order = [] }, { immediate: true })
@@ -127,7 +126,6 @@ function setQ(k, v) { router.replace({ query: { ...route.query, [k]: v } }) }
 function onKey(e) {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable) return
   if (e.key === 'Escape') { state.inspect = null }
-  if (!state.picking && !state.petChoice && !lv.ripple && !lv.guide && !gs.picker && !gs.detail && !rs.pick && !rs.transfer && !gs.runes && !gs.attach && !state.settingsOpen && !cx.learnFor && !cx.detailsOpen && !vs.offDialog && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) cycleGear(e.key === 'ArrowLeft' ? -1 : 1)
 }
 onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
@@ -145,7 +143,6 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     <StepDialog v-if="state.picking || state.petChoice" />
     <RippleDialog />
     <QuickStart />
-    <GearSwitcher :current="gearV" @cycle="cycleGear" />
     <OffDialog />
     <LearnDialog v-if="cx.learnFor" :key="cx.learnFor" />
     <ItemPicker v-if="gs.picker" :key="JSON.stringify(gs.picker)" />
