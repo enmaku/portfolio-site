@@ -1,5 +1,5 @@
 <script setup>
-// PROTOTYPE (#695) take C: the in-app tab strip above everything. Home is pinned; each open character is a tab with a
+// PROTOTYPE (#695) take C: the in-app tab strip above everything. The Library tab (A's library page) is pinned; each open character is a tab with a
 // dot for unsaved changes and a ×. Only the selected tab's character is live (the toy store holds one character, so a
 // tab you leave keeps no unsaved edits in this prototype; the real one would keep each tab's state and undo).
 import { lib, openChar, newChar, closeChar, goHome } from './library.js'
@@ -11,7 +11,7 @@ function closeTab(id) {
 </script>
 <template>
   <div class="row no-wrap items-end lp-tabs">
-    <div class="lp-tab row items-center no-wrap" :class="{ 'lp-tab--on': !lib.openId }" @click="lib.openId && goHome()"><q-icon name="home" size="18px" class="q-mr-xs" />Home</div>
+    <div class="lp-tab row items-center no-wrap" :class="{ 'lp-tab--on': !lib.openId }" @click="lib.openId && goHome()"><q-icon name="local_library" size="18px" class="q-mr-xs" />Library</div>
     <div v-for="t in lib.openTabs" :key="t" class="lp-tab row items-center no-wrap" :class="{ 'lp-tab--on': t === lib.openId }" @click="t !== lib.openId && openChar(t)">
       <span class="ellipsis" style="max-width:180px">{{ name(t) }}</span>
       <span v-if="t === lib.openId && lib.dirty" class="lp-dot q-ml-xs"><q-tooltip>Unsaved changes</q-tooltip></span>

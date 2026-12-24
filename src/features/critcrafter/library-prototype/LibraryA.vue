@@ -49,7 +49,7 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
             <thead><tr><th class="text-left">Name</th><th class="text-left">Class</th><th class="text-left">Ancestry</th><th v-if="lib.view.folder === '*'" class="text-left">Folder</th><th class="text-left">Saved</th><th class="text-left">Last edited</th><th /></tr></thead>
             <tbody>
               <tr v-for="c in listed" :key="c.id" class="cursor-pointer" @click="openChar(c.id)">
-                <td class="text-weight-medium">{{ c.name }}</td>
+                <td class="text-weight-medium">{{ c.name }}<q-badge v-if="lib.variant === 'C' && lib.openTabs.includes(c.id)" color="grey-7" label="open" class="q-ml-sm" /></td>
                 <td>{{ c.cls }} {{ c.level }}</td>
                 <td>{{ c.ancestry }} <span class="text-grey-5">· {{ c.heritage }}</span></td>
                 <td v-if="lib.view.folder === '*'" class="text-grey-5">{{ c.folder || '—' }}</td>

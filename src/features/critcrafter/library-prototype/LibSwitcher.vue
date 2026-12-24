@@ -3,7 +3,7 @@
 import { lib, setData, nav } from './library.js'
 defineProps({ current: { type: String, required: true } })
 const emit = defineEmits(['cycle'])
-const NAMES = { A: 'Library page', B: 'Editor first', C: 'Home and tabs' }
+const NAMES = { A: 'Library page', B: 'Editor first', C: 'Library and tabs' }
 function fromViewer() {
   // The viewer's "Edit" button on one of your own cloud characters (?c=<share key>) lands straight in that character.
   const c = lib.chars.find((x) => x.where === 'cloud')

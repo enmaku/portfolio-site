@@ -482,8 +482,9 @@ changed elsewhere (the next save asks Overwrite / Save as copy / Cancel) and arr
   top bar (or File, then Close) goes back.
 - **B, Editor first:** no library page; the editor always has a character open (the last edited, or a fresh unsaved
   one), and Pathbuilder's hamburger menu holds New, Load character (a dialog with folders), Import and the file actions.
-- **C, Home and tabs:** a Home tab of cards (New, Import, the four latest, then every character by folder), and each
-  opened character stays open as an in-app tab with an unsaved dot and a close button.
+- **C, Library and tabs:** each opened character stays open as an in-app tab with an unsaved dot and a close button;
+  the pinned first tab, **Library**, is A's library page (owner, 2026-12-24: "I like C conceptually but prefer the
+  library page from A"). C's first home, a page of cards (`HomeC.vue`), is kept unmounted as the record.
 
 Shared by all three: the first-save dialog (name, then this browser or the cloud; cloud needs sign-in), Autosave as a
 top-bar chip and a File menu toggle, Unsaved changes on leaving (Save / Don't save / Cancel), final delete with what

@@ -58,7 +58,6 @@ import { rs } from '../../features/critcrafter/runes-prototype/runes.js'
 import { lib, current, nav, setData, markChanged, save, newChar } from '../../features/critcrafter/library-prototype/library.js'
 import LibraryA from '../../features/critcrafter/library-prototype/LibraryA.vue'
 import LoadDialogB from '../../features/critcrafter/library-prototype/LoadDialogB.vue'
-import HomeC from '../../features/critcrafter/library-prototype/HomeC.vue'
 import TabStripC from '../../features/critcrafter/library-prototype/TabStripC.vue'
 import LibDialogs from '../../features/critcrafter/library-prototype/LibDialogs.vue'
 import LibSwitcher from '../../features/critcrafter/library-prototype/LibSwitcher.vue'
@@ -200,8 +199,8 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
       <TabStripC v-if="libV === 'C'" />
       <div class="col relative-position">
         <VariantA v-if="showEditor" :key="char + lvl + chV + varV + begins" />
-        <LibraryA v-else-if="libV === 'A'" />
-        <HomeC v-else-if="libV === 'C'" />
+        <!-- C (owner, #695): A's library page is the Library tab; HomeC.vue (the card home) is kept unmounted as the record. -->
+        <LibraryA v-else-if="libV === 'A' || libV === 'C'" />
       </div>
     </template>
     <LoadDialogB />
