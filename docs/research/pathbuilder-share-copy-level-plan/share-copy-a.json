@@ -1,0 +1,129 @@
+{
+ "success": true,
+ "version": "121",
+ "build": {
+  "characterData": {
+   "characterLevel": 7,
+   "webID": "00000000-0000-0000-0000-000000000000",
+   "characterName": "Probe691 ShareCopy",
+   "className": "Thaumaturge",
+   "hashMapAncestryFreeBoostSelections": {
+    "0": 0,
+    "1": 3
+   },
+   "backgroundBoostLimitedSelection": 5,
+   "getBackgroundBoostFreeSelection": 2,
+   "classKeyAbility": 5,
+   "hashMapFeatSelections": {
+    "Heritage Feat": "HUMAN_Versatile Heritage",
+    "Heritage Featversatile heritage": "GENERAL_Fleet",
+    "Human Feat 1": "HUMAN_Cooperative Nature",
+    "Thaumaturge Feat 1": "THAUMATURGE_Root to Life",
+    "Thaumaturge Feat 2": "THAUMATURGE_Esoteric Warden",
+    "Thaumaturge Feat 4": "THAUMATURGE_Breached Defenses",
+    "Thaumaturge Feat 6": "THAUMATURGE_One More Activation",
+    "Skill Feat 2": "GENERAL_Additional Lore",
+    "General Feat 3": "GENERAL_Skill Training",
+    "Human Feat 5": "HUMAN_Clever Improviser",
+    "Skill Feat 4": "GENERAL_Group Impression",
+    "Skill Feat 6": "GENERAL_Battle Medicine",
+    "General Feat 7": "GENERAL_Toughness"
+   },
+   "hashMapFeatExtraSelections": {
+    "Skill Feat 2": "Sailing"
+   },
+   "hashMapSpecialSelections": {
+    "First Implement And Esoterica": {
+     "Select Implement": "Amulet"
+    },
+    "Second Implement": {
+     "Select Implement": "Lantern"
+    },
+    "Implement Adept": {
+     "Select Implement": "Lantern"
+    },
+    "General Feat 3": {
+     "Select Skill": "Thievery"
+    }
+   },
+   "hashMapAbilityBoosts": {
+    "1": [
+     5,
+     2,
+     1,
+     4
+    ],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [
+     3,
+     5,
+     2,
+     0
+    ],
+    "10": [],
+    "15": [],
+    "20": []
+   },
+   "hashMapSkillIncreases": {
+    "1": [],
+    "2": [],
+    "3": [
+     "Diplomacy"
+    ],
+    "4": [],
+    "5": [
+     "Athletics"
+    ],
+    "6": [],
+    "7": [
+     "Athletics"
+    ],
+    "8": [],
+    "9": [],
+    "10": [],
+    "11": [],
+    "12": [],
+    "13": [],
+    "14": []
+   },
+   "hashMapTrainedOnlySkillChoices": {
+    "standardSelection": [
+     "Athletics",
+     "Society",
+     "Medicine",
+     "Stealth"
+    ],
+    "sourceIntelligenceBoost5": [
+     "Crafting"
+    ]
+   },
+   "playerArmor": {},
+   "listDisabledRulebooks": [
+    "CRB",
+    "APG",
+    "GNG",
+    "TV",
+    "DA",
+    "SOM",
+    "Gods and Magic",
+    "Battlezoo Bestiary",
+    "BZA: Dragons"
+   ],
+   "dialects": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "booksLastChecked": 29,
+   "remastered": true,
+   "listOptInBooks": [
+    "PC2"
+   ]
+  }
+ }
+}

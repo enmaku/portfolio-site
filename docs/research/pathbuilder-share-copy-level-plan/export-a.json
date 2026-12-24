@@ -1,0 +1,306 @@
+{
+ "success": true,
+ "build": {
+  "name": "Probe691 ShareCopy",
+  "class": "Thaumaturge",
+  "dualClass": null,
+  "level": 7,
+  "xp": 0,
+  "ancestry": "Human",
+  "heritage": "Versatile Human",
+  "background": "Barkeep",
+  "alignment": "N",
+  "gender": "Not set",
+  "age": "Not set",
+  "deity": "Not set",
+  "size": 2,
+  "sizeName": "Medium",
+  "keyability": "cha",
+  "languages": [
+   "None selected"
+  ],
+  "rituals": [],
+  "resistances": [],
+  "inventorMods": [],
+  "abilities": {
+   "str": 14,
+   "dex": 12,
+   "con": 16,
+   "int": 14,
+   "wis": 12,
+   "cha": 18,
+   "breakdown": {
+    "ancestryFree": [
+     "Str",
+     "Int"
+    ],
+    "ancestryBoosts": [],
+    "ancestryFlaws": [],
+    "backgroundBoosts": [
+     "Cha",
+     "Con"
+    ],
+    "classBoosts": [
+     "Cha"
+    ],
+    "mapLevelledBoosts": {
+     "1": [
+      "Cha",
+      "Con",
+      "Dex",
+      "Wis"
+     ],
+     "5": [
+      "Int",
+      "Cha",
+      "Con",
+      "Str"
+     ]
+    }
+   }
+  },
+  "attributes": {
+   "ancestryhp": 8,
+   "classhp": 8,
+   "bonushp": 0,
+   "bonushpPerLevel": 1,
+   "speed": 25,
+   "speedBonus": 5
+  },
+  "proficiencies": {
+   "classDC": 2,
+   "perception": 4,
+   "fortitude": 4,
+   "reflex": 4,
+   "will": 6,
+   "heavy": 0,
+   "medium": 2,
+   "light": 2,
+   "unarmored": 2,
+   "advanced": 0,
+   "martial": 4,
+   "simple": 4,
+   "unarmed": 4,
+   "castingArcane": 0,
+   "castingDivine": 0,
+   "castingOccult": 0,
+   "castingPrimal": 0,
+   "acrobatics": 0,
+   "arcana": 2,
+   "athletics": 6,
+   "crafting": 2,
+   "deception": 0,
+   "diplomacy": 4,
+   "intimidation": 0,
+   "medicine": 2,
+   "nature": 2,
+   "occultism": 2,
+   "performance": 0,
+   "religion": 2,
+   "society": 2,
+   "stealth": 2,
+   "survival": 0,
+   "thievery": 2,
+   "piloting": 0,
+   "computers": 0
+  },
+  "mods": {},
+  "feats": [
+   [
+    "Dubious Knowledge",
+    null,
+    "Awarded Feat",
+    1
+   ],
+   [
+    "Hobnobber",
+    null,
+    "Awarded Feat",
+    1
+   ],
+   [
+    "Untrained Improvisation",
+    null,
+    "Awarded Feat",
+    5
+   ],
+   [
+    "Versatile Human",
+    null,
+    "Heritage",
+    1,
+    "Heritage Feat",
+    "parentChoice",
+    null
+   ],
+   [
+    "Fleet",
+    null,
+    "General Feat",
+    1,
+    "Heritage Featversatile heritage",
+    "childChoice",
+    "Heritage Feat"
+   ],
+   [
+    "Root to Life",
+    null,
+    "Class Feat",
+    1,
+    "Thaumaturge Feat 1",
+    "standardChoice",
+    null
+   ],
+   [
+    "Cooperative Nature",
+    null,
+    "Ancestry Feat",
+    1,
+    "Human Feat 1",
+    "standardChoice",
+    null
+   ],
+   [
+    "Additional Lore",
+    null,
+    "Skill Feat",
+    2,
+    "Skill Feat 2",
+    "standardChoice",
+    null
+   ],
+   [
+    "Esoteric Warden",
+    null,
+    "Class Feat",
+    2,
+    "Thaumaturge Feat 2",
+    "standardChoice",
+    null
+   ],
+   [
+    "Skill Training",
+    "Thievery",
+    "General Feat",
+    3,
+    "General Feat 3",
+    "standardChoice",
+    null
+   ],
+   [
+    "Group Impression",
+    null,
+    "Skill Feat",
+    4,
+    "Skill Feat 4",
+    "standardChoice",
+    null
+   ],
+   [
+    "Breached Defenses",
+    null,
+    "Class Feat",
+    4,
+    "Thaumaturge Feat 4",
+    "standardChoice",
+    null
+   ],
+   [
+    "Clever Improviser",
+    null,
+    "Ancestry Feat",
+    5,
+    "Human Feat 5",
+    "standardChoice",
+    null
+   ],
+   [
+    "Battle Medicine",
+    null,
+    "Skill Feat",
+    6,
+    "Skill Feat 6",
+    "standardChoice",
+    null
+   ],
+   [
+    "One More Activation",
+    null,
+    "Class Feat",
+    6,
+    "Thaumaturge Feat 6",
+    "standardChoice",
+    null
+   ],
+   [
+    "Toughness",
+    null,
+    "General Feat",
+    7,
+    "General Feat 7",
+    "standardChoice",
+    null
+   ]
+  ],
+  "specials": [
+   "Esoteric Lore",
+   "Amulet",
+   "Exploit Vulnerability",
+   "Implement's Empowerment",
+   "Amulet Initiate Benefit",
+   "Amulet's Abeyance",
+   "Reflex Expertise",
+   "Lantern",
+   "Thaumaturge Weapon Expertise",
+   "Lantern Initiate Benefit",
+   "Lantern",
+   "Disciplined Mind",
+   "Weapon Specialization",
+   "Lantern Adept Benefit",
+   "Versatile Human"
+  ],
+  "lores": [
+   [
+    "Esoteric",
+    6
+   ],
+   [
+    "Alcohol",
+    2
+   ],
+   [
+    "Sailing",
+    6
+   ]
+  ],
+  "equipmentContainers": {},
+  "equipment": [],
+  "specificProficiencies": {
+   "trained": [],
+   "expert": [],
+   "master": [],
+   "legendary": []
+  },
+  "weapons": [],
+  "money": {
+   "cp": 0,
+   "sp": 0,
+   "gp": 15,
+   "pp": 0
+  },
+  "armor": [],
+  "spellCasters": [],
+  "focusPoints": 0,
+  "focus": {},
+  "formula": [],
+  "acTotal": {
+   "acProfBonus": 9,
+   "acAbilityBonus": 1,
+   "acItemBonus": 0,
+   "acTotal": 20,
+   "shieldBonus": null
+  },
+  "pets": [],
+  "familiars": []
+ }
+}

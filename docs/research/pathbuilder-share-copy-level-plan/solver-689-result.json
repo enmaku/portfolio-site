@@ -1,0 +1,61 @@
+[
+ {
+  "file": "pathbuilder-exports/probe691-export.json",
+  "cls": "Thaumaturge",
+  "level": 7,
+  "notes": [
+   "awarded-granted-by-rules",
+   "awarded-granted-by-rules"
+  ],
+  "scheduled_variants": 2,
+  "increase_slots": 3,
+  "plans": 45,
+  "increase_sequences": 2,
+  "status": "ambiguous",
+  "forced_increases": 1,
+  "inc_options": {
+   "3": [
+    "athletics",
+    "diplomacy"
+   ],
+   "5": [
+    "athletics",
+    "diplomacy"
+   ],
+   "7": [
+    "athletics"
+   ]
+  },
+  "pick_events": 3,
+  "forced_picks": 0,
+  "tiebreak": {
+   "front-load": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "athletics",
+     "diplomacy",
+     "athletics"
+    ]
+   },
+   "breadth-first": {
+    "naive_legal": false,
+    "lookahead_legal": true,
+    "increases": [
+     "athletics",
+     "diplomacy",
+     "athletics"
+    ]
+   },
+   "alphabetical": {
+    "naive_legal": true,
+    "lookahead_legal": true,
+    "increases": [
+     "athletics",
+     "diplomacy",
+     "athletics"
+    ]
+   }
+  }
+ }
+]
