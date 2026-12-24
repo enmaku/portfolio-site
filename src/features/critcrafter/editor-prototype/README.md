@@ -489,9 +489,9 @@ changed elsewhere (the next save asks Overwrite / Save as copy / Cancel) and arr
 **In the editor (owner's nitpicks):** file management lives in the Library tab only. The editor's one file control is a
 split button at the far right, just left of Settings (`SaveButton.vue`), one outlined control with a small arrow: a floppy disk with Autosave off, Material Symbols
 **Save Clock** with Autosave on (green once saved), a spinner while saving (the main part is then disabled, the arrow is
-not); amber when there are unsaved changes or it was never saved. Clicking saves. The arrow's menu holds only Save, Save
-as copy and the Autosave toggle. The status pills, the viewer-link button and the File menu are gone (close is the
-tab's ×). The icons are SVGs from `@quasar/extras/material-symbols-outlined`, since the site's Material Icons font has
+not); amber when there are unsaved changes or it was never saved. Clicking saves. The arrow's menu holds only Save, Viewer
+link and the Autosave toggle. The status pills and the File menu are gone (close is the tab's ×). In the library,
+the row action that copies a character is called **Duplicate**. The icons are SVGs from `@quasar/extras/material-symbols-outlined`, since the site's Material Icons font has
 no Save Clock.
 
 Shared by all three: the first-save dialog (name, then this browser or the cloud; cloud needs sign-in), Autosave as a

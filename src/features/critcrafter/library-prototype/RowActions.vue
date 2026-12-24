@@ -1,6 +1,6 @@
 <script setup>
 // PROTOTYPE (#695). One character's actions, shared by every library take: Move to folder, Move to cloud / this browser,
-// Save as copy, viewer link (cloud only), and the red trash can (final delete, confirmed).
+// Duplicate, viewer link (cloud only), and the red trash can (final delete, confirmed).
 import { lib, move, saveAsCopy, share, whereLabel } from './library.js'
 const props = defineProps({ c: { type: Object, required: true }, dense: Boolean })
 const other = () => (props.c.where === 'cloud' ? 'browser' : 'cloud')
@@ -15,7 +15,7 @@ const other = () => (props.c.where === 'cloud' ? 'browser' : 'cloud')
             <q-item-section avatar><q-icon :name="c.where === 'cloud' ? 'computer' : 'cloud_upload'" /></q-item-section>
             <q-item-section>Move to {{ whereLabel(other()).toLowerCase() }}<q-item-label v-if="c.where === 'cloud'" caption>Its viewer link stops working</q-item-label></q-item-section>
           </q-item>
-          <q-item v-close-popup clickable @click="saveAsCopy(c.id)"><q-item-section avatar><q-icon name="content_copy" /></q-item-section><q-item-section>Save as copy</q-item-section></q-item>
+          <q-item v-close-popup clickable @click="saveAsCopy(c.id)"><q-item-section avatar><q-icon name="content_copy" /></q-item-section><q-item-section>Duplicate</q-item-section></q-item>
           <q-item v-close-popup clickable @click="share(c.id)"><q-item-section avatar><q-icon name="link" /></q-item-section><q-item-section>Viewer link…</q-item-section></q-item>
         </q-list>
       </q-menu>

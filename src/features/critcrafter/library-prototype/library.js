@@ -146,7 +146,7 @@ export function saveAsCopy(id) {
   if (src === lib.draft) { lib.dlg = { kind: 'firstSave' }; return }
   const c = { ...src, id: uid(), name: src.name + ' (copy)', edited: Date.now(), shareKey: src.where === 'cloud' ? key() : null }
   lib.chars.push(c); lib.dlg = null
-  if (id) { nav.notify(`Made “${c.name}”`); return }
+  if (id) { nav.notify(`Duplicated as “${c.name}”`); return }
   lib.dirty = false
   nav.open(c.id, { keep: true })
   nav.rename(c.name)

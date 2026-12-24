@@ -1,12 +1,12 @@
 <script setup>
 // PROTOTYPE (#695, owner's nitpicks). The editor's only file control: a split button at the far right, left of Settings.
 // Main part: a floppy disk (Autosave off) or Save Clock (Autosave on, green once saved); a spinner while saving, when the
-// main part is disabled but the arrow still opens the menu. The menu: Save, Save as copy, Autosave.
-// Everything else (move, folder, export, viewer link, delete) lives in the Library tab only. Close is the tab's ×.
+// main part is disabled but the arrow still opens the menu. The menu: Save, Viewer link, Autosave.
+// Everything else (move, folder, export, duplicate, delete) lives in the Library tab only. Close is the tab's ×.
 // Icons are SVGs from @quasar/extras/material-symbols-outlined (Save Clock is not in the Material Icons font the site loads).
 import { computed } from 'vue'
-import { symOutlinedSave, symOutlinedSaveClock, symOutlinedSaveAs, symOutlinedAutorenew } from '@quasar/extras/material-symbols-outlined'
-import { lib, current, save, saveAsCopy } from './library.js'
+import { symOutlinedSave, symOutlinedSaveClock, symOutlinedLink, symOutlinedAutorenew } from '@quasar/extras/material-symbols-outlined'
+import { lib, current, save, share } from './library.js'
 const isNew = computed(() => lib.openId === 'new')
 const auto = computed(() => !isNew.value && current.value?.autosave)
 const where = computed(() => (current.value?.where === 'cloud' ? 'to the cloud' : 'in this browser'))
@@ -27,7 +27,7 @@ function toggleAuto() { if (current.value && !isNew.value) current.value.autosav
     </template>
     <q-list dense style="min-width:220px">
       <q-item v-close-popup clickable :disable="lib.saving" @click="save()"><q-item-section avatar><q-icon :name="symOutlinedSave" /></q-item-section><q-item-section>Save</q-item-section><q-item-section side>Ctrl S</q-item-section></q-item>
-      <q-item v-close-popup clickable @click="saveAsCopy()"><q-item-section avatar><q-icon :name="symOutlinedSaveAs" /></q-item-section><q-item-section>Save as copy</q-item-section></q-item>
+      <q-item v-close-popup clickable @click="share(lib.openId)"><q-item-section avatar><q-icon :name="symOutlinedLink" /></q-item-section><q-item-section>Viewer link…</q-item-section></q-item>
       <q-item clickable :disable="isNew" @click="toggleAuto">
         <q-item-section avatar><q-icon :name="symOutlinedAutorenew" /></q-item-section>
         <q-item-section>Autosave<q-item-label v-if="isNew" caption>After the first save</q-item-label></q-item-section>
