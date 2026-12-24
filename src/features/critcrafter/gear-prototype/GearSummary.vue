@@ -16,12 +16,9 @@ const setCoin = (k, v) => { const n = Math.max(0, Math.floor(+v || 0)); if (n !=
 </script>
 <template>
   <div :class="inline ? 'row items-center no-wrap q-gutter-md' : 'column q-gutter-sm'">
-    <div :class="inline ? 'col' : ''">
-      <div v-if="state.variants.noBulkLimit" class="row items-center no-wrap cursor-help">
-        <span class="cc-label q-mr-sm" style="margin:0">Bulk</span><span>{{ Math.round(bulk.total * 10) / 10 }} carried</span><span class="text-grey-6 q-ml-xs">· no carrying limit</span>
-        <q-tooltip max-width="340px">No carrying limit is on in Settings: you're never encumbered and there's no maximum.{{ state.variants.weightlessCoins ? ' Coins count no Bulk.' : '' }}</q-tooltip>
-      </div>
-      <div v-else class="row items-center no-wrap cursor-help">
+    <!-- #673 (owner): with No carrying limit on, the Bulk bar and its total go away entirely. -->
+    <div v-if="!state.variants.noBulkLimit" :class="inline ? 'col' : ''">
+      <div class="row items-center no-wrap cursor-help">
         <span class="cc-label q-mr-sm" style="margin:0">Bulk</span>
         <div class="col relative-position" style="height:10px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.08)">
           <div class="row no-wrap fit">

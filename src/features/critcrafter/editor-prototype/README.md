@@ -437,8 +437,8 @@ Shared by all three takes (rules from the rune research, #672; toy numbers):
   tab wider than its column; the switch is in Settings). A coin input selects its number on focus, so typing replaces it;
   Enter sets the value at once and leaves the box.
 - **Bulk house rules (owner)**: two more rules in Settings, both off by default and per character like the others.
-  *Weightless coins*: coins count no Bulk. *No carrying limit*: Bulk is still totalled, but the summary shows "N carried ·
-  no carrying limit" instead of the bar, and nothing is ever encumbered or over the maximum. Neither is in the Pathbuilder
+  *Weightless coins*: coins count no Bulk. *No carrying limit*: the summary's Bulk bar and total go away entirely, and nothing
+  is ever encumbered or over the maximum (items still show their own Bulk). Neither is in the Pathbuilder
   export (it has no flag for them); CritCrafter's own format carries them.
 
 The takes differ in the dialog:
