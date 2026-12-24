@@ -419,7 +419,8 @@ Shared by all three takes (rules from the rune research, #672; toy numbers):
   chips under it show dormant (moon) and not-counted (block) runes struck through. No add buttons on the cards (owner,
   after an "Add runes" chip was tried): runes are added from the item dialog's Runes button or the Gear tab's "..."
   menu. The item dialog's Runes button is the bare ᚱ glyph in the item's control row, between Where and the hands
-  (Where gives up the width). When coins hide every rune under Buy, the picker says so and offers Free in one click instead of a bare
+  (Where gives up the width). The − / + quantity control shows only on consumables and other stackables (torches);
+  weapons, armor and other single items don't have it (owner), unless one already arrived with a quantity above 1. When coins hide every rune under Buy, the picker says so and offers Free in one click instead of a bare
   "Nothing eligible". Defense gains a
   Resistances card from the worn armor's Energy-resistant runes.
 - **Breakdowns**: armor potency is its own AC line named after the rune; a Strike's breakdown gains a Damage block (dice
