@@ -3,14 +3,17 @@
 // the Overwrite / Save as copy / Cancel conflict (#694 item 7), delete (final), move to folder, viewer link, sign-in stand-in.
 import { ref, computed, watch } from 'vue'
 import { useQuasar } from 'quasar'
-import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, move, viewerUrl } from './library.js'
+import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, move, viewerUrl, folderTaken, createFolder, renameFolder, deleteFolder } from './library.js'
 import { charName } from '../choices-prototype/choices.js'
 const $q = useQuasar()
 const kind = computed(() => lib.dlg?.kind)
 const target = computed(() => (lib.dlg?.id === 'new' ? lib.draft : lib.chars.find((c) => c.id === lib.dlg?.id)) || current.value)
 const close = () => { lib.dlg = null }
 const name = ref(''); const newFolder = ref('')
-watch(kind, (k) => { if (k === 'firstSave') name.value = charName() === 'Unnamed character' ? '' : charName(); newFolder.value = '' })
+watch(kind, (k) => { if (k === 'firstSave') name.value = charName() === 'Unnamed character' ? '' : charName(); newFolder.value = k === 'folderName' ? (lib.dlg.old || '') : '' })
+const folderErr = computed(() => (folderTaken(newFolder.value.trim(), lib.dlg?.old) ? 'There is already a folder with this name' : ''))
+const folderCount = computed(() => lib.chars.filter((c) => c.folder === lib.dlg?.name).length)
+function submitFolder() { if (!newFolder.value.trim() || folderErr.value) return; if (lib.dlg.old) renameFolder(lib.dlg.old, newFolder.value); else createFolder(newFolder.value) }
 function leave(saveFirst) {
   const then = lib.dlg.then
   if (saveFirst && lib.openId === 'new') { lib.dlg = { kind: 'firstSave' }; return }
@@ -96,6 +99,24 @@ function copyLink() { $q.notify({ message: 'Viewer link copied (prototype)', tim
         <q-input v-model="newFolder" dense outlined class="col" label="New folder" @keyup.enter="newFolder && setFolder(lib.dlg.id, newFolder)" />
         <q-btn unelevated no-caps color="primary" icon="create_new_folder" label="Create" :disable="!newFolder" @click="setFolder(lib.dlg.id, newFolder)" />
       </q-card-section>
+    </q-card>
+  </q-dialog>
+
+  <!-- New folder / rename folder -->
+  <q-dialog :model-value="kind === 'folderName'" @update:model-value="close">
+    <q-card class="tt-dialog-card" style="width:400px">
+      <q-card-section class="row items-center"><div class="text-h6">{{ lib.dlg?.old ? 'Rename folder' : 'New folder' }}</div><q-space /><q-btn flat round dense icon="close" @click="close" /></q-card-section>
+      <q-card-section class="q-pt-none"><q-input v-model="newFolder" dense outlined autofocus label="Folder name" :error="!!folderErr" :error-message="folderErr" @keyup.enter="submitFolder" /></q-card-section>
+      <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /><q-btn unelevated no-caps color="primary" :label="lib.dlg?.old ? 'Rename' : 'Create'" :disable="!newFolder.trim() || !!folderErr || newFolder.trim() === lib.dlg?.old" @click="submitFolder" /></q-card-actions>
+    </q-card>
+  </q-dialog>
+
+  <!-- Delete folder: its characters move to No folder -->
+  <q-dialog :model-value="kind === 'folderDel'" @update:model-value="close">
+    <q-card class="tt-dialog-card" style="width:420px">
+      <q-card-section class="text-h6">Delete the folder “{{ lib.dlg?.name }}”?</q-card-section>
+      <q-card-section class="q-pt-none">{{ folderCount ? `Its ${folderCount} character${folderCount === 1 ? '' : 's'} move${folderCount === 1 ? 's' : ''} to No folder. No character is deleted.` : 'It is empty.' }}</q-card-section>
+      <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /><q-btn unelevated no-caps color="negative" icon="delete" label="Delete folder" @click="deleteFolder(lib.dlg.name)" /></q-card-actions>
     </q-card>
   </q-dialog>
 

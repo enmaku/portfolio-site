@@ -23,9 +23,17 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
     </q-header>
     <q-drawer v-if="lib.chars.length" :model-value="true" side="left" bordered :width="240" :breakpoint="0">
       <q-list dense class="q-pt-sm">
-        <q-item-label header class="cc-label">Folders</q-item-label>
+        <q-item-label header class="cc-label row items-center no-wrap">Folders<q-space /><q-btn flat round dense size="sm" icon="create_new_folder" aria-label="New folder" @click="lib.dlg = { kind: 'folderName' }"><q-tooltip>New folder</q-tooltip></q-btn></q-item-label>
         <q-item clickable :active="lib.view.folder === '*'" @click="lib.view.folder = '*'"><q-item-section avatar><q-icon name="inventory_2" /></q-item-section><q-item-section>All characters</q-item-section><q-item-section side>{{ count('*') }}</q-item-section></q-item>
-        <q-item v-for="f in folders" :key="f" clickable :active="lib.view.folder === f" @click="lib.view.folder = f"><q-item-section avatar><q-icon :name="lib.view.folder === f ? 'folder_open' : 'folder'" /></q-item-section><q-item-section>{{ f }}</q-item-section><q-item-section side>{{ count(f) }}</q-item-section></q-item>
+        <q-item v-for="f in folders" :key="f" clickable :active="lib.view.folder === f" class="lp-folder" @click="lib.view.folder = f">
+          <q-item-section avatar><q-icon :name="lib.view.folder === f ? 'folder_open' : 'folder'" /></q-item-section>
+          <q-item-section class="ellipsis">{{ f }}</q-item-section>
+          <q-item-section side class="lp-folder__count">{{ count(f) }}</q-item-section>
+          <q-item-section side class="lp-folder__acts"><div class="row no-wrap">
+            <q-btn flat round dense size="sm" icon="edit" aria-label="Rename folder" @click.stop="lib.dlg = { kind: 'folderName', old: f }"><q-tooltip>Rename</q-tooltip></q-btn>
+            <q-btn flat round dense size="sm" icon="delete" color="negative" aria-label="Delete folder" @click.stop="lib.dlg = { kind: 'folderDel', name: f }"><q-tooltip>Delete folder</q-tooltip></q-btn>
+          </div></q-item-section>
+        </q-item>
         <q-item v-if="unfiled" clickable :active="lib.view.folder === ''" @click="lib.view.folder = ''"><q-item-section avatar /><q-item-section class="text-grey-5">No folder</q-item-section><q-item-section side>{{ unfiled }}</q-item-section></q-item>
         <q-separator class="q-my-sm" />
         <q-item-label header class="cc-label">Saved</q-item-label>
@@ -68,6 +76,9 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
   </q-layout>
 </template>
 <style scoped>
+.lp-folder .lp-folder__acts { display: none }
+.lp-folder:hover .lp-folder__acts { display: flex }
+.lp-folder:hover .lp-folder__count { display: none }
 .lp-locked td, .lp-locked td.text-grey-5, .lp-locked td .text-grey-5 { color: rgba(255,255,255,.34) !important }
 .lp-locked td .lp-signin { color: var(--q-primary) !important }
 </style>

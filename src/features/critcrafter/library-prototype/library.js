@@ -171,6 +171,30 @@ export function setFolder(id, folder) {
   lib.dlg = null
 }
 
+/* ---------- folders (one level, as in Pathbuilder) ---------- */
+export const folderTaken = (name, except) => !!name && name !== except && folders.value.some((f) => f.toLowerCase() === name.toLowerCase())
+export function createFolder(name) {
+  name = name.trim(); if (!name || folderTaken(name)) return false
+  lib.extraFolders.push(name); lib.dlg = null; return true
+}
+export function renameFolder(old, name) {
+  name = name.trim(); if (!name || folderTaken(name, old)) return false
+  for (const c of lib.chars) if (c.folder === old) c.folder = name
+  if (lib.draft?.folder === old) lib.draft.folder = name
+  lib.extraFolders = lib.extraFolders.map((f) => (f === old ? name : f))
+  if (lib.view.folder === old) lib.view.folder = name
+  lib.dlg = null; return true
+}
+// Deleting a folder never deletes characters: they move to No folder.
+export function deleteFolder(name) {
+  const n = lib.chars.filter((c) => c.folder === name).length
+  for (const c of lib.chars) if (c.folder === name) c.folder = ''
+  lib.extraFolders = lib.extraFolders.filter((f) => f !== name)
+  if (lib.view.folder === name) lib.view.folder = '*'
+  lib.dlg = null
+  nav.notify(n ? `Deleted the folder “${name}”; its ${n} character${n === 1 ? '' : 's'} moved to No folder` : `Deleted the folder “${name}”`)
+}
+
 export function del(id) {
   const c = lib.chars.find((x) => x.id === id) || (id === 'new' ? lib.draft : null)
   if (!c) return

@@ -493,7 +493,9 @@ not); amber when there are unsaved changes or it was never saved. Clicking saves
 link and the Autosave toggle. The status pills and the File menu are gone (close is the tab's ×). In the library,
 the row action that copies a character is called **Duplicate** (the changed-elsewhere dialog keeps **Save as copy**,
 owner); **Import from disk** sits left of Import from Pathbuilder (a character file opens as a new, unsaved tab), and
-the row menu has **Export to disk** (downloads `<name>.critcrafter.json`; a stub file in the prototype). The icons are SVGs from `@quasar/extras/material-symbols-outlined`, since the site's Material Icons font has
+the row menu has **Export to disk** (downloads `<name>.critcrafter.json`; a stub file in the prototype). Folders (one level): **New folder** beside the Folders heading; hovering a folder
+swaps its count for a pencil (**Rename**) and a red trash can (**Delete folder**, confirmed; its characters move to No
+folder, none is deleted); names are unique, case ignored. The icons are SVGs from `@quasar/extras/material-symbols-outlined`, since the site's Material Icons font has
 no Save Clock.
 
 Shared by all three: the first-save dialog (name, then this browser or the cloud; cloud needs sign-in), Autosave as a
