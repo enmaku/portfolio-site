@@ -16,6 +16,7 @@ export const RANK_LETTER = { 0: 'U', 2: 'T', 4: 'E', 6: 'M', 8: 'L' }
 import { lv, progression, syncGrants, valAt, analysis, statusOf, candidates, scoresAt, whoAt, skillsAt, requestChange, clearPick, ackPick, changeLevel, startGuide, flagged, open } from '../levelup-prototype/build.js'
 import { tally, summary } from '../levelup-prototype/boosts.js'
 import { choiceText } from '../choices-prototype/choiceText.js'
+import { levelLines, isDormant } from '../variants-prototype/variants.js' // #675
 // A nickname (#668) replaces the item's name wherever it is shown; the item itself, and its real name, stay as they are.
 export function shown(g) { return g.nick || g.name }
 function fill(slots, vals, imported) {
@@ -45,6 +46,7 @@ export function loadPreset(name) {
   state.preset = name
   { const inv = hooks.inventory ? hooks.inventory(name) : { items: starterGear(), money: state.money }; state.gear = inv.items; state.money = inv.money; state.abp = false }
   state.overrides = []
+  state.variants = { freeArchetype: false, ancestryParagon: false, pwl: false }; state.variantsFromImport = [] // #675
   state.diffs = []
   state.history = []
   state.future = []
@@ -97,11 +99,12 @@ export function loadPreset(name) {
 
 // #666: play actions (conditions, HP, rests) share the undo stack with edits (#661), so the snapshot carries them.
 // #664: the whole slot list and the level (granted slots come and go; level changes are undoable).
-function snap() { return JSON.stringify({ s: state.slots, L: state.level, o: state.overrides, c: state.conds, h: [state.hpCur, state.hpTemp, state.petHp], p: state.pets, g: [state.gear, state.money, state.abp], x: state.ch }) }
+function snap() { return JSON.stringify({ s: state.slots, L: state.level, o: state.overrides, c: state.conds, h: [state.hpCur, state.hpTemp, state.petHp], p: state.pets, g: [state.gear, state.money, state.abp], x: state.ch, v: state.variants }) }
 export const snapshot = snap
 export function restore(j) {
-  const { s, L, o, c, h, p, g, x } = JSON.parse(j)
+  const { s, L, o, c, h, p, g, x, v } = JSON.parse(j)
   if (x) state.ch = x // #669 choices prototype
+  if (v) state.variants = v // #675: variant rules are per character and undoable
   if (g) [state.gear, state.money, state.abp] = g
   state.conds = c; [state.hpCur, state.hpTemp, state.petHp] = h; state.pets = p
   state.slots = s; state.level = L
@@ -147,7 +150,7 @@ export function setLevel(n) { if (lv.variant === 'B' && n === state.level + 1 &&
 export function setBoosts(sl, v) { requestChange(sl, JSON.parse(JSON.stringify(v))) }
 export function inspect(key) { state.inspect = key }
 // #664: a retrained slot counts with its value at the current level.
-const activeSlots = () => state.slots.filter((x) => x.level <= state.level).map((x) => (x.retrains?.length ? { ...x, value: valAt(x, state.level), real: x } : x))
+const activeSlots = () => state.slots.filter((x) => x.level <= state.level && !isDormant(x)).map((x) => (x.retrains?.length ? { ...x, value: valAt(x, state.level), real: x } : x))
 
 const WEAPONS = [
   { name: 'Staff', die: '1d4', type: 'B', traits: ['two-hand d8'], abil: 'Str', melee: true },
@@ -285,7 +288,7 @@ export const engine = computed(() => {
     const worn = body && body.ac ? body : null
     const trained = !worn || worn.trained
     const cap = body && ITEM[body.id]?.armor ? ITEM[body.id].armor.dexCap : 99
-    const parts = [{ label: 'Base', v: 10 }, { label: cap < mods.Dex ? `Dex (capped at ${cap})` : 'Dex', v: Math.min(mods.Dex, cap) }, { label: 'Level', v: trained ? L : 0 }, { label: worn ? (trained ? `${shown(worn)} (trained)` : `${shown(worn)} (untrained)`) : 'Unarmored (trained)', v: trained ? 2 : 0 }]
+    const parts = [{ label: 'Base', v: 10 }, { label: cap < mods.Dex ? `Dex (capped at ${cap})` : 'Dex', v: Math.min(mods.Dex, cap) }, ...levelLines(L, trained ? 2 : 0), { label: worn ? (trained ? `${shown(worn)} (trained)` : `${shown(worn)} (untrained)`) : 'Unarmored (trained)', v: trained ? 2 : 0 }]
     // #668: the armor's item bonus plus its potency rune, or defense potency under ABP (the rune does not exist then).
     const pot = state.abp ? abp.def : body?.runes?.pot || 0
     if (worn || pot) parts.push({ label: worn ? `${shown(worn)} item bonus${pot ? (state.abp ? '' : ` (incl. +${pot} potency)`) : ''}` : `Armor potency +${pot}`, v: (worn ? worn.ac : 0) + (state.abp ? 0 : pot) })
@@ -293,17 +296,17 @@ export const engine = computed(() => {
     if (sh) parts.push({ label: `${shown(sh)} raised`, v: sh.ac })
     add('ac', 'Armor Class', parts, {}, tg('ac', 'dex'))
   }
-  add('fort', 'Fortitude', [{ label: 'Con', v: mods.Con }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }, ...saveItem], { rank: 2 }, tg('check', 'con', 'save', 'fortitude'))
-  add('ref', 'Reflex', [{ label: 'Dex', v: mods.Dex }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }, ...saveItem], { rank: 2 }, tg('check', 'dex', 'save', 'reflex'))
-  add('will', 'Will', [{ label: 'Wis', v: mods.Wis }, { label: 'Level', v: L }, { label: 'Expert', v: 4 }, ...saveItem], { rank: 4 }, tg('check', 'wis', 'save', 'will'))
-  add('perc', 'Perception', [{ label: 'Wis', v: mods.Wis }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }, ...(abp?.perc ? [{ label: 'Perception potency (automatic bonus progression)', v: abp.perc }] : [])], { rank: 2 }, tg('check', 'wis', 'perception'))
-  add('init', 'Initiative', [{ label: 'Perception', v: mods.Wis + L + 2 }], {}, tg('check', 'wis', 'initiative'))
-  add('spelldc', 'Spell DC', [{ label: 'Base', v: 10 }, { label: 'Int', v: mods.Int }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 }, tg('dc', 'int', 'spell'))
-  add('spellatk', 'Spell attack', [{ label: 'Int', v: mods.Int }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 }, tg('check', 'int', 'spell', 'attack'))
-  add('classdc', 'Class DC', [{ label: 'Base', v: 10 }, { label: 'Int', v: mods.Int }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], { rank: 2 }, tg('dc', 'int', 'classdc'))
+  add('fort', 'Fortitude', [{ label: 'Con', v: mods.Con }, ...levelLines(L, 2), { label: 'Trained', v: 2 }, ...saveItem], { rank: 2 }, tg('check', 'con', 'save', 'fortitude'))
+  add('ref', 'Reflex', [{ label: 'Dex', v: mods.Dex }, ...levelLines(L, 2), { label: 'Trained', v: 2 }, ...saveItem], { rank: 2 }, tg('check', 'dex', 'save', 'reflex'))
+  add('will', 'Will', [{ label: 'Wis', v: mods.Wis }, ...levelLines(L, 4), { label: 'Expert', v: 4 }, ...saveItem], { rank: 4 }, tg('check', 'wis', 'save', 'will'))
+  add('perc', 'Perception', [{ label: 'Wis', v: mods.Wis }, ...levelLines(L, 2), { label: 'Trained', v: 2 }, ...(abp?.perc ? [{ label: 'Perception potency (automatic bonus progression)', v: abp.perc }] : [])], { rank: 2 }, tg('check', 'wis', 'perception'))
+  add('init', 'Initiative', [{ label: 'Perception', v: mods.Wis + (state.variants.pwl ? 0 : L) + 2 }], {}, tg('check', 'wis', 'initiative'))
+  add('spelldc', 'Spell DC', [{ label: 'Base', v: 10 }, { label: 'Int', v: mods.Int }, ...levelLines(L, 2), { label: 'Trained', v: 2 }], { rank: 2 }, tg('dc', 'int', 'spell'))
+  add('spellatk', 'Spell attack', [{ label: 'Int', v: mods.Int }, ...levelLines(L, 2), { label: 'Trained', v: 2 }], { rank: 2 }, tg('check', 'int', 'spell', 'attack'))
+  add('classdc', 'Class DC', [{ label: 'Base', v: 10 }, { label: 'Int', v: mods.Int }, ...levelLines(L, 2), { label: 'Trained', v: 2 }], { rank: 2 }, tg('dc', 'int', 'classdc'))
   const skills = SKILLS.map((name) => {
     const r = rank(name)
-    const row = add('sk:' + name, name, [{ label: SK[name], v: mods[SK[name]] }, { label: 'Level', v: r ? L : 0 }, { label: `Rank ${RANK_LETTER[r]}`, v: r }, ...itemBonus('sk:' + name)], { rank: r, abil: SK[name] }, tg('check', SK[name].toLowerCase(), 'skill', name.toLowerCase()))
+    const row = add('sk:' + name, name, [{ label: SK[name], v: mods[SK[name]] }, ...levelLines(L, r), { label: `Rank ${RANK_LETTER[r]}`, v: r }, ...itemBonus('sk:' + name)], { rank: r, abil: SK[name] }, tg('check', SK[name].toLowerCase(), 'skill', name.toLowerCase()))
     return row
   })
   // #668: weapons come from the inventory (anything with weapon stats that is carried), with runes or ABP.
@@ -314,7 +317,7 @@ export const engine = computed(() => {
     const useAbil = w.finesse ? (mods.Dex >= mods.Str ? 'Dex' : 'Str') : w.abil
     const pot = state.abp ? abp.atk : item.runes?.pot || 0
     const potLine = pot ? [{ label: state.abp ? 'Attack potency (automatic bonus progression)' : `+${pot} weapon potency rune`, v: pot }] : []
-    const r = add('w:' + item.uid, `${shown(item)} Strike`, [{ label: useAbil, v: a }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }, ...potLine], {}, tg('check', useAbil.toLowerCase(), 'attack', w.melee ? 'melee' : 'ranged'))
+    const r = add('w:' + item.uid, `${shown(item)} Strike`, [{ label: useAbil, v: a }, ...levelLines(L, 2), { label: 'Trained', v: 2 }, ...potLine], {}, tg('check', useAbil.toLowerCase(), 'attack', w.melee ? 'melee' : 'ranged'))
     const atk = r.value
     const enf = activeBy.self.find((c) => c.id === 'enfeebled' && !c.suppressedBy)
     const dmgBonus = (w.melee ? mods.Str : 0) - (enf && w.melee ? enf.value : 0)
@@ -336,12 +339,12 @@ export const engine = computed(() => {
     const m = (k) => a[k] + (mature ? 1 : 0) + (inc?.[k] || 0)
     const hp = stat('companion', nm, 'hp', 'max HP', [{ label: `${c.animal} (ancestry HP)`, v: a.hp }, { label: `(6 + Con ${sg(m('con'))}) × level ${L}`, v: (6 + m('con')) * L }], tg('maxhp', null))
     const st = {
-      ac: stat('companion', nm, 'ac', 'AC', [{ label: 'Base', v: 10 }, { label: 'Dex', v: m('dex') }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }, ...lineIf(inc, c.incredible, inc?.ac), ...lineIf(c.barding, 'Barding', 1)], tg('ac', 'dex')),
-      fort: stat('companion', nm, 'fort', 'Fortitude', [{ label: 'Con', v: m('con') }, { label: 'Level', v: L }, { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'con', 'save', 'fortitude')),
-      ref: stat('companion', nm, 'ref', 'Reflex', [{ label: 'Dex', v: m('dex') }, { label: 'Level', v: L }, { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'dex', 'save', 'reflex')),
-      will: stat('companion', nm, 'will', 'Will', [{ label: 'Wis', v: m('wis') }, { label: 'Level', v: L }, { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'wis', 'save', 'will')),
-      perc: stat('companion', nm, 'perc', 'Perception', [{ label: 'Wis', v: m('wis') }, { label: 'Level', v: L }, { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'wis', 'perception')),
-      atk: stat('companion', nm, 'atk', a.attack, [{ label: 'Str', v: m('str') }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], tg('check', 'str', 'attack', 'melee')),
+      ac: stat('companion', nm, 'ac', 'AC', [{ label: 'Base', v: 10 }, { label: 'Dex', v: m('dex') }, ...levelLines(L, 2), { label: 'Trained', v: 2 }, ...lineIf(inc, c.incredible, inc?.ac), ...lineIf(c.barding, 'Barding', 1)], tg('ac', 'dex')),
+      fort: stat('companion', nm, 'fort', 'Fortitude', [{ label: 'Con', v: m('con') }, ...levelLines(L, 2), { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'con', 'save', 'fortitude')),
+      ref: stat('companion', nm, 'ref', 'Reflex', [{ label: 'Dex', v: m('dex') }, ...levelLines(L, 2), { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'dex', 'save', 'reflex')),
+      will: stat('companion', nm, 'will', 'Will', [{ label: 'Wis', v: m('wis') }, ...levelLines(L, 2), { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'wis', 'save', 'will')),
+      perc: stat('companion', nm, 'perc', 'Perception', [{ label: 'Wis', v: m('wis') }, ...levelLines(L, 2), { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'wis', 'perception')),
+      atk: stat('companion', nm, 'atk', a.attack, [{ label: 'Str', v: m('str') }, ...levelLines(L, 2), { label: 'Trained', v: 2 }], tg('check', 'str', 'attack', 'melee')),
     }
     const dice = (mature ? 2 : 1) + (L >= 14 ? 1 : 0)
     const die = a.die + (inc?.dmg || 0)
@@ -359,8 +362,8 @@ export const engine = computed(() => {
       fort: stat('familiar', nm, 'fort', 'Fortitude', [{ label: "Ysolde's Fortitude", v: byKey.fort.value }], tg('check', 'con', 'save', 'fortitude')),
       ref: stat('familiar', nm, 'ref', 'Reflex', [{ label: "Ysolde's Reflex", v: byKey.ref.value }], tg('check', 'dex', 'save', 'reflex')),
       will: stat('familiar', nm, 'will', 'Will', [{ label: "Ysolde's Will", v: byKey.will.value }], tg('check', 'wis', 'save', 'will')),
-      perc: stat('familiar', nm, 'perc', 'Perception', [{ label: 'Level', v: L }, { label: 'Int (casting attribute)', v: castMod }], tg('check', 'wis', 'perception')),
-      atk: stat('familiar', nm, 'atk', 'Stealth', [{ label: 'Level', v: L }, { label: 'Int (casting attribute)', v: castMod }], tg('check', 'dex', 'skill', 'stealth')),
+      perc: stat('familiar', nm, 'perc', 'Perception', [...levelLines(L, 2), { label: 'Int (casting attribute)', v: castMod }], tg('check', 'wis', 'perception')),
+      atk: stat('familiar', nm, 'atk', 'Stealth', [...levelLines(L, 2), { label: 'Int (casting attribute)', v: castMod }], tg('check', 'dex', 'skill', 'stealth')),
     }
     const speeds = [['land', 25], ...(has('Flier') ? [['fly', 25]] : []), ...(has('Climber') ? [['climb', 25]] : []), ...(has('Amphibious') ? [['swim', 25]] : [])]
     const fast = has('Fast Movement') ? (f.fastSpeed || (speeds.length === 1 ? 'land' : null)) : null
@@ -373,12 +376,12 @@ export const engine = computed(() => {
     const m = { Str: pr.str + bump('Str'), Dex: pr.dex + bump('Dex'), Con: pr.con + bump('Con'), Wis: 1 + bump('Wis') }
     const boostLine = (k) => (bump(k) ? [{ label: `Boosts (${[5, 10, 15, 20].filter((lv) => lv <= L && (e.boosts[lv] || []).includes(k)).join(', ')})`, v: bump(k) }] : [])
     const st = {
-      ac: stat('eidolon', nm, 'ac', 'AC', [{ label: 'Base', v: 10 }, { label: `Dex (${e.preset})`, v: pr.dex }, ...boostLine('Dex'), { label: 'Level', v: L }, { label: 'Trained', v: 2 }, { label: `${e.preset} armor`, v: pr.ac }], tg('ac', 'dex')),
-      fort: stat('eidolon', nm, 'fort', 'Fortitude', [{ label: 'Con', v: m.Con }, { label: 'Level', v: L }, { label: 'Expert', v: 4 }], tg('check', 'con', 'save', 'fortitude')),
-      ref: stat('eidolon', nm, 'ref', 'Reflex', [{ label: 'Dex', v: m.Dex }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], tg('check', 'dex', 'save', 'reflex')),
-      will: stat('eidolon', nm, 'will', 'Will', [{ label: 'Wis', v: m.Wis }, { label: 'Level', v: L }, { label: 'Expert', v: 4 }], tg('check', 'wis', 'save', 'will')),
-      perc: stat('eidolon', nm, 'perc', 'Perception', [{ label: 'Wis', v: m.Wis }, { label: 'Level', v: L }, { label: 'Trained', v: 2 }], tg('check', 'wis', 'perception')),
-      atk: stat('eidolon', nm, 'atk', t.attack, [{ label: `Str (${e.preset})`, v: pr.str }, ...boostLine('Str'), { label: 'Level', v: L }, { label: L >= 5 ? 'Expert' : 'Trained', v: L >= 5 ? 4 : 2 }], tg('check', 'str', 'attack', 'melee')),
+      ac: stat('eidolon', nm, 'ac', 'AC', [{ label: 'Base', v: 10 }, { label: `Dex (${e.preset})`, v: pr.dex }, ...boostLine('Dex'), ...levelLines(L, 2), { label: 'Trained', v: 2 }, { label: `${e.preset} armor`, v: pr.ac }], tg('ac', 'dex')),
+      fort: stat('eidolon', nm, 'fort', 'Fortitude', [{ label: 'Con', v: m.Con }, ...levelLines(L, 2), { label: 'Expert', v: 4 }], tg('check', 'con', 'save', 'fortitude')),
+      ref: stat('eidolon', nm, 'ref', 'Reflex', [{ label: 'Dex', v: m.Dex }, ...levelLines(L, 2), { label: 'Trained', v: 2 }], tg('check', 'dex', 'save', 'reflex')),
+      will: stat('eidolon', nm, 'will', 'Will', [{ label: 'Wis', v: m.Wis }, ...levelLines(L, 2), { label: 'Expert', v: 4 }], tg('check', 'wis', 'save', 'will')),
+      perc: stat('eidolon', nm, 'perc', 'Perception', [{ label: 'Wis', v: m.Wis }, ...levelLines(L, 2), { label: 'Trained', v: 2 }], tg('check', 'wis', 'perception')),
+      atk: stat('eidolon', nm, 'atk', t.attack, [{ label: `Str (${e.preset})`, v: pr.str }, ...boostLine('Str'), ...levelLines(L, 2), { label: L >= 5 ? 'Expert' : 'Trained', v: L >= 5 ? 4 : 2 }], tg('check', 'str', 'attack', 'melee')),
     }
     pets.push({ id: 'eidolon', name: nm, kind: 'Eidolon', sub: `${e.type} · ${e.preset}`, sharedHp: true, hp: byKey.hp, st, attack: t.attack, dmg: `${L >= 7 ? 2 : 1}d8+${m.Str} P`, speed: '25 ft', size: 'Medium', senses: 'darkvision',
       mods: m, abilities: [[e.type + ' eidolon', t.text], ...e.evolutions.map((n) => [n, 'Evolution feat (toy).'])] })

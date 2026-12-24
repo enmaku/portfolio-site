@@ -50,6 +50,11 @@ const CORE = [
   F('Opportunist', 'archetype', 4, { traits: ['Archetype'], fx: 'Gain Reactive Strike.', pre: [P.feat('Fighter Dedication')] }),
   F('Medic Dedication', 'archetype', 2, { traits: ['Archetype', 'Dedication'], fx: 'Expert in Medicine; Battle Medicine heals more.', pre: [P.feat('Battle Medicine')] }),
   F("Doctor's Visitation", 'archetype', 4, { traits: ['Archetype', 'Flourish'], fx: 'Stride, then Battle Medicine.', pre: [P.feat('Medic Dedication')] }),
+  // #675: archetypes for the Free Archetype slots (toy prerequisites)
+  F('Linguist Dedication', 'archetype', 2, { traits: ['Archetype', 'Dedication'], fx: 'Learn two languages; decipher writing faster.', pre: [P.abil('Int', 2)] }),
+  F('Spot Translate', 'archetype', 4, { traits: ['Archetype'], fx: 'Translate for allies as a reaction.', pre: [P.feat('Linguist Dedication')] }),
+  F('Scroll Trickster Dedication', 'archetype', 2, { traits: ['Archetype', 'Dedication'], fx: 'Use scrolls of any tradition.', pre: [P.skill('Arcana')] }),
+  F('Basic Scroll Cache', 'archetype', 6, { traits: ['Archetype'], fx: 'A free scroll each day.', pre: [P.feat('Scroll Trickster Dedication')] }),
   F('Treat Condition', 'archetype', 4, { traits: ['Archetype', 'Healing'], fx: 'Reduce a condition with Medicine.', pre: [P.feat('Medic Dedication')] }),
   // Skill feats
   F('Assurance', 'skill', 1, { traits: ['General', 'Skill', 'Fortune'], fx: 'Take a fixed result.', pre: [P.anySkill(['any skill'])] }),
@@ -84,7 +89,7 @@ const CLASSES = ['Alchemist', 'Barbarian', 'Bard', 'Champion', 'Cleric', 'Druid'
 const ANCESTRIES = ['Human', 'Elf', 'Dwarf', 'Gnome', 'Goblin', 'Halfling', 'Leshy', 'Orc', 'Catfolk', 'Kobold', 'Ratfolk', 'Tengu', 'Kholo', 'Tripkee', 'Lizardfolk', 'Minotaur', 'Centaur', 'Fetchling', 'Yaksha', 'Nephilim']
 const TRAITS = ['Concentrate', 'Manipulate', 'Flourish', 'Fortune', 'Healing', 'Mental', 'Move', 'Press', 'Stance', 'Spellshape', 'Visual', 'Auditory', 'Emotion', 'Exploration', 'Downtime', 'Secret']
 const SK = ['Acrobatics', 'Arcana', 'Athletics', 'Crafting', 'Deception', 'Diplomacy', 'Intimidation', 'Medicine', 'Nature', 'Occultism', 'Performance', 'Religion', 'Society', 'Stealth', 'Survival', 'Thievery']
-const ARCH = ['Acrobat', 'Archaeologist', 'Archer', 'Assassin', 'Bastion', 'Beastmaster', 'Blessed One', 'Bounty Hunter', 'Cavalier', 'Celebrity', 'Dandy', 'Dragon Disciple', 'Duelist', 'Eldritch Archer', 'Familiar Master', 'Gladiator', 'Herbalist', 'Horizon Walker', 'Linguist', 'Loremaster', 'Marshal', 'Martial Artist', 'Mauler', 'Pirate', 'Poisoner', 'Ritualist', 'Scout', 'Scroll Trickster', 'Scrounger', 'Sentinel', 'Shadowdancer', 'Snarecrafter', 'Talisman Dabbler', 'Vigilante', 'Viking', 'Weapon Improviser']
+const ARCH = ['Acrobat', 'Archaeologist', 'Archer', 'Assassin', 'Bastion', 'Beastmaster', 'Blessed One', 'Bounty Hunter', 'Cavalier', 'Celebrity', 'Dandy', 'Dragon Disciple', 'Duelist', 'Eldritch Archer', 'Familiar Master', 'Gladiator', 'Herbalist', 'Horizon Walker', 'Loremaster', 'Marshal', 'Martial Artist', 'Mauler', 'Pirate', 'Poisoner', 'Ritualist', 'Scout', 'Scrounger', 'Sentinel', 'Shadowdancer', 'Snarecrafter', 'Talisman Dabbler', 'Vigilante', 'Viking', 'Weapon Improviser']
 const used = new Set(CORE.map((f) => f.name))
 const FORMS = [(a, b, c) => `${a} ${c}`, (a, b, c) => `${a} ${b} ${c}`, (a, b, c) => `Greater ${a} ${c}`, (a, b, c) => `${c} of the ${b} Path`, (a, b, c) => `${a} ${c} Mastery`]
 const fake = (prefix = '') => { for (;;) { const nm = prefix + pick(FORMS)(pick(ADJ), pick(ADJ), pick(NOUN)); if (!used.has(nm)) { used.add(nm); return nm } } }

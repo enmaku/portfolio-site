@@ -6,18 +6,22 @@
 // for the user, not per character and not undo steps.
 import { state } from './store.js'
 import { setAbp } from '../gear-prototype/gear.js'
+// #675: Free Archetype, Ancestry Paragon and Proficiency without level are live (variants-prototype/variants.js).
+import { vs, setRule, RULES as VR } from '../variants-prototype/variants.js'
 const RULES = [
   { key: 'abp', name: 'Automatic bonus progression', flag: 'abp', live: true,
     text: 'Potency, striking and resilient runes go away; their bonuses come with level instead. Property rune slots equal the automatic potency bonus.' },
-  { key: 'freeArchetype', name: 'Free Archetype', flag: 'freeArchetype',
-    text: 'An extra feat at every even level, for archetype feats only.' },
-  { key: 'ancestryParagon', name: 'Ancestry Paragon', flag: 'ancestryParagon',
-    text: 'Extra ancestry feats as you level.' },
-  { key: 'pwl', name: 'Proficiency without level', flag: 'addLevelToProficiency (off)',
-    text: "Proficiency bonuses don't add your level." },
+  { key: 'freeArchetype', name: 'Free Archetype', flag: 'freeArchetype', live: true,
+    text: 'An extra feat at 2nd level and every even level after, for archetype feats only.' },
+  { key: 'ancestryParagon', name: 'Ancestry Paragon', flag: 'ancestryParagon', live: true,
+    text: 'A second ancestry feat at 1st level, and one more at every odd level (3, 7, 11, 15, 19).' },
+  { key: 'pwl', name: 'Proficiency without level', flag: 'addLevelToProficiency (off)', live: true,
+    text: "Proficiency bonuses don't add your level: trained +2, expert +4, master +6, legendary +8." },
 ]
 const on = (r) => (r.key === 'abp' ? state.abp : !!state.variants[r.key])
-const set = (r, v) => { if (r.key === 'abp') setAbp(v) }
+const set = (r, v) => { if (r.key === 'abp') setAbp(v); else setRule(r.key, v) }
+const kept = (k) => state.slots.filter((s) => s.offBy === k).length
+const fromImport = (k) => (state.variantsFromImport || []).includes(k)
 </script>
 <template>
   <q-dialog v-model="state.settingsOpen" position="right" full-height>
@@ -36,6 +40,12 @@ const set = (r, v) => { if (r.key === 'abp') setAbp(v) }
               <q-item-section>
                 <q-item-label class="row items-center no-wrap">{{ r.name }}<q-badge v-if="!r.live" outline color="grey-6" class="q-ml-sm" label="Placeholder" /></q-item-label>
                 <q-item-label caption class="text-grey-5">{{ r.text }}</q-item-label>
+                <q-item-label v-if="fromImport(r.key)" caption class="text-info">Turned on by the import: the Pathbuilder export has {{ VR[r.key].name }} slots.</q-item-label>
+                <q-item-label v-if="!on(r) && VR[r.key] && kept(r.key)" caption :class="vs.variant === 'B' ? 'text-grey-4' : 'text-warning'">{{ kept(r.key) }} pick{{ kept(r.key) > 1 ? 's' : '' }} {{ vs.variant === 'B' ? 'dormant: turn it back on to use them again' : 'kept and flagged in Needs attention' }}</q-item-label>
+                <div v-if="r.key === 'pwl' && on(r)" class="row items-center no-wrap q-mt-xs" @click.stop.prevent>
+                  <span class="text-caption text-grey-5 q-mr-sm">Untrained</span>
+                  <q-btn-toggle v-model="vs.untrained" dense no-caps unelevated size="sm" toggle-color="teal" color="grey-9" :options="[{ label: '−2 (GM Core)', value: -2 }, { label: '+0 (as Pathbuilder)', value: 0 }]" />
+                </div>
               </q-item-section>
               <q-item-section side top>
                 <q-toggle :model-value="on(r)" :disable="!r.live" color="teal" @update:model-value="(v) => set(r, v)" />

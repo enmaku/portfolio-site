@@ -10,6 +10,8 @@ import { SKILL_NAMES, LANGUAGES, CLASS_SKILLS, CLASS_CHOICES, CLASS_PICKS, BACKG
 Object.assign(PICKS, CLASS_PICKS)
 // #669 choices prototype: extra plan rows (take A: spellbook, sub-choice and details steps; take B: class-features steps) and lores.
 import { cx, subVal, learnStatus, SUBS } from '../choices-prototype/choices.js'
+// #675 variant rules prototype: Free Archetype and Ancestry Paragon slots, dormant picks (take B), off-rule repairs.
+import { vs, RULES, slotLabel, isDormant, moveTargets, targetLabel, moveTo, removePick, setRule, ops } from '../variants-prototype/variants.js'
 
 // UI state of the level-up prototype. variant: A planner + attention list, B guided level-up, C timeline + consequences.
 export const lv = reactive({ variant: 'A', guide: null, ripple: null, quick: false, focus: null, fresh: null, broke: null, retrainMode: 'ask' })
@@ -44,6 +46,17 @@ function wanted() {
     if (g) add('g:' + byId, level, 'feat', g.cat, g.label, { grantedBy: byId })
   }
   const intMod = (L) => Math.floor((scoresAt(state.slots, L).Int - 10) / 2)
+  // #675: a variant slot exists while its rule is on, or while it still holds a pick after the rule went off (offBy).
+  const vslot = (key, L) => {
+    const r = RULES[key]; const id = r.id(L); const ex = slotById(id)
+    if (!r.levels.includes(L)) return
+    const on = !!state.variants[key]
+    if (!on && !(ex && ex.value)) return
+    const sib = key === 'freeArchetype' ? 'cf' + L : L === 1 ? 'af1' : null
+    add(id, L, 'feat', r.cat, slotLabel(key), { offBy: on ? null : key, nestUnder: vs.variant === 'C' && sib && out.some((x) => x.id === sib) ? sib : null })
+    grant(id, L)
+  }
+  const inPlace = vs.variant !== 'B'
   for (let L = 1; L <= 20; L++) {
     if (L === 1) {
       add('anc', 1, 'pick', 'ancestry', 'Ancestry'); add('her', 1, 'pick', 'heritage', 'Heritage'); add('bg', 1, 'pick', 'background', 'Background'); add('cls', 1, 'pick', 'class', 'Class')
@@ -54,9 +67,11 @@ function wanted() {
       add('train', 1, 'skills', 'class', 'Trained skills')
       add('lang', 1, 'langs', 'start', 'Languages')
       add('af1', 1, 'feat', 'ancestry-feat', 'Ancestry feat'); grant('af1', 1)
+      if (inPlace) vslot('ancestryParagon', 1)
       if (classFeatLevels(cls).includes(1)) add('cf1', 1, 'feat', 'class-feat', 'Class feat')
       if (skillFeatLevels(cls).includes(1)) add('sf1', 1, 'feat', 'skill-feat', 'Skill feat')
       grant('her', 1)
+      if (!inPlace) { vslot('ancestryParagon', 1) }
       continue
     }
     if (L % 5 === 0) {
@@ -65,9 +80,12 @@ function wanted() {
     }
     if (skillIncreaseLevels(cls).includes(L)) add('si' + L, L, 'skill', null, 'Skill increase')
     if ([5, 9, 13, 17].includes(L)) { add('af' + L, L, 'feat', 'ancestry-feat', 'Ancestry feat'); grant('af' + L, L) }
+    if (inPlace) vslot('ancestryParagon', L)
     if (classFeatLevels(cls).includes(L)) add('cf' + L, L, 'feat', 'class-feat', 'Class feat')
+    if (inPlace) vslot('freeArchetype', L)
     if (skillFeatLevels(cls).includes(L)) add('sf' + L, L, 'feat', 'skill-feat', 'Skill feat')
     if ([3, 7, 11, 15, 19].includes(L)) add('gf' + L, L, 'feat', 'general-feat', 'General feat')
+    if (!inPlace) { vslot('ancestryParagon', L); vslot('freeArchetype', L) }
   }
   return withChoiceRows(out, cls)
 }
@@ -99,6 +117,7 @@ export function syncGrants() {
     const s = have.get(id)
     if (!s || (s.cat !== cat && kind === 'pick')) return mk(id, level, kind, cat, label, extra)
     s.label = label; s.cat = cat; s.orphan = false
+    s.offBy = extra.offBy || null; s.nestUnder = extra.nestUnder || null // #675
     return s
   })
   const ids = new Set(specs.map((x) => x.id))
@@ -121,7 +140,7 @@ export function skillsAt(L, skip) {
   for (const k of CLASS_SKILLS[cls]?.[0] || []) train(k, cls)
   for (const k of BACKGROUND_GRANTS[bg]?.skills || []) train(k, bg)
   if (BACKGROUND_GRANTS[bg]?.lore) train(BACKGROUND_GRANTS[bg].lore, bg) // #669: the background's Lore is automatic
-  const act = state.slots.filter((s) => s.level <= L && s.id !== skip)
+  const act = state.slots.filter((s) => s.level <= L && s.id !== skip && !isDormant(s))
   for (const s of act) if (s.kind === 'skills') for (const k of valAt(s, L) || []) train(k, `${s.label} (L${s.level})`)
   // #669: choices inside feats that train a skill or Lore; Additional Lore rises on its own at 3, 7 and 15.
   for (const s of act) {
@@ -201,7 +220,7 @@ export function scoresAt(slots, L) {
 }
 // What the character has at level L, ignoring one slot (the one being checked or picked for).
 export function ctxAt(L, exclude) {
-  const act = state.slots.filter((s) => s.level <= L && s.id !== exclude)
+  const act = state.slots.filter((s) => s.level <= L && s.id !== exclude && !isDormant(s))
   const scores = scoresAt(act, L)
   const mods = Object.fromEntries(Object.entries(scores).map(([k, v]) => [k, Math.floor((v - 10) / 2)]))
   const feats = new Map()
@@ -260,6 +279,14 @@ export function problemsFor(s, v = valNow(s)) {
     out.push({ ok: false, text: 'Slot no longer granted', why: `granted by ${by ? where(by) : 'a choice'}, which is now ${by && valNow(by) ? valNow(by) : 'empty'}`, fixes: [{ label: 'Remove this choice', danger: true, run: () => removeOrphan(s) }] })
   }
   const e = entryFor(s, v)
+  // #675 takes A and C: a pick whose rule is off still counts, flagged, with repairs.
+  if (s.offBy && vs.variant !== 'B') {
+    const name = RULES[s.offBy].name; const key = s.offBy
+    out.push({ ok: false, text: `${name} is off`, why: `this slot only exists with ${name} on`, fixes: [
+      ...moveTargets(s, e?.lvl).slice(0, 2).map((t) => ({ label: `Move to ${targetLabel(t)}`, run: () => moveTo(s, t) })),
+      { label: `Turn ${name} back on`, run: () => setRule(key, true) },
+      { label: 'Remove this pick', danger: true, run: () => removePick(s) }] })
+  }
   if (!e) return out
   const ctx = ctxAt(s.level, s.id)
   if (s.kind === 'pick' && s.cat === 'heritage' && e.anc && ctx.anc && e.anc !== ctx.anc) out.push({ ok: false, text: `${e.anc} heritage`, why: `your ancestry is ${ctx.anc}`, fixes: [] })
@@ -274,13 +301,14 @@ export function problemsFor(s, v = valNow(s)) {
   }
   return out
 }
-const fitsCat = (cat, e) => ({ 'class-feat': ['class', 'archetype'], 'skill-feat': ['skill'], 'general-feat': ['general', 'skill'], 'ancestry-feat': ['ancestry'] }[cat] || []).includes(e.cat)
+const fitsCat = (cat, e) => ({ 'class-feat': ['class', 'archetype'], 'skill-feat': ['skill'], 'general-feat': ['general', 'skill'], 'ancestry-feat': ['ancestry'], 'free-archetype': ['archetype'], 'ancestry-paragon': ['ancestry'] }[cat] || []).includes(e.cat)
 
 // Status of every slot, recomputed on any change. `shaky`: the pick is fine itself but leans on a flagged pick (the chain).
 export const analysis = computed(() => {
   const out = {}
   for (const s of state.slots) {
     if (s.unsupported) { out[s.id] = { status: 'unsupported', problems: [] }; continue }
+    if (isDormant(s)) { out[s.id] = { status: 'dormant', problems: [] }; continue } // #675 take B
     const v = valNow(s)
     const empty = !filled(s, s.kind === 'boost' || ['skills', 'langs'].includes(s.kind) ? s.value : v)
     if (empty) { out[s.id] = { status: s.orphan ? 'orphan-empty' : 'todo', problems: [] }; continue }
@@ -442,3 +470,4 @@ export function statDeltas(from) {
   return WATCH.map((k) => ({ k, label: now[k].label, from: from[k].v, to: now[k].v })).filter((d) => d.from !== d.to)
 }
 export { RANK }
+ops.sync = syncGrants; ops.statsNow = statsNow; ops.statDeltas = statDeltas // #675

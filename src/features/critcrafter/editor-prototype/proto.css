@@ -111,3 +111,4 @@
    (--ep-flash-c: warning yellow, error red, amber for a chain). Drawn on the row itself, which .ep-unreached does not dim. */
 .ep-attn-flash { animation: ep-attn-flash 1.8s ease-out; }
 @keyframes ep-attn-flash { 0%,30% { box-shadow: 0 0 0 2px var(--ep-flash-c) inset; background-color: color-mix(in srgb, var(--ep-flash-c) 22%, transparent); } 100% { box-shadow: 0 0 0 2px transparent inset; background-color: transparent; } }
+.ep-dormant > *:not(.q-focus-helper) { opacity: .5 } /* #675 take B: a dormant pick (its variant rule is off) */
