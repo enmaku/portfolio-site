@@ -1,9 +1,6 @@
 <script setup>
-// PROTOTYPE (#695). Floating switcher for the library takes (arrow keys too) plus demo set-ups. Not part of the design.
+// PROTOTYPE (#695). Demo set-ups for the library (take C decided; the take switcher was removed). Not part of the design.
 import { lib, setData, nav } from './library.js'
-defineProps({ current: { type: String, required: true } })
-const emit = defineEmits(['cycle'])
-const NAMES = { A: 'Library page', B: 'Editor first', C: 'Library and tabs' }
 function fromViewer() {
   // The viewer's "Edit" button on one of your own cloud characters (?c=<share key>) lands straight in that character.
   const c = lib.chars.find((x) => x.where === 'cloud')
@@ -14,9 +11,7 @@ function fromViewer() {
 </script>
 <template>
   <div class="ep-switcher row items-center no-wrap">
-    <q-btn flat round dense icon="chevron_left" @click="emit('cycle', -1)" />
-    <div class="q-px-sm text-weight-bold text-center" style="min-width:170px">Library {{ current }} · {{ NAMES[current] }}</div>
-    <q-btn flat round dense icon="chevron_right" @click="emit('cycle', 1)" />
+    <div class="q-px-sm text-weight-bold">Library demo</div>
     <q-separator vertical class="q-mx-sm" />
     <q-btn-dropdown flat dense no-caps label="Data"><q-list dense>
       <q-item v-for="[k, l] in [['empty', 'First visit (no characters)'], ['few', 'A few characters'], ['many', 'Forty characters']]" :key="k" v-close-popup clickable @click="setData(k); nav.home()"><q-item-section>{{ l }}</q-item-section></q-item>

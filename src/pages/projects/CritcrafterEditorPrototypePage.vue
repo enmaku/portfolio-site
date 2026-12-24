@@ -53,7 +53,8 @@ import RunesDialog from '../../features/critcrafter/runes-prototype/RunesDialog.
 import RuneSlotPicker from '../../features/critcrafter/runes-prototype/RuneSlotPicker.vue'
 import TransferDialog from '../../features/critcrafter/runes-prototype/TransferDialog.vue'
 import { rs } from '../../features/critcrafter/runes-prototype/runes.js'
-// #695 character library: ?lib=A|B|C (floating bar or arrow keys). ?open=<id>|new is the open character (none: the library,
+// #695 character library: take C is decided (a Library tab holding A's library page, plus one tab per open character).
+// ?lib=A|B still shows the rejected takes by URL; the floating bar keeps only the demo buttons. ?open=<id>|new is the open character (none: the library,
 // in A and C); opening a character sets ?char to its toy preset. ?libdata=empty|few|many picks the data set.
 import { lib, current, nav, setData, markChanged, save, newChar } from '../../features/critcrafter/library-prototype/library.js'
 import LibraryA from '../../features/critcrafter/library-prototype/LibraryA.vue'
@@ -66,7 +67,7 @@ const VAR = ['A', 'B', 'C', 'D']
 
 const route = useRoute(); const router = useRouter()
 const LIBV = ['A', 'B', 'C']
-const libV = computed(() => (LIBV.includes(route.query.lib) ? route.query.lib : 'A'))
+const libV = computed(() => (LIBV.includes(route.query.lib) ? route.query.lib : 'C'))
 const openQ = computed(() => route.query.open || '')
 let loading = false
 let keepNext = false // the next ?open change keeps the editor as it is (first save, Save as copy)
@@ -175,7 +176,6 @@ watch(() => lib.signedIn, (s) => { if (!s && current.value?.where === 'cloud' &&
 watch(() => [state.history.length, state.future.length, state.hpCur, state.hpTemp, JSON.stringify(state.conds)], () => { if (!loading && lib.openId) markChanged() })
 const onLeave = (e) => { if (lib.dirty) { e.preventDefault(); e.returnValue = '' } }
 onMounted(() => window.addEventListener('beforeunload', onLeave)); onBeforeUnmount(() => window.removeEventListener('beforeunload', onLeave))
-function cycleLib(d) { setQ('lib', LIBV[(LIBV.indexOf(libV.value) + d + LIBV.length) % LIBV.length]) }
 const showEditor = computed(() => !!lib.openId && !!current.value)
 watch(() => state.notice, (m) => { if (m) { $q.notify({ message: m, icon: 'backpack', timeout: 2200, position: 'top' }); state.notice = '' } })
 function setQ(k, v) { router.replace({ query: { ...route.query, [k]: v } }) }
@@ -183,8 +183,7 @@ function onKey(e) {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable) return
   if (e.key === 'Escape') { state.inspect = null }
   if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (lib.openId) save(); return }
-  if (e.key === 'ArrowLeft' && !e.altKey) cycleLib(-1)
-  if (e.key === 'ArrowRight' && !e.altKey) cycleLib(1)
+
 }
 onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
@@ -205,7 +204,7 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     </template>
     <LoadDialogB />
     <LibDialogs />
-    <LibSwitcher :current="libV" @cycle="cycleLib" />
+    <LibSwitcher />
     <StepDialog v-if="state.picking || state.petChoice" />
     <RippleDialog />
     <QuickStart />

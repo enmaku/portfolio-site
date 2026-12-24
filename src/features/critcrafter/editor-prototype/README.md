@@ -8,8 +8,11 @@ It is kept in the codebase on purpose: it embodies many small design decisions (
 are expensive to rediscover. The real editor should **lift components and layout from here**, replacing the toy
 store and engine with the real ones. It is not wired into navigation and must not ship to users as-is.
 
-Run it: `npm run dev`, then open `/projects/critcrafter-editor-prototype?char=import` (`char` new/levelup/import;
-Escape closes dialogs; the Spells tab is the spellcasting prototype). The page always shows Variant A: the A/B/C
+Run it: `npm run dev`, then open `/projects/critcrafter-editor-prototype`. It opens on the **Library tab** (#695); open a
+character from the table to edit it in its own tab. The toy presets ride on the library's characters: *Test build (rogue)*
+is the blank level 1 (`new`), *Brakka Ironsong* and *Pip Thistledown* are level up 4 to 5 (`levelup`), *Ysolde Vane* and
+*Ash-in-Winter* are the imported level 5 (`import`); every one shows the toy wizard with its name (the old Character toggle
+is gone). Escape closes dialogs; the Spells tab is the spellcasting prototype). The page always shows Variant A: the A/B/C
 switcher was removed during #662. `VariantB.vue` and `VariantC.vue` stay as the record of the rejected layouts
 (restore the switcher from commit `41ce380` to view them). Everything is
 Quasar 2 plus the viewer's `critcrafter.css`, so it looks like the rest of the site.
@@ -469,12 +472,13 @@ Demo buttons on the bar: Over slots (a longsword with a dormant Frost, opens its
 Greater flaming), Runestone (Shock), Resistant clothes (+1 resilient, Energy-resistant fire and Shadow on the worn
 clothing), ABP, Platinum.
 
-## Character library (#695, under review)
+## Character library (decided, #695: take C with A's library page)
 
 How a user lands in the editor and moves between characters, following the lifecycle decision
 ([#694](https://github.com/enmaku/portfolio-site/issues/694): explicit Save plus Autosave, each character in this browser or the
-cloud). Code in `../library-prototype/`; `SaveStatus.vue` replaces `SyncChip` in the top bar. Three takes, `?lib=A|B|C`
-(floating bar or arrow keys); `?libdata=empty|few|many`; the bar also signs in and out, marks the open character as
+cloud). Code in `../library-prototype/`; `SaveButton.vue` replaces `SyncChip` in the top bar. **Take C is the decision**
+(owner, 2026-12-24: "happy with the way C looks and feels"), and the page opens on it; `?lib=A|B` still shows the rejected
+takes by URL. `?libdata=empty|few|many` (default many); a small demo bar signs in and out, marks the open character as
 changed elsewhere (the next save asks Overwrite / Save as copy / Cancel) and arrives from the viewer's Edit button.
 
 - **A, Library page:** the editor opens on a full-page list (folders and Saved filters on the left, a table with class
