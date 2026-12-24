@@ -61,8 +61,10 @@ import LibraryA from '../../features/critcrafter/library-prototype/LibraryA.vue'
 import LoadDialogB from '../../features/critcrafter/library-prototype/LoadDialogB.vue'
 import TabStripC from '../../features/critcrafter/library-prototype/TabStripC.vue'
 import LibDialogs from '../../features/critcrafter/library-prototype/LibDialogs.vue'
-// #704 which runes go dormant: ?dorm=A|B|C|now, ?demo=one|two|lose|abp. Its bar replaces the library demo bar on this branch.
-import { dorm } from '../../features/critcrafter/dormancy-prototype/dorm.js'
+import LibSwitcher from '../../features/critcrafter/library-prototype/LibSwitcher.vue'
+// #704 choosing dormant runes: take A (sockets and shelf) is decided. ?dorm=B|C|now still shows the rejected takes; ?demo=one|two|lose|abp
+// runs a set-up and shows this prototype's bar instead of the library demo bar.
+import { dorm, startAsking } from '../../features/critcrafter/dormancy-prototype/dorm.js'
 import DormAsk from '../../features/critcrafter/dormancy-prototype/DormAsk.vue'
 import DormNotice from '../../features/critcrafter/dormancy-prototype/DormNotice.vue'
 import DormSwitcher from '../../features/critcrafter/dormancy-prototype/DormSwitcher.vue'
@@ -117,6 +119,7 @@ function begin() {
 }
 watch([char, lvl, chV, varV, openQ], () => { if (keepNext) { keepNext = false; return } begin(); begins.value++ }, { immediate: true })
 startSync()
+onBeforeUnmount(startAsking())
 const GEAR = ['A', 'B', 'C']
 const gearV = computed(() => (GEAR.includes(route.query.gear) ? route.query.gear : 'A'))
 watch(gearV, (v) => { gs.variant = v }, { immediate: true })
@@ -209,7 +212,8 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     </template>
     <LoadDialogB />
     <LibDialogs />
-    <DormSwitcher />
+    <DormSwitcher v-if="route.query.demo" />
+    <LibSwitcher v-else />
     <DormNotice />
     <DormAsk v-if="dorm.ask" :key="JSON.stringify(dorm.ask)" />
     <StepDialog v-if="state.picking || state.petChoice" />

@@ -406,8 +406,8 @@ too now) or from the rune chips on the Weapons and Defense cards.
 Shared by all three takes (rules from the rune research, #672; toy numbers):
 
 - **Slots and dormancy**: property-rune slots = potency, or the ABP potency bonus under ABP (owner). Runes past the slot
-  count stay etched and are **dormant**; the list's order says which (the first N are active), so the user picks by
-  reordering or "Make active instead of …". The same rune can be etched twice, but only the highest copy counts
+  count stay etched and are **dormant**; the list's order says which (the first N are active), so the user picks
+  which (how: see Choosing dormant runes below, #704). The same rune can be etched twice, but only the highest copy counts
   (GM Core p. 225): Flaming under Greater flaming, or a second Flaming, is "not counted" (it still fills a slot). The
   picker hides an exact duplicate behind Show ineligible. Energy-resistant counts once per damage type; its type is
   chosen in the picker, which warns when the armor already resists that type.
@@ -472,23 +472,23 @@ Demo buttons on the bar: Over slots (a longsword with a dormant Frost, opens its
 Greater flaming), Runestone (Shock), Resistant clothes (+1 resilient, Energy-resistant fire and Shadow on the worn
 clothing), ABP, Platinum.
 
-## Choosing dormant runes (open, #704)
+## Choosing dormant runes (decided, #704: take A, sockets and shelf)
 
-The user decides which property runes go dormant (owner, 2026-12-24); how is being prototyped. Code in
-`../dormancy-prototype/`, on branch `prototype/critcrafter-rune-dormancy`. `?dorm=A|B|C|now`, `?demo=one|two|lose|abp`:
+**Decided: take A** (owner, 2026-12-24). The user decides which property runes go dormant. Code in `../dormancy-prototype/`;
+this replaces the property-rune area and "Make active instead of ..." menu that #673 left as a placeholder in `RunesA.vue`.
 
-- **A, sockets and shelf**: numbered slots, dormant runes on a shelf under them; drag one onto a slot, or click it and then the slot.
-- **B, checklist**: one list that never reorders, ticked when active; also a popover on the Weapons and Defense cards' chips.
-- **C, ask when it happens**: a change that leaves too few slots asks which runes stay active, once for every item it hit.
-- **now**: what #673 left, "Make active instead of ..." in each dormant rune's menu.
-
-Agreed so far (owner, 2026-12-24); the take itself is not final (A is the favourite):
-
+- **Sockets and shelf** (`DormSockets.vue`): one numbered socket per slot, dormant runes on a shelf under them. Drag a dormant
+  rune onto a socket to swap the two, or click it and then the socket (Enter works too, Escape puts it down). With one socket a
+  click swaps at once. Active runes can't be dragged down (tried and undone by the owner).
+- **Until the user chooses**, the runes at the end of the list are dormant.
 - **Notice** (`DormNotice.vue`): a change that leaves more runes dormant names the items and runes, with Show runes (a tab per
   item when there are several). It stays until closed or used, and undo clears it. Not shown for the item whose Runes dialog is open.
 - **Files** (`runeFiles.js`): the saved character keeps one ordered list, active runes first, and no dormant flag. The
-  Pathbuilder export writes every rune in that order; `extraDamage` and `display` carry only the active ones. The Files
-  button on the demo bar (`?files=1`) shows both live, with what reading them back gives. The panel is not part of the design.
+  Pathbuilder export writes every rune in that order; `extraDamage` and `display` carry only the active ones.
+
+Rejected takes, by URL: `?dorm=B` (checklist, also a popover on the cards), `?dorm=C` (asks when slots run short), `?dorm=now`
+(#673's menu). `?demo=one|two|lose|abp` runs a set-up and shows the demo bar; its Files button (`?files=1`) opens a
+prototype-only panel with both files live. Neither is part of the design.
 
 ## Character library (decided, #695: take C with A's library page)
 

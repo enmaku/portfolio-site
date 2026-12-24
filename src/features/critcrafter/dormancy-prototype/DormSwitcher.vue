@@ -7,7 +7,7 @@ import { ITEM_BY_NAME } from '../gear-prototype/gearData.js'
 import { gs, makeItem, setAbp } from '../gear-prototype/gear.js'
 import { rs } from '../runes-prototype/runes.js'
 import { lib, nav } from '../library-prototype/library.js'
-import { dorm, startAsking } from './dorm.js'
+import { dorm } from './dorm.js'
 import FilesPanel from './FilesPanel.vue'
 const route = useRoute(); const router = useRouter()
 const TAKES = { A: 'Sockets and shelf', B: 'Checklist', C: 'Ask when it happens', now: 'Menu on each rune (current)' }
@@ -29,15 +29,14 @@ function onKey(e) {
   if (e.key === 'ArrowLeft') cycle(-1)
   if (e.key === 'ArrowRight') cycle(1)
 }
-let stop
 onMounted(() => {
-  window.addEventListener('keydown', onKey); stop = startAsking()
+  window.addEventListener('keydown', onKey)
   if (route.query.files) dorm.files = true
   // Land in an open character (ids change on every load), then run ?demo=.
   if (!lib.openId) nav.open(lib.chars[0].id, { replace: true })
   setTimeout(() => DEMOS[route.query.demo]?.[2](), 400)
 })
-onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); stop?.() })
+onBeforeUnmount(() => { window.removeEventListener('keydown', onKey) })
 </script>
 <template>
   <FilesPanel v-if="dorm.files" />
