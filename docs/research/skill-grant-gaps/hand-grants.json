@@ -756,6 +756,19 @@
     "system.skills.nature.rank"
    ],
    "foundry": "rule element always upgrades Nature; the text says Nature or Occultism"
+  },
+  {
+   "id": "class-features:initiate-benefit-tome",
+   "name": "Initiate Benefit (Tome)",
+   "source": "Dark Archive (remastered in Player Core 2)",
+   "level": 1,
+   "grants": [],
+   "suppress": [
+    "system.skills.{item|flags.system.rulesSelections.firstTomeSkill}.rank",
+    "system.skills.{item|flags.system.rulesSelections.secondTomeSkill}.rank"
+   ],
+   "foundry": "rule elements raise two chosen skills (adept and paragon benefits too)",
+   "note": "The skills are picked during daily preparations and are temporary ('you can't use them as a prerequisite for a skill increase'), so they are not level-plan picks, like apparition Lores."
   }
  ],
  "apparitions": {

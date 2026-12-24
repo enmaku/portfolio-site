@@ -269,6 +269,7 @@ def item_grants(fd, item, level, preselect=None, depth=0, seen=None, granted=Non
         if r.get('key') == 'RollOption' and isinstance(r.get('suboptions'), dict) and r['suboptions'].get('config') == 'skills':
             flags[re.sub(r'-(\w)', lambda m: m.group(1).upper(), r.get('option', ''))] = 'ANY'
     out = hand_grants(fd, item, level)
+    pick_skills = {}
     for r in rules:
         if r.get('key') == 'GrantItem':
             m = re.search(r'Item\.(.+)$', r.get('uuid', ''))
@@ -283,6 +284,23 @@ def item_grants(fd, item, level, preselect=None, depth=0, seen=None, granted=Non
         path = r.get('path', '')
         if path in SUPPRESS.get(item.get('_ref'), ()):
             continue  # hand-grants.json replaces this rule element (Foundry simplified a choice)
+        cpreds = [x for x in (r.get('predicate') or []) if isinstance(x, str) and not x.startswith('class:')] \
+            if 'skills' in path else []
+        known = [x for x in cpreds if re.fullmatch(r'(feat|feature):[a-z0-9-]+', x)]
+        if known and len(known) == len(cpreds):
+            # Tome adept and paragon benefits: the export lists the feature or feat by name
+            # word sets, because Pathbuilder writes 'Tome Adept Benefit' for Foundry's 'Adept Benefit (Tome)'
+            have = {frozenset(norm(x).split()) for x in CTX['build']['specials']} | {frozenset(norm(t[0]).split()) for t in CTX['build']['feats']}
+            if not all(frozenset(x.split(':', 1)[1].split('-')) in have for x in known):
+                continue
+            cpreds = []
+        if cpreds:
+            mp = re.fullmatch(r'[a-z-]+:([a-z]+)-(trained|expert)', cpreds[0]) if len(cpreds) == 1 else None
+            if mp and mp.group(1) in CORE:
+                pick_skills.setdefault(item['name'], set()).add(mp.group(1))  # Marshal, Captivator, Guerrilla
+            else:
+                CTX['notes'].append('conditional-skipped:' + item['name'] + '|' + path + '|' + ','.join(cpreds))  # Automaton Lore enhancement, Brevic Noble lineage ...
+            continue
         if not isinstance(path, str) or 'skills' not in path and 'rulesSelections' not in path:
             continue
         sched = parse_rank(r.get('value'))
@@ -329,6 +347,9 @@ def item_grants(fd, item, level, preselect=None, depth=0, seen=None, granted=Non
             if opts is None:
                 continue
             out.append(dict(kind='choice', options=opts, sched=sched, src=item['name']))
+    for name, sk in pick_skills.items():
+        # "Choose X or Y: trained, or expert if already trained": modelled as a trained pick only
+        out.append(dict(kind='choice', options=sorted(sk), sched=[(level, 1)], src=name))
     return out
 
 
