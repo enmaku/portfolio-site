@@ -1,0 +1,1152 @@
+{
+ "corpus": {
+  "sha": "a70593f7d52ba6357c3bdc05c09dcb9d4f2765dc"
+ },
+ "exports": 261,
+ "warnings": [
+  {
+   "file": "142926-wizard20.json",
+   "code": "name_unmatched",
+   "path": "features[feat 5]",
+   "detail": "No rules entry found for \"Dwarven Hold Education\""
+  },
+  {
+   "file": "142926-wizard20.json",
+   "code": "name_unmatched",
+   "path": "features[feat 6]",
+   "detail": "No rules entry found for \"Counterspell\""
+  },
+  {
+   "file": "142926-wizard20.json",
+   "code": "name_unmatched",
+   "path": "features[feat 8]",
+   "detail": "No rules entry found for \"Eschew Materials\""
+  },
+  {
+   "file": "142926-wizard20.json",
+   "code": "name_unmatched",
+   "path": "features[feat 36]",
+   "detail": "No rules entry found for \"Impeccable Crafter\""
+  },
+  {
+   "file": "142926-wizard20.json",
+   "code": "name_unmatched",
+   "path": "features[feat 38]",
+   "detail": "No rules entry found for \"Improved Communal Healing\""
+  },
+  {
+   "file": "304883-thaumaturge1.json",
+   "code": "bulk_unknown",
+   "path": "gear.bulk",
+   "detail": "1 item(s) without corpus Bulk"
+  },
+  {
+   "file": "314710-gunslinger1.json",
+   "code": "bulk_unknown",
+   "path": "gear.bulk",
+   "detail": "1 item(s) without corpus Bulk"
+  },
+  {
+   "file": "314710-gunslinger1.json",
+   "code": "name_unmatched",
+   "path": "gear.weapons[0]",
+   "detail": "No rules entry found for \"Axe Musket - Melee\""
+  },
+  {
+   "file": "314710-gunslinger1.json",
+   "code": "weapon_hands_assumed",
+   "path": "gear.weapons[0].hands",
+   "detail": "Hands for \"Axe Musket - Melee\" are unknown; one hand assumed"
+  },
+  {
+   "file": "315329-magus9.json",
+   "code": "focus_multiple_traditions",
+   "path": "spells.focus",
+   "detail": "Using arcane/int; also: occult/int (+15)"
+  },
+  {
+   "file": "315329-magus9.json",
+   "code": "caster_dropped",
+   "path": "spells.casters[1]",
+   "detail": "\"Archetype Psychic\" has no spells or slots and was dropped"
+  },
+  {
+   "file": "315329-magus9.json",
+   "code": "name_unmatched",
+   "path": "spells.focus",
+   "detail": "No rules entry found for \"Shield (Archetype)\""
+  },
+  {
+   "file": "345816-guardian3.json",
+   "code": "name_unmatched",
+   "path": "features[feat 4]",
+   "detail": "No rules entry found for \"Custom Mixed Heritage\""
+  },
+  {
+   "file": "edge/barbarian-01.json",
+   "code": "name_unmatched",
+   "path": "features[feat 15]",
+   "detail": "No rules entry found for \"Tree Climber\""
+  },
+  {
+   "file": "edge/barbarian-01.json",
+   "code": "caster_dropped",
+   "path": "spells.casters[0]",
+   "detail": "\"Otherworldly Magic\" has no spells or slots and was dropped"
+  },
+  {
+   "file": "edge/champion-01.json",
+   "code": "name_unmatched",
+   "path": "features[feat 18]",
+   "detail": "No rules entry found for \"Wild Steed\""
+  },
+  {
+   "file": "edge/champion-02.json",
+   "code": "name_unmatched",
+   "path": "features[feat 13]",
+   "detail": "No rules entry found for \"Wild Steed\""
+  },
+  {
+   "file": "edge/champion-02.json",
+   "code": "name_unmatched",
+   "path": "features[feat 16]",
+   "detail": "No rules entry found for \"Steadfast Steed\""
+  },
+  {
+   "file": "edge/champion-03.json",
+   "code": "name_unmatched",
+   "path": "features[feat 15]",
+   "detail": "No rules entry found for \"Wild Steed\""
+  },
+  {
+   "file": "edge/cleric-01.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Weapon of Judgement\""
+  },
+  {
+   "file": "edge/kineticist-02.json",
+   "code": "name_unmatched",
+   "path": "features[feat 2]",
+   "detail": "No rules entry found for \"Deny Calamity\""
+  },
+  {
+   "file": "edge/kineticist-05.json",
+   "code": "name_unmatched",
+   "path": "features[feat 4]",
+   "detail": "No rules entry found for \"Aasimar\""
+  },
+  {
+   "file": "edge/oracle-11.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Divine Vessel\""
+  },
+  {
+   "file": "edge/psychic-01.json",
+   "code": "name_unmatched",
+   "path": "features[feat 1]",
+   "detail": "No rules entry found for \"Ancient-Blooded\""
+  },
+  {
+   "file": "edge/psychic-01.json",
+   "code": "name_unmatched",
+   "path": "spells.focus",
+   "detail": "No rules entry found for \"Telekinetic Hand (Amped)\""
+  },
+  {
+   "file": "edge/psychic-01.json",
+   "code": "name_unmatched",
+   "path": "spells.focus",
+   "detail": "No rules entry found for \"Telekinetic Projectile (Amped)\""
+  },
+  {
+   "file": "edge/sorcerer-07.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"War March\""
+  },
+  {
+   "file": "edge/sorcerer-17.json",
+   "code": "name_unmatched",
+   "path": "features[feat 27]",
+   "detail": "No rules entry found for \"Trample\""
+  },
+  {
+   "file": "generated/alchemist-03.json",
+   "code": "name_unmatched",
+   "path": "features[feat 22]",
+   "detail": "No rules entry found for \"Irrepressible\""
+  },
+  {
+   "file": "generated/animist-02.json",
+   "code": "name_unmatched",
+   "path": "features[feat 27]",
+   "detail": "No rules entry found for \"Trample\""
+  },
+  {
+   "file": "generated/animist-02.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[1]",
+   "detail": "No rules entry found for \"Weapon of Judgement\""
+  },
+  {
+   "file": "generated/animist-04.json",
+   "code": "name_unmatched",
+   "path": "features[feat 0]",
+   "detail": "No rules entry found for \"Spirit Familiar\""
+  },
+  {
+   "file": "generated/barbarian-05.json",
+   "code": "name_unmatched",
+   "path": "features[feat 3]",
+   "detail": "No rules entry found for \"Battle Ready\""
+  },
+  {
+   "file": "generated/barbarian-05.json",
+   "code": "name_unmatched",
+   "path": "features[feat 6]",
+   "detail": "No rules entry found for \"Tusks\""
+  },
+  {
+   "file": "generated/barbarian-08.json",
+   "code": "name_unmatched",
+   "path": "features[feat 27]",
+   "detail": "No rules entry found for \"Trample\""
+  },
+  {
+   "file": "generated/bard-02.json",
+   "code": "name_unmatched",
+   "path": "features[feat 20]",
+   "detail": "No rules entry found for \"Soulsight\""
+  },
+  {
+   "file": "generated/bard-02.json",
+   "code": "name_unmatched",
+   "path": "features[feat 21]",
+   "detail": "No rules entry found for \"Irrepressible\""
+  },
+  {
+   "file": "generated/bard-05.json",
+   "code": "name_unmatched",
+   "path": "features[feat 2]",
+   "detail": "No rules entry found for \"Aasimar\""
+  },
+  {
+   "file": "generated/champion-07.json",
+   "code": "name_unmatched",
+   "path": "features[feat 22]",
+   "detail": "No rules entry found for \"Harbinger's Claw\""
+  },
+  {
+   "file": "generated/cleric-03.json",
+   "code": "name_unmatched",
+   "path": "features[feat 5]",
+   "detail": "No rules entry found for \"Tusks\""
+  },
+  {
+   "file": "generated/cleric-04.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Weapon of Judgement\""
+  },
+  {
+   "file": "generated/druid-01.json",
+   "code": "name_unmatched",
+   "path": "features[feat 9]",
+   "detail": "No rules entry found for \"Mature Animal Companion\""
+  },
+  {
+   "file": "generated/druid-01.json",
+   "code": "name_unmatched",
+   "path": "features[feat 15]",
+   "detail": "No rules entry found for \"Incredible Companion\""
+  },
+  {
+   "file": "generated/druid-01.json",
+   "code": "name_unmatched",
+   "path": "features[feat 24]",
+   "detail": "No rules entry found for \"Specialized Companion\""
+  },
+  {
+   "file": "generated/druid-02.json",
+   "code": "name_unmatched",
+   "path": "features[feat 30]",
+   "detail": "No rules entry found for \"Trample\""
+  },
+  {
+   "file": "generated/druid-02.json",
+   "code": "name_unmatched",
+   "path": "actions.familiar",
+   "detail": "No rules entry found for \"Fast Movement (Land)\""
+  },
+  {
+   "file": "generated/druid-06.json",
+   "code": "name_unmatched",
+   "path": "features[feat 3]",
+   "detail": "No rules entry found for \"Tiefling\""
+  },
+  {
+   "file": "generated/exemplar-07.json",
+   "code": "name_unmatched",
+   "path": "features[feat 23]",
+   "detail": "No rules entry found for \"Harbinger's Claw\""
+  },
+  {
+   "file": "generated/fighter-02.json",
+   "code": "name_unmatched",
+   "path": "features[feat 25]",
+   "detail": "No rules entry found for \"Harbinger's Claw\""
+  },
+  {
+   "file": "generated/guardian-02.json",
+   "code": "name_unmatched",
+   "path": "features[feat 23]",
+   "detail": "No rules entry found for \"Irrepressible\""
+  },
+  {
+   "file": "generated/gunslinger-02.json",
+   "code": "name_unmatched",
+   "path": "features[feat 2]",
+   "detail": "No rules entry found for \"Deny Calamity\""
+  },
+  {
+   "file": "generated/kineticist-02.json",
+   "code": "name_unmatched",
+   "path": "features[feat 2]",
+   "detail": "No rules entry found for \"Deny Calamity\""
+  },
+  {
+   "file": "generated/kineticist-05.json",
+   "code": "name_unmatched",
+   "path": "features[feat 3]",
+   "detail": "No rules entry found for \"Aasimar\""
+  },
+  {
+   "file": "generated/kineticist-12.json",
+   "code": "name_unmatched",
+   "path": "features[feat 19]",
+   "detail": "No rules entry found for \"Irrepressible\""
+  },
+  {
+   "file": "generated/kineticist-13.json",
+   "code": "name_unmatched",
+   "path": "features[feat 3]",
+   "detail": "No rules entry found for \"Tusks\""
+  },
+  {
+   "file": "generated/magus-01.json",
+   "code": "name_unmatched",
+   "path": "features[feat 21]",
+   "detail": "No rules entry found for \"Harbinger's Claw\""
+  },
+  {
+   "file": "generated/magus-06.json",
+   "code": "name_unmatched",
+   "path": "features[feat 1]",
+   "detail": "No rules entry found for \"Tiefling\""
+  },
+  {
+   "file": "generated/monk-01.json",
+   "code": "name_unmatched",
+   "path": "features[feat 27]",
+   "detail": "No rules entry found for \"Shattering Strike\""
+  },
+  {
+   "file": "generated/monk-02.json",
+   "code": "name_unmatched",
+   "path": "features[feat 32]",
+   "detail": "No rules entry found for \"Shattering Strike\""
+  },
+  {
+   "file": "generated/necromancer-03.json",
+   "code": "name_unmatched",
+   "path": "features[feat 12]",
+   "detail": "No rules entry found for \"Void Siphon[Reaction]\""
+  },
+  {
+   "file": "generated/oracle-04.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Weapon of Judgement\""
+  },
+  {
+   "file": "generated/oracle-05.json",
+   "code": "name_unmatched",
+   "path": "features[feat 2]",
+   "detail": "No rules entry found for \"Aasimar\""
+  },
+  {
+   "file": "generated/oracle-06.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Weapon of Judgement\""
+  },
+  {
+   "file": "generated/oracle-08.json",
+   "code": "name_unmatched",
+   "path": "features[feat 21]",
+   "detail": "No rules entry found for \"Irrepressible\""
+  },
+  {
+   "file": "generated/oracle-09.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Weapon of Judgement\""
+  },
+  {
+   "file": "generated/oracle-11.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Weapon of Judgement\""
+  },
+  {
+   "file": "generated/psychic-01.json",
+   "code": "name_unmatched",
+   "path": "features[feat 1]",
+   "detail": "No rules entry found for \"Ancient-Blooded\""
+  },
+  {
+   "file": "generated/psychic-01.json",
+   "code": "name_unmatched",
+   "path": "spells.focus",
+   "detail": "No rules entry found for \"Telekinetic Hand (Amped)\""
+  },
+  {
+   "file": "generated/psychic-01.json",
+   "code": "name_unmatched",
+   "path": "spells.focus",
+   "detail": "No rules entry found for \"Telekinetic Projectile (Amped)\""
+  },
+  {
+   "file": "generated/psychic-02.json",
+   "code": "name_unmatched",
+   "path": "spells.focus",
+   "detail": "No rules entry found for \"Detect Magic (Amped)\""
+  },
+  {
+   "file": "generated/psychic-02.json",
+   "code": "name_unmatched",
+   "path": "spells.focus",
+   "detail": "No rules entry found for \"Guidance (Amped)\""
+  },
+  {
+   "file": "generated/psychic-03.json",
+   "code": "name_unmatched",
+   "path": "features[feat 0]",
+   "detail": "No rules entry found for \"Specialty Crafting\""
+  },
+  {
+   "file": "generated/psychic-03.json",
+   "code": "name_unmatched",
+   "path": "spells.focus",
+   "detail": "No rules entry found for \"Frostbite (Amped)\""
+  },
+  {
+   "file": "generated/psychic-03.json",
+   "code": "name_unmatched",
+   "path": "spells.focus",
+   "detail": "No rules entry found for \"Ignition (Amped)\""
+  },
+  {
+   "file": "generated/psychic-04.json",
+   "code": "name_unmatched",
+   "path": "features[feat 11]",
+   "detail": "No rules entry found for \"Cantrip Expansion\""
+  },
+  {
+   "file": "generated/psychic-04.json",
+   "code": "name_unmatched",
+   "path": "spells.focus",
+   "detail": "No rules entry found for \"Daze (Amped)\""
+  },
+  {
+   "file": "generated/psychic-04.json",
+   "code": "name_unmatched",
+   "path": "spells.focus",
+   "detail": "No rules entry found for \"Message (Amped)\""
+  },
+  {
+   "file": "generated/psychic-05.json",
+   "code": "name_unmatched",
+   "path": "spells.focus",
+   "detail": "No rules entry found for \"Figment (Amped)\""
+  },
+  {
+   "file": "generated/psychic-05.json",
+   "code": "name_unmatched",
+   "path": "spells.focus",
+   "detail": "No rules entry found for \"Shield (Amped)\""
+  },
+  {
+   "file": "generated/psychic-06.json",
+   "code": "name_unmatched",
+   "path": "features[feat 4]",
+   "detail": "No rules entry found for \"Tusks\""
+  },
+  {
+   "file": "generated/psychic-06.json",
+   "code": "name_unmatched",
+   "path": "features[feat 26]",
+   "detail": "No rules entry found for \"Unified Theory\""
+  },
+  {
+   "file": "generated/psychic-06.json",
+   "code": "name_unmatched",
+   "path": "features[feat 29]",
+   "detail": "No rules entry found for \"Legendary Professional\""
+  },
+  {
+   "file": "generated/psychic-06.json",
+   "code": "name_unmatched",
+   "path": "spells.focus",
+   "detail": "No rules entry found for \"Phase Bolt (Amped)\""
+  },
+  {
+   "file": "generated/psychic-06.json",
+   "code": "name_unmatched",
+   "path": "spells.focus",
+   "detail": "No rules entry found for \"Warp Step (Amped)\""
+  },
+  {
+   "file": "generated/ranger-02.json",
+   "code": "name_unmatched",
+   "path": "features[feat 11]",
+   "detail": "No rules entry found for \"Mature Animal Companion\""
+  },
+  {
+   "file": "generated/ranger-02.json",
+   "code": "name_unmatched",
+   "path": "features[feat 17]",
+   "detail": "No rules entry found for \"Incredible Companion\""
+  },
+  {
+   "file": "generated/ranger-02.json",
+   "code": "name_unmatched",
+   "path": "features[feat 26]",
+   "detail": "No rules entry found for \"Specialized Companion\""
+  },
+  {
+   "file": "generated/rogue-01.json",
+   "code": "name_unmatched",
+   "path": "features[feat 5]",
+   "detail": "No rules entry found for \"Tumble Behind\""
+  },
+  {
+   "file": "generated/rogue-02.json",
+   "code": "name_unmatched",
+   "path": "features[feat 0]",
+   "detail": "No rules entry found for \"Dubious Knowledge\""
+  },
+  {
+   "file": "generated/rogue-03.json",
+   "code": "name_unmatched",
+   "path": "features[feat 3]",
+   "detail": "No rules entry found for \"Tumble Behind\""
+  },
+  {
+   "file": "generated/rogue-04.json",
+   "code": "name_unmatched",
+   "path": "features[feat 18]",
+   "detail": "No rules entry found for \"Robust Health\""
+  },
+  {
+   "file": "generated/rogue-04.json",
+   "code": "name_unmatched",
+   "path": "features[feat 21]",
+   "detail": "No rules entry found for \"Predictive Purchase\""
+  },
+  {
+   "file": "generated/rogue-05.json",
+   "code": "name_unmatched",
+   "path": "features[feat 7]",
+   "detail": "No rules entry found for \"Tumble Behind\""
+  },
+  {
+   "file": "generated/runesmith-01.json",
+   "code": "name_unmatched",
+   "path": "features[feat 18]",
+   "detail": "No rules entry found for \"Irrepressible\""
+  },
+  {
+   "file": "generated/sorcerer-02.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Unfettered Movement\""
+  },
+  {
+   "file": "generated/sorcerer-03.json",
+   "code": "name_unmatched",
+   "path": "features[feat 4]",
+   "detail": "No rules entry found for \"Tusks\""
+  },
+  {
+   "file": "generated/sorcerer-04.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Weapon of Judgement\""
+  },
+  {
+   "file": "generated/sorcerer-05.json",
+   "code": "name_unmatched",
+   "path": "features[feat 2]",
+   "detail": "No rules entry found for \"Swimming Animal (Water Dwelling)\""
+  },
+  {
+   "file": "generated/sorcerer-06.json",
+   "code": "name_unmatched",
+   "path": "features[feat 27]",
+   "detail": "No rules entry found for \"Trample\""
+  },
+  {
+   "file": "generated/sorcerer-12.json",
+   "code": "name_unmatched",
+   "path": "features[feat 21]",
+   "detail": "No rules entry found for \"Quick Coercion\""
+  },
+  {
+   "file": "generated/sorcerer-12.json",
+   "code": "name_unmatched",
+   "path": "features[feat 23]",
+   "detail": "No rules entry found for \"Incredible Investiture\""
+  },
+  {
+   "file": "generated/sorcerer-15.json",
+   "code": "name_unmatched",
+   "path": "features[feat 20]",
+   "detail": "No rules entry found for \"Harbinger's Claw\""
+  },
+  {
+   "file": "generated/sorcerer-17.json",
+   "code": "name_unmatched",
+   "path": "features[feat 27]",
+   "detail": "No rules entry found for \"Trample\""
+  },
+  {
+   "file": "generated/sorcerer-19.json",
+   "code": "name_unmatched",
+   "path": "features[feat 2]",
+   "detail": "No rules entry found for \"Custom Mixed Heritage\""
+  },
+  {
+   "file": "generated/sorcerer-20.json",
+   "code": "name_unmatched",
+   "path": "features[feat 1]",
+   "detail": "No rules entry found for \"Deny Calamity\""
+  },
+  {
+   "file": "generated/sorcerer-21.json",
+   "code": "name_unmatched",
+   "path": "features[feat 28]",
+   "detail": "No rules entry found for \"Divine Guidance\""
+  },
+  {
+   "file": "generated/sorcerer-21.json",
+   "code": "name_unmatched",
+   "path": "features[feat 31]",
+   "detail": "No rules entry found for \"Cloud Jump\""
+  },
+  {
+   "file": "generated/sorcerer-23.json",
+   "code": "name_unmatched",
+   "path": "features[feat 25]",
+   "detail": "No rules entry found for \"Legendary Survivalist\""
+  },
+  {
+   "file": "generated/sorcerer-27.json",
+   "code": "name_unmatched",
+   "path": "features[feat 19]",
+   "detail": "No rules entry found for \"Quick Climb\""
+  },
+  {
+   "file": "generated/sorcerer-29.json",
+   "code": "name_unmatched",
+   "path": "features[feat 1]",
+   "detail": "No rules entry found for \"Aasimar\""
+  },
+  {
+   "file": "generated/sorcerer-29.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Alarm\""
+  },
+  {
+   "file": "generated/sorcerer-30.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Painful Vibrations\""
+  },
+  {
+   "file": "generated/sorcerer-30.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Weapon of Judgement\""
+  },
+  {
+   "file": "generated/sorcerer-30.json",
+   "code": "name_unmatched",
+   "path": "spells.focus",
+   "detail": "No rules entry found for \"Dragon Claws\""
+  },
+  {
+   "file": "generated/summoner-02.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Stabilize\""
+  },
+  {
+   "file": "generated/summoner-05.json",
+   "code": "name_unmatched",
+   "path": "features[feat 2]",
+   "detail": "No rules entry found for \"Aasimar\""
+  },
+  {
+   "file": "generated/summoner-05.json",
+   "code": "name_unmatched",
+   "path": "features[feat 4]",
+   "detail": "No rules entry found for \"Tusks\""
+  },
+  {
+   "file": "generated/summoner-06.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Weapon of Judgement\""
+  },
+  {
+   "file": "generated/summoner-07.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Energy Aegis\""
+  },
+  {
+   "file": "generated/summoner-07.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Wails of the Damned\""
+  },
+  {
+   "file": "generated/summoner-08.json",
+   "code": "name_unmatched",
+   "path": "features[feat 27]",
+   "detail": "No rules entry found for \"Trample\""
+  },
+  {
+   "file": "generated/summoner-09.json",
+   "code": "eidolon_type_unsupported",
+   "path": "pets[0]",
+   "detail": "Elemental Eidolon presets differ in more than Str and Dex; no numbers are shown"
+  },
+  {
+   "file": "generated/summoner-10.json",
+   "code": "eidolon_type_unsupported",
+   "path": "pets[0]",
+   "detail": "Elemental Eidolon presets differ in more than Str and Dex; no numbers are shown"
+  },
+  {
+   "file": "generated/summoner-10.json",
+   "code": "name_unmatched",
+   "path": "features[feat 17]",
+   "detail": "No rules entry found for \"Biographical Eye\""
+  },
+  {
+   "file": "generated/summoner-10.json",
+   "code": "name_unmatched",
+   "path": "features[feat 26]",
+   "detail": "No rules entry found for \"Shameless Request\""
+  },
+  {
+   "file": "generated/summoner-11.json",
+   "code": "eidolon_type_unsupported",
+   "path": "pets[0]",
+   "detail": "Elemental Eidolon presets differ in more than Str and Dex; no numbers are shown"
+  },
+  {
+   "file": "generated/summoner-12.json",
+   "code": "eidolon_type_unsupported",
+   "path": "pets[0]",
+   "detail": "Elemental Eidolon presets differ in more than Str and Dex; no numbers are shown"
+  },
+  {
+   "file": "generated/summoner-12.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Blinding Fury\""
+  },
+  {
+   "file": "generated/summoner-13.json",
+   "code": "eidolon_type_unsupported",
+   "path": "pets[0]",
+   "detail": "Elemental Eidolon presets differ in more than Str and Dex; no numbers are shown"
+  },
+  {
+   "file": "generated/summoner-13.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Pierce the Sky\""
+  },
+  {
+   "file": "generated/summoner-14.json",
+   "code": "eidolon_type_unsupported",
+   "path": "pets[0]",
+   "detail": "Elemental Eidolon presets differ in more than Str and Dex; no numbers are shown"
+  },
+  {
+   "file": "generated/summoner-17.json",
+   "code": "name_unmatched",
+   "path": "features[feat 21]",
+   "detail": "No rules entry found for \"Harbinger's Claw\""
+  },
+  {
+   "file": "generated/summoner-18.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Weapon of Judgement\""
+  },
+  {
+   "file": "generated/summoner-19.json",
+   "code": "eidolon_type_unsupported",
+   "path": "pets[0]",
+   "detail": "Swarm Eidolon presets differ in more than Str and Dex; no numbers are shown"
+  },
+  {
+   "file": "generated/swashbuckler-02.json",
+   "code": "name_unmatched",
+   "path": "features[feat 28]",
+   "detail": "No rules entry found for \"Lengthy Diversion\""
+  },
+  {
+   "file": "generated/swashbuckler-04.json",
+   "code": "name_unmatched",
+   "path": "features[feat 10]",
+   "detail": "No rules entry found for \"Guardian's Deflection\""
+  },
+  {
+   "file": "generated/swashbuckler-05.json",
+   "code": "name_unmatched",
+   "path": "features[feat 4]",
+   "detail": "No rules entry found for \"Battle Ready\""
+  },
+  {
+   "file": "generated/swashbuckler-05.json",
+   "code": "name_unmatched",
+   "path": "features[feat 6]",
+   "detail": "No rules entry found for \"Tusks\""
+  },
+  {
+   "file": "generated/swashbuckler-06.json",
+   "code": "name_unmatched",
+   "path": "features[feat 5]",
+   "detail": "No rules entry found for \"Dirty Trick\""
+  },
+  {
+   "file": "generated/swashbuckler-06.json",
+   "code": "name_unmatched",
+   "path": "features[feat 10]",
+   "detail": "No rules entry found for \"Guardian's Deflection\""
+  },
+  {
+   "file": "generated/thaumaturge-03.json",
+   "code": "name_unmatched",
+   "path": "features[feat 23]",
+   "detail": "No rules entry found for \"Trample\""
+  },
+  {
+   "file": "generated/thaumaturge-07.json",
+   "code": "name_unmatched",
+   "path": "features[feat 4]",
+   "detail": "No rules entry found for \"Custom Mixed Heritage\""
+  },
+  {
+   "file": "generated/witch-01.json",
+   "code": "name_unmatched",
+   "path": "features[feat 22]",
+   "detail": "No rules entry found for \"Major Lesson I\""
+  },
+  {
+   "file": "generated/witch-02.json",
+   "code": "name_unmatched",
+   "path": "features[feat 16]",
+   "detail": "No rules entry found for \"Major Lesson I\""
+  },
+  {
+   "file": "generated/witch-02.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Floating Harness\""
+  },
+  {
+   "file": "generated/witch-03.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Silver Spear\""
+  },
+  {
+   "file": "generated/witch-04.json",
+   "code": "name_unmatched",
+   "path": "features[feat 16]",
+   "detail": "No rules entry found for \"Major Lesson I\""
+  },
+  {
+   "file": "generated/witch-04.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Weapon of Judgement\""
+  },
+  {
+   "file": "generated/witch-05.json",
+   "code": "name_unmatched",
+   "path": "features[feat 4]",
+   "detail": "No rules entry found for \"Counterspell\""
+  },
+  {
+   "file": "generated/witch-05.json",
+   "code": "name_unmatched",
+   "path": "features[feat 20]",
+   "detail": "No rules entry found for \"Harbinger's Claw\""
+  },
+  {
+   "file": "generated/witch-06.json",
+   "code": "name_unmatched",
+   "path": "features[feat 20]",
+   "detail": "No rules entry found for \"Major Lesson I\""
+  },
+  {
+   "file": "generated/witch-06.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Weapon of Judgement\""
+  },
+  {
+   "file": "generated/witch-07.json",
+   "code": "name_unmatched",
+   "path": "features[feat 22]",
+   "detail": "No rules entry found for \"Major Lesson I\""
+  },
+  {
+   "file": "generated/witch-08.json",
+   "code": "name_unmatched",
+   "path": "features[feat 16]",
+   "detail": "No rules entry found for \"Major Lesson I\""
+  },
+  {
+   "file": "generated/witch-12.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Nullify\""
+  },
+  {
+   "file": "generated/witch-13.json",
+   "code": "name_unmatched",
+   "path": "features[feat 24]",
+   "detail": "No rules entry found for \"Major Lesson I\""
+  },
+  {
+   "file": "generated/witch-14.json",
+   "code": "name_unmatched",
+   "path": "features[feat 16]",
+   "detail": "No rules entry found for \"Major Lesson I\""
+  },
+  {
+   "file": "generated/witch-16.json",
+   "code": "name_unmatched",
+   "path": "features[feat 5]",
+   "detail": "No rules entry found for \"Counterspell\""
+  },
+  {
+   "file": "generated/witch-16.json",
+   "code": "name_unmatched",
+   "path": "features[feat 17]",
+   "detail": "No rules entry found for \"Major Lesson I\""
+  },
+  {
+   "file": "generated/wizard-01.json",
+   "code": "name_unmatched",
+   "path": "features[feat 7]",
+   "detail": "No rules entry found for \"Counterspell\""
+  },
+  {
+   "file": "generated/wizard-02.json",
+   "code": "name_unmatched",
+   "path": "actions.familiar",
+   "detail": "No rules entry found for \"Damage Avoidance (Reflex)\""
+  },
+  {
+   "file": "generated/wizard-03.json",
+   "code": "name_unmatched",
+   "path": "features[feat 7]",
+   "detail": "No rules entry found for \"Counterspell\""
+  },
+  {
+   "file": "generated/wizard-03.json",
+   "code": "name_unmatched",
+   "path": "features[feat 21]",
+   "detail": "No rules entry found for \"Bonded Animal\""
+  },
+  {
+   "file": "generated/wizard-04.json",
+   "code": "name_unmatched",
+   "path": "features[feat 17]",
+   "detail": "No rules entry found for \"Planar Survival\""
+  },
+  {
+   "file": "generated/wizard-04.json",
+   "code": "name_unmatched",
+   "path": "features[feat 32]",
+   "detail": "No rules entry found for \"Graft Technician\""
+  },
+  {
+   "file": "generated/wizard-05.json",
+   "code": "name_unmatched",
+   "path": "features[feat 9]",
+   "detail": "No rules entry found for \"Counterspell\""
+  },
+  {
+   "file": "generated/wizard-06.json",
+   "code": "name_unmatched",
+   "path": "features[feat 20]",
+   "detail": "No rules entry found for \"Irrepressible\""
+  },
+  {
+   "file": "generated/wizard-07.json",
+   "code": "name_unmatched",
+   "path": "features[feat 2]",
+   "detail": "No rules entry found for \"Custom Mixed Heritage\""
+  },
+  {
+   "file": "generated/wizard-07.json",
+   "code": "name_unmatched",
+   "path": "features[feat 5]",
+   "detail": "No rules entry found for \"Counterspell\""
+  },
+  {
+   "file": "generated/wizard-08.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Dull Ambition\""
+  },
+  {
+   "file": "generated/wizard-12.json",
+   "code": "name_unmatched",
+   "path": "features[feat 4]",
+   "detail": "No rules entry found for \"Tusks\""
+  },
+  {
+   "file": "generated/wizard-13.json",
+   "code": "name_unmatched",
+   "path": "features[feat 8]",
+   "detail": "No rules entry found for \"Counterspell\""
+  },
+  {
+   "file": "generated/wizard-14.json",
+   "code": "name_unmatched",
+   "path": "features[feat 0]",
+   "detail": "No rules entry found for \"Swimming Animal (Aquatic)\""
+  },
+  {
+   "file": "generated/wizard-15.json",
+   "code": "name_unmatched",
+   "path": "features[feat 10]",
+   "detail": "No rules entry found for \"Counterspell\""
+  },
+  {
+   "file": "generated/wizard-15.json",
+   "code": "name_unmatched",
+   "path": "features[feat 24]",
+   "detail": "No rules entry found for \"Trample\""
+  },
+  {
+   "file": "generated/wizard-16.json",
+   "code": "name_unmatched",
+   "path": "features[feat 7]",
+   "detail": "No rules entry found for \"Counterspell\""
+  },
+  {
+   "file": "generated/wizard-16.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Arctic Rift\""
+  },
+  {
+   "file": "generated/wizard-17.json",
+   "code": "name_unmatched",
+   "path": "features[feat 2]",
+   "detail": "No rules entry found for \"Aasimar\""
+  },
+  {
+   "file": "generated/wizard-19.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Tangling Creepers\""
+  },
+  {
+   "file": "jack-necromancer9.json",
+   "code": "mods_unknown_type",
+   "path": "mods[Fortitude]",
+   "detail": "Unknown bonus type \"Potency Bonus\""
+  },
+  {
+   "file": "jack-necromancer9.json",
+   "code": "mods_unknown_type",
+   "path": "mods[Reflex]",
+   "detail": "Unknown bonus type \"Potency Bonus\""
+  },
+  {
+   "file": "jack-necromancer9.json",
+   "code": "mods_unknown_type",
+   "path": "mods[Will]",
+   "detail": "Unknown bonus type \"Potency Bonus\""
+  },
+  {
+   "file": "jack-necromancer9.json",
+   "code": "mods_unknown_type",
+   "path": "mods[Perception]",
+   "detail": "Unknown bonus type \"Potency Bonus\""
+  },
+  {
+   "file": "jack-necromancer9.json",
+   "code": "mods_unknown_type",
+   "path": "mods[Arcana]",
+   "detail": "Unknown bonus type \"Potency Bonus\""
+  },
+  {
+   "file": "jack-necromancer9.json",
+   "code": "mods_unknown_label",
+   "path": "mods[Kineticist Impulse Attack]",
+   "detail": "No stat matches the label \"Kineticist Impulse Attack\""
+  },
+  {
+   "file": "jack-necromancer9.json",
+   "code": "mods_unknown_label",
+   "path": "mods[Lore: Undead]",
+   "detail": "No stat matches the label \"Lore: Undead\""
+  },
+  {
+   "file": "jack-necromancer9.json",
+   "code": "name_unmatched",
+   "path": "spells.casters[0]",
+   "detail": "No rules entry found for \"Suggestion\""
+  },
+  {
+   "file": "mythic-sorcerer12.json",
+   "code": "focus_multiple_traditions",
+   "path": "spells.focus",
+   "detail": "Using occult/cha; also: Unassigned/General (+0)"
+  },
+  {
+   "file": "mythic-sorcerer12.json",
+   "code": "name_unmatched",
+   "path": "features[feat 2]",
+   "detail": "No rules entry found for \"Very Sneaky\""
+  }
+ ],
+ "counts": {
+  "name_unmatched": 168,
+  "bulk_unknown": 2,
+  "weapon_hands_assumed": 1,
+  "focus_multiple_traditions": 2,
+  "caster_dropped": 2,
+  "eidolon_type_unsupported": 7,
+  "mods_unknown_type": 5,
+  "mods_unknown_label": 2
+ }
+}

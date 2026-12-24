@@ -1,0 +1,58 @@
+{"other": {"names": 18, "warnings": 61}, "foundry_suffix": {"names": 14, "warnings": 51}, "pb_suffix": {"names": 19, "warnings": 21}}
+
+## other
+  7  Aasimar  [features; edge/kineticist-05.json]  -> 
+  2  Ancient-Blooded  [features; edge/psychic-01.json]  -> 
+  2  Battle Ready  [features; generated/barbarian-05.json]  -> 
+  4  Custom Mixed Heritage  [features; 345816-guardian3.json]  -> 
+  4  Deny Calamity  [features; edge/kineticist-02.json]  -> 
+  1  Divine Vessel  [spells.casters; edge/oracle-11.json]  -> 
+  1  Dragon Claws  [spells.focus; generated/sorcerer-30.json]  -> 
+  1  Dwarven Hold Education  [features; 142926-wizard20.json]  -> 
+  1  Eschew Materials  [features; 142926-wizard20.json]  -> 
+  7  Harbinger's Claw  [features; generated/champion-07.json]  -> 
+  1  Impeccable Crafter  [features; 142926-wizard20.json]  -> 
+  1  Improved Communal Healing  [features; 142926-wizard20.json]  -> 
+  9  Major Lesson I  [features; generated/witch-01.json]  -> 
+  1  Steadfast Steed  [features; edge/champion-02.json]  -> 
+  2  Tiefling  [features; generated/druid-06.json]  -> 
+  1  War March  [spells.casters; edge/sorcerer-07.json]  -> 
+ 13  Weapon of Judgement  [spells.casters; edge/cleric-01.json]  -> 
+  3  Wild Steed  [features; edge/champion-01.json]  -> 
+
+## foundry_suffix
+ 10  Counterspell  [features; 142926-wizard20.json]  -> Counterspell (Prepared), Counterspell (Spontaneous)
+  2  Guardian's Deflection  [features; generated/swashbuckler-04.json]  -> Guardian's Deflection (Fighter), Guardian's Deflection (Swashbuckler)
+  2  Incredible Companion  [features; generated/druid-01.json]  -> Incredible Companion (Druid), Incredible Companion (Ranger)
+  7  Irrepressible  [features; generated/alchemist-03.json]  -> Irrepressible (Halfling), Irrepressible (Nephilim)
+  2  Mature Animal Companion  [features; generated/druid-01.json]  -> Mature Animal Companion (Druid), Mature Animal Companion (Ranger)
+  1  Predictive Purchase  [features; generated/rogue-04.json]  -> Predictive Purchase (Investigator), Predictive Purchase (Rogue)
+  2  Shattering Strike  [features; generated/monk-01.json]  -> Shattering Strike (Monk), Shattering Strike (Weapon Improviser)
+  1  Soulsight  [features; generated/bard-02.json]  -> Soulsight (Bard), Soulsight (Sorcerer)
+  2  Specialized Companion  [features; generated/druid-01.json]  -> Specialized Companion (Animal Trainer), Specialized Companion (Druid), Specialized Companion (Ranger)
+  1  Spirit Familiar  [features; generated/animist-04.json]  -> Spirit Familiar (Animist), Spirit Familiar (Witch)
+  9  Trample  [features; edge/sorcerer-17.json]  -> Trample (Centaur), Trample (Sarangay)
+  1  Tree Climber  [features; edge/barbarian-01.json]  -> Tree Climber (Elf), Tree Climber (Goblin)
+  3  Tumble Behind  [features; generated/rogue-01.json]  -> Tumble Behind (Rogue), Tumble Behind (Swashbuckler)
+  8  Tusks  [features; generated/barbarian-05.json]  -> Tusks (Half-Orc), Tusks (Orc)
+
+## pb_suffix
+  1  Axe Musket - Melee  [gear.weapons; 314710-gunslinger1.json]  -> Axe Musket
+  1  Damage Avoidance (Reflex)  [actions.familiar; generated/wizard-02.json]  -> Damage Avoidance
+  1  Daze (Amped)  [spells.focus; generated/psychic-04.json]  -> Daze
+  1  Detect Magic (Amped)  [spells.focus; generated/psychic-02.json]  -> Detect Magic
+  1  Fast Movement (Land)  [actions.familiar; generated/druid-02.json]  -> Fast Movement
+  1  Figment (Amped)  [spells.focus; generated/psychic-05.json]  -> Figment
+  1  Frostbite (Amped)  [spells.focus; generated/psychic-03.json]  -> Frostbite
+  1  Guidance (Amped)  [spells.focus; generated/psychic-02.json]  -> Guidance
+  1  Ignition (Amped)  [spells.focus; generated/psychic-03.json]  -> Ignition
+  1  Message (Amped)  [spells.focus; generated/psychic-04.json]  -> Message
+  1  Phase Bolt (Amped)  [spells.focus; generated/psychic-06.json]  -> Phase Bolt
+  1  Shield (Amped)  [spells.focus; generated/psychic-05.json]  -> Shield
+  1  Shield (Archetype)  [spells.focus; 315329-magus9.json]  -> Shield
+  1  Swimming Animal (Aquatic)  [features; generated/wizard-14.json]  -> Swimming Animal
+  1  Swimming Animal (Water Dwelling)  [features; generated/sorcerer-05.json]  -> Swimming Animal
+  2  Telekinetic Hand (Amped)  [spells.focus; edge/psychic-01.json]  -> Telekinetic Hand
+  2  Telekinetic Projectile (Amped)  [spells.focus; edge/psychic-01.json]  -> Telekinetic Projectile
+  1  Void Siphon[Reaction]  [features; generated/necromancer-03.json]  -> Void Siphon
+  1  Warp Step (Amped)  [spells.focus; generated/psychic-06.json]  -> Warp Step
