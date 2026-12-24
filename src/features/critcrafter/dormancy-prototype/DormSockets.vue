@@ -1,0 +1,63 @@
+<script setup>
+// PROTOTYPE (#704) take A: numbered sockets with a shelf of dormant runes under them. Drag a dormant rune onto a socket to
+// swap the two, or click it to pick it up and then click a socket (keyboard: Enter, Enter; Escape puts it down). With one
+// socket there is nothing to aim at, so a click swaps at once.
+import { ref, computed, watch } from 'vue'
+import { state } from '../editor-prototype/store.js'
+import { slotCount, propStatus, statusNote } from '../runes-prototype/runeRules.js'
+import { rs, swapProps } from '../runes-prototype/runes.js'
+import RuneMenu from './RuneMenu.vue'
+const props = defineProps({ it: { type: Object, required: true } })
+const n = computed(() => slotCount(props.it, state))
+const ps = computed(() => propStatus(props.it, state))
+const sockets = computed(() => Array.from({ length: n.value }, (_, i) => ps.value[i] || null))
+const shelf = computed(() => ps.value.slice(n.value))
+const held = ref(null) // index of the picked-up or dragged dormant rune
+const over = ref(null)
+watch(ps, () => { held.value = null; over.value = null })
+const add = () => { rs.pick = { uid: props.it.uid, slot: 'props', idx: null } }
+function take(x) { if (n.value === 1) swapProps(props.it, x.i, 0); else held.value = held.value === x.i ? null : x.i }
+function place(i) { if (held.value == null || !sockets.value[i]) return; swapProps(props.it, held.value, i) }
+function start(e, x) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', x.name); held.value = x.i }
+function esc(e) { if (held.value != null) { e.stopPropagation(); held.value = null } }
+</script>
+<template>
+  <div @keydown.esc="esc">
+    <div class="row q-col-gutter-sm">
+      <div v-for="(x, i) in sockets" :key="i" class="col-4">
+        <div
+          v-if="x" class="dm-sock" :class="{ 'dm-sock--aim': held != null, 'dm-sock--over': over === i }" :tabindex="held != null ? 0 : -1"
+          :role="held != null ? 'button' : undefined" :aria-label="held != null ? `Put ${ps[held]?.name} here instead of ${x.name}` : undefined"
+          @click="place(i)" @keyup.enter="place(i)" @dragover.prevent="over = i" @dragleave="over = null" @drop.prevent="place(i)"
+        >
+          <div class="row items-center no-wrap"><span class="dm-num">{{ i + 1 }}</span><span class="col ellipsis text-weight-medium" :class="{ 'ep-struck': x.status === 'outranked' }">{{ x.name }}</span><RuneMenu v-if="held == null" :it="it" :x="x" /></div>
+          <div class="text-caption ellipsis" :class="held != null ? 'text-light-blue-3' : 'text-grey-5'">{{ held != null ? `${ps[held]?.name} here instead` : x.def?.fx }}</div>
+          <div v-if="x.status === 'outranked'" class="text-caption text-amber-4">{{ statusNote(x) }}</div>
+        </div>
+        <div v-else class="dm-sock dm-sock--empty cursor-pointer" tabindex="0" role="button" @click="add" @keyup.enter="add"><div><span class="dm-num">{{ i + 1 }}</span>+ Property rune</div></div>
+      </div>
+    </div>
+    <div v-if="shelf.length" class="dm-shelf q-mt-md">
+      <div class="row items-center q-mb-xs"><q-icon name="bedtime" size="16px" class="q-mr-xs" /><b>Dormant</b><span class="text-caption text-grey-5 q-ml-sm">{{ !n ? 'No slots: these do nothing until the item has a potency rune' : held != null ? 'Now choose the slot it goes in' : n === 1 ? 'Click or drag one into the slot to swap' : 'Drag one onto a slot to swap, or click it and then the slot' }}</span></div>
+      <div class="row q-gutter-sm">
+        <div
+          v-for="x in shelf" :key="x.name + x.i" class="dm-rune row items-center no-wrap" :class="{ 'dm-rune--held': held === x.i, 'cursor-pointer': n }" :draggable="n > 0" :tabindex="n ? 0 : -1" :role="n ? 'button' : undefined"
+          @click="n && take(x)" @keyup.enter.self="n && take(x)" @dragstart="start($event, x)" @dragend="held = null; over = null"
+        >
+          <q-icon v-if="n" name="drag_indicator" size="18px" class="text-grey-6" /><span class="ep-struck q-mx-xs">{{ x.name }}</span><q-tooltip :delay="500">{{ x.def?.fx }}</q-tooltip><RuneMenu :it="it" :x="x" />
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+<style scoped>
+.dm-sock { border-radius: 8px; padding: 8px 10px; min-height: 64px; border: 1px solid rgba(149,117,205,.55); background: rgba(126,87,194,.14); }
+.dm-sock--empty { border-style: dashed; border-color: rgba(255,255,255,.2); background: none; color: #9e9e9e; display: flex; align-items: center; }
+.dm-sock--aim { cursor: pointer; border-color: #4fc3f7; box-shadow: 0 0 0 1px #4fc3f7 inset; }
+.dm-sock--over, .dm-sock--aim:hover, .dm-sock--aim:focus-visible { background: rgba(79,195,247,.22); outline: none; }
+.dm-num { display: inline-flex; width: 18px; height: 18px; margin-right: 8px; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255,255,255,.14); font-size: 11px; flex: none; }
+.dm-shelf { border-radius: 8px; padding: 10px 12px 12px; background: rgba(0,0,0,.28); box-shadow: 0 1px 4px rgba(0,0,0,.5) inset; }
+.dm-rune { border: 1px dotted rgba(255,255,255,.35); border-radius: 8px; padding: 2px 4px; color: #bdbdbd; outline: none; }
+.dm-rune:hover, .dm-rune:focus-visible { border-color: #4fc3f7; }
+.dm-rune--held { border: 1px solid #4fc3f7; color: #fff; }
+</style>

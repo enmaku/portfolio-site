@@ -472,6 +472,16 @@ Demo buttons on the bar: Over slots (a longsword with a dormant Frost, opens its
 Greater flaming), Runestone (Shock), Resistant clothes (+1 resilient, Energy-resistant fire and Shadow on the worn
 clothing), ABP, Platinum.
 
+## Choosing dormant runes (open, #704)
+
+The user decides which property runes go dormant (owner, 2026-12-24); how is being prototyped. Code in
+`../dormancy-prototype/`, on branch `prototype/critcrafter-rune-dormancy`. `?dorm=A|B|C|now`, `?demo=one|two|lose|abp`:
+
+- **A, sockets and shelf**: numbered slots, dormant runes on a shelf under them; drag one onto a slot, or click it and then the slot.
+- **B, checklist**: one list that never reorders, ticked when active; also a popover on the Weapons and Defense cards' chips.
+- **C, ask when it happens**: a change that leaves too few slots asks which runes stay active, once for every item it hit.
+- **now**: what #673 left, "Make active instead of ..." in each dormant rune's menu.
+
 ## Character library (decided, #695: take C with A's library page)
 
 How a user lands in the editor and moves between characters, following the lifecycle decision

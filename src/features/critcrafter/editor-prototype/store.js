@@ -103,7 +103,10 @@ export function loadPreset(name) {
 // #664: the whole slot list and the level (granted slots come and go; level changes are undoable).
 function snap() { return JSON.stringify({ s: state.slots, L: state.level, o: state.overrides, c: state.conds, h: [state.hpCur, state.hpTemp, state.petHp], p: state.pets, g: [state.gear, state.money, state.abp], x: state.ch, v: state.variants }) }
 export const snapshot = snap
+// #704: counts undo and redo, so take C of the dormancy prototype doesn't ask again on them.
+export const restores = { n: 0 }
 export function restore(j) {
+  restores.n++
   const { s, L, o, c, h, p, g, x, v } = JSON.parse(j)
   if (x) state.ch = x // #669 choices prototype
   if (v) state.variants = v // #675: variant rules are per character and undoable

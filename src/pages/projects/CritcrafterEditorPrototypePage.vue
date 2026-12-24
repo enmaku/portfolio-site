@@ -61,7 +61,10 @@ import LibraryA from '../../features/critcrafter/library-prototype/LibraryA.vue'
 import LoadDialogB from '../../features/critcrafter/library-prototype/LoadDialogB.vue'
 import TabStripC from '../../features/critcrafter/library-prototype/TabStripC.vue'
 import LibDialogs from '../../features/critcrafter/library-prototype/LibDialogs.vue'
-import LibSwitcher from '../../features/critcrafter/library-prototype/LibSwitcher.vue'
+// #704 which runes go dormant: ?dorm=A|B|C|now, ?demo=one|two|lose|abp. Its bar replaces the library demo bar on this branch.
+import { dorm } from '../../features/critcrafter/dormancy-prototype/dorm.js'
+import DormAsk from '../../features/critcrafter/dormancy-prototype/DormAsk.vue'
+import DormSwitcher from '../../features/critcrafter/dormancy-prototype/DormSwitcher.vue'
 import { charName } from '../../features/critcrafter/choices-prototype/choices.js'
 const VAR = ['A', 'B', 'C', 'D']
 
@@ -119,6 +122,7 @@ watch(gearV, (v) => { gs.variant = v }, { immediate: true })
 const RUNESV = ['A', 'B', 'C']
 const runesV = computed(() => (RUNESV.includes(route.query.runes) ? route.query.runes : 'A'))
 watch(runesV, (v) => { rs.variant = v; rs.order = [] }, { immediate: true })
+watch(() => route.query.dorm, (v) => { dorm.take = ['A', 'B', 'C', 'now'].includes(v) ? v : 'A'; dorm.ask = null }, { immediate: true })
 const COND = ['A', 'B', 'C']
 watch(() => route.query.nums, (v) => { state.numStyle = v === 'stroke' || v === 'white' ? v : 'fill' }, { immediate: true })
 watch(() => route.query.cond, (v) => { state.condVariant = COND.includes(v) ? v : 'A' }, { immediate: true })
@@ -191,7 +195,7 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
   <div class="column no-wrap" style="height:100vh">
     <div class="row items-center q-px-md q-py-sm q-gutter-md no-wrap bg-amber-10 text-white">
       <div class="text-subtitle2">PROTOTYPE<span class="gt-md"> · illustrative data, toy engine</span></div><q-space />
-      <div class="text-caption gt-sm">#695 character library. Opening any character shows the toy wizard with its name. Real URL would be /projects/critcrafter/edit{{ lib.openId ? '/' + lib.openId : '' }}</div>
+      <div class="text-caption gt-sm">#704 which property runes go dormant. Demo buttons on the bar below; dormant runes also show as chips on the Weapons tab. Real URL would be /projects/critcrafter/edit{{ lib.openId ? '/' + lib.openId : '' }}</div>
     </div>
     <div v-if="route.query.swatches" class="col scroll"><CondSwatches /></div>
     <template v-else>
@@ -204,7 +208,8 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     </template>
     <LoadDialogB />
     <LibDialogs />
-    <LibSwitcher />
+    <DormSwitcher />
+    <DormAsk v-if="dorm.ask" :key="JSON.stringify(dorm.ask)" />
     <StepDialog v-if="state.picking || state.petChoice" />
     <RippleDialog />
     <QuickStart />

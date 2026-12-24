@@ -9,6 +9,10 @@ import { kindOf, slotCount, propStatus, statusNote, isSpecific, FUND, shieldStat
 import { rs, fundFx, hasUpgrade, removeRune, swapProps, runeName, slotsText } from './runes.js'
 import RuneTile from './RuneTile.vue'
 import AbpBand from './AbpBand.vue'
+// #704 dormancy takes: A and B replace the property-rune area; C keeps it and asks in a dialog.
+import { dorm, askFor } from '../dormancy-prototype/dorm.js'
+import DormSockets from '../dormancy-prototype/DormSockets.vue'
+import DormList from '../dormancy-prototype/DormList.vue'
 const props = defineProps({ it: { type: Object, required: true } })
 const k = computed(() => kindOf(props.it))
 const n = computed(() => slotCount(props.it, state))
@@ -42,7 +46,9 @@ const sh = computed(() => (k.value === 'shield' ? shieldStats(props.it) : null))
     <template v-if="k !== 'shield'">
       <div class="cc-label q-mt-md row items-center">Property runes<span class="text-grey-6 text-weight-regular q-ml-xs">· {{ slotsText(it) }}</span></div>
       <q-banner v-if="isSpecific(it)" dense rounded class="bg-grey-9 text-amber-4 q-mb-sm"><template #avatar><q-icon name="warning" /></template>{{ it.name }} is a specific magic item: it can't take property runes (GM Core p. 225).</q-banner>
-      <div class="row q-col-gutter-sm">
+      <DormSockets v-if="dorm.take === 'A' && (n || ps.length)" :it="it" />
+      <DormList v-else-if="dorm.take === 'B' && (n || ps.length)" :it="it" />
+      <div v-else class="row q-col-gutter-sm">
         <div v-for="x in inSlots" :key="x.name + x.i" class="col-4">
           <RuneTile :title="x.name" :sub="x.def?.fx || 'Not in the rules data'" :struck="x.status === 'outranked'" :note="statusNote(x)">
             <q-menu anchor="bottom left" self="top left"><q-list dense style="min-width:220px">
@@ -60,14 +66,14 @@ const sh = computed(() => (k.value === 'shield' ? shieldStats(props.it) : null))
           <RuneTile v-else empty title="No slots yet" sub="Slots come with attack or defense potency" style="cursor:default" />
         </div>
       </div>
-      <template v-if="dormant.length">
-        <div class="cc-label q-mt-md text-amber-4">Dormant · no slot</div>
-        <div class="text-caption text-grey-5 q-mb-xs">Still etched on the item; they do nothing until there is a slot. Make one active to put it in a slot instead.</div>
+      <template v-if="dormant.length && ['C', 'now'].includes(dorm.take)">
+        <div class="row items-center q-mt-md"><div class="cc-label col text-amber-4">Dormant · no slot</div><q-btn v-if="dorm.take === 'C' && n" flat dense no-caps color="primary" label="Choose active runes…" @click="askFor(it)" /></div>
+        <div class="text-caption text-grey-5 q-mb-xs">Still etched on the item; they do nothing until there is a slot.{{ dorm.take === 'now' ? ' Make one active to put it in a slot instead.' : '' }}</div>
         <div class="row q-col-gutter-sm">
           <div v-for="x in dormant" :key="x.name + x.i" class="col-4">
             <RuneTile :title="x.name" :sub="x.def?.fx" struck icon="bedtime">
               <q-menu anchor="bottom left" self="top left"><q-list dense style="min-width:240px">
-                <q-item v-for="a in inSlots" :key="a.i" v-close-popup clickable @click="swapProps(it, x.i, a.i)"><q-item-section avatar><q-icon name="swap_vert" /></q-item-section><q-item-section>Make active instead of {{ a.name }}</q-item-section></q-item>
+                <q-item v-for="a in dorm.take === 'now' ? inSlots : []" :key="a.i" v-close-popup clickable @click="swapProps(it, x.i, a.i)"><q-item-section avatar><q-icon name="swap_vert" /></q-item-section><q-item-section>Make active instead of {{ a.name }}</q-item-section></q-item>
                 <q-item v-close-popup clickable @click="move('props', x.i)"><q-item-section avatar><q-icon name="swap_horiz" /></q-item-section><q-item-section>Move to another item or a runestone…</q-item-section></q-item>
                 <q-separator />
                 <q-item v-close-popup clickable @click="removeRune(it, 'props', x.i)"><q-item-section avatar><q-icon name="delete" color="negative" /></q-item-section><q-item-section class="text-negative">Remove</q-item-section></q-item>
