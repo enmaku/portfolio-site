@@ -106,9 +106,9 @@ export const bulk = computed(() => {
   const str = engine.value.mods.Str
   return { total: t / 10, coins: coins / 10, enc: 5 + str, max: 10 + str, str }
 })
-// Leftover light items round down. #673 house rule: with no carrying limit, nothing is ever encumbered or over the maximum.
-export const encumbered = computed(() => !state.variants.noBulkLimit && Math.floor(bulk.value.total) > bulk.value.enc)
-export const overMax = computed(() => !state.variants.noBulkLimit && Math.floor(bulk.value.total) > bulk.value.max)
+// Leftover light items round down. #673 house rule: with No bulk tracking, nothing is ever encumbered or over the maximum.
+export const encumbered = computed(() => !state.variants.noBulk && Math.floor(bulk.value.total) > bulk.value.enc)
+export const overMax = computed(() => !state.variants.noBulk && Math.floor(bulk.value.total) > bulk.value.max)
 export const bulkOf = (it) => carriedTenths(it) / 10
 void rollup
 

@@ -14,7 +14,7 @@ const loose = computed(() => state.gear.filter((g) => !g.in))
 const groups = computed(() => [
   { key: 'use', label: 'Worn and held', items: loose.value.filter(inUse), dest: null },
   { key: 'loose', label: 'Carried', items: loose.value.filter((g) => !inUse(g)), dest: null },
-  { key: 'stash', label: 'Not carried', items: stash(), dest: 'stash', note: state.variants.noBulkLimit ? '' : "doesn't count toward Bulk" }, // #673: moot with No carrying limit
+  { key: 'stash', label: 'Not carried', items: stash(), dest: 'stash', note: state.variants.noBulk ? '' : "doesn't count toward Bulk" }, // #673: moot with No bulk tracking
 ])
 </script>
 <template>

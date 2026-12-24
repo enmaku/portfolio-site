@@ -32,7 +32,7 @@ export const state = reactive({ preset: 'levelup', level: 5, slots: [], override
   // #668: the settings panel (cog, top right) and the variant rules not built yet (placeholders; ABP is state.abp)
   // options: editor preferences, not game rules and not per character (attachSpells: "Attach spells" on any Gear item)
   options: { attachSpells: false },
-  settingsOpen: false, variants: { freeArchetype: false, ancestryParagon: false, pwl: false, weightlessCoins: false, noBulkLimit: false },
+  settingsOpen: false, variants: { freeArchetype: false, ancestryParagon: false, pwl: false, weightlessCoins: false, noBulk: false },
   // #666 conditions prototype: applied conditions per creature, pet HP, the 0 HP offer, hovered condition, HP dialog target.
   conds: { self: [], companion: [], eidolon: [], familiar: [] }, petHp: { companion: null, familiar: null }, offer: null, condHover: null, hpWho: 'self', condPicker: null, condFocus: 0, boardWho: 'self', condVariant: 'A', refTabReq: null, numStyle: 'fill',
   // #667: how a number with several conditions looks. E (cycle), soft, non-stacking counted, is the decision.
@@ -48,7 +48,7 @@ export function loadPreset(name) {
   state.preset = name
   { const inv = hooks.inventory ? hooks.inventory(name) : { items: starterGear(), money: state.money }; state.gear = inv.items; state.money = inv.money; state.abp = false }
   state.overrides = []
-  state.variants = { freeArchetype: false, ancestryParagon: false, pwl: false, weightlessCoins: false, noBulkLimit: false }; state.variantsFromImport = [] // #675; #673 Bulk house rules
+  state.variants = { freeArchetype: false, ancestryParagon: false, pwl: false, weightlessCoins: false, noBulk: false }; state.variantsFromImport = [] // #675; #673 Bulk house rules
   state.diffs = []
   state.history = []
   state.future = []
