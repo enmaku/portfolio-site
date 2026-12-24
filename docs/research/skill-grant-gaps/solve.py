@@ -514,6 +514,21 @@ def build_events(fd, b, notes):
             for x in g:
                 x['subclass'] = True
             grants += [x for x in g if 'sched' not in x or x['sched'][0][0] <= level]
+    # Order Explorer: only the druid's own order trains its skill (the feat: "You don't gain any
+    # other benefits of the order"; Foundry predicates the order skill on not:feat:order-explorer).
+    # The export lists every order in specials and doesn't say which is the druid's own, so the
+    # order skills become one 'oneof' grant: one order's skills, whichever the export can carry.
+    if any(norm(t[0]) == 'order explorer' for t in b['feats']):
+        by_order = collections.OrderedDict()
+        for x in grants:
+            if x.get('subclass') and x['kind'] == 'fixed' and x['src'].endswith(' Order'):
+                by_order.setdefault(x['src'], []).append(x)
+        if len(by_order) > 1:
+            drop = {id(x) for xs in by_order.values() for x in xs}
+            grants = [x for x in grants if id(x) not in drop]
+            sets = sorted({(tuple(sorted(x['target'] for x in xs)), ()) for xs in by_order.values()})
+            grants.append(dict(kind='oneof', sets=sets, level=1, src='Order Explorer: own order'))
+            notes.append('order-explorer:%d orders' % len(by_order))
     # Skill Junction (hand-grants.json, Gate Junction): the gate's skill, dated by the junction's
     # skill feat, which Pathbuilder lists as an Awarded Feat at the threshold level.
     awarded_lv = collections.defaultdict(list)
