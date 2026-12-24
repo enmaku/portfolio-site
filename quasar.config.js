@@ -3,6 +3,8 @@
 
 import { defineConfig } from '#q-app/wrappers'
 import { fileURLToPath } from 'node:url'
+import { realpathSync } from 'node:fs'
+import { searchForWorkspaceRoot } from 'vite'
 
 /** Public path for assets/router. CI sets `GH_PAGES_BASE` (root `/` for custom domain; `/<repo>/` only for github.io without a custom domain). */
 const pagesBase = process.env.GH_PAGES_BASE || '/'
@@ -67,6 +69,14 @@ export default defineConfig((/* ctx */) => {
       extendViteConf(viteConf) {
         viteConf.server ??= {}
         viteConf.server.watch ??= {}
+        // Worktrees often symlink node_modules to the main checkout. Vite resolves the symlink to its real path, outside the
+        // worktree, and server.fs refuses it: icon and Roboto fonts 403 and Material Icons render as words
+        // (docs/agents/friction-log.md, entry 1). Allow the real path too; in the main checkout it is the same folder.
+        viteConf.server.fs ??= {}
+        viteConf.server.fs.allow = [
+          ...(viteConf.server.fs.allow || [searchForWorkspaceRoot(process.cwd())]),
+          realpathSync('node_modules'),
+        ]
         const shouldUsePolling =
           process.env.CHOKIDAR_USEPOLLING === '1' ||
           (process.platform === 'darwin' && process.env.CHOKIDAR_USEPOLLING !== '0')
