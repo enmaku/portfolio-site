@@ -1,0 +1,68 @@
+<script setup>
+// PROTOTYPE (#695) take A, "Library page": the editor opens on a full-page character list (Pathbuilder's Load Character,
+// grown into a page). Folders on the left, one table of browser and cloud characters, New / Import on top.
+// Opening a character swaps the page for the editor; its "Characters" button (and File → Close) comes back here.
+import { computed } from 'vue'
+import { lib, visible, listed, folders, openChar, newChar, importChar, rel, whereLabel, whereIcon } from './library.js'
+import RowActions from './RowActions.vue'
+import EmptyState from './EmptyState.vue'
+const count = (f) => visible.value.filter((c) => f === '*' || c.folder === f).length
+const unfiled = computed(() => visible.value.filter((c) => !c.folder).length)
+const anyBrowser = computed(() => listed.value.some((c) => c.where === 'browser'))
+const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value: 'name' }, { label: 'Level', value: 'level' }, { label: 'Class', value: 'cls' }]
+</script>
+<template>
+  <q-layout container view="hHh LpR fFf" class="absolute-full">
+    <q-header elevated>
+      <q-toolbar>
+        <q-btn flat dense no-caps icon="arrow_back" label="CritCrafter" to="/projects/critcrafter" class="q-mr-sm"><q-tooltip>Back to the CritCrafter viewer</q-tooltip></q-btn>
+        <q-toolbar-title class="text-subtitle1">Characters</q-toolbar-title>
+        <q-chip v-if="lib.signedIn" dense outline icon="cloud_done" label="Signed in" />
+        <q-btn v-else flat dense no-caps icon="login" label="Sign in" @click="lib.signedIn = true" />
+      </q-toolbar>
+    </q-header>
+    <q-drawer v-if="lib.chars.length" :model-value="true" side="left" bordered :width="240" :breakpoint="0">
+      <q-list dense class="q-pt-sm">
+        <q-item-label header class="cc-label">Folders</q-item-label>
+        <q-item clickable :active="lib.view.folder === '*'" @click="lib.view.folder = '*'"><q-item-section avatar><q-icon name="inventory_2" /></q-item-section><q-item-section>All characters</q-item-section><q-item-section side>{{ count('*') }}</q-item-section></q-item>
+        <q-item v-for="f in folders" :key="f" clickable :active="lib.view.folder === f" @click="lib.view.folder = f"><q-item-section avatar><q-icon :name="lib.view.folder === f ? 'folder_open' : 'folder'" /></q-item-section><q-item-section>{{ f }}</q-item-section><q-item-section side>{{ count(f) }}</q-item-section></q-item>
+        <q-item v-if="unfiled" clickable :active="lib.view.folder === ''" @click="lib.view.folder = ''"><q-item-section avatar /><q-item-section class="text-grey-5">No folder</q-item-section><q-item-section side>{{ unfiled }}</q-item-section></q-item>
+        <q-separator class="q-my-sm" />
+        <q-item-label header class="cc-label">Saved</q-item-label>
+        <q-item v-for="w in ['*', 'browser', 'cloud']" :key="w" clickable :active="lib.view.where === w" @click="lib.view.where = w">
+          <q-item-section avatar><q-icon :name="w === '*' ? 'all_inclusive' : whereIcon(w)" /></q-item-section><q-item-section>{{ w === '*' ? 'Anywhere' : w === 'cloud' ? 'In the cloud' : 'In this browser' }}</q-item-section>
+        </q-item>
+      </q-list>
+    </q-drawer>
+    <q-page-container>
+      <q-page class="q-pa-lg" style="max-width:1200px">
+        <EmptyState v-if="!lib.chars.length" />
+        <template v-else>
+          <div class="row items-center q-gutter-sm q-mb-md no-wrap">
+            <q-btn unelevated no-caps color="primary" icon="note_add" label="New character" @click="newChar()" />
+            <q-btn outline no-caps icon="upload_file" label="Import from Pathbuilder" @click="importChar" />
+            <q-space />
+            <q-input v-model="lib.view.search" dense outlined clearable placeholder="Search" style="width:240px"><template #prepend><q-icon name="search" /></template></q-input>
+            <q-select v-model="lib.view.sort" dense outlined emit-value map-options :options="SORTS" style="width:160px" label="Sort" />
+          </div>
+          <q-markup-table flat bordered separator="horizontal" class="cc-card q-pa-none">
+            <thead><tr><th class="text-left">Name</th><th class="text-left">Class</th><th class="text-left">Ancestry</th><th v-if="lib.view.folder === '*'" class="text-left">Folder</th><th class="text-left">Saved</th><th class="text-left">Last edited</th><th /></tr></thead>
+            <tbody>
+              <tr v-for="c in listed" :key="c.id" class="cursor-pointer" @click="openChar(c.id)">
+                <td class="text-weight-medium">{{ c.name }}</td>
+                <td>{{ c.cls }} {{ c.level }}</td>
+                <td>{{ c.ancestry }} <span class="text-grey-5">· {{ c.heritage }}</span></td>
+                <td v-if="lib.view.folder === '*'" class="text-grey-5">{{ c.folder || '—' }}</td>
+                <td><q-icon :name="whereIcon(c.where)" size="18px" class="q-mr-xs" />{{ whereLabel(c.where) }}</td>
+                <td class="text-grey-5">{{ rel(c.edited) }}</td>
+                <td class="text-right" style="width:90px"><RowActions :c="c" /></td>
+              </tr>
+              <tr v-if="!listed.length"><td colspan="7" class="text-center text-grey-5 q-pa-lg">No characters match.</td></tr>
+            </tbody>
+          </q-markup-table>
+          <div v-if="anyBrowser" class="text-caption text-grey-5 q-mt-sm row items-center no-wrap"><q-icon name="computer" class="q-mr-xs" />Characters saved in this browser are deleted if you clear this browser's site data. Move them to the cloud, or export a backup, to keep them safe.</div>
+        </template>
+      </q-page>
+    </q-page-container>
+  </q-layout>
+</template>

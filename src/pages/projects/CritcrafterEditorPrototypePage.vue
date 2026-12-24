@@ -7,7 +7,7 @@
  * Character: ?char=levelup (default, imported to level 4, levelling to 5) | new (blank level 1) | import (full imported level 5).
  * Hand-fed illustrative data and a toy engine; nothing here is verified PF2e rules. In-memory only.
  */
-import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import '../../features/critcrafter/components/critcrafter.css'
@@ -53,9 +53,25 @@ import RunesDialog from '../../features/critcrafter/runes-prototype/RunesDialog.
 import RuneSlotPicker from '../../features/critcrafter/runes-prototype/RuneSlotPicker.vue'
 import TransferDialog from '../../features/critcrafter/runes-prototype/TransferDialog.vue'
 import { rs } from '../../features/critcrafter/runes-prototype/runes.js'
+// #695 character library: ?lib=A|B|C (floating bar or arrow keys). ?open=<id>|new is the open character (none: the library,
+// in A and C); opening a character sets ?char to its toy preset. ?libdata=empty|few|many picks the data set.
+import { lib, current, nav, setData, markChanged, save, newChar } from '../../features/critcrafter/library-prototype/library.js'
+import LibraryA from '../../features/critcrafter/library-prototype/LibraryA.vue'
+import LoadDialogB from '../../features/critcrafter/library-prototype/LoadDialogB.vue'
+import HomeC from '../../features/critcrafter/library-prototype/HomeC.vue'
+import TabStripC from '../../features/critcrafter/library-prototype/TabStripC.vue'
+import LibDialogs from '../../features/critcrafter/library-prototype/LibDialogs.vue'
+import LibSwitcher from '../../features/critcrafter/library-prototype/LibSwitcher.vue'
+import { charName } from '../../features/critcrafter/choices-prototype/choices.js'
 const VAR = ['A', 'B', 'C', 'D']
 
 const route = useRoute(); const router = useRouter()
+const LIBV = ['A', 'B', 'C']
+const libV = computed(() => (LIBV.includes(route.query.lib) ? route.query.lib : 'A'))
+const openQ = computed(() => route.query.open || '')
+let loading = false
+let keepNext = false // the next ?open change keeps the editor as it is (first save, Save as copy)
+const begins = ref(0)
 const char = computed({ get: () => (['new', 'levelup', 'import'].includes(route.query.char) ? route.query.char : 'levelup'), set: (v) => setQ('char', v) })
 const LVL = ['A', 'B', 'C']
 const lvl = computed(() => (LVL.includes(route.query.lvl) ? route.query.lvl : 'A'))
@@ -64,6 +80,7 @@ const CH = ['A', 'B', 'C']
 const chV = computed(() => (CH.includes(route.query.ch) ? route.query.ch : 'A'))
 const varV = computed(() => (VAR.includes(route.query.var) ? route.query.var : 'D'))
 function begin() {
+  loading = true; setTimeout(() => { loading = false }, 50)
   cx.variant = chV.value
   vs.variant = varV.value; vs.offDialog = null
   state.ch = presetCh(char.value)
@@ -90,8 +107,11 @@ function begin() {
   lv.variant = lvl.value
   if (char.value === 'new' && lvl.value === 'B') startGuide(1, { creating: true })
   if (char.value === 'new' && lvl.value === 'C') lv.quick = true
+  // #695: the toy wizard takes the opened character's name.
+  const e = lib.openId === 'new' ? lib.draft : lib.chars.find((x) => x.id === openQ.value)
+  if (e && state.ch) state.ch.details.name = e.name
 }
-watch([char, lvl, chV, varV], begin, { immediate: true })
+watch([char, lvl, chV, varV, openQ], () => { if (keepNext) { keepNext = false; return } begin(); begins.value++ }, { immediate: true })
 startSync()
 const GEAR = ['A', 'B', 'C']
 const gearV = computed(() => (GEAR.includes(route.query.gear) ? route.query.gear : 'A'))
@@ -121,11 +141,51 @@ function load(k) { const set = () => LOADS[k].map((x) => ({ ...x })); state.cond
 // After the character preset above, which clears conditions.
 watch([char, () => route.query.load], ([, k]) => { if (LOADS[k]) load(k) }, { immediate: true })
 const $q = useQuasar()
+/* ---------- #695 character library ---------- */
+if (route.query.libdata) setData(route.query.libdata)
+const findE = (id) => (id === 'new' ? lib.draft : lib.chars.find((x) => x.id === id))
+nav.open = (id, o = {}) => {
+  const e = findE(id); if (!e) return
+  if (lib.variant === 'C' && !lib.openTabs.includes(id)) lib.openTabs.push(id)
+  lib.openId = id
+  if (o.keep) keepNext = true
+  router[o.replace ? 'replace' : 'push']({ query: { ...route.query, open: id, char: e.preset } })
+}
+nav.home = (o = {}) => {
+  if (lib.variant === 'B') { // B never shows an empty editor: the most recent character, or a fresh one
+    const last = [...lib.chars].filter((x) => lib.signedIn || x.where !== 'cloud').sort((a, b) => b.edited - a.edited)[0]
+    if (last) nav.open(last.id, { replace: true }); else newChar()
+    return
+  }
+  if (lib.variant === 'C' && o.closed && lib.openTabs.length) { nav.open(lib.openTabs[lib.openTabs.length - 1]); return }
+  lib.openId = null
+  const q = { ...route.query }; delete q.open
+  router.push({ query: q })
+}
+nav.notify = (message, type) => $q.notify({ message, timeout: type === 'info' ? 4000 : 2000, position: 'top', color: type === 'info' ? 'blue-grey-8' : 'grey-9', icon: type === 'info' ? 'info' : 'check' })
+nav.rename = (n) => { loading = true; if (state.ch) state.ch.details.name = n; setTimeout(() => { loading = false }, 50) }
+nav.meta = () => ({ name: charName() === 'Unnamed character' ? '' : charName(), level: state.level })
+watch(libV, (v) => { lib.variant = v; lib.openTabs = lib.openId ? [lib.openId] : []; lib.loadOpen = false; if (!lib.openId && v === 'B') nav.home() }, { immediate: true })
+watch(openQ, (v) => {
+  lib.openId = findE(v) ? v : null
+  if (lib.openId && lib.variant === 'C' && !lib.openTabs.includes(v)) lib.openTabs.push(v)
+  if (!lib.openId && lib.variant === 'B') nav.home()
+}, { immediate: true })
+watch(() => lib.signedIn, (s) => { if (!s && current.value?.where === 'cloud' && !lib.dirty) { nav.notify('Signed out: the cloud character was closed'); lib.openTabs = lib.openTabs.filter((t) => t !== lib.openId); nav.home() } })
+// Any edit or table-state change: Autosave saves it, otherwise it is an unsaved change.
+watch(() => [state.history.length, state.future.length, state.hpCur, state.hpTemp, JSON.stringify(state.conds)], () => { if (!loading && lib.openId) markChanged() })
+const onLeave = (e) => { if (lib.dirty) { e.preventDefault(); e.returnValue = '' } }
+onMounted(() => window.addEventListener('beforeunload', onLeave)); onBeforeUnmount(() => window.removeEventListener('beforeunload', onLeave))
+function cycleLib(d) { setQ('lib', LIBV[(LIBV.indexOf(libV.value) + d + LIBV.length) % LIBV.length]) }
+const showEditor = computed(() => !!lib.openId && !!current.value)
 watch(() => state.notice, (m) => { if (m) { $q.notify({ message: m, icon: 'backpack', timeout: 2200, position: 'top' }); state.notice = '' } })
 function setQ(k, v) { router.replace({ query: { ...route.query, [k]: v } }) }
 function onKey(e) {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable) return
   if (e.key === 'Escape') { state.inspect = null }
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (lib.openId) save(); return }
+  if (e.key === 'ArrowLeft' && !e.altKey) cycleLib(-1)
+  if (e.key === 'ArrowRight' && !e.altKey) cycleLib(1)
 }
 onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
@@ -133,13 +193,20 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
   <div class="column no-wrap" style="height:100vh">
     <div class="row items-center q-px-md q-py-sm q-gutter-md no-wrap bg-amber-10 text-white">
       <div class="text-subtitle2">PROTOTYPE<span class="gt-md"> · illustrative data, toy engine</span></div><q-space />
-      <div class="row items-center q-gutter-sm no-wrap"><span class="text-subtitle2">Character</span>
-        <q-btn-toggle v-model="char" no-caps unelevated size="md" toggle-color="white" toggle-text-color="black" color="grey-10" text-color="white" :options="[{ label: 'New (level 1)', value: 'new' }, { label: 'Level up (4 to 5)', value: 'levelup' }, { label: 'Imported (level 5)', value: 'import' }]" /></div>
+      <div class="text-caption gt-sm">#695 character library. Opening any character shows the toy wizard with its name. Real URL would be /projects/critcrafter/edit{{ lib.openId ? '/' + lib.openId : '' }}</div>
     </div>
     <div v-if="route.query.swatches" class="col scroll"><CondSwatches /></div>
-    <div v-else class="col relative-position">
-      <VariantA :key="char + lvl + chV + varV" />
-    </div>
+    <template v-else>
+      <TabStripC v-if="libV === 'C'" />
+      <div class="col relative-position">
+        <VariantA v-if="showEditor" :key="char + lvl + chV + varV + begins" />
+        <LibraryA v-else-if="libV === 'A'" />
+        <HomeC v-else-if="libV === 'C'" />
+      </div>
+    </template>
+    <LoadDialogB />
+    <LibDialogs />
+    <LibSwitcher :current="libV" @cycle="cycleLib" />
     <StepDialog v-if="state.picking || state.petChoice" />
     <RippleDialog />
     <QuickStart />

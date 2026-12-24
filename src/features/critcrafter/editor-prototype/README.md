@@ -469,6 +469,28 @@ Demo buttons on the bar: Over slots (a longsword with a dormant Frost, opens its
 Greater flaming), Runestone (Shock), Resistant clothes (+1 resilient, Energy-resistant fire and Shadow on the worn
 clothing), ABP, Platinum.
 
+## Character library (#695, under review)
+
+How a user lands in the editor and moves between characters, following the lifecycle decision
+([#694](https://github.com/enmaku/portfolio-site/issues/694): explicit Save plus Autosave, each character in this browser or the
+cloud). Code in `../library-prototype/`; `SaveStatus.vue` replaces `SyncChip` in the top bar. Three takes, `?lib=A|B|C`
+(floating bar or arrow keys); `?libdata=empty|few|many`; the bar also signs in and out, marks the open character as
+changed elsewhere (the next save asks Overwrite / Save as copy / Cancel) and arrives from the viewer's Edit button.
+
+- **A, Library page:** the editor opens on a full-page list (folders and Saved filters on the left, a table with class
+  and level, ancestry, folder, where it is saved, last edited; New character and Import on top). "Characters" in the
+  top bar (or File, then Close) goes back.
+- **B, Editor first:** no library page; the editor always has a character open (the last edited, or a fresh unsaved
+  one), and Pathbuilder's hamburger menu holds New, Load character (a dialog with folders), Import and the file actions.
+- **C, Home and tabs:** a Home tab of cards (New, Import, the four latest, then every character by folder), and each
+  opened character stays open as an in-app tab with an unsaved dot and a close button.
+
+Shared by all three: the first-save dialog (name, then this browser or the cloud; cloud needs sign-in), Autosave as a
+top-bar chip and a File menu toggle, Unsaved changes on leaving (Save / Don't save / Cancel), final delete with what
+goes with it, Move to folder, Move to cloud / this browser, Save as copy, the viewer link (cloud only), and the standing
+line about clearing site data. Signed out, cloud characters are not listed. Opening any character shows the toy wizard
+with that character's name.
+
 ## Still open (not decided by this prototype)
 
 Runes (placeholder dialog; own research and prototype tickets); how the export projects gear (nicknames, containers, worn and invested, attached spells, coins)
