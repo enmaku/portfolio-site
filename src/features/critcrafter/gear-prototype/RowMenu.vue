@@ -4,12 +4,12 @@
 import { ref, computed } from 'vue'
 import { state, notCarried } from '../editor-prototype/store.js'
 import { money } from './gearData.js'
-import { gs, cat, containers, homeOf, goTo, moveItem, investable, toggleInvest, addItem, sellItem, removeItem, isCaster, shown } from './gear.js'
+import { gs, cat, containers, homeOf, goTo, moveItem, investable, toggleInvest, addItem, sellItem, removeItem, isCaster, shown, sellPrice } from './gear.js'
 import { takesRunes } from '../runes-prototype/runeRules.js'
 const props = defineProps({ it: { type: Object, required: true } })
 const open = ref(false)
 const c = computed(() => cat(props.it))
-const half = computed(() => Math.floor((c.value.price || 0) / 2))
+const half = computed(() => sellPrice(props.it)) // #673: base plus runes, halved
 // A container can't go into itself or anything it holds.
 const inside = (box, it) => { for (let d = box.uid; d && d !== 'stash'; d = state.gear.find((g) => g.uid === d)?.in) if (d === it.uid) return true; return false }
 const dests = computed(() => {

@@ -78,3 +78,24 @@ export function resistances(armor, st) {
   }
   return Object.values(best)
 }
+
+/** An item's value and level with its runes (GM Core: the base item's price plus every rune's; its level is the highest
+ * of the base item and its runes). Dormant and not-counted runes are still etched, so they count (owner). Fundamental
+ * runes set aside by automatic bonus progression don't (owner). A runestone counts the rune it holds.
+ * Returns { cp, level, lines: [{ label, cp, lvl }] } for one item (quantity not included). */
+export function itemValue(it, st) {
+  const c = ITEM[it.id] || {}
+  const lines = [{ label: c.name || it.name, cp: c.price || 0, lvl: c.lvl || 0, base: true }]
+  const k = kindOf(it)
+  const add = (label, r) => { if (r) lines.push({ label, cp: r.price, lvl: r.lvl }) }
+  if (k === 'stone' && it.stone) {
+    const s = it.stone
+    add(`${s.slot === 'props' ? s.value : RUNES[s.k][s.slot][s.value].name} (held)`, s.slot === 'props' ? runeDef(s.k, s.value) : RUNES[s.k][s.slot][s.value])
+  } else if (k === 'shield') {
+    add(RUNES.shield.reinf[it.runes?.reinf || 0]?.name, RUNES.shield.reinf[it.runes?.reinf || 0])
+  } else if (k === 'weapon' || k === 'armor') {
+    for (const [slot] of FUND[k]) { const v = it.runes?.[slot]; if (v && !st.abp) add(RUNES[k][slot][v].name, RUNES[k][slot][v]) }
+    for (const x of propStatus(it, st)) add(x.name + (x.status === 'dormant' ? ' (dormant)' : x.status === 'outranked' ? ' (not counted)' : ''), x.def)
+  }
+  return { cp: lines.reduce((t, l) => t + l.cp, 0), level: Math.max(...lines.map((l) => l.lvl)), lines }
+}

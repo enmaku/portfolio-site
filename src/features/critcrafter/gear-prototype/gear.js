@@ -6,7 +6,7 @@ import { reactive, computed, watch } from 'vue'
 import { state, commit, engine, hooks, isWeapon, isHeldItem, notCarried, shown } from '../editor-prototype/store.js'
 import { sp } from '../editor-prototype/spells.js'
 import { ITEM, ITEM_BY_NAME, RUNES, L, money } from './gearData.js'
-import { kindOf, slotCount, activeProps } from '../runes-prototype/runeRules.js'
+import { kindOf, slotCount, activeProps, itemValue } from '../runes-prototype/runeRules.js'
 
 // UI state for the gear prototype.
 export const gs = reactive({
@@ -180,8 +180,11 @@ export function removeItem(it) {
   state.gear.splice(state.gear.indexOf(it), 1)
   if (gs.detail === it.uid) gs.detail = null
 }
+// #673: an item is worth its base price plus its runes (runeRules.itemValue); it sells for half of that.
+export const valueOf = (it) => itemValue(it, state)
+export const sellPrice = (it) => Math.floor(valueOf(it).cp / 2)
 export function sellItem(it, n = it.qty) {
-  const price = Math.floor((cat(it).price || 0) / 2) * n
+  const price = sellPrice(it) * n
   commit(`Sold ${n > 1 ? n + ' × ' : ''}${shown(it)}`)
   earn(price, `Sold ${shown(it)}`)
   if (n >= it.qty) { for (const x of contents(it)) x.in = null; state.gear.splice(state.gear.indexOf(it), 1); if (gs.detail === it.uid) gs.detail = null } else it.qty -= n

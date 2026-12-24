@@ -446,6 +446,11 @@ The takes differ in the dialog:
   additions, upgrades, moves and removals are staged on a work order with total price and days, applied together as
   one undo entry.
 
+**Value** (owner): an item is worth its base price plus every rune on it, and its item level is the highest of the base
+item and its runes (GM Core; the price rule still to be checked against the book). Dormant and not-counted runes count
+(still etched); fundamental runes set aside by ABP don't; a runestone counts the rune it holds. The item dialog's header
+shows the value and level, with the breakdown in a tooltip on hover; Sell pays half of it (`runeRules.itemValue`).
+
 Demo buttons on the bar: Over slots (a longsword with a dormant Frost, opens its Runes dialog), Duplicate (Flaming under
 Greater flaming), Runestone (Shock), Resistant clothes (+1 resilient, Energy-resistant fire and Shadow on the worn
 clothing), ABP, Platinum.
