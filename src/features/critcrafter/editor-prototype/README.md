@@ -495,7 +495,9 @@ the row action that copies a character is called **Duplicate** (the changed-else
 owner); **Import from disk** sits left of Import from Pathbuilder (a character file opens as a new, unsaved tab), and
 the row menu has **Export to disk** (downloads `<name>.critcrafter.json`; a stub file in the prototype). Folders (one level): **New folder** beside the Folders heading; hovering a folder
 swaps its count for a pencil (**Rename**) and a red trash can (**Delete folder**, confirmed; its characters move to No
-folder, none is deleted); names are unique, case ignored. The icons are SVGs from `@quasar/extras/material-symbols-outlined`, since the site's Material Icons font has
+folder, none is deleted); names are unique, case ignored. Scrolling (owner): the library's action row (New character, imports, search, sort) stays
+pinned and only the table scrolls; the left panel has the **Saved** filters on top, then the Folders heading, both
+pinned, and only the folder list scrolls. The default data set has 31 folders and 67 characters to show it. The icons are SVGs from `@quasar/extras/material-symbols-outlined`, since the site's Material Icons font has
 no Save Clock.
 
 Shared by all three: the first-save dialog (name, then this browser or the cloud; cloud needs sign-in), Autosave as a
