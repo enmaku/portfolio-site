@@ -21,7 +21,7 @@ const RULES = [
   { key: 'weightlessCoins', name: 'Weightless coins', flag: null, live: true,
     text: 'Coins count no Bulk, however many you carry.' },
   { key: 'noBulkLimit', name: 'No carrying limit', flag: null, live: true,
-    text: "Bulk is still shown, but you're never encumbered and there's no maximum." },
+    text: "Bulk isn't tracked: you're never encumbered, there's no maximum, and the Gear tab shows no Bulk." },
 ]
 const on = (r) => (r.key === 'abp' ? state.abp : !!state.variants[r.key])
 const set = (r, v) => { if (r.key === 'abp') setAbp(v); else setRule(r.key, v) }
