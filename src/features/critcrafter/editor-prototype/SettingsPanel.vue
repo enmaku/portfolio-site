@@ -45,7 +45,7 @@ const fromImport = (k) => (state.variantsFromImport || []).includes(k)
           <q-list dark separator>
             <q-item v-for="r in RULES" :key="r.key" tag="label" :class="r.live ? '' : 'ep-setting--soon'">
               <q-item-section>
-                <q-item-label class="row items-center no-wrap"><span v-if="vs.variant === 'D' && VR[r.key]" class="q-mr-sm" :style="{ width: '14px', height: '14px', borderRadius: '3px', background: VR[r.key].color + '80', display: 'inline-block' }" />{{ r.name }}<q-badge v-if="r.flag === null" rounded color="red-8" text-color="white" class="q-ml-sm ep-nopb" label="PB"><q-tooltip>Not included in Pathbuilder exports: Pathbuilder has no setting for it.</q-tooltip></q-badge><q-badge v-if="!r.live" outline color="grey-6" class="q-ml-sm" label="Placeholder" /></q-item-label>
+                <q-item-label class="row items-center no-wrap"><span v-if="vs.variant === 'D' && VR[r.key]" class="q-mr-sm" :style="{ width: '14px', height: '14px', borderRadius: '3px', background: VR[r.key].color + '80', display: 'inline-block' }" />{{ r.name }}<q-badge v-if="r.flag === null" rounded color="red-8" text-color="white" class="q-ml-sm ep-nopb"><q-icon name="block" size="12px" class="q-mr-xs" />PB<q-tooltip>Not included in Pathbuilder exports: Pathbuilder has no setting for it.</q-tooltip></q-badge><q-badge v-if="!r.live" outline color="grey-6" class="q-ml-sm" label="Placeholder" /></q-item-label>
                 <q-item-label caption class="text-grey-5">{{ r.text }}</q-item-label>
                 <q-item-label v-if="fromImport(r.key)" caption class="text-info">Turned on by the import: the Pathbuilder export has {{ VR[r.key].name }} slots.</q-item-label>
                 <q-item-label v-if="!on(r) && VR[r.key] && kept(r.key)" caption :class="dormantTake() ? 'text-grey-4' : 'text-warning'">{{ kept(r.key) }} pick{{ kept(r.key) > 1 ? 's' : '' }} {{ dormantTake() ? 'dormant: turn it back on to use them again' : 'kept and flagged in Needs attention' }}</q-item-label>
@@ -80,6 +80,6 @@ const fromImport = (k) => (state.variantsFromImport || []).includes(k)
   </q-dialog>
 </template>
 <style scoped>
-/* #673: a struck-through "PB" pill on settings that the Pathbuilder export can't carry. */
-.ep-nopb { text-decoration: line-through; text-decoration-thickness: 2px; font-weight: 700; cursor: help; }
+/* #673: a "no" symbol and "PB" pill on settings that the Pathbuilder export can't carry. */
+.ep-nopb { font-weight: 700; cursor: help; }
 </style>
