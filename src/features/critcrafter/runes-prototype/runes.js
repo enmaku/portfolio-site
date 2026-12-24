@@ -11,14 +11,8 @@ import { kindOf, runeDef, baseName, slotCount, usageWhy, shieldStats } from './r
 // variant: ?runes=A|B|C. pick: the slot picker ({ uid, slot, idx, stage }). transfer: A's transfer dialog. order: C's staged work.
 export const rs = reactive({ variant: 'A', pick: null, transfer: null, order: [], bench: null })
 
-export const HOW = [{ label: 'Buy', value: 'buy' }, { label: 'Craft', value: 'craft' }, { label: 'Free', value: 'free' }]
-export const HOW_TIP = {
-  buy: 'Pay the price; someone else etches it.',
-  craft: 'Pay the price and etch it yourself, or with the party. At least 4 days.',
-  free: 'Found, given or already paid for. No coins.',
-}
-// Craft has no requirement checks (owner): magical crafting, formulas and who in the party does the work are left to the
-// players and the GM.
+// Two ways to add a rune (owner): buy it (pay the price) or give it for free (found, gifted, or crafted by the players,
+// who do their own gold accounting). No Craft option.
 
 export const items = () => state.gear
 export const find = (uid) => state.gear.find((g) => g.uid === uid)
@@ -42,7 +36,7 @@ export function etchCost(it, slot, value, idx) {
 export function etch(it, slot, value, how = 'buy', idx = null) {
   const k = kindOf(it); const r = ensure(it)
   const c = etchCost(it, slot, value, idx)
-  const verb = c.upgrade ? 'Upgraded' : how === 'free' ? 'Added' : how === 'craft' ? 'Etched' : 'Bought and etched'
+  const verb = c.upgrade ? 'Upgraded' : how === 'free' ? 'Added' : 'Bought and etched'
   const label = `${verb} ${runeName(k, slot, value)} on ${shown(it)}${how !== 'free' && c.cp ? ` (${money(c.cp)})` : ''}`
   commit(label)
   if (how !== 'free' && c.cp) pay(c.cp, label)

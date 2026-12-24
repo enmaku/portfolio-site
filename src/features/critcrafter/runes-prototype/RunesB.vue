@@ -1,6 +1,6 @@
 <script setup>
 // PROTOTYPE (#673) take B: a workbench. This item on the left; on the right, whatever it trades runes with: another weapon
-// or armor, a runestone, or the rune catalogue (buy, craft or add free). Select a rune on one side (and optionally one on the
+// or armor, a runestone, or the rune catalogue (buy, or give for free). Select a rune on one side (and optionally one on the
 // other) and move or swap it with the buttons in the middle; the cost (10% of the price, the higher of a pair, 1 day) is on
 // the button. Transfer is the main verb here, not a menu entry.
 import { ref, computed, watch } from 'vue'
@@ -8,7 +8,7 @@ import { state } from '../editor-prototype/store.js'
 import { money } from '../gear-prototype/gearData.js'
 import { fullName, whereText } from '../gear-prototype/gear.js'
 import { kindOf, slotCount, propStatus, statusNote, FUND, runeDef, usageWhy, isSpecific } from './runeRules.js'
-import { rs, fundFx, removeRune, transfer, fee, runeName, choices, etch, HOW, HOW_TIP, targetsFor } from './runes.js'
+import { rs, fundFx, removeRune, transfer, fee, runeName, choices, etch, targetsFor } from './runes.js'
 import AbpBand from './AbpBand.vue'
 const props = defineProps({ it: { type: Object, required: true } })
 const k = computed(() => kindOf(props.it))
@@ -16,9 +16,10 @@ const other = ref(rs.bench || 'catalogue')
 watch(other, (v) => { rs.bench = v; sel.value = { L: null, R: null } })
 const sel = ref({ L: null, R: null })
 const free = ref(false)
-const how = ref('buy')
+const gift = ref(false)
+const how = computed(() => (gift.value ? 'free' : 'buy'))
 const showBad = ref(false)
-const partners = computed(() => [{ label: 'Rune catalogue (buy, craft, add free)', value: 'catalogue' },
+const partners = computed(() => [{ label: 'Rune catalogue (buy or give for free)', value: 'catalogue' },
   ...targetsFor(props.it).map((g) => ({ label: `${fullName(g)} · ${whereText(g)}`, value: g.uid })),
   ...state.gear.filter((g) => g.kind === 'runestone' && g.stone?.k === k.value).map((g) => ({ label: `${g.name} · runestone`, value: g.uid }))])
 const right = computed(() => (other.value === 'catalogue' ? null : state.gear.find((g) => g.uid === other.value) || null))
@@ -107,13 +108,12 @@ function buy(x) { if (x.energy) { rs.pick = { uid: props.it.uid, slot: 'props', 
           </template>
         </template>
         <template v-else>
-          <div class="row items-center q-gutter-sm q-mb-xs"><q-btn-toggle v-model="how" no-caps unelevated dense toggle-color="primary" color="grey-9" :options="HOW" /><q-toggle v-model="showBad" dense label="Show ineligible" /></div>
-          <div class="text-caption text-grey-6 q-mb-xs">{{ HOW_TIP[how] }}</div>
+          <div class="row items-center q-gutter-sm q-mb-xs"><q-toggle v-model="showBad" dense label="Show ineligible" /><q-toggle v-model="gift" dense label="Give for free" /></div>
           <div style="max-height:360px;overflow:auto">
             <template v-for="sec in cat" :key="sec.head">
               <div class="text-caption text-grey-5 q-mt-sm">{{ sec.head }}</div>
               <div v-for="x in sec.list" :key="sec.head + x.value" class="rn-row row items-center no-wrap">
-                <q-btn flat dense no-caps color="primary" icon="west" :disable="!!x.why" class="q-mr-xs" @click="buy(x)"><q-tooltip>{{ how === 'free' ? 'Add' : how === 'craft' ? 'Etch' : 'Buy and etch' }}</q-tooltip></q-btn>
+                <q-btn flat dense no-caps color="primary" icon="west" :disable="!!x.why" class="q-mr-xs" @click="buy(x)"><q-tooltip>{{ how === 'free' ? 'Add' : 'Buy and etch' }}</q-tooltip></q-btn>
                 <div class="col"><div>{{ x.name }} <q-badge color="blue-grey-8" :label="x.lvl" class="q-ml-xs" /></div><div class="text-caption ellipsis" :class="x.why ? 'text-warning' : 'text-grey-6'">{{ x.why || x.fx }}</div></div>
                 <div class="text-caption q-ml-sm">{{ how === 'free' ? 'free' : money(x.cost) }}</div>
               </div>

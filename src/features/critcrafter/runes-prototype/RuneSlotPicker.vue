@@ -1,27 +1,29 @@
 <script setup>
 // PROTOTYPE (#673). Picks a rune for one slot (fundamental, reinforcing or property). Same picker rules as everywhere:
 // ineligible entries (above your level, uncommon, wrong kind of item, already on it, can't afford) are hidden until
-// "Show ineligible", and say why. How: Buy (pay the price), Craft (pay the price and etch it yourself; no requirement
-// checks, owner) or Free. An upgrade costs the difference. Energy-resistant asks for its damage type.
+// "Show ineligible", and say why. "Give for free" (next to it, under the search bar) adds the rune without paying; off,
+// the rune is bought at its price. No Craft option (owner): crafters give themselves the rune and keep their own books.
+// An upgrade costs the difference. Energy-resistant asks for its damage type.
 // In variant C (rs.pick.stage) the choice goes onto the work order instead of the item.
 import { ref, computed } from 'vue'
 import { state } from '../editor-prototype/store.js'
 import { money, ENERGY } from '../gear-prototype/gearData.js'
 import { fullName, coinsCp } from '../gear-prototype/gear.js'
 import { kindOf, isSpecific } from './runeRules.js'
-import { rs, find, choices, etch, transfer, HOW, HOW_TIP, runeName } from './runes.js'
+import { rs, find, choices, etch, transfer, runeName } from './runes.js'
 const p = rs.pick
 const it = computed(() => find(p.uid))
 const k = kindOf(it.value)
 const showBad = ref(false)
-const how = ref(p.how || 'buy')
+const free = ref(p.how === 'free')
+const how = computed(() => (free.value ? 'free' : 'buy'))
 const staged = ref(null)
 const energy = ref(null)
 const q = ref('')
 const title = { pot: 'Potency rune', str: k === 'weapon' ? 'Striking rune' : 'Resilient rune', reinf: 'Reinforcing rune', props: 'Property rune' }[p.slot]
 const all = computed(() => choices(it.value, p.slot, p.idx, how.value))
 const list = computed(() => all.value.filter((r) => (showBad.value || !r.why) && (!q.value || r.name.toLowerCase().includes(q.value.toLowerCase()))))
-// Everything hidden only because of coins: say so (the Free toggle and Show ineligible are right there; no shortcut buttons, owner).
+// Everything hidden only because of coins: say so (Give for free and Show ineligible are right there; no shortcut buttons, owner).
 const unaffordable = computed(() => how.value !== 'free' && !list.value.length && all.value.some((r) => r.why.startsWith('Costs')))
 const pick = computed(() => all.value.find((r) => r.value === staged.value))
 const value = computed(() => (pick.value?.energy ? (energy.value ? `${pick.value.name} (${energy.value})` : null) : staged.value))
@@ -45,7 +47,8 @@ function accept() {
       </q-card-section>
       <q-card-section class="q-pb-none">
         <q-banner v-if="specificWarn" dense rounded class="bg-grey-9 text-amber-4 q-mb-sm"><template #avatar><q-icon name="warning" /></template>{{ it.name }} is a specific magic item: it can't take property runes (GM Core p. 225). You can still add one; it will be flagged.</q-banner>
-        <div class="row items-center q-gutter-sm no-wrap"><q-input v-model="q" dense outlined clearable placeholder="Search runes" class="col" /><q-toggle v-model="showBad" dense label="Show ineligible" /></div>
+        <q-input v-model="q" dense outlined clearable placeholder="Search runes" />
+        <div class="row items-center q-gutter-md q-mt-xs"><q-toggle v-model="showBad" dense label="Show ineligible" /><q-toggle v-model="free" dense label="Give for free" /></div>
       </q-card-section>
       <q-list separator class="q-mt-sm" style="max-height:340px;overflow:auto">
         <q-item v-for="g in stones" :key="g.uid" clickable @click="fromStone(g)">
@@ -66,10 +69,8 @@ function accept() {
         <q-btn-toggle v-model="energy" no-caps unelevated dense toggle-color="primary" color="grey-9" :options="ENERGY.map((e) => ({ label: e, value: e }))" />
         <div v-if="energy && it.runes.props.some((x, i) => i !== p.idx && x.endsWith(`(${energy})`))" class="text-caption text-amber-4 q-mt-xs"><q-icon name="warning" /> Already resistant to {{ energy }} from this armor: only the higher copy counts.</div></q-card-section>
       <q-card-actions class="q-px-md">
-        <q-btn-toggle v-model="how" no-caps unelevated dense toggle-color="primary" color="grey-9" :options="HOW" />
-        <span class="text-caption text-grey-6 q-ml-sm" style="max-width:190px;line-height:1.2">{{ HOW_TIP[how] }}</span>
         <q-space />
-        <q-btn unelevated no-caps color="primary" :disable="value == null" :label="(p.stage ? 'Add to work order' : how === 'buy' ? 'Buy and etch' : how === 'craft' ? 'Etch' : 'Add') + (pick && how !== 'free' && pick.cost ? ' · ' + money(pick.cost) : '')" @click="accept" />
+        <q-btn unelevated no-caps color="primary" :disable="value == null" :label="(p.stage ? 'Add to work order' : how === 'buy' ? 'Buy and etch' : 'Add') + (pick && how !== 'free' && pick.cost ? ' · ' + money(pick.cost) : '')" @click="accept" />
       </q-card-actions>
     </q-card>
   </q-dialog>

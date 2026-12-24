@@ -8,13 +8,14 @@ import { state, shown } from '../editor-prototype/store.js'
 import { RUNES, money } from '../gear-prototype/gearData.js'
 import { fullName } from '../gear-prototype/gear.js'
 import { kindOf, slotCount, propStatus, statusNote, FUND, isSpecific } from './runeRules.js'
-import { rs, fundFx, etchCost, etch, removeRune, transfer, toStone, moveProp, targetsFor, fee, runeName, levelOf, HOW, HOW_TIP } from './runes.js'
+import { rs, fundFx, etchCost, etch, removeRune, transfer, toStone, moveProp, targetsFor, fee, runeName, levelOf } from './runes.js'
 import AbpBand from './AbpBand.vue'
 const props = defineProps({ it: { type: Object, required: true } })
 const k = computed(() => kindOf(props.it))
 const n = computed(() => slotCount(props.it, state))
 const ps = computed(() => propStatus(props.it, state))
-const how = ref('buy')
+const free = ref(false)
+const how = computed(() => (free.value ? 'free' : 'buy'))
 const mine = computed(() => rs.order.filter((o) => o.uid === props.it.uid))
 // Fundamental steppers stage a new tier (or none). The order keeps one entry per fundamental slot.
 const staged = (slot) => mine.value.find((o) => o.slot === slot && o.op === 'tier')
@@ -37,7 +38,7 @@ function stageMove(i, g) {
 }
 const add = () => { rs.pick = { uid: props.it.uid, slot: 'props', idx: null, stage: true, how: how.value } }
 const total = computed(() => mine.value.reduce((t, o) => t + (o.cost || 0), 0))
-const days = computed(() => mine.value.reduce((t, o) => t + (o.op === 'move' || o.op === 'stone' ? 1 : o.op === 'etch' || (o.op === 'tier' && o.value) ? (o.how === 'craft' ? 4 : 0) : 0), 0))
+const days = computed(() => mine.value.reduce((t, o) => t + (o.op === 'move' || o.op === 'stone' ? 1 : 0), 0))
 // Apply: removals and moves of property runes run from the highest index down so earlier indexes stay valid.
 function apply() {
   const list = [...mine.value].sort((a, b) => (b.idx ?? -1) - (a.idx ?? -1))
@@ -92,11 +93,10 @@ function drop(i) { if (drag.value != null) moveProp(props.it, drag.value, i); dr
     <div style="width:250px">
       <div class="rn-order q-pa-sm">
         <div class="cc-label row items-center"><q-icon name="receipt_long" class="q-mr-xs" />Work order</div>
-        <div class="row items-center q-gutter-xs q-mb-xs"><q-btn-toggle v-model="how" no-caps unelevated dense toggle-color="primary" color="grey-9" :options="HOW" /></div>
-        <div class="text-caption text-grey-6 q-mb-sm">New runes: {{ HOW_TIP[how] }}</div>
+        <q-toggle v-model="free" dense label="Give new runes for free" class="q-mb-sm" />
         <div v-if="!mine.length" class="text-caption text-grey-6">Nothing yet. Steppers, "Add a property rune" and the rune menus put work here.</div>
         <div v-for="(o, i) in mine" :key="i" class="row items-center no-wrap text-body2 q-py-xs">
-          <div class="col">{{ o.label }}<div class="text-caption text-grey-6">{{ o.op === 'move' || o.op === 'stone' ? 'transfer, 1 day' : o.how ? o.how : '' }}</div></div>
+          <div class="col">{{ o.label }}<div class="text-caption text-grey-6">{{ o.op === 'move' || o.op === 'stone' ? 'transfer, 1 day' : o.how === 'free' ? 'free' : o.how ? 'bought' : '' }}</div></div>
           <span class="q-ml-xs">{{ o.cost ? money(o.cost) : '—' }}</span>
           <q-btn flat round dense size="sm" icon="close" :aria-label="'Take ' + o.label + ' off the order'" @click="rs.order.splice(rs.order.indexOf(o), 1)" />
         </div>

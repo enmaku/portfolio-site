@@ -405,8 +405,9 @@ Shared by all three takes (rules from the rune research, #672; toy numbers):
   (GM Core p. 225): Flaming under Greater flaming, or a second Flaming, is "not counted" (it still fills a slot). The
   picker hides an exact duplicate behind Show ineligible. Energy-resistant counts once per damage type; its type is
   chosen in the picker, which warns when the armor already resists that type.
-- **Adding**: Buy (pay the price), Craft (pay the price, etch it yourself or with the party; no checks for magical
-  crafting or formulas: the players and the GM handle those rules, owner), Free. An upgrade costs the difference. Picker rules as everywhere: ineligible runes (level, rarity, usage
+- **Adding**: bought at its price, or with **Give for free** on (a toggle beside Show ineligible, under the search bar),
+  added without paying. No Craft option (owner): players who craft runes give them to themselves and do their own gold
+  accounting, since crafting costs anywhere from half to full price depending on downtime. An upgrade costs the difference. Picker rules as everywhere: ineligible runes (level, rarity, usage
   such as thrown-only or not on clothing, already on it, can't afford) hidden behind Show ineligible.
 - **Moving**: to another item of the same kind, like for like (a fundamental swaps with the same fundamental; a property
   rune goes into a free slot, dormant, or swaps), 10% of the price (the higher of a pair), 1 day; into a new runestone
@@ -423,7 +424,7 @@ Shared by all three takes (rules from the rune research, #672; toy numbers):
   weapons, armor and other single items don't have it (owner). They are always one row per item: buying 3 daggers
   adds 3 daggers, and an import row that says "2 × Dagger" arrives as two daggers (the Imported character has one), each
   with its own runes, nickname and place (`gear.js` `stacks`, `splitStacks`). When coins hide every rune under Buy, the picker says so ("Nothing you can afford: you have …") instead
-  of a bare "Nothing eligible", and offers no shortcut buttons: the How toggle and Show ineligible are right there
+  of a bare "Nothing eligible", and offers no shortcut buttons: Give for free and Show ineligible are right there
   (owner). Defense gains a
   Resistances card from the worn armor's Energy-resistant runes.
 - **Breakdowns**: armor potency is its own AC line named after the rune; a Strike's breakdown gains a Damage block (dice
@@ -434,7 +435,7 @@ The takes differ in the dialog:
 - **A, slot board**: fundamental tiles, property-slot tiles (empty ones dashed, "+ Property rune"), a Dormant tray under
   them. Each tile's menu: Upgrade, Replace, Move to another item or a runestone (a transfer dialog), Remove. Changes
   apply at once.
-- **B, workbench**: this item on the left; on the right a chosen partner: the rune catalogue (buy, craft, free), another
+- **B, workbench**: this item on the left; on the right a chosen partner: the rune catalogue (buy, or give for free), another
   weapon or armor, or a runestone. Select a rune on one side (and one on the other to swap) and press the arrow; the
   cost is on the button. Transfer is the main verb.
 - **C, work order**: fundamentals as − / + steppers, property runes dragged above or below a slot line (immediate);
