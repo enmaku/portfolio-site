@@ -68,7 +68,7 @@ const fromImport = (k) => (state.variantsFromImport || []).includes(k)
           <q-list dark separator>
             <q-item tag="label">
               <q-item-section>
-                <q-item-label>Attach spells to any item</q-item-label>
+                <q-item-label class="row items-center no-wrap">Attach spells to any item<q-badge rounded color="red-8" text-color="white" class="q-ml-sm ep-nopb"><q-icon name="block" size="13px" class="q-mr-xs ep-nopb-icon" />PB<q-tooltip>Not included in Pathbuilder exports: Pathbuilder has no setting for it.</q-tooltip></q-badge></q-item-label>
                 <q-item-label caption class="text-grey-5">Adds Attach spells to each item's … menu on the Gear tab, to turn any item into a staff or wand. Staves and wands from the rules, and items that already have spells attached, work either way.</q-item-label>
               </q-item-section>
               <q-item-section side top><q-toggle v-model="state.options.attachSpells" color="teal" /></q-item-section>
