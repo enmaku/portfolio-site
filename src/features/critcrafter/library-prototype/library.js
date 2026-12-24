@@ -55,8 +55,9 @@ export function setData(k) {
 }
 
 export const current = computed(() => (lib.openId === 'new' ? lib.draft : lib.chars.find((c) => c.id === lib.openId) || null))
-// Signed out, the cloud characters are not listed (they come back on sign-in); browser characters always are.
-export const visible = computed(() => lib.chars.filter((c) => lib.signedIn || c.where !== 'cloud'))
+// Signed out, cloud characters stay listed but greyed, with "Sign in to open" (owner, #695).
+export const visible = computed(() => lib.chars)
+export const locked = (c) => c.where === 'cloud' && !lib.signedIn
 export const folders = computed(() => [...new Set([...visible.value.map((c) => c.folder).filter(Boolean), ...lib.extraFolders])].sort())
 export const whereLabel = (w) => (w === 'cloud' ? 'Cloud' : 'This browser')
 export const whereIcon = (w) => (w === 'cloud' ? 'cloud' : 'computer')
@@ -91,7 +92,11 @@ export function guard(then) {
   if (lib.openId && lib.dirty) lib.dlg = { kind: 'unsaved', then }
   else then()
 }
-export function openChar(id) { guard(() => { lib.dirty = false; nav.open(id) }) }
+export function openChar(id) {
+  const c = lib.chars.find((x) => x.id === id)
+  if (c && locked(c)) { lib.dlg = { kind: 'signin', then: () => openChar(id) }; return }
+  guard(() => { lib.dirty = false; nav.open(id) })
+}
 // C: Home is a tab; leaving a character for it asks first in this prototype (the toy store can't keep a tab's edits).
 export function goHome() { guard(() => { lib.dirty = false; nav.home() }) }
 export function newChar() { guard(() => { lib.draft = entry({ name: '', preset: 'new', level: 1, edited: Date.now() }); lib.dirty = true; nav.open('new') }) }

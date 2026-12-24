@@ -489,8 +489,12 @@ changed elsewhere (the next save asks Overwrite / Save as copy / Cancel) and arr
 Shared by all three: the first-save dialog (name, then this browser or the cloud; cloud needs sign-in), Autosave as a
 top-bar chip and a File menu toggle, Unsaved changes on leaving (Save / Don't save / Cancel), final delete with what
 goes with it, Move to folder, Move to cloud / this browser, Save as copy, the viewer link (cloud only), and the standing
-line about clearing site data. Signed out, cloud characters are not listed. Opening any character shows the toy wizard
+line about clearing site data. Signed out, cloud characters stay listed, greyed, with **Sign in to open** (owner). Opening any character shows the toy wizard
 with that character's name.
+
+Owner answers so far (2026-12-24): the viewer shows an **Edit** button on the owner's own cloud characters (straight into
+an editor tab) and hides it on anyone else's; URLs are `/projects/critcrafter/edit` (the library) and
+`/projects/critcrafter/edit/<id>` (a character). Not built in the viewer here.
 
 ## Still open (not decided by this prototype)
 

@@ -3,7 +3,7 @@
 // grown into a page). Folders on the left, one table of browser and cloud characters, New / Import on top.
 // Opening a character swaps the page for the editor; its "Characters" button (and File → Close) comes back here.
 import { computed } from 'vue'
-import { lib, visible, listed, folders, openChar, newChar, importChar, rel, whereLabel, whereIcon } from './library.js'
+import { lib, visible, listed, locked, folders, openChar, newChar, importChar, rel, whereLabel, whereIcon } from './library.js'
 import RowActions from './RowActions.vue'
 import EmptyState from './EmptyState.vue'
 const count = (f) => visible.value.filter((c) => f === '*' || c.folder === f).length
@@ -48,14 +48,14 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
           <q-markup-table flat bordered separator="horizontal" class="cc-card q-pa-none">
             <thead><tr><th class="text-left">Name</th><th class="text-left">Class</th><th class="text-left">Ancestry</th><th v-if="lib.view.folder === '*'" class="text-left">Folder</th><th class="text-left">Saved</th><th class="text-left">Last edited</th><th /></tr></thead>
             <tbody>
-              <tr v-for="c in listed" :key="c.id" class="cursor-pointer" @click="openChar(c.id)">
+              <tr v-for="c in listed" :key="c.id" class="cursor-pointer" :class="{ 'lp-locked': locked(c) }" @click="openChar(c.id)">
                 <td class="text-weight-medium">{{ c.name }}<q-badge v-if="lib.variant === 'C' && lib.openTabs.includes(c.id)" color="grey-7" label="open" class="q-ml-sm" /></td>
                 <td>{{ c.cls }} {{ c.level }}</td>
                 <td>{{ c.ancestry }} <span class="text-grey-5">· {{ c.heritage }}</span></td>
                 <td v-if="lib.view.folder === '*'" class="text-grey-5">{{ c.folder || '—' }}</td>
                 <td><q-icon :name="whereIcon(c.where)" size="18px" class="q-mr-xs" />{{ whereLabel(c.where) }}</td>
                 <td class="text-grey-5">{{ rel(c.edited) }}</td>
-                <td class="text-right" style="width:90px"><RowActions :c="c" /></td>
+                <td class="text-right" style="width:1%;white-space:nowrap"><q-btn v-if="locked(c)" flat dense no-caps no-wrap color="primary" icon="login" label="Sign in to open" class="lp-signin" @click.stop="openChar(c.id)" /><RowActions v-else :c="c" /></td>
               </tr>
               <tr v-if="!listed.length"><td colspan="7" class="text-center text-grey-5 q-pa-lg">No characters match.</td></tr>
             </tbody>
@@ -66,3 +66,7 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
     </q-page-container>
   </q-layout>
 </template>
+<style scoped>
+.lp-locked td, .lp-locked td.text-grey-5, .lp-locked td .text-grey-5 { color: rgba(255,255,255,.34) !important }
+.lp-locked td .lp-signin { color: var(--q-primary) !important }
+</style>
