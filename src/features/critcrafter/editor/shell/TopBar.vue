@@ -1,0 +1,36 @@
+<script setup>
+// The bar over an open character: plan toggle, name, undo and redo, Add condition, Save (or Save a copy), Settings; the
+// character's conditions sit in a second bar while there are any.
+import { computed } from 'vue'
+import { state, undo, redo, todos, issues } from '../store/index.js'
+import { petTodos } from '../pets/pets.js'
+import SaveButton from '../library/SaveButton.vue'
+import { charName } from '../plan/choices.js'
+import SettingsPanel from './SettingsPanel.vue'
+import CondStrip from '../conditions/CondStrip.vue'
+import { clearConds } from '../conditions/condActions.js'
+import { ro } from '../viewerLink/view.js' // #709
+import CopyButton from '../viewerLink/CopyButton.vue'
+const open = computed(() => todos.value.length + issues.value.length + petTodos.value.length)
+defineEmits(['plan'])
+</script>
+<template>
+  <q-header elevated>
+    <q-toolbar>
+      <q-btn flat dense round icon="checklist" aria-label="Plan" @click="$emit('plan')">
+        <q-badge v-if="!ro && open" color="warning" text-color="black" floating>{{ open }}</q-badge>
+        <q-tooltip>Plan</q-tooltip>
+      </q-btn>
+      <q-toolbar-title class="text-subtitle1">{{ charName() }} <span class="text-grey-5">· Wizard {{ state.level }}</span><q-chip v-if="ro" dense outline icon="visibility" color="grey-5" class="q-ml-sm">Read-only<q-tooltip>HP, conditions and slots you change here are gone when you close the tab.</q-tooltip></q-chip></q-toolbar-title>
+      <q-btn flat dense round icon="undo" :disable="!state.history.length" @click="undo"><q-tooltip>{{ state.history.length ? `Undo “${state.history[state.history.length - 1].label}”` : 'Nothing to undo' }}</q-tooltip></q-btn>
+      <q-btn flat dense round icon="redo" :disable="!state.future.length" @click="redo"><q-tooltip>Redo</q-tooltip></q-btn>
+      <q-btn flat dense no-caps icon="add" label="Add condition" class="q-mr-sm" @click="state.condPicker = { who: 'self' }" />
+      <CopyButton v-if="ro" /><SaveButton v-else />
+      <q-btn flat dense round icon="settings" class="q-ml-sm" aria-label="Settings" @click="state.settingsOpen = true"><q-tooltip>Settings</q-tooltip></q-btn>
+      <SettingsPanel />
+    </q-toolbar>
+    <q-toolbar v-if="state.conds.self.length" class="ep-condbar"><CondStrip who="self" /><q-space />
+      <q-btn flat round dense icon="delete" color="negative" aria-label="Remove all conditions" @click="clearConds('self')"><q-tooltip>Remove all conditions</q-tooltip></q-btn>
+    </q-toolbar>
+  </q-header>
+</template>

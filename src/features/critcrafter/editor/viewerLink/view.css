@@ -1,0 +1,2 @@
+/* #709: editing controls are gone on a read-only character. On <body>, so menus and dialogs follow too. */
+.cc-readonly [data-edit] { display:none !important }
