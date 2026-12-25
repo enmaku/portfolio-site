@@ -13,6 +13,8 @@ const missing = computed(() => inGroup('enter').filter((i) => !i.done)) // these
 // Accepted rows stay, with a green check, so the user can change their mind. The section goes once the character is saved.
 const rows = inGroup
 const shown = computed(() => all.value || importing.value)
+import HitButton from '../a11y/HitButton.vue'
+import { vRoving } from '../a11y/roving.js'
 </script>
 <template>
   <q-expansion-item v-if="rep && items.length && shown" v-model="open" dense header-class="text-info" icon="file_download_done" :label="left ? `From the import (${left})` : 'From the import'">
@@ -20,10 +22,10 @@ const shown = computed(() => all.value || importing.value)
     <template v-for="(g, k) in GROUPS" :key="k"><template v-if="rows(k).length">
       <div class="row items-center no-wrap q-px-md q-pt-sm text-caption text-weight-bold"><q-icon :name="g.icon" :color="rows(k).every((i) => i.done) ? 'positive' : g.color" size="16px" class="q-mr-xs" />{{ g.label }}<q-tooltip anchor="center right" self="center left" max-width="260px">{{ g.note }}</q-tooltip></div>
       <button v-if="k === 'differ' && missing.length && rows(k).some((i) => i.wait)" type="button" class="im-lock row no-wrap items-start" @click="goTo(missing[0])"><q-icon name="lock" color="warning" size="16px" class="q-mr-sm" style="margin-top:2px" /><span class="col">Enter <b>{{ missing.map((i) => i.title).join(', ') }}</b> first. It can change these numbers.</span><q-icon name="chevron_right" size="18px" /></button>
-      <q-list dense><template v-for="i in rows(k)" :key="i.id">
+      <q-list v-roving role="group" :aria-label="g.label" dense><template v-for="i in rows(k)" :key="i.id">
         <DifferRow v-if="k === 'differ'" :i="i" />
-        <q-item v-else clickable @click="goTo(i)">
-          <q-item-section><q-item-label lines="1">{{ i.title }}</q-item-label><q-item-label caption lines="1">{{ k === 'guess' ? i.cc : k === 'choose' && i.done ? `${i.pb}: ${i.cc}` : i.pb }}</q-item-label></q-item-section>
+        <q-item v-else clickable role="group" tabindex="-1" class="ep-hitcard" @click="goTo(i)">
+          <q-item-section><q-item-label lines="1"><HitButton :aria-label="i.title + (i.done ? ', done' : '')">{{ i.title }}</HitButton></q-item-label><q-item-label caption lines="1">{{ k === 'guess' ? i.cc : k === 'choose' && i.done ? `${i.pb}: ${i.cc}` : i.pb }}</q-item-label></q-item-section>
           <q-item-section side><q-icon v-if="must(k) || i.fixed" :name="i.done ? 'check' : 'radio_button_unchecked'" :color="i.done ? 'positive' : 'warning'" size="18px" style="margin-right:3px" /><TickBtn v-else :i="i" /></q-item-section></q-item></template></q-list>
     </template></template>
     <div class="q-px-md q-py-sm column q-gutter-y-sm">

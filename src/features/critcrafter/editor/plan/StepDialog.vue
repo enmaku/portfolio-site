@@ -93,13 +93,13 @@ function fix(f) {
 }
 </script>
 <template>
-  <q-dialog :model-value="true" @hide="cancel">
+  <q-dialog :aria-label="title" :model-value="true" @hide="cancel">
     <q-card class="column no-wrap" style="width:1100px;max-width:96vw;height:760px;max-height:92vh">
       <q-card-section class="row items-center q-pb-xs no-wrap">
-        <div class="col"><div class="text-h6">{{ title }}</div>
+        <div class="col" aria-live="polite"><div class="text-h6">{{ title }}</div>
           <div class="text-caption text-grey-6"><template v-if="index >= 0">{{ index + 1 }} of {{ items.length }} at this level</template><template v-if="planned"> · planned</template></div></div>
         <q-btn v-if="panel?.canClear" flat round dense icon="delete" color="negative" aria-label="Clear this choice" class="q-mr-sm" @click="clear"><q-tooltip>Clear this choice</q-tooltip></q-btn>
-        <q-btn flat round dense icon="close" @click="cancel" />
+        <q-btn flat round dense icon="close" aria-label="Close" @click="cancel" />
       </q-card-section>
       <div class="col" style="min-height:0">
         <component :is="panelType" v-bind="panelProps" :key="keyOf(current) + ':' + rev" ref="panel" @accept="accept" @next="step(1)" @fix="fix" @changed="rev++" />

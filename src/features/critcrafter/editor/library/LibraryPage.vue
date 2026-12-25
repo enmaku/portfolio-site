@@ -13,6 +13,8 @@ const count = (f) => visible.value.filter((c) => f === '*' || c.folder === f).le
 const unfiled = computed(() => visible.value.filter((c) => !c.folder).length)
 const anyBrowser = computed(() => listed.value.some((c) => c.where === 'browser'))
 const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value: 'name' }, { label: 'Level', value: 'level' }, { label: 'Class', value: 'cls' }]
+import HitButton from '../a11y/HitButton.vue'
+import { vRoving } from '../a11y/roving.js'
 </script>
 <template>
   <q-layout container view="hHh LpR fFf" class="absolute-full">
@@ -27,27 +29,27 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
     <!-- Left panel: Saved filters and the Folders heading stay pinned; only the folder list scrolls (owner, #695). -->
     <q-drawer v-if="lib.chars.length" :model-value="true" side="left" bordered :width="320" :breakpoint="0">
       <div class="column no-wrap fit">
-        <q-list dense class="col-auto q-pt-xs">
+        <q-list v-roving role="group" aria-label="Saved" dense class="col-auto q-pt-xs">
           <q-item-label header class="cc-label lp-head">Saved</q-item-label>
-        <q-item v-for="w in ['*', 'browser', 'cloud']" :key="w" clickable :active="lib.view.where === w" @click="lib.view.where = w">
+        <q-item v-for="w in ['*', 'browser', 'cloud']" :key="w" clickable role="button" :aria-pressed="lib.view.where === w" :active="lib.view.where === w" @click="lib.view.where = w">
           <q-item-section avatar><q-icon :name="w === '*' ? 'all_inclusive' : whereIcon(w)" /></q-item-section><q-item-section>{{ w === '*' ? 'Anywhere' : w === 'cloud' ? 'In the cloud' : 'In this browser' }}</q-item-section>
         </q-item>
           <q-separator class="q-mt-xs" />
           <q-item-label header class="cc-label lp-head row items-center no-wrap">Folders<q-space /><q-btn flat round dense size="sm" icon="create_new_folder" aria-label="New folder" @click="lib.dlg = { kind: 'folderName' }"><q-tooltip>New folder</q-tooltip></q-btn></q-item-label>
         </q-list>
         <q-scroll-area class="col" :content-style="{ width: '100%' }" :content-active-style="{ width: '100%' }">
-          <q-list dense class="q-pb-md">
-          <q-item clickable :active="lib.view.folder === '*'" @click="lib.view.folder = '*'"><q-item-section avatar><q-icon name="inventory_2" /></q-item-section><q-item-section>All characters</q-item-section><q-item-section side>{{ count('*') }}</q-item-section></q-item>
-          <q-item v-for="f in folders" :key="f" clickable :active="lib.view.folder === f" class="lp-folder" @click="lib.view.folder = f">
+          <q-list v-roving role="group" aria-label="Folders" dense class="q-pb-md">
+          <q-item clickable role="button" :aria-pressed="lib.view.folder === '*'" :active="lib.view.folder === '*'" @click="lib.view.folder = '*'"><q-item-section avatar><q-icon name="inventory_2" /></q-item-section><q-item-section>All characters</q-item-section><q-item-section side>{{ count('*') }}</q-item-section></q-item>
+          <q-item v-for="f in folders" :key="f" clickable role="group" tabindex="-1" :active="lib.view.folder === f" class="lp-folder ep-hitcard" @click="lib.view.folder = f">
             <q-item-section avatar><q-icon :name="lib.view.folder === f ? 'folder_open' : 'folder'" /></q-item-section>
-            <q-item-section style="min-width:0;overflow:hidden"><div class="ellipsis" style="max-width:100%">{{ f }}</div><q-tooltip v-if="f.length > 28">{{ f }}</q-tooltip></q-item-section>
+            <q-item-section style="min-width:0;overflow:hidden"><HitButton class="ellipsis" style="max-width:100%" :aria-pressed="lib.view.folder === f" :aria-label="`${f}, ${count(f)}`">{{ f }}</HitButton><q-tooltip v-if="f.length > 28">{{ f }}</q-tooltip></q-item-section>
             <q-item-section side class="lp-folder__count">{{ count(f) }}</q-item-section>
             <q-item-section side class="lp-folder__acts"><div class="row no-wrap">
-              <q-btn flat round dense size="sm" icon="edit" aria-label="Rename folder" @click.stop="lib.dlg = { kind: 'folderName', old: f }"><q-tooltip>Rename</q-tooltip></q-btn>
-              <q-btn flat round dense size="sm" icon="delete" color="negative" aria-label="Delete folder" @click.stop="lib.dlg = { kind: 'folderDel', name: f }"><q-tooltip>Delete folder</q-tooltip></q-btn>
+              <q-btn flat round dense size="sm" icon="edit" :aria-label="`Rename the folder ${f}`" @click.stop="lib.dlg = { kind: 'folderName', old: f }"><q-tooltip>Rename</q-tooltip></q-btn>
+              <q-btn flat round dense size="sm" icon="delete" color="negative" :aria-label="`Delete the folder ${f}`" @click.stop="lib.dlg = { kind: 'folderDel', name: f }"><q-tooltip>Delete folder</q-tooltip></q-btn>
             </div></q-item-section>
           </q-item>
-          <q-item v-if="unfiled" clickable :active="lib.view.folder === ''" @click="lib.view.folder = ''"><q-item-section avatar /><q-item-section class="text-grey-5">No folder</q-item-section><q-item-section side>{{ unfiled }}</q-item-section></q-item>
+          <q-item v-if="unfiled" clickable role="button" :aria-pressed="lib.view.folder === ''" :active="lib.view.folder === ''" @click="lib.view.folder = ''"><q-item-section avatar /><q-item-section class="text-grey-5">No folder</q-item-section><q-item-section side>{{ unfiled }}</q-item-section></q-item>
           </q-list>
         </q-scroll-area>
         <div class="col-auto"><BackUpAll /></div>
@@ -63,19 +65,19 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
             <q-btn unelevated no-caps color="primary" icon="note_add" label="New character" @click="newChar()" />
             <q-btn outline no-caps icon="file_upload" label="Import from disk" @click="importFromDisk" />
             <q-btn outline no-caps icon="upload_file" label="Import from Pathbuilder" @click="importChar"><!-- #698: a popover on the button -->
-              <q-menu v-model="imp.start" no-parent-event anchor="bottom left" self="top left" :offset="[0, 6]"><div class="q-pa-md" style="width:440px"><ImpStart /></div></q-menu></q-btn>
+              <q-menu role="dialog" aria-label="Import from Pathbuilder" v-model="imp.start" no-parent-event anchor="bottom left" self="top left" :offset="[0, 6]"><div class="q-pa-md" style="width:440px"><ImpStart /></div></q-menu></q-btn>
             <q-space />
-            <q-input v-model="lib.view.search" dense outlined clearable placeholder="Search" style="width:240px"><template #prepend><q-icon name="search" /></template></q-input>
+            <q-input v-model="lib.view.search" dense outlined clearable placeholder="Search" aria-label="Search characters" style="width:240px"><template #prepend><q-icon name="search" /></template></q-input>
             <q-select v-model="lib.view.sort" dense outlined emit-value map-options :options="SORTS" style="width:160px" label="Sort" />
           </div>
           </div>
           <q-scroll-area class="col">
             <div class="q-px-lg q-pb-lg" style="max-width:1200px">
               <q-markup-table flat bordered separator="horizontal" class="cc-card q-pa-none">
-                <thead><tr><th class="text-left">Name</th><th class="text-left">Class</th><th class="text-left">Ancestry</th><th v-if="lib.view.folder === '*'" class="text-left">Folder</th><th class="text-left">Saved</th><th class="text-left">Last edited</th><th /></tr></thead>
-                <tbody>
-                  <tr v-for="c in listed" :key="c.id" class="cursor-pointer" :class="{ 'lp-locked': locked(c) }" @click="openChar(c.id)">
-                    <td class="text-weight-medium">{{ c.name }}<q-badge v-if="lib.openTabs.includes(c.id)" color="grey-7" label="open" class="q-ml-sm" /></td>
+                <thead><tr><th class="text-left">Name</th><th class="text-left">Class</th><th class="text-left">Ancestry</th><th v-if="lib.view.folder === '*'" class="text-left">Folder</th><th class="text-left">Saved</th><th class="text-left">Last edited</th><th><span class="ep-sr">Actions</span></th></tr></thead>
+                <tbody v-roving>
+                  <tr v-for="c in listed" :key="c.id" data-row class="cursor-pointer ep-hitcard" :class="{ 'lp-locked': locked(c) }" @click="openChar(c.id)">
+                    <td class="text-weight-medium"><HitButton>{{ c.name }}</HitButton><q-badge v-if="lib.openTabs.includes(c.id)" color="grey-7" label="open" class="q-ml-sm" /></td>
                     <td>{{ c.cls }} {{ c.level }}</td>
                     <td>{{ c.ancestry }} <span class="text-grey-5">· {{ c.heritage }}</span></td>
                     <td v-if="lib.view.folder === '*'" class="text-grey-5"><div class="ellipsis" style="max-width:200px">{{ c.folder || '—' }}<q-tooltip v-if="c.folder.length > 24">{{ c.folder }}</q-tooltip></div></td>
@@ -97,9 +99,11 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
 <style scoped>
 /* Section headings in the left panel: tight, not Quasar's 16px header padding (owner). */
 .lp-head { padding: 6px 16px 2px; min-height: 0; line-height: 20px }
-.lp-folder .lp-folder__acts { display: none }
-.lp-folder:hover .lp-folder__acts { display: flex }
-.lp-folder:hover .lp-folder__count { display: none }
-.lp-locked td, .lp-locked td.text-grey-5, .lp-locked td .text-grey-5 { color: rgba(255,255,255,.34) !important }
-.lp-locked td .lp-signin { color: var(--q-primary) !important }
+/* Hidden, but still there to take the focus. */
+.lp-folder .lp-folder__acts { width: 0; padding: 0; overflow: hidden; opacity: 0 }
+/* On keyboard focus too, not only on hover. */
+.lp-folder:hover .lp-folder__acts, .lp-folder:has(:focus-visible) .lp-folder__acts { width: auto; padding-left: 16px; overflow: visible; opacity: 1 }
+.lp-folder:hover .lp-folder__count, .lp-folder:has(:focus-visible) .lp-folder__count { display: none }
+.lp-locked td, .lp-locked td.text-grey-5, .lp-locked td .text-grey-5 { color: rgba(255,255,255,.5) !important }
+.lp-locked td .lp-signin { color: var(--ep-slate) !important }
 </style>

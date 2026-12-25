@@ -30,7 +30,7 @@ function save() {
 function clear() { setMagic(it.value, null); gs.attach = null }
 </script>
 <template>
-  <q-dialog :model-value="!!it" @hide="gs.attach = null">
+  <q-dialog aria-label="Attach spells" :model-value="!!it" @hide="gs.attach = null">
     <q-card v-if="it && f" class="tt-dialog-card" style="width: 480px; max-width: 94vw">
       <q-card-section class="row items-center no-wrap q-pb-none">
         <div class="col"><div class="text-h6">{{ had ? 'Spells on' : 'Attach spells to' }} {{ it.name }}</div><div class="text-caption text-grey-5">Its spells show on the Spells tab while you carry it.</div></div>
@@ -46,10 +46,10 @@ function clear() { setMagic(it.value, null); gs.attach = null }
         </div>
         <template v-if="f.kind === 'wand'">
           <div class="cc-label q-mt-sm">Spell</div>
-          <q-list dense bordered separator class="rounded-borders">
+          <q-list :role="f.spells.length ? 'list' : 'group'" dense bordered separator class="rounded-borders">
             <q-item v-if="f.spells.length"><q-item-section><q-item-label>{{ f.spells[0] }}</q-item-label><q-item-label caption>{{ rl(spellInfo(f.spells[0])?.r ?? 1) }}</q-item-label></q-item-section>
-              <q-item-section side><q-btn dense flat round icon="swap_horiz" @click="pickSpell(0)"><q-tooltip>Replace</q-tooltip></q-btn></q-item-section></q-item>
-            <q-item v-else clickable @click="pickSpell()"><q-item-section avatar><q-icon name="add" color="primary" /></q-item-section><q-item-section class="text-primary">Choose a spell</q-item-section></q-item>
+              <q-item-section side><q-btn dense flat round icon="swap_horiz" :aria-label="`Replace ${f.spells[0]}`" @click="pickSpell(0)"><q-tooltip>Replace</q-tooltip></q-btn></q-item-section></q-item>
+            <q-item v-else clickable role="button" @click="pickSpell()"><q-item-section avatar><q-icon name="add" color="primary" /></q-item-section><q-item-section class="text-primary">Choose a spell</q-item-section></q-item>
           </q-list>
         </template>
         <template v-else>
@@ -58,7 +58,7 @@ function clear() { setMagic(it.value, null); gs.attach = null }
             <template v-for="g in byRank" :key="g.r">
               <q-item-label header class="q-py-xs text-grey-5">{{ rl(g.r) }}</q-item-label>
               <q-item v-for="x in g.names" :key="x.n"><q-item-section>{{ x.n }}</q-item-section>
-                <q-item-section side><div class="row no-wrap"><q-btn dense flat round icon="swap_horiz" @click="pickSpell(x.idx)"><q-tooltip>Replace</q-tooltip></q-btn><q-btn dense flat round icon="delete" color="negative" @click="removeAt(x.idx)"><q-tooltip>Delete</q-tooltip></q-btn></div></q-item-section></q-item>
+                <q-item-section side><div class="row no-wrap"><q-btn dense flat round icon="swap_horiz" :aria-label="`Replace ${x.n}`" @click="pickSpell(x.idx)"><q-tooltip>Replace</q-tooltip></q-btn><q-btn dense flat round icon="delete" color="negative" :aria-label="`Delete ${x.n}`" @click="removeAt(x.idx)"><q-tooltip>Delete</q-tooltip></q-btn></div></q-item-section></q-item>
             </template>
             <q-item v-if="!f.spells.length"><q-item-section class="text-grey-6">No spells yet.</q-item-section></q-item>
           </q-list>

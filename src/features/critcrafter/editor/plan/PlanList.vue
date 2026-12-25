@@ -62,6 +62,8 @@ function why(s) {
   if (['unmet', 'unchecked', 'acked'].includes(a.status) && a.problems[0]) return `${a.problems[0].text}: ${a.problems[0].why}${a.problems.length > 1 ? ` (+${a.problems.length - 1})` : ''}${a.status === 'acked' ? ' · kept' : ''}`
   return ''
 }
+// What a screen reader hears for a row: the choice, its answer, its tags and the reason for its status icon.
+const say = (s) => [`${s.label}: ${slotText(s) || 'not selected'}`, ...tags(s), ro.value ? '' : why(s)].filter(Boolean).join(', ')
 function tags(s) {
   const t = []
   if (ro.value) return t // #709
@@ -73,12 +75,14 @@ function tags(s) {
   if (r) t.push(`retrained at L${r.at} from ${s.value}`)
   return t
 }
+import HitButton from '../a11y/HitButton.vue'
+import { vRoving } from '../a11y/roving.js'
 </script>
 <template>
-  <q-list dense class="ep-plan">
+  <q-list v-roving role="group" aria-label="Plan" dense class="ep-plan">
     <template v-for="lvl in visible" :key="lvl">
       <div class="q-px-sm q-pt-sm q-pb-xs">
-        <q-btn unelevated no-caps class="full-width" :color="lvl > state.level ? 'grey-10' : 'primary'" :text-color="lvl === lv.fresh ? 'amber-5' : lvl > state.level ? 'grey-5' : 'white'" :icon-right="ro ? undefined : 'chevron_right'" :label="'Level ' + lvl" @click="openLevel(lvl)">
+        <q-btn unelevated no-caps data-row class="full-width" :color="lvl > state.level ? 'grey-10' : 'primary'" :text-color="lvl === lv.fresh ? 'amber-5' : lvl > state.level ? 'grey-5' : 'white'" :icon-right="ro ? undefined : 'chevron_right'" :label="'Level ' + lvl" @click="openLevel(lvl)">
           <q-badge v-if="lvl === lv.fresh" color="amber-8" text-color="black" floating label="New" />
           <q-tooltip v-if="lvl === 1 && laidOut && blank && !state.picking && !state.petChoice" :model-value="true" no-parent-event anchor="center right" self="center left" :offset="[12, 0]" class="ep-begin bg-amber-8 text-black text-body2 text-weight-bold">Click here to begin</q-tooltip>
         </q-btn>
@@ -88,19 +92,19 @@ function tags(s) {
         <span class="row items-center no-wrap" :class="{ 'ep-struck': !state.variants[ruleOfSlot(s)] }"><q-icon :name="groupHead(s).icon" size="14px" class="q-mr-xs" />{{ groupHead(s).name }}</span>
         <span v-if="!state.variants[ruleOfSlot(s)]" class="text-grey-6 text-weight-regular q-ml-xs">· off</span>
         <q-space />
-        <q-btn v-if="!state.variants[ruleOfSlot(s)] && groupRows(s).length" flat round dense data-edit size="sm" icon="delete" color="negative" :aria-label="`Delete the dormant ${groupHead(s).name} picks at level ${lvl}`" @click.stop="deleteDormant(groupRows(s))"><q-tooltip>Delete {{ groupRows(s).length > 1 ? `these ${groupRows(s).length} dormant picks` : 'this dormant pick' }} at level {{ lvl }}</q-tooltip></q-btn>
+        <q-btn v-if="!state.variants[ruleOfSlot(s)] && groupRows(s).length" data-row flat round dense data-edit size="sm" icon="delete" color="negative" :aria-label="`Delete the dormant ${groupHead(s).name} picks at level ${lvl}`" @click.stop="deleteDormant(groupRows(s))"><q-tooltip>Delete {{ groupRows(s).length > 1 ? `these ${groupRows(s).length} dormant picks` : 'this dormant pick' }} at level {{ lvl }}</q-tooltip></q-btn>
       </div>
-      <q-item clickable v-ripple :class="[depth(s) ? 'ep-nested' : '', lvl > state.level ? 'ep-unreached' : '', lvl === lv.fresh && statusOf(s) === 'todo' ? 'ep-fresh' : '', statusOf(s) === 'dormant' ? 'ep-dormant' : '']" :data-plan-row="s.id" @click="state.picking = s.id" :style="{ ...(depth(s) ? { '--ep-depth': depth(s) } : {}), ...(rowTint(s, statusOf(s) === 'dormant') || {}) }">
+      <q-item clickable v-ripple role="group" tabindex="-1" class="ep-hitcard" :class="[depth(s) ? 'ep-nested' : '', lvl > state.level ? 'ep-unreached' : '', lvl === lv.fresh && statusOf(s) === 'todo' ? 'ep-fresh' : '', statusOf(s) === 'dormant' ? 'ep-dormant' : '']" :data-plan-row="s.id" @click="state.picking = s.id" :style="{ ...(depth(s) ? { '--ep-depth': depth(s) } : {}), ...(rowTint(s, statusOf(s) === 'dormant') || {}) }">
         <q-item-section>
           <q-item-label caption>{{ s.label }}<template v-for="t in tags(s)" :key="t"> · {{ t }}</template></q-item-label>
-          <q-item-label :style="statusOf(s) === 'dormant' ? 'text-decoration:line-through' : ''">{{ slotText(s) || 'Not selected' }}</q-item-label>
+          <q-item-label :style="statusOf(s) === 'dormant' ? 'text-decoration:line-through' : ''"><HitButton :aria-label="say(s)" style="text-decoration:inherit">{{ slotText(s) || 'Not selected' }}</HitButton></q-item-label>
           <q-item-label v-if="!ro && why(s)" caption :class="['acked', 'dormant'].includes(statusOf(s)) ? 'text-grey-6' : statusOf(s) === 'shaky' ? 'text-amber-3' : 'text-warning'" lines="2">{{ why(s) }}</q-item-label>
         </q-item-section>
         <q-item-section v-if="statusOf(s) === 'dormant' && s.value" side style="opacity:1"><q-btn flat round dense data-edit size="sm" icon="delete" color="negative" :aria-label="`Delete ${s.value}`" @click.stop="deleteDormant([s])"><q-tooltip>Delete {{ s.value }}</q-tooltip></q-btn></q-item-section>
         <q-item-section v-else side><q-icon v-if="!ro" :name="ICONS[statusOf(s)]" :color="COLORS[statusOf(s)]" size="18px" /></q-item-section>
       </q-item>
       </template>
-      <q-item v-for="r in petRows().filter((x) => x.level === lvl && (!ro || x.value))" :key="r.pet + r.key" clickable v-ripple :class="{ 'ep-unreached': lvl > state.level }" @click="openPet(r)">
+      <q-item v-for="r in petRows().filter((x) => x.level === lvl && (!ro || x.value))" :key="r.pet + r.key" clickable v-ripple role="button" :class="{ 'ep-unreached': lvl > state.level }" @click="openPet(r)">
         <q-item-section><q-item-label caption><q-icon :name="ICON[r.pet]" size="13px" :class="iconTint(r.pet)" /> {{ petName(r.pet) }} · {{ r.label.replace(/ \(.*\)$/, '') }}</q-item-label><q-item-label>{{ r.value || 'Not selected' }}</q-item-label></q-item-section>
         <q-item-section side><q-icon :name="r.kind === 'info' ? 'info' : STATUS_ICON[r.status]" :color="r.status === 'todo' ? 'warning' : r.status === 'ok' && r.kind !== 'info' ? 'positive' : 'grey-6'" size="18px" /></q-item-section>
       </q-item>

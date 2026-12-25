@@ -37,7 +37,7 @@ const remove = (name) => emit('update:modelValue', chosen.value.filter((x) => x 
   <div class="q-px-md q-pt-sm">
     <div v-for="n in info.notes" :key="n" class="text-caption text-grey-5">{{ n }}</div>
     <div class="text-subtitle2 q-mb-sm" :class="chosen.length < info.count ? 'text-warning' : 'text-positive'">{{ chosen.length }} of {{ info.count }} chosen</div>
-    <q-select ref="field" :model-value="null" :options="options" use-input autofocus outlined dense emit-value input-debounce="0" :disable="full" :label="full ? 'No picks left' : 'Add a language'" @filter="filter" @update:model-value="add">
+    <q-select ref="field" :model-value="null" :options="options" use-input :autofocus="!full" outlined dense emit-value input-debounce="0" :disable="full" :label="full ? 'No picks left' : 'Add a language'" @filter="filter" @update:model-value="add">
       <template #prepend><q-icon name="search" /></template>
       <template #option="{ opt, itemProps }">
         <q-item v-bind="itemProps" dense><q-item-section :class="{ 'text-amber-5': opt.custom }">{{ opt.label }}</q-item-section></q-item>
@@ -46,7 +46,7 @@ const remove = (name) => emit('update:modelValue', chosen.value.filter((x) => x 
     </q-select>
     <div class="row q-gutter-xs q-mt-sm">
       <q-chip v-for="n in known" :key="n" dense color="grey-9" text-color="grey-5">{{ n }}</q-chip>
-      <q-chip v-for="n in chosen" :key="n" dense removable color="primary" text-color="white" @remove="remove(n)">{{ n }}</q-chip>
+      <q-chip v-for="n in chosen" :key="n" dense removable :remove-aria-label="`Remove ${n}`" color="primary" text-color="white" @remove="remove(n)">{{ n }}</q-chip>
     </div>
   </div>
 </template>

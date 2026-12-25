@@ -266,7 +266,9 @@ export function goTo(it) {
   gs.flash = null
   setTimeout(() => {
     gs.flash = it.uid
-    document.querySelector(`[data-gear-uid="${it.uid}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    const card = document.querySelector(`[data-gear-uid="${it.uid}"]`)
+    card?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    card?.querySelector('.ep-hit')?.focus({ preventScroll: true })
     setTimeout(() => { if (gs.flash === it.uid) gs.flash = null }, 1800)
   }, 380)
 }

@@ -37,11 +37,11 @@ function go(r) { transfer(it.value, t.slot, t.idx, r.g, { swapIdx: swapWith.valu
 function stone() { toStone(it.value, t.slot, t.idx, { free: free.value }); rs.transfer = null }
 </script>
 <template>
-  <q-dialog :model-value="true" @hide="rs.transfer = null">
+  <q-dialog :aria-label="`Move ${name}`" :model-value="true" @hide="rs.transfer = null">
     <q-card class="tt-dialog-card" style="width:600px;max-width:96vw">
       <q-card-section class="row items-center no-wrap q-pb-none">
         <div class="col"><div class="text-h6">Move {{ name }}</div><div class="text-caption text-grey-5">From {{ fullName(it) }} · 10% of the rune's price ({{ money(fee(k, t.slot, value)) }}), 1 day</div></div>
-        <q-btn flat round dense icon="close" @click="rs.transfer = null"><q-tooltip>Close</q-tooltip></q-btn>
+        <q-btn flat round dense icon="close" aria-label="Close" @click="rs.transfer = null"><q-tooltip>Close</q-tooltip></q-btn>
       </q-card-section>
       <q-card-section class="row items-center q-gutter-md q-pb-none"><q-toggle v-model="free" dense label="No cost" /><q-toggle v-model="showBad" dense label="Show ineligible" /></q-card-section>
       <q-list separator class="q-mt-sm">

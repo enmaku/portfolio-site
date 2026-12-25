@@ -16,22 +16,26 @@ const groups = computed(() => [
   { key: 'loose', label: 'Carried', items: loose.value.filter((g) => !inUse(g)), dest: null },
   { key: 'stash', label: 'Not carried', items: stash(), dest: 'stash', note: state.variants.noBulk ? '' : "doesn't count toward Bulk" }, // #673: moot with No bulk tracking
 ])
+import HitButton from '../a11y/HitButton.vue'
+import { vRoving } from '../a11y/roving.js'
 </script>
 <template>
   <div>
     <div class="cc-card q-mb-sm"><GearSummary /></div>
-    <div data-edit class="row items-center q-mb-sm"><q-btn unelevated no-caps color="primary" icon="add" label="Add item" @click="gs.picker = { mode: 'buy' }" /><q-space /><span class="text-caption text-grey-6">Drag items onto a section or container to move them.</span></div>
-    <q-expansion-item v-for="gr in groups" :key="gr.key" :default-opened="gr.key !== 'stash'" dense dark class="cc-card q-mb-sm" :class="{ 'ep-drop': gs.over === gr.key }" header-class="q-px-sm"
+    <div data-edit class="row items-center q-mb-sm"><q-btn unelevated no-caps color="primary" icon="add" label="Add item" @click="gs.picker = { mode: 'buy' }" /><q-space /><span class="text-caption text-grey-6">Drag items, or use their … menu, to move them.</span></div>
+    <div v-roving role="group" aria-label="Items">
+    <q-expansion-item v-for="gr in groups" :key="gr.key" :default-opened="gr.key !== 'stash'" dense dark class="cc-card q-mb-sm" :class="{ 'ep-drop': gs.over === gr.key }" header-class="q-px-sm ep-hitcard"
       @dragover.prevent="gs.drag && (gs.over = gr.key)" @drop.prevent="dropInto(gr.dest)">
-      <template #header>
-        <q-item-section><div class="row items-center no-wrap"><q-icon v-if="gr.dest === 'stash'" name="warehouse" class="q-mr-xs text-grey-5" /><b>{{ gr.label }}</b>
+      <template #header="{ expanded }">
+        <q-item-section><div class="row items-center no-wrap"><q-icon v-if="gr.dest === 'stash'" name="warehouse" class="q-mr-xs text-grey-5" /><HitButton :aria-expanded="expanded"><b>{{ gr.label }}</b></HitButton>
           <span class="text-caption text-grey-5 q-ml-sm">{{ gr.items.length }} items{{ gr.note ? ' · ' + gr.note : '' }}</span></div></q-item-section>
-        <q-item-section v-if="gr.dest === 'stash'" side @click.stop><q-btn data-edit dense flat round size="sm" icon="add" @click="gs.picker = { mode: 'buy', into: 'stash' }"><q-tooltip>Add an item to Not carried</q-tooltip></q-btn></q-item-section>
+        <q-item-section v-if="gr.dest === 'stash'" side @click.stop @keyup.stop><q-btn data-edit dense flat round size="sm" icon="add" aria-label="Add an item to Not carried" @click="gs.picker = { mode: 'buy', into: 'stash' }"><q-tooltip>Add an item to Not carried</q-tooltip></q-btn></q-item-section>
       </template>
-      <q-list dense separator>
+      <q-list role="group" dense separator>
         <GearRow v-for="g in gr.items" :key="g.uid" :it="g" />
-        <q-item v-if="!gr.items.length"><q-item-section class="text-grey-6">Nothing here.</q-item-section></q-item>
+        <q-item v-if="!gr.items.length" role="note"><q-item-section class="text-grey-6">Nothing here.</q-item-section></q-item>
       </q-list>
     </q-expansion-item>
+    </div>
   </div>
 </template>

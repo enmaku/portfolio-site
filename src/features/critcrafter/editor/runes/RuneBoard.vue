@@ -16,6 +16,7 @@ const ps = computed(() => propStatus(props.it, state))
 const pick = (slot, idx = null) => { rs.pick = { uid: props.it.uid, slot, idx } }
 const move = (slot, idx = null) => { rs.transfer = { uid: props.it.uid, slot, idx } }
 const sh = computed(() => (k.value === 'shield' ? shieldStats(props.it) : null))
+import { vRoving } from '../a11y/roving.js'
 </script>
 <template>
   <div>
@@ -23,15 +24,15 @@ const sh = computed(() => (k.value === 'shield' ? shieldStats(props.it) : null))
     <AbpBand v-if="state.abp && k !== 'shield'" :it="it" />
     <div v-else class="row q-col-gutter-sm">
       <div v-for="[slot, label] in FUND[k]" :key="slot" class="col-6">
-        <RuneTile v-if="it.runes[slot]" :title="runeName(k, slot, it.runes[slot])" :sub="fundFx(k, slot, it.runes[slot])" color="blue-grey" :aria-label="runeName(k, slot, it.runes[slot]) + ': rune menu'">
-          <q-menu anchor="bottom left" self="top left"><q-list dense style="min-width:220px">
-            <q-item v-if="hasUpgrade(k, slot, it.runes[slot])" v-close-popup clickable @click="pick(slot)"><q-item-section avatar><q-icon name="upgrade" /></q-item-section><q-item-section>Upgrade…</q-item-section></q-item>
-            <q-item v-close-popup clickable @click="move(slot)"><q-item-section avatar><q-icon name="swap_horiz" /></q-item-section><q-item-section>Move to another item or a runestone…</q-item-section></q-item>
+        <RuneTile v-if="it.runes[slot]" :title="runeName(k, slot, it.runes[slot])" :sub="fundFx(k, slot, it.runes[slot])" color="blue-grey" :aria-label="runeName(k, slot, it.runes[slot]) + ': rune menu'" menu>
+          <q-menu anchor="bottom left" self="top left"><q-list v-roving role="none" dense style="min-width:220px">
+            <q-item v-if="hasUpgrade(k, slot, it.runes[slot])" v-close-popup role="menuitem" clickable @click="pick(slot)"><q-item-section avatar><q-icon name="upgrade" /></q-item-section><q-item-section>Upgrade…</q-item-section></q-item>
+            <q-item v-close-popup role="menuitem" clickable @click="move(slot)"><q-item-section avatar><q-icon name="swap_horiz" /></q-item-section><q-item-section>Move to another item or a runestone…</q-item-section></q-item>
             <q-separator />
-            <q-item v-close-popup clickable @click="removeRune(it, slot)"><q-item-section avatar><q-icon name="delete" color="negative" /></q-item-section><q-item-section class="text-negative">Remove</q-item-section></q-item>
+            <q-item v-close-popup role="menuitem" clickable @click="removeRune(it, slot)"><q-item-section avatar><q-icon name="delete" color="negative" /></q-item-section><q-item-section class="text-negative">Remove</q-item-section></q-item>
           </q-list></q-menu>
         </RuneTile>
-        <RuneTile v-else empty :title="'+ ' + label + ' rune'" :sub="slot === 'str' && !it.runes.pot ? 'Usually after a potency rune' : ''" @click="pick(slot)" @keyup.enter="pick(slot)" />
+        <RuneTile v-else empty :title="'+ ' + label + ' rune'" :sub="slot === 'str' && !it.runes.pot ? 'Usually after a potency rune' : ''" @click="pick(slot)" />
       </div>
     </div>
     <div v-if="sh" class="text-caption text-grey-5 q-mt-xs">Hardness {{ sh.hardness }} · HP {{ sh.maxHp }} · BT {{ sh.bt }}. Shields take only a reinforcing rune.</div>
@@ -42,8 +43,8 @@ const sh = computed(() => (k.value === 'shield' ? shieldStats(props.it) : null))
       <DormSockets v-if="n || ps.length" :it="it" />
       <div v-else class="row q-col-gutter-sm">
         <div class="col-4">
-          <RuneTile v-if="!state.abp" empty title="+ Property rune" sub="Needs a potency rune first: one slot per +1" @click="pick('pot')" @keyup.enter="pick('pot')" />
-          <RuneTile v-else empty title="No slots yet" sub="Slots come with attack or defense potency" style="cursor:default" />
+          <RuneTile v-if="!state.abp" empty title="+ Property rune" sub="Needs a potency rune first: one slot per +1" @click="pick('pot')" />
+          <RuneTile v-else empty title="No slots yet" sub="Slots come with attack or defense potency" still />
         </div>
       </div>
     </template>

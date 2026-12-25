@@ -4,11 +4,15 @@
 import { computed, ref } from 'vue'
 import { CATALOG, rl } from '../spells/spells.js'
 import { state } from '../store/index.js'
+import { usePickerKeys } from '../a11y/usePickerKeys.js'
+import { vRoving } from '../a11y/roving.js'
 import { spellsWanted } from './choices.js'
 const props = defineProps({ level: { type: Number, required: true }, modelValue: { type: Array, default: () => [] } })
 const emit = defineEmits(['update:modelValue'])
 const w = computed(() => spellsWanted(props.level))
 const q = ref(''); const showHigh = ref(false)
+const search = ref(null); const list = ref(null)
+usePickerKeys({ search, list })
 const elsewhere = computed(() => { const m = {}; for (const [L, v] of Object.entries(state.ch?.learned || {})) if (+L !== props.level) for (const n of v) m[n] = +L; for (const n of state.ch?.extraBook || []) m[n] = 'scroll'; return m })
 const pool = computed(() => CATALOG.filter((c) => c.t.includes('arcane') && c.s !== 'focus' && (props.level === 1 || c.r > 0)))
 const groups = computed(() => {
@@ -34,15 +38,15 @@ function toggle(c) {
         <span :class="picked(false) < w.spells ? 'text-warning' : 'text-positive'">Spells {{ picked(false) }} of {{ w.spells }}</span>
       </div>
       <div class="row items-center q-gutter-sm q-mt-xs no-wrap">
-        <q-input v-model="q" dense outlined clearable placeholder="Search spells" class="col"><template #prepend><q-icon name="search" /></template></q-input>
+        <q-input ref="search" v-model="q" dense outlined clearable placeholder="Search spells" aria-label="Search spells" class="col"><template #prepend><q-icon name="search" /></template></q-input>
         <q-toggle v-model="showHigh" dense label="Show higher-rank" />
       </div>
     </div>
-    <q-scroll-area class="col q-mt-xs"><div class="q-px-md q-pb-md">
+    <q-scroll-area class="col q-mt-xs"><div ref="list" v-roving role="listbox" aria-label="Spells" aria-multiselectable="true" class="q-px-md q-pb-md">
       <template v-for="g in groups" :key="g.r">
         <div class="cc-label q-mt-sm">{{ rl(g.r) }}<span v-if="g.r > w.cap" class="text-warning"> · above rank {{ w.cap }}</span></div>
-        <q-list dense>
-          <q-item v-for="c in g.items" :key="c.n" dense :clickable="!elsewhere[c.n]" @click="toggle(c)" :class="{ 'text-grey-6': elsewhere[c.n] }">
+        <q-list dense role="group" :aria-label="rl(g.r)">
+          <q-item v-for="c in g.items" :key="c.n" dense :clickable="!elsewhere[c.n]" role="option" :aria-selected="modelValue.includes(c.n)" :aria-disabled="elsewhere[c.n] ? 'true' : undefined" @click="toggle(c)" :class="{ 'text-grey-6': elsewhere[c.n] }">
             <q-item-section avatar style="min-width:32px"><q-icon :name="modelValue.includes(c.n) || elsewhere[c.n] ? 'check_box' : 'check_box_outline_blank'" :color="elsewhere[c.n] ? 'grey-7' : modelValue.includes(c.n) ? 'primary' : 'grey-5'" /></q-item-section>
             <q-item-section><q-item-label>{{ c.n }}</q-item-label><q-item-label caption>{{ c.s }} · {{ c.t.join(', ') }}</q-item-label></q-item-section>
             <q-item-section side><span v-if="elsewhere[c.n]" class="text-caption">{{ elsewhere[c.n] === 'scroll' ? 'copied from a scroll' : `learned at level ${elsewhere[c.n]}` }}</span><span v-else-if="c.r > w.cap" class="text-caption text-warning">too high for level {{ level }}</span></q-item-section>

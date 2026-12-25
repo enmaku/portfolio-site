@@ -14,6 +14,8 @@ import ActionsTab from './ActionsTab.vue'
 import DetailsTab from '../plan/DetailsTab.vue'
 import ReviewPanel from '../importing/ReviewPanel.vue'
 const props = defineProps({ tabs: { type: Array, required: true } })
+const waiting = (t) => (ro.value ? 0 : t === 'Feats' ? todos.value.length + issues.value.length : t === 'Pets' ? petTodos.value.length : 0)
+const nameOf = (t) => (waiting(t) ? `${t}, ${waiting(t)} to look at` : t)
 const tab = ref(props.tabs[0])
 // The tab header stays put and only the panel scrolls; a newly chosen tab starts at the top.
 const scroller = ref(null)
@@ -23,9 +25,8 @@ watch(() => state.refTabReq, (t) => { if (t && props.tabs.includes(t)) { tab.val
 <template>
   <div class="column no-wrap" style="height:100%">
     <q-tabs v-model="tab" dense align="left" class="col-auto q-px-sm q-pt-sm" active-color="primary" indicator-color="primary" narrow-indicator>
-      <q-tab v-for="t in tabs" :key="t" :name="t" no-caps :label="t">
-        <q-badge v-if="!ro && t === 'Feats' && (todos.length || issues.length)" color="warning" text-color="black" floating>{{ todos.length + issues.length }}</q-badge>
-        <q-badge v-if="!ro && t === 'Pets' && petTodos.length" color="warning" text-color="black" floating>{{ petTodos.length }}</q-badge>
+      <q-tab v-for="t in tabs" :key="t" :name="t" no-caps :label="t" :aria-label="nameOf(t)">
+        <q-badge v-if="waiting(t)" color="warning" text-color="black" floating>{{ waiting(t) }}</q-badge>
       </q-tab>
     </q-tabs>
     <q-separator />

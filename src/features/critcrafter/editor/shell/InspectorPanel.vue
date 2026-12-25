@@ -10,11 +10,11 @@ function dropMod() { if (diff.value?.on) matchPb(diff.value, false); else setMod
 const row = computed(() => engine.value.byKey[state.inspect])
 </script>
 <template>
-  <q-dialog :model-value="!!row" seamless position="right" @hide="state.inspect = null">
+  <q-dialog :aria-label="row ? `${row.label} breakdown` : 'Breakdown'" :model-value="!!row" seamless position="right" @hide="state.inspect = null">
     <q-card v-if="row" style="width:340px" bordered flat class="q-ma-md">
       <q-card-section class="row items-center q-pb-none">
         <div class="text-subtitle1 col">{{ row.label }} <b class="text-primary q-ml-xs"><CondNum :row="row">{{ row.value }}</CondNum></b></div>
-        <q-btn flat round dense icon="close" v-close-popup />
+        <q-btn flat round dense icon="close" aria-label="Close" v-close-popup />
       </q-card-section>
       <q-card-section class="q-pt-sm">
         <!-- #666: condition lines in red with their bonus type; a penalty that doesn't stack is struck through and not summed; situational lines are listed apart. -->

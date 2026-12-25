@@ -17,13 +17,13 @@ defineEmits(['plan'])
 <template>
   <q-header elevated>
     <q-toolbar>
-      <q-btn flat dense round icon="checklist" aria-label="Plan" @click="$emit('plan')">
+      <q-btn flat dense round icon="checklist" :aria-label="!ro && open ? `Plan, ${open} need attention` : 'Plan'" @click="$emit('plan')">
         <q-badge v-if="!ro && open" color="warning" text-color="black" floating>{{ open }}</q-badge>
         <q-tooltip>Plan</q-tooltip>
       </q-btn>
       <q-toolbar-title class="text-subtitle1">{{ charName() }} <span class="text-grey-5">· Wizard {{ state.level }}</span><q-chip v-if="ro" dense outline icon="visibility" color="grey-5" class="q-ml-sm">Read-only<q-tooltip>HP, conditions and slots you change here are gone when you close the tab.</q-tooltip></q-chip></q-toolbar-title>
-      <q-btn flat dense round icon="undo" :disable="!state.history.length" @click="undo"><q-tooltip>{{ state.history.length ? `Undo “${state.history[state.history.length - 1].label}”` : 'Nothing to undo' }}</q-tooltip></q-btn>
-      <q-btn flat dense round icon="redo" :disable="!state.future.length" @click="redo"><q-tooltip>Redo</q-tooltip></q-btn>
+      <q-btn flat dense round icon="undo" :aria-label="state.history.length ? `Undo ${state.history[state.history.length - 1].label}` : 'Undo'" :disable="!state.history.length" @click="undo"><q-tooltip>{{ state.history.length ? `Undo “${state.history[state.history.length - 1].label}”` : 'Nothing to undo' }}</q-tooltip></q-btn>
+      <q-btn flat dense round icon="redo" aria-label="Redo" :disable="!state.future.length" @click="redo"><q-tooltip>Redo</q-tooltip></q-btn>
       <q-btn flat dense no-caps icon="add" label="Add condition" class="q-mr-sm" @click="state.condPicker = { who: 'self' }" />
       <CopyButton v-if="ro" /><SaveButton v-else />
       <q-btn flat dense round icon="settings" class="q-ml-sm" aria-label="Settings" @click="state.settingsOpen = true"><q-tooltip>Settings</q-tooltip></q-btn>
