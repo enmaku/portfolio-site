@@ -18,7 +18,8 @@ function readJsonDir(dir) {
 
 /**
  * `corrections/*.json` each hold a list of corrections; `tables/*.json` each hold one table. `boundary.json`
- * holds decisions about single entries; `pathbuilder-names.json` and `renamed-ids.json` feed the alias table.
+ * holds decisions about single entries; `pathbuilder-names.json` and `renamed-ids.json` feed the alias table. `attributions.json`
+ * and `ogl-1.0a.txt` feed the licence notices.
  */
 export function readHandAuthored(dir) {
   if (!existsSync(dir)) throw new Error(`No hand-authored folder at ${dir}`)
@@ -28,6 +29,9 @@ export function readHandAuthored(dir) {
     boundary: readJsonIfAny(path.join(dir, 'boundary.json'), undefined),
     names: readJsonIfAny(path.join(dir, PATHBUILDER_NAMES), {}),
     ids: readJsonIfAny(path.join(dir, 'renamed-ids.json'), []),
+    settingNames: readJsonIfAny(path.join(dir, 'setting-names.json'), { names: [], review: {} }),
+    attributions: readJson(path.join(dir, 'attributions.json')),
+    oglText: readFileSync(path.join(dir, 'ogl-1.0a.txt'), 'utf8'),
   }
 }
 
@@ -39,6 +43,15 @@ export function readManifest(dir) {
 /** Every row of a bundle folder's files. */
 export function readEntries(dir) {
   return (readManifest(dir)?.files ?? []).flatMap((file) => readJson(path.join(dir, file.path)).entries)
+}
+
+/** The licence notices, beside the files they cover. */
+export function writeNotices(dir, notices) {
+  for (const { path: rel, content } of notices) {
+    const target = path.join(dir, rel)
+    mkdirSync(path.dirname(target), { recursive: true })
+    writeFileSync(target, content)
+  }
 }
 
 /** Category files first, then the manifest, then the files only the old manifest listed. */

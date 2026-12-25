@@ -38,3 +38,25 @@ Pathbuilder display name to entry: `label -> { type, name }`, where `name` is Fo
 ## `renamed-ids.json` (none yet)
 
 A list of `{ from, to, reason }` for entry ids that left the bundle and have a successor. Not needed for a plain rename in Foundry, which the build finds.
+
+## `attributions.json`
+
+One row per book and licence: the credit line the published notices give it. The build fails on a shipped book without a row, on a row no shipped entry uses, and on a book that starts shipping under another licence than its row says, so a changed tag is read before it ships. Never add `ORC` to a row to get past that: OGL material can't be relicensed.
+
+- `title`: Foundry's spelling. `licenses`: the tags the book's entries carry. Two editions with one title get a row each.
+- `notice`: the line from the book's own copyright notice, copied exactly.
+- `upstream`: for OGL books, the other works that book's Section 15 lists.
+- `source`: where the line was read. `review`: what the owner still has to check.
+- `foundryLists`: which of Foundry's `static/licenses` lists name the book. For the record only: Foundry's per-entry tag decides.
+
+`ogl-1.0a.txt` is sections 1 to 14 of the licence, from Foundry's `static/licenses/OpenGameLicense.md`.
+
+The run writes `orc/NOTICE.txt` and `ogl/LICENSE.txt` beside the files. The published copies are in `public/critcrafter/rules/`; `scripts/critcrafter-notices.test.mjs` fails if they are out of date.
+
+## `setting-names.json`
+
+The review of entries that name places, deities, organizations or people of Paizo's setting. `names` is the list searched for. `review` has a recommendation per entry: `keep`, `reword` or `drop`, and why. They are recommendations only: the build changes nothing because of them. After an edit, run `npm run critcrafter:setting-names`.
+
+## Licence
+
+`LICENSE.md` offers the corrections and tables under the ORC License or the Open Game License, by their tag.
