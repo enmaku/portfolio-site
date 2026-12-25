@@ -1,0 +1,44 @@
+/** Disk side of the rules bundle: reads the hand-authored layer, reads and writes bundle folders. */
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+
+const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'))
+
+function readJsonDir(dir) {
+  if (!existsSync(dir)) return []
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .sort()
+    .map((f) => readJson(path.join(dir, f)))
+}
+
+/** `corrections/*.json` each hold a list of corrections; `tables/*.json` each hold one table. */
+export function readHandAuthored(dir) {
+  if (!existsSync(dir)) throw new Error(`No hand-authored folder at ${dir}`)
+  return {
+    corrections: readJsonDir(path.join(dir, 'corrections')).flat(),
+    tables: readJsonDir(path.join(dir, 'tables')),
+  }
+}
+
+/** The manifest of a bundle folder, or null if there is none yet. */
+export function readManifest(dir) {
+  const file = path.join(dir, 'manifest.json')
+  return existsSync(file) ? readJson(file) : null
+}
+
+/** Category files first, then the manifest, then the files only the old manifest listed. */
+export function writeBundle(dir, { files, manifest }) {
+  const old = readManifest(dir)
+  for (const file of files) {
+    const target = path.join(dir, file.path)
+    mkdirSync(path.dirname(target), { recursive: true })
+    writeFileSync(target, file.content)
+  }
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(path.join(dir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
+  const current = new Set(files.map((f) => f.path))
+  for (const { path: stale } of old?.files ?? []) {
+    if (!current.has(stale)) rmSync(path.join(dir, stale), { force: true })
+  }
+}
