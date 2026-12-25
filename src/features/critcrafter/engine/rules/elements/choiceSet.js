@@ -16,6 +16,7 @@ const mentions = (value, flag) => typeof value === 'string' && value.includes(`r
 const CONFIG = {
   skills: { list: (build) => [...Object.keys(SKILLS), ...Object.keys(build.at(build.level).skills).filter(isLore)].map((id) => ({ value: id, label: skillName(id) })), skills: true },
   saves: { list: () => ['fortitude', 'reflex', 'will'].map((id) => ({ value: id, label: words(id) })) },
+  weaponGroups: { list: (build) => build.book.weaponGroups.map((id) => ({ value: id, label: words(id) })) },
   specificLore: { list: (build) => build.book.lores.map((id) => ({ value: id, label: skillName(id) })), custom: 'lore' },
 }
 
