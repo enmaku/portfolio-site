@@ -104,6 +104,6 @@ import { vRoving } from '../a11y/roving.js'
 /* On keyboard focus too, not only on hover. */
 .lp-folder:hover .lp-folder__acts, .lp-folder:has(:focus-visible) .lp-folder__acts { width: auto; padding-left: 16px; overflow: visible; opacity: 1 }
 .lp-folder:hover .lp-folder__count, .lp-folder:has(:focus-visible) .lp-folder__count { display: none }
-.lp-locked td, .lp-locked td.text-grey-5, .lp-locked td .text-grey-5 { color: rgba(255,255,255,.34) !important }
-.lp-locked td .lp-signin { color: var(--q-primary) !important }
+.lp-locked td, .lp-locked td.text-grey-5, .lp-locked td .text-grey-5 { color: rgba(255,255,255,.5) !important }
+.lp-locked td .lp-signin { color: var(--ep-slate) !important }
 </style>

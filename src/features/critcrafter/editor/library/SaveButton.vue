@@ -38,7 +38,7 @@ import { vRoving } from '../a11y/roving.js'
       <q-item clickable role="menuitemcheckbox" :aria-checked="!!auto" :disable="isNew" @click="toggleAuto">
         <q-item-section avatar><q-icon :name="symOutlinedAutorenew" /></q-item-section>
         <q-item-section>Autosave<q-item-label v-if="isNew" caption>After the first save</q-item-label></q-item-section>
-        <q-item-section side><q-toggle :model-value="!!auto" dense :disable="isNew" tabindex="-1" aria-hidden="true" style="pointer-events:none" /></q-item-section>
+        <q-item-section side inert><q-toggle :model-value="!!auto" dense :disable="isNew" /></q-item-section>
       </q-item>
     </q-list>
   </q-btn-dropdown>
