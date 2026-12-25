@@ -64,6 +64,13 @@ test('an attribution without a notice or a source fails the build', () => {
   }
 })
 
+test('an entry can carry a tag Foundry itself lists differently only with a note for the owner', () => {
+  const { attributions } = readHandAuthored(at('./critcrafter-hand-authored'))
+  const differ = attributions.filter((r) => r.foundryLists.length && !r.licenses.every((l) => r.foundryLists.includes(l)))
+  assert.deepEqual(differ.filter((r) => !r.review).map((r) => r.title), [])
+  assert.ok(differ.some((r) => r.title === 'Pathfinder Rage of Elements' && r.licenses.join() === 'OGL'))
+})
+
 const at = (rel) => fileURLToPath(new URL(rel, import.meta.url))
 const PUBLISHED = at('../public/critcrafter/rules')
 

@@ -49,6 +49,7 @@ import {
   writeBundle,
   writeNotices,
 } from './critcrafter-bundle-io.mjs'
+import { findSettingNames, unreviewed } from './critcrafter-setting-names-lib.mjs'
 import { buildNotices } from './critcrafter-notices-lib.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -235,7 +236,7 @@ async function fetchAonAliasPairs() {
 // ---- Firestore ----------------------------------------------------------------
 
 function writeRulesBundle(docs, args) {
-  const { boundary, attributions, oglText, ...handAuthored } = readHandAuthored(path.resolve(args.handAuthored ?? HAND_AUTHORED_DIR))
+  const { boundary, attributions, oglText, settingNames, ...handAuthored } = readHandAuthored(path.resolve(args.handAuthored ?? HAND_AUTHORED_DIR))
   const bundle = buildRulesBundle({
     docs,
     sha: args.sha,
@@ -253,6 +254,11 @@ function writeRulesBundle(docs, args) {
     console.log(`  ${f.path.padEnd(42)} ${String(f.entries).padStart(5)} entries ${String(Math.ceil(f.bytes / 1024)).padStart(6)} KB`)
   }
   for (const line of bundleReportLines(bundle.report)) console.log(`  ${line}`)
+  if (settingNames.names.length) {
+    const entries = readEntries(out).filter((row) => row.category !== 'alias')
+    const { missing } = unreviewed(findSettingNames(entries, settingNames.names), settingNames.review)
+    if (missing.length) console.log(`  WARNING: entries with setting names and no recommendation: ${missing.join(', ')}`)
+  }
 }
 
 async function main() {

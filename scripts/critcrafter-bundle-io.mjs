@@ -29,6 +29,7 @@ export function readHandAuthored(dir) {
     boundary: readJsonIfAny(path.join(dir, 'boundary.json'), undefined),
     names: readJsonIfAny(path.join(dir, PATHBUILDER_NAMES), {}),
     ids: readJsonIfAny(path.join(dir, 'renamed-ids.json'), []),
+    settingNames: readJsonIfAny(path.join(dir, 'setting-names.json'), { names: [], review: {} }),
     attributions: readJson(path.join(dir, 'attributions.json')),
     oglText: readFileSync(path.join(dir, 'ogl-1.0a.txt'), 'utf8'),
   }

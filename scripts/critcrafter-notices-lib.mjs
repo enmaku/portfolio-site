@@ -13,7 +13,7 @@ CritCrafter is an independent project. It is not published, endorsed or approved
 
 const orcNotice = (rows) => `RULES CONTENT UNDER THE ORC LICENSE
 
-This notice covers every file in this folder.
+This notice covers every rules file in the orc folder.
 
 ORC Notice
 
@@ -52,7 +52,7 @@ function section15(rows) {
 
 const oglNotice = (rows, oglText) => `RULES CONTENT UNDER THE OPEN GAME LICENSE
 
-This notice covers every file in this folder. The rules text and numbers in these files are Open Game Content, used and distributed under the Open Game License Version 1.0a below. Product Identity, as section 1(e) of the licence defines it, is not Open Game Content.
+This notice covers every rules file in the ogl folder. The rules text and numbers in these files are Open Game Content, used and distributed under the Open Game License Version 1.0a below. Product Identity, as section 1(e) of the licence defines it, is not Open Game Content.
 
 About these files
 

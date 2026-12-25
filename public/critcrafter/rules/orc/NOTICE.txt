@@ -1,6 +1,6 @@
 RULES CONTENT UNDER THE ORC LICENSE
 
-This notice covers every file in this folder.
+This notice covers every rules file in the orc folder.
 
 ORC Notice
 

@@ -31,7 +31,7 @@ const TABLES_LICENCE = 'https://github.com/enmaku/portfolio-site/blob/main/scrip
       <q-page class="q-pa-lg q-mx-auto" style="max-width:860px">
         <p>The rules text and numbers in the CritCrafter editor come from Pathfinder Second Edition books, under two open licences. Every book is credited below, under the licence its rules are used by.</p>
         <h2 class="text-h6 q-mb-xs">Rules data</h2>
-        <p>The rules data comes from the <a href="https://github.com/foundryvtt/pf2e" target="_blank" rel="noopener">Foundry VTT Pathfinder 2e system</a>, an open project. CritCrafter adds corrections and tables of its own, written from the books. Anyone may reuse them under the <a :href="TABLES_LICENCE" target="_blank" rel="noopener">same open licences</a>.</p>
+        <p>The rules data comes from the <a class="text-light-blue-3" href="https://github.com/foundryvtt/pf2e" target="_blank" rel="noopener">Foundry VTT Pathfinder 2e system</a>, an open project. CritCrafter adds corrections and tables of its own, written from the books. Anyone may reuse them under the <a class="text-light-blue-3" :href="TABLES_LICENCE" target="_blank" rel="noopener">same open licences</a>.</p>
         <h2 class="text-h6 q-mb-xs">Not an official product</h2>
         <p>CritCrafter is an independent project. It is not published, endorsed or approved by Paizo Inc. or Foundry Gaming LLC. Pathfinder is a registered trademark of Paizo Inc.</p>
         <p>These notices have not had a legal review yet.</p>

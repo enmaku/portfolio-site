@@ -53,6 +53,10 @@ One row per book and licence: the credit line the published notices give it. The
 
 The run writes `orc/NOTICE.txt` and `ogl/LICENSE.txt` beside the files. The published copies are in `public/critcrafter/rules/`; `scripts/critcrafter-notices.test.mjs` fails if they are out of date.
 
+## `setting-names.json`
+
+The review of entries that name places, deities, organizations or people of Paizo's setting. `names` is the list searched for. `review` has a recommendation per entry: `keep`, `reword` or `drop`, and why. They are recommendations only: the build changes nothing because of them. After an edit, run `npm run critcrafter:setting-names`.
+
 ## Licence
 
 `LICENSE.md` offers the corrections and tables under the ORC License or the Open Game License, by their tag.
