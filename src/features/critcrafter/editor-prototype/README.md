@@ -280,7 +280,7 @@ answered).
 5. **Name and details are the first step of level 1** ("Name and details": name, player, pronouns, age, height, weight,
    deity when it is not a class choice, ethnicity, nationality, birthplace, appearance, personality, notes). Only the name
    is needed for the step to count as done. The Details tab shows them read-only and says where they are edited.
-6. **Needs attention is one short line per flagged row** (icon, pick, level). A click scrolls the planner to the row and
+6. **Needs attention is one short line per flagged row** (icon, pick, level). *Since #698 a click opens the choice's dialog directly; the scroll and flash described here are gone.* A click scrolls the planner to the row and
    flashes it with the same animation as the Gear tab's jump to Weapons (`ep-flash`), in the row's severity colour
    (warning yellow, amber for a pick that leans on a flagged one, red for an error). The reason, repairs and Keep it are
    on the row and in its step dialog.
@@ -554,6 +554,36 @@ rejected too; it is in the first commit of branch `prototype/critcrafter-account
 - **Signing out** with unsaved changes in a cloud character asks: Save and sign out, Don't save, Cancel.
 - **Account dialog:** identity, Sign out, Delete my cloud characters (keeps the account and browser characters), Delete my account (names
   Time Tracker and Game Manager; confirmed with Google or the password).
+
+## Import, re-import and restoring a backup (decided, #698: take B, the report in the planner)
+
+Code in `../import-prototype/`. `?imp=A|C` still shows the rejected takes (dialogs; a compare page), and
+`?use=2|3` the rejected ways to match a number. The floating bar's canned ids and files are demo only: nothing is fetched or parsed.
+
+- **Starting:** Import from Pathbuilder opens a popover that takes an id or a link, with the viewer's recent ids. Import from disk,
+  or dropping a file anywhere on the page, takes Pathbuilder JSON, a CritCrafter file or a backup. Errors show in the popover.
+- **Asked first, only when it applies:** you already have this character (Cancel, Replace mine, or **Import as new**, the main button),
+  and whether to copy the pet choices made in the viewer (on by default). Replacing drops the CritCrafter edits and keeps the folder,
+  viewer link and table state.
+- **Matching:** the Pathbuilder id is stored privately with the saved character, never in an exported file. A Pathbuilder file has
+  no id, so it matches by name. (The prototype only matches names.) The original export is not kept; import again if it's needed.
+- **From the import (n)** is a section at the top of the planner, in groups: **Enter again** (Pathbuilder's version was illegal),
+  **Numbers that differ**, **Not chosen** (left open by Pathbuilder, pets included), **Guessed**, **Unsupported** (gear included).
+  A row opens that choice's dialog, the stat's detail dialog, or the tab that holds it; nothing scrolls or flashes. Needs attention
+  rows now do the same (this replaces #669's scroll and flash).
+- **Settling a row:** Enter again and Not chosen must be filled in. The rest are accepted, one by one or with Accept all. Settled rows
+  stay with a green check, so any of them can still be changed or taken back.
+- **A number that differs** has a switch, "20 CritCrafter | 21 Pathbuilder". Pathbuilder's number is reached with a custom modifier,
+  spelled out under the switch and labelled "to match Pathbuilder" in the stat's detail dialog, where a trash can removes it. Going back
+  restores the user's own earlier modifier. While an Enter again choice is missing the switches are locked, and an amber note says why.
+- **Finish import** saves. It and the save button are locked, with the number left, until every row is settled and Needs attention is
+  empty, so a finished import has no yellow on it. A new character then asks where to save; a replaced one saves in its place. Autosave
+  waits for that first save. Leaving earlier offers Cancel or Discard import: an unfinished import isn't stored anywhere.
+- **CritCrafter files** have no report and are never locked: they ask where to save as soon as they open.
+- **After saving** the section goes away; the Details tab reopens it.
+- **Restoring a backup** adds characters, skips identical ones and never replaces everything. For one that differs it asks Keep both
+  (the default), Keep mine or Use backup's, and it asks whether to restore to this browser or the cloud.
+- **Unsupported is blue everywhere** (it was yellow on some gear and casters). Yellow means something needs the user.
 
 ## Still open (not decided by this prototype)
 
