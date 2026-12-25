@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generatedAt": "2026-01-01T00:00:00.000Z",
   "corpus": {
-    "sha": "a70593f7d52ba6357c3bdc05c09dcb9d4f2765dc"
+    "sha": "909e0d084efa09a58c66da24c75f85d2fcc7ced1"
   },
   "warnings": [],
   "header": {
@@ -3755,7 +3755,7 @@
             "cost": null,
             "level": 2,
             "rules": {
-              "html": "<p>You become trained in your choice of Diplomacy or Intimidation; if you are already trained in both of these skills, you become trained in a skill of your choice. You also gain your choice of the <a data-ref=\"Compendium.pf2e.feats-srd.Item.Group Impression\">Group Impression</a> or the <a data-ref=\"Compendium.pf2e.feats-srd.Item.Group Coercion\">Group Coercion</a> skill feat. If you already have both of these skill feats, you gain another 1st-level skill feat for which you qualify.</p>\n<p>You also gain the assistance of a dedicated follower, who has agreed to accompany you on your journeys. They have the minion trait and begin as a novice follower.</p><hr><p><strong>Special</strong> Once you have a follower, you can never take a feat or class feature that grants an animal companion or another companion that prevents you from having an animal companion.</p>",
+              "html": "<p>You become trained in your choice of Diplomacy or Intimidation; if you are already trained in both of these skills, you become trained in a skill of your choice. You also gain your choice of the <a data-ref=\"Compendium.pf2e.feats-srd.Item.Group Impression\">Group Impression</a> or the <a data-ref=\"Compendium.pf2e.feats-srd.Item.Group Coercion\">Group Coercion</a> skill feat. If you already have both of these skill feats, you gain another 1st-level skill feat for which you qualify.</p>\n<p>You also gain the assistance of a dedicated follower, who has agreed to accompany you on your journeys. They have the minion trait and begin as a novice follower.</p><hr><p><strong>Special</strong> Once you have a follower, you can never take a feat or class feature that grants an animal companion or another companion that prevents you from having an animal companion.</p>\n<p><a data-ref=\"Compendium.pf2e.journals.JournalEntry.vx5FGEG34AxI2dow.JournalEntryPage.S1fjneSam9WpN44R\">Captain</a></p>",
               "license": "ORC",
               "remaster": true,
               "source": "Pathfinder Battlecry!"

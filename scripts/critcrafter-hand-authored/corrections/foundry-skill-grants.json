@@ -1,0 +1,32 @@
+[
+  {
+    "id": "background:gladiator",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Pathfinder Player Core, Gladiator background: \"trained in the Performance skill and the Gladiatorial Lore skill\"",
+    "reason": "Foundry spells the trained Lore \"Gladatorial Lore\" (#690, section 5).",
+    "changes": [
+      {
+        "path": "/system/trainedSkills/lore/0",
+        "from": "Gladatorial Lore",
+        "to": "Gladiatorial Lore"
+      }
+    ]
+  },
+  {
+    "id": "feat:marshal-dedication",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Marshal Dedication: \"Choose Diplomacy or Intimidation. You become trained in that skill\"",
+    "reason": "Foundry's choice value is misspelled, so it never matches the rule element that trains Intimidation (#690, section 5).",
+    "changes": [
+      {
+        "path": "/system/rules/1/choices/2/value",
+        "from": "imtimidation-trained",
+        "to": "intimidation-trained"
+      }
+    ]
+  }
+]
