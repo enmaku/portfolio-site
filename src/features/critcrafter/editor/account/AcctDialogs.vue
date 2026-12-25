@@ -1,0 +1,44 @@
+<script setup>
+// #697: confirm your email, sign out with unsaved changes, move to cloud, the two deletions.
+import { computed, ref, watch } from 'vue'
+import { acct, verified, signOut, deleteCloudChars, cloudChars, browserChars } from './account.js'
+import { lib, nav, save, unfinished } from '../library/library.js'
+import { charName } from '../plan/choices.js'
+import MoveList from './MoveList.vue'
+const kind = computed(() => acct.dlg?.kind)
+const close = () => { acct.dlg = null; acct.then = null }
+const pw = ref(''); const reauthed = ref(false)
+watch(kind, () => { pw.value = ''; reauthed.value = false })
+function saveAndOut() { acct.dlg = null; if (nav.cloudDown()) { save(); return } save(); setTimeout(signOut, 1300) }
+function delChars() { const n = deleteCloudChars(); nav.notify(`Deleted ${n} cloud character${n === 1 ? '' : 's'}`) }
+function delAccount() { deleteCloudChars(); signOut(); nav.notify('Account deleted') }
+</script>
+<template>
+  <q-dialog :model-value="kind === 'verify'" @update:model-value="close"><q-card v-if="acct.user" class="tt-dialog-card" style="width:440px">
+    <q-card-section class="row items-center"><div class="text-h6">Confirm your email</div><q-space /><q-btn flat round dense icon="close" aria-label="Close" @click="close" /></q-card-section>
+    <q-card-section class="q-pt-none">We sent a link to {{ acct.user.email }}. Open it to start saving to the cloud. Until then, characters save in this browser.</q-card-section>
+    <q-card-actions align="right"><q-btn flat no-caps label="Send again" @click="nav.notify('Sent again')" /><q-btn unelevated no-caps color="primary" label="I've confirmed" @click="verified" /></q-card-actions></q-card></q-dialog>
+
+  <q-dialog :model-value="kind === 'signout'" @update:model-value="close"><q-card class="tt-dialog-card" style="width:460px">
+    <q-card-section class="text-h6">{{ unfinished ? `Discard the import of “${charName()}”?` : `Save “${charName()}” before signing out?` }}</q-card-section>
+    <q-card-section class="q-pt-none">{{ unfinished ? 'It isn\'t finished, so it can\'t be saved yet. Signing out closes it and the import is lost.' : 'It has changes that aren\'t in the cloud. Signing out closes it.' }}</q-card-section>
+    <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /><q-btn flat no-caps color="negative" :label="unfinished ? 'Discard and sign out' : 'Don\'t save'" @click="signOut" /><q-btn v-if="!unfinished" unelevated no-caps color="primary" label="Save and sign out" :loading="lib.saving" @click="saveAndOut" /></q-card-actions></q-card></q-dialog>
+
+  <q-dialog :model-value="kind === 'move'" @update:model-value="close"><q-card class="tt-dialog-card" style="width:480px">
+    <q-card-section class="row items-center"><div class="text-h6">Move to the cloud</div><q-space /><q-btn flat round dense icon="close" aria-label="Close" @click="close" /></q-card-section>
+    <q-card-section class="q-pt-none"><MoveList /></q-card-section></q-card></q-dialog>
+
+  <q-dialog :model-value="kind === 'delChars'" @update:model-value="close"><q-card class="tt-dialog-card" style="width:460px">
+    <q-card-section class="text-h6">Delete {{ cloudChars.length }} cloud characters?</q-card-section>
+    <q-card-section class="q-pt-none">They are deleted for good, on every device, and their viewer links stop working. {{ browserChars.length }} saved in this browser stay, and so does your account.</q-card-section>
+    <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /><q-btn unelevated no-caps color="negative" icon="delete" label="Delete characters" @click="delChars" /></q-card-actions></q-card></q-dialog>
+
+  <q-dialog :model-value="kind === 'delAccount'" @update:model-value="close"><q-card v-if="acct.user" class="tt-dialog-card" style="width:480px">
+    <q-card-section class="text-h6">Delete your account?</q-card-section>
+    <q-card-section class="q-pt-none">This account is shared by every project on this site. Deleting it deletes, for good:
+      <ul class="q-my-sm"><li>{{ cloudChars.length }} CritCrafter cloud characters and their viewer links</li><li>Everything in Time Tracker, including shared invoices</li><li>Everything in Game Manager</li></ul>
+      Characters saved in this browser stay.
+      <div class="q-mt-md"><q-btn v-if="acct.user.provider === 'google'" outline no-caps :disable="reauthed" :icon="reauthed ? 'check' : 'img:https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg'" :label="reauthed ? 'Confirmed with Google' : 'Confirm with Google'" @click="reauthed = true" /><q-input v-else v-model="pw" data-protonpass-ignore="true" data-1p-ignore data-lpignore="true" dense outlined type="password" label="Your password" autocomplete="current-password" /></div>
+    </q-card-section>
+    <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /><q-btn unelevated no-caps color="negative" icon="delete" label="Delete account" :disable="!reauthed && !pw" @click="delAccount" /></q-card-actions></q-card></q-dialog>
+</template>

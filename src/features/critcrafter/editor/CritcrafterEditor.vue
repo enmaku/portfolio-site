@@ -1,0 +1,31 @@
+<script setup>
+// The CritCrafter editor: the tab strip, and under it the Library, a character, or why a viewer link shows nothing.
+import { onBeforeUnmount } from 'vue'
+import '../components/critcrafter.css'
+import './editor.css'
+import './viewerLink/view.css'
+import { problem } from './viewerLink/view.js'
+import { startWatchers } from './session/watchers.js'
+import { useOpenCharacter } from './session/useOpenCharacter.js'
+import { useEditorKeys } from './session/useEditorKeys.js'
+import TabStrip from './library/TabStrip.vue'
+import LibraryPage from './library/LibraryPage.vue'
+import ViewProblem from './viewerLink/ViewProblem.vue'
+import EditorLayout from './shell/EditorLayout.vue'
+import EditorDialogs from './EditorDialogs.vue'
+
+onBeforeUnmount(startWatchers())
+const { showEditor, loads } = useOpenCharacter()
+useEditorKeys()
+</script>
+<template>
+  <div class="column no-wrap" style="height:100vh">
+    <TabStrip />
+    <div class="col relative-position">
+      <ViewProblem v-if="problem" />
+      <EditorLayout v-else-if="showEditor" :key="loads" />
+      <LibraryPage v-else />
+    </div>
+    <EditorDialogs />
+  </div>
+</template>
