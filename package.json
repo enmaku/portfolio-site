@@ -26,6 +26,7 @@
     "bgg:ranks:upload-index": "node ./scripts/bgg-upload-catalog-search-index.mjs",
     "bgg:ranks:sync": "node ./scripts/bgg-sync-catalog-search-index.mjs",
     "critcrafter:ingest": "node ./scripts/critcrafter-ingest.mjs",
+    "critcrafter:bundle": "node ./scripts/critcrafter-ingest.mjs --bundle-out public/critcrafter/rules",
     "critcrafter:pets-extract": "node ./scripts/critcrafter-pets-extract.mjs",
     "bgg-update": "node ./scripts/bgg-sync-catalog-search-index.mjs",
     "check:world-builder-file-size": "node ./world-builder/scripts/checkFileSizeBudget.mjs",
