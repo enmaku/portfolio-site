@@ -34,11 +34,11 @@ export class Session {
 
   /**
    * Do an action. One that changes nothing adds no history entry.
-   * @returns {{ changed: boolean, label: string, flagged: string[], removed: string[] }} `flagged`: slots now in trouble that weren't;
-   *   `removed`: slots that are gone.
+   * @returns {{ changed: boolean, label: string, flagged: string[], removed: string[], putAway?: { uid: string, lowered: boolean }[] }} `flagged`: slots now in trouble that weren't;
+   *   `removed`: slots that are gone; `putAway`: what had to leave the hands.
    */
   apply(action) {
-    const { character, label } = this.#run(this.#present, action)
+    const { character, label, ...more } = this.#run(this.#present, action)
     if (character === this.#present) return { changed: false, label: '', flagged: [], removed: [] }
     const before = this.view.plan
     if (this.#walk) this.#walk.labels.push(label)
@@ -47,7 +47,7 @@ export class Session {
     const was = new Map(before.map((s) => [s.id, s.status]))
     const now = new Map(this.view.plan.map((s) => [s.id, s.status]))
     return {
-      changed: true, label, flagged: [...now].filter(([id, st]) => BAD.has(st) && !BAD.has(was.get(id))).map(([id]) => id), removed: [...was.keys()].filter((id) => !now.has(id)),
+      ...more, changed: true, label, flagged: [...now].filter(([id, st]) => BAD.has(st) && !BAD.has(was.get(id))).map(([id]) => id), removed: [...was.keys()].filter((id) => !now.has(id)),
     }
   }
 

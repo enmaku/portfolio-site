@@ -6,6 +6,7 @@ import { ATTACKS, DEFENSES } from './numbers/actor.js'
 import { itemRank } from './numbers/itemRank.js'
 import { statsOf } from './numbers/stats/index.js'
 import { answerOf, withSlot, splitChoice } from './character.js'
+import { handsInUse, MAX_HANDS } from './gear/inventory.js'
 import { planOf } from './plan.js'
 
 export class View {
@@ -34,6 +35,10 @@ export class View {
       unmodelled: [...build.unmodelled, ...actor.skipped].map((x) => ({ id: x.entry.id, name: x.entry.name, key: x.key })),
     })
   }
+
+  /** Everything the character owns, in its order: see gear/inventory.js. */
+  get gear() { return this.build.gear }
+  get hands() { return { used: handsInUse(this.gear), max: MAX_HANDS } }
 
   /** The proficiency with a weapon or armor, by its entry id: { rank, from }. Better than its category's where a class or feat says so. */
   rankWith(id) { return itemRank(this.build.at(this.level), this.book, this.book.get(id)) }
