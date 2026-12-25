@@ -22,6 +22,10 @@ export function checkManifest(manifest) {
   return manifest
 }
 
+/** Is this parsed content the file the manifest lists? Its hash is the loader's business. */
+export const isListedFile = (file, content) =>
+  content?.license === file.license && content.category === file.category && content.entries?.length === file.entries
+
 const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
 
 /**
@@ -35,9 +39,7 @@ export function assembleBundle(manifest, contentOf) {
   const aliases = []
   for (const file of manifest.files) {
     const content = contentOf(file.path)
-    if (content?.license !== file.license || content.category !== file.category || content.entries?.length !== file.entries) {
-      throw new Error(`${file.path} is not the file the manifest lists`)
-    }
+    if (!isListedFile(file, content)) throw new Error(`${file.path} is not the file the manifest lists`)
     const list = file.category === 'alias' ? aliases : entries
     for (const row of content.entries) list.push(row)
   }
