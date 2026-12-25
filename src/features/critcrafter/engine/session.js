@@ -1,6 +1,7 @@
 // An open character: the present, its history, and what is derived from it.
 import { ACTIONS } from './actions/index.js'
 import { View } from './view.js'
+import { writeDocument } from './document/write.js'
 
 const BAD = new Set(['unmet', 'unchecked', 'orphan-empty'])
 const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b)
@@ -8,8 +9,19 @@ const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b)
 export class Session {
   #book; #views = new WeakMap(); #walk = null
   #present; #past = []; #future = []
+  #envelope // what a document holds beside the character: { id, createdAt, extensions, import }
 
-  constructor(book, character) { this.#book = book; this.#present = character }
+  constructor(book, character, envelope = {}) { this.#book = book; this.#present = character; this.#envelope = envelope }
+
+  /**
+   * The character as a document to save. `now` is the time (ISO 8601). The first write needs an `id` (a UUID); a later one without it
+   * keeps it. Writing under another id makes this session that new character, created now. The history stays.
+   */
+  write({ id = this.#envelope.id, now }) {
+    if (!id || !now) throw new Error('A document needs an id and the time')
+    if (id !== this.#envelope.id || !this.#envelope.createdAt) this.#envelope = { ...this.#envelope, id, createdAt: now }
+    return writeDocument(this.view, this.#envelope, now)
+  }
 
   /** The character as it is: { level, sheet, plan, slot(id), choice(id) }. */
   get view() { return this.#viewOf(this.#present) }

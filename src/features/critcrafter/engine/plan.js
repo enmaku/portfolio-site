@@ -1,13 +1,14 @@
 // The plan: every slot with its answer and its status, in the order the choices are made.
 import { KINDS } from './build/kinds/index.js'
-import { answerOf } from './character.js'
+import { answerOf, splitChoice } from './character.js'
 import { omit } from './omit.js'
+import { words } from './text/labels.js'
 
 /**
  * status: 'todo' nothing (or not enough) chosen · 'ok' · 'unmet' something is against the rules · 'unchecked' a prerequisite the
- * engine can't check · 'acked' the user accepted either · 'dormant' its variant rule is off · 'orphan-empty' · 'unsupported'
+ * engine can't check · 'acked' the user accepted either · 'unresolved' the rules bundle doesn't have the entry · 'dormant' its variant rule is off · 'orphan-empty' · 'unsupported'
  * @typedef {{ id: string, level: number, kind: string, category?: string, label: string, value: any, text: string, status: string,
- *   problems: { ok: false|null, text: string, why: string }[], grantedBy?: string, variant?: string, dormant?: boolean, orphan?: boolean, imported?: any }} PlanSlot
+ *   problems: { code: string, ok: false|null, text: string, why: string }[], grantedBy?: string, variant?: string, dormant?: boolean, orphan?: boolean, imported?: any }} PlanSlot
  */
 export function planOf(build) {
   const { character } = build
@@ -17,17 +18,22 @@ export function planOf(build) {
     if (!isOrphan(build, id, stored)) continue
     const at = out.findIndex((s) => s.level > stored.level)
     const by = stored.grantedBy
-    const problem = { ok: false, text: 'Slot no longer granted', why: by ? `what granted it (${KINDS.pick.text({ build, value: answerOf(character, by) }) || by}) doesn't give it now` : "the character's class or level plan doesn't have it now", remove: true }
+    const problem = { code: 'orphaned', ok: false, text: 'Slot no longer granted', why: by ? `what granted it (${KINDS.pick.text({ build, value: answerOf(character, by) }) || by}) doesn't give it now` : "the character's class or level plan doesn't have it now", remove: true }
     out.splice(at < 0 ? out.length : at, 0, {
-      id, level: stored.level, kind: stored.kind, category: stored.category || null, label: stored.label || 'Feat', grantedBy: by, imported: stored.imported,
-      value: stored.value, text: KINDS.feat.text({ build, value: stored.value }), orphan: true, problems: [problem], status: stored.acknowledged === keyOf([problem]) ? 'acked' : 'unmet',
+      id, level: stored.level, kind: stored.kind, category: stored.category || null, label: stored.category ? `${words(stored.category)} feat` : 'Feat', grantedBy: by, imported: stored.imported,
+      value: stored.value, text: KINDS.feat.text({ build, value: stored.value }), orphan: true, problems: [problem], status: accepted(build.character, id, [problem]) ? 'acked' : 'unmet',
     })
   }
   return out
 }
 
 export const isOrphan = (build, id, stored) => stored.kind === 'feat' && !!stored.value && !build.bySlot.has(id)
-export const keyOf = (problems) => problems.map((p) => `${p.text}: ${p.why}`).join('|')
+/** Problems by code, as a slot's record keeps the accepted ones. Those of a choice inside an entry are kept with the entry, by its flag. */
+export const codesOf = (id, problems) => { const inner = splitChoice(id); return problems.map((p) => (inner ? `#${inner.flag}:` : '') + p.code) }
+function accepted(character, id, problems) {
+  const kept = character.slots[splitChoice(id)?.home || id]?.acknowledged || []
+  return codesOf(id, problems).every((code) => kept.includes(code))
+}
 
 function view(build, slot) {
   const value = answerOf(build.character, slot.id)
@@ -41,7 +47,8 @@ function view(build, slot) {
   if (out.status !== 'ok' && out.status !== 'todo') return out
   out.problems = value === undefined ? [] : kind.problems?.(ctx) || []
   if (!out.problems.length) return out
-  if (stored?.acknowledged && stored.acknowledged === keyOf(out.problems)) out.status = out.status === 'todo' ? 'todo' : 'acked'
+  if (out.problems.some((p) => p.code === 'unresolved')) out.status = 'unresolved'
+  else if (accepted(build.character, slot.id, out.problems)) out.status = out.status === 'todo' ? 'todo' : 'acked'
   else out.status = out.problems.some((p) => p.ok === false) ? 'unmet' : out.status === 'todo' ? 'todo' : 'unchecked'
   return out
 }

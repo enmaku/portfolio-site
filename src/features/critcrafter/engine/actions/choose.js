@@ -18,7 +18,7 @@ function put(character, slot, value) {
   const inner = splitChoice(slot.id)
   if (!inner) {
     return withSlot(character, slot.id, value === undefined ? null
-      : { level: slot.level, kind: slot.kind, value, ...(slot.grantedBy ? { grantedBy: slot.grantedBy } : {}), ...(slot.kind === 'feat' ? { label: slot.label, category: slot.category } : {}) })
+      : { level: slot.level, kind: slot.kind, value, ...(slot.grantedBy ? { grantedBy: slot.grantedBy } : {}), ...(slot.kind === 'feat' && slot.category ? { category: slot.category } : {}) })
   }
   // Inside an entry: kept with the entry. One that wasn't picked (a class feature) gets a record to hold the answer.
   const ref = refOf(character, inner.home) || { id: slot.inst.entry.id, name: slot.inst.entry.name }
@@ -27,7 +27,8 @@ function put(character, slot, value) {
   else selections[inner.flag] = value
   const bare = omit(ref, 'selections')
   const kept = Object.keys(selections).length ? { ...bare, selections } : bare
-  const stored = character.slots[inner.home] || { level: slot.level, kind: 'pick', granted: true }
-  if (stored.granted && !kept.selections) return withSlot(character, inner.home, null)
-  return withSlot(character, inner.home, { ...omit(stored, 'acknowledged', 'imported'), value: kept })
+  const stored = character.slots[inner.home] || { level: slot.level, kind: 'granted' }
+  const acknowledged = stored.acknowledged?.filter((code) => !code.startsWith(`#${inner.flag}:`)) // a new answer, so nothing is accepted about it
+  if (stored.kind === 'granted' && !kept.selections) return withSlot(character, inner.home, null)
+  return withSlot(character, inner.home, { ...omit(stored, 'acknowledged', 'imported'), value: kept, ...(acknowledged?.length ? { acknowledged } : {}) })
 }

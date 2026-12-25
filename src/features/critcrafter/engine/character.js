@@ -1,9 +1,14 @@
 // The character as the engine holds it: the choices of the native format, nothing derived. Never changed in place: every
 // helper returns a new character, so an undo step is just the one before.
-//   slots: { [slotId]: { level, kind, value, acknowledged?, imported?, grantedBy? } }, only filled ones.
+//   slots: { [slotId]: { level, kind, value, category?, grantedBy?, acknowledged?, imported? } }, only filled ones. `kind` 'granted' holds the
+//   choices inside an entry that came by itself. `acknowledged`: codes of the problems the user accepted (plan.js).
 //   A picked entry's value is a ref { id, name, selections? }; selections holds the choices inside it by flag.
 
-export const blankCharacter = () => ({ name: '', details: {}, level: 1, variants: {}, slots: {}, modifiers: [] })
+export const blankCharacter = () => ({
+  name: '', details: {}, level: 1, variants: {}, slots: {}, modifiers: [],
+  // As in the format. Tickets that bring rules for one of them change it through actions; until then it only passes through.
+  spellcasting: { sources: [] }, inventory: { items: [], money: { pp: 0, gp: 0, sp: 0, cp: 0 } }, pets: [], baselines: [],
+})
 
 export const valueOf = (character, slotId) => character.slots[slotId]?.value
 export const refOf = (character, slotId) => {

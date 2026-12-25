@@ -33,6 +33,13 @@ export class View {
     })
   }
 
+  /** Refs whose id the rules bundle doesn't have, kept as they are: [{ id, name, slot? }], `slot` for a choice of the plan. */
+  get unresolved() {
+    const { character: c, book } = this
+    return [...this.plan.map((s) => s.id).concat(Object.keys(c.slots)).filter((id, i, all) => c.slots[id] && all.indexOf(id) === i).flatMap((slot) => book.missingIn(c.slots[slot].value).map((x) => ({ ...x, slot }))),
+      ...book.missingIn([c.spellcasting, c.inventory, c.pets])]
+  }
+
   /** @returns {import('./plan.js').PlanSlot[]} */
   get plan() { return (this.#plan ??= planOf(this.build)) }
   slot(id) { return this.plan.find((s) => s.id === id) || null }

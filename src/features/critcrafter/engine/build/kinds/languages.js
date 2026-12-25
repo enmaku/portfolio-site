@@ -28,7 +28,7 @@ export default {
   filled({ build, slot, value }) { return !!ancestryOf(build) && (value || []).length >= countOf(build, slot) },
   problems({ build, slot, value }) {
     const n = countOf(build, slot)
-    return (value || []).length > n ? [{ ok: false, text: 'Too many languages', why: `${value.length} chosen, ${n} to choose` }] : []
+    return (value || []).length > n ? [{ code: 'too-many', ok: false, text: 'Too many languages', why: `${value.length} chosen, ${n} to choose` }] : []
   },
   choice({ build, slot, value, without }) {
     const known = knownLanguages(without, slot.level)
