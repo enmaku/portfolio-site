@@ -7,7 +7,7 @@ import { reactive, computed } from 'vue'
 import { state, engine, slotText, commit, setPick, petName } from '../editor-prototype/store.js'
 import { statusOf, open as openSlots, flagged } from '../levelup-prototype/build.js'
 import { choicesFor, openChoice, petTodos } from '../pets-prototype/pets.js'
-import { lib, nav, current, guard, draftFrom, addEntry, freeName, move } from '../library-prototype/library.js'
+import { lib, nav, current, guard, draftFrom, addEntry, freeName, move, save } from '../library-prototype/library.js'
 import { parsePathbuilderId } from '../viewer/pathbuilderId.js'
 
 export const TAKES = { A: 'Dialogs', B: 'In the planner', C: 'Compare page' }
@@ -86,8 +86,17 @@ export function finish(src, { replace = null, pets = false } = {}) {
     if (replace) { const c = lib.chars.find((x) => x.id === replace); c.rep = rep; c.preset = 'import'; lib.dirty = true; imp.nonce++; nav.open(replace) }
     else { lib.draft = draftFrom({ name: byName(src.name) ? freeName(src.name) : src.name, preset: 'import', rep }); lib.dirty = true; imp.nonce++; nav.open('new') }
     imp.report = !!rep && imp.take !== 'B'
-    if (!rep) nav.notify(`Opened “${src.name}”`)
+    // A CritCrafter file has nothing to settle, so it goes straight to the same ending as a finished Pathbuilder import.
+    if (!rep) setTimeout(finishSave, 600)
   })
+}
+
+// The import is finished but nothing is stored yet. A new character asks where to save; one that replaced yours already has a place, so
+// with Autosave on it just saves there.
+export function finishSave() {
+  if (!lib.dirty) return
+  if (lib.openId === 'new') lib.dlg = { kind: 'firstSave', imported: true }
+  else if (current.value?.autosave) { save(); nav.notify(`Replaced “${current.value.name}”`) }
 }
 
 /* ---------- the report ---------- */
@@ -209,4 +218,5 @@ export function doRestore() {
   if (imp.restore.where !== 'cloud' || nav.cloudGate(go, 'Sign in to restore to the cloud.')) go()
 }
 nav.importStart = openStart
+nav.unfinished = () => (imp.take === 'B' && rep.value && !rep.value.finished ? Math.max(1, left.value + flagged.value.length) : 0)
 nav.importFile = readFile

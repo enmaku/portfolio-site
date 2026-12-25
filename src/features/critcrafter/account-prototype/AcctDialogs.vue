@@ -2,7 +2,7 @@
 // PROTOTYPE (#697). Dialogs every take shares: confirm your email, sign out with unsaved changes, move to cloud, the two deletions.
 import { computed, ref, watch } from 'vue'
 import { acct, verified, signOut, deleteCloudChars, cloudChars, browserChars } from './account.js'
-import { lib, nav, save } from '../library-prototype/library.js'
+import { lib, nav, save, unfinished } from '../library-prototype/library.js'
 import { charName } from '../choices-prototype/choices.js'
 import MoveList from './MoveList.vue'
 const kind = computed(() => acct.dlg?.kind)
@@ -20,9 +20,9 @@ function delAccount() { deleteCloudChars(); signOut(); nav.notify('Account delet
     <q-card-actions align="right"><q-btn flat no-caps label="Send again" @click="nav.notify('Sent again')" /><q-btn unelevated no-caps color="primary" label="I've confirmed" @click="verified" /></q-card-actions></q-card></q-dialog>
 
   <q-dialog :model-value="kind === 'signout'" @update:model-value="close"><q-card class="tt-dialog-card" style="width:460px">
-    <q-card-section class="text-h6">Save “{{ charName() }}” before signing out?</q-card-section>
-    <q-card-section class="q-pt-none">It has changes that aren't in the cloud. Signing out closes it.</q-card-section>
-    <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /><q-btn flat no-caps color="negative" label="Don't save" @click="signOut" /><q-btn unelevated no-caps color="primary" label="Save and sign out" :loading="lib.saving" @click="saveAndOut" /></q-card-actions></q-card></q-dialog>
+    <q-card-section class="text-h6">{{ unfinished ? `Discard the import of “${charName()}”?` : `Save “${charName()}” before signing out?` }}</q-card-section>
+    <q-card-section class="q-pt-none">{{ unfinished ? 'It isn\'t finished, so it can\'t be saved yet. Signing out closes it and the import is lost.' : 'It has changes that aren\'t in the cloud. Signing out closes it.' }}</q-card-section>
+    <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /><q-btn flat no-caps color="negative" :label="unfinished ? 'Discard and sign out' : 'Don\'t save'" @click="signOut" /><q-btn v-if="!unfinished" unelevated no-caps color="primary" label="Save and sign out" :loading="lib.saving" @click="saveAndOut" /></q-card-actions></q-card></q-dialog>
 
   <q-dialog :model-value="kind === 'move'" @update:model-value="close"><q-card class="tt-dialog-card" style="width:480px">
     <q-card-section class="row items-center"><div class="text-h6">Move to the cloud</div><q-space /><q-btn flat round dense icon="close" aria-label="Close" @click="close" /></q-card-section>

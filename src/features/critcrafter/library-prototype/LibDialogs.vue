@@ -3,7 +3,7 @@
 // the Overwrite / Save as copy / Cancel conflict (#694 item 7), delete (final), move to folder, viewer link, sign-in stand-in.
 import { ref, computed, watch } from 'vue'
 import { useQuasar } from 'quasar'
-import { lib, nav, current, folders, firstSave, save, saveAsCopy, del, setFolder, move, viewerUrl, folderTaken, createFolder, renameFolder, deleteFolder } from './library.js'
+import { lib, nav, current, folders, firstSave, save, saveAsCopy, del, setFolder, move, viewerUrl, folderTaken, createFolder, renameFolder, deleteFolder, unfinished } from './library.js'
 import { charName } from '../choices-prototype/choices.js'
 const $q = useQuasar()
 const kind = computed(() => lib.dlg?.kind)
@@ -18,6 +18,7 @@ function leave(saveFirst) {
   const then = lib.dlg.then
   if (saveFirst && lib.openId === 'new') { lib.dlg = { kind: 'firstSave' }; return }
   if (saveFirst) save()
+  else if (unfinished.value && lib.openId !== 'new') current.value.rep = null // the replacing import is dropped; the stored character is untouched
   lib.dlg = null; lib.dirty = false; then()
 }
 // #697: signing in first (when needed) and then showing the link.
@@ -51,12 +52,13 @@ function copyLink() { $q.notify({ message: 'Viewer link copied (prototype)', tim
   <!-- Unsaved changes when closing, switching or starting a new character -->
   <q-dialog :model-value="kind === 'unsaved'" persistent>
     <q-card class="tt-dialog-card" style="width:440px">
-      <q-card-section class="text-h6">Save changes to “{{ charName() }}”?</q-card-section>
-      <q-card-section class="q-pt-none">{{ lib.openId === 'new' ? 'This character has never been saved.' : 'Autosave is off and there are changes since the last save.' }} If you don't save, they are lost.</q-card-section>
+      <q-card-section class="text-h6">{{ unfinished ? `Discard the import of “${charName()}”?` : `Save changes to “${charName()}”?` }}</q-card-section>
+      <q-card-section v-if="unfinished" class="q-pt-none">It isn't finished, so it can't be saved yet. If you leave now, the import is lost{{ lib.openId === 'new' ? '' : ' and your saved character stays as it was' }}.</q-card-section>
+      <q-card-section v-else class="q-pt-none">{{ lib.openId === 'new' ? 'This character has never been saved.' : 'Autosave is off and there are changes since the last save.' }} If you don't save, they are lost.</q-card-section>
       <q-card-actions align="right">
         <q-btn flat no-caps label="Cancel" @click="close" />
-        <q-btn flat no-caps color="negative" label="Don't save" @click="leave(false)" />
-        <q-btn unelevated no-caps color="primary" label="Save" @click="leave(true)" />
+        <q-btn flat no-caps color="negative" :label="unfinished ? 'Discard import' : 'Don\'t save'" @click="leave(false)" />
+        <q-btn v-if="!unfinished" unelevated no-caps color="primary" label="Save" @click="leave(true)" />
       </q-card-actions>
     </q-card>
   </q-dialog>
@@ -133,9 +135,9 @@ function copyLink() { $q.notify({ message: 'Viewer link copied (prototype)', tim
           <q-btn flat round icon="open_in_new" :href="viewerUrl(target)" target="_blank"><q-tooltip>Open in the viewer</q-tooltip></q-btn>
         </q-card-section>
       </template>
-      <template v-else-if="lib.dlg.id === 'new' || !target.id">
+      <template v-else-if="lib.dlg.id === 'new' || !target.id || target.id === lib.draft?.id">
         <q-card-section class="q-pt-none">Save this character to the cloud first: only cloud characters have a viewer link.</q-card-section>
-        <q-card-actions align="right"><q-btn unelevated no-caps color="primary" label="Save…" @click="lib.dlg = { kind: 'firstSave' }" /></q-card-actions>
+        <q-card-actions align="right"><q-btn unelevated no-caps color="primary" label="Save…" @click="close(); save()" /></q-card-actions>
       </template>
       <template v-else>
         <q-card-section class="q-pt-none">“{{ target.name }}” is saved in this browser. Only cloud characters have a viewer link.{{ lib.signedIn ? '' : ' Moving it needs you to sign in.' }}</q-card-section>

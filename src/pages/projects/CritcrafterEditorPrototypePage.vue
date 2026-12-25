@@ -190,7 +190,7 @@ nav.home = (o = {}) => {
   const q = { ...route.query }; delete q.open
   router.push({ query: q })
 }
-nav.notify = (message, type) => $q.notify({ message, timeout: type === 'info' ? 4000 : 2000, position: 'top', color: type === 'info' ? 'blue-grey-8' : 'grey-9', icon: type === 'info' ? 'info' : 'check' })
+nav.notify = (message, type) => $q.notify({ message, timeout: type === 'info' ? 4000 : 2000, position: 'top', color: type === 'info' ? 'blue-grey-8' : 'grey-9', icon: { info: 'info', lock: 'lock' }[type] || 'check' })
 nav.rename = (n) => { loading = true; if (state.ch) state.ch.details.name = n; setTimeout(() => { loading = false }, 50) }
 nav.meta = () => ({ name: charName() === 'Unnamed character' ? '' : charName(), level: state.level })
 watch(libV, (v) => { lib.variant = v; lib.openTabs = lib.openId ? [lib.openId] : []; lib.loadOpen = false; if (!lib.openId && v === 'B') nav.home() }, { immediate: true })

@@ -79,7 +79,10 @@ export const listed = computed(() => {
 })
 
 /* ---------- hooks set by the page: open a character in the editor, or leave it ---------- */
-export const nav = { open: () => {}, home: () => {}, notify: () => {}, meta: () => ({}), rename: () => {}, cloudGate: () => true, cloudDown: () => false, importStart: () => {}, importFile: () => {} }
+export const nav = { open: () => {}, home: () => {}, notify: () => {}, meta: () => ({}), rename: () => {}, cloudGate: () => true, cloudDown: () => false, importStart: () => {}, importFile: () => {}, unfinished: () => 0 }
+// #698: an import can't be saved until everything in its report is settled and nothing is flagged. The number of items left, or 0.
+export const unfinished = computed(() => nav.unfinished())
+const refuse = () => nav.notify(`Finish the import to save this character. ${unfinished.value} item${unfinished.value === 1 ? '' : 's'} left.`, 'lock')
 
 /* ---------- actions ---------- */
 // Leaving the open character (close, switch, new) with unsaved changes asks first. Autosave on and already saved: no question.
@@ -101,7 +104,7 @@ export function closeChar() { const id = lib.openId; guard(() => { lib.dirty = f
 export function markChanged() {
   const c = current.value
   if (!c) return
-  if (lib.openId !== 'new' && c.autosave) { save(); return }
+  if (lib.openId !== 'new' && c.autosave && !unfinished.value) { save(); return }
   lib.dirty = true
 }
 
@@ -109,6 +112,7 @@ export function save(opts = {}) {
   const c = current.value
   if (!c) return
   if (lib.saving) return
+  if (unfinished.value) { refuse(); return }
   if (lib.openId === 'new') { lib.dlg = { kind: 'firstSave' }; return }
   if (lib.conflictNext && !opts.force) { lib.conflictNext = false; lib.dlg = { kind: 'conflict' }; return }
   // #697: a cloud save with no connection spins, then fails; the changes stay unsaved in the tab.
@@ -143,6 +147,7 @@ export function askStorage() {
 export function saveAsCopy(id) {
   const src = id ? lib.chars.find((c) => c.id === id) : current.value
   if (!src) return
+  if (!id && unfinished.value) { refuse(); return }
   if (src === lib.draft) { lib.dlg = { kind: 'firstSave' }; return }
   const c = { ...src, id: uid(), name: src.name + ' (copy)', edited: Date.now(), shareKey: src.where === 'cloud' ? key() : null }
   lib.chars.push(c); lib.dlg = null
