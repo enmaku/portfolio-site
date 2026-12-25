@@ -68,9 +68,9 @@ export function useOpenCharacter() {
     const id = lib.openId
     lib.openTabs = lib.openTabs.filter((t) => t !== id)
     lib.openId = null
-    router.replace(LIBRARY_PATH)
     if (wasIn) nav.notify('Signed out: the cloud character was closed')
-    else openChar(id)
+    // After the address has changed: Quasar closes any open dialog when it does.
+    router.replace(LIBRARY_PATH).then(() => { if (!wasIn) openChar(id) })
   }, { immediate: true })
   // Any edit or table-state change: Autosave saves it, otherwise it is an unsaved change.
   watch(() => [state.history.length, state.future.length, state.hpCur, state.hpTemp, JSON.stringify(state.conds)], () => { if (!loading && lib.openId) markChanged() })
