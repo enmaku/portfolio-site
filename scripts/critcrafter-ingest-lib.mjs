@@ -7,6 +7,12 @@ export const RULES_ENTRIES_COLLECTION = 'rulesEntries'
 export const RULES_META_COLLECTION = 'rulesMeta'
 export const RULES_META_DOC = 'current'
 
+/**
+ * The foundryvtt/pf2e commit (2026-12-23) both the corpus and the bundle are built from. Additional Lore
+ * has rule elements from here on; at a70593f7 it had none (#690).
+ */
+export const PINNED_FOUNDRY_SHA = '909e0d084efa09a58c66da24c75f85d2fcc7ced1'
+
 /** Top-level directory under packs/pf2e/ -> corpus type. */
 export const PACK_TYPES = {
   feats: 'feat',
@@ -347,23 +353,26 @@ function buildData(type, json) {
 }
 
 /**
+ * Mints the ids of the rules corpus and of the rules bundle (`<type>:<slug>`). The only place ids are made.
+ * Pass every document of a pack, not only the ones you want: a slug two documents share gets a pack suffix.
+ * Documents without a publication title or a known pack get no id and are returned in `untagged`.
  * @param {{pack: string, slug: string, relPath?: string, json: object}[]} docs
- * @returns {{entries: {id: string, data: object}[], skipped: number}}
+ * @param {Record<string, string>} packTypes pack directory -> entry type
  */
-export function buildEntries(docs) {
-  let skipped = 0
+export function mintIds(docs, packTypes = PACK_TYPES) {
+  const untagged = []
   const groups = new Map()
   for (const doc of docs) {
-    const type = PACK_TYPES[doc.pack]
-    if (!type || !doc.json?.name || !doc.json.system?.publication?.title) {
-      skipped += 1
+    const type = packTypes[doc.pack]
+    if (!type || !doc.json?.name || !publicationOf(doc.json)?.title) {
+      untagged.push(doc)
       continue
     }
     const key = `${type}:${doc.slug}`
     if (!groups.has(key)) groups.set(key, [])
     groups.get(key).push({ ...doc, type })
   }
-  const entries = []
+  const minted = []
   for (const [key, group] of groups) {
     const ordered = [...group].sort((a, b) =>
       String(a.relPath ?? a.pack).localeCompare(String(b.relPath ?? b.pack)),
@@ -376,11 +385,26 @@ export function buildEntries(docs) {
         seenPacks.set(doc.pack, n)
         id = `${key}-${doc.pack}${n > 1 ? `-${n}` : ''}`
       }
-      entries.push({ id, data: buildData(doc.type, doc.json) })
+      minted.push({ ...doc, id })
     }
   }
+  return { minted, untagged }
+}
+
+/** Licence, remaster and title tags: on the item, or under `details` for creatures. */
+export function publicationOf(json) {
+  return json.system?.publication ?? json.system?.details?.publication ?? null
+}
+
+/**
+ * @param {{pack: string, slug: string, relPath?: string, json: object}[]} docs
+ * @returns {{entries: {id: string, data: object}[], skipped: number}}
+ */
+export function buildEntries(docs) {
+  const { minted, untagged } = mintIds(docs)
+  const entries = minted.map((doc) => ({ id: doc.id, data: buildData(doc.type, doc.json) }))
   entries.sort((a, b) => a.id.localeCompare(b.id))
-  return { entries, skipped }
+  return { entries, skipped: untagged.length }
 }
 
 // ---- Aliases --------------------------------------------------------------------
@@ -466,7 +490,8 @@ export function aliasReportLines(res, pairCount) {
 
 // ---- Diff, guard, counts, args ------------------------------------------------------
 
-function stableStringify(value) {
+/** JSON with sorted keys, so equal data always gives equal text. */
+export function stableStringify(value) {
   if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`
   if (value && typeof value === 'object') {
     return `{${Object.keys(value)
@@ -515,16 +540,23 @@ export function countByType(entries) {
   return counts
 }
 
+const FLAGS = { '--apply': 'apply', '--force': 'force', '--compare': 'compare' }
+const VALUE_FLAGS = {
+  '--packs': 'packs',
+  '--sha': 'sha',
+  '--bundle-out': 'bundleOut',
+  '--hand-authored': 'handAuthored',
+}
+
 export function parseArgs(argv) {
   const args = { apply: false, force: false, packs: null, sha: null }
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i]
-    if (a === '--apply') args.apply = true
-    else if (a === '--force') args.force = true
-    else if (a === '--packs' || a === '--sha') {
+    if (FLAGS[a]) args[FLAGS[a]] = true
+    else if (VALUE_FLAGS[a]) {
       const v = argv[i + 1]
       if (!v || v.startsWith('--')) throw new Error(`${a} needs a value`)
-      args[a.slice(2)] = v
+      args[VALUE_FLAGS[a]] = v
       i += 1
     } else throw new Error(`Unknown argument: ${a}`)
   }

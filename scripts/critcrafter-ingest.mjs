@@ -1,13 +1,18 @@
 #!/usr/bin/env node
 /**
- * CritCrafter rules corpus ingest (docs/critcrafter/SPEC.md "Corpus", runbook.md).
+ * CritCrafter rules ingest (docs/critcrafter/SPEC.md "Corpus", ADR 0033, runbook.md).
  *
- * Reads a local foundryvtt/pf2e clone (packs/pf2e/) at a pinned SHA and mirrors it into
- * Firestore: rulesEntries/{type:slug}, then rulesMeta/current last. Dry run by default.
+ * Reads a local foundryvtt/pf2e clone (packs/pf2e/) at a pinned SHA and builds two things from it:
+ * the Desktop editor's static rules bundle (files on disk), and the Firestore rules corpus
+ * (rulesEntries/{type:slug}, then rulesMeta/current last).
  *
  * Usage:
- *   npm run critcrafter:ingest -- --packs ~/code/foundry-pf2e --sha <40-char sha>            # dry run
- *   npm run critcrafter:ingest -- --packs ~/code/foundry-pf2e --sha <sha> --apply [--force]  # write
+ *   npm run critcrafter:ingest -- --packs <clone>                      # dry run: bundle files only, offline
+ *   npm run critcrafter:ingest -- --packs <clone> --compare            # and diff against the stored corpus
+ *   npm run critcrafter:ingest -- --packs <clone> --apply [--force]    # and write the corpus
+ *
+ * Options: --sha <40-char sha> (default: the pin in critcrafter-ingest-lib.mjs), --bundle-out <dir>
+ * (default .tmp-critcrafter-bundle/, gitignored), --hand-authored <dir>.
  *
  * Emulator rehearsal: prefix with FIRESTORE_EMULATOR_HOST=127.0.0.1:8080.
  * Production: root .env supplies VITE_FIREBASE_PROJECT_ID and GOOGLE_APPLICATION_CREDENTIALS
@@ -21,6 +26,7 @@ import { fileURLToPath } from 'node:url'
 import {
   AON_CATEGORIES,
   PACK_TYPES,
+  PINNED_FOUNDRY_SHA,
   RULES_ENTRIES_COLLECTION,
   RULES_META_COLLECTION,
   RULES_META_DOC,
@@ -33,10 +39,16 @@ import {
   diffCorpus,
   parseArgs,
 } from './critcrafter-ingest-lib.mjs'
+import { BUNDLE_PACK_TYPES, buildRulesBundle } from './critcrafter-bundle-lib.mjs'
+import { readHandAuthored, readManifest, writeBundle } from './critcrafter-bundle-io.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
 const LABELS_PATH = path.join(__dirname, 'critcrafter-pathbuilder-aliases.json')
+const HAND_AUTHORED_DIR = path.join(__dirname, 'critcrafter-hand-authored')
+/** Where the site serves the bundle from; its manifest decides the next bundle version. */
+const PUBLISHED_BUNDLE_DIR = path.join(ROOT, 'public', 'critcrafter', 'rules')
+const DEFAULT_BUNDLE_OUT = path.join(ROOT, '.tmp-critcrafter-bundle')
 const AON_URL = 'https://elasticsearch.aonprd.com/aon/_search'
 const AON_PAGE = 1000
 const AON_DELAY_MS = 400
@@ -146,7 +158,7 @@ function walkJson(dir, out = []) {
 function readPackDocs(clone) {
   const root = path.join(clone, 'packs', 'pf2e')
   const docs = []
-  for (const pack of Object.keys(PACK_TYPES)) {
+  for (const pack of Object.keys({ ...PACK_TYPES, ...BUNDLE_PACK_TYPES })) {
     const dir = path.join(root, pack)
     if (!existsSync(dir)) throw new Error(`Missing pack directory ${dir}`)
     for (const file of walkJson(dir)) {
@@ -213,15 +225,48 @@ async function fetchAonAliasPairs() {
 
 // ---- Firestore ----------------------------------------------------------------
 
+function writeRulesBundle(docs, args) {
+  const bundle = buildRulesBundle({
+    docs,
+    sha: args.sha,
+    handAuthored: readHandAuthored(path.resolve(args.handAuthored ?? HAND_AUTHORED_DIR)),
+    previous: readManifest(PUBLISHED_BUNDLE_DIR),
+  })
+  const out = path.resolve(args.bundleOut ?? DEFAULT_BUNDLE_OUT)
+  writeBundle(out, bundle)
+  console.log(`Rules bundle ${bundle.manifest.bundle} -> ${out}`)
+  for (const f of bundle.manifest.files) {
+    console.log(`  ${f.path.padEnd(42)} ${String(f.entries).padStart(5)} entries ${String(Math.ceil(f.bytes / 1024)).padStart(6)} KB`)
+  }
+}
+
 async function main() {
-  loadDotEnv(resolveEnvPath())
   const args = parseArgs(process.argv.slice(2))
-  if (!args.packs || !args.sha) {
-    console.error('Usage: npm run critcrafter:ingest -- --packs <foundry clone> --sha <40-char sha> [--apply] [--force]')
+  if (!args.packs) {
+    console.error(
+      'Usage: npm run critcrafter:ingest -- --packs <foundry clone> [--sha <40-char sha>] [--bundle-out <dir>] [--compare | --apply [--force]]',
+    )
     process.exit(1)
   }
+  args.sha ??= PINNED_FOUNDRY_SHA
   if (args.force && !args.apply) console.error('Note: --force only matters with --apply.')
 
+  const clone = path.resolve(args.packs)
+  assertPinnedSha(clone, args.sha)
+  console.log('Reading pack files…')
+  const docs = readPackDocs(clone)
+  const { entries, skipped } = buildEntries(docs.filter((d) => PACK_TYPES[d.pack]))
+  writeRulesBundle(docs, args)
+  console.log(`Rules corpus: ${entries.length} entries, ${skipped} skipped (no publication data)`)
+  if (!args.apply && !args.compare) {
+    console.log('\nDry run: bundle files written, Firestore not contacted. --compare diffs the corpus, --apply writes it.')
+    return
+  }
+  await syncCorpus(entries, args)
+}
+
+async function syncCorpus(entries, args) {
+  loadDotEnv(resolveEnvPath())
   const emulatorHost = envValue('FIRESTORE_EMULATOR_HOST')
   const projectId = envValue('VITE_FIREBASE_PROJECT_ID') || (emulatorHost ? DEFAULT_EMULATOR_PROJECT : '')
   if (!projectId) {
@@ -235,16 +280,8 @@ async function main() {
       ? `TARGET: EMULATOR (${emulatorHost}), project ${projectId}`
       : `TARGET: PRODUCTION project ${projectId}`,
   )
-  console.log(`MODE:   ${args.apply ? 'APPLY (writes)' : 'dry run (no writes)'}`)
+  console.log(`MODE:   ${args.apply ? 'APPLY (writes)' : 'compare (reads only)'}`)
   console.log('='.repeat(60))
-
-  const clone = path.resolve(args.packs)
-  assertPinnedSha(clone, args.sha)
-
-  console.log('Reading pack files…')
-  const docs = readPackDocs(clone)
-  const { entries, skipped } = buildEntries(docs)
-  console.log(`  ${docs.length} files, ${entries.length} entries, ${skipped} skipped (no publication data)`)
 
   console.log('Fetching AoN legacy/remaster pairs…')
   const pairs = await fetchAonAliasPairs()
@@ -296,7 +333,7 @@ async function main() {
   console.log(guard.ok ? 'Guard: ok' : `Guard: TRIPPED - ${guard.reasons.join('; ')}`)
 
   if (!args.apply) {
-    console.log('\nDry run only. Re-run with --apply to write.')
+    console.log('\nCompared only. Re-run with --apply to write.')
     return
   }
   if (!guard.ok && !args.force) {
