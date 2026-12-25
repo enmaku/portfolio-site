@@ -2,10 +2,8 @@
 // PROTOTYPE (#695). The library's dialogs, shared by every take: first save (where does it go), unsaved changes on leaving,
 // the Overwrite / Save as copy / Cancel conflict (#694 item 7), delete (final), move to folder, viewer link, sign-in stand-in.
 import { ref, computed, watch } from 'vue'
-import { useQuasar } from 'quasar'
-import { lib, nav, current, folders, firstSave, save, saveAsCopy, del, setFolder, move, viewerUrl, folderTaken, createFolder, renameFolder, deleteFolder, unfinished, importing } from './library.js'
+import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, unfinished, importing } from './library.js'
 import { charName } from '../choices-prototype/choices.js'
-const $q = useQuasar()
 const kind = computed(() => lib.dlg?.kind)
 const target = computed(() => (lib.dlg?.id === 'new' ? lib.draft : lib.chars.find((c) => c.id === lib.dlg?.id)) || current.value)
 const close = () => { lib.dlg = null }
@@ -21,9 +19,6 @@ function leave(saveFirst) {
   else if (importing.value && lib.openId !== 'new') current.value.rep = null // the replacing import is dropped; the stored character is untouched
   lib.dlg = null; lib.dirty = false; then()
 }
-// #697: signing in first (when needed) and then showing the link.
-function moveThenShare(id) { lib.dlg = null; const go = () => { move(id, 'cloud'); lib.dlg = { kind: 'share', id } }; if (nav.cloudGate(go, 'Sign in to share a viewer link.')) go() }
-function copyLink() { $q.notify({ message: 'Viewer link copied (prototype)', timeout: 1200 }) }
 </script>
 <template>
   <!-- First save -->
@@ -122,28 +117,4 @@ function copyLink() { $q.notify({ message: 'Viewer link copied (prototype)', tim
       <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /><q-btn unelevated no-caps color="negative" icon="delete" label="Delete folder" @click="deleteFolder(lib.dlg.name)" /></q-card-actions>
     </q-card>
   </q-dialog>
-
-  <!-- Viewer link: cloud characters only -->
-  <q-dialog :model-value="kind === 'share'" @update:model-value="close">
-    <q-card v-if="target" class="tt-dialog-card" style="width:500px">
-      <q-card-section class="row items-center"><div class="text-h6">Viewer link</div><q-space /><q-btn flat round dense icon="close" @click="close" /></q-card-section>
-      <template v-if="target.where === 'cloud'">
-        <q-card-section class="q-pt-none">Anyone with this link sees “{{ target.name }}” in the viewer, always as last saved. It works as long as the character stays in the cloud.</q-card-section>
-        <q-card-section class="row no-wrap q-gutter-sm items-center q-pt-none">
-          <q-input :model-value="viewerUrl(target)" dense outlined readonly class="col" />
-          <q-btn unelevated no-caps color="primary" icon="content_copy" label="Copy" @click="copyLink" />
-          <q-btn flat round icon="open_in_new" :href="viewerUrl(target)" target="_blank"><q-tooltip>Open in the viewer</q-tooltip></q-btn>
-        </q-card-section>
-      </template>
-      <template v-else-if="lib.dlg.id === 'new' || !target.id || target.id === lib.draft?.id">
-        <q-card-section class="q-pt-none">Save this character to the cloud first: only cloud characters have a viewer link.</q-card-section>
-        <q-card-actions align="right"><q-btn unelevated no-caps color="primary" label="Save…" @click="close(); save()" /></q-card-actions>
-      </template>
-      <template v-else>
-        <q-card-section class="q-pt-none">“{{ target.name }}” is saved in this browser. Only cloud characters have a viewer link.{{ lib.signedIn ? '' : ' Moving it needs you to sign in.' }}</q-card-section>
-        <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /><q-btn unelevated no-caps color="primary" icon="cloud_upload" label="Move to cloud" @click="moveThenShare(target.id)" /></q-card-actions>
-      </template>
-    </q-card>
-  </q-dialog>
-
 </template>

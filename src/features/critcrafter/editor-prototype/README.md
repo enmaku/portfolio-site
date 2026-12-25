@@ -585,6 +585,16 @@ Code in `../import-prototype/`. `?imp=A|C` still shows the rejected takes (dialo
   (the default), Keep mine or Use backup's, and it asks whether to restore to this browser or the cloud.
 - **Unsupported is blue everywhere** (it was yellow on some gear and casters). Yellow means something needs the user.
 
+## Export, viewer link and backup (#699, under review)
+
+Code in `../export-prototype/`. `?exp=A|B|C`, or the floating bar (arrow keys too); `?impdemo=1` brings the import bar back. The files are stubs, and
+the lists of what Pathbuilder can't hold are canned per character, plus the open character's real house rules, dormant picks and Initiative modifier.
+
+- **A, Export dialog:** Export… asks for the format and lists what is left out or simplified before you export; Viewer link… is its own dialog;
+  Back up all characters is pinned under the folders.
+- **B, Straight from the menu:** submenus download or copy at once; a toast says what was left out, with Show; ticking rows exports a backup.
+- **C, Side panel:** Share and export… opens one panel with the link and both files; Back up opens the same panel with a checklist.
+
 ## Still open (not decided by this prototype)
 
 Runes (placeholder dialog; own research and prototype tickets); how the export projects gear (nicknames, containers, worn and invested, attached spells, coins)

@@ -76,7 +76,12 @@ import ReportA from '../../features/critcrafter/import-prototype/ReportA.vue'
 import ReportC from '../../features/critcrafter/import-prototype/ReportC.vue'
 import ImpConfirm from '../../features/critcrafter/import-prototype/ImpConfirm.vue'
 import RestoreDialog from '../../features/critcrafter/import-prototype/RestoreDialog.vue'
+// #699 export, viewer link and backup: ?exp=A|B|C, switched from the floating bar or with the arrow keys. ?impdemo=1 brings the import bar back.
 import ImpSwitcher from '../../features/critcrafter/import-prototype/ImpSwitcher.vue'
+import { exp, TAKES as EXPV } from '../../features/critcrafter/export-prototype/exp.js'
+import ExpDialogs from '../../features/critcrafter/export-prototype/ExpDialogs.vue'
+import PanelC from '../../features/critcrafter/export-prototype/PanelC.vue'
+import ExpSwitcher from '../../features/critcrafter/export-prototype/ExpSwitcher.vue'
 // #704 choosing dormant runes: take A (sockets and shelf) is decided. ?dorm=B|C|now still shows the rejected takes; ?demo=one|two|lose|abp
 // runs a set-up and shows this prototype's bar instead of the library demo bar.
 import { dorm, startAsking } from '../../features/critcrafter/dormancy-prototype/dorm.js'
@@ -91,6 +96,7 @@ const LIBV = ['A', 'B', 'C']
 watch(() => route.query.acct, (v) => { acct.take = ['A', 'B', 'C'].includes(v) ? v : 'A' }, { immediate: true })
 if (route.query.user) setUser(route.query.user)
 watch(() => route.query.imp, (v) => { imp.take = ['A', 'B', 'C'].includes(v) ? v : 'B' }, { immediate: true })
+watch(() => route.query.exp, (v) => { Object.assign(exp, { take: EXPV[v] ? v : 'A', dlg: null, link: null, lost: null, renew: null, panel: null, picked: [] }) }, { immediate: true })
 watch(() => route.query.use, (v) => { imp.use = ['1', '2', '3'].includes(v) ? v : '1' }, { immediate: true })
 const libV = computed(() => (LIBV.includes(route.query.lib) ? route.query.lib : 'C'))
 const openQ = computed(() => route.query.open || '')
@@ -236,7 +242,10 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     <LoadDialogB />
     <LibDialogs />
     <DormSwitcher v-if="route.query.demo" />
-    <ImpSwitcher v-else />
+    <ImpSwitcher v-else-if="route.query.impdemo" />
+    <ExpSwitcher v-else />
+    <ExpDialogs />
+    <PanelC />
     <StartA v-if="imp.take === 'A'" />
     <ReportA v-if="imp.take === 'A'" />
     <ImpConfirm />

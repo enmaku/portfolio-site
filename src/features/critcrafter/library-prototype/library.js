@@ -2,8 +2,6 @@
 // In memory only. Nothing is written to IndexedDB or Firestore; "saved" is a flag on a toy entry.
 // Opening any character shows the editor prototype's toy wizard with that character's name (the toy store holds one wizard).
 import { reactive, computed } from 'vue'
-import { state } from '../editor-prototype/store.js'
-import { nativeItem } from '../dormancy-prototype/runeFiles.js' // #704: the open character's gear, runes in order
 
 const day = 864e5
 const ago = (ms) => Date.now() - ms
@@ -79,7 +77,7 @@ export const listed = computed(() => {
 })
 
 /* ---------- hooks set by the page: open a character in the editor, or leave it ---------- */
-export const nav = { open: () => {}, home: () => {}, notify: () => {}, meta: () => ({}), rename: () => {}, cloudGate: () => true, cloudDown: () => false, importStart: () => {}, importFile: () => {}, unfinished: () => 0, importing: () => false }
+export const nav = { open: () => {}, home: () => {}, notify: () => {}, meta: () => ({}), rename: () => {}, cloudGate: () => true, cloudDown: () => false, importStart: () => {}, importFile: () => {}, share: () => {}, unfinished: () => 0, importing: () => false }
 // #698: an import can't be saved until everything in its report is settled and nothing is flagged. The number of items left, or 0.
 export const unfinished = computed(() => nav.unfinished())
 // Until the first save after an import, Autosave waits: only the user's own save (Finish import or the save button) stores it.
@@ -227,12 +225,10 @@ export function del(id) {
   nav.notify(`Deleted “${c.name || 'Unnamed character'}”`)
 }
 
-export function share(id) {
-  const c = lib.chars.find((x) => x.id === id) || (id === 'new' ? lib.draft : null)
-  lib.dlg = { kind: 'share', id: c?.id || 'new' }
-}
+export function share(id) { nav.share(charId(id)) } // #699: export-prototype/exp.js
+const charId = (id) => (lib.chars.some((x) => x.id === id) ? id : 'new')
 
-export const viewerUrl = (c) => `${location.origin}/projects/critcrafter?c=${c.shareKey?.replace('…', '')}`
+export const viewerUrl = (c) => `${location.origin}/projects/critcrafter/view/${c.shareKey?.replace('…', '')}`
 
 // #698: the import prototype (import-prototype/imp.js) registers what these do. The picker takes any character file or a backup.
 export function pickFile(then) {
@@ -245,17 +241,4 @@ export const importChar = () => nav.importStart()
 export const draftFrom = (o) => entry({ edited: Date.now(), ...o })
 export const addEntry = (o) => { const c = entry({ edited: Date.now(), ...o, id: uid() }); lib.chars.push(c); return c }
 export function freeName(n) { let k = 2; while (lib.chars.some((c) => c.name === `${n} (${k})`)) k++; return `${n} (${k})` }
-
-// Export to disk: downloads the character in CritCrafter's own format (#681). Prototype: a stub file with the list's fields.
-export function exportToDisk(id) {
-  const c = lib.chars.find((x) => x.id === id); if (!c) return
-  const doc = { format: 'critcrafter-character', schemaVersion: 1, id: c.id, prototype: 'PROTOTYPE stub, not the real format', details: { name: c.name }, choices: { class: c.cls, level: c.level, ancestry: c.ancestry, heritage: c.heritage, ...(id === lib.openId ? { inventory: { items: state.gear.map(nativeItem) } } : {}) } }
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' }))
-  a.download = `${c.name.replace(/[^\w\- ]+/g, '').trim() || 'character'}.critcrafter.json`
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
-  nav.notify(`Exported “${c.name}” to disk`)
-}
-
-// Prototype stand-ins for the next tickets.
-export const exportChar = () => nav.notify('Export: native file, Pathbuilder JSON, backup. Its own prototype (#699).', 'info')
+export const exportChar = () => nav.share(lib.openId) // B's rejected File menu only

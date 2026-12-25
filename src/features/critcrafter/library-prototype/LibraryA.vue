@@ -8,6 +8,8 @@ import RowActions from './RowActions.vue'
 import EmptyState from './EmptyState.vue'
 import { imp } from '../import-prototype/imp.js' // #698
 import ImpStart from '../import-prototype/ImpStart.vue'
+import { exp, canBackUp, allPicked, pickAll, openBackup, backUp, exportFile } from '../export-prototype/exp.js' // #699
+import BackUpAllA from '../export-prototype/BackUpAllA.vue'
 import StartC from '../import-prototype/StartC.vue'
 const count = (f) => visible.value.filter((c) => f === '*' || c.folder === f).length
 const unfiled = computed(() => visible.value.filter((c) => !c.folder).length)
@@ -48,6 +50,7 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
           <q-item v-if="unfiled" clickable :active="lib.view.folder === ''" @click="lib.view.folder = ''"><q-item-section avatar /><q-item-section class="text-grey-5">No folder</q-item-section><q-item-section side>{{ unfiled }}</q-item-section></q-item>
           </q-list>
         </q-scroll-area>
+        <div v-if="exp.take === 'A'" class="col-auto"><BackUpAllA /></div>
       </div>
     </q-drawer>
     <q-page-container>
@@ -61,18 +64,26 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
             <q-btn outline no-caps icon="file_upload" label="Import from disk" @click="importFromDisk" />
             <q-btn outline no-caps icon="upload_file" label="Import from Pathbuilder" @click="importChar"><!-- #698 take B: a popover on the button -->
               <q-menu v-if="imp.take === 'B'" v-model="imp.start" no-parent-event anchor="bottom left" self="top left" :offset="[0, 6]"><div class="q-pa-md" style="width:440px"><ImpStart recent /></div></q-menu></q-btn>
+            <q-btn v-if="exp.take === 'C'" outline no-caps no-wrap icon="backup" label="Back up" @click="openBackup" /><!-- #699 -->
             <q-space />
             <q-input v-model="lib.view.search" dense outlined clearable placeholder="Search" style="width:240px"><template #prepend><q-icon name="search" /></template></q-input>
             <q-select v-model="lib.view.sort" dense outlined emit-value map-options :options="SORTS" style="width:160px" label="Sort" />
           </div>
           </div>
+          <!-- #699 take B: ticking rows brings up what can be done with them. One exports as a character file, several as a backup. -->
+          <div v-if="exp.take === 'B' && exp.picked.length" class="col-auto q-px-lg q-pb-md" style="max-width:1200px"><div class="row items-center no-wrap rounded-borders q-px-md q-py-sm bg-grey-9">
+            <div>{{ exp.picked.length }} of {{ canBackUp.length }} selected</div><q-space />
+            <q-btn unelevated no-caps color="primary" icon="file_download" :label="exp.picked.length === 1 ? 'Export to disk' : `Export ${exp.picked.length} as a backup`" @click="exp.picked.length === 1 ? exportFile(exp.picked[0], 'native') : backUp(exp.picked); exp.picked = []" />
+            <q-btn flat round dense icon="close" class="q-ml-sm" aria-label="Clear selection" @click="exp.picked = []" />
+          </div></div>
           <StartC v-if="imp.take === 'C'" class="col-auto" />
           <q-scroll-area class="col">
             <div class="q-px-lg q-pb-lg" style="max-width:1200px">
               <q-markup-table flat bordered separator="horizontal" class="cc-card q-pa-none">
-                <thead><tr><th class="text-left">Name</th><th class="text-left">Class</th><th class="text-left">Ancestry</th><th v-if="lib.view.folder === '*'" class="text-left">Folder</th><th class="text-left">Saved</th><th class="text-left">Last edited</th><th /></tr></thead>
+                <thead><tr><th v-if="exp.take === 'B'" style="width:1%"><q-checkbox :model-value="allPicked ? true : exp.picked.length ? null : false" dense aria-label="Select all" @update:model-value="pickAll(!allPicked)" /></th><th class="text-left">Name</th><th class="text-left">Class</th><th class="text-left">Ancestry</th><th v-if="lib.view.folder === '*'" class="text-left">Folder</th><th class="text-left">Saved</th><th class="text-left">Last edited</th><th /></tr></thead>
                 <tbody>
                   <tr v-for="c in listed" :key="c.id" class="cursor-pointer" :class="{ 'lp-locked': locked(c) }" @click="openChar(c.id)">
+                    <td v-if="exp.take === 'B'" @click.stop><q-checkbox v-model="exp.picked" :val="c.id" dense :disable="locked(c)" :aria-label="`Select ${c.name}`" /></td>
                     <td class="text-weight-medium">{{ c.name }}<q-badge v-if="lib.variant === 'C' && lib.openTabs.includes(c.id)" color="grey-7" label="open" class="q-ml-sm" /></td>
                     <td>{{ c.cls }} {{ c.level }}</td>
                     <td>{{ c.ancestry }} <span class="text-grey-5">· {{ c.heritage }}</span></td>
@@ -81,7 +92,7 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
                     <td class="text-grey-5">{{ rel(c.edited) }}</td>
                     <td class="text-right" style="width:1%;white-space:nowrap"><q-btn v-if="locked(c)" flat dense no-caps no-wrap color="primary" icon="login" label="Sign in to open" class="lp-signin" @click.stop="openChar(c.id)" /><RowActions v-else :c="c" /></td>
                   </tr>
-                  <tr v-if="!listed.length"><td colspan="7" class="text-center text-grey-5 q-pa-lg">No characters match.</td></tr>
+                  <tr v-if="!listed.length"><td colspan="8" class="text-center text-grey-5 q-pa-lg">No characters match.</td></tr>
                 </tbody>
               </q-markup-table>
               <div v-if="anyBrowser" class="text-caption text-grey-5 q-mt-sm row items-center no-wrap"><q-icon name="computer" class="q-mr-xs" />Characters saved in this browser are deleted if you clear this browser's site data. Move them to the cloud, or export a backup, to keep them safe.</div>
