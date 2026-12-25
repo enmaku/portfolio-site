@@ -1,0 +1,28 @@
+// How bonuses and penalties combine: of one type only the highest bonus and the worst penalty count; untyped ones all do
+// (Player Core, "Bonuses and Penalties"). A proficiency bonus is the rank and the level together.
+const LIMITED = ['item', 'status', 'circumstance', 'proficiency']
+
+/** @param {Line[]} base lines that always count @param modifiers lines that compete with each other and with the base
+ *  Returns every line in order; one that lost has `struck` and a `note`. */
+export function stack(base, modifiers) {
+  const lines = [...base, ...modifiers].map((l) => ({ ...l }))
+  for (const type of LIMITED) {
+    const own = lines.filter((l) => !l.struck && (l.type === type || (type === 'proficiency' && l.type === 'level')))
+    if (type === 'proficiency') { bestProficiency(own); continue }
+    for (const side of [own.filter((l) => l.value > 0), own.filter((l) => l.value < 0)]) {
+      const best = side.reduce((a, b) => (a && Math.abs(a.value) >= Math.abs(b.value) ? a : b), null)
+      for (const l of side) if (l !== best) lose(l, best)
+    }
+  }
+  return lines
+}
+function bestProficiency(own) {
+  const base = own.filter((l) => !l.modifier)
+  const sum = base.reduce((t, l) => t + l.value, 0)
+  const top = own.filter((l) => l.modifier).reduce((a, b) => (a && a.value >= b.value ? a : b), null)
+  if (!top) return
+  for (const l of own) if (l.modifier ? l !== top || top.value <= sum : top.value > sum) lose(l, l.modifier && l !== top ? top : l.modifier ? { label: 'the proficiency bonus' } : top)
+}
+const lose = (line, winner) => { line.struck = true; line.note = `doesn't stack with ${winner.label}` }
+
+export const total = (lines) => lines.reduce((t, l) => t + (l.struck ? 0 : l.value), 0)

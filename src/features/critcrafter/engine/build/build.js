@@ -1,0 +1,46 @@
+// One character's choices walked through the rules, level by level: which entries are in play, and which slots there are to
+// fill, in the order they have to be made. Everything the engine says about a character is read from its build.
+import { KNOWN, Options } from '../rules/predicate.js'
+import { addEntry } from './entries.js'
+import { computeActor } from '../numbers/actor.js'
+import { SOURCES } from './sources/index.js'
+import { MAX_LEVEL } from './levels.js'
+
+export class Build {
+  constructor(character, book) {
+    this.character = character
+    this.book = book
+    this.slots = [] // { id, level, kind, phase, label, ... }: see build/kinds
+    this.entries = [] // what the character has: { entry, home, level, selected, parent, options }
+    this.flags = {} // choices other rules read as actor flags
+    this.unmodelled = [] // rule elements the engine doesn't apply: { entry, key }
+    this.level = 1
+    this.actors = new Map()
+    this.options = new Options([], (term) => this.number(term), KNOWN)
+    for (this.level = 1; this.level <= MAX_LEVEL; this.level++) for (const source of SOURCES) source(this)
+    this.level = MAX_LEVEL
+    this.slots = this.slots.map((s, i) => ({ s, i })).sort((a, b) => a.s.level - b.s.level || a.s.phase - b.s.phase || a.i - b.i).map(({ s }) => s)
+    this.bySlot = new Map(this.slots.map((s) => [s.id, s]))
+  }
+
+  /** The numbers at a level, from the entries and picks known so far. */
+  at(level) {
+    if (!this.actors.has(level)) this.actors.set(level, computeActor(this, level, level > 1 ? this.at(level - 1) : null))
+    return this.actors.get(level)
+  }
+  /** The numbers at a level as they are without one entry's own rule elements: what its choice is measured against. */
+  atWithout(level, inst) { return computeActor(this, level, level > 1 ? this.at(level - 1) : null, inst) }
+  /** Something the numbers from this level on read has been added. */
+  changed(level = this.level) { for (const l of [...this.actors.keys()]) if (l >= level) this.actors.delete(l) }
+
+  /** What predicates may ask while the build is walked: the level, and a skill's rank just before this choice. */
+  number(term) {
+    if (term === 'self:level') return this.level
+    const skill = term.match(/^skill:(.+):rank$/)
+    return skill ? this.at(this.level).skills[skill[1]] || 0 : null
+  }
+
+  addSlot(slot) { this.slots.push({ level: this.level, ...slot }) }
+  add(entry, spec) { return addEntry(this, entry, spec) }
+  inPlay(level) { return this.entries.filter((e) => e.level <= level) }
+}

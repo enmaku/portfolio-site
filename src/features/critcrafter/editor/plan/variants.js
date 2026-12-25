@@ -1,66 +1,48 @@
-// #675: Free Archetype, Ancestry Paragon, Proficiency without level and the two Bulk house rules.
+// #675: Free Archetype, Ancestry Paragon, Proficiency without level and the two Bulk house rules, as the screens show them.
 // A rule's extra slots sit together at the end of their level under the rule's name, tinted in its colour in the planner and
 // on the Feats tab. Turning a rule off makes its filled picks dormant (greyed, not counted, not nagged); turning it back on
-// restores them. Slot schedules (#674): Free Archetype at every even level (GM Core p. 84), Ancestry Paragon at 1 and every
-// odd level (Gamemastery Guide p. 192, legacy, OGL), which adds 1, 3, 7, 11, 15, 19 to the normal 1, 5, 9, 13, 17.
-import { reactive } from 'vue'
-import { state, commit } from '../store/index.js'
+// restores them. The slots, their levels and what counts are the engine's (engine/build/sources/variants.js).
+import { computed, reactive } from 'vue'
+import { state, engine, commit, slotById, setVariant, removePicks, VARIANT_CAT, view } from '../store/index.js'
 
-// untrained: the modifier an untrained proficiency gets without level (0 or -2). toast: what a toggle changed (RuleToast).
-export const vs = reactive({ untrained: -2, toast: null })
+// toast: what a toggle changed (RuleToast).
+export const vs = reactive({ toast: null })
+/** The modifier an untrained proficiency gets without level: 0 or -2. */
+export const untrained = computed({ get: () => view.value?.character.variants.untrainedPenalty ?? -2, set: (v) => setVariant('untrainedPenalty', v, 'Untrained without level') })
 
 export const RULES = {
-  freeArchetype: { name: 'Free Archetype', short: 'Free Archetype', icon: 'alt_route', color: '#b39ddb', cat: 'free-archetype', sibling: 'class-feat', siblingLabel: 'class feat',
-    levels: [2, 4, 6, 8, 10, 12, 14, 16, 18, 20], id: (L) => 'fa' + L },
-  ancestryParagon: { name: 'Ancestry Paragon', short: 'Ancestry Paragon', icon: 'family_restroom', color: '#80cbc4', cat: 'ancestry-paragon', sibling: 'ancestry-feat', siblingLabel: 'ancestry feat',
-    levels: [1, 3, 7, 11, 15, 19], id: (L) => 'ap' + L },
+  freeArchetype: { name: 'Free Archetype', short: 'Free Archetype', icon: 'alt_route', color: '#b39ddb', cat: VARIANT_CAT.freeArchetype, sibling: 'class-feat', siblingLabel: 'class feat' },
+  ancestryParagon: { name: 'Ancestry Paragon', short: 'Ancestry Paragon', icon: 'family_restroom', color: '#80cbc4', cat: VARIANT_CAT.ancestryParagon, sibling: 'ancestry-feat', siblingLabel: 'ancestry feat' },
 }
-export const ruleOfSlot = (s) => (s?.id?.match(/^fa\d+$/) ? 'freeArchetype' : s?.id?.match(/^ap\d+$/) ? 'ancestryParagon' : null)
+export const ruleOfSlot = (s) => s?.variant || null
 // The rule a row belongs to (its own, or that of the slot that granted it), and its background tint.
 export function rowRule(s) {
   if (!s) return null
-  return ruleOfSlot(s) || (s.grantedBy ? rowRule(state.slots.find((x) => x.id === s.grantedBy)) : null)
+  return ruleOfSlot(s) || (s.grantedBy ? rowRule(slotById(s.grantedBy)) : null)
 }
 export function rowTint(s, dormant) {
   const k = rowRule(s)
   return k ? { background: RULES[k].color + (dormant ? '33' : '47') } : null
 }
+export const isDormant = (s) => s?.status === 'dormant'
 
-export const slotLabel = (key) => (key === 'freeArchetype' ? 'Archetype feat' : 'Ancestry feat')
-
-const byId = (id) => state.slots.find((s) => s.id === id)
-// Dormant: the rule is off and the slot still holds a pick; also anything a dormant pick grants.
-export function isDormant(s) {
-  if (!s) return false
-  if (s.offBy) return true
-  return s.grantedBy ? isDormant(byId(s.grantedBy)) : false
-}
-
-// Filled in by build.js, which imports this file.
-export const ops = { sync: null, statsNow: null, statDeltas: null }
-
-// Delete dormant picks (one row, or a level's whole group) and everything they granted. A rule that is off
-// keeps a slot only while it holds a pick, so the slots, and the group header with them, go once they are empty.
+// Delete dormant picks (one row, or a level's whole group) and everything they granted.
 export function deleteDormant(rows) {
-  const all = new Set()
-  const walk = (s) => { if (!s || all.has(s)) return; all.add(s); for (const x of state.slots) if (x.grantedBy === s.id) walk(x) }
-  rows.forEach(walk)
-  const named = [...all].filter((s) => s.value).map((s) => ({ value: s.value, level: s.level }))
+  const named = rows.filter((s) => s.value)
   if (!named.length) return
-  commit(named.length === 1 ? `Delete ${named[0].value} (dormant, L${named[0].level})` : `Delete ${named.length} dormant picks`)
-  for (const s of all) { s.value = null; s.ack = null }
-  ops.sync()
-  state.slots = state.slots.filter((s) => !(s.orphan && !s.value && all.has(s)))
+  removePicks(named)
   vs.toast = { message: named.length === 1 ? `Deleted ${named[0].value}` : `Deleted ${named.length} dormant picks`, caption: named.length > 1 ? named.map((s) => s.value).join(', ') : '', at: Date.now() }
 }
+
+const WATCH = ['hp', 'ac', 'save:fortitude', 'save:reflex', 'save:will', 'perception', 'spell-dc', 'class-dc']
+const numbers = () => WATCH.map((k) => engine.value.byKey[k]).filter(Boolean).map((r) => ({ key: r.key, label: r.label, v: r.value }))
 // Turn a rule on or off. One undo step.
 export function setRule(key, on) {
   if (key === 'pwl') {
-    const before = ops.statsNow()
-    commit(`Proficiency without level ${on ? 'on' : 'off'}`)
-    state.variants.pwl = on
-    const d = ops.statDeltas(before)
-    vs.toast = { message: `Proficiency without level ${on ? 'on' : 'off'}`, caption: d.slice(0, 5).map((x) => `${x.label} ${x.from} → ${x.to}`).join(' · ') + (d.length > 5 ? ` · ${d.length - 5} more` : ''), at: Date.now() }
+    const before = numbers()
+    setVariant('proficiencyWithoutLevel', on, 'Proficiency without level')
+    const d = numbers().map((x) => ({ ...x, from: before.find((y) => y.key === x.key)?.v })).filter((x) => x.from !== x.v)
+    vs.toast = { message: `Proficiency without level ${on ? 'on' : 'off'}`, caption: d.slice(0, 5).map((x) => `${x.label} ${x.from} → ${x.v}`).join(' · ') + (d.length > 5 ? ` · ${d.length - 5} more` : ''), at: Date.now() }
     return
   }
   // #673 (owner): two Bulk house rules. No slots, so just the flag, one undo step, and a toast saying what changed.
@@ -76,26 +58,14 @@ export function setRule(key, on) {
     return
   }
   const r = RULES[key]
-  const beforeIds = new Set(state.slots.map((s) => s.id))
-  commit(`${r.name} ${on ? 'on' : 'off'}`)
-  state.variants[key] = on
-  if (on) for (const s of state.slots) if (ruleOfSlot(s) === key) { s.offBy = null; s.ack = null }
-  ops.sync()
-  const added = state.slots.filter((s) => !beforeIds.has(s.id) && ruleOfSlot(s) === key)
+  const mine = () => state.slots.filter((s) => ruleOfSlot(s) === key)
+  const before = new Set(mine().map((s) => s.id))
+  setVariant(key, on, r.name)
+  const added = mine().filter((s) => !before.has(s.id))
   const now = added.filter((s) => s.level <= state.level)
-  const kept = state.slots.filter((s) => ruleOfSlot(s) === key && s.value)
+  const kept = mine().filter((s) => s.value)
   const caption = on
     ? [now.length ? `${now.length} new slot${now.length > 1 ? 's' : ''} to fill (level ${now.map((s) => s.level).join(', ')})` : '', added.length - now.length ? `${added.length - now.length} planned` : '', kept.length ? `${kept.length} kept pick${kept.length > 1 ? 's' : ''} back in use` : ''].filter(Boolean).join(' · ')
     : kept.length ? `${kept.length} pick${kept.length > 1 ? 's' : ''} dormant until you turn it back on` : 'Its empty slots are gone'
   vs.toast = { message: `${r.name} ${on ? 'on' : 'off'}`, caption, at: Date.now() }
-}
-
-// Proficiency without Level: the Breakdown lines that replace the level term. `rank` is the proficiency bonus (0 untrained).
-export function levelLines(L, rank) {
-  if (!state.variants.pwl) return [{ label: 'Level', v: rank ? L : 0 }]
-  const out = []
-  if (rank) {
-    out.push({ label: `Level ${L}`, v: L, struck: true, note: 'not added: Proficiency without level' })
-  } else if (vs.untrained) out.push({ label: 'Untrained (Proficiency without level)', v: vs.untrained })
-  return out
 }

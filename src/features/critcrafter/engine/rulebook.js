@@ -1,0 +1,63 @@
+// The rules bundle, indexed for the engine. One per bundle, cached.
+import { Options } from './rules/predicate.js'
+import { loreId, words } from './text/labels.js'
+
+const books = new WeakMap()
+export function rulebookOf(bundle) {
+  if (!books.has(bundle)) books.set(bundle, new Rulebook(bundle))
+  return books.get(bundle)
+}
+
+// Foundry's item types in a choice filter, as bundle categories. Without a type a filter asks for feats and features.
+const TYPES = {
+  feat: ['feat', 'classFeature', 'ancestryFeature'], heritage: ['heritage'], ancestry: ['ancestry'], action: ['action'], spell: ['spell'],
+}
+
+class Rulebook {
+  constructor(bundle) {
+    this.version = bundle.version
+    this.byId = new Map(bundle.entries.map((e) => [e.id, e]))
+    this.lists = new Map()
+    for (const e of bundle.entries) {
+      if (!this.lists.has(e.category)) this.lists.set(e.category, [])
+      this.lists.get(e.category).push(e)
+    }
+    for (const list of this.lists.values()) list.sort((a, b) => a.name.localeCompare(b.name))
+    this.options = new WeakMap()
+  }
+  get(id) { return this.byId.get(id) || null }
+  list(category) { return this.lists.get(category) || [] }
+  /** Entries a choice's filter may look through, or null for a kind of item the engine can't list. */
+  ofType(type = 'feat') { return TYPES[type]?.flatMap((c) => this.list(c)) ?? null }
+
+  /** What a filter such as "item:trait:general" is asked about. */
+  itemOptions(entry) {
+    if (!this.options.has(entry)) {
+      const s = entry.system
+      const slug = entry.id.split(':')[1]
+      const own = [`item:${slug}`, `item:slug:${slug}`, `item:type:${{ classFeature: 'feature', ancestryFeature: 'feature' }[entry.category] || entry.category}`,
+        ...(s.traits?.value || []).map((t) => `item:trait:${t}`), ...(s.traits?.otherTags || []).map((t) => `item:tag:${t}`),
+        `item:category:${typeof s.category === 'string' ? s.category : entry.category.toLowerCase()}`, `item:rarity:${s.traits?.rarity || 'common'}`,
+        ...(s.ancestry?.slug ? [`item:ancestry:${s.ancestry.slug}`] : [])]
+      const level = s.level?.value ?? s.level ?? 0
+      this.options.set(entry, new Options(own, (t) => (t === 'item:level' || t === 'item:rank' ? level : null)))
+    }
+    return this.options.get(entry)
+  }
+
+  /** Languages named by the ancestries: the bundle has no list of its own. */
+  get languages() {
+    if (!this.languageList) {
+      const all = new Set(this.list('ancestry').flatMap((a) => [...(a.system.languages?.value || []), ...(a.system.additionalLanguages?.value || [])]))
+      this.languageList = [...all].filter((slug) => slug !== 'common').sort().map((slug) => ({ id: `language:${slug}`, name: languageName(slug) }))
+    }
+    return this.languageList
+  }
+  /** Lores the published backgrounds teach, as suggestions: any other can be typed. */
+  get lores() {
+    this.loreList ??= [...new Set(this.list('background').flatMap((b) => b.system.trainedSkills?.lore || []).map(loreId))].sort()
+    return this.loreList
+  }
+}
+
+export const languageName = (slug) => words(slug).replace(/\b[a-z]/g, (c) => c.toUpperCase())

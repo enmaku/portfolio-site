@@ -1,7 +1,7 @@
 // Every watcher that keeps one part of the character in step with another. They run only while the editor is on screen, so a
 // module can be imported (by a test, or by another module) without side effects.
 import { startGearSync } from '../gear/gear.js'
-import { startBookSync } from '../plan/choices.js'
+import { startBookSync } from '../store/toy/learned.js'
 import { startDormWatch } from '../runes/dorm.js'
 import { startCycleClock } from '../conditions/cycleClock.js'
 import { startAccount, startSaveRetry } from '../account/account.js'

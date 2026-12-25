@@ -6,7 +6,7 @@ import { items, matchPb } from '../importing/imp.js' // #698
 import CondNum from '../conditions/CondNum.vue'
 // #698: the import's difference on this stat, and removing a custom modifier from its own line.
 const diff = computed(() => items.value.find((i) => i.group === 'differ' && i.stat === state.inspect) || null)
-function dropMod() { if (diff.value?.on) matchPb(diff.value, false); else setModifier(row.value.label, 0) }
+function dropMod() { if (diff.value?.on) matchPb(diff.value, false); else setModifier(state.inspect, 0, row.value.label) }
 const row = computed(() => engine.value.byKey[state.inspect])
 </script>
 <template>

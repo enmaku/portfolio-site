@@ -11,7 +11,7 @@ import RefTabs from './RefTabs.vue'
 import PlanList from '../plan/PlanList.vue'
 import AttentionList from '../plan/AttentionList.vue'
 import ImportReport from '../importing/ImportReport.vue' // #698
-import { lv } from '../plan/build.js'
+import { lv } from '../store/index.js'
 import { ro } from '../viewerLink/view.js' // #709
 const plan = ref(true)
 const $q = useQuasar()

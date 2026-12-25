@@ -62,8 +62,8 @@ const CORE = [
   // Worn and held magic items
   I('Ring of minor arcana', 'Worn items', 4, gp(90), 0, { invested: true, traits: ['invested', 'magical'], usage: 'worn ring', fx: 'Once a day, cast a cantrip you know as a free action (toy).' }),
   I('Bracers of missile deflection', 'Worn items', 3, gp(52), L, { invested: true, traits: ['invested', 'magical'], usage: 'worn bracers', fx: 'Reaction: +2 AC against a ranged attack.' }),
-  I('Cloak of elvenkind', 'Worn items', 7, gp(360), L, { invested: true, traits: ['invested', 'magical'], usage: 'worn cloak', fx: '+1 item bonus to Stealth.', bonus: { stat: 'sk:Stealth', v: 1 } }),
-  I('Hat of the magi', 'Worn items', 3, gp(50), 0, { invested: true, traits: ['invested', 'magical'], usage: 'worn headwear', fx: '+1 item bonus to Arcana.', bonus: { stat: 'sk:Arcana', v: 1 } }),
+  I('Cloak of elvenkind', 'Worn items', 7, gp(360), L, { invested: true, traits: ['invested', 'magical'], usage: 'worn cloak', fx: '+1 item bonus to Stealth.', bonus: { stat: 'skill:stealth', v: 1 } }),
+  I('Hat of the magi', 'Worn items', 3, gp(50), 0, { invested: true, traits: ['invested', 'magical'], usage: 'worn headwear', fx: '+1 item bonus to Arcana.', bonus: { stat: 'skill:arcana', v: 1 } }),
   I('Doubling rings', 'Worn items', 3, gp(50), 0, { invested: true, traits: ['invested', 'magical'], usage: 'worn rings', fx: 'Runes on the weapon in the gold ring apply to the iron ring\'s weapon.' }),
   I('Wayfinder', 'Worn items', 2, gp(28), L, { invested: true, traits: ['invested', 'magical'], usage: 'held or worn', fx: 'A compass that can hold an aeon stone.' }),
   I('Sturdy satchel', 'Worn items', 1, gp(10), L, { kind: 'container', container: { cap: 4, wornIgnores: 2 }, traits: ['magical'], fx: 'A tough backpack.' }),
@@ -137,7 +137,7 @@ export const RUNES = {
     str: [null, { name: 'Resilient', lvl: 8, price: gp(340), save: 1 }, { name: 'Greater resilient', lvl: 14, price: gp(3440), save: 2 }, { name: 'Major resilient', lvl: 20, price: gp(49440), save: 3 }],
     props: [
       { name: 'Slick', lvl: 5, price: gp(45), usage: 'light, medium or heavy armor', fx: '+1 item bonus to Escape and to Reflex against grabs (toy).' },
-      { name: 'Shadow', lvl: 5, price: gp(55), fx: '+1 item bonus to Stealth.', bonus: { stat: 'sk:Stealth', v: 1 } },
+      { name: 'Shadow', lvl: 5, price: gp(55), fx: '+1 item bonus to Stealth.', bonus: { stat: 'skill:stealth', v: 1 } },
       { name: 'Glamered', lvl: 5, price: gp(140), fx: 'The armor can look like ordinary clothing.' },
       { name: 'Energy-resistant', lvl: 8, price: gp(420), energy: true, resist: 5, fx: 'Resistance 5 to one energy type, chosen when etched. Several can be etched, each to a different type.' },
       { name: 'Invisibility', lvl: 8, price: gp(500), fx: 'Once a day, become invisible.' },

@@ -1,11 +1,10 @@
 <script setup>
 // The planner: every level's choices. Future levels are dimmed (planned, not yet applied).
 // #664: all 20 levels are always listed, unreached ones dimmed; a level header opens that level's choices; each
-// flagged row says why in one line (the chain); a row just added by a level-up is marked New; retrains show their history.
+// flagged row says why in one line; a row just added by a level-up is marked New.
 import { computed, onMounted, ref } from 'vue'
-import { state, slotText, petName } from '../store/index.js'
+import { state, slotText, petName, lv, statusOf } from '../store/index.js'
 import { choicesFor, petIds, openChoice, ICON, iconTint, STATUS_ICON } from '../pets/pets.js'
-import { lv, analysis, statusOf, valNow } from './build.js'
 import { RULES, ruleOfSlot, rowTint, rowRule, deleteDormant } from './variants.js' // #675
 // #675: the dormant rows of a rule's group at one level (its slots and what they grant).
 const groupRows = (s) => state.slots.filter((x) => x.level === s.level && rowRule(x) === ruleOfSlot(s) && statusOf(x) === 'dormant' && x.value)
@@ -14,8 +13,8 @@ import { ro } from '../viewerLink/view.js' // #709: levels and rows with nothing
 const petRows = () => petIds().flatMap((id) => choicesFor(id).filter((r) => r.kind !== 'name' && !r.sub))
 const levels = () => [...new Set([...state.slots.map((s) => s.level), ...petRows().map((r) => r.level)])].sort((a, b) => a - b)
 const openPet = (r) => openChoice(r.pet, r.key)
-const ICONS = { ok: 'check', acked: 'check', todo: 'radio_button_unchecked', unmet: 'warning', unchecked: 'help', shaky: 'link', unsupported: 'extension', 'orphan-empty': 'link_off', dormant: 'bedtime' }
-const COLORS = { ok: 'positive', acked: 'grey-5', todo: 'grey-6', unmet: 'warning', unchecked: 'warning', shaky: 'amber-3', unsupported: 'info', 'orphan-empty': 'warning', dormant: 'grey-6' }
+const ICONS = { ok: 'check', acked: 'check', todo: 'radio_button_unchecked', unmet: 'warning', unchecked: 'help', unsupported: 'extension', dormant: 'bedtime' }
+const COLORS = { ok: 'positive', acked: 'grey-5', todo: 'grey-6', unmet: 'warning', unchecked: 'warning', unsupported: 'info', dormant: 'grey-6' }
 // #675: a small header above each rule's group of extra slots at a level.
 function groupHead(s) {
   const k = ruleOfSlot(s); if (!k) return null
@@ -24,7 +23,7 @@ function groupHead(s) {
   return prev && ruleOfSlot(prev) === k ? null : RULES[k]
 }
 const visible = computed(() => (ro.value ? levels().filter((l) => rowsAt(l).length) : levels()))
-const rowsAt = (l) => state.slots.filter((x) => x.level === l && (!ro.value || x.value || (x.kind !== 'feat' && slotText(x))))
+const rowsAt = (l) => state.slots.filter((x) => x.level === l && (!ro.value || slotText(x)))
 const laidOut = ref(false) // a tooltip shown before the drawer settles lands on top of its button
 onMounted(() => setTimeout(() => { laidOut.value = true }, 500))
 const blank = computed(() => state.slots.every((s) => statusOf(s) === 'todo'))
@@ -54,13 +53,10 @@ function depth(s) {
   return 0
 }
 function why(s) {
-  const a = analysis.value[s.id]
-  if (!a) return ''
-  if (a.status === 'shaky') { const src = byId(a.leansOn); return `Leans on ${valNow(src)} (L${src.level}), which is flagged` }
-  if (a.status === 'orphan-empty') return 'No longer granted'
-  if (a.status === 'dormant') return s.offBy ? `Dormant: ${RULES[s.offBy].name} is off. Not counted.` : 'Dormant: granted by a dormant pick. Not counted.'
-  if (['unmet', 'unchecked', 'acked'].includes(a.status) && a.problems[0]) return `${a.problems[0].text}: ${a.problems[0].why}${a.problems.length > 1 ? ` (+${a.problems.length - 1})` : ''}${a.status === 'acked' ? ' · kept' : ''}`
-  return ''
+  if (s.status === 'dormant') return s.offBy ? `Dormant: ${RULES[s.offBy].name} is off. Not counted.` : 'Dormant: granted by a dormant pick. Not counted.'
+  const [first] = s.problems
+  if (!first || !['unmet', 'unchecked', 'acked'].includes(s.status)) return ''
+  return `${first.text}: ${first.why}${s.problems.length > 1 ? ` (+${s.problems.length - 1})` : ''}${s.status === 'acked' ? ' · kept' : ''}`
 }
 // What a screen reader hears for a row: the choice, its answer, its tags and the reason for its status icon.
 const say = (s) => [`${s.label}: ${slotText(s) || 'not selected'}`, ...tags(s), ro.value ? '' : why(s)].filter(Boolean).join(', ')
@@ -71,8 +67,6 @@ function tags(s) {
   else if (s.imported) t.push('imported')
   if (s.unsupported) t.push('unsupported')
   if (s.grantedBy && s.kind !== 'sub') t.push(s.orphan ? 'orphaned' : 'granted')
-  const r = (s.retrains || []).filter((x) => x.at <= Math.max(state.level, s.level)).slice(-1)[0]
-  if (r) t.push(`retrained at L${r.at} from ${s.value}`)
   return t
 }
 import HitButton from '../a11y/HitButton.vue'
@@ -98,7 +92,7 @@ import { vRoving } from '../a11y/roving.js'
         <q-item-section>
           <q-item-label caption>{{ s.label }}<template v-for="t in tags(s)" :key="t"> · {{ t }}</template></q-item-label>
           <q-item-label :style="statusOf(s) === 'dormant' ? 'text-decoration:line-through' : ''"><HitButton :aria-label="say(s)" style="text-decoration:inherit">{{ slotText(s) || 'Not selected' }}</HitButton></q-item-label>
-          <q-item-label v-if="!ro && why(s)" caption :class="['acked', 'dormant'].includes(statusOf(s)) ? 'text-grey-6' : statusOf(s) === 'shaky' ? 'text-amber-3' : 'text-warning'" lines="2">{{ why(s) }}</q-item-label>
+          <q-item-label v-if="!ro && why(s)" caption :class="['acked', 'dormant'].includes(statusOf(s)) ? 'text-grey-6' : 'text-warning'" lines="2">{{ why(s) }}</q-item-label>
         </q-item-section>
         <q-item-section v-if="statusOf(s) === 'dormant' && s.value" side style="opacity:1"><q-btn flat round dense data-edit size="sm" icon="delete" color="negative" :aria-label="`Delete ${s.value}`" @click.stop="deleteDormant([s])"><q-tooltip>Delete {{ s.value }}</q-tooltip></q-btn></q-item-section>
         <q-item-section v-else side><q-icon v-if="!ro" :name="ICONS[statusOf(s)]" :color="COLORS[statusOf(s)]" size="18px" /></q-item-section>

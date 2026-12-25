@@ -1,0 +1,17 @@
+// The rule elements the engine understands, by Foundry's key. A handler has one or both of:
+//   walk({ build, inst, rule })         while the build is walked: open a choice, grant an entry, set a roll option
+//   apply({ actor, inst, rule, value }) for the numbers: see numbers/actor.js. `priority` orders the applying.
+// To add one: write its file, add it here. A key with no handler is recorded in `unmodelled`, never guessed at.
+import activeEffectLike from './activeEffectLike.js'
+import actorTraits from './actorTraits.js'
+import choiceSet from './choiceSet.js'
+import flatModifier from './flatModifier.js'
+import grantItem from './grantItem.js'
+import rollOption from './rollOption.js'
+
+const HANDLERS = { ActiveEffectLike: activeEffectLike, ActorTraits: actorTraits, ChoiceSet: choiceSet, FlatModifier: flatModifier, GrantItem: grantItem, RollOption: rollOption }
+
+export const isModelled = (key) => key in HANDLERS
+const pick = (part) => Object.fromEntries(Object.entries(HANDLERS).filter(([, h]) => h[part]).map(([k, h]) => [k, h[part]]))
+export const WALK = pick('walk')
+export const APPLY = Object.fromEntries(Object.entries(HANDLERS).filter(([, h]) => h.apply))

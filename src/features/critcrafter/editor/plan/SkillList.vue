@@ -2,24 +2,22 @@
 // #664: trained skills and skill increases, as the rank ladder: ranks you have are filled, the step this
 // choice would add is dashed (filled and ringed once chosen). Every skill is listed; only a trainable one takes a click.
 import { computed, ref } from 'vue'
-import { state } from '../store/index.js'
-import { skillOptions } from './build.js'
+import { slotById, choiceFor } from '../store/index.js'
 import RankDot from './RankDot.vue'
 import { RANK_NAME } from './ranks.js'
 import { usePickerKeys } from '../a11y/usePickerKeys.js'
 import { vRoving } from '../a11y/roving.js'
 // #669: a Lore can be added in any trained-skill step (it counts as one of the picks).
-import { COMMON_LORES } from './choices.js'
-const loreOk = computed(() => sl.value?.kind === 'skills' && sl.value.cat !== 'background')
-const lore = ref(null); const loreOpts = ref(COMMON_LORES)
-function loreFilter(val, update) { update(() => { const n = val.toLowerCase(); loreOpts.value = COMMON_LORES.filter((x) => x.toLowerCase().includes(n)) }) }
+const loreOk = computed(() => sl.value?.kind === 'skills')
+const lore = ref(null); const loreOpts = ref([])
+function loreFilter(val, update) { update(() => { const n = val.toLowerCase(); loreOpts.value = (info.value.lores || []).filter((x) => x.toLowerCase().includes(n)) }) }
 function loreNew(val, done) { const v = val.trim(); if (v) done(/ lore$/i.test(v) ? v : `${v} Lore`, 'add-unique') }
 function addLore(v) { lore.value = null; if (!v || chosen.value.includes(v)) return; const now = chosen.value; if (info.value.count !== 1 && now.length >= info.value.count) return; emit('update:modelValue', info.value.count === 1 ? [v] : [...now, v]) }
 const props = defineProps({ slotId: { type: String, required: true }, modelValue: { type: [Array, String], default: null } })
 const emit = defineEmits(['update:modelValue', 'done'])
-const sl = computed(() => state.slots.find((s) => s.id === props.slotId))
+const sl = computed(() => slotById(props.slotId))
 const single = computed(() => sl.value.kind === 'skill')
-const info = computed(() => skillOptions(sl.value))
+const info = computed(() => choiceFor(sl.value, props.modelValue))
 const chosen = computed(() => (single.value ? (props.modelValue ? [props.modelValue] : []) : props.modelValue || []))
 const q = ref('')
 const STEPS = [0, 2, 4, 6, 8]

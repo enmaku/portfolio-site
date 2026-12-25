@@ -3,23 +3,21 @@
 // ineligible entries greyed with their reason on the row, prerequisites with one-click repairs in the detail pane,
 // "Needed by" (later picks that lean on this one), virtual scrolling, keyboard (arrows, Enter, / for search).
 import { ref, computed, nextTick, onMounted } from 'vue'
-import { state } from '../store/index.js'
-import { candidates, requestChange, clearPick, ackPick, analysis, valNow } from './build.js'
-import { BY_NAME } from './catalog.js'
+import { state, optionsFor, setPick, clearSlot, ackSlot, problemsOf } from '../store/index.js'
 import { usePickerKeys } from '../a11y/usePickerKeys.js'
 
 const props = defineProps({ id: { type: String, required: true } })
 const emit = defineEmits(['accept', 'next', 'fix', 'changed'])
 const sl = computed(() => state.slots.find((s) => s.id === props.id))
 const isFeat = computed(() => sl.value?.kind === 'feat')
-const all = candidates(sl.value) // once per open: eligibility at the slot's level
+const all = optionsFor(sl.value) // once per open: eligibility at the slot's level
 const tab = ref('slot')
 // Each tab keeps its own search.
 const queries = ref({ slot: '', all: '' })
 const q = computed({ get: () => queries.value[tab.value], set: (v) => (queries.value[tab.value] = v || '') })
 const showBad = ref(false); const showHigh = ref(false)
 const sort = ref('level')
-const staged = ref(valNow(sl.value) || null)
+const staged = ref(sl.value.value || null)
 const initial = staged.value
 const ORDER = { ok: 0, unchecked: 1, unmet: 2, taken: 3, high: 4, other: 5 }
 const rows = computed(() => {
@@ -30,7 +28,7 @@ const rows = computed(() => {
     // Site standard: ineligible entries stay hidden until asked for. The current pick is always listed, even when flagged.
     if (!showBad.value && !['ok', 'unchecked', 'high'].includes(e.status) && e.name !== initial) return false
     if (isFeat.value && !showHigh.value && e.lvl > sl.value.level) return false
-    if (needle && !(e.name.toLowerCase().includes(needle) || e.traits.some((x) => x.toLowerCase() === needle) || (e.fx || '').toLowerCase().includes(needle))) return false
+    if (needle && !(e.name.toLowerCase().includes(needle) || e.traits.some((x) => x.toLowerCase() === needle) || e.text().toLowerCase().includes(needle))) return false
     return true
   })
   out.sort((a, b) => (ORDER[a.status] - ORDER[b.status]) || (sort.value === 'name' ? a.name.localeCompare(b.name) : sort.value === 'level' ? b.lvl - a.lvl || a.name.localeCompare(b.name) : a.lvl - b.lvl || a.name.localeCompare(b.name)))
@@ -38,9 +36,7 @@ const rows = computed(() => {
 })
 const inSlot = computed(() => all.filter((e) => e.status !== 'other').length)
 const cur = computed(() => all.find((e) => e.name === staged.value))
-// Later picks (taken or planned) whose prerequisites name this entry: what breaks if you take something else.
-const neededBy = computed(() => (cur.value ? state.slots.filter((s) => s.kind === 'feat' && s.level > sl.value.level && BY_NAME[valNow(s)]?.pre.some((p) => p.feat === cur.value.name)) : []))
-const mine = computed(() => analysis.value[sl.value?.id])
+const problems = computed(() => (sl.value ? problemsOf(sl.value) : []))
 const BADGE = { unmet: ['warning', 'black', 'prereq'], unchecked: ['grey-8', 'white', 'check'], taken: ['grey-8', 'white', 'taken'], high: ['grey-8', 'white', 'too high'], other: ['grey-8', 'white', 'other'] }
 const vs = ref(null); const search = ref(null)
 function move(d) {
@@ -49,10 +45,10 @@ function move(d) {
 }
 // Called by the step dialog when leaving this step (Back, Forward, Accept).
 function apply() {
-  if (staged.value && staged.value !== initial) requestChange(sl.value, staged.value)
+  if (staged.value && staged.value !== initial) setPick(sl.value, staged.value)
 }
-function clear() { clearPick(sl.value) }
-defineExpose({ apply, clear, filled: computed(() => !!staged.value), canClear: computed(() => !!sl.value && !!valNow(sl.value)) })
+function clear() { clearSlot(sl.value) }
+defineExpose({ apply, clear, filled: computed(() => !!staged.value), canClear: computed(() => !!sl.value && !!sl.value.value) })
 usePickerKeys({ search, list: vs, listbox: { id: 'ep-feats', label: () => sl.value.label }, move, accept: (more) => { if (staged.value) emit(more ? 'next' : 'accept') } })
 // The list's one Tab stop: the selected row, or the first while none (or a filtered-out one) is selected.
 const tabStop = computed(() => (rows.value.some((r) => r.name === staged.value) ? staged.value : rows.value[0]?.name))
@@ -63,7 +59,7 @@ const statusIcon = (c) => (c.ok === true ? 'check_circle' : c.ok === false ? 'wa
 </script>
 <template>
   <div v-if="sl" class="column no-wrap" style="height:100%">
-      <div class="q-px-md q-pb-xs text-caption text-grey-5">Now: {{ valNow(sl) || 'not selected' }}</div>
+      <div class="q-px-md q-pb-xs text-caption text-grey-5">Now: {{ sl.value || 'not selected' }}</div>
       <q-tabs v-if="isFeat" v-model="tab" dense no-caps align="left" active-color="primary" class="q-px-md">
           <q-tab name="slot" :label="sl.label + 's (' + inSlot.toLocaleString() + ')'" /><q-tab name="all" :label="'All feats (' + all.length.toLocaleString() + ')'" />
         </q-tabs>
@@ -96,7 +92,7 @@ const statusIcon = (c) => (c.ok === true ? 'check_circle' : c.ok === false ? 'wa
           <template v-if="cur">
             <div class="row items-baseline"><div class="text-h6 col">{{ cur.name }}</div><div v-if="isFeat" class="text-grey-5">Feat {{ cur.lvl }} · {{ cur.src }}</div></div>
             <div class="q-my-xs"><q-chip v-for="t in cur.traits" :key="t" dense outline size="sm">{{ t }}</q-chip></div>
-            <div class="text-grey-4 q-mb-md">{{ cur.fx }}</div>
+            <div class="text-grey-4 q-mb-md" style="white-space:pre-line">{{ cur.text() }}</div>
             <q-banner v-if="['other', 'high', 'taken'].includes(cur.status)" dense rounded class="bg-grey-9 q-mb-sm"><template #avatar><q-icon name="info" /></template>{{ cur.why }}. You can still take it; it will be flagged.</q-banner>
             <template v-if="cur.checks?.length">
               <div class="cc-label">Prerequisites at level {{ sl.level }}</div>
@@ -105,22 +101,17 @@ const statusIcon = (c) => (c.ok === true ? 'check_circle' : c.ok === false ? 'wa
                 <div v-if="c.fixes?.length" class="q-ml-lg q-mt-xs row q-gutter-xs"><q-btn v-for="f in c.fixes" :key="f.label" dense outline no-caps size="sm" :color="f.danger ? 'negative' : 'primary'" :icon="f.danger ? 'delete' : 'build'" :label="f.label" @click="emit('fix', f)" /></div>
               </div>
             </template>
-            <template v-if="neededBy.length">
-              <div class="cc-label q-mt-md">Needed by</div>
-              <div v-for="s in neededBy" :key="s.id" class="text-grey-4">{{ valNow(s) }} <span class="text-grey-6">· {{ s.label }} (L{{ s.level }}{{ s.level > state.level ? ', planned' : '' }})</span></div>
-            </template>
-            <template v-if="valNow(sl) && staged !== valNow(sl)">
-              <div class="cc-label q-mt-md">Replacing {{ valNow(sl) }}</div>
-              <div class="text-caption text-grey-5">Later picks that need {{ valNow(sl) }} will be flagged.</div>
+            <template v-if="sl.value && staged !== sl.value">
+              <div class="cc-label q-mt-md">Replacing {{ sl.value }}</div>
             </template>
           </template>
           <div v-else class="text-grey-6">Select an entry to see its details.</div>
-          <template v-if="mine?.problems?.length && staged === valNow(sl)">
+          <template v-if="problems.length && staged === sl.value">
             <q-separator class="q-my-md" />
             <div class="cc-label text-warning">Problems with the current pick</div>
-            <div v-for="(p, i) in mine.problems" :key="'m' + i" class="q-mb-sm"><b>{{ p.text }}</b> <span class="text-grey-5">· {{ p.why }}</span>
+            <div v-for="(p, i) in problems" :key="'m' + i" class="q-mb-sm"><b>{{ p.text }}</b> <span class="text-grey-5">· {{ p.why }}</span>
               <div v-if="p.fixes?.length" class="q-mt-xs row q-gutter-xs"><q-btn v-for="f in p.fixes" :key="f.label" dense outline no-caps size="sm" :color="f.danger ? 'negative' : 'primary'" :icon="f.danger ? 'delete' : 'build'" :label="f.label" @click="emit('fix', f)" /></div></div>
-            <q-btn v-if="['unmet', 'unchecked'].includes(mine.status)" outline no-caps color="warning" label="Keep it (acknowledge)" @click="ackPick(sl); emit('changed')" />
+            <q-btn v-if="['unmet', 'unchecked'].includes(sl.status)" outline no-caps color="warning" label="Keep it (acknowledge)" @click="ackSlot(sl); emit('changed')" />
           </template>
         </div></q-scroll-area>
       </div>

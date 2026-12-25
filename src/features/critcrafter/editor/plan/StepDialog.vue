@@ -3,18 +3,14 @@
 // without the dialog closing; what you pick applies as you leave a step. Accept keeps the current step too; Cancel, X, Escape
 // or a click outside drops only the current step. Steps already left stay. One history entry per walk.
 import { computed, ref } from 'vue'
-import { state, snapshot, restore, petName } from '../store/index.js'
-import { statusOf } from './build.js'
+import { state, startWalk, petName, statusOf } from '../store/index.js'
 import { choicesFor, petIds } from '../pets/pets.js'
 import FeatPicker from './FeatPicker.vue'
 import PickerModal from './PickerModal.vue'
 import PetChoiceDialog from '../pets/PetChoiceDialog.vue'
 import ChoicePanel from './ChoicePanel.vue' // #669
 
-const before = snapshot()
-state.batching = true
-state.batchLabels = []
-let entered = { snap: before, labels: state.batchLabels.length } // where the current step started
+const walk = startWalk() // one history entry, however many steps
 
 const petRows = () => petIds().flatMap((id) => choicesFor(id).filter((r) => r.kind !== 'name' && !r.sub))
 const keyOf = (x) => (x.pet ? `pet:${x.pet}:${x.key}` : `slot:${x.id}`)
@@ -41,15 +37,14 @@ function goTo(x) {
 function step(d) {
   panel.value?.apply()
   const to = items.value[index.value + d] // read after applying: a new pick can add or remove granted slots
-  if (to) { entered = { snap: snapshot(), labels: state.batchLabels.length }; goTo(to) }
+  if (to) { walk.step(); goTo(to) }
 }
-function close() { state.batching = false; state.picking = null; state.petChoice = null }
+function close() { state.picking = null; state.petChoice = null }
 let done = false
 function finish() {
   done = true
   close()
-  const n = state.batchLabels.length
-  if (n) { state.history.push({ label: n === 1 ? state.batchLabels[0] : `${n} choices`, before }); state.future = [] }
+  walk.finish()
 }
 function accept() {
   panel.value?.apply()
@@ -57,8 +52,7 @@ function accept() {
 }
 function cancel() {
   if (done) return
-  restore(entered.snap)
-  state.batchLabels.length = entered.labels
+  walk.cancel()
   finish()
 }
 // The last step only offers "Finish level" once every choice on the level is made, counting the one still on screen.
@@ -73,14 +67,14 @@ function toFirstUnfinished() {
   panel.value?.apply()
   const x = unfinished.value[0]
   if (!x || keyOf(x) === keyOf(current.value)) return
-  entered = { snap: snapshot(), labels: state.batchLabels.length }
+  walk.step()
   goTo(x)
 }
 function finishLevel() {
   panel.value?.apply()
   // A pick made on the last step can grant a further slot: go there rather than close.
   const added = items.value.slice(index.value + 1)[0]
-  if (added) { entered = { snap: snapshot(), labels: state.batchLabels.length }; goTo(added) } else finish()
+  if (added) { walk.step(); goTo(added) } else finish()
 }
 function clear() { panel.value.clear(); rev.value++ }
 function fix(f) {

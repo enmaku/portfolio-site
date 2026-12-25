@@ -1,0 +1,47 @@
+// The plan: every slot with its answer and its status, in the order the choices are made.
+import { KINDS } from './build/kinds/index.js'
+import { answerOf } from './character.js'
+import { omit } from './omit.js'
+
+/**
+ * status: 'todo' nothing (or not enough) chosen · 'ok' · 'unmet' something is against the rules · 'unchecked' a prerequisite the
+ * engine can't check · 'acked' the user accepted either · 'dormant' its variant rule is off · 'orphan-empty' · 'unsupported'
+ * @typedef {{ id: string, level: number, kind: string, category?: string, label: string, value: any, text: string, status: string,
+ *   problems: { ok: false|null, text: string, why: string }[], grantedBy?: string, variant?: string, dormant?: boolean, orphan?: boolean, imported?: any }} PlanSlot
+ */
+export function planOf(build) {
+  const { character } = build
+  const out = build.slots.map((slot) => view(build, slot))
+  // A filled feat slot nothing grants any more stays, flagged, until the user removes it.
+  for (const [id, stored] of Object.entries(character.slots)) {
+    if (!isOrphan(build, id, stored)) continue
+    const at = out.findIndex((s) => s.level > stored.level)
+    const by = stored.grantedBy
+    const problem = { ok: false, text: 'Slot no longer granted', why: by ? `what granted it (${KINDS.pick.text({ build, value: answerOf(character, by) }) || by}) doesn't give it now` : "the character's class or level plan doesn't have it now", remove: true }
+    out.splice(at < 0 ? out.length : at, 0, {
+      id, level: stored.level, kind: stored.kind, category: stored.category || null, label: stored.label || 'Feat', grantedBy: by, imported: stored.imported,
+      value: stored.value, text: KINDS.feat.text({ build, value: stored.value }), orphan: true, problems: [problem], status: stored.acknowledged === keyOf([problem]) ? 'acked' : 'unmet',
+    })
+  }
+  return out
+}
+
+export const isOrphan = (build, id, stored) => stored.kind === 'feat' && !!stored.value && !build.bySlot.has(id)
+export const keyOf = (problems) => problems.map((p) => `${p.text}: ${p.why}`).join('|')
+
+function view(build, slot) {
+  const value = answerOf(build.character, slot.id)
+  const stored = build.character.slots[slot.id]
+  const kind = KINDS[slot.kind]
+  const ctx = { build, slot, value }
+  const out = { ...omit(slot, 'options', 'inst', 'phase'), value, text: kind.text(ctx), problems: [], imported: stored?.imported, status: 'ok' }
+  if (value?.unsupported) out.status = 'unsupported'
+  else if (slot.dormant) out.status = 'dormant'
+  else if (!kind.filled(ctx)) out.status = 'todo'
+  if (out.status !== 'ok' && out.status !== 'todo') return out
+  out.problems = value === undefined ? [] : kind.problems?.(ctx) || []
+  if (!out.problems.length) return out
+  if (stored?.acknowledged && stored.acknowledged === keyOf(out.problems)) out.status = out.status === 'todo' ? 'todo' : 'acked'
+  else out.status = out.problems.some((p) => p.ok === false) ? 'unmet' : out.status === 'todo' ? 'todo' : 'unchecked'
+  return out
+}

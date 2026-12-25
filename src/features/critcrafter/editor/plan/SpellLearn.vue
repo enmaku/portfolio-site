@@ -6,7 +6,7 @@ import { CATALOG, rl } from '../spells/spells.js'
 import { state } from '../store/index.js'
 import { usePickerKeys } from '../a11y/usePickerKeys.js'
 import { vRoving } from '../a11y/roving.js'
-import { spellsWanted } from './choices.js'
+import { spellsWanted } from '../store/toy/learned.js'
 const props = defineProps({ level: { type: Number, required: true }, modelValue: { type: Array, default: () => [] } })
 const emit = defineEmits(['update:modelValue'])
 const w = computed(() => spellsWanted(props.level))

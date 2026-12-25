@@ -3,7 +3,7 @@
 // the Overwrite / Save as copy / Cancel conflict (#694 item 7), delete (final), move to folder.
 import { ref, computed, watch } from 'vue'
 import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, unfinished, importing } from './library.js'
-import { charName } from '../plan/choices.js'
+import { charName } from '../plan/details.js'
 const kind = computed(() => lib.dlg?.kind)
 const target = computed(() => (lib.dlg?.id === 'new' ? lib.draft : lib.chars.find((c) => c.id === lib.dlg?.id)) || current.value)
 const close = () => { lib.dlg = null }

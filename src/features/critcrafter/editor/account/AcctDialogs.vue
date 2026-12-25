@@ -3,7 +3,7 @@
 import { computed, ref, watch } from 'vue'
 import { acct, askLink, verified, signOut, deleteCloudChars, cloudChars, browserChars } from './account.js'
 import { lib, nav, save, unfinished } from '../library/library.js'
-import { charName } from '../plan/choices.js'
+import { charName } from '../plan/details.js'
 import MoveList from './MoveList.vue'
 const kind = computed(() => acct.dlg?.kind)
 const close = () => { acct.dlg = null; acct.then = null }
