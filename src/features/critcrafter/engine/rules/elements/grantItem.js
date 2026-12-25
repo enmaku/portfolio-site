@@ -19,7 +19,7 @@ export default {
     if (!rule.allowDuplicate && build.entries.some((e) => e.entry === entry)) return
     const slot = Object.values(inst.grantSlots || {}).find((s) => s.entryId === id)
     const home = slot ? slot.id : `granted:${inst.home}:${id.split(':')[1]}`
-    const preset = Object.fromEntries(Object.entries(rule.preselectChoices || {}).map(([k, v]) => [camel(k), inject(v, ctx)]).filter(([, v]) => v !== undefined))
+    const preset = Object.fromEntries(Object.entries(rule.preselectChoices || {}).map(([k, v]) => [camel(k), inject(v, ctx) ?? null])) // null: the choice it follows is still open
     build.add(entry, { home, parent: inst, phase: entry.category === 'feat' ? Math.max(inst.phase, PHASE.feats) : inst.phase, selections: valueOf(build.character, home)?.selections, preset })
   },
 }

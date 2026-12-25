@@ -95,8 +95,8 @@ export default {
 }
 
 function label(entry, flag, rule) {
-  const own = words(flag)
-  if (['class', 'classFeature'].includes(entry.category)) return own
-  const what = rule.choices?.config === 'skills' || flag === 'skill' ? 'skill' : words(entry.id.split(':')[1]) === own ? 'choice' : own.toLowerCase()
+  const same = flag === camel(entry.id.split(':')[1])
+  if (['class', 'classFeature'].includes(entry.category)) return same ? entry.name : words(flag)
+  const what = rule.choices?.config === 'skills' || flag === 'skill' ? 'skill' : same ? 'choice' : words(flag).toLowerCase()
   return `${entry.name}: ${what}`
 }
