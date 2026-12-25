@@ -2,11 +2,10 @@
 // #664: languages as pills in a search-first dropdown. Already-known ones are grey pills with no X; typing
 // filters the list at once, and text that matches nothing exactly can be added as a custom language.
 import { computed, ref } from 'vue'
-import { state } from '../store/index.js'
-import { skillOptions } from './build.js'
+import { slotById, choiceFor } from '../store/index.js'
 const props = defineProps({ slotId: { type: String, required: true }, modelValue: { type: Array, default: null } })
 const emit = defineEmits(['update:modelValue'])
-const info = computed(() => skillOptions(state.slots.find((s) => s.id === props.slotId)))
+const info = computed(() => choiceFor(slotById(props.slotId), props.modelValue))
 const known = computed(() => info.value.options.filter((o) => o.why).map((o) => o.name))
 const chosen = computed(() => (props.modelValue || []).filter((x) => !known.value.includes(x)))
 const full = computed(() => chosen.value.length >= info.value.count)

@@ -35,7 +35,7 @@ export function losses(c) {
   if (state.variants.noBulk) rows.push(out('No bulk tracking', 'House rule'))
   if (state.variants.weightlessCoins) rows.push(out('Weightless coins', 'House rule'))
   for (const s of state.slots) if (isDormant(s) && s.value) rows.push(out(String(s.value), 'Dormant pick'))
-  if (state.overrides.some((o) => o.stat === 'Initiative')) rows.push(out('Initiative', 'Custom modifier'))
+  if (state.overrides.some((o) => o.stat === 'initiative')) rows.push(out('Initiative', 'Custom modifier'))
   return rows
 }
 

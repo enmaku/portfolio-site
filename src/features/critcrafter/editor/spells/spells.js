@@ -38,10 +38,13 @@ const unsupported = () => ({
   slots: { 1: 2 }, adj: {}, readonly: ['Produce Flame', 'Burning Hands'],
 })
 
-export const sp = reactive({
+const samples = () => ({
   casters: [wizard(), sorcerer(), unsupported()],
   focus: { pool: 2, sources: [{ from: 'Wizard school (Evoker)', spell: 'Force Bolt' }, { from: 'Wizard thesis (Spell Substitution)', spell: 'Hand of the Apprentice' }] },
   innate: [{ from: 'Gnome ancestry (Wellspring)', spell: 'Faerie Fire', rank: 2, perDay: 1, abil: 'Cha', tradition: 'divine' }, { from: 'Gnome ancestry (Illusion Sense)', spell: 'Ghost Sound', rank: 0, perDay: 0, abil: 'Cha', tradition: 'arcane' }],
+})
+export const sp = reactive({
+  ...samples(),
   // table state
   used: {}, // 'wiz:2:0': true (prepared slot cast) | 'sorc:1': 2 (spontaneous count) | 'focus': n | 'inn:Faerie Fire': n
   pickFor: null, // { caster key, list: 'cantrips'|'prep'|'rep'|'book', rank, idx } while the spell picker is open
@@ -49,6 +52,11 @@ export const sp = reactive({
   heighten: null,
   editSource: null, // caster key of a custom source open in the source dialog
 })
+
+/** Toy: a sample character's spellcasting; a blank character has none. */
+export function openSpells(preset) {
+  Object.assign(sp, preset === 'new' ? { casters: [], focus: { pool: 0, sources: [] }, innate: [] } : samples(), { used: {} })
+}
 
 export const byKey = (k) => sp.casters.find((c) => c.key === k)
 export const slotCount = (c, r) => (c.slots[r] || 0) + (c.adj[r] || 0)

@@ -3,6 +3,8 @@ import { rulebookOf } from './rulebook.js'
 import { blankCharacter } from './character.js'
 import { Session } from './session.js'
 
+export { skillName, skillId, ATTRIBUTES, ATTRIBUTE_LABEL } from './text/labels.js'
+
 /**
  * Open a character on a loaded rules bundle: a blank one, or the one that `actions` make of it, with an empty history.
  * (Opening a saved document is #720's: it belongs here, as `document`.)

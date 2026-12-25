@@ -1,68 +1,45 @@
-// The toy characters: a blank level 1 ('new'), one levelling to 5 ('levelup') and an imported one ('import').
+// Opening a character: a blank one, or one of the samples behind the toy Library (samples.js), with the toy parts that go with it.
 import { state } from './state.js'
-import { lv, progression, syncGrants } from '../plan/build.js'
-import { presetCh } from '../plan/choices.js'
+import { openCharacter, apply, view } from './session.js'
+import { lv } from './plan.js'
+import { SAMPLES, WITHOUT_BACKGROUND_BOOSTS, GUESSED } from './samples.js'
+import { setMarks } from './toy/importMarks.js'
 import { starterInventory } from '../gear/gear.js'
+import { openSpells } from '../spells/spells.js'
+import { rules } from '../rules/rules.js'
 
-function fill(slots, vals, imported) {
-  for (const [id, v] of Object.entries(vals)) {
-    const s = slots.find((x) => x.id === id)
-    if (s) { s.value = v; s.imported = imported }
-  }
+/**
+ * Open a character with an empty undo stack. Needs the rules (rules.ready).
+ * @param {'new'|'levelup'|'import'} preset a blank character or a sample
+ * @param {string|null} name replaces the sample's name
+ * @param {{ reviewing?: boolean }} [options] reviewing: a Pathbuilder import whose report is still open (importing/imp.js)
+ */
+export function openPreset(preset, name = null, { reviewing = false } = {}) {
+  const imported = preset === 'import'
+  const inventory = starterInventory(preset)
+  Object.assign(state, {
+    gear: inventory.items, money: inventory.money, abp: false, pets: petPreset(preset), ch: { ...learnedPreset(preset), details: {} },
+    variantsFromImport: imported ? ['freeArchetype', 'ancestryParagon'] : [], conds: { self: [], companion: [], eidolon: [], familiar: [] }, petHp: { companion: null, familiar: null }, hpCur: null, hpTemp: 0,
+    picking: null, petChoice: null, inspect: null, offer: null,
+  })
+  Object.assign(state.variants, { weightlessCoins: false, noBulk: false })
+  Object.assign(lv, { broke: null, fresh: null })
+  openSpells(preset)
+  setMarks([])
+  const actions = [...SAMPLES[preset], ...(reviewing ? WITHOUT_BACKGROUND_BOOSTS : []), ...(name === null ? [] : [{ type: 'setDetails', name }])]
+  openCharacter(rules.bundle.value, actions)
+  if (imported) { setMarks(view.value.plan, reviewing ? GUESSED : []); openCharacter(rules.bundle.value, actions) }
 }
 
-function loadPreset(name) {
-  state.preset = name
-  const inv = starterInventory(name)
-  state.gear = inv.items; state.money = inv.money; state.abp = false
-  state.overrides = []
-  state.variants = { freeArchetype: false, ancestryParagon: false, pwl: false, weightlessCoins: false, noBulk: false }; state.variantsFromImport = [] // #675; #673 Bulk house rules
-  state.diffs = []
-  state.history = []
-  state.future = []
-  state.picking = null
-  state.inspect = null
-  state.conds = { self: [], companion: [], eidolon: [], familiar: [] }
-  state.petHp = { companion: null, familiar: null }
-  state.pets = petPreset(name)
-  state.petChoice = null
-  state.hpCur = null
-  state.hpTemp = 0
-  state.offer = null
-  lv.broke = null; lv.fresh = null; state.batching = false
-  state.slots = progression()
-  syncGrants()
-  if (name === 'new') {
-    state.level = 1
-    return
-  }
-  state.level = 5
-  // #664: si3 trains Medicine, so Battle Medicine (L4) and the Medic chain planned at 6 and 8 hold until it changes.
-  const imp = name === 'import'
-  fill(state.slots, { anc: 'Human', her: 'Versatile Human', bg: 'Scholar', cls: 'Wizard', b1: { anc: ['Int', 'Con'], bg: ['Int'], bgFree: ['Dex'], free: ['Int', 'Con', 'Dex', 'Wis'] } }, imp)
-  syncGrants()
-  fill(state.slots, {
-    'cls:school': 'Civic Wizardry', 'cls:thesis': 'Improved Familiar Attunement', 'sk:bg': ['Occultism'],
-    train: ['Crafting', 'Society', 'Nature', 'Religion', 'Stealth', 'Diplomacy'], lang: ['Draconic', 'Elven', 'Dwarven', 'Fey', 'Jotun'],
-    af1: imp ? 'Adapted Cantrip' : 'Natural Ambition', cf2: 'Conceal Spell', sf2: 'Dubious Knowledge',
-    gf3: 'Toughness', si3: 'Medicine', cf4: 'Counterspell', sf4: 'Battle Medicine',
-  }, imp)
-  syncGrants()
-  fill(state.slots, { 'g:af1': 'Reach Spell', 'g:her': 'Fleet' }, imp)
-  // Planned ahead (levels 6 to 8), so levelling and chains have something to show.
-  if (name === 'levelup') fill(state.slots, { cf6: 'Medic Dedication', sf6: 'Ward Medic', gf7: 'Diehard', si7: 'Medicine', cf8: "Doctor's Visitation" }, false)
-  if (name === 'import') {
-    fill(state.slots, { af5: 'Clever Improviser', b5: { free: ['Int', 'Con', 'Dex', 'Wis'] }, si5: 'Medicine' }, true)
-    const sf4 = state.slots.find((x) => x.id === 'sf4')
-    sf4.value = 'Impulse Junkie (Rage of Elements)'
-    sf4.unsupported = 'Impulse Junkie (Rage of Elements)'
-    state.diffs = [
-      { stat: 'Armor Class', engine: 19, exported: 20, note: 'Pathbuilder has a +1 item bonus the editor cannot identify. Engine value used; a +1 custom modifier on AC carries it.' },
-      { stat: 'Max HP', engine: 53, exported: 53, note: 'Matches.' },
-      { stat: 'Fortitude', engine: 9, exported: 8, note: 'Pathbuilder omits a bump the rules grant at level 5. Rules win.' },
-    ].filter((d) => d.engine !== d.exported)
-    state.overrides = [{ stat: 'Armor Class', delta: 1 }]
-  }
+/** Name the open character (a first save asks for it). */
+export function renameCharacter(name) { if (view.value) apply({ type: 'setDetails', name }) }
+
+// Toy: the spells each sample learned, by level (toy/learned.js).
+function learnedPreset(preset) {
+  if (preset === 'new') return { learned: {}, extraBook: [] }
+  const learned = { 1: ['Shield', 'Electric Arc', 'Detect Magic', 'Prestidigitation', 'Telekinetic Projectile', 'Magic Missile', 'Grease', 'Sure Strike', 'Fear', 'Mage Armor'], 2: ['Feather', 'Burning Hands'], 3: ['Mirror Image', 'Invisibility'], 4: ['Web', 'Dispel Magic'] }
+  if (preset === 'import') learned[5] = ['Fireball', 'Haste']
+  return { learned, extraBook: ['Slow'] } // copied from a scroll, outside level-up (Learn a Spell)
 }
 
 // #663: the pets this toy character owns, by preset. Who grants each pet is fixed toy text (in the real editor: the feat or
@@ -76,30 +53,4 @@ function petPreset(name) {
     eidolon: { name: '', type: 'Dragon', preset: 'Brazen', boosts: { 5: imp ? ['Str', 'Dex', 'Con', 'Wis'] : null, 10: null, 15: null, 20: null }, evolutions: ['Glider Form'], imported: imp },
     ...(imp ? { follower: { name: 'Brannoc', type: null, unsupported: 'Captain Dedication (Battlecry!)', tier: 'Novice' } } : {}),
   }
-}
-
-/** Open a toy character: its choices, spellbook, details and variant rules, with an empty undo stack. */
-export function openPreset(preset, name = null) {
-  state.ch = presetCh(preset)
-  loadPreset(preset)
-  // Feats with a choice inside them. Level-up: Assurance with its skill still open. Imported: both answered.
-  const sl = (id) => state.slots.find((x) => x.id === id)
-  if (preset === 'levelup') sl('sf2').value = 'Assurance'
-  if (preset === 'import') { sl('sf2').value = 'Additional Lore'; state.ch.subs['sf2:Additional Lore'] = 'Engineering Lore'; state.ch.subs['af1:Adapted Cantrip'] = 'Produce Flame' }
-  syncGrants()
-  // Free Archetype and Ancestry Paragon on, with picks (General Training in a paragon slot grants a general feat).
-  if (preset !== 'new') {
-    const imported = preset === 'import'
-    state.variants.freeArchetype = true; state.variants.ancestryParagon = true
-    if (imported) state.variantsFromImport = ['freeArchetype', 'ancestryParagon']
-    syncGrants()
-    const put = (vals) => { for (const [id, v] of Object.entries(vals)) { const x = sl(id); if (x) { x.value = v; x.imported = imported } } }
-    put({ fa2: 'Linguist Dedication', fa4: 'Spot Translate', ap1: 'Cooperative Nature', ap3: 'General Training' })
-    syncGrants()
-    put({ 'g:ap3': 'Incredible Initiative' })
-    if (!imported) sl('fa6').value = 'Scroll Trickster Dedication'
-    syncGrants()
-  }
-  state.history = []
-  if (name !== null) state.ch.details.name = name
 }

@@ -1,15 +1,14 @@
 <script setup>
-// #669: the choice inside a feat: a skill (rank ladder letters), a Lore (type or pick; custom allowed) or a
-// cantrip. Ineligible entries hidden until "Show ineligible" (site standard); the current answer always listed.
-import { computed, ref } from 'vue'
-import { subDef, subOptions } from './choices.js'
-import { skillsAt } from './build.js'
+// #669: the choice inside an entry: a skill (rank ladder letters), a Lore (type or pick; custom allowed) or one of its
+// own options. Ineligible ones hidden until "Show ineligible" (site standard); the current answer always listed.
 import ChipBtn from '../a11y/ChipBtn.vue'
+import { computed, ref } from 'vue'
+import { slotById, choiceFor } from '../store/index.js'
 import RankDot from './RankDot.vue'
-const props = defineProps({ featSlot: { type: Object, required: true }, modelValue: { type: String, default: null }, compact: Boolean })
+const props = defineProps({ slotId: { type: String, required: true }, modelValue: { type: String, default: null } })
 const emit = defineEmits(['update:modelValue'])
-const d = computed(() => subDef(props.featSlot))
-const opts = computed(() => subOptions(props.featSlot, skillsAt))
+const info = computed(() => choiceFor(slotById(props.slotId), props.modelValue))
+const opts = computed(() => info.value.options)
 const showBad = ref(false)
 const rows = computed(() => opts.value.filter((o) => showBad.value || !o.why || o.name === props.modelValue))
 const loreOpts = ref(opts.value.map((o) => o.name))
@@ -17,9 +16,8 @@ function filterLore(val, update) { update(() => { const n = val.toLowerCase(); l
 function addLore(val, done) { const v = val.trim(); if (!v) return; done(/ lore$/i.test(v) ? v : `${v} Lore`, 'add-unique') }
 </script>
 <template>
-  <div v-if="d">
-    <div v-if="!compact" class="text-grey-5 q-mb-xs">{{ d.text }}</div>
-    <q-select v-if="d.kind === 'lore'" :model-value="modelValue" dense outlined use-input fill-input hide-selected input-debounce="0" new-value-mode="add-unique" :options="loreOpts" :label="d.label" @filter="filterLore" @new-value="addLore" @update:model-value="emit('update:modelValue', $event)">
+  <div>
+    <q-select v-if="info.custom === 'lore'" :model-value="modelValue" dense outlined use-input fill-input hide-selected input-debounce="0" new-value-mode="add-unique" :options="loreOpts" label="Lore" @filter="filterLore" @new-value="addLore" @update:model-value="emit('update:modelValue', $event)">
       <template #no-option><q-item><q-item-section class="text-grey-6">Type a Lore and press Enter to add it</q-item-section></q-item></template>
     </q-select>
     <template v-else>

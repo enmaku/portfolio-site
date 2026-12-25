@@ -3,11 +3,11 @@
 import { ref, computed, watch } from 'vue'
 import { state, engine, fmt, setModifier } from '../store/index.js'
 const row = computed(() => engine.value.byKey[state.editing])
-const cur = computed(() => state.overrides.find((o) => o.stat === row.value?.label)?.delta || 0)
+const cur = computed(() => state.overrides.find((o) => o.stat === state.editing)?.delta || 0)
 const val = ref(0)
 watch(() => state.editing, () => { val.value = cur.value })
 const base = computed(() => (row.value ? row.value.value - cur.value : 0))
-function save() { setModifier(row.value.label, Number(val.value) || 0); state.editing = null }
+function save() { setModifier(state.editing, Number(val.value) || 0, row.value.label); state.editing = null }
 </script>
 <template>
   <q-dialog aria-label="Edit modifier" :model-value="!!row" @hide="state.editing = null">

@@ -2,8 +2,8 @@
 // Library's Import button, and the report is a section of the planner (ImportReport).
 // Nothing is fetched or parsed: ids and files resolve to canned results, and every import is the toy wizard.
 import { reactive, computed } from 'vue'
-import { state, engine, slotText, commit, petName } from '../store/index.js'
-import { statusOf, open as openSlots, flagged } from '../plan/build.js'
+import { state, engine, slotText, slotById, petName, statusOf, setModifier, todos as openSlots, issues as flagged } from '../store/index.js'
+import { GUESSED } from '../store/samples.js'
 import { choicesFor, openChoice, petTodos } from '../pets/pets.js'
 import { lib, nav, current, guard, draftFrom, addEntry, freeName, move, save } from '../library/library.js'
 import { parsePathbuilderId } from '../../viewer/pathbuilderId.js'
@@ -82,24 +82,20 @@ export function finishSave() {
 
 /* ---------- the report ---------- */
 export const rep = computed(() => current.value?.rep || null)
-// Run by the editor root after the toy preset loads, for a character that came from Pathbuilder.
+// Run by the editor root after the sample opens with its background boosts left out (openPreset, reviewing), for a character that came from Pathbuilder.
 export function applyReport() {
   if (!rep.value) { return }
-  const sl = (id) => state.slots.find((s) => s.id === id)
-  state.overrides = []; state.diffs = []
   const e = engine.value.byKey
-  const was = { ac: e.ac.value + 1, fort: e.fort.value - 1 }
-  for (const id of ['si3', 'si5']) { const s = sl(id); if (s) s.guessed = true }
-  const b = sl('b1'); b.value = { ...b.value, bg: [], bgFree: [] }; b.imported = false
+  const was = { ac: e.ac.value + 1, 'save:fortitude': e['save:fortitude'].value - 1 }
   // Copied from the viewer: the answers Pathbuilder doesn't record, here the skill of Whiskers' Skilled ability.
   if (rep.value.pets && state.pets.familiar) state.pets.familiar.skilled = 'Stealth'
   rep.value.was = was
   rep.value.level = state.level
   rep.value.blank = blanks()
-  rep.value.first = { si3: slotText(sl('si3')), si5: slotText(sl('si5')) }
+  rep.value.first = Object.fromEntries(GUESSED.map((id) => [id, slotText(slotById(id))]))
 }
 // Everything still open on the character and its pets, as keys: these are what puts yellow on the page.
-const blanks = () => [...openSlots.value.filter((s) => s.id !== 'b1' && s.level <= rep.value.level).map((s) => s.id), ...petTodos.value.filter((r) => r.level <= rep.value.level).map((r) => `${r.pet}/${r.key}`)]
+const blanks = () => [...openSlots.value.filter((s) => s.id !== 'boosts-1' && s.level <= rep.value.level).map((s) => s.id), ...petTodos.value.filter((r) => r.level <= rep.value.level).map((r) => `${r.pet}/${r.key}`)]
 export const GROUPS = {
   enter: { label: 'Enter again', icon: 'edit_note', color: 'warning', css: 'var(--q-warning)', note: "Pathbuilder's version breaks the rules, so these were left empty." },
   differ: { label: 'Numbers that differ', icon: 'compare', color: 'warning', css: 'var(--q-warning)', note: 'CritCrafter follows the rules.' },
@@ -112,27 +108,27 @@ export const must = (g) => g === 'enter' || g === 'choose'
 const sg = (n) => (n >= 0 ? '+' : '') + n
 export const items = computed(() => {
   const r = rep.value; if (!r?.was || !state.slots.length) return []
-  const sl = (id) => state.slots.find((s) => s.id === id)
+  const sl = slotById
   const e = engine.value.byKey; const out = []
   const push = (o) => out.push({ ...o, done: !!o.fixed || (!must(o.group) && !!r.ok[o.id]) })
   // While a choice is still missing, a difference may only be that gap: a custom modifier made now would be wrong once it is entered.
-  const missing = !!sl('b1') && statusOf(sl('b1')) === 'todo'
-  if (sl('b1')) push({ id: 'b1', group: 'enter', title: 'Background ability boosts', pb: 'Intelligence twice', cc: statusOf(sl('b1')) === 'todo' ? 'Empty' : 'Entered', slot: 'b1', fixed: statusOf(sl('b1')) !== 'todo' })
+  const missing = !!sl('boosts-1') && statusOf(sl('boosts-1')) === 'todo'
+  if (sl('boosts-1')) push({ id: 'boosts-1', group: 'enter', title: 'Background ability boosts', pb: 'Intelligence twice', cc: statusOf(sl('boosts-1')) === 'todo' ? 'Empty' : 'Entered', slot: 'boosts-1', fixed: statusOf(sl('boosts-1')) !== 'todo' })
   // The comparison leaves conditions out. `base` is CritCrafter's number without the modifier that matches Pathbuilder.
   const d = (k, label, flat, why) => {
-    const v = e[k].value - (e[k].condDelta || 0); const o = pbMod(label); const add = o ? o.delta - o.before : 0; const f = (n) => (flat ? n : sg(n))
+    const v = e[k].value - (e[k].condDelta || 0); const o = pbMod(k); const add = o ? o.delta - (r.before?.[k] || 0) : 0; const f = (n) => (flat ? n : sg(n))
     push({ id: k, group: 'differ', title: label, why, stat: k, label, wait: missing && !o, on: !!o, base: f(v - add), delta: o ? add : r.was[k] - v, pb: f(r.was[k]), cc: f(v), fixed: false })
   }
   d('ac', 'Armor Class', true, 'Pathbuilder adds a bonus with no source')
-  d('fort', 'Fortitude', false, 'Pathbuilder misses the level 5 increase')
+  d('save:fortitude', 'Fortitude', false, 'Pathbuilder misses the level 5 increase')
   // What the import left open, plus anything a choice made since has opened, until the import is finished.
   for (const k of new Set([...r.blank, ...(r.finished ? [] : blanks())])) {
     const [pet, key] = k.split('/')
     if (key) { const c = choicesFor(pet).find((x) => x.key === key); if (c) push({ id: k, group: 'choose', title: c.label.replace(/ \(.*\)$/, ''), pb: petName(pet), cc: c.value || 'Empty', pet, key, fixed: c.status !== 'todo' }) }
     else if (sl(k)) push({ id: k, group: 'choose', title: sl(k).label, pb: `Level ${sl(k).level}`, cc: slotText(sl(k)) || 'Empty', slot: k, fixed: statusOf(sl(k)) !== 'todo' })
   }
-  for (const [id, L] of [['si3', 3], ['si5', 5]]) if (sl(id)) push({ id, group: 'guess', title: `Skill increase, level ${L}`, pb: 'Not recorded', cc: slotText(sl(id)) || 'Empty', slot: id, fixed: slotText(sl(id)) !== r.first[id] })
-  push({ id: 'sf4', group: 'kept', title: 'Impulse Junkie', pb: 'Skill feat, level 4', cc: 'Kept', slot: 'sf4' })
+  for (const [id, L] of [['skill-increase-3', 3], ['skill-increase-5', 5]]) if (sl(id)) push({ id, group: 'guess', title: `Skill increase, level ${L}`, pb: 'Not recorded', cc: slotText(sl(id)) || 'Empty', slot: id, fixed: slotText(sl(id)) !== r.first[id] })
+  push({ id: 'skill-4', group: 'kept', title: 'Impulse Junkie', pb: 'Skill feat, level 4', cc: 'Kept', slot: 'skill-4' })
   push({ id: 'elem', group: 'kept', title: 'Elementalist', pb: 'Spellcaster', cc: 'Kept', tab: 'Spells' })
   push({ id: 'horn', group: 'kept', title: 'Gunpowder horn', pb: 'Gear', cc: 'Kept', tab: 'Gear' })
   push({ id: 'capt', group: 'kept', title: 'Captain Dedication', pb: 'Follower', cc: 'Kept', tab: 'Pets' })
@@ -146,15 +142,15 @@ export const inGroup = (g) => items.value.filter((i) => i.group === g)
 export const ok = (i) => { rep.value.ok[i.id] = !rep.value.ok[i.id] }
 export const okAll = () => { for (const i of items.value) if (!must(i.group) && !i.wait) rep.value.ok[i.id] = true }
 // Matching Pathbuilder is a custom modifier labelled as such, on top of any the user already had; taking it off restores theirs.
-const pbMod = (label) => state.overrides.find((o) => o.stat === label && o.from === 'pb')
+const PB_LINE = 'Custom modifier, to match Pathbuilder'
+const pbMod = (stat) => state.overrides.find((o) => o.stat === stat && o.label === PB_LINE)
 export const sgn = sg
 export function matchPb(i, on) {
   if (on === i.on || (on && i.wait)) return
-  const had = pbMod(i.label)?.before ?? state.overrides.find((o) => o.stat === i.label)?.delta ?? 0
-  commit(on ? `${i.label} matched to Pathbuilder` : `${i.label} back to CritCrafter's number`)
-  state.overrides = state.overrides.filter((o) => o.stat !== i.label)
-  if (on) state.overrides.push({ stat: i.label, delta: had + i.delta, from: 'pb', before: had })
-  else if (had) state.overrides.push({ stat: i.label, delta: had })
+  const had = pbMod(i.stat) ? rep.value.before?.[i.stat] || 0 : state.overrides.find((o) => o.stat === i.stat)?.delta ?? 0
+  ;(rep.value.before ??= {})[i.stat] = had
+  if (on) setModifier(i.stat, had + i.delta, i.title, PB_LINE)
+  else setModifier(i.stat, had, i.title)
 }
 // A row opens what fixes or explains it: the choice's own dialog, the stat's detail dialog, or the tab that holds it. No scrolling.
 export function goTo(i) {

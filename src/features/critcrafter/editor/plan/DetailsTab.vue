@@ -1,7 +1,7 @@
 <script setup>
 // #669: the character's details on the Details tab, read-only; they are edited in the plan.
 import { state } from '../store/index.js'
-import { DETAIL_FIELDS } from './choices.js'
+import { DETAIL_FIELDS } from './details.js'
 import { ro } from '../viewerLink/view.js' // #709
 </script>
 <template>

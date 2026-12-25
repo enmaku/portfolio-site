@@ -30,3 +30,5 @@ export function optionLabel(label, value) {
   const last = parts.pop()?.replace(/^(Trait|Saves|WeaponType)(?=[A-Z])/, '').replace(/Label$/, '')
   return words(last || (typeof value === 'string' ? value : value?.slug || 'option'))
 }
+/** The skill id a name stands for: "Athletics" -> "athletics", "Warfare Lore" -> "lore:Warfare". */
+export const skillId = (name) => (/ lore$/i.test(name) ? loreId(name) : name.toLowerCase())

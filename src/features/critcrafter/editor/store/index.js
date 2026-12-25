@@ -1,14 +1,19 @@
-// The editor's store: what the screens import. Toy data and a toy engine for now, in memory only.
-//   state.js    the open character, what is open on screen, commit / undo / redo / revertTo
-//   engine.js   `engine`: every number, by key, with its lines
-//   plan.js     picks: setPick, clearSlot, optionsFor, slotStatus, slotText, explain, issues, todos
-//   hands.js    held, equipped, raised
-//   play.js     hit points and rests
-//   presets.js  the toy characters
+// The editor's store: what the screens import. A thin adapter between them and the character engine (../../engine), plus the toy
+// parts that no engine ticket has replaced yet.
+//   state.js    what the screens read: the character's choices copied from the engine, and what is open on screen
+//   session.js  the engine's session: apply, commit (toy changes), undo / redo / revertTo, startWalk
+//   slots.js    the engine's plan slots in the shape the screens use
+//   plan.js     picks: setPick, clearSlot, optionsFor, choiceFor, slotStatus, slotText, issues, todos, setLevel, setModifier
+//   engine.js   `engine`: every number, by stat key, with its lines (rows.js adds the conditions)
+//   hands.js, play.js   toy: held, equipped and raised; hit points and rests
+//   presets.js  opening a character: a blank one or a sample
+//   toy/        toy numbers and steps on top of the engine; see the notes in each file for the ticket that ends it
 // state.js comes first: modules that import this file while it is still loading can already read `state`.
 export * from './state.js'
-export * from './engine.js'
+export * from './session.js'
+export { VARIANT_CAT } from './slots.js'
 export * from './plan.js'
+export * from './engine.js'
 export * from './hands.js'
 export * from './play.js'
 export * from './presets.js'

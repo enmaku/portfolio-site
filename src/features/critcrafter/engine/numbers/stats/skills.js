@@ -4,6 +4,6 @@ import { skillAttribute, skillName } from '../../text/labels.js'
 export default function skills({ actor, attribute, proficiency }) {
   return Object.entries(actor.skills).map(([id, rank]) => {
     const a = skillAttribute(id)
-    return { key: `skill:${id}`, label: skillName(id), rank, attribute: a, selectors: [id, 'skill-check', `${a}-based`, `${a}-skill-check`, 'all', 'check'], options: ['check:type:skill-check', `check:statistic:${id}`], base: [attribute(a), ...proficiency(rank, actor.rankFrom[`system.skills.${id}.rank`])] }
+    return { key: `skill:${id}`, label: skillName(id), rank, attribute: a, from: actor.rankFrom[`system.skills.${id}.rank`] || null, selectors: [id, 'skill-check', `${a}-based`, `${a}-skill-check`, 'all', 'check'], options: ['check:type:skill-check', `check:statistic:${id}`], base: [attribute(a), ...proficiency(rank, actor.rankFrom[`system.skills.${id}.rank`])] }
   })
 }

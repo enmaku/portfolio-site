@@ -1,6 +1,6 @@
 <script setup>
 // #669: name and the other character details (the fields Pathbuilder's export carries, plus a few free-text ones).
-import { DETAIL_FIELDS } from './choices.js'
+import { DETAIL_FIELDS } from './details.js'
 const props = defineProps({ modelValue: { type: Object, required: true }, dense: Boolean })
 const emit = defineEmits(['update:modelValue'])
 const set = (k, v) => emit('update:modelValue', { ...props.modelValue, [k]: v ?? '' })
