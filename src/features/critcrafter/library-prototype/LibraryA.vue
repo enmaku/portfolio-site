@@ -64,7 +64,7 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
             <q-btn outline no-caps icon="file_upload" label="Import from disk" @click="importFromDisk" />
             <q-btn outline no-caps icon="upload_file" label="Import from Pathbuilder" @click="importChar"><!-- #698 take B: a popover on the button -->
               <q-menu v-if="imp.take === 'B'" v-model="imp.start" no-parent-event anchor="bottom left" self="top left" :offset="[0, 6]"><div class="q-pa-md" style="width:440px"><ImpStart recent /></div></q-menu></q-btn>
-            <q-btn v-if="exp.take === 'C'" outline no-caps no-wrap icon="backup" label="Back up" @click="openBackup" /><!-- #699 -->
+            <q-btn v-if="exp.take === 'C'" outline no-caps no-wrap icon="file_download" label="Back up" @click="openBackup" /><!-- #699 -->
             <q-space />
             <q-input v-model="lib.view.search" dense outlined clearable placeholder="Search" style="width:240px"><template #prepend><q-icon name="search" /></template></q-input>
             <q-select v-model="lib.view.sort" dense outlined emit-value map-options :options="SORTS" style="width:160px" label="Sort" />

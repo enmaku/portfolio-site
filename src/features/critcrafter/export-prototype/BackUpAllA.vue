@@ -9,7 +9,7 @@ const signIn = () => { ask.value = false; if (nav.cloudGate(go, 'Sign in to back
 </script>
 <template>
   <q-separator />
-  <q-btn flat no-caps align="left" icon="backup" label="Back up all characters" class="full-width q-py-sm" @click="lockedCount ? (ask = true) : go()"><q-tooltip>Downloads one file with every character. Import from disk restores it.</q-tooltip></q-btn>
+  <q-btn flat no-caps align="left" icon="file_download" label="Back up all characters" class="full-width q-py-sm" @click="lockedCount ? (ask = true) : go()"><q-tooltip>Downloads one file with every character. Import from disk restores it.</q-tooltip></q-btn>
   <q-dialog v-model="ask"><q-card class="tt-dialog-card" style="width:460px">
     <q-card-section class="text-h6">Back up without your cloud characters?</q-card-section>
     <q-card-section class="q-pt-none">You're signed out, so the backup can only hold the {{ canBackUp.length }} saved in this browser. {{ lockedCount }} in the cloud would be missing.</q-card-section>
