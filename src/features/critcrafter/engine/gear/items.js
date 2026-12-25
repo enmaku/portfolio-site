@@ -18,6 +18,9 @@ export function kindOf(entry) {
   return /^held/.test(usage?.value) && (type === 'equipment' || category === 'wand') ? 'held' : 'item'
 }
 
+/** Bombs and splash weapons aren't thrown weapons with the thrown trait: Strength doesn't add to them (Player Core, "Splash"). */
+export const isThrown = (entry) => !hasTrait(entry, 'splash') && (hasTrait(entry, 'thrown') || traitValue(entry, 'thrown') !== null)
+
 /** Hands to use it. A bow is held in one hand but takes the other to shoot ("1+", Player Core, "Hands"). */
 export const handsFor = (entry) => (/two-hands|one-plus-hands/.test(entry?.system.usage?.value) ? 2 : 1)
 /** A weapon with the two-hand trait works in one hand, and in two with a bigger die. */

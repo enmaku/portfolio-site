@@ -6,6 +6,12 @@ const LIMITED = ['item', 'status', 'circumstance', 'proficiency']
  *  Returns every line in order; one that lost has `struck` and a `note`. */
 export function stack(base, modifiers) {
   const lines = [...base, ...modifiers].map((l) => ({ ...l }))
+  // One attribute counts: the best, when something offers another in its place.
+  if (lines.some((l) => l.modifier && l.type === 'ability')) {
+    const offered = lines.filter((l) => l.type === 'ability')
+    const best = offered.reduce((a, b) => (a.value >= b.value ? a : b))
+    for (const l of offered) if (l !== best) { l.struck = true; l.note = `${best.label} is used instead` }
+  }
   for (const type of LIMITED) {
     const own = lines.filter((l) => !l.struck && (l.type === type || (type === 'proficiency' && l.type === 'level')))
     if (type === 'proficiency') { bestProficiency(own); continue }

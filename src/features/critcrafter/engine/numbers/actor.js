@@ -28,6 +28,7 @@ class Actor {
   constructor(build, level) {
     this.level = level
     this.dexCaps = [] // { value, label }: limits on the Dexterity in AC besides the armor's own
+    this.adjustments = [] // AdjustModifiers: changes to the FlatModifiers of one slug
     this.modifiers = [] // FlatModifiers, before their predicates are asked
     this.rankFrom = {} // path -> the name of what gave the rank it has
     this.trainings = [] // fixed skill trainings, to find the ones that are doubled

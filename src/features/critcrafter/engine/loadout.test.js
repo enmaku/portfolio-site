@@ -96,7 +96,7 @@ test('removing an item takes its modifiers, and what it held stays where it was'
   const s = give(await open(), { pack: 'equipment:backpack', knife: 'equipment:dagger' })
   s.apply({ type: 'addItem', uid: 'axe', item: 'equipment:hatchet', in: 'pack' })
   s.apply({ type: 'setModifier', stat: 'strike:axe', amount: 1 })
-  s.apply({ type: 'setModifier', stat: 'strike:axe:damage', amount: 2 })
+  s.apply({ type: 'setModifier', stat: 'strike-damage:axe', amount: 2 })
   s.apply({ type: 'setModifier', stat: 'strike:knife', amount: 1 })
   assert.equal(s.apply({ type: 'removeItem', uid: 'pack' }).label, 'Removed Backpack')
   assert.equal(item(s, 'axe').in, null)

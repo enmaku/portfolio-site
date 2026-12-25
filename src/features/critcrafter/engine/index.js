@@ -3,6 +3,7 @@ import { rulebookOf } from './rulebook.js'
 import { blankCharacter } from './character.js'
 import { Session } from './session.js'
 
+export { damageText } from './text/damage.js'
 export { skillName, skillId, ATTRIBUTES, ATTRIBUTE_LABEL } from './text/labels.js'
 
 /**

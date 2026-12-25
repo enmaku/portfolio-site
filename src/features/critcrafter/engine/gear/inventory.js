@@ -37,7 +37,7 @@ export function withItems(character, items, table = character.table) {
   return {
     ...character, inventory: { ...character.inventory, items },
     table: { ...table, raised: inUse ? table.raised : null, grips: Object.fromEntries(Object.entries(table.grips).filter(([uid]) => uids.has(uid))) },
-    modifiers: character.modifiers.filter((m) => { const [group, uid] = m.stat.split(':'); return group !== 'strike' || uids.has(uid) }),
+    modifiers: character.modifiers.filter((m) => { const [group, uid] = m.stat.split(':'); return !['strike', 'strike-damage'].includes(group) || uids.has(uid) }),
   }
 }
 

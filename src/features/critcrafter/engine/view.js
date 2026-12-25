@@ -5,6 +5,7 @@ import { knownLanguages } from './build/kinds/languages.js'
 import { ATTACKS, DEFENSES } from './numbers/actor.js'
 import { itemRank } from './numbers/itemRank.js'
 import { statsOf } from './numbers/stats/index.js'
+import { strikesOf } from './numbers/stats/strikes.js'
 import { answerOf, withSlot, splitChoice } from './character.js'
 import { handsInUse, MAX_HANDS } from './gear/inventory.js'
 import { planOf } from './plan.js'
@@ -23,12 +24,13 @@ export class View {
     const { build, level, character } = this
     const actor = build.at(level)
     const { proficiencies } = actor.data.system
+    const stats = statsOf(build, actor, character)
     const ranks = (group, names) => Object.fromEntries(names.map((k) => [k, group[k].rank]))
     return (this.#sheet = {
       level, name: character.name,
       attributes: Object.fromEntries(Object.entries(actor.attributes).map(([k, a]) => [k, { label: a.label, modifier: a.modifier, partial: a.partial, from: a.from }])),
       keyAttribute: actor.data.system.keyAttribute || null,
-      stats: statsOf(build, actor, character),
+      stats, strikes: strikesOf(build.gear, stats),
       size: actor.size || null, traits: [...actor.traits].sort(), languages: knownLanguages(build, level),
       proficiencies: { attacks: ranks(proficiencies.attacks, ATTACKS), defenses: ranks(proficiencies.defenses, DEFENSES), spellcasting: proficiencies.spellcasting.rank },
       entries: build.inPlay(level).map((e) => ({ entry: e.entry, level: e.level, slot: e.home, from: e.parent?.entry.name || null, choices: Object.values(e.labels) })),
