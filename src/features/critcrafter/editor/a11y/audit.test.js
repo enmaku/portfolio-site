@@ -27,14 +27,15 @@ const FIELDS = new Set(['q-input', 'q-select', 'q-toggle', 'q-checkbox', 'q-radi
 const isComponent = (n) => /^[A-Z]/.test(n.tag)
 const hidden = (n) => value(n, 'aria-hidden') === 'true'
 /** Visible words inside a control: its accessible name when it has no label. Tooltips, menus and icons don't count. */
-const words = (n) => (n.children || []).some((c) => (c.type === TEXT ? !!c.content.trim() : c.type === INTERPOLATION ? true : c.type === ELEMENT && !['q-tooltip', 'q-menu', 'q-icon', 'q-badge'].includes(c.tag) && !hidden(c) && words(c)))
+const words = (n) => (n.children || []).some((c) => (c.type === TEXT ? !!c.content.trim() : c.type === INTERPOLATION ? true : c.type === ELEMENT && c.tag === 'slot' ? true : c.type === ELEMENT && !['q-tooltip', 'q-menu', 'q-icon', 'q-badge'].includes(c.tag) && !hidden(c) && words(c)))
 
 function problems(n, parents = []) {
   const out = []
   const say = (what) => out.push(`${n.loc.start.line}: <${n.tag}> ${what}`)
   const below = inside(n)
-  if (onClick(n) && !REAL.has(n.tag) && !isComponent(n) && !(has(n, 'role') && has(n, 'tabindex')) && !below.some((c) => c.tag === 'HitButton')) say('is clicked but is not a control: use a <button>, or put a HitButton inside it')
-  if (n.tag === 'q-chip' && has(n, 'clickable')) say('is clicked: use ChipBtn')
+  const chipBtn = n.tag === 'q-chip' && value(n, 'role') === 'button' // ChipBtn itself
+  if (onClick(n) && !chipBtn && !REAL.has(n.tag) && !isComponent(n) && !(has(n, 'role') && has(n, 'tabindex')) && !below.some((c) => c.tag === 'HitButton')) say('is clicked but is not a control: use a <button>, or put a HitButton inside it')
+  if (n.tag === 'q-chip' && has(n, 'clickable') && !chipBtn) say('is clicked: use ChipBtn')
   if (n.tag === 'q-chip' && has(n, 'removable') && !has(n, 'remove-aria-label')) say('needs remove-aria-label')
   if (n.tag === 'q-item' && value(n, 'tag') === 'label' && value(n, 'tabindex') !== '-1') say('is a label around a field: tabindex="-1", or it is a second Tab stop')
   if (n.tag === 'q-item' && has(n, 'clickable')) {

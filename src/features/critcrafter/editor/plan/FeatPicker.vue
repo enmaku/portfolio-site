@@ -53,7 +53,7 @@ function apply() {
 }
 function clear() { clearPick(sl.value) }
 defineExpose({ apply, clear, filled: computed(() => !!staged.value), canClear: computed(() => !!sl.value && !!valNow(sl.value)) })
-usePickerKeys({ search, list: vs, move, accept: (more) => { if (staged.value) emit(more ? 'next' : 'accept') } })
+usePickerKeys({ search, list: vs, listbox: { id: 'ep-feats', label: () => sl.value.label }, move, accept: (more) => { if (staged.value) emit(more ? 'next' : 'accept') } })
 // The list's one Tab stop: the selected row, or the first while none (or a filtered-out one) is selected.
 const tabStop = computed(() => (rows.value.some((r) => r.name === staged.value) ? staged.value : rows.value[0]?.name))
 const optionId = (name) => 'ep-feat-' + name.replace(/\W+/g, '-')
@@ -78,7 +78,7 @@ const statusIcon = (c) => (c.ok === true ? 'check_circle' : c.ok === false ? 'wa
       <q-separator />
       <div class="row col no-wrap" style="min-height:0">
         <div class="col-6" style="height:100%">
-          <q-virtual-scroll id="ep-feats" ref="vs" role="listbox" :aria-label="sl.label" :items="rows" virtual-scroll-item-size="52" style="height:100%" v-slot="{ item }">
+          <q-virtual-scroll ref="vs" role="none" tabindex="-1" :items="rows" virtual-scroll-item-size="52" style="height:100%" v-slot="{ item }">
             <q-item :id="optionId(item.name)" :key="item.id || item.name" clickable role="option" :aria-selected="staged === item.name" :tabindex="tabStop === item.name ? '0' : '-1'" dense :active="staged === item.name" active-class="bg-primary text-white" style="min-height:52px" @click="staged = item.name" @dblclick="staged = item.name; emit('next')">
               <q-item-section :class="['ok', 'unchecked'].includes(item.status) || staged === item.name ? '' : 'text-grey-6'">
                 <q-item-label>{{ item.name }}</q-item-label>

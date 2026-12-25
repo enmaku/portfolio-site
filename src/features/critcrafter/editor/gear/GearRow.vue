@@ -28,12 +28,12 @@ import { ro } from '../viewerLink/view.js' // #709
       <q-item-section side><RowMenu :it="it" /></q-item-section>
       <q-item-section side class="q-pl-none"><q-icon name="keyboard_arrow_down" size="24px" :style="{ transform: expanded ? 'rotate(180deg)' : '', transition: 'transform .3s' }" /></q-item-section>
     </template>
-    <q-list dense separator class="q-pl-md">
+    <q-list role="group" dense separator class="q-pl-md">
       <GearRow v-for="g in contents(it)" :key="g.uid" :it="g" />
-      <q-item v-if="!contents(it).length"><q-item-section class="text-grey-6">{{ ro ? 'Empty.' : 'Empty. Drag items here.' }}</q-item-section></q-item>
+      <q-item v-if="!contents(it).length" role="note"><q-item-section class="text-grey-6">{{ ro ? 'Empty.' : 'Empty. Drag items here.' }}</q-item-section></q-item>
     </q-list>
   </q-expansion-item>
-  <q-item v-else clickable tabindex="-1" class="q-pl-sm q-pr-xs ep-hoverrow ep-hitcard" :style="gs.drag === it.uid ? 'opacity:.4' : ''" :draggable="!ro" @dragstart="dragStart(it, $event)" @dragend="dragEnd" @click="goTo(it)">
+  <q-item v-else clickable role="group" tabindex="-1" class="q-pl-sm q-pr-xs ep-hoverrow ep-hitcard" :style="gs.drag === it.uid ? 'opacity:.4' : ''" :draggable="!ro" @dragstart="dragStart(it, $event)" @dragend="dragEnd" @click="goTo(it)">
     <q-item-section>
       <q-item-label :class="it.unsupported ? 'text-info' : ''"><q-icon v-if="it.unsupported" name="extension" class="q-mr-xs"><q-tooltip>Unsupported entry, kept as imported</q-tooltip></q-icon><HitButton>{{ fullName(it) }}<span v-if="it.qty > 1" class="text-grey-5"> × {{ it.qty }}</span></HitButton><GearMarks :it="it" /></q-item-label>
       <q-item-label v-if="!state.variants.noBulk" caption class="text-grey-5"><BulkVal :v="bulkOf(it)" /></q-item-label>

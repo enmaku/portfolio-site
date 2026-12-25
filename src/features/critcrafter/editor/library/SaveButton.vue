@@ -24,9 +24,9 @@ function toggleAuto() { if (current.value && !isNew.value) current.value.autosav
 import { vRoving } from '../a11y/roving.js'
 </script>
 <template>
-  <q-btn-dropdown v-if="current" split outline dense :disable-main-btn="lib.saving" dropdown-icon="arrow_drop_down" :aria-label="lib.saving ? 'Saving…' : `Save. ${look.tip}`" toggle-aria-label="Save options" class="q-ml-sm lp-savebtn" :class="{ 'lp-savebtn--failed': lib.saveFailed }" @click="save()">
+  <q-btn-dropdown v-if="current" split outline dense :disable-main-btn="lib.saving" dropdown-icon="arrow_drop_down" toggle-aria-label="Save options" class="q-ml-sm lp-savebtn" :class="{ 'lp-savebtn--failed': lib.saveFailed }" @click="save()">
     <template #label>
-      <q-spinner v-if="lib.saving" size="22px" />
+      <span class="ep-sr">{{ lib.saving ? 'Saving…' : `Save. ${look.tip}` }}</span><q-spinner v-if="lib.saving" size="22px" />
       <q-icon v-else :name="look.icon" :color="look.color" size="24px" />
       <q-tooltip>{{ lib.saving ? 'Saving…' : look.tip }}</q-tooltip>
     </template>
@@ -49,7 +49,7 @@ import { vRoving } from '../a11y/roving.js'
 /* #697: a failed cloud save fills the whole control red; a red icon alone was hard to see on the header. */
 .lp-savebtn--failed { background: var(--q-negative) }
 .lp-savebtn :deep(.q-btn):before { border-color: rgba(255,255,255,.45) }
-.lp-savebtn :deep(.q-btn-dropdown__arrow-container) { padding: 0 2px; min-width: 0 }
+.lp-savebtn :deep(.q-btn-dropdown__arrow-container) { padding: 0 2px; min-width: 24px }
 .lp-savebtn :deep(.q-btn-dropdown__arrow-container .q-icon) { font-size: 16px }
 .lp-savebtn :deep(.q-btn:first-child) { padding: 2px 6px }
 </style>

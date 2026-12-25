@@ -96,9 +96,10 @@ import { vRoving } from '../a11y/roving.js'
 <style scoped>
 /* Section headings in the left panel: tight, not Quasar's 16px header padding (owner). */
 .lp-head { padding: 6px 16px 2px; min-height: 0; line-height: 20px }
-.lp-folder .lp-folder__acts { display: none }
+/* Hidden, but still there to take the focus. */
+.lp-folder .lp-folder__acts { width: 0; padding: 0; overflow: hidden; opacity: 0 }
 /* On keyboard focus too, not only on hover. */
-.lp-folder:hover .lp-folder__acts, .lp-folder:has(:focus-visible) .lp-folder__acts { display: flex }
+.lp-folder:hover .lp-folder__acts, .lp-folder:has(:focus-visible) .lp-folder__acts { width: auto; padding-left: 16px; overflow: visible; opacity: 1 }
 .lp-folder:hover .lp-folder__count, .lp-folder:has(:focus-visible) .lp-folder__count { display: none }
 .lp-locked td, .lp-locked td.text-grey-5, .lp-locked td .text-grey-5 { color: rgba(255,255,255,.34) !important }
 .lp-locked td .lp-signin { color: var(--q-primary) !important }

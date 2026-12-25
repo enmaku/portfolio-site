@@ -1,5 +1,5 @@
 // The keys every picker shares: "/" goes to its search box, arrows move the selection, Enter accepts (see shortcuts.js).
-import { nextTick, onBeforeUnmount, onMounted } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
 import { pickerKeyOf } from './shortcuts.js'
 import { focusNear } from './roving.js'
 
@@ -11,8 +11,14 @@ const elOf = (r) => r?.value?.$el || r?.value || null
  * @param {import('vue').Ref} [o.list] the listbox (element or component)
  * @param {(d: number) => void} [o.move] moves the selection by d rows. Leave it out for a list that uses v-roving
  * @param {(more: boolean) => void} [o.accept] Enter; `more` for Shift+Enter
+ * @param {{ id: string, label: () => string }} [o.listbox] for a q-virtual-scroll: names its inner element, the one that holds the options
  */
-export function usePickerKeys({ search, list, move, accept }) {
+export function usePickerKeys({ search, list, move, accept, listbox }) {
+  if (listbox) watch(list, () => {
+    const el = elOf(list)?.querySelector('.q-virtual-scroll__content')
+    if (el) for (const [k, v] of Object.entries({ role: 'listbox', id: listbox.id, 'aria-label': listbox.label() })) el.setAttribute(k, v)
+  }, { flush: 'post' })
+  const searchBox = () => elOf(search)?.querySelector('input')
   function placeOf(t) {
     if (elOf(search)?.contains(t)) return 'search'
     if (elOf(list)?.contains(t)) return 'list'
@@ -20,11 +26,13 @@ export function usePickerKeys({ search, list, move, accept }) {
     return t.closest?.('button, a[href], [tabindex="0"]') ? 'control' : 'list'
   }
   function onKey(e) {
-    if (e.defaultPrevented) return
+    // Several pickers can be mounted at once: only the open one, holding the focus, answers.
+    const here = searchBox()?.closest('.q-dialog, .q-menu')
+    if (e.defaultPrevented || !here || !(here.contains(e.target) || e.target === document.body)) return
     const at = placeOf(e.target)
     const key = pickerKeyOf(e, at)
     if (!key) return
-    if (key === 'search') { e.preventDefault(); search.value?.focus(); return }
+    if (key === 'search') { e.preventDefault(); searchBox()?.focus(); return }
     if (key.startsWith('accept')) { if (accept) { e.preventDefault(); accept(key === 'acceptMore') } return }
     if (!move) { if (at === 'search' && key === 'down' && elOf(list) && focusNear(elOf(list), 0)) e.preventDefault(); return }
     e.preventDefault()

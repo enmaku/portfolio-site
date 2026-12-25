@@ -44,6 +44,8 @@ function sync(list) {
     const stop = stopOf(row)
     setTab(stop, row === at.current ? '0' : '-1')
     if (stop !== row && row.hasAttribute('tabindex')) setTab(row, '-1')
+    // An expansion's header calls itself a button. With a HitButton and other controls inside it can't be one.
+    if (stop !== row && (row.getAttribute('role') === 'button' || (row.getAttribute('role') === 'group' && row.matches('.q-expansion-item__container > .q-item')))) { row.setAttribute('role', 'group'); for (const a of ['aria-expanded', 'aria-controls', 'aria-label']) row.removeAttribute(a) }
     for (const c of controlsIn(row)) setTab(c, '-1')
   }
 }

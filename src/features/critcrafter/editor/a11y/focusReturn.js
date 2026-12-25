@@ -33,7 +33,9 @@ export function startFocusReturn(doc = document) {
       if (usable(el) && inReach(el)) { el.focus({ preventScroll: true }); return }
       for (const { list, i } of lists) if (usable(list) && inReach(list) && focusNear(list, i)) return
     }
-    modal?.querySelector('.q-dialog__inner')?.focus()
+    // Nothing left of the old screen, as after opening a character: the tab strip names the new one.
+    const fallback = modal ? modal.querySelector('.q-dialog__inner') : doc.querySelector('.lp-tabs [aria-current="page"]')
+    fallback?.focus()
   }
   // Only when the element that had the focus is gone. A click on empty space also leaves the focus on <body>, on purpose.
   const seen = new MutationObserver(() => { if (!timer && trail.length && lostIn(doc) && !trail.at(-1).el.isConnected) later(30) })

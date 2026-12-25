@@ -58,7 +58,7 @@ function accept(keepOpen) {
   if (!keepOpen) gs.picker = null
   qty.value = 1
 }
-usePickerKeys({ search, list: vs, move, accept: (more) => accept(more) })
+usePickerKeys({ search, list: vs, listbox: { id: 'ep-items', label: () => 'Items' }, move, accept: (more) => accept(more) })
 // The list's one Tab stop: the selected row, or the first while none (or a filtered-out one) is selected.
 const tabStop = computed(() => (rows.value.some((r) => r.id === staged.value) ? staged.value : rows.value[0]?.id))
 onMounted(() => nextTick(() => search.value?.focus()))
@@ -83,7 +83,7 @@ onMounted(() => nextTick(() => search.value?.focus()))
       <q-separator />
       <div class="row col no-wrap" style="min-height:0">
         <div class="col-6" style="height:100%">
-          <q-virtual-scroll id="ep-items" ref="vs" role="listbox" aria-label="Items" :items="rows" virtual-scroll-item-size="52" style="height:100%" v-slot="{ item }">
+          <q-virtual-scroll ref="vs" role="none" tabindex="-1" :items="rows" virtual-scroll-item-size="52" style="height:100%" v-slot="{ item }">
             <q-item :id="'ep-item-' + item.id" :key="item.id" clickable role="option" :aria-selected="staged === item.id" :tabindex="tabStop === item.id ? '0' : '-1'" dense :active="staged === item.id" active-class="bg-primary text-white" style="min-height:52px" @click="staged = item.id" @dblclick="staged = item.id; accept(false)">
               <q-item-section :class="item.st.s === 'ok' || staged === item.id ? '' : 'text-grey-6'">
                 <q-item-label>{{ item.name }}</q-item-label>
