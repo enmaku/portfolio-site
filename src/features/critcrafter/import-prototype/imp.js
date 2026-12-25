@@ -164,7 +164,8 @@ export const tickable = computed(() => items.value.some((i) => !i.done && !i.wai
 // Nothing left in the report and nothing yellow left on the page (flagged picks sit in Needs attention).
 export const clear = computed(() => !!rep.value && items.value.length > 0 && !left.value && !openSlots.value.length && !petTodos.value.length && !flagged.value.length)
 export const inGroup = (g) => items.value.filter((i) => i.group === g)
-export const ok = (i) => { rep.value.ok[i.id] = !rep.value.ok[i.id] }
+// Taking an accept back before the first save reopens the import: it can't be saved, and asks again once everything is settled.
+export const ok = (i) => { rep.value.ok[i.id] = !rep.value.ok[i.id]; if (!rep.value.ok[i.id] && lib.openId === 'new') rep.value.finished = false }
 export const okAll = () => { for (const i of items.value) if (!must(i.group) && !i.wait) rep.value.ok[i.id] = true }
 // Matching Pathbuilder is a custom modifier labelled as such, on top of any the user already had; taking it off restores theirs.
 const pbMod = (label) => state.overrides.find((o) => o.stat === label && o.from === 'pb')
