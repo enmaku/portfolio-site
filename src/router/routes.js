@@ -71,6 +71,10 @@ const routes = [
     component: () => import('pages/projects/CritcrafterEditorPage.vue'),
   },
   {
+    path: '/projects/critcrafter/licences',
+    component: () => import('pages/projects/CritcrafterLicencesPage.vue'),
+  },
+  {
     path: '/projects/game-timer',
     component: () => import('layouts/projects/ProjectShellLayout.vue'),
     children: [
