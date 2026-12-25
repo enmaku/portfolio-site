@@ -41,7 +41,7 @@ A manually run Node script, `scripts/critcrafter-ingest.mjs`, reads a local clon
 The Desktop editor's static copy of the rules ([ADR 0033](../adr/0033-critcrafter-editor-ships-static-rules-bundle.md)), built from the same clone, commit and ids as the corpus. `npm run critcrafter:ingest -- --packs <clone>` writes `manifest.json` plus one file per licence and category, `orc/feat.<hash>.json`.
 
 - **Unchanged input gives identical files.** The hash is of the content, and no file holds a date or commit. Changing one entry renames only its category's file.
-- **`bundle` is `<version>-<hash>`.** The version rises by one when the content differs from the published manifest (`public/critcrafter/rules/manifest.json`, once there is one).
+- **`bundle` is `<version>-<hash>`.** The version rises by one when the content differs from the committed manifest (`public/critcrafter/rules/manifest.json`).
 - **What is in** (`critcrafter-boundary-lib.mjs`): the four core books; every remastered class and ancestry with its features, class feats, focus spells, multiclass archetype, heritages and ancestry feats; and whatever those grant, offer in a closed choice list, or give in their text (spells and activities only), legacy tags included. Class archetypes and other archetypes from outside the core books are out, with the options that lead to them. Decisions about single entries are in `boundary.json`. Counts against the research: [rules-bundle-coverage.md](rules-bundle-coverage.md).
 - **References are bundle ids.** Where Foundry has `Compendium.pf2e.feats-srd.Item.Toughness`, the entry's `system` has `feat:toughness` in the same field. One that resolves to nothing fails the build. One that leads out of the bundle on purpose (the effect compendiums, class archetypes) is removed with the option or rule element it belongs to, and the run says how many. Links in descriptions and `text` fields keep Foundry's form and may lead out of the bundle.
 - **The alias table** is the `alias` category: rows `{ kind, from, to: [ids] }`. `kind: "id"` maps an old entry id to its new one: found by Foundry `_id` against the published bundle, carried from then on, or written by hand in `renamed-ids.json`. `kind: "name"` maps the `nameKey` of a Pathbuilder display name; with several ids the importer chooses. The run warns about ids that vanished without an alias.
@@ -50,6 +50,32 @@ The Desktop editor's static copy of the rules ([ADR 0033](../adr/0033-critcrafte
 - **Setting names.** The run warns about entries that name Paizo's setting and have no recommendation in `setting-names.json`. Add one, then run `npm run critcrafter:setting-names` to rewrite [setting-names-review.md](setting-names-review.md).
 - **Left out:** images, journals, deities, hazards, effects, and all Monster Core prose (creatures carry statistics and Strikes only).
 - **Hand-authored corrections and tables** are merged in last: `scripts/critcrafter-hand-authored/README.md`.
+
+### The committed bundle
+
+The site serves `public/critcrafter/rules/`, which is committed because CI has no Foundry clone. After any change to the ingest scripts, the pin or the hand-authored layer, regenerate it and commit the result with the change:
+
+```bash
+npm run critcrafter:bundle -- --packs ~/code/foundry-pf2e-909e0d0
+```
+
+The clone must be at `PINNED_FOUNDRY_SHA`. Running it again without a change leaves the folder as it was.
+
+**Conflicts: regenerate, never merge by hand.** Two branches that both regenerated leave files of both bundles side by side, sometimes without git reporting a conflict. When you merge a branch whose bundle differs, take the other side's folder whole, then regenerate:
+
+```bash
+git merge --no-commit <other-branch>                             # resolve the sources (scripts, hand-authored layer) first
+git rm -rfq public/critcrafter/rules
+git checkout <other-branch> -- public/critcrafter/rules
+npm run critcrafter:bundle -- --packs ~/code/foundry-pf2e-909e0d0
+git add -A public/critcrafter/rules && git commit
+```
+
+`editor/rules/publishedBundle.test.js` fails if a listed file is missing or altered, or if a file of another bundle was left behind. It can't tell that a source changed without a regeneration.
+
+### How the editor loads it
+
+`src/features/critcrafter/editor/rules/`: the manifest is always fetched, then the files it lists that aren't in IndexedDB (`critcrafter-rules`), all at once, each checked against its `sha256`. If a listed file is gone or wrong, the manifest is read again, and a new release starts the load over on the new manifest. So a bundle is always put together from one manifest. Any static host works; there is no service worker.
 
 ## When to run
 

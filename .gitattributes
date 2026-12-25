@@ -4,3 +4,5 @@ src/assets/photos/*.jpg filter=lfs diff=lfs merge=lfs -text
 src/assets/photos/*.jpeg filter=lfs diff=lfs merge=lfs -text
 src/assets/photos/*.png filter=lfs diff=lfs merge=lfs -text
 src/assets/photos/*.webp filter=lfs diff=lfs merge=lfs -text
+# Generated rules bundle: regenerate on conflict, never merge by hand (docs/critcrafter/runbook.md).
+public/critcrafter/rules/**/*.json -text -diff -merge linguist-generated=true

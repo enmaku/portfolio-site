@@ -12,11 +12,12 @@ import TabStrip from './library/TabStrip.vue'
 import LibraryPage from './library/LibraryPage.vue'
 import ViewProblem from './viewerLink/ViewProblem.vue'
 import EditorLayout from './shell/EditorLayout.vue'
+import RulesLoading from './rules/RulesLoading.vue'
 import EditorDialogs from './EditorDialogs.vue'
 
 onBeforeUnmount(startWatchers())
-const { showEditor, loads } = useOpenCharacter()
-useEditorKeys()
+const { showEditor, waiting, loads } = useOpenCharacter()
+useEditorKeys(showEditor)
 </script>
 <template>
   <div class="column no-wrap" style="height:100vh">
@@ -24,6 +25,7 @@ useEditorKeys()
     <div class="col relative-position">
       <ViewProblem v-if="problem" />
       <EditorLayout v-else-if="showEditor" :key="loads" />
+      <RulesLoading v-else-if="waiting" />
       <LibraryPage v-else />
     </div>
     <EditorDialogs />
