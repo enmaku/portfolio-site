@@ -3,6 +3,10 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import path from 'node:path'
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'))
+const readJsonIfAny = (file, fallback) => (existsSync(file) ? readJson(file) : fallback)
+
+/** Pathbuilder display name -> entry. The corpus uses it too. */
+export const PATHBUILDER_NAMES = 'pathbuilder-names.json'
 
 function readJsonDir(dir) {
   if (!existsSync(dir)) return []
@@ -12,19 +16,29 @@ function readJsonDir(dir) {
     .map((f) => readJson(path.join(dir, f)))
 }
 
-/** `corrections/*.json` each hold a list of corrections; `tables/*.json` each hold one table. */
+/**
+ * `corrections/*.json` each hold a list of corrections; `tables/*.json` each hold one table. `boundary.json`
+ * holds decisions about single entries; `pathbuilder-names.json` and `renamed-ids.json` feed the alias table.
+ */
 export function readHandAuthored(dir) {
   if (!existsSync(dir)) throw new Error(`No hand-authored folder at ${dir}`)
   return {
     corrections: readJsonDir(path.join(dir, 'corrections')).flat(),
     tables: readJsonDir(path.join(dir, 'tables')),
+    boundary: readJsonIfAny(path.join(dir, 'boundary.json'), undefined),
+    names: readJsonIfAny(path.join(dir, PATHBUILDER_NAMES), {}),
+    ids: readJsonIfAny(path.join(dir, 'renamed-ids.json'), []),
   }
 }
 
 /** The manifest of a bundle folder, or null if there is none yet. */
 export function readManifest(dir) {
-  const file = path.join(dir, 'manifest.json')
-  return existsSync(file) ? readJson(file) : null
+  return readJsonIfAny(path.join(dir, 'manifest.json'), null)
+}
+
+/** Every row of a bundle folder's files. */
+export function readEntries(dir) {
+  return (readManifest(dir)?.files ?? []).flatMap((file) => readJson(path.join(dir, file.path)).entries)
 }
 
 /** Category files first, then the manifest, then the files only the old manifest listed. */
