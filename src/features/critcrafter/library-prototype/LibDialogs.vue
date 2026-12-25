@@ -3,7 +3,7 @@
 // the Overwrite / Save as copy / Cancel conflict (#694 item 7), delete (final), move to folder, viewer link, sign-in stand-in.
 import { ref, computed, watch } from 'vue'
 import { useQuasar } from 'quasar'
-import { lib, nav, current, folders, firstSave, save, saveAsCopy, del, setFolder, move, viewerUrl, folderTaken, createFolder, renameFolder, deleteFolder, unfinished } from './library.js'
+import { lib, nav, current, folders, firstSave, save, saveAsCopy, del, setFolder, move, viewerUrl, folderTaken, createFolder, renameFolder, deleteFolder, unfinished, importing } from './library.js'
 import { charName } from '../choices-prototype/choices.js'
 const $q = useQuasar()
 const kind = computed(() => lib.dlg?.kind)
@@ -18,7 +18,7 @@ function leave(saveFirst) {
   const then = lib.dlg.then
   if (saveFirst && lib.openId === 'new') { lib.dlg = { kind: 'firstSave' }; return }
   if (saveFirst) save()
-  else if (unfinished.value && lib.openId !== 'new') current.value.rep = null // the replacing import is dropped; the stored character is untouched
+  else if (importing.value && lib.openId !== 'new') current.value.rep = null // the replacing import is dropped; the stored character is untouched
   lib.dlg = null; lib.dirty = false; then()
 }
 // #697: signing in first (when needed) and then showing the link.
@@ -54,7 +54,7 @@ function copyLink() { $q.notify({ message: 'Viewer link copied (prototype)', tim
     <q-card class="tt-dialog-card" style="width:440px">
       <q-card-section class="text-h6">{{ unfinished ? `Discard the import of “${charName()}”?` : `Save changes to “${charName()}”?` }}</q-card-section>
       <q-card-section v-if="unfinished" class="q-pt-none">It isn't finished, so it can't be saved yet. If you leave now, the import is lost{{ lib.openId === 'new' ? '' : ' and your saved character stays as it was' }}.</q-card-section>
-      <q-card-section v-else class="q-pt-none">{{ lib.openId === 'new' ? 'This character has never been saved.' : 'Autosave is off and there are changes since the last save.' }} If you don't save, they are lost.</q-card-section>
+      <q-card-section v-else class="q-pt-none">{{ lib.openId === 'new' ? 'This character has never been saved.' : importing ? 'The import has not been saved yet.' : 'Autosave is off and there are changes since the last save.' }} If you don't save, they are lost.</q-card-section>
       <q-card-actions align="right">
         <q-btn flat no-caps label="Cancel" @click="close" />
         <q-btn flat no-caps color="negative" :label="unfinished ? 'Discard import' : 'Don\'t save'" @click="leave(false)" />

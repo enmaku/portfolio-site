@@ -7,7 +7,7 @@
 import { computed } from 'vue'
 import { symOutlinedSave, symOutlinedSaveClock, symOutlinedLink, symOutlinedAutorenew } from '@quasar/extras/material-symbols-outlined'
 import { netText } from '../account-prototype/account.js' // #697
-import { lib, current, save, share, saveCopyInBrowser, unfinished } from './library.js'
+import { lib, current, save, share, saveCopyInBrowser, unfinished, importing } from './library.js'
 const isNew = computed(() => lib.openId === 'new')
 const auto = computed(() => !isNew.value && current.value?.autosave)
 const where = computed(() => (current.value?.where === 'cloud' ? 'to the cloud' : 'in this browser'))
@@ -15,6 +15,7 @@ const look = computed(() => {
   if (unfinished.value) return { icon: 'lock', color: 'grey-5', tip: `Finish the import to save. ${unfinished.value} left.` } // #698: a click says so too
   if (isNew.value) return { icon: symOutlinedSave, color: 'warning', tip: 'Not saved yet. Save picks this browser or the cloud.' }
   if (lib.saveFailed) return { icon: 'cloud_off', color: 'white', tip: `Couldn't save to the cloud. ${netText.value} Click to retry.` }
+  if (importing.value) return { icon: symOutlinedSave, color: 'warning', tip: 'The import is ready to save.' }
   if (lib.dirty) return { icon: symOutlinedSave, color: 'warning', tip: `Unsaved changes (Autosave is off). Last saved ${where.value}.` }
   if (auto.value) return { icon: symOutlinedSaveClock, color: 'positive', tip: `Autosave is on. Saved ${where.value}.` }
   return { icon: symOutlinedSave, color: undefined, tip: `Saved ${where.value}. Autosave is off.` }

@@ -1,18 +1,12 @@
 <script setup>
 // PROTOTYPE (#698). The one question an import may ask before it opens, in every take: you already have this character, and/or the
-// viewer holds pet choices for it. Otherwise nothing is asked. Also the drop target that covers the library,
-// and the save dialog that opens once everything in the report is accepted.
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
-import { imp, finish, readFile, rep, clear, finishSave } from './imp.js'
-import { state } from '../editor-prototype/store.js'
+// viewer holds pet choices for it. Otherwise nothing is asked. Also the drop target that covers the library.
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { imp, finish, readFile } from './imp.js'
 import { lib, rel } from '../library-prototype/library.js'
 const c = computed(() => imp.confirm)
 const dup = computed(() => lib.chars.find((x) => x.id === c.value?.dup))
 const go = (replace) => finish(c.value.src, { replace, pets: c.value.pets })
-// The last item is accepted or entered and nothing on the page is yellow: saving is allowed from here on, and asked for once. Waits for an open
-// dialog to close.
-const finished = computed(() => imp.take === 'B' && clear.value && !rep.value.finished && !state.picking && !state.petChoice && !state.inspect)
-watch(finished, (v) => { if (v) { rep.value.finished = true; finishSave() } })
 const depth = ref(0)
 const has = (e) => [...(e.dataTransfer?.types || [])].includes('Files')
 const on = { dragenter: (e) => { if (has(e)) depth.value++ }, dragleave: (e) => { if (has(e)) depth.value-- }, dragover: (e) => { if (has(e)) e.preventDefault() }, drop: (e) => { if (!has(e)) return; e.preventDefault(); depth.value = 0; const f = e.dataTransfer.files[0]; if (f) readFile(f) } }

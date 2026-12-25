@@ -86,13 +86,14 @@ export function finish(src, { replace = null, pets = false } = {}) {
     if (replace) { const c = lib.chars.find((x) => x.id === replace); c.rep = rep; c.preset = 'import'; lib.dirty = true; imp.nonce++; nav.open(replace) }
     else { lib.draft = draftFrom({ name: byName(src.name) ? freeName(src.name) : src.name, preset: 'import', rep }); lib.dirty = true; imp.nonce++; nav.open('new') }
     imp.report = !!rep && imp.take !== 'B'
-    // A CritCrafter file has nothing to settle, so it goes straight to the same ending as a finished Pathbuilder import.
+    // A CritCrafter file has nothing to settle, so it asks where to save as soon as it opens.
     if (!rep) setTimeout(finishSave, 600)
   })
 }
 
-// The import is finished but nothing is stored yet. A new character asks where to save; one that replaced yours already has a place, so
-// with Autosave on it just saves there.
+// The Finish import button: the same as the save button, which works too once nothing is left.
+export function finishImport() { const old = lib.openId !== 'new'; save(); if (old && !lib.dirty) nav.notify(`Replaced “${current.value.name}”`) }
+// A CritCrafter file: a new character asks where to save; one that replaced yours already has a place, so with Autosave on it just saves there.
 export function finishSave() {
   if (!lib.dirty) return
   if (lib.openId === 'new') lib.dlg = { kind: 'firstSave', imported: true }
@@ -161,11 +162,10 @@ export const items = computed(() => {
 })
 export const left = computed(() => items.value.filter((i) => !i.done).length)
 export const tickable = computed(() => items.value.some((i) => !i.done && !i.wait && !must(i.group)))
-// Nothing left in the report and nothing yellow left on the page (flagged picks sit in Needs attention).
-export const clear = computed(() => !!rep.value && items.value.length > 0 && !left.value && !openSlots.value.length && !petTodos.value.length && !flagged.value.length)
+// Flagged picks sit in Needs attention, and hold the import back like the report's own items.
+export const flags = computed(() => (rep.value ? flagged.value.filter((s) => s.level <= rep.value.level).length : 0))
 export const inGroup = (g) => items.value.filter((i) => i.group === g)
-// Taking an accept back before the first save reopens the import: it can't be saved, and asks again once everything is settled.
-export const ok = (i) => { rep.value.ok[i.id] = !rep.value.ok[i.id]; if (!rep.value.ok[i.id] && lib.openId === 'new') rep.value.finished = false }
+export const ok = (i) => { rep.value.ok[i.id] = !rep.value.ok[i.id] }
 export const okAll = () => { for (const i of items.value) if (!must(i.group) && !i.wait) rep.value.ok[i.id] = true }
 // Matching Pathbuilder is a custom modifier labelled as such, on top of any the user already had; taking it off restores theirs.
 const pbMod = (label) => state.overrides.find((o) => o.stat === label && o.from === 'pb')
@@ -219,5 +219,6 @@ export function doRestore() {
   if (imp.restore.where !== 'cloud' || nav.cloudGate(go, 'Sign in to restore to the cloud.')) go()
 }
 nav.importStart = openStart
-nav.unfinished = () => (imp.take === 'B' && rep.value && !rep.value.finished ? Math.max(1, left.value + flagged.value.length) : 0)
+nav.importing = () => imp.take === 'B' && !!rep.value && !rep.value.finished
+nav.unfinished = () => (nav.importing() ? left.value + flags.value : 0)
 nav.importFile = readFile

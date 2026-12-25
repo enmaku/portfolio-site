@@ -79,9 +79,11 @@ export const listed = computed(() => {
 })
 
 /* ---------- hooks set by the page: open a character in the editor, or leave it ---------- */
-export const nav = { open: () => {}, home: () => {}, notify: () => {}, meta: () => ({}), rename: () => {}, cloudGate: () => true, cloudDown: () => false, importStart: () => {}, importFile: () => {}, unfinished: () => 0 }
+export const nav = { open: () => {}, home: () => {}, notify: () => {}, meta: () => ({}), rename: () => {}, cloudGate: () => true, cloudDown: () => false, importStart: () => {}, importFile: () => {}, unfinished: () => 0, importing: () => false }
 // #698: an import can't be saved until everything in its report is settled and nothing is flagged. The number of items left, or 0.
 export const unfinished = computed(() => nav.unfinished())
+// Until the first save after an import, Autosave waits: only the user's own save (Finish import or the save button) stores it.
+export const importing = computed(() => nav.importing())
 const refuse = () => nav.notify(`Finish the import to save this character. ${unfinished.value} item${unfinished.value === 1 ? '' : 's'} left.`, 'lock')
 
 /* ---------- actions ---------- */
@@ -104,7 +106,7 @@ export function closeChar() { const id = lib.openId; guard(() => { lib.dirty = f
 export function markChanged() {
   const c = current.value
   if (!c) return
-  if (lib.openId !== 'new' && c.autosave && !unfinished.value) { save(); return }
+  if (lib.openId !== 'new' && c.autosave && !importing.value) { save(); return }
   lib.dirty = true
 }
 
@@ -115,6 +117,7 @@ export function save(opts = {}) {
   if (unfinished.value) { refuse(); return }
   if (lib.openId === 'new') { lib.dlg = { kind: 'firstSave' }; return }
   if (lib.conflictNext && !opts.force) { lib.conflictNext = false; lib.dlg = { kind: 'conflict' }; return }
+  if (c.rep) c.rep.finished = true
   // #697: a cloud save with no connection spins, then fails; the changes stay unsaved in the tab.
   if (c.where === 'cloud' && nav.cloudDown()) { lib.saving = true; lib.dirty = true; setTimeout(() => { lib.saving = false; lib.saveFailed = true }, 900); return }
   lib.saveFailed = false
@@ -128,6 +131,7 @@ export function save(opts = {}) {
 export function firstSave(where, name) {
   if (where === 'cloud' && !nav.cloudGate(() => firstSave(where, name), 'Sign in to save to the cloud.')) return
   const d = lib.draft
+  if (d.rep) d.rep.finished = true
   const c = { ...d, id: uid(), where, name: name || 'Unnamed character', edited: Date.now(), shareKey: where === 'cloud' ? key() : null }
   c.level = nav.meta().level || c.level
   lib.chars.push(c); lib.draft = null; lib.dirty = false; lib.dlg = null
@@ -148,6 +152,7 @@ export function saveAsCopy(id) {
   const src = id ? lib.chars.find((c) => c.id === id) : current.value
   if (!src) return
   if (!id && unfinished.value) { refuse(); return }
+  if (!id && src !== lib.draft && src.rep) src.rep.finished = true
   if (src === lib.draft) { lib.dlg = { kind: 'firstSave' }; return }
   const c = { ...src, id: uid(), name: src.name + ' (copy)', edited: Date.now(), shareKey: src.where === 'cloud' ? key() : null }
   lib.chars.push(c); lib.dlg = null
