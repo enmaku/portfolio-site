@@ -6,6 +6,7 @@
 import { state } from '../store/index.js'
 import NoPbPill from './NoPbPill.vue'
 import OptionsList from '../account/OptionsList.vue'
+import { LICENCES_PATH } from '../../licences/notices.js' // #804
 import { setAbp } from '../gear/gear.js'
 import { vs, setRule, RULES as VR } from '../plan/variants.js'
 const RULES = [
@@ -65,6 +66,9 @@ import { ro } from '../viewerLink/view.js' // #709
         </q-card-section>
         <q-card-section class="q-pt-none">
           <OptionsList />
+        </q-card-section>
+        <q-card-section class="q-pt-none">
+          <q-btn flat dense no-caps icon="open_in_new" label="Licences and credits" :to="LICENCES_PATH" target="_blank" />
         </q-card-section>
       </q-scroll-area>
     </q-card>

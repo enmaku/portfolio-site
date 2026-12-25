@@ -4,7 +4,7 @@ import { startGearSync } from '../gear/gear.js'
 import { startBookSync } from '../plan/choices.js'
 import { startDormWatch } from '../runes/dorm.js'
 import { startCycleClock } from '../conditions/cycleClock.js'
-import { startSaveRetry } from '../account/account.js'
+import { startAccount, startSaveRetry } from '../account/account.js'
 import { startFocusReturn } from '../a11y/focusReturn.js'
 import { startReadOnly } from '../viewerLink/view.js'
 
@@ -16,6 +16,6 @@ function startEditorLook() {
 
 /** Start them all, before the first character loads. Returns the function that stops them. */
 export function startWatchers() {
-  const stops = [startGearSync(), startBookSync(), startDormWatch(), startCycleClock(), startSaveRetry(), startReadOnly(), startFocusReturn(), startEditorLook()]
+  const stops = [startGearSync(), startBookSync(), startDormWatch(), startCycleClock(), startSaveRetry(), startAccount(), startReadOnly(), startFocusReturn(), startEditorLook()]
   return () => { for (const stop of stops) stop() }
 }

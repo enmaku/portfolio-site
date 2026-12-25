@@ -3,6 +3,7 @@
 // one table of browser and cloud characters, New / Import on top.
 import { computed } from 'vue'
 import { lib, visible, listed, locked, folders, openChar, newChar, importChar, importFromDisk, rel, whereLabel, whereIcon } from './library.js'
+import { LICENCES_PATH } from '../../licences/notices.js' // #804
 import RowActions from './RowActions.vue'
 import EmptyState from './EmptyState.vue'
 import { imp } from '../importing/imp.js' // #698
@@ -21,6 +22,8 @@ import { vRoving } from '../a11y/roving.js'
       <q-toolbar>
         <q-btn flat dense no-caps icon="arrow_back" label="CritCrafter" to="/projects/critcrafter" class="q-mr-sm"><q-tooltip>Back to the CritCrafter viewer</q-tooltip></q-btn>
         <q-toolbar-title class="text-subtitle1">Characters</q-toolbar-title>
+        <!-- #804: a new tab, so open characters stay as they are. -->
+        <q-btn flat dense no-caps label="Licences and credits" :to="LICENCES_PATH" target="_blank" />
       </q-toolbar>
     </q-header>
     <!-- Left panel: Saved filters and the Folders heading stay pinned; only the folder list scrolls (owner, #695). -->

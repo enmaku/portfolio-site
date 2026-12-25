@@ -6,8 +6,8 @@ import { vRoving } from '../a11y/roving.js'
 </script>
 <template>
   <q-space />
-  <q-btn v-if="!acct.user" flat dense no-caps no-wrap icon="login" label="Sign in" class="q-mb-xs q-px-sm" @click="askSignIn()" />
-  <q-btn v-else flat round dense class="q-mb-xs" aria-label="Account">
+  <q-btn v-if="acct.ready && !acct.user" flat dense no-caps no-wrap icon="login" label="Sign in" class="q-mb-xs q-px-sm" @click="askSignIn()" />
+  <q-btn v-else-if="acct.user" flat round dense class="q-mb-xs" aria-label="Account">
     <q-avatar size="26px" color="primary" text-color="white">{{ initial }}</q-avatar><q-badge v-if="!acct.user.verified" floating rounded color="warning" />
     <q-tooltip>{{ acct.user.email }}</q-tooltip>
     <q-menu anchor="bottom right" self="top right"><div style="width:320px">
