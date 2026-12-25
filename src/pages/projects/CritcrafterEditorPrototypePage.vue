@@ -61,7 +61,8 @@ import LibraryA from '../../features/critcrafter/library-prototype/LibraryA.vue'
 import LoadDialogB from '../../features/critcrafter/library-prototype/LoadDialogB.vue'
 import TabStripC from '../../features/critcrafter/library-prototype/TabStripC.vue'
 import LibDialogs from '../../features/critcrafter/library-prototype/LibDialogs.vue'
-// #697 sign-in, account and cloud status: ?acct=A|B|C, ?user=out|google|email|unverified. Its bar replaces the library demo bar.
+// #697 sign-in, account and cloud status: take A with B's red save button is decided; ?acct=B|C shows the rejected takes.
+// ?user=out|google|email|unverified. Its bar replaces the library demo bar.
 import { acct, setUser } from '../../features/critcrafter/account-prototype/account.js'
 import TakeA from '../../features/critcrafter/account-prototype/TakeA.vue'
 import TakeB from '../../features/critcrafter/account-prototype/TakeB.vue'

@@ -533,11 +533,33 @@ an editor tab) and hides it on anyone else's; URLs are `/projects/critcrafter/ed
 `/projects/critcrafter/edit/<id>` (a character). Not built in the viewer here. *Superseded in part:* viewer links now open a read-only
 copy in the desktop editor (owner, 2026-12-24; tickets #709 and #710), so the viewer's Edit button is in question.
 
+## Sign-in, account and cloud status (decided, #697: the avatar menu, with a red save button)
+
+Code in `../account-prototype/`. The page opens on it. `?user=out|google|email|unverified` picks who is signed in; the demo bar
+switches that, the connection (online, offline, cloud failing) and "changed elsewhere". `?acct=B|C` shows the rejected takes (B one
+right-hand panel for everything, C a full Account tab with a dialog for failed saves). A's own red banner for failed saves was
+rejected too; it is in the first commit of branch `prototype/critcrafter-account`.
+
+- **Entry point:** the far right of the tab strip, on every tab. Signed out, a **Sign in** button; signed in, an avatar whose menu
+  has the identity, Move characters to the cloud…, Account… and Sign out. The library header's own chip and button are gone.
+- **Sign in** is a small dialog: Continue with Google first, then email and password, Create account, Forgot password. It says what
+  it is for ("Sign in to open “Ysolde Vane”") and carries on with that action afterwards. Wrong-password copy also points to Google, and
+  the reset copy reads "If … has an account" (enumeration protection, #696).
+- **Email confirmation gates the cloud:** a new email account can do nothing in the cloud until its link is opened. Google skips it.
+- **A failed cloud save** fills the save button red, with a crossed-out cloud. Clicking retries; its menu says why and has Retry and **Save a
+  copy in this browser** (which then becomes the open character). Changes stay in the tab, and it saves by itself on reconnecting.
+- **Moving several characters** to the cloud: a checklist, nothing ticked, with the 100 cap. Only ever opened by the user.
+- **Editor options** stay in Settings. Signed in they follow the account; signed out they belong to this browser. At sign-in the
+  account's options win. Attach spells to any item is off by default.
+- **Signing out** with unsaved changes in a cloud character asks: Save and sign out, Don't save, Cancel.
+- **Account dialog:** identity, Sign out, Delete my cloud characters (keeps the account and browser characters), Delete my account (names
+  Time Tracker and Game Manager; confirmed with Google or the password).
+
 ## Still open (not decided by this prototype)
 
 Runes (placeholder dialog; own research and prototype tickets); how the export projects gear (nicknames, containers, worn and invested, attached spells, coins)
 and spellcasting (heightened and repeat preparations, repertoire ranks, custom and item sources into Pathbuilder's
-`spellCasters` and its `Other Spells (Staves etc)` pseudo-caster); where per-user editor options are stored; undo for
+`spellCasters` and its `Other Spells (Staves etc)` pseudo-caster); undo for
 spell edits; how other classes' level-up spell choices and the spontaneous repertoire look (#669 modelled only the wizard's
 spellbook, and decided they are a plan step); accessibility; mobile (out of scope, see
 map #640).

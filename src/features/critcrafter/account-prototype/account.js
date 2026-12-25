@@ -1,13 +1,12 @@
 // PROTOTYPE, THROWAWAY (#697, map #639): sign-in, account and cloud status in the desktop editor.
-// Three takes on the editor route, ?acct=A|B|C. They disagree on three things: where you sign in, where the account lives, and how a
-// failed cloud save is told. A: avatar menu, dialogs, a banner. B: one side panel, the save button itself. C: an Account tab, a dialog.
+// Decided: take A (avatar menu, small dialogs) with B's red save button for a failed cloud save. ?acct=B|C still shows the rejected
+// takes (B one side panel, C an Account tab).
 // In memory only. Nothing talks to Firebase; "signed in" is a flag. Real sign-in: src/features/account-owner/firebase/auth.js.
 import { reactive, computed, watch } from 'vue'
 import { state } from '../editor-prototype/store.js'
 import { lib, nav, save, current } from '../library-prototype/library.js'
 
 export const CAP = 100 // cloud characters per account (#694)
-export const TAKES = { A: 'Avatar menu', B: 'Side panel', C: 'Account tab' }
 const USERS = {
   out: null,
   google: { email: 'robin@example.com', name: 'Robin Example', provider: 'google', verified: true },
