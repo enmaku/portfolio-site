@@ -3,7 +3,8 @@
 import { computed, reactive } from 'vue'
 import { state } from './state.js'
 import { view, apply, draft } from './session.js'
-import { skillId } from '../../engine/index.js'
+import { LEVELS, skillId } from '../../engine/index.js'
+export { LEVELS }
 import { learnStatus, learnText } from './toy/learned.js'
 import { plainText } from './plainText.js'
 
@@ -20,6 +21,11 @@ const upToNow = (s) => s.level <= state.level
 /** Flagged picks, and open choices, up to the current level. */
 export const issues = computed(() => state.slots.filter((s) => upToNow(s) && ['unmet', 'unchecked'].includes(statusOf(s))))
 export const todos = computed(() => state.slots.filter((s) => upToNow(s) && statusOf(s) === 'todo'))
+/** The step a level button opens: the level's first unfinished one, its first one when all are done, or null when it has none (no class yet). */
+export function firstStep(level) {
+  const steps = state.slots.filter((s) => s.level === level)
+  return steps.find((s) => statusOf(s) === 'todo') || steps[0] || null
+}
 export const STATUS_TEXT = { unmet: 'Prerequisite not met', unchecked: 'Prerequisite not checked', unsupported: 'Unsupported (kept as imported)', todo: 'Choose' }
 export const explain = (s) => s.problems.map((p) => `${p.text}: ${p.why}`).join('; ')
 /** What is wrong with a pick, with the repairs the screens offer. */

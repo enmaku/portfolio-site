@@ -164,3 +164,35 @@ test('every ancestry, background and class opens and gives numbers', async () =>
     for (const x of d.plan) if (!['feat', 'details'].includes(x.kind)) assert.ok(d.choice(x.id), x.id)
   }
 })
+
+test('going down a level keeps the later picks as plans, and going up brings them back', async () => {
+  const s = choose(await open(), { ...HUMAN_FIGHTER, 'class-2': 'Intimidating Strike', 'skill-increase-3': 'athletics', 'general-3': 'Toughness', 'boosts-5': { free: ['str', 'dex', 'con', 'wis'] } })
+  s.apply({ type: 'setLevel', level: 5 })
+  const [hp, will] = [value(s, 'hp'), value(s, 'save:will')]
+  const picks = () => s.view.plan.filter((x) => x.level > 1 && x.text).map((x) => [x.id, x.text, x.status])
+  const planned = picks()
+  assert.equal(planned.length, 4)
+  const r = s.apply({ type: 'setLevel', level: 2 })
+  assert.deepEqual([r.flagged, r.removed], [[], []])
+  assert.deepEqual(picks(), planned)
+  assert.equal(value(s, 'hp'), 8 + 12 * 2) // no Toughness, Con +2
+  assert.equal(stat(s, 'skill:athletics').rank, 1)
+  const names = () => s.view.sheet.entries.map((e) => e.entry.name)
+  assert.ok(names().includes('Intimidating Strike') && !names().includes('Toughness') && !names().includes('Bravery'))
+  // A later pick can be changed while it is only planned.
+  choose(s, { 'general-3': 'Fleet' })
+  assert.equal(value(s, 'speed'), 25)
+  s.undo()
+  s.apply({ type: 'setLevel', level: 5 })
+  assert.deepEqual([value(s, 'hp'), value(s, 'save:will')], [hp, will])
+})
+
+test('retraining is choosing again at the same slot', async () => {
+  const s = choose(await open(), { ...HUMAN_FIGHTER, 'general-3': 'Toughness', 'general-7': 'Fleet' })
+  s.apply({ type: 'setLevel', level: 8 })
+  choose(s, { 'general-3': 'Incredible Initiative' })
+  assert.equal(value(s, 'hp'), 8 + 12 * 8)
+  assert.equal(status(s, 'general-7'), 'ok')
+  assert.equal(value(s, 'speed'), 30)
+  assert.equal(s.view.plan.filter((x) => x.text === 'Toughness').length, 0)
+})

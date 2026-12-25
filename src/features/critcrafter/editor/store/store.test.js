@@ -2,7 +2,7 @@ import test, { before, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier } from './index.js'
+import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS } from './index.js'
 
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
 beforeEach(() => openPreset('levelup', 'Pip'))
@@ -97,4 +97,47 @@ test('a blank character starts at level 1 with nothing chosen', () => {
   assert.equal(state.level, 1)
   assert.equal(slotStatus(slotById('ancestry')), 'todo')
   assert.equal(slotText(slotById('ancestry')) || '', '')
+})
+
+test('undo, redo and revert wait until a walk is finished', () => {
+  setPick(slotById('ancestry-5'), 'Clever Improviser')
+  const walk = startWalk()
+  clearSlot(slotById('general-3'))
+  commit('Gold +10')
+  state.money.gp += 10
+  const gp = state.money.gp
+  undo(); redo(); revertTo(0)
+  assert.ok(!slotById('general-3').value)
+  assert.equal(state.money.gp, gp)
+  walk.finish()
+  assert.equal(state.history.length, 2)
+  undo()
+  assert.equal(slotById('general-3').value, 'Toughness')
+  assert.equal(state.money.gp, gp - 10)
+  assert.equal(slotById('ancestry-5').value, 'Clever Improviser')
+})
+
+test('a level opens at its first unfinished step, or at its first step when it is finished', () => {
+  openPreset('new', '')
+  assert.equal(firstStep(1).id, 'details')
+  assert.equal(firstStep(2), null, 'nothing to choose before there is a class')
+  setPick(slotById('class'), 'Fighter')
+  assert.deepEqual(LEVELS.filter((l) => !firstStep(l)), [], 'every level of a class has a step')
+  assert.equal(firstStep(2).id, 'class-2')
+  setPick(slotById('class-2'), 'Intimidating Strike')
+  assert.equal(firstStep(2).id, 'skill-2')
+  setPick(slotById('skill-2'), 'Assurance')
+  assert.equal(firstStep(2).id, 'skill-2#assurance')
+  setPick(slotById('skill-2#assurance'), 'Athletics')
+  assert.equal(firstStep(2).id, 'class-2')
+})
+
+test('going down a level keeps what was picked above it, no longer counted as open', () => {
+  openPreset('new', '')
+  setPick(slotById('class'), 'Fighter')
+  setLevel(3)
+  setPick(slotById('general-3'), 'Toughness')
+  setLevel(1)
+  assert.equal(slotById('general-3').value, 'Toughness')
+  assert.ok(todos.value.every((s) => s.level === 1))
 })

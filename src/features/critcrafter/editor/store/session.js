@@ -75,7 +75,7 @@ export function redo() {
   toyRestore(toy.future.pop())
   publish()
 }
-export function revertTo(i) { while (session.history.length > i) undo() }
+export function revertTo(i) { while (!walk && session.history.length > i) undo() }
 
 /** The step dialog's walk through a level: one history entry however many steps. */
 export function startWalk() {
@@ -83,9 +83,9 @@ export function startWalk() {
   let entered = start
   const inner = walk = session.walk()
   return {
-    step() { inner.step(); entered = toySnapshot() },
+    step() { if (walk !== inner) return; inner.step(); entered = toySnapshot() },
     /** Drop the current step. */
-    cancel() { inner.cancel(); restores.n++; toyRestore(entered); publish() },
+    cancel() { if (walk !== inner) return; inner.cancel(); restores.n++; toyRestore(entered); publish() },
     finish() {
       if (walk !== inner) return
       walk = null
