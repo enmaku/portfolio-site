@@ -23,7 +23,7 @@ function groupHead(s) {
   return prev && ruleOfSlot(prev) === k ? null : RULES[k]
 }
 const visible = computed(() => (ro.value ? levels().filter((l) => rowsAt(l).length) : levels()))
-const rowsAt = (l) => state.slots.filter((x) => x.level === l && (!ro.value || x.value || (x.kind !== 'feat' && slotText(x))))
+const rowsAt = (l) => state.slots.filter((x) => x.level === l && (!ro.value || slotText(x)))
 const laidOut = ref(false) // a tooltip shown before the drawer settles lands on top of its button
 onMounted(() => setTimeout(() => { laidOut.value = true }, 500))
 const blank = computed(() => state.slots.every((s) => statusOf(s) === 'todo'))

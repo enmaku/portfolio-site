@@ -6,6 +6,8 @@ import { computed } from 'vue'
 import { state, statusOf } from '../store/index.js'
 const ICON = { unmet: 'warning', unchecked: 'help' }
 const items = computed(() => state.slots.filter((s) => ['unmet', 'unchecked'].includes(statusOf(s))))
+// One name fits on the line; a step with several answers goes by its own name.
+const nameOf = (s) => (['pick', 'feat', 'sub', 'skill'].includes(s.kind) && s.text) || s.label
 import { vRoving } from '../a11y/roving.js'
 </script>
 <template>
@@ -13,7 +15,7 @@ import { vRoving } from '../a11y/roving.js'
     <q-list v-roving role="group" aria-label="Needs attention" dense>
       <q-item v-for="s in items" :key="s.id" dense clickable role="button" @click="state.picking = s.id">
         <q-item-section avatar style="min-width:26px"><q-icon :name="ICON[statusOf(s)]" color="warning" size="16px" /></q-item-section>
-        <q-item-section><q-item-label lines="1">{{ s.value || s.label }}</q-item-label></q-item-section>
+        <q-item-section><q-item-label lines="1">{{ nameOf(s) }}</q-item-label></q-item-section>
         <q-item-section side class="text-caption">L{{ s.level }}</q-item-section>
       </q-item>
     </q-list>
