@@ -1,7 +1,7 @@
 <script setup>
 // #697: confirm your email, sign out with unsaved changes, move to cloud, the two deletions.
 import { computed, ref, watch } from 'vue'
-import { acct, verified, signOut, deleteCloudChars, cloudChars, browserChars } from './account.js'
+import { acct, askLink, verified, signOut, deleteCloudChars, cloudChars, browserChars } from './account.js'
 import { lib, nav, save, unfinished } from '../library/library.js'
 import { charName } from '../plan/choices.js'
 import MoveList from './MoveList.vue'
@@ -11,13 +11,13 @@ const pw = ref(''); const reauthed = ref(false)
 watch(kind, () => { pw.value = ''; reauthed.value = false })
 function saveAndOut() { acct.dlg = null; if (nav.cloudDown()) { save(); return } save(); setTimeout(signOut, 1300) }
 function delChars() { const n = deleteCloudChars(); nav.notify(`Deleted ${n} cloud character${n === 1 ? '' : 's'}`) }
-function delAccount() { deleteCloudChars(); signOut(); nav.notify('Account deleted') }
+function delAccount() { acct.dlg = null; nav.notify("Deleting your account isn't available yet. Nothing was deleted.", 'info') } // #756
 </script>
 <template>
   <q-dialog :model-value="kind === 'verify'" @update:model-value="close"><q-card v-if="acct.user" class="tt-dialog-card" style="width:440px">
     <q-card-section class="row items-center"><div class="text-h6">Confirm your email</div><q-space /><q-btn flat round dense icon="close" aria-label="Close" @click="close" /></q-card-section>
-    <q-card-section class="q-pt-none">We sent a link to {{ acct.user.email }}. Open it to start saving to the cloud. Until then, characters save in this browser.</q-card-section>
-    <q-card-actions align="right"><q-btn flat no-caps label="Send again" @click="nav.notify('Sent again')" /><q-btn unelevated no-caps color="primary" label="I've confirmed" @click="verified" /></q-card-actions></q-card></q-dialog>
+    <q-card-section class="q-pt-none">{{ acct.linkSent ? `We sent a link to ${acct.user.email}. Open it to start saving to the cloud.` : `Confirm ${acct.user.email} to start saving to the cloud.` }} Until then, characters save in this browser.</q-card-section>
+    <q-card-actions align="right"><q-btn flat no-caps :label="acct.linkSent ? 'Send again' : 'Send a link'" @click="askLink" /><q-btn unelevated no-caps color="primary" label="I've confirmed" @click="verified" /></q-card-actions></q-card></q-dialog>
 
   <q-dialog :model-value="kind === 'signout'" @update:model-value="close"><q-card class="tt-dialog-card" style="width:460px">
     <q-card-section class="text-h6">{{ unfinished ? `Discard the import of “${charName()}”?` : `Save “${charName()}” before signing out?` }}</q-card-section>

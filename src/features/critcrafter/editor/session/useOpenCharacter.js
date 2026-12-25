@@ -6,7 +6,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { state, openPreset } from '../store/index.js'
 import { charName } from '../plan/choices.js'
-import { lib, nav, current, markChanged } from '../library/library.js'
+import { lib, nav, current, locked, markChanged, openChar } from '../library/library.js'
+import { acct } from '../account/account.js'
 import { LIBRARY_PATH, editPath, viewPath } from '../library/paths.js'
 import { imp, applyReport } from '../importing/imp.js'
 import { view, ro, isOwn, problem, setLink, editOwn } from '../viewerLink/view.js'
@@ -60,12 +61,17 @@ export function useOpenCharacter() {
 
   // Your own link opens your character for editing, not a read-only view of it.
   watch([isOwn, ro], () => { if (ro.value && isOwn.value) { editOwn({ replace: true }); nav.notify('This is your character, so it opened for editing') } }, { immediate: true })
-  watch(() => lib.signedIn, (s) => {
-    if (s || current.value?.where !== 'cloud' || lib.dirty) return
-    nav.notify('Signed out: the cloud character was closed')
-    lib.openTabs = lib.openTabs.filter((t) => t !== lib.openId)
-    nav.home()
-  })
+  // A cloud character can't stay open signed out. After a sign-out it closes; reached by its address, it asks for a sign-in and
+  // opens again once that is done.
+  watch([() => acct.ready && !!current.value && locked(current.value) && !lib.dirty, () => lib.signedIn], ([shut], [, wasIn]) => {
+    if (!shut) return
+    const id = lib.openId
+    lib.openTabs = lib.openTabs.filter((t) => t !== id)
+    lib.openId = null
+    if (wasIn) nav.notify('Signed out: the cloud character was closed')
+    // After the address has changed: Quasar closes any open dialog when it does.
+    router.replace(LIBRARY_PATH).then(() => { if (!wasIn) openChar(id) })
+  }, { immediate: true })
   // Any edit or table-state change: Autosave saves it, otherwise it is an unsaved change.
   watch(() => [state.history.length, state.future.length, state.hpCur, state.hpTemp, JSON.stringify(state.conds)], () => { if (!loading && lib.openId) markChanged() })
   watch(() => state.notice, (m) => { if (m) { $q.notify({ message: m, icon: 'backpack', timeout: 2200, position: 'top' }); state.notice = '' } })
