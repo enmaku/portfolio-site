@@ -61,7 +61,8 @@
     "licenses": ["ORC"],
     "foundryLists": [],
     "notice": "Pathfinder Adventure Path #217: Death Sails a Wine-Dark Sea © 2025, Paizo Inc.; Authors: Brian Duckwitz, with Rigby Bendele and John Compton.",
-    "source": "Archives of Nethys, 2e.aonprd.com/Licenses.aspx (transcription of the book's notice), read 2026-12-25"
+    "source": "Archives of Nethys, 2e.aonprd.com/Licenses.aspx (transcription of the book's notice), read 2026-12-25",
+    "review": "The publisher's product page leaves out two of these authors (John Compton, Rigby Bendele)."
   },
   {
     "title": "Pathfinder #223: Hell's Destiny",
@@ -88,7 +89,7 @@
     "foundryLists": ["OGL"],
     "notice": "Prey for Death © 2024, Paizo Inc.; Authors: Vanessa Hoskins, James Jacobs, Nicolas Logue, and Robert G. McCreary.",
     "source": "Archives of Nethys, 2e.aonprd.com/Licenses.aspx (transcription of the book's notice), read 2026-12-25",
-    "review": "Tagged ORC, but Foundry names this book only in its OGL list. The transcribed notice cites no OGL source. Check which licence page the book has."
+    "review": "Tagged ORC, but Foundry names this book only in its OGL list. The transcribed notice cites no OGL source. Check which licence page the book has. The publisher's product page leaves out three of these authors (James Jacobs, Nicolas Logue, Robert G. McCreary)."
   },
   {
     "title": "Pathfinder Battlecry!",
@@ -227,7 +228,7 @@
     "foundryLists": [],
     "notice": "Pathfinder Lost Omens Draconic Codex © 2025, Authors: Joshua Birdsong, Chris Bissette, Jeremy Blum, Alyx Bui, Hiromi Cota, Katina Davis, Caryn DiMarco, Dana Ebert, Sen H.H.S., Kent Hamilton, Laura Lynn Horst, Michelle Y. Kim, Letterio Mammoliti, Jonathan “Ryomasa” Mendoza, Matt Morris, Collette Quach, Mikhail Rekun, Erin Roberts, Simone D. Sallé, Rodney Sloan, Kendra Leigh Speedling, Isabelle Thorne, Ruvaid Virk, Jacob W. Michaels, Andrew White, Shan Wolf, and Brian Yaksha.",
     "source": "Archives of Nethys, 2e.aonprd.com/Licenses.aspx (transcription of the book's notice), read 2026-12-25",
-    "review": "The transcribed notice names no copyright holder. Check the book: other Paizo notices have \"Paizo Inc.\" after the year."
+    "review": "The transcribed notice names no copyright holder. Check the book: other Paizo notices have \"Paizo Inc.\" after the year. The publisher's product page leaves out one of these authors (Kent Hamilton)."
   },
   {
     "title": "Pathfinder Lost Omens High Seas",
@@ -363,14 +364,16 @@
     "licenses": ["ORC"],
     "foundryLists": [],
     "notice": "Pathfinder Treasure Vault (Remastered) © 2025, Paizo Inc.; Authors: Michael Sayre, Mark Seifter, and Kendra Leigh Speedling, with Logan Bonner, Dan Cascone, Jessica Catalan, Kim Frandsen, Andrew Geels, Sen H.H.S., Steven Hammond, Joshua Kim, Dustin Knight, Luis Loza, Jacob W. Michaels, Matt Morris, Dave Nelson, Stephen Radney-McFarland, Jessica Redekop, Andrew Stoeckle, Mari Tokuda, and Andrew White.",
-    "source": "Archives of Nethys, 2e.aonprd.com/Licenses.aspx (transcription of the book's notice), read 2026-12-25"
+    "source": "Archives of Nethys, 2e.aonprd.com/Licenses.aspx (transcription of the book's notice), read 2026-12-25",
+    "review": "The publisher's product page spells two authors differently: Andrew D. Geels and Stephen Radney-MacFarland, here Andrew Geels and Stephen Radney-McFarland. Check the spelling in the book."
   },
   {
     "title": "Pathfinder War of Immortals",
     "licenses": ["ORC"],
     "foundryLists": ["ORC"],
     "notice": "War of Immortals © 2024, Paizo Inc.; Authors: James Case, Liane Merciel, and Michael Sayre. Additional writing by Jessica Catalan, Matt Chapmond, Steven Hammond, Steven T. Helt, Brent Holtsberry, Jason Keeley, Michelle Y. Kim, Luis Loza, Erik Mona, AJ Neuro, Joaquin Kyle “Makapatag” Saavedra, Tony Saunders, Andrew Stoeckle, Greg A. Vaughan, and Ruvaid Virk.",
-    "source": "Archives of Nethys, 2e.aonprd.com/Licenses.aspx (transcription of the book's notice), read 2026-12-25"
+    "source": "Archives of Nethys, 2e.aonprd.com/Licenses.aspx (transcription of the book's notice), read 2026-12-25",
+    "review": "The publisher's product page writes two authors differently: JK Saavedra and Steven Helt."
   },
   {
     "title": "The Dead God's Hand",

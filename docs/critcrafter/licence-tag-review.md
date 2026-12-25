@@ -34,8 +34,9 @@ GM Core, Player Core, Player Core 2 are on both lists. Their entries are all tag
 Lines that need a second look:
 
 - **#210: Whispers in the Dirt** (ORC): Foundry's list misspells the author (Buhlman) and names only one.
+- **#217: Death Sails a Wine-Dark Sea** (ORC): The publisher's product page leaves out two of these authors (John Compton, Rigby Bendele).
 - **Advanced Player's Guide** (OGL): Foundry's list names three designers only; this is the full author list.
-- **Adventure: Prey for Death** (ORC): Tagged ORC, but Foundry names this book only in its OGL list. The transcribed notice cites no OGL source. Check which licence page the book has.
+- **Adventure: Prey for Death** (ORC): Tagged ORC, but Foundry names this book only in its OGL list. The transcribed notice cites no OGL source. Check which licence page the book has. The publisher's product page leaves out three of these authors (James Jacobs, Nicolas Logue, Robert G. McCreary).
 - **Beginner Box: Secrets of the Unlit Star** (ORC): The box's own notice was not found, so this line has no authors. Sources disagree on them. Copy the line from the box.
 - **Dark Archive (Remastered)** (ORC, OGL): One entry, Mental Static, is tagged OGL; the rest of the book is ORC. It stays in the OGL set, as tagged, so the book is named under both licences.
 - **Guns & Gears** (OGL): Two editions share this title: 2021 (OGL) and Remastered (ORC). The Remastered book's own notice was not found, so its line is put together from the two sources named here.
@@ -44,9 +45,11 @@ Lines that need a second look:
 - **Impossible Magic** (ORC, OGL): One entry, Assured Runic Crafter, is tagged OGL and legacy: Foundry's defaults, shipped without a title. It stays in the OGL set, as tagged, so the book is named under both licences.
 - **Lost Omens Cheliax, Infernal Inheritance** (ORC): The transcribed notice names no copyright holder. Check the book: other Paizo notices have "Paizo Inc." after the year.
 - **Lost Omens Divine Mysteries** (ORC): The transcription of the book's notice is the same but for a damaged last name, so Foundry's line is used.
-- **Lost Omens Draconic Codex** (ORC): The transcribed notice names no copyright holder. Check the book: other Paizo notices have "Paizo Inc." after the year.
+- **Lost Omens Draconic Codex** (ORC): The transcribed notice names no copyright holder. Check the book: other Paizo notices have "Paizo Inc." after the year. The publisher's product page leaves out one of these authors (Kent Hamilton).
 - **Lost Omens High Seas** (ORC): The transcribed notice names no copyright holder. Check the book: other Paizo notices have "Paizo Inc." after the year.
 - **Lost Omens Rival Academies** (ORC): The transcribed notice names no copyright holder; Foundry's list has Paizo Inc. and three authors fewer (Joshua Birdsong, Jessica Catalan, Mark Seifter), as does the publisher's product page.
 - **Lost Omens Shining Kingdoms** (ORC): The transcribed notice names no copyright holder. Check the book: other Paizo notices have "Paizo Inc." after the year.
 - **Rage of Elements** (OGL): Foundry tags every entry OGL but names the book in its ORC list. The transcribed notice cites the Core Rulebook, as OGL books do. Kept in the OGL set, as tagged.
+- **Treasure Vault (Remastered)** (ORC): The publisher's product page spells two authors differently: Andrew D. Geels and Stephen Radney-MacFarland, here Andrew Geels and Stephen Radney-McFarland. Check the spelling in the book.
+- **War of Immortals** (ORC): The publisher's product page writes two authors differently: JK Saavedra and Steven Helt.
 - **The Dead God's Hand** (ORC): Tagged ORC, but Foundry names only the 2022 book, in its OGL list. This line is the 2026 edition's. Check that Asp Stance (the one entry) comes from that edition.
