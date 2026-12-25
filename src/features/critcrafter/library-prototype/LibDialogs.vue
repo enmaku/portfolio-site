@@ -30,6 +30,7 @@ function copyLink() { $q.notify({ message: 'Viewer link copied (prototype)', tim
     <q-card class="tt-dialog-card" style="width:480px">
       <q-card-section class="row items-center"><div class="text-h6">Save character</div><q-space /><q-btn flat round dense icon="close" @click="close" /></q-card-section>
       <q-card-section class="q-pt-none">
+        <div v-if="lib.dlg?.imported" class="q-mb-md">The import is done, but this character isn't saved yet.</div>
         <q-input v-model="name" dense outlined autofocus label="Name" placeholder="Unnamed character" class="q-mb-md" />
         <div class="cc-label q-mb-xs">Where should it be saved?</div>
         <q-list bordered separator class="rounded-borders">
@@ -43,6 +44,7 @@ function copyLink() { $q.notify({ message: 'Viewer link copied (prototype)', tim
           </q-item>
         </q-list>
       </q-card-section>
+      <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /></q-card-actions>
     </q-card>
   </q-dialog>
 
