@@ -13,7 +13,8 @@ import DormList from '../dormancy-prototype/DormList.vue'
 const props = defineProps({ it: { type: Object, required: true } })
 const off = computed(() => propStatus(props.it, state).filter((x) => x.status !== 'active'))
 const canChoose = computed(() => slotCount(props.it, state) > 0 && off.value.some((x) => x.status === 'dormant'))
-const open = () => { if (canChoose.value && dorm.take === 'B') return; if (canChoose.value && dorm.take === 'C') askFor(props.it); else gs.runes = props.it.uid }
+import { ro } from '../view-prototype/view.js' // #709
+const open = () => { if (ro.value) return; if (canChoose.value && dorm.take === 'B') return; if (canChoose.value && dorm.take === 'C') askFor(props.it); else gs.runes = props.it.uid }
 </script>
 <template>
   <div v-if="off.length" class="row items-center q-gutter-xs q-mt-xs" @click.stop="open">

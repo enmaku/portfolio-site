@@ -88,6 +88,12 @@ import { dorm, startAsking } from '../../features/critcrafter/dormancy-prototype
 import DormAsk from '../../features/critcrafter/dormancy-prototype/DormAsk.vue'
 import DormNotice from '../../features/critcrafter/dormancy-prototype/DormNotice.vue'
 import DormSwitcher from '../../features/critcrafter/dormancy-prototype/DormSwitcher.vue'
+// #709 viewer links: ?ro=A|B|C is the take, ?view=ok|own|gone|newer|offline what the link leads to. Its bar replaces the account one.
+import '../../features/critcrafter/view-prototype/view.css'
+import { view, ro, alone, problem, isOwn, TAKES as ROV, LINKS, setLink, startLocks, askCopy, editOwn } from '../../features/critcrafter/view-prototype/view.js'
+import ViewDialogs from '../../features/critcrafter/view-prototype/ViewDialogs.vue'
+import ViewProblem from '../../features/critcrafter/view-prototype/ViewProblem.vue'
+import ViewSwitcher from '../../features/critcrafter/view-prototype/ViewSwitcher.vue'
 import { charName } from '../../features/critcrafter/choices-prototype/choices.js'
 const VAR = ['A', 'B', 'C', 'D']
 
@@ -99,11 +105,14 @@ watch(() => route.query.imp, (v) => { imp.take = ['A', 'B', 'C'].includes(v) ? v
 watch(() => route.query.exp, (v) => { Object.assign(exp, { take: EXPV[v] ? v : 'A', dlg: null, link: null, lost: null, renew: null, panel: null, picked: [] }) }, { immediate: true })
 watch(() => route.query.use, (v) => { imp.use = ['1', '2', '3'].includes(v) ? v : '1' }, { immediate: true })
 const libV = computed(() => (LIBV.includes(route.query.lib) ? route.query.lib : 'C'))
-const openQ = computed(() => route.query.open || '')
+watch(() => route.query.ro, (v) => { view.take = ROV[v] ? v : 'A' }, { immediate: true })
+watch(() => [route.query.view, route.query.of], ([v, of]) => { if (LINKS[v]) setLink(v, of) }, { immediate: true })
+onBeforeUnmount(startLocks())
+const openQ = computed(() => route.query.open || (LINKS[route.query.view] ? 'shared' : ''))
 let loading = false
 let keepNext = false // the next ?open change keeps the editor as it is (first save, Save as copy)
 const begins = ref(0)
-const char = computed({ get: () => (['new', 'levelup', 'import'].includes(route.query.char) ? route.query.char : 'levelup'), set: (v) => setQ('char', v) })
+const char = computed({ get: () => (openQ.value === 'shared' ? 'import' : ['new', 'levelup', 'import'].includes(route.query.char) ? route.query.char : 'levelup'), set: (v) => setQ('char', v) })
 const LVL = ['A', 'B', 'C']
 const lvl = computed(() => (LVL.includes(route.query.lvl) ? route.query.lvl : 'A'))
 // A new character starts the variant's creation flow: A the planner's "Start here", B the guided steps, C the quick form.
@@ -139,11 +148,11 @@ function begin() {
   if (char.value === 'new' && lvl.value === 'B') startGuide(1, { creating: true })
   if (char.value === 'new' && lvl.value === 'C') lv.quick = true
   // #695: the toy wizard takes the opened character's name.
-  const e = lib.openId === 'new' ? lib.draft : lib.chars.find((x) => x.id === openQ.value)
+  const e = openQ.value === 'shared' ? lib.shared : lib.openId === 'new' ? lib.draft : lib.chars.find((x) => x.id === openQ.value)
   if (e && state.ch) state.ch.details.name = e.name
   if (e?.rep) applyReport() // #698
 }
-watch([char, lvl, chV, varV, openQ, () => imp.nonce], () => { if (keepNext) { keepNext = false; return } begin(); begins.value++ }, { immediate: true })
+watch([char, lvl, chV, varV, openQ, () => lib.shared?.name, () => imp.nonce], () => { if (keepNext) { keepNext = false; return } begin(); begins.value++ }, { immediate: true })
 startSync()
 onBeforeUnmount(startAsking())
 const GEAR = ['A', 'B', 'C']
@@ -177,13 +186,15 @@ watch([char, () => route.query.load], ([, k]) => { if (LOADS[k]) load(k) }, { im
 const $q = useQuasar()
 /* ---------- #695 character library ---------- */
 if (route.query.libdata) setData(route.query.libdata)
-const findE = (id) => (id === 'new' ? lib.draft : lib.chars.find((x) => x.id === id))
+const findE = (id) => (id === 'shared' ? lib.shared : id === 'new' ? lib.draft : lib.chars.find((x) => x.id === id))
 nav.open = (id, o = {}) => {
   const e = findE(id); if (!e) return
   if (lib.variant === 'C' && !lib.openTabs.includes(id)) lib.openTabs.push(id)
   lib.openId = id
   if (o.keep) keepNext = true
-  router[o.replace ? 'replace' : 'push']({ query: { ...route.query, open: id, char: e.preset } })
+  const q = { ...route.query, open: id, char: e.preset, view: undefined }
+  if (id === 'shared') { q.open = undefined; q.view = view.link } // #709
+  router[o.replace ? 'replace' : 'push']({ query: q })
 }
 nav.home = (o = {}) => {
   if (lib.variant === 'B') { // B never shows an empty editor: the most recent character, or a fresh one
@@ -193,7 +204,7 @@ nav.home = (o = {}) => {
   }
   if (lib.variant === 'C' && o.closed && lib.openTabs.length) { nav.open(lib.openTabs[lib.openTabs.length - 1]); return }
   lib.openId = null
-  const q = { ...route.query }; delete q.open
+  const q = { ...route.query }; delete q.open; delete q.view
   router.push({ query: q })
 }
 nav.notify = (message, type) => $q.notify({ message, timeout: type === 'info' ? 4000 : 2000, position: 'top', color: type === 'info' ? 'blue-grey-8' : 'grey-9', icon: { info: 'info', lock: 'lock' }[type] || 'check' })
@@ -210,13 +221,15 @@ watch(() => lib.signedIn, (s) => { if (!s && current.value?.where === 'cloud' &&
 watch(() => [state.history.length, state.future.length, state.hpCur, state.hpTemp, JSON.stringify(state.conds)], () => { if (!loading && lib.openId) markChanged() })
 const onLeave = (e) => { if (lib.dirty) { e.preventDefault(); e.returnValue = '' } }
 onMounted(() => window.addEventListener('beforeunload', onLeave)); onBeforeUnmount(() => window.removeEventListener('beforeunload', onLeave))
-const showEditor = computed(() => !!lib.openId && !!current.value)
+// #709 take A: your own link opens your character for editing, not a read-only view of it.
+watch([isOwn, ro, () => view.take], () => { if (ro.value && isOwn.value && view.take === 'A') { editOwn({ replace: true }); nav.notify('This is your character, so it opened for editing') } }, { immediate: true })
+const showEditor = computed(() => !problem.value && !!lib.openId && !!current.value)
 watch(() => state.notice, (m) => { if (m) { $q.notify({ message: m, icon: 'backpack', timeout: 2200, position: 'top' }); state.notice = '' } })
 function setQ(k, v) { router.replace({ query: { ...route.query, [k]: v } }) }
 function onKey(e) {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable) return
   if (e.key === 'Escape') { state.inspect = null }
-  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (lib.openId) save(); return }
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (ro.value) { if (!problem.value && !isOwn.value) askCopy() } else if (lib.openId) save(); return }
 
 }
 onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
@@ -225,14 +238,15 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
   <div class="column no-wrap" style="height:100vh">
     <div class="row items-center q-px-md q-py-sm q-gutter-md no-wrap bg-amber-10 text-white">
       <div class="text-subtitle2">PROTOTYPE<span class="gt-md"> · illustrative data, toy engine</span></div><q-space />
-      <div class="text-caption gt-sm">CritCrafter desktop editor, reference prototype. Opening any character shows the toy wizard with its name. Real URL would be /projects/critcrafter/edit{{ lib.openId ? '/' + lib.openId : '' }}</div>
+      <div class="text-caption gt-sm">CritCrafter desktop editor, reference prototype. Opening any character shows the toy wizard with its name. Real URL would be /projects/critcrafter/{{ ro ? 'view/7f3ac21' : 'edit' }}{{ lib.openId && !ro ? '/' + lib.openId : '' }}</div>
     </div>
     <div v-if="route.query.swatches" class="col scroll"><CondSwatches /></div>
     <template v-else>
-      <TabStripC v-if="libV === 'C'" />
+      <TabStripC v-if="libV === 'C' && !alone" />
       <SaveProblem />
       <div class="col relative-position">
-        <VariantA v-if="showEditor" :key="char + lvl + chV + varV + begins" />
+        <ViewProblem v-if="problem" />
+        <VariantA v-else-if="showEditor" :key="char + lvl + chV + varV + begins" />
         <!-- C (owner, #695): A's library page is the Library tab; HomeC.vue (the card home) is kept unmounted as the record. -->
         <LibraryA v-else-if="libV === 'A' || libV === 'C'" />
         <TakeC v-if="acct.take === 'C'" />
@@ -243,7 +257,9 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     <LibDialogs />
     <DormSwitcher v-if="route.query.demo" />
     <ImpSwitcher v-else-if="route.query.impdemo" />
-    <ExpSwitcher v-else />
+    <ExpSwitcher v-else-if="route.query.expdemo" />
+    <ViewSwitcher v-else />
+    <ViewDialogs />
     <ExpDialogs />
     <PanelC />
     <StartA v-if="imp.take === 'A'" />
@@ -255,7 +271,7 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     <AcctDialogs />
     <DormNotice />
     <DormAsk v-if="dorm.ask" :key="JSON.stringify(dorm.ask)" />
-    <StepDialog v-if="state.picking || state.petChoice" />
+    <StepDialog v-if="!ro && (state.picking || state.petChoice)" />
     <RippleDialog />
     <QuickStart />
     <OffDialog />

@@ -10,6 +10,7 @@ import { cx, subDef, subVal } from '../choices-prototype/choices.js' // #669
 import { vs, RULES, ruleOfSlot, rowTint, rowRule, deleteDormant } from '../variants-prototype/variants.js' // #675
 // #675 takes B and D: the dormant rows of a rule's group at one level (its slots and what they grant).
 const groupRows = (s) => state.slots.filter((x) => x.level === s.level && rowRule(x) === ruleOfSlot(s) && statusOf(x) === 'dormant' && x.value)
+import { ro, gone } from '../view-prototype/view.js' // #709: levels and rows with nothing chosen are left out
 const props = defineProps({ levelOnly: { type: Number, default: 0 } })
 // #663: in layouts A and C the planner also lists each pet's choices at their level (B gives each pet its own plan).
 const petRows = () => (state.petVariant === 'B' ? [] : petIds().flatMap((id) => choicesFor(id).filter((r) => r.kind !== 'name' && !r.sub)))
@@ -27,12 +28,14 @@ function groupHead(s) {
 }
 const visible = computed(() => {
   const focus = props.levelOnly || lv.focus
+  if (gone.value) return levels().filter((l) => rowsAt(l).length)
   return focus ? levels().filter((l) => l === focus) : levels()
 })
+const rowsAt = (l) => state.slots.filter((x) => x.level === l && (!gone.value || x.value || (x.kind !== 'feat' && slotText(x))))
 const laidOut = ref(false) // a tooltip shown before the drawer settles lands on top of its button
 onMounted(() => setTimeout(() => { laidOut.value = true }, 500))
 const blank = computed(() => state.slots.every((s) => statusOf(s) === 'todo'))
-function openLevel(l) { // at the first unfinished step; a finished (or blank) level opens at its beginning
+function openLevel(l) { if (ro.value) return; // at the first unfinished step; a finished (or blank) level opens at its beginning
   const slots = state.slots.filter((x) => x.level === l)
   const pets = petRows().filter((x) => x.level === l)
   const s = slots.find((x) => statusOf(x) === 'todo')
@@ -70,6 +73,7 @@ function why(s) {
 }
 function tags(s) {
   const t = []
+  if (gone.value) return t // #709
   if (s.guessed) t.push('guessed') // #698
   else if (s.imported) t.push('imported')
   if (s.unsupported) t.push('unsupported')
@@ -83,17 +87,17 @@ function tags(s) {
   <q-list dense class="ep-plan">
     <template v-for="lvl in visible" :key="lvl">
       <div class="q-px-sm q-pt-sm q-pb-xs">
-        <q-btn unelevated no-caps class="full-width" :color="lvl > state.level ? 'grey-10' : 'primary'" :text-color="lvl === lv.fresh ? 'amber-5' : lvl > state.level ? 'grey-5' : 'white'" icon-right="chevron_right" :label="'Level ' + lvl" @click="openLevel(lvl)">
+        <q-btn unelevated no-caps class="full-width" :color="lvl > state.level ? 'grey-10' : 'primary'" :text-color="lvl === lv.fresh ? 'amber-5' : lvl > state.level ? 'grey-5' : 'white'" :icon-right="ro ? undefined : 'chevron_right'" :label="'Level ' + lvl" @click="openLevel(lvl)">
           <q-badge v-if="lvl === lv.fresh" color="amber-8" text-color="black" floating label="New" />
           <q-tooltip v-if="lvl === 1 && laidOut && blank && !state.picking && !state.petChoice && !lv.quick" :model-value="true" no-parent-event anchor="center right" self="center left" :offset="[12, 0]" class="ep-begin bg-amber-8 text-black text-body2 text-weight-bold">Click here to begin</q-tooltip>
         </q-btn>
       </div>
-      <template v-for="s in state.slots.filter((x) => x.level === lvl)" :key="s.id">
+      <template v-for="s in rowsAt(lvl)" :key="s.id">
       <div v-if="groupHead(s)" class="row items-center no-wrap q-px-md q-pt-xs text-caption text-weight-bold" :class="{ 'ep-unreached': lvl > state.level }" :style="{ color: groupHead(s).color }">
         <span class="row items-center no-wrap" :class="{ 'ep-struck': !state.variants[ruleOfSlot(s)] }"><q-icon :name="groupHead(s).icon" size="14px" class="q-mr-xs" />{{ groupHead(s).name }}</span>
         <span v-if="!state.variants[ruleOfSlot(s)]" class="text-grey-6 text-weight-regular q-ml-xs">· off</span>
         <q-space />
-        <q-btn v-if="!state.variants[ruleOfSlot(s)] && groupRows(s).length" flat round dense size="sm" icon="delete" color="negative" :aria-label="`Delete the dormant ${groupHead(s).name} picks at level ${lvl}`" @click.stop="deleteDormant(groupRows(s))"><q-tooltip>Delete {{ groupRows(s).length > 1 ? `these ${groupRows(s).length} dormant picks` : 'this dormant pick' }} at level {{ lvl }}</q-tooltip></q-btn>
+        <q-btn v-if="!state.variants[ruleOfSlot(s)] && groupRows(s).length" flat round dense data-edit size="sm" icon="delete" color="negative" :aria-label="`Delete the dormant ${groupHead(s).name} picks at level ${lvl}`" @click.stop="deleteDormant(groupRows(s))"><q-tooltip>Delete {{ groupRows(s).length > 1 ? `these ${groupRows(s).length} dormant picks` : 'this dormant pick' }} at level {{ lvl }}</q-tooltip></q-btn>
       </div>
       <q-item clickable v-ripple :class="[depth(s) ? 'ep-nested' : '', lvl > state.level ? 'ep-unreached' : '', lvl === lv.fresh && statusOf(s) === 'todo' ? 'ep-fresh' : '', statusOf(s) === 'dormant' ? 'ep-dormant' : '']" :data-plan-row="s.id" @click="state.picking = s.id" :style="{ ...(depth(s) ? { '--ep-depth': depth(s) } : {}), ...(rowTint(s, statusOf(s) === 'dormant') || {}) }">
         <q-item-section>
@@ -101,13 +105,13 @@ function tags(s) {
           <q-item-label :style="statusOf(s) === 'dormant' ? 'text-decoration:line-through' : ''">{{ slotText(s) || 'Not selected' }}</q-item-label>
           <q-item-label v-if="cx.variant === 'C' && subDef(s) && !subVal(s)" caption class="text-amber-4">Choose a {{ subDef(s).label.toLowerCase() }} on the Feats tab</q-item-label>
           <q-item-label v-if="cx.variant === 'B' && subDef(s) && !subVal(s)" caption class="text-warning">Choose a {{ subDef(s).label.toLowerCase() }}</q-item-label>
-          <q-item-label v-if="why(s)" caption :class="['acked', 'dormant'].includes(statusOf(s)) ? 'text-grey-6' : statusOf(s) === 'shaky' ? 'text-amber-3' : 'text-warning'" lines="2">{{ why(s) }}</q-item-label>
+          <q-item-label v-if="!gone && why(s)" caption :class="['acked', 'dormant'].includes(statusOf(s)) ? 'text-grey-6' : statusOf(s) === 'shaky' ? 'text-amber-3' : 'text-warning'" lines="2">{{ why(s) }}</q-item-label>
         </q-item-section>
-        <q-item-section v-if="statusOf(s) === 'dormant' && s.value" side style="opacity:1"><q-btn flat round dense size="sm" icon="delete" color="negative" :aria-label="`Delete ${s.value}`" @click.stop="deleteDormant([s])"><q-tooltip>Delete {{ s.value }}</q-tooltip></q-btn></q-item-section>
-        <q-item-section v-else side><q-icon :name="ICONS[statusOf(s)]" :color="COLORS[statusOf(s)]" size="18px" /></q-item-section>
+        <q-item-section v-if="statusOf(s) === 'dormant' && s.value" side style="opacity:1"><q-btn flat round dense data-edit size="sm" icon="delete" color="negative" :aria-label="`Delete ${s.value}`" @click.stop="deleteDormant([s])"><q-tooltip>Delete {{ s.value }}</q-tooltip></q-btn></q-item-section>
+        <q-item-section v-else side><q-icon v-if="!gone" :name="ICONS[statusOf(s)]" :color="COLORS[statusOf(s)]" size="18px" /></q-item-section>
       </q-item>
       </template>
-      <q-item v-for="r in petRows().filter((x) => x.level === lvl)" :key="r.pet + r.key" clickable v-ripple :class="{ 'ep-unreached': lvl > state.level }" @click="openPet(r)">
+      <q-item v-for="r in petRows().filter((x) => x.level === lvl && (!gone || x.value))" :key="r.pet + r.key" clickable v-ripple :class="{ 'ep-unreached': lvl > state.level }" @click="openPet(r)">
         <q-item-section><q-item-label caption><q-icon :name="ICON[r.pet]" size="13px" :class="iconTint(r.pet)" /> {{ petName(r.pet) }} · {{ r.label.replace(/ \(.*\)$/, '') }}</q-item-label><q-item-label>{{ r.value || 'Not selected' }}</q-item-label></q-item-section>
         <q-item-section side><q-icon :name="r.kind === 'info' ? 'info' : STATUS_ICON[r.status]" :color="r.status === 'todo' ? 'warning' : r.status === 'ok' && r.kind !== 'info' ? 'positive' : 'grey-6'" size="18px" /></q-item-section>
       </q-item>

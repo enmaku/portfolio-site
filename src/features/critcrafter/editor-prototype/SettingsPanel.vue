@@ -32,6 +32,7 @@ const kept = (k) => state.slots.filter((s) => s.offBy === k).length
 // #673: Weightless coins can't be on while No bulk tracking is (turning that on turns it off).
 const locked = (r) => r.key === 'weightlessCoins' && !!state.variants.noBulk
 const fromImport = (k) => (state.variantsFromImport || []).includes(k)
+import { ro, gone } from '../view-prototype/view.js' // #709
 </script>
 <template>
   <q-dialog v-model="state.settingsOpen" position="right" full-height>
@@ -44,9 +45,9 @@ const fromImport = (k) => (state.variantsFromImport || []).includes(k)
       <q-scroll-area class="col">
         <q-card-section>
           <div class="cc-label">Variant rules</div>
-          <div class="text-caption text-grey-5 q-mb-sm">For this character. Saved with it and in its Pathbuilder export.</div>
+          <div class="text-caption text-grey-5 q-mb-sm">{{ ro ? 'The rules this character uses.' : 'For this character. Saved with it and in its Pathbuilder export.' }}</div>
           <q-list dark separator>
-            <q-item v-for="r in RULES" :key="r.key" tag="label" :class="r.live ? '' : 'ep-setting--soon'">
+            <q-item v-for="r in RULES.filter((x) => !gone || on(x))" :key="r.key" :tag="ro ? 'div' : 'label'" :class="r.live ? '' : 'ep-setting--soon'">
               <q-item-section>
                 <q-item-label class="row items-center no-wrap"><span v-if="vs.variant === 'D' && VR[r.key]" class="q-mr-sm" :style="{ width: '14px', height: '14px', borderRadius: '3px', background: VR[r.key].color + '80', display: 'inline-block' }" />{{ r.name }}<NoPbPill v-if="r.flag === null" /><q-badge v-if="!r.live" outline color="grey-6" class="q-ml-sm" label="Placeholder" /></q-item-label>
                 <q-item-label caption class="text-grey-5">{{ r.text }}</q-item-label>
@@ -54,13 +55,13 @@ const fromImport = (k) => (state.variantsFromImport || []).includes(k)
                 <q-item-label v-if="!on(r) && VR[r.key] && kept(r.key)" caption :class="dormantTake() ? 'text-grey-4' : 'text-warning'">{{ kept(r.key) }} pick{{ kept(r.key) > 1 ? 's' : '' }} {{ dormantTake() ? 'dormant: turn it back on to use them again' : 'kept and flagged in Needs attention' }}</q-item-label>
                 <div v-if="r.key === 'pwl' && on(r)" class="row items-center no-wrap q-mt-xs" @click.stop.prevent>
                   <span class="text-caption text-grey-5 q-mr-sm">Untrained</span>
-                  <q-btn-toggle v-model="vs.untrained" dense no-caps unelevated size="sm" toggle-color="teal" color="grey-9" :options="[{ label: '−2 (GM Core)', value: -2 }, { label: '+0 (as Pathbuilder)', value: 0 }]" />
+                  <q-btn-toggle v-model="vs.untrained" :disable="ro" dense no-caps unelevated size="sm" toggle-color="teal" color="grey-9" :options="[{ label: '−2 (GM Core)', value: -2 }, { label: '+0 (as Pathbuilder)', value: 0 }]" />
                 </div>
               </q-item-section>
-              <q-item-section side top>
+              <q-item-section v-if="!gone" side top>
                 <!-- #673: the locked reason is a tooltip, not a caption line, so the row doesn't change height. The wrapper takes the
                      hover, since a disabled toggle ignores the pointer. -->
-                <div><q-toggle :model-value="on(r)" :disable="!r.live || locked(r)" color="teal" @update:model-value="(v) => set(r, v)" /><q-tooltip v-if="locked(r)">Off while No bulk tracking is on</q-tooltip></div>
+                <div><q-toggle data-edit :model-value="on(r)" :disable="!r.live || locked(r)" color="teal" @update:model-value="(v) => set(r, v)" /><q-tooltip v-if="locked(r)">Off while No bulk tracking is on</q-tooltip></div>
               </q-item-section>
             </q-item>
           </q-list>

@@ -23,7 +23,7 @@ const row = computed(() => engine.value.byKey[state.inspect])
           <span class="q-ml-sm" :class="l.cond ? '' : 'text-grey-5'" :style="l.struck ? 'text-decoration:line-through' : ''">{{ l.label }}</span>
           <span v-if="l.type && l.type !== 'untyped'" class="q-ml-xs text-caption text-grey-6">{{ l.type }}</span>
           <span v-if="l.struck" class="q-ml-xs text-caption text-grey-6">· {{ l.note }}</span>
-          <template v-if="l.override"><q-space /><q-btn flat round dense size="sm" icon="delete" color="negative" aria-label="Remove modifier" @click="dropMod"><q-tooltip>Remove modifier</q-tooltip></q-btn></template>
+          <template v-if="l.override"><q-space /><q-btn data-edit flat round dense size="sm" icon="delete" color="negative" aria-label="Remove modifier" @click="dropMod"><q-tooltip>Remove modifier</q-tooltip></q-btn></template>
         </div>
         <div class="row no-wrap text-weight-bold q-mt-xs" style="border-top:1px solid rgba(142,141,139,.3)"><span class="ep-num">{{ row.flat ? row.value : fmt(row.value) }}</span><span class="q-ml-sm">Total</span></div>
         <!-- #673: a Strike's damage: dice and where they come from, the ability, each property rune (dormant or not-counted ones struck through). -->
@@ -43,7 +43,7 @@ const row = computed(() => engine.value.byKey[state.inspect])
         </template>
       </q-card-section>
       <q-separator />
-      <q-card-actions align="right"><q-btn v-if="row.who === 'self'" flat no-caps icon="edit" label="Edit modifier" @click="editMod(state.inspect); state.inspect = null" /></q-card-actions>
+      <q-card-actions align="right"><q-btn v-if="row.who === 'self'" data-edit flat no-caps icon="edit" label="Edit modifier" @click="editMod(state.inspect); state.inspect = null" /></q-card-actions>
     </q-card>
   </q-dialog>
 </template>

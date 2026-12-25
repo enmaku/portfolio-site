@@ -13,6 +13,7 @@ const COINS = [
   { k: 'cp', name: 'Copper pieces', c: 'radial-gradient(circle at 35% 35%, #f0a36b, #9a5023)' },
 ]
 const setCoin = (k, v) => { const n = Math.max(0, Math.floor(+v || 0)); if (n !== state.money[k]) setCoins({ ...state.money, [k]: n }) }
+import { ro } from '../view-prototype/view.js' // #709
 </script>
 <template>
   <div :class="inline ? 'row items-center no-wrap q-gutter-md' : 'column q-gutter-sm'">
@@ -38,7 +39,7 @@ const setCoin = (k, v) => { const n = Math.max(0, Math.floor(+v || 0)); if (n !=
     <div class="row items-center no-wrap">
       <div class="row items-center no-wrap q-mr-sm ep-coins">
         <label v-for="k in COINS" :key="k.k" class="row items-center no-wrap" style="margin-right: 14px">
-          <span class="ep-coin" :style="{ background: k.c }" /><q-input :model-value="state.money[k.k]" type="number" min="0" dense borderless debounce="600" input-class="ep-coin-input" :aria-label="k.name" @focus="(e) => e.target.select()" @keydown.enter.prevent="(e) => { setCoin(k.k, e.target.value); e.target.blur() }" @update:model-value="(v) => setCoin(k.k, v)" />
+          <span class="ep-coin" :style="{ background: k.c }" /><q-input :model-value="state.money[k.k]" type="number" :readonly="ro" min="0" dense borderless debounce="600" input-class="ep-coin-input" :aria-label="k.name" @focus="(e) => e.target.select()" @keydown.enter.prevent="(e) => { setCoin(k.k, e.target.value); e.target.blur() }" @update:model-value="(v) => setCoin(k.k, v)" />
           <q-tooltip>{{ k.name }}</q-tooltip>
         </label>
       </div>

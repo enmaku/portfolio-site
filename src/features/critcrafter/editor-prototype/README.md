@@ -602,6 +602,22 @@ of losses are canned per character, plus the open character's real house rules, 
   character, in one file with their folders; restoring picks which ones. Signed out, it asks first: Cancel, back up only the browser's, or Sign in.
 - Table state is in none of these files.
 
+## A character opened from a viewer link (#709, under review)
+
+Code in `../view-prototype/`. `?view=ok|own|gone|newer|offline` is what the link leads to, `?ro=A|B|C` the take. The floating bar switches both
+(arrow keys turn the takes) and signs in and out. `?expdemo=1` brings the account bar back.
+
+- **A, tab with the controls gone:** a tab beside the visitor's Library. Editing controls are absent. Table state can be played with and is dropped
+  with the tab. Your own link opens your character for editing.
+- **B, a page of its own:** no tabs, no planner (a Build tab lists the choices), nothing can be changed, table state included. Your own link shows
+  the same page with Edit instead of Save a copy.
+- **C, the editor, locked:** everything is visible, greyed, and says why when clicked. A banner explains. Table state would be kept in this browser
+  (the prototype only says so; nothing is stored). Your own link shows the visitor's view with Edit.
+
+Shared: Save a copy asks for a name and a place, as a first save does; a plan row opens its text instead of its picker; Settings lists the variant
+rules; dead link, newer format and no connection are full-page messages. No take shows the Rules updated banner.
+Components mark controls with `data-edit`, `data-play` and `data-playonly`; `view.css` decides what each take does with them.
+
 ## Still open (not decided by this prototype)
 
 Runes (placeholder dialog; own research and prototype tickets); how the export projects gear (nicknames, containers, worn and invested, attached spells, coins)

@@ -7,7 +7,7 @@ import { BY_ID, condLabel, setCondition, removeCondition, restConditions, hpOffe
 // #663: the creatures with their own stats follow the character's pets (a follower has none) and their live names.
 export const WHO = reactive([])
 watchEffect(() => { WHO.splice(0, WHO.length, { id: 'self', name: 'Ysolde' }, ...PETS.filter((p) => state.pets[p.id]).map((p) => ({ id: p.id, name: petName(p.id) }))) })
-export const whoName = (who) => (who === 'self' ? 'Ysolde' : petName(who))
+export const whoName = (who) => (who === 'self' ? (state.ch?.details.name || 'Character').split(' ')[0] : petName(who))
 
 // ---- HP per creature (eidolon shares the character's) ----
 const OWN_HP = ['companion', 'familiar']

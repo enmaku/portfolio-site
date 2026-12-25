@@ -19,7 +19,7 @@ function save() { if (editing.value) updateSource(editing.value, f.value); else 
     <!-- Floating actions over the Spells column (rightmost in every layout); fixed inside the q-layout container, so always reachable while scrolling. -->
     <div class="cc-spell-fabs column items-center q-gutter-y-sm">
       <q-btn v-if="edit" fab-mini color="primary" icon="add" @click="start"><q-tooltip anchor="center left" self="center right">Add a custom spellcasting source</q-tooltip></q-btn>
-      <q-btn fab :color="edit ? 'amber-8' : 'primary'" :text-color="edit ? 'black' : 'white'" icon="edit" :aria-pressed="edit" @click="edit = !edit"><q-tooltip anchor="center left" self="center right">{{ edit ? 'Done editing' : 'Edit spells' }}</q-tooltip></q-btn>
+      <q-btn data-edit fab :color="edit ? 'amber-8' : 'primary'" :text-color="edit ? 'black' : 'white'" icon="edit" :aria-pressed="edit" @click="edit = !edit"><q-tooltip anchor="center left" self="center right">{{ edit ? 'Done editing' : 'Edit spells' }}</q-tooltip></q-btn>
     </div>
     <q-dialog v-model="adding">
       <q-card style="width:440px;max-width:94vw" class="tt-dialog-card">

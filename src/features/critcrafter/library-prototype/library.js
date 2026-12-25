@@ -31,6 +31,7 @@ export const lib = reactive({
   // The open character: an entry id, or 'new' for one never saved (it lives only in the tab until the first Save).
   openId: null,
   draft: null, // the never-saved character's entry (name, preset) while openId === 'new'
+  shared: null, // #709: the character a viewer link shows, open as 'shared'; never in chars
   dirty: false, // unsaved changes (Autosave off, or never saved)
   saving: false,
   saveFailed: false, // #697: the last cloud save failed (offline, or the cloud didn't answer); dirty stays on
@@ -47,7 +48,7 @@ export function setData(k) {
   lib.extraFolders = []
 }
 
-export const current = computed(() => (lib.openId === 'new' ? lib.draft : lib.chars.find((c) => c.id === lib.openId) || null))
+export const current = computed(() => (lib.openId === 'new' ? lib.draft : lib.openId === 'shared' ? lib.shared : lib.chars.find((c) => c.id === lib.openId) || null))
 // Signed out, cloud characters stay listed but greyed, with "Sign in to open" (owner, #695).
 export const visible = computed(() => lib.chars)
 export const locked = (c) => c.where === 'cloud' && !lib.signedIn
@@ -103,14 +104,14 @@ export function closeChar() { const id = lib.openId; guard(() => { lib.dirty = f
 
 export function markChanged() {
   const c = current.value
-  if (!c) return
+  if (!c || lib.openId === 'shared') return
   if (lib.openId !== 'new' && c.autosave && !importing.value) { save(); return }
   lib.dirty = true
 }
 
 export function save(opts = {}) {
   const c = current.value
-  if (!c) return
+  if (!c || lib.openId === 'shared') return
   if (lib.saving) return
   if (unfinished.value) { refuse(); return }
   if (lib.openId === 'new') { lib.dlg = { kind: 'firstSave' }; return }

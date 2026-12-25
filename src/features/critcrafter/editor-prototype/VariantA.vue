@@ -23,6 +23,7 @@ import PetBuilderC from '../pets-prototype/PetBuilderC.vue'
 import { imp } from '../import-prototype/imp.js' // #698
 import ReportB from '../import-prototype/ReportB.vue'
 const petMode = computed(() => state.petVariant === 'B' && state.petFocus !== 'self')
+import { alone, gone } from '../view-prototype/view.js' // #709: take B has no planner; its Build tab lists the choices
 const plan = ref(true)
 const $q = useQuasar()
 // A and B: a change that flags other choices says so in a toast (C asked before applying).
@@ -38,17 +39,17 @@ watch(() => lv.guide, (g) => { if (g) plan.value = true })
 const split = computed(() => $q.screen.width >= 1600)
 const LEFT = computed(() => ['Weapons', 'Defense', 'Gear', ...(state.petVariant === 'A' ? ['Pets'] : [])])
 // #666 variant C adds a Conditions tab at the front of the right half.
-const RIGHT = computed(() => [...(state.condVariant === 'C' ? ['Conditions'] : []), 'Spells', 'Feats', 'Actions', 'Details'])
-const ALL = computed(() => [...(state.condVariant === 'C' ? ['Conditions'] : []), ...LEFT.value, 'Spells', 'Feats', 'Actions', 'Details'])
+const RIGHT = computed(() => [...(state.condVariant === 'C' ? ['Conditions'] : []), 'Spells', 'Feats', 'Actions', 'Details', ...(alone.value ? ['Build'] : [])])
+const ALL = computed(() => [...(state.condVariant === 'C' ? ['Conditions'] : []), ...LEFT.value, 'Spells', 'Feats', 'Actions', 'Details', ...(alone.value ? ['Build'] : [])])
 </script>
 <template>
   <q-layout container view="hHh lpR fFf" class="absolute-full">
     <TopBar plan-toggle @plan="plan = !plan" />
-    <q-drawer v-model="plan" side="left" bordered :width="lv.guide ? 360 : 280" :breakpoint="0">
+    <q-drawer v-if="!alone" v-model="plan" side="left" bordered :width="lv.guide ? 360 : 280" :breakpoint="0">
       <GuideDrawer v-if="lv.guide" />
       <q-scroll-area v-else class="fit"><div class="cc-label text-center q-pt-sm">{{ petMode ? 'Plan · ' + state.pets[state.petFocus].name : 'Plan' }}</div>
         <LevelStrip v-if="lv.variant === 'C' && !petMode" />
-        <ReportB v-if="imp.take === 'B' && !petMode" /><AttentionList v-if="lv.variant === 'A' && !petMode" /><ElsewhereList v-if="!petMode" />
+        <ReportB v-if="imp.take === 'B' && !petMode" /><AttentionList v-if="!gone && lv.variant === 'A' && !petMode" /><ElsewhereList v-if="!gone && !petMode" />
         <PetSheetB v-if="petMode" part="plan" /><PlanList v-else /></q-scroll-area>
     </q-drawer>
     <q-page-container>

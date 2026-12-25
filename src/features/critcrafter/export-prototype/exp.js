@@ -86,8 +86,8 @@ export function openBackup() { pickAll(true); exp.panel = { backup: true } }
 
 /* ---------- viewer link ---------- */
 export function copyLink(c) { copyToClipboard(viewerUrl(c)).then(() => nav.notify('Viewer link copied'), () => nav.notify("The browser didn't allow copying. Select the link and copy it.", 'info')) }
-// The read-only page is #709, so there is nothing to open yet.
-export const visit = () => nav.notify('Opens the character read-only in a new browser tab. That page is the next prototype (#709).', 'info')
+// #709: your own link, in a new browser tab.
+export const visit = (c) => { const q = new URLSearchParams(location.search); q.delete('open'); q.set('view', 'own'); q.set('of', c.name); window.open(`${location.pathname}?${q}`, '_blank') }
 export function renewLink(id) {
   const go = () => { const c = charOf(id); c.shareKey = Math.random().toString(16).slice(2, 10); exp.renew = null; copyToClipboard(viewerUrl(c)).catch(() => {}); nav.notify('New link copied. The old one no longer works.') }
   if (nav.cloudGate(go, 'Sign in to replace the viewer link.')) go()

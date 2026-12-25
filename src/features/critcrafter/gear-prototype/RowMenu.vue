@@ -20,7 +20,7 @@ const dests = computed(() => {
 const runes = computed(() => takesRunes(props.it)) // #673: shields too (reinforcing)
 </script>
 <template>
-  <q-btn flat round dense size="sm" icon="more_horiz" class="ep-row-menu" :class="{ 'ep-row-menu--open': open }" aria-label="Item actions" @click.stop>
+  <q-btn data-edit flat round dense size="sm" icon="more_horiz" class="ep-row-menu" :class="{ 'ep-row-menu--open': open }" aria-label="Item actions" @click.stop>
     <q-menu v-model="open" anchor="bottom right" self="top right">
       <q-list dense style="min-width: 220px">
         <q-item v-close-popup clickable @click="gs.detail = it.uid"><q-item-section avatar><q-icon name="tune" /></q-item-section><q-item-section>Edit</q-item-section></q-item>

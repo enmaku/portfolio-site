@@ -20,13 +20,13 @@ const groups = computed(() => [
 <template>
   <div>
     <div class="cc-card q-mb-sm"><GearSummary /></div>
-    <div class="row items-center q-mb-sm"><q-btn unelevated no-caps color="primary" icon="add" label="Add item" @click="gs.picker = { mode: 'buy' }" /><q-space /><span class="text-caption text-grey-6">Drag items onto a section or container to move them.</span></div>
+    <div data-edit class="row items-center q-mb-sm"><q-btn unelevated no-caps color="primary" icon="add" label="Add item" @click="gs.picker = { mode: 'buy' }" /><q-space /><span class="text-caption text-grey-6">Drag items onto a section or container to move them.</span></div>
     <q-expansion-item v-for="gr in groups" :key="gr.key" :default-opened="gr.key !== 'stash'" dense dark class="cc-card q-mb-sm" :class="{ 'ep-drop': gs.over === gr.key }" header-class="q-px-sm"
       @dragover.prevent="gs.drag && (gs.over = gr.key)" @drop.prevent="dropInto(gr.dest)">
       <template #header>
         <q-item-section><div class="row items-center no-wrap"><q-icon v-if="gr.dest === 'stash'" name="warehouse" class="q-mr-xs text-grey-5" /><b>{{ gr.label }}</b>
           <span class="text-caption text-grey-5 q-ml-sm">{{ gr.items.length }} items{{ gr.note ? ' · ' + gr.note : '' }}</span></div></q-item-section>
-        <q-item-section v-if="gr.dest === 'stash'" side @click.stop><q-btn dense flat round size="sm" icon="add" @click="gs.picker = { mode: 'buy', into: 'stash' }"><q-tooltip>Add an item to Not carried</q-tooltip></q-btn></q-item-section>
+        <q-item-section v-if="gr.dest === 'stash'" side @click.stop><q-btn data-edit dense flat round size="sm" icon="add" @click="gs.picker = { mode: 'buy', into: 'stash' }"><q-tooltip>Add an item to Not carried</q-tooltip></q-btn></q-item-section>
       </template>
       <q-list dense separator>
         <GearRow v-for="g in gr.items" :key="g.uid" :it="g" />

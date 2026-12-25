@@ -13,7 +13,7 @@ const c = computed(() => charOf(props.id))
     <q-input :model-value="viewerUrl(c)" dense outlined readonly aria-label="Viewer link" @focus="(e) => e.target.select()" />
     <div class="row items-center q-mt-sm">
       <q-btn unelevated no-caps color="primary" icon="content_copy" label="Copy link" @click="copyLink(c)" />
-      <q-btn flat no-caps icon="open_in_new" label="Open" class="q-ml-sm" @click="visit" />
+      <q-btn flat no-caps icon="open_in_new" label="Open" class="q-ml-sm" @click="visit(c)" />
       <q-space /><q-btn flat no-caps icon="autorenew" label="New link…" @click="exp.renew = id" />
     </div>
   </template>

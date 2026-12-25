@@ -10,7 +10,7 @@ const c = computed(() => cat(props.it))
 const wearable = computed(() => !!(c.value.container || c.value.usage || c.value.invested) && !c.value.armor)
 </script>
 <template>
-  <div class="row no-wrap items-center" @click.stop>
+  <div data-play class="row no-wrap items-center" @click.stop>
     <template v-if="isWeapon(it) && it.grip">
       <span v-if="!hideHands" class="cc-hands row no-wrap items-center" :class="{ 'cc-hands--tap': it.versatile }" @click="it.versatile && toggleGrip(it)"><q-tooltip>{{ it.versatile ? `${it.grip}-handed grip: tap to switch to ${it.grip === 1 ? 2 : 1} hands` : `${it.grip} hand${it.grip > 1 ? 's' : ''}` }}</q-tooltip><q-icon v-if="it.versatile" name="swap_horiz" size="16px" class="q-mr-xs" /><q-icon v-for="i in it.grip" :key="i" name="pan_tool" size="20px" /></span>
       <span class="cc-equip row items-center justify-center" style="min-width:36px;min-height:36px" :class="{ 'cc-equip--on': it.on }" @click="toggleEquip(it)"><q-icon :name="EQUIP_ICON.weapon" :size="size" /><q-tooltip>{{ it.on ? 'Held: tap to put away' : 'Tap to hold' }}</q-tooltip></span>

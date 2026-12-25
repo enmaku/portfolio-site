@@ -1,0 +1,5 @@
+/* PROTOTYPE (#709): what the markers do in each take. On <body>, so menus and dialogs follow too. */
+.vw-A [data-edit], .vw-B [data-edit], .vw-B [data-playonly] { display:none !important }
+.vw-B [data-play] { pointer-events:none }
+.vw-C [data-edit] { opacity:.38; cursor:not-allowed !important }
+.vw-C [data-edit] * { cursor:not-allowed !important }

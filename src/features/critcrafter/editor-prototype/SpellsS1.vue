@@ -13,18 +13,18 @@ const open = (key, list, rank, idx) => (sp.pickFor = { key, list, rank, idx })
       <template #header><q-item-section><CasterHead :c="c" :edit="edit" /></q-item-section></template>
       <div v-if="c.type === 'unsupported'" class="q-pa-sm"><q-banner dense rounded class="bg-grey-9">Unsupported caster, kept as imported. Spells show read-only; slots follow the import ({{ c.slots[1] }} at rank 1) and can take a custom modifier.</q-banner>
         <div class="cc-label q-mt-sm">Spells (imported)</div><div>{{ c.readonly.join(', ') }}</div>
-        <div class="row items-center q-mt-sm"><span class="col">Rank 1</span><CritcrafterUsageBoxes :style="edit ? 'visibility:hidden' : ''" :used="sp.used['unk:1'] || 0" :max="slotCount(c, 1)" label="slots" @cycle="castSlot(c, 1)" /></div></div>
+        <div class="row items-center q-mt-sm"><span class="col">Rank 1</span><CritcrafterUsageBoxes data-play :style="edit ? 'visibility:hidden' : ''" :used="sp.used['unk:1'] || 0" :max="slotCount(c, 1)" label="slots" @cycle="castSlot(c, 1)" /></div></div>
       <div v-else-if="c.fromWands" class="q-pa-sm">
         <q-list dense><q-item v-for="x in c.spells" :key="x.wand.uid + x.n">
           <q-item-section><q-item-label>{{ x.n }}</q-item-label><q-item-label caption class="text-grey-5">from your {{ x.wand.name }}, {{ x.wand.where }}</q-item-label></q-item-section>
           <q-item-section side class="text-grey-5">{{ rl(x.r) }}</q-item-section>
-          <q-item-section side><CritcrafterUsageBoxes :style="edit ? 'visibility:hidden' : ''" :used="sp.used[wandUsedKey(x.wand.uid)] || 0" :max="1" label="uses" @cycle="sp.used[wandUsedKey(x.wand.uid)] = sp.used[wandUsedKey(x.wand.uid)] ? 0 : 1" /></q-item-section>
+          <q-item-section side><CritcrafterUsageBoxes data-play :style="edit ? 'visibility:hidden' : ''" :used="sp.used[wandUsedKey(x.wand.uid)] || 0" :max="1" label="uses" @cycle="sp.used[wandUsedKey(x.wand.uid)] = sp.used[wandUsedKey(x.wand.uid)] ? 0 : 1" /></q-item-section>
         </q-item></q-list>
       </div>
       <div v-else-if="c.type === 'item'" class="q-pa-sm">
         <div class="row items-center" style="height:44px"><span class="col cc-label">{{ c.kind === 'staff' ? 'Charges' : 'Uses per day' }}</span>
           <q-input v-if="edit && !c.fromItem" v-model.number="c.charges" type="number" dense outlined min="1" style="width:70px" class="q-mr-sm" />
-          <CritcrafterUsageBoxes v-else :used="chargesUsed(c)" :max="c.charges" :label="c.kind === 'staff' ? 'charges' : 'uses'" @cycle="cycleCharges(c)" /></div>
+          <CritcrafterUsageBoxes data-play v-else :used="chargesUsed(c)" :max="c.charges" :label="c.kind === 'staff' ? 'charges' : 'uses'" @cycle="cycleCharges(c)" /></div>
         <q-list dense><q-item v-for="(x, i) in c.spells" :key="x.n"><q-item-section>{{ x.n }}</q-item-section><q-item-section side class="text-grey-5">{{ rl(x.r) }}</q-item-section>
           <q-item-section v-if="edit && !c.fromItem" side><q-btn dense flat round icon="delete" color="negative" @click="c.spells.splice(i, 1)"><q-tooltip>Delete</q-tooltip></q-btn></q-item-section></q-item>
           <q-item v-if="!c.spells.length"><q-item-section class="text-grey-6">No spells yet.</q-item-section></q-item>
@@ -38,19 +38,19 @@ const open = (key, list, rank, idx) => (sp.pickFor = { key, list, rank, idx })
         </q-expansion-item>
         <q-expansion-item v-for="r in casterRanks(c)" :key="r" default-opened dark expand-separator dense header-class="text-weight-medium cc-rank-head">
           <template #header><q-item-section>{{ rl(r) }}<q-item-label caption>{{ c.type === 'prepared' ? preparedCount(c, r) + '/' + slotCount(c, r) + ' prepared' : (c.rep[r] || []).length + (c.custom ? '' : '/' + (c.repSize[r] ?? 0)) + ' known' }}</q-item-label></q-item-section>
-            <q-item-section v-if="!edit" side @click.stop><CritcrafterUsageBoxes :used="usedAt(c, r)" :max="slotCount(c, r)" label="slots" @cycle="castSlot(c, r)" /></q-item-section></template>
+            <q-item-section v-if="!edit" side @click.stop><CritcrafterUsageBoxes data-play :used="usedAt(c, r)" :max="slotCount(c, r)" label="slots" @cycle="castSlot(c, r)" /></q-item-section></template>
           <q-list v-if="c.type === 'prepared'" dense>
             <q-item v-if="heightenOptions(c, r).length" class="text-caption text-grey-6"><q-item-section>Spellbook</q-item-section>
-              <q-item-section side :style="edit ? 'visibility:hidden' : ''"><q-btn-dropdown dense flat no-caps label="Prepared" class="text-grey-6 cc-prep-dd" menu-anchor="bottom right" menu-self="top right" :disable="edit"><q-list dense style="min-width:220px">
+              <q-item-section side :style="edit ? 'visibility:hidden' : ''"><q-btn-dropdown data-playonly dense flat no-caps label="Prepared" class="text-grey-6 cc-prep-dd" menu-anchor="bottom right" menu-self="top right" :disable="edit"><q-list dense style="min-width:220px">
                 <q-item v-if="heightenOptions(c, r).some((o) => o.base < r)" clickable v-close-popup @click="open(c.key, 'heighten', r)"><q-item-section avatar style="min-width:0"><q-icon name="arrow_upward" color="primary" /></q-item-section><q-item-section>Heighten…</q-item-section></q-item>
                 <q-item v-if="heightenOptions(c, r).some((o) => o.base === r)" clickable v-close-popup @click="open(c.key, 'again', r)"><q-item-section avatar style="min-width:0"><q-icon name="add" color="primary" /></q-item-section><q-item-section>Prepare again…</q-item-section></q-item>
               </q-list></q-btn-dropdown></q-item-section><q-item-section v-if="edit" side style="width:32px"></q-item-section></q-item>
-            <template v-for="n in spellbookByRank(c).find((g) => g.rank === r)?.names || []" :key="n"><q-item :clickable="!edit" @click="!edit && togglePrepared(c, n)"><q-item-section :class="isPrepared(c, n) ? '' : 'text-grey-5'">{{ n }}</q-item-section>
+            <template v-for="n in spellbookByRank(c).find((g) => g.rank === r)?.names || []" :key="n"><q-item data-play :clickable="!edit" @click="!edit && togglePrepared(c, n)"><q-item-section :class="isPrepared(c, n) ? '' : 'text-grey-5'">{{ n }}</q-item-section>
               <q-item-section side><q-btn v-if="!edit" dense flat round @click.stop="togglePrepared(c, n)" :aria-pressed="isPrepared(c, n)"><q-icon name="bolt" size="28px" class="cc-bolt" :class="isPrepared(c, n) ? 'cc-bolt--on' : 'cc-bolt--off'" /><q-tooltip>{{ isPrepared(c, n) ? 'Prepared: click to unprepare' : 'Click to prepare' }}</q-tooltip></q-btn></q-item-section>
               <q-item-section v-if="edit" side><q-btn dense flat round icon="delete" color="negative" @click.stop="removeFromBook(c, n)"><q-tooltip>Delete from spellbook</q-tooltip></q-btn></q-item-section></q-item>
-              <q-item v-for="x in extraPrepared(c, r).filter((y) => y.again && y.n === n)" :key="'a' + x.i" :clickable="!edit" @click="!edit && unprepareAt(c, r, x.i)" class="cc-again"><q-item-section><span>{{ x.n }}<span class="text-caption text-primary"> · prepared again</span></span></q-item-section>
+              <q-item v-for="x in extraPrepared(c, r).filter((y) => y.again && y.n === n)" :key="'a' + x.i" data-play :clickable="!edit" @click="!edit && unprepareAt(c, r, x.i)" class="cc-again"><q-item-section><span>{{ x.n }}<span class="text-caption text-primary"> · prepared again</span></span></q-item-section>
                 <q-item-section side><q-btn v-if="!edit" dense flat round @click.stop="unprepareAt(c, r, x.i)"><q-icon name="bolt" size="28px" class="cc-bolt cc-bolt--on" /><q-tooltip>Prepared again in a rank {{ r }} slot: click to unprepare</q-tooltip></q-btn></q-item-section></q-item></template>
-            <q-item v-for="x in extraPrepared(c, r).filter((y) => !y.again)" :key="'x' + x.i" :clickable="!edit" @click="!edit && unprepareAt(c, r, x.i)"><q-item-section>{{ x.n }}<q-item-label caption class="text-primary"><q-icon name="arrow_upward" size="12px" />{{ x.again ? ' prepared again' : ' heightened from rank ' + x.base }}</q-item-label></q-item-section>
+            <q-item v-for="x in extraPrepared(c, r).filter((y) => !y.again)" :key="'x' + x.i" data-play :clickable="!edit" @click="!edit && unprepareAt(c, r, x.i)"><q-item-section>{{ x.n }}<q-item-label caption class="text-primary"><q-icon name="arrow_upward" size="12px" />{{ x.again ? ' prepared again' : ' heightened from rank ' + x.base }}</q-item-label></q-item-section>
               <q-item-section side><q-btn v-if="!edit" dense flat round @click.stop="unprepareAt(c, r, x.i)"><q-icon name="bolt" size="28px" class="cc-bolt cc-bolt--on" /><q-tooltip>Prepared in a rank {{ r }} slot: click to unprepare</q-tooltip></q-btn></q-item-section></q-item>
             </q-list>
           <q-list v-else dense><q-item v-for="(n, i) in c.rep[r] || []" :key="n"><q-item-section>{{ n }}</q-item-section>
@@ -61,11 +61,11 @@ const open = (key, list, rank, idx) => (sp.pickFor = { key, list, rank, idx })
         </q-expansion-item>
       </template>
     </q-expansion-item>
-    <div class="cc-card"><div class="cc-label row items-center"><span class="col">Focus · pool {{ sp.focus.pool }}</span><CritcrafterUsageBoxes :style="edit ? 'visibility:hidden' : ''" :used="focusUsed()" :max="sp.focus.pool" label="focus points" @cycle="cycleFocus()" /></div>
+    <div class="cc-card"><div class="cc-label row items-center"><span class="col">Focus · pool {{ sp.focus.pool }}</span><CritcrafterUsageBoxes data-play :style="edit ? 'visibility:hidden' : ''" :used="focusUsed()" :max="sp.focus.pool" label="focus points" @cycle="cycleFocus()" /></div>
       <q-list dense><q-item v-for="s in sp.focus.sources" :key="s.spell"><q-item-section>{{ s.spell }}<q-item-label caption>{{ s.from }}</q-item-label></q-item-section><q-item-section side><q-chip dense outline>granted</q-chip></q-item-section></q-item></q-list></div>
     <div class="cc-card"><div class="cc-label">Innate</div>
       <q-list dense><q-item v-for="s in sp.innate" :key="s.spell"><q-item-section>{{ s.spell }}<q-item-label caption>{{ s.from }} · {{ s.tradition }}, {{ s.abil }}</q-item-label></q-item-section>
-        <q-item-section side><CritcrafterUsageBoxes v-if="s.perDay" :style="edit ? 'visibility:hidden' : ''" :used="sp.used['inn:' + s.spell] || 0" :max="s.perDay" label="per day" @cycle="cycleInnate(s)" /><span v-else class="text-grey-6">at will</span></q-item-section></q-item></q-list></div>
+        <q-item-section side><CritcrafterUsageBoxes data-play v-if="s.perDay" :style="edit ? 'visibility:hidden' : ''" :used="sp.used['inn:' + s.spell] || 0" :max="s.perDay" label="per day" @cycle="cycleInnate(s)" /><span v-else class="text-grey-6">at will</span></q-item-section></q-item></q-list></div>
   </div>
 </template>
 
