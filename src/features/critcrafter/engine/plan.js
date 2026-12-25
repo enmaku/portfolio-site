@@ -1,6 +1,7 @@
 // The plan: every slot with its answer and its status, in the order the choices are made.
 import { KINDS } from './build/kinds/index.js'
 import { answerOf } from './character.js'
+import { isInside } from './homes.js'
 import { omit } from './omit.js'
 
 /**
@@ -15,6 +16,13 @@ export function planOf(build) {
   // A filled feat slot nothing grants any more stays, flagged, until the user removes it.
   for (const [id, stored] of Object.entries(character.slots)) {
     if (!isOrphan(build, id, stored)) continue
+    if (isAsleep(build, id)) {
+      out.splice(out.findIndex((s) => s.id === stored.grantedBy) + 1 || out.length, 0, {
+        id, level: stored.level, kind: stored.kind, category: stored.category || null, label: stored.label || 'Feat', grantedBy: stored.grantedBy, imported: stored.imported,
+        value: stored.value, text: KINDS.feat.text({ build, value: stored.value }), dormant: true, problems: [], status: 'dormant',
+      })
+      continue
+    }
     const at = out.findIndex((s) => s.level > stored.level)
     const by = stored.grantedBy
     const problem = { ok: false, text: 'Slot no longer granted', why: by ? `what granted it (${KINDS.pick.text({ build, value: answerOf(character, by) }) || by}) doesn't give it now` : "the character's class or level plan doesn't have it now", remove: true }
@@ -26,6 +34,8 @@ export function planOf(build) {
   return out
 }
 
+/** Whether a slot belongs to a pick whose variant rule is off: what that pick grants waits with it. */
+export const isAsleep = (build, id) => build.slots.some((s) => s.dormant && isInside(id, s.id))
 export const isOrphan = (build, id, stored) => stored.kind === 'feat' && !!stored.value && !build.bySlot.has(id)
 export const keyOf = (problems) => problems.map((p) => `${p.text}: ${p.why}`).join('|')
 
