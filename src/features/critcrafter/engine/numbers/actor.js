@@ -2,11 +2,12 @@
 // built from the entries in play and the picks up to that level.
 import { APPLY, isModelled } from '../rules/elements/index.js'
 import { getPath } from '../rules/paths.js'
-import { Options, test } from '../rules/predicate.js'
+import { KNOWN, Options, test } from '../rules/predicate.js'
 import { valueOf } from '../character.js'
 import { SKILLS, loreId } from '../text/labels.js'
 import { attributesAt } from './attributes.js'
 import { keyAttributeOf } from '../build/boostGroups.js'
+import { gearOptions } from '../gear/options.js'
 
 const rank = (n = 0) => ({ rank: n })
 export const ATTACKS = ['unarmed', 'simple', 'martial', 'advanced']
@@ -26,6 +27,7 @@ export function proficiencyPath(slug, classSlug) {
 class Actor {
   constructor(build, level) {
     this.level = level
+    this.dexCaps = [] // { value, label }: limits on the Dexterity in AC besides the armor's own
     this.modifiers = [] // FlatModifiers, before their predicates are asked
     this.rankFrom = {} // path -> the name of what gave the rank it has
     this.trainings = [] // fixed skill trainings, to find the ones that are doubled
@@ -43,11 +45,13 @@ class Actor {
       flags: { system: structuredClone(build.flags) },
     }
     this.lookup = (path) => { const v = getPath(s, path.replace(/^actor\./, '')); return typeof v === 'number' ? v : null }
-    this.options = new Options(build.options.set, (term) => {
+    const worn = gearOptions(build.gear)
+    this.options = new Options([...build.options.set, ...worn.set], (term) => {
       if (term === 'self:level') return level
+      if (term in worn.numbers) return worn.numbers[term]
       const skill = term.match(/^skill:(.+):rank$/)
       return skill ? this.skills[skill[1]] || 0 : null
-    })
+    }, [...KNOWN, ...worn.known])
   }
   get skills() { return Object.fromEntries(Object.entries(this.data.system.skills).map(([k, v]) => [k, v?.rank || 0])) }
   /** Remember what gave a rank, and which skills an origin trains by itself. */

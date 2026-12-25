@@ -11,7 +11,7 @@ test('the slots come in the order the choices depend on each other', async () =>
   ])
   assert.deepEqual(ids(s, 2), ['class-2', 'skill-2'])
   assert.deepEqual(ids(s, 3), ['skill-increase-3', 'general-3'])
-  assert.deepEqual(ids(s, 5), ['boosts-5', 'skill-increase-5', 'ancestry-5'])
+  assert.deepEqual(ids(s, 5), ['class:fighter-weapon-mastery#fighterWeaponMastery', 'boosts-5', 'skill-increase-5', 'ancestry-5'])
 })
 
 test('a wizard gets a school and a thesis to choose, and the school keeps its slot when it changes', async () => {

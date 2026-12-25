@@ -1,6 +1,7 @@
 // Every number on the sheet, by stat key (the keys of the native format). A stat group is a function (ctx) returning
-// definitions { key, label, base, selectors, options?, attribute?, rank?, min? }: `base` are the lines the rules always give,
-// `selectors` the names rule elements know it by. To add one: write its file, add it here.
+// definitions { key, label, base, selectors, options?, moment?, attribute?, rank?, min? }: `base` are the lines the rules always give,
+// `selectors` the names rule elements know it by,
+// `moment` the lines that hold only in some situation. To add one: write its file, add it here.
 import armorClass from './armorClass.js'
 import classDc from './classDc.js'
 import hitPoints from './hitPoints.js'
@@ -12,13 +13,14 @@ import { applies } from '../actor.js'
 import { omit } from '../../omit.js'
 import { stack, total } from '../stack.js'
 import { proficiency } from '../proficiency.js'
+import { armorInUse, shieldInUse } from '../../gear/armor.js'
 
 const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed]
 
 /** @returns {Record<string, Stat>} { key, label, value, lines: [{ label, value, type, struck?, note? }], situational, rank?, attribute? } */
 export function statsOf(build, actor, character) {
   const ctx = {
-    build, actor, level: actor.level,
+    build, actor, level: actor.level, armor: armorInUse(build.gear, actor.attributes), shield: shieldInUse(build.gear),
     attribute: (key) => ({ label: actor.attributes[key].label, value: actor.attributes[key].modifier, type: 'ability' }),
     proficiency: (rank, from) => proficiency(rank, actor.level, character.variants, from),
   }
@@ -27,9 +29,9 @@ export function statsOf(build, actor, character) {
   return out
 }
 
-function finish({ base, selectors, options = [], min = null, ...def }, actor, character) {
+function finish({ base, selectors, options = [], moment = [], min = null, ...def }, actor, character) {
   const modifiers = []
-  const situational = []
+  const situational = moment.filter(Boolean)
   const numbers = (t) => (t === 'skill:rank' ? def.rank ?? null : null)
   const own = [...options, ...(def.rank === undefined ? [] : [`proficiency:${['untrained', 'trained', 'expert', 'master', 'legendary'][def.rank]}`])]
   for (const m of actor.modifiers) {
