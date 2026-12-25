@@ -24,7 +24,7 @@ _Avoid_: Calling it the viewer; describing it as a Pathbuilder extension or sync
 
 ### Editor character
 
-The **Desktop editor**'s stored record: a versioned selections-by-slot record (ancestry, class, boosts and skill increases per level, feats per slot, spells, inventory, pets) referencing content by stable bundle entry id. The engine recomputes every number from it; the Pathbuilder-compatible export is only a projection of it. An imported **Pathbuilder export** is kept read-only on it for diffing.
+The **Desktop editor**'s stored record: a versioned selections-by-slot record (ancestry, class, boosts and skill increases per level, feats per slot, spells, inventory, pets) referencing content by stable bundle entry id. The engine recomputes every number from it; the Pathbuilder-compatible export is only a projection of it. An imported **Pathbuilder export** is not kept with it; importing again fetches it afresh.
 
 _Avoid_: Calling the stored record "the build" or a Pathbuilder export.
 
@@ -40,9 +40,23 @@ An **Editor character** saved to the signed-in user's account. Always has a **Sh
 
 _Avoid_: "Synced copy" (there is no local working copy behind it).
 
-### Override
+### Custom modifier
 
-A delta on one named stat on an **Editor character**, with an optional note, applied after the engine and shown as an "Override" line in the **Breakdown**. Never silently dropped.
+A number the user adds to one stat of an **Editor character** (a weapon's attack and its damage are separate stats), with an optional note, applied after the engine and shown as its own line in the **Breakdown**. One per stat. Never silently dropped.
+
+_Avoid_: "Override" (it adds to the computed number, never replaces it); "buff" (Pathbuilder's term).
+
+### Dormant pick
+
+A pick kept on an **Editor character** while the variant rule that gave its slot is off (a Free Archetype feat, say), along with whatever it grants. Not counted, and used again when the rule is turned back on. Runes beyond an item's slots are dormant in the same sense.
+
+_Avoid_: "Disabled", "invalid" or "orphaned" pick.
+
+### Backup
+
+One file holding every **Editor character** in the user's library, with their folders. Restoring adds characters and never replaces the library. Carries no **table state** and no account data.
+
+_Avoid_: Using it for the export of a single character.
 
 ### Share key
 
@@ -172,7 +186,7 @@ _Avoid_: Treating stored state as the source of truth over the sheet; per-day ab
 
 Planned with the **Desktop editor** (never added to the **character viewer**): a Player Core condition (frightened, drained, off-guard, ...), with its value where it has one, applied to a character or to a **pet** with its own stats. Part of **table state**. Changes by itself only through a **rest**. In the **Desktop editor**, one without a value is lowered away like a valued one at 1: the − on its pill removes it.
 
-_Avoid_: Calling a situational bonus or an **Override** a condition; turn tracking.
+_Avoid_: Calling a situational bonus or a **Custom modifier** a condition; turn tracking.
 
 ### Live AC
 
