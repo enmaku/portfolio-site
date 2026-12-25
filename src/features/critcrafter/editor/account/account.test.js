@@ -1,0 +1,166 @@
+/**
+ * Run: node --experimental-test-module-mocks --test src/features/critcrafter/editor/account/account.test.js
+ * Only firebase/auth is faked, so the site's shared sign-in module is part of what is tested.
+ */
+import test, { after, beforeEach, mock } from 'node:test'
+import assert from 'node:assert/strict'
+
+for (const [k, v] of Object.entries({ API_KEY: 'k', AUTH_DOMAIN: 'demo.test', DATABASE_URL: 'https://demo-default-rtdb.firebaseio.com', PROJECT_ID: 'demo', APP_ID: '1:1:web:1' })) process.env[`VITE_FIREBASE_${k}`] = v
+
+const fail = (code) => { throw Object.assign(new Error(`Firebase: raw text (${code}).`), { code }) }
+const users = new Map() // email -> user
+const sent = { confirm: [], reset: [] }
+const auth = { currentUser: null }
+let tell = () => {}
+let hold = null // set to a promise to keep Google's window open
+function person(email, provider, verified) {
+  return { uid: `u-${email}`, email, displayName: provider === 'google.com' ? 'Robin Example' : null, emailVerified: verified, isAnonymous: false, providerData: [{ providerId: provider }], getIdToken: async () => 'token' }
+}
+const enter = (u) => { auth.currentUser = u; tell(u); return { user: u } }
+mock.module('firebase/auth', {
+  namedExports: {
+    getAuth: () => auth,
+    connectAuthEmulator: () => {},
+    GoogleAuthProvider: class {},
+    onAuthStateChanged: (_a, cb) => { tell = cb; cb(auth.currentUser); return () => { tell = () => {} } },
+    signInWithPopup: async () => { await hold; return enter(person('robin@example.com', 'google.com', true)) },
+    createUserWithEmailAndPassword: async (_a, email, password) => {
+      if (users.has(email)) fail('auth/email-already-in-use')
+      const u = person(email, 'password', false); users.set(email, { u, password }); return enter(u)
+    },
+    signInWithEmailAndPassword: async (_a, email, password) => {
+      if (users.get(email)?.password !== password) fail('auth/invalid-credential')
+      return enter(users.get(email).u)
+    },
+    sendEmailVerification: async (u) => { sent.confirm.push(u.email) },
+    sendPasswordResetEmail: async (_a, email) => { if (!users.has(email)) fail('auth/user-not-found'); sent.reset.push(email) },
+    reload: async () => {},
+    signOut: async () => { auth.currentUser = null; tell(null) },
+  },
+})
+
+const { acct, startAccount, signInGoogle, signInEmail, signUp, sendReset, sendLink, verified, signOut, askSignIn, closeSurface } = await import('./account.js')
+const { lib, nav } = await import('../library/library.js')
+
+let stop = () => {}
+let notes = []
+beforeEach(() => {
+  stop()
+  auth.currentUser = null; users.clear(); sent.confirm = []; sent.reset = []; hold = null; notes = []
+  nav.notify = (m) => notes.push(m)
+  Object.assign(acct, { user: null, open: false, settings: false, why: '', then: null, dlg: null, linkSent: false, ready: false, net: 'ok' })
+  Object.assign(lib, { signedIn: false, dirty: false, openId: null, openTabs: [] })
+  stop = startAccount()
+})
+after(() => stop())
+
+/** A cloud action, as the rest of the editor asks for it. */
+function cloudAction() {
+  let runs = 0
+  const go = () => { runs++ }
+  if (nav.cloudGate(go, 'Sign in to save to the cloud.')) go()
+  return () => runs
+}
+
+test('signing in with Google resumes the action that asked for it, once', async () => {
+  const runs = cloudAction()
+  assert.equal(acct.open, true)
+  assert.equal(acct.why, 'Sign in to save to the cloud.')
+  assert.equal(await signInGoogle(), '')
+  assert.equal(runs(), 1)
+  assert.equal(acct.open, false)
+  assert.equal(acct.user.email, 'robin@example.com')
+  assert.equal(lib.signedIn, true)
+})
+
+test('a new email account confirms its email first, and the action waits for that', async () => {
+  const runs = cloudAction()
+  assert.equal(await signUp('new@example.com', 'long enough'), '')
+  assert.deepEqual(sent.confirm, ['new@example.com'])
+  assert.equal(acct.dlg.kind, 'verify')
+  await verified()
+  assert.equal(runs(), 0)
+  assert.equal(acct.dlg.kind, 'verify')
+  auth.currentUser.emailVerified = true // the link was opened
+  await verified()
+  assert.equal(runs(), 1)
+  assert.equal(acct.dlg, null)
+  assert.equal(acct.user.verified, true)
+})
+
+test('cancelling drops the action, even if the sign-in still completes', async () => {
+  let shut; hold = new Promise((r) => { shut = r })
+  const runs = cloudAction()
+  const google = signInGoogle()
+  closeSurface()
+  shut()
+  await google
+  assert.equal(acct.user.email, 'robin@example.com')
+  assert.equal(runs(), 0)
+  assert.equal(acct.then, null)
+  askSignIn()
+  assert.equal(runs(), 0)
+})
+
+test('closing the Google window is not an error', async () => {
+  const runs = cloudAction()
+  hold = Promise.reject(Object.assign(new Error('x'), { code: 'auth/popup-closed-by-user' }))
+  assert.equal(await signInGoogle(), '')
+  assert.equal(acct.open, true)
+  assert.equal(runs(), 0)
+})
+
+test('an email that has an account and one that does not read the same', async () => {
+  users.set('has@example.com', { u: person('has@example.com', 'password', true), password: 'right one' })
+  assert.equal(await signInEmail('has@example.com', 'nope'), await signInEmail('none@example.com', 'nope'))
+  assert.equal(await sendReset('has@example.com'), '')
+  assert.equal(await sendReset('none@example.com'), '')
+  const taken = await signUp('has@example.com', 'long enough')
+  assert.match(taken, /^We couldn't create an account/)
+  assert.doesNotMatch(taken, /has@example|already (has|exists|in use|registered)|Firebase/)
+})
+
+test('an account that was never confirmed can ask for a link', async () => {
+  users.set('old@example.com', { u: person('old@example.com', 'password', false), password: 'right one' })
+  await signInEmail(' old@example.com ', 'right one')
+  assert.equal(acct.dlg, null) // no cloud action and no dialog open: nothing interrupts
+  assert.equal(nav.cloudGate(() => {}), false)
+  assert.equal(acct.dlg.kind, 'verify')
+  assert.equal(acct.linkSent, false)
+  await sendLink()
+  assert.equal(acct.linkSent, true)
+  assert.deepEqual(sent.confirm, ['old@example.com'])
+})
+
+test('signing out leaves browser characters alone', async () => {
+  await signInGoogle()
+  const before = JSON.stringify(lib.chars)
+  await signOut()
+  assert.equal(acct.user, null)
+  assert.equal(lib.signedIn, false)
+  assert.equal(JSON.stringify(lib.chars), before)
+})
+
+test('a sign-in or sign-out in another tab, or in another project, is followed', async () => {
+  enter(person('robin@example.com', 'google.com', true))
+  assert.equal(lib.signedIn, true)
+  tell(null)
+  assert.equal(lib.signedIn, false)
+})
+
+test('an anonymous session is signed out', () => {
+  tell({ ...person('', 'anonymous', false), isAnonymous: true })
+  assert.equal(acct.user, null)
+  assert.equal(acct.ready, true)
+})
+
+test('an action asked for before the session is known waits for it', async () => {
+  stop(); acct.ready = false
+  const runs = cloudAction()
+  assert.equal(acct.open, false)
+  auth.currentUser = person('robin@example.com', 'google.com', true)
+  stop = startAccount()
+  await new Promise((r) => setTimeout(r))
+  assert.equal(runs(), 1)
+  assert.equal(acct.open, false)
+})

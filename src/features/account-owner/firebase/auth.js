@@ -1,9 +1,13 @@
 import { getApps } from 'firebase/app'
 import {
+  connectAuthEmulator,
   createUserWithEmailAndPassword,
   getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
+  reload,
+  sendEmailVerification,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -17,6 +21,18 @@ const ACCOUNT_OWNER_PROVIDER_IDS = new Set(['google.com', 'password'])
 
 /** @type {import('firebase/auth').Auth | null} */
 let authInstance = null
+
+/**
+ * `host:port` of the Auth emulator, for local runs and browser tests. A production build ignores it.
+ * @returns {string}
+ */
+function authEmulatorHost() {
+  const env = typeof import.meta.env !== 'undefined' ? import.meta.env : {}
+  if (env.PROD) return ''
+  const fromProcess = typeof process !== 'undefined' && process.env ? process.env : {}
+  const key = 'VITE_FIREBASE_AUTH_EMULATOR_HOST'
+  return String(env[key] ?? fromProcess[key] ?? '').trim()
+}
 
 /**
  * @returns {boolean}
@@ -37,6 +53,8 @@ export function getPortfolioAuth() {
   if (!app) return null
 
   authInstance = getAuth(app)
+  const emulator = authEmulatorHost()
+  if (emulator) connectAuthEmulator(authInstance, `http://${emulator}`, { disableWarnings: true })
   return authInstance
 }
 
@@ -105,6 +123,42 @@ export async function signInWithEmailPassword(email, password) {
 
   const credential = await signInWithEmailAndPassword(auth, email, password)
   return credential.user
+}
+
+/**
+ * Email the signed-in user a link that confirms their address.
+ * @returns {Promise<void>}
+ */
+export async function sendConfirmationEmail() {
+  const user = getPortfolioAuth()?.currentUser
+  if (user) await sendEmailVerification(user)
+}
+
+/**
+ * Read the signed-in user again. Once their email is confirmed the token is renewed too, so security rules see it.
+ * @returns {Promise<import('firebase/auth').User | null>}
+ */
+export async function refreshAccountOwner() {
+  const auth = getPortfolioAuth()
+  if (!auth?.currentUser) return null
+  await reload(auth.currentUser)
+  if (auth.currentUser?.emailVerified) await auth.currentUser.getIdToken(true)
+  return auth.currentUser
+}
+
+/**
+ * Email a link for setting a new password. Finishes the same way whether or not the address has an account.
+ * @param {string} email
+ * @returns {Promise<void>}
+ */
+export async function sendPasswordReset(email) {
+  const auth = getPortfolioAuth()
+  if (!auth) return
+  try {
+    await sendPasswordResetEmail(auth, email)
+  } catch (err) {
+    if (/** @type {{ code?: string }} */ (err)?.code !== 'auth/user-not-found') throw err
+  }
 }
 
 /**

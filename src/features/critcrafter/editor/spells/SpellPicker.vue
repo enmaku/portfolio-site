@@ -1,7 +1,11 @@
 <script setup>
 // (#662): spell picker, same pattern as the feat picker (list left with greyed ineligible entries + reason, detail right, Accept/Cancel).
 import { ref, computed, watch } from 'vue'
+import { usePickerKeys } from '../a11y/usePickerKeys.js'
+import { vRoving } from '../a11y/roving.js'
 import { sp, byKey, CATALOG, setSpell, eligible, rl, spellInfo, slotCount, preparedCount } from './spells.js'
+const search = ref(null); const list = ref(null)
+usePickerKeys({ search, list })
 const pick = computed(() => sp.pickFor)
 // #668: `draft` lets another dialog (Attach spells on an item) use this picker: { name, tradition, slots, adj, onPick(name, idx) }.
 const c = computed(() => pick.value.draft || byKey(pick.value.key))
@@ -25,15 +29,15 @@ const title = computed(() => ({ cantrips: 'Cantrip', book: 'Add to spellbook', p
 function accept() { if (staged.value && pick.value.draft) { pick.value.draft.onPick(staged.value, pick.value.idx); sp.pickFor = null; return } if (staged.value) setSpell(askRank.value ? { ...pick.value, rank: learnRank.value } : pick.value, staged.value); sp.pickFor = null }
 </script>
 <template>
-  <q-dialog :model-value="true" @hide="sp.pickFor = null">
+  <q-dialog :aria-label="title" :model-value="true" @hide="sp.pickFor = null">
     <q-card style="width:900px;max-width:94vw;height:560px;max-height:90vh" class="column no-wrap">
-      <q-card-section class="row items-center q-pb-none"><div class="text-h6 col">{{ c.name }} · {{ title }}</div><q-btn flat round dense icon="close" v-close-popup /></q-card-section>
-      <div class="q-px-md"><q-input v-model="q" dense outlined clearable placeholder="Search spells"><template #prepend><q-icon name="search" /></template></q-input></div>
+      <q-card-section class="row items-center q-pb-none"><div class="text-h6 col">{{ c.name }} · {{ title }}</div><q-btn flat round dense icon="close" aria-label="Close" v-close-popup /></q-card-section>
+      <div class="q-px-md"><q-input ref="search" v-model="q" dense outlined clearable placeholder="Search spells" aria-label="Search spells"><template #prepend><q-icon name="search" /></template></q-input></div>
       <!-- Filter bar: one row of filters under the search; expected to grow into a button bar. -->
       <div class="row items-center q-px-md q-pt-xs q-gutter-x-md cc-filter-bar" style="min-height:36px"><template v-if="!fromBook"><q-toggle v-model="showBad" dense label="Show ineligible" /><q-toggle v-model="offList" dense label="Show off-list spells" /><q-toggle v-if="pick.list !== 'item' && pick.list !== 'cantrips'" v-model="showHigher" dense label="Show higher-rank spells" /></template><span v-else class="text-caption" :class="full ? 'text-warning' : 'text-grey-5'">{{ preparedCount(c, pick.rank) }}/{{ slotCount(c, pick.rank) }} rank {{ pick.rank }} slots prepared{{ full ? ': all full, allowed and flagged' : '' }}</span></div>
       <q-separator class="q-mt-sm" />
       <div class="col row no-wrap" style="min-height:0">
-        <q-scroll-area class="col-6"><q-list dense separator><q-item v-for="r in rows" :key="r.n" clickable :active="staged === r.n" active-class="bg-grey-9" @click="staged = r.n" :style="r.why.length ? 'opacity:.55' : ''">
+        <q-scroll-area class="col-6"><q-list ref="list" v-roving dense separator role="listbox" aria-label="Spells"><q-item v-for="r in rows" :key="r.n" clickable role="option" :aria-selected="staged === r.n" :active="staged === r.n" active-class="bg-grey-9" @click="staged = r.n" :style="r.why.length ? 'opacity:.55' : ''">
           <q-item-section>{{ r.n }}<q-item-label caption>{{ pick.list === 'heighten' ? 'from ' + rl(r.r).toLowerCase() : rl(r.r) }} · {{ r.s }} · {{ r.t.join(', ') }}</q-item-label></q-item-section>
           <q-item-section v-if="r.why.length" side><q-chip dense color="warning" text-color="black" icon="warning">{{ r.why[0] }}</q-chip></q-item-section></q-item></q-list></q-scroll-area>
         <q-separator vertical />

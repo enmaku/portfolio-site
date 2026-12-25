@@ -3,10 +3,11 @@
 // tabs per category with counts, one search per tab, Show ineligible and Show higher-level (both off), sort, virtual
 // scrolling, a detail pane, arrows / Enter / Shift+Enter / "/". The footer says how the item arrives: bought (coins go
 // down) or added free (loot, gifts), how many, and where it goes.
-import { ref, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, nextTick, onMounted } from 'vue'
 import { state } from '../store/index.js'
 import { CATALOG, CATS, money } from './gearData.js'
 import BulkVal from './BulkVal.vue'
+import { usePickerKeys } from '../a11y/usePickerKeys.js'
 import { gs, addItem, coinsCp, containers } from './gear.js'
 
 const tab = ref(gs.picker?.cat || 'All')
@@ -57,34 +58,33 @@ function accept(keepOpen) {
   if (!keepOpen) gs.picker = null
   qty.value = 1
 }
-function onKey(e) {
-  if (e.key === '/' && document.activeElement?.tagName !== 'INPUT') { e.preventDefault(); search.value?.focus(); return }
-  if (e.key === 'ArrowDown') { e.preventDefault(); move(1) } else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1) } else if (e.key === 'Enter' && staged.value) { e.preventDefault(); accept(e.shiftKey) }
-}
-onMounted(() => { window.addEventListener('keydown', onKey); nextTick(() => search.value?.focus()) }); onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+usePickerKeys({ search, list: vs, listbox: { id: 'ep-items', label: () => 'Items' }, move, accept: (more) => accept(more) })
+// The list's one Tab stop: the selected row, or the first while none (or a filtered-out one) is selected.
+const tabStop = computed(() => (rows.value.some((r) => r.id === staged.value) ? staged.value : rows.value[0]?.id))
+onMounted(() => nextTick(() => search.value?.focus()))
 </script>
 <template>
-  <q-dialog :model-value="true" @hide="gs.picker = null">
+  <q-dialog aria-label="Add an item" :model-value="true" @hide="gs.picker = null">
     <q-card class="column no-wrap" style="width:1100px;max-width:96vw;height:760px;max-height:92vh">
       <q-card-section class="row items-center q-pb-xs no-wrap">
         <div class="col"><div class="text-h6">Add an item</div><div class="text-caption text-grey-5">Coins: {{ money(coinsCp()) }}</div></div>
-        <q-btn flat round dense icon="close" @click="gs.picker = null"><q-tooltip>Close</q-tooltip></q-btn>
+        <q-btn flat round dense icon="close" aria-label="Close" @click="gs.picker = null"><q-tooltip>Close</q-tooltip></q-btn>
       </q-card-section>
       <q-tabs v-model="tab" dense no-caps align="left" active-color="primary" class="q-px-md" outside-arrows mobile-arrows>
         <q-tab v-for="c in ['All', ...CATS]" :key="c" :name="c" :label="`${c} (${counts[c].toLocaleString()})`" />
       </q-tabs>
-      <q-input ref="search" v-model="q" dense outlined clearable placeholder="Search names, traits, text  ( / )" class="q-px-md q-pt-sm"><template #prepend><q-icon name="search" /></template></q-input>
+      <q-input ref="search" v-model="q" dense outlined clearable placeholder="Search names, traits, text  ( / )" aria-label="Search items" role="combobox" aria-expanded="true" aria-controls="ep-items" :aria-activedescendant="cur ? 'ep-item-' + staged : undefined" class="q-px-md q-pt-sm"><template #prepend><q-icon name="search" /></template></q-input>
       <div class="row items-center q-px-md q-pt-sm q-gutter-sm">
         <q-toggle v-model="showBad" dense label="Show ineligible" />
         <q-toggle v-model="showHigh" dense label="Show higher-level" />
-        <q-btn-toggle v-model="sort" dense no-caps unelevated toggle-color="primary" color="grey-9" :options="[{ label: 'Level ↓', value: 'level' }, { label: 'Level ↑', value: 'levelUp' }, { label: 'Price', value: 'price' }, { label: 'A–Z', value: 'name' }]" />
+        <q-btn-toggle v-model="sort" role="group" aria-label="Sort" dense no-caps unelevated toggle-color="primary" color="grey-9" :options="[{ label: 'Level ↓', value: 'level' }, { label: 'Level ↑', value: 'levelUp' }, { label: 'Price', value: 'price' }, { label: 'A–Z', value: 'name' }]" />
       </div>
       <div class="q-px-md q-py-xs text-caption text-grey-6">{{ rows.length.toLocaleString() }} shown · {{ CATALOG.length.toLocaleString() }} items · ↑ ↓ to move, Enter to add and close, Shift+Enter to add and keep going</div>
       <q-separator />
       <div class="row col no-wrap" style="min-height:0">
         <div class="col-6" style="height:100%">
-          <q-virtual-scroll ref="vs" :items="rows" virtual-scroll-item-size="52" style="height:100%" v-slot="{ item }">
-            <q-item :key="item.id" clickable dense :active="staged === item.id" active-class="bg-primary text-white" style="min-height:52px" @click="staged = item.id" @dblclick="staged = item.id; accept(false)">
+          <q-virtual-scroll ref="vs" role="none" tabindex="-1" :items="rows" virtual-scroll-item-size="52" style="height:100%" v-slot="{ item }">
+            <q-item :id="'ep-item-' + item.id" :key="item.id" clickable role="option" :aria-selected="staged === item.id" :tabindex="tabStop === item.id ? '0' : '-1'" dense :active="staged === item.id" active-class="bg-primary text-white" style="min-height:52px" @click="staged = item.id" @dblclick="staged = item.id; accept(false)">
               <q-item-section :class="item.st.s === 'ok' || staged === item.id ? '' : 'text-grey-6'">
                 <q-item-label>{{ item.name }}</q-item-label>
                 <q-item-label caption lines="1" :class="staged === item.id ? 'text-white' : item.st.s === 'poor' ? 'text-warning' : 'text-grey-6'">{{ item.st.why || [item.cat, ...item.traits.slice(0, 3)].join(' · ') }}</q-item-label>
@@ -113,7 +113,7 @@ onMounted(() => { window.addEventListener('keydown', onKey); nextTick(() => sear
       </div>
       <q-separator />
       <q-card-actions class="q-px-md row items-center no-wrap q-gutter-sm">
-        <q-btn-toggle v-model="mode" no-caps unelevated toggle-color="primary" color="grey-9" :options="[{ label: 'Buy', value: 'buy' }, { label: 'Add free', value: 'free' }]" />
+        <q-btn-toggle v-model="mode" role="group" aria-label="Buy or add free" no-caps unelevated toggle-color="primary" color="grey-9" :options="[{ label: 'Buy', value: 'buy' }, { label: 'Add free', value: 'free' }]" />
         <q-input v-model.number="qty" type="number" min="1" dense outlined style="width:80px" label="Qty" />
         <q-select v-model="into" :options="destOptions" emit-value map-options dense outlined style="width:230px" label="Goes" />
         <q-space />

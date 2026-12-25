@@ -5,22 +5,23 @@ import { lib, move, saveAsCopy, whereLabel } from './library.js'
 import ExpMenuItems from '../exporting/ExpMenuItems.vue' // #699
 const props = defineProps({ c: { type: Object, required: true }, dense: Boolean })
 const other = () => (props.c.where === 'cloud' ? 'browser' : 'cloud')
+import { vRoving } from '../a11y/roving.js'
 </script>
 <template>
-  <div class="row no-wrap items-center" @click.stop>
-    <q-btn flat round dense icon="more_vert" aria-label="More">
+  <div class="row no-wrap items-center" @click.stop @keyup.stop>
+    <q-btn flat round dense icon="more_vert" :aria-label="`${c.name}: more actions`">
       <q-menu anchor="bottom right" self="top right">
-        <q-list dense style="min-width:230px">
-          <q-item v-close-popup clickable @click="lib.dlg = { kind: 'folder', id: c.id }"><q-item-section avatar><q-icon name="drive_file_move" /></q-item-section><q-item-section>Move to folder…</q-item-section></q-item>
-          <q-item v-close-popup clickable @click="move(c.id, other())">
+        <q-list v-roving role="none" dense style="min-width:230px">
+          <q-item v-close-popup role="menuitem" clickable @click="lib.dlg = { kind: 'folder', id: c.id }"><q-item-section avatar><q-icon name="drive_file_move" /></q-item-section><q-item-section>Move to folder…</q-item-section></q-item>
+          <q-item v-close-popup role="menuitem" clickable @click="move(c.id, other())">
             <q-item-section avatar><q-icon :name="c.where === 'cloud' ? 'computer' : 'cloud_upload'" /></q-item-section>
             <q-item-section>Move to {{ whereLabel(other()).toLowerCase() }}<q-item-label v-if="c.where === 'cloud'" caption>Its viewer link stops working</q-item-label></q-item-section>
           </q-item>
-          <q-item v-close-popup clickable @click="saveAsCopy(c.id)"><q-item-section avatar><q-icon name="content_copy" /></q-item-section><q-item-section>Duplicate</q-item-section></q-item>
+          <q-item v-close-popup role="menuitem" clickable @click="saveAsCopy(c.id)"><q-item-section avatar><q-icon name="content_copy" /></q-item-section><q-item-section>Duplicate</q-item-section></q-item>
           <ExpMenuItems :c="c" />
         </q-list>
       </q-menu>
     </q-btn>
-    <q-btn flat round dense icon="delete" color="negative" aria-label="Delete" @click="lib.dlg = { kind: 'del', id: c.id }"><q-tooltip>Delete</q-tooltip></q-btn>
+    <q-btn flat round dense icon="delete" color="negative" :aria-label="`Delete ${c.name}`" @click="lib.dlg = { kind: 'del', id: c.id }"><q-tooltip>Delete</q-tooltip></q-btn>
   </div>
 </template>

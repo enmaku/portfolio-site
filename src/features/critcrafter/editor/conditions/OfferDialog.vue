@@ -4,7 +4,7 @@ import { state } from '../store/index.js'
 import { takeOffer, whoName } from './condActions.js'
 </script>
 <template>
-  <q-dialog :model-value="!!state.offer" @hide="state.offer = null">
+  <q-dialog :aria-label="state.offer?.title" :model-value="!!state.offer" @hide="state.offer = null">
     <q-card v-if="state.offer" class="tt-dialog-card" style="width:380px">
       <q-card-section>
         <div class="cc-label">{{ whoName(state.offer.who) }}</div>

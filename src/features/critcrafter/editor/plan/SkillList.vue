@@ -5,6 +5,9 @@ import { computed, ref } from 'vue'
 import { state } from '../store/index.js'
 import { skillOptions } from './build.js'
 import RankDot from './RankDot.vue'
+import { RANK_NAME } from './ranks.js'
+import { usePickerKeys } from '../a11y/usePickerKeys.js'
+import { vRoving } from '../a11y/roving.js'
 // #669: a Lore can be added in any trained-skill step (it counts as one of the picks).
 import { COMMON_LORES } from './choices.js'
 const loreOk = computed(() => sl.value?.kind === 'skills' && sl.value.cat !== 'background')
@@ -23,6 +26,10 @@ const STEPS = [0, 2, 4, 6, 8]
 // The one step this choice adds: none if it is ineligible, or if a doubled training only buys another pick elsewhere.
 const step = (o) => (o.why ? null : single.value ? o.rank + 2 : o.rank ? null : 2)
 const cell = (o, r) => (r === step(o) ? (chosen.value.includes(o.name) ? 'new' : 'can') : r <= o.rank ? 'held' : 'off')
+// What a screen reader hears for a row: the dots spelled out.
+const say = (o) => [o.name, RANK_NAME[o.rank].toLowerCase(), chosen.value.includes(o.name) ? `chosen, becomes ${RANK_NAME[Math.min(8, o.rank + 2)].toLowerCase()}` : '', o.why || o.note].filter(Boolean).join(', ')
+const search = ref(null); const list = ref(null)
+usePickerKeys({ search, list })
 const rows = computed(() => info.value.options.filter((o) => o.name.toLowerCase().includes((q.value || '').toLowerCase())))
 function toggle(name) {
   if (!chosen.value.includes(name) && info.value.options.find((o) => o.name === name)?.why) return
@@ -38,10 +45,10 @@ const good = computed(() => chosen.value.filter((x) => info.value.options.some((
     <div class="q-px-md q-pt-sm">
       <div v-for="n in info.notes" :key="n" class="text-caption text-grey-5">{{ n }}</div>
       <div v-if="!single" class="text-subtitle2" :class="good < info.count ? 'text-warning' : 'text-positive'">{{ good }} of {{ info.count }} chosen</div>
-      <q-input v-model="q" dense outlined clearable placeholder="Search" class="q-mt-sm"><template #prepend><q-icon name="search" /></template></q-input>
+      <q-input ref="search" v-model="q" dense outlined clearable placeholder="Search" aria-label="Search skills" class="q-mt-sm"><template #prepend><q-icon name="search" /></template></q-input>
     </div>
-    <q-scroll-area class="col q-mt-xs"><q-list dense>
-      <q-item v-for="o in rows" :key="o.name" :clickable="!o.why || chosen.includes(o.name)" v-ripple="!o.why || chosen.includes(o.name)" :class="{ 'ep-rankrow--on': chosen.includes(o.name) }" @click="toggle(o.name)" @dblclick="single && emit('done')">
+    <q-scroll-area class="col q-mt-xs"><q-list ref="list" v-roving dense role="listbox" :aria-label="sl.label" :aria-multiselectable="!single">
+      <q-item v-for="o in rows" :key="o.name" role="option" :aria-label="say(o)" :aria-selected="chosen.includes(o.name)" :aria-disabled="o.why && !chosen.includes(o.name) ? 'true' : undefined" :clickable="!o.why || chosen.includes(o.name)" v-ripple="!o.why || chosen.includes(o.name)" :class="{ 'ep-rankrow--on': chosen.includes(o.name) }" @click="toggle(o.name)" @dblclick="single && emit('done')">
         <q-item-section>
           <div class="ep-ladder">
             <span :class="o.why && !chosen.includes(o.name) ? 'text-grey-6' : ''">{{ o.name }}</span>

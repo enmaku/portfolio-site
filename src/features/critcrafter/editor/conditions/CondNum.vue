@@ -25,7 +25,7 @@ const fade = { transition: `opacity ${CYCLE_MS / 2}ms ease-in-out` }
 <template>
   <span style="position:relative;display:inline-block">
     <span v-if="layers.length" class="ep-cycle">
-      <span v-for="(l, i) in layers" :key="l.id" :style="{ ...fade, opacity: i === tick % layers.length ? 1 : 0 }"><span :style="l.style"><slot /></span></span>
+      <span v-for="(l, i) in layers" :key="l.id" :aria-hidden="i > 0 ? 'true' : undefined" :style="{ ...fade, opacity: i === tick % layers.length ? 1 : 0 }"><span :style="l.style"><slot /></span></span>
     </span>
     <span v-else :style="condStyle(row)"><slot /></span>
     <q-tooltip v-if="behind.length" class="bg-grey-10 text-body2">

@@ -6,6 +6,7 @@
 import { state } from '../store/index.js'
 import NoPbPill from './NoPbPill.vue'
 import OptionsList from '../account/OptionsList.vue'
+import { LICENCES_PATH } from '../../licences/notices.js' // #804
 import { setAbp } from '../gear/gear.js'
 import { vs, setRule, RULES as VR } from '../plan/variants.js'
 const RULES = [
@@ -32,7 +33,7 @@ const fromImport = (k) => (state.variantsFromImport || []).includes(k)
 import { ro } from '../viewerLink/view.js' // #709
 </script>
 <template>
-  <q-dialog v-model="state.settingsOpen" position="right" full-height>
+  <q-dialog aria-label="Settings" v-model="state.settingsOpen" position="right" full-height>
     <q-card dark class="column no-wrap" style="width: 440px; max-width: 92vw; height: 100%">
       <q-card-section class="row items-center no-wrap q-pb-sm">
         <q-icon name="settings" size="22px" class="q-mr-sm" /><div class="text-h6 col">Settings</div>
@@ -44,27 +45,30 @@ import { ro } from '../viewerLink/view.js' // #709
           <div class="cc-label">Variant rules</div>
           <div class="text-caption text-grey-5 q-mb-sm">{{ ro ? 'The rules this character uses.' : 'For this character. Saved with it and in its Pathbuilder export.' }}</div>
           <q-list dark separator>
-            <q-item v-for="r in RULES.filter((x) => !ro || on(x))" :key="r.key" :tag="ro ? 'div' : 'label'">
+            <q-item v-for="r in RULES.filter((x) => !ro || on(x))" :key="r.key" :tag="ro ? 'div' : 'label'" tabindex="-1">
               <q-item-section>
                 <q-item-label class="row items-center no-wrap"><span v-if="VR[r.key]" class="q-mr-sm" :style="{ width: '14px', height: '14px', borderRadius: '3px', background: VR[r.key].color + '80', display: 'inline-block' }" />{{ r.name }}<NoPbPill v-if="r.flag === null" /></q-item-label>
                 <q-item-label caption class="text-grey-5">{{ r.text }}</q-item-label>
                 <q-item-label v-if="fromImport(r.key)" caption class="text-info">Turned on by the import: the Pathbuilder export has {{ VR[r.key].name }} slots.</q-item-label>
                 <q-item-label v-if="!on(r) && VR[r.key] && kept(r.key)" caption class="text-grey-4">{{ kept(r.key) }} pick{{ kept(r.key) > 1 ? 's' : '' }} dormant: turn it back on to use them again</q-item-label>
-                <div v-if="r.key === 'pwl' && on(r)" class="row items-center no-wrap q-mt-xs" @click.stop.prevent>
+                <div v-if="r.key === 'pwl' && on(r)" class="row items-center no-wrap q-mt-xs" role="presentation" @click.stop.prevent @keyup.stop>
                   <span class="text-caption text-grey-5 q-mr-sm">Untrained</span>
-                  <q-btn-toggle v-model="vs.untrained" :disable="ro" dense no-caps unelevated size="sm" toggle-color="teal" color="grey-9" :options="[{ label: '−2 (GM Core)', value: -2 }, { label: '+0 (as Pathbuilder)', value: 0 }]" />
+                  <q-btn-toggle v-model="vs.untrained" role="group" aria-label="Untrained" :disable="ro" dense no-caps unelevated size="sm" toggle-color="teal" color="grey-9" :options="[{ label: '−2 (GM Core)', value: -2 }, { label: '+0 (as Pathbuilder)', value: 0 }]" />
                 </div>
               </q-item-section>
               <q-item-section v-if="!ro" side top>
                 <!-- #673: the locked reason is a tooltip, not a caption line, so the row doesn't change height. The wrapper takes the
                      hover, since a disabled toggle ignores the pointer. -->
-                <div><q-toggle data-edit :model-value="on(r)" :disable="locked(r)" color="teal" @update:model-value="(v) => set(r, v)" /><q-tooltip v-if="locked(r)">Off while No bulk tracking is on</q-tooltip></div>
+                <div><q-toggle data-edit :aria-label="r.name" :model-value="on(r)" :disable="locked(r)" color="teal" @update:model-value="(v) => set(r, v)" /><q-tooltip v-if="locked(r)">Off while No bulk tracking is on</q-tooltip></div>
               </q-item-section>
             </q-item>
           </q-list>
         </q-card-section>
         <q-card-section class="q-pt-none">
           <OptionsList />
+        </q-card-section>
+        <q-card-section class="q-pt-none">
+          <q-btn flat dense no-caps icon="open_in_new" label="Licences and credits" :to="LICENCES_PATH" target="_blank" />
         </q-card-section>
       </q-scroll-area>
     </q-card>

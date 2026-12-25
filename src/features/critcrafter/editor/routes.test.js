@@ -28,6 +28,10 @@ test('/projects/critcrafter/view/<share key> opens the editor, read-only', () =>
   assert.equal(to.params.shareKey, '7f3ac21b')
 })
 
+test('the licences page has its own address', () => {
+  assert.match(componentOf('/projects/critcrafter/licences'), /CritcrafterLicencesPage\.vue/)
+})
+
 test('the character viewer keeps its own route', () => {
   const to = resolve('/projects/critcrafter?id=123456')
   assert.equal(to.matched[0].path, '/projects/critcrafter')

@@ -1,0 +1,47 @@
+// Focus never falls back to the top of the page (#713). Quasar gives it back when a dialog or menu closes by itself, but not when
+// the dialog is taken out by v-if (the step dialog, the pickers), when its opener was a menu entry, or when the focused row was
+// deleted. In those cases it goes to the last focused element that is still on screen, or to the row next to the deleted one.
+import { focusNear, rowIndex } from './roving.js'
+
+const KEEP = 30
+const usable = (el) => el.isConnected && !el.disabled && el.getClientRects().length > 0
+const lostIn = (doc) => !doc.activeElement || doc.activeElement === doc.body
+
+/** Started by the editor root. Returns the function that stops it. */
+export function startFocusReturn(doc = document) {
+  let trail = [] // { el, lists: [{ list, i }] }, oldest first
+  let timer = 0
+  const down = new Set() // keys held right now
+  const note = (e) => {
+    const lists = []
+    for (let l = e.target.closest?.('[data-roving]'); l; l = l.parentElement?.closest('[data-roving]')) lists.push({ list: l, i: rowIndex(l, e.target) })
+    trail = [...trail.filter((x) => x.el !== e.target), { el: e.target, lists }].slice(-KEEP)
+  }
+  // Wait for the key that closed the dialog to come up: on a q-item, that keyup would open it again.
+  const press = (e) => down.add(e.code)
+  const release = (e) => down.delete(e.code)
+  const forget = () => down.clear()
+  const later = (ms) => { timer = setTimeout(giveBack, ms) }
+  function giveBack() {
+    timer = 0
+    if (!lostIn(doc)) return
+    if (down.size) { later(30); return }
+    // Under an open dialog nothing behind it may take the focus.
+    const modal = [...doc.querySelectorAll('.q-dialog--modal')].pop()
+    const inReach = (el) => !modal || modal.contains(el)
+    for (const { el, lists } of [...trail].reverse()) {
+      if (usable(el) && inReach(el)) { el.focus({ preventScroll: true }); return }
+      for (const { list, i } of lists) if (usable(list) && inReach(list) && focusNear(list, i)) return
+    }
+    // Nothing left of the old screen, as after opening a character: the tab strip names the new one.
+    const fallback = modal ? modal.querySelector('.q-dialog__inner') : doc.querySelector('.lp-tabs [aria-current="page"]')
+    fallback?.focus()
+  }
+  // Only when the element that had the focus is gone. A click on empty space also leaves the focus on <body>, on purpose.
+  const seen = new MutationObserver(() => { if (!timer && trail.length && lostIn(doc) && !trail.at(-1).el.isConnected) later(30) })
+  const on = [['focusin', note], ['keydown', press], ['keyup', release]]
+  for (const [k, f] of on) doc.addEventListener(k, f, true)
+  window.addEventListener('blur', forget)
+  seen.observe(doc.body, { childList: true, subtree: true })
+  return () => { for (const [k, f] of on) doc.removeEventListener(k, f, true); window.removeEventListener('blur', forget); seen.disconnect(); clearTimeout(timer) }
+}

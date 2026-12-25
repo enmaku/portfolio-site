@@ -17,6 +17,8 @@ function apply() {
 function onKey(ev) {
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return
   const k = ev.key
+  // A button reached with Tab keeps its own Enter.
+  if (k === 'Enter' && ev.target.closest?.('button:focus-visible')) return
   if (/^[0-9]$/.test(k)) key(k)
   else if (k === 'Backspace') key('⌫')
   else if (k === 'Enter') apply()
@@ -28,15 +30,15 @@ watch(() => state.hpDialog, (open) => (open ? window.addEventListener('keydown',
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
 </script>
 <template>
-  <q-dialog v-model="state.hpDialog" @hide="entry = ''">
+  <q-dialog aria-label="Hit points" v-model="state.hpDialog" @hide="entry = ''">
     <q-card class="tt-dialog-card" style="width:340px">
       <q-card-section>
-        <div class="row items-baseline"><div class="cc-label col">Hit points · {{ whoName(state.hpWho) }}</div><q-btn flat dense no-caps size="sm" label="Max HP breakdown" @click="state.hpDialog = false; inspect(state.hpWho === 'self' ? 'hp' : `pet:${state.hpWho}:hp`)" /></div>
+        <div class="row items-baseline"><div class="cc-label col">Hit points · {{ whoName(state.hpWho) }}</div><q-btn flat dense no-caps size="sm" style="min-height:24px" label="Max HP breakdown" @click="state.hpDialog = false; inspect(state.hpWho === 'self' ? 'hp' : `pet:${state.hpWho}:hp`)" /></div>
         <div class="text-h5 q-mb-sm">{{ hp.cur }} / {{ hp.max }}<span v-if="hp.temp" class="text-info"> +{{ hp.temp }} temp</span></div>
-        <q-btn-toggle v-model="mode" no-caps unelevated spread toggle-color="primary" color="dark" :options="[{ label: 'Damage', value: 'damage' }, { label: 'Heal', value: 'heal' }, { label: 'Temp HP', value: 'temp' }]" />
-        <div class="text-h3 text-center q-my-sm" style="min-height:56px">{{ entry || '0' }}</div>
+        <q-btn-toggle v-model="mode" role="group" aria-label="What to apply" no-caps unelevated spread toggle-color="primary" color="dark" :options="[{ label: 'Damage', value: 'damage' }, { label: 'Heal', value: 'heal' }, { label: 'Temp HP', value: 'temp' }]" />
+        <div class="text-h3 text-center q-my-sm" style="min-height:56px" role="status">{{ entry || '0' }}</div>
         <div class="row q-col-gutter-xs">
-          <div v-for="k in ['1','2','3','4','5','6','7','8','9','⌫','0']" :key="k" class="col-4"><q-btn class="full-width cc-key" unelevated :label="k" @click="key(k)" /></div>
+          <div v-for="k in ['1','2','3','4','5','6','7','8','9','⌫','0']" :key="k" class="col-4"><q-btn class="full-width cc-key" unelevated :label="k" :aria-label="k === '⌫' ? 'Backspace' : k" @click="key(k)" /></div>
           <div class="col-4"><q-btn class="full-width cc-key" unelevated color="primary" label="Apply" @click="apply" /></div>
         </div>
         <div class="text-caption text-grey-5 q-mt-sm">Damage hits temp HP first. Temp HP does not stack: highest wins. Keyboard: digits, Backspace, Enter to apply, D / H / T to switch mode.</div>

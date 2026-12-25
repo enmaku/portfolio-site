@@ -4,11 +4,18 @@ import { startGearSync } from '../gear/gear.js'
 import { startBookSync } from '../plan/choices.js'
 import { startDormWatch } from '../runes/dorm.js'
 import { startCycleClock } from '../conditions/cycleClock.js'
-import { startSaveRetry } from '../account/account.js'
+import { startAccount, startSaveRetry } from '../account/account.js'
+import { startFocusReturn } from '../a11y/focusReturn.js'
 import { startReadOnly } from '../viewerLink/view.js'
+
+/** The body class that keeps the editor's text colours and focus ring (editor.css) in the editor, dialogs and menus included. */
+function startEditorLook() {
+  document.body.classList.add('cc-editor')
+  return () => document.body.classList.remove('cc-editor')
+}
 
 /** Start them all, before the first character loads. Returns the function that stops them. */
 export function startWatchers() {
-  const stops = [startGearSync(), startBookSync(), startDormWatch(), startCycleClock(), startSaveRetry(), startReadOnly()]
+  const stops = [startGearSync(), startBookSync(), startDormWatch(), startCycleClock(), startSaveRetry(), startAccount(), startReadOnly(), startFocusReturn(), startEditorLook()]
   return () => { for (const stop of stops) stop() }
 }
