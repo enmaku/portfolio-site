@@ -98,3 +98,21 @@ test('a blank character starts at level 1 with nothing chosen', () => {
   assert.equal(slotStatus(slotById('ancestry')), 'todo')
   assert.equal(slotText(slotById('ancestry')) || '', '')
 })
+
+test('undo, redo and revert wait until a walk is finished', () => {
+  setPick(slotById('ancestry-5'), 'Clever Improviser')
+  const walk = startWalk()
+  clearSlot(slotById('general-3'))
+  commit('Gold +10')
+  state.money.gp += 10
+  const gp = state.money.gp
+  undo(); redo(); revertTo(0)
+  assert.ok(!slotById('general-3').value)
+  assert.equal(state.money.gp, gp)
+  walk.finish()
+  assert.equal(state.history.length, 2)
+  undo()
+  assert.equal(slotById('general-3').value, 'Toughness')
+  assert.equal(state.money.gp, gp - 10)
+  assert.equal(slotById('ancestry-5').value, 'Clever Improviser')
+})
