@@ -585,15 +585,22 @@ Code in `../import-prototype/`. `?imp=A|C` still shows the rejected takes (dialo
   (the default), Keep mine or Use backup's, and it asks whether to restore to this browser or the cloud.
 - **Unsupported is blue everywhere** (it was yellow on some gear and casters). Yellow means something needs the user.
 
-## Export, viewer link and backup (#699, under review)
+## Export, viewer link and backup (decided, #699: take A, the export dialog)
 
-Code in `../export-prototype/`. `?exp=A|B|C`, or the floating bar (arrow keys too); `?impdemo=1` brings the import bar back. The files are stubs, and
-the lists of what Pathbuilder can't hold are canned per character, plus the open character's real house rules, dormant picks and Initiative modifier.
+Code in `../export-prototype/`. `?exp=B|C` still shows the rejected takes (B submenus that act at once, losses in a toast, backup by ticking
+rows; C one side panel for the link, both files and a backup checklist). `?impdemo=1` brings the import bar back. The files are stubs, and the lists
+of losses are canned per character, plus the open character's real house rules, dormant picks and Initiative modifier.
 
-- **A, Export dialog:** Export… asks for the format and lists what is left out or simplified before you export; Viewer link… is its own dialog;
-  Back up all characters is pinned under the folders.
-- **B, Straight from the menu:** submenus download or copy at once; a toast says what was left out, with Show; ticking rows exports a backup.
-- **C, Side panel:** Share and export… opens one panel with the link and both files; Back up opens the same panel with a checklist.
+- **Export…** in a Library row's menu opens a dialog: **CritCrafter file** (the default, `<name>.critcrafter.json`) or **Pathbuilder JSON**
+  (`<name>.pathbuilder.json`). Export is only in the Library, not in the editor.
+- **What Pathbuilder can't hold** is listed in the dialog before exporting, under two headings: **Left out** (not in the file at all, with the
+  red PB pill) and **Simplified** (in the file with less detail). The format row shows the count. With nothing lost, it says everything fits.
+- **Export uses the last saved version**, as the viewer link does.
+- **Viewer link…** (row menu and the save button's menu) is its own dialog: the link, Copy link, Open, and **New link…**, which asks first because
+  the old link stops working. A browser character is offered Move to cloud (signing in first), then sees its link; a never-saved one is offered Save….
+- **Back up all characters** is pinned under the folder list, with the download icon (owner: a cloud icon reads as an upload). It always holds every
+  character, in one file with their folders; restoring picks which ones. Signed out, it asks first: Cancel, back up only the browser's, or Sign in.
+- Table state is in none of these files.
 
 ## Still open (not decided by this prototype)
 

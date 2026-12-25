@@ -1,5 +1,5 @@
 // PROTOTYPE, THROWAWAY (#699, map #639): getting a character out. The CritCrafter file, the Pathbuilder JSON, the viewer link, and a backup.
-// Three takes on the editor route, ?exp=A|B|C. They disagree on where export lives and when you learn what Pathbuilder's format can't hold.
+// Decided: take A. ?exp=B|C still shows the rejected takes. They disagree on where export lives and when you learn what Pathbuilder's format can't hold.
 // A: one Export dialog with a format choice; a separate Viewer link dialog; Back up all is a button under the folders.
 // B: submenus that act at once, the losses in a toast afterwards; a backup is made by ticking rows in the table.
 // C: one side panel per character with the link and both files; the same panel, with a checklist, makes a backup.

@@ -76,7 +76,7 @@ import ReportA from '../../features/critcrafter/import-prototype/ReportA.vue'
 import ReportC from '../../features/critcrafter/import-prototype/ReportC.vue'
 import ImpConfirm from '../../features/critcrafter/import-prototype/ImpConfirm.vue'
 import RestoreDialog from '../../features/critcrafter/import-prototype/RestoreDialog.vue'
-// #699 export, viewer link and backup: ?exp=A|B|C, switched from the floating bar or with the arrow keys. ?impdemo=1 brings the import bar back.
+// #699 export, viewer link and backup: take A is decided; ?exp=B|C shows the rejected takes. ?impdemo=1 brings the import bar back.
 import ImpSwitcher from '../../features/critcrafter/import-prototype/ImpSwitcher.vue'
 import { exp, TAKES as EXPV } from '../../features/critcrafter/export-prototype/exp.js'
 import ExpDialogs from '../../features/critcrafter/export-prototype/ExpDialogs.vue'
