@@ -1,0 +1,79 @@
+/* Only what Quasar has no component for. Everything else is Quasar. */
+.ep-num { min-width:34px; text-align:right; font-weight:600 }
+.ep-vitals { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.ep-hero { grid-column:1/-1; display:flex; gap:16px; align-items:center }
+.ep-hero { flex-wrap:wrap }
+/* #666 conditions */
+.ep-condbar { min-height: 40px; background: rgba(0,0,0,.18) }
+/* #666 condition pill (−| Name |+) */
+.ep-pill { border-radius:16px; overflow:hidden; color:#1b1b1b; min-height:28px; margin-right:6px; box-shadow:0 1px 2px rgba(0,0,0,.4) }
+.ep-pill button { background:none; border:0; color:inherit; font:inherit; cursor:pointer }
+.ep-pill__name { padding:0 10px; font-size:13px; white-space:nowrap }
+.ep-pill__name:hover, .ep-pill__step:hover:not(:disabled) { background:rgba(0,0,0,.12) }
+.ep-pill__step { width:28px; font-size:16px; font-weight:700; line-height:1; background:rgba(0,0,0,.1) !important }
+.ep-pill__step:first-child { border-right:1px solid rgba(0,0,0,.25) }
+.ep-pill__step:last-child { border-left:1px solid rgba(0,0,0,.25) }
+.ep-pill__step:disabled { opacity:.35; cursor:default }
+/* #666 condition effects, set inline by condFx.js */
+@keyframes ep-fx-pulse { 0%,100% { opacity:1 } 50% { opacity:.45 } }
+@media (prefers-reduced-motion: reduce) { [style*="ep-fx-"] { animation:none !important } }
+/* #663: the bolt glyph is narrow and reads smaller than the paw and sparkle at the same font size. */
+.ep-kind-bolt { transform: scale(1.25) }
+/* #664 level-up */
+.ep-fresh { background: rgba(255,179,0,.10) }
+.q-btn.ep-preboost { outline: 2px solid var(--q-positive) !important; outline-offset: 1px }
+.ep-unreached > *:not(.q-focus-helper) { opacity: .45 } /* #669: dim the contents, not the row, so a flash on the row stays at full strength */
+/* #664 rank circles (sheet and skill picker) */
+.ep-dot { --c:#616161; --t:#fff; display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:700; line-height:1; border:1px solid var(--c); background:var(--c); color:var(--t) }
+.ep-dot--2 { --c:#9c4a1a }
+.ep-dot--4 { --c:#d4600f }
+.ep-dot--6 { --c:#ff8000; --t:#1b1b1b }
+.ep-dot--8 { --c:#ffb521; --t:#1b1b1b }
+.ep-dot--off { background:transparent; border-color:rgba(142,141,139,.25); color:rgba(142,141,139,.45) }
+.ep-dot--can { background:transparent; border:1px dashed #fff; color:#ddd }
+.ep-dot--new { box-shadow:0 0 0 2px #1d1d1d, 0 0 0 4px #fff }
+.ep-ladder { display:grid; grid-template-columns:130px repeat(5, 28px); gap:4px; align-items:center }
+/* #664 speech-bubble arrow pointing back at the Level 1 button */
+.q-tooltip.ep-begin { overflow:visible !important }
+.ep-begin::before { content:''; position:absolute; right:100%; top:50%; margin-top:-8px; border:8px solid transparent; border-left:0; border-right-color:#ffa000 }
+/* #668 gear */
+
+/* #668: an item reached from the Gear tab flashes once */
+.ep-flash { animation: ep-flash 1.8s ease-out; }
+@keyframes ep-flash { 0%,30% { box-shadow: 0 0 0 2px var(--q-primary) inset; background-color: rgba(64,160,255,.22); } 100% { box-shadow: 0 0 0 2px transparent inset; background-color: transparent; } }
+.ep-drop { outline: 2px dashed var(--q-primary); outline-offset: -2px; }
+/* #668: a Gear row's ... menu shows on hover, on keyboard focus and while open */
+.ep-row-menu { opacity: 0; transition: opacity .15s; }
+.ep-hoverrow:hover .ep-row-menu, .ep-row-menu:focus-visible, .ep-row-menu--open { opacity: 1; }
+/* #668: the invest gem on a Gear row; invested glows blue */
+.ep-gem { color: rgba(255,255,255,.28); display: inline-flex; vertical-align: -2px; transition: color .2s, filter .2s; }
+.ep-gem:hover { color: rgba(255,255,255,.6); }
+.ep-gem--on, .ep-gem--on:hover { color: #4fc3f7; filter: drop-shadow(0 0 4px rgba(79,195,247,.9)) drop-shadow(0 0 9px rgba(79,195,247,.5)); }
+.ep-gem--over, .ep-gem--over:hover { color: var(--q-warning); filter: drop-shadow(0 0 4px rgba(242,192,55,.8)); }
+.ep-coin { width: 14px; height: 14px; border-radius: 50%; display: inline-block; margin-right: 3px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); flex: none; }
+.ep-coin-input { width: 40px; text-align: left; padding-left: 2px; -moz-appearance: textfield; }
+.ep-coin-input::-webkit-outer-spin-button, .ep-coin-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ep-coins .q-field__control, .ep-coins .q-field__native { min-height: 28px; height: 28px; }
+.ep-coins .q-field { border-bottom: 1px solid rgba(255,255,255,.18); margin-right: 3px; }
+.ep-coins .q-field--focused { border-bottom-color: var(--q-primary); }
+/* #668: an item that holds spells; amber glow while it is a source on the Spells tab */
+.ep-bolt { color: rgba(255,255,255,.28); display: inline-flex; vertical-align: -2px; transition: color .2s, filter .2s; }
+.ep-bolt--on { color: #ffca28; filter: drop-shadow(0 0 4px rgba(255,202,40,.85)) drop-shadow(0 0 9px rgba(255,202,40,.45)); }
+
+/* #668: a futhark rune (raido, U+16B1) stands in for an icon on rune actions; sized to match a 24px Material icon. */
+.ep-rune { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; font-size: 24px; line-height: 1; -webkit-text-stroke: 1.4px currentColor; font-family: 'Noto Sans Runic', 'Segoe UI Historic', 'Apple Symbols', sans-serif; }
+
+/* #669: a plan row owned by the row above it (a choice inside a feat, a granted slot), indented one step per level */
+.ep-nested { padding-left: calc(16px + 18px * var(--ep-depth, 1)) !important; }
+.ep-dormant > *:not(.q-focus-helper) { opacity: .5 } /* #675: a dormant pick (its variant rule is off) */
+/* #675: a rule that is off but still holds picks: one line through its header's icon and name */
+.ep-struck { position: relative; }
+.ep-struck::after { content: ''; position: absolute; left: -2px; right: -2px; top: 50%; border-top: 1.5px solid currentColor; }
+/* #675: a hairline between neighbouring plan rows so they do not blend; none under a level button or group header */
+.ep-plan .q-item + .q-item { border-top: 1px solid rgba(255, 255, 255, .08); }
+/* #675: a hair more vertical room for everything in the plan panel (rows, Needs attention lines, level buttons, group headers) */
+.q-drawer .q-item { padding-top: 5px; padding-bottom: 5px; }
+.ep-plan > .q-px-sm { padding-top: 10px !important; padding-bottom: 6px !important; }
+.ep-plan > .text-caption { padding-top: 6px !important; padding-bottom: 2px; }
+/* #675: the same hairline above a variant group header when a row sits above it */
+.ep-plan > .q-item + .text-caption { border-top: 1px solid rgba(255, 255, 255, .08); }
