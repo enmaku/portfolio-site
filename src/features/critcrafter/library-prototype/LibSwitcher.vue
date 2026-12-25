@@ -14,7 +14,7 @@ function fromViewer() {
     <div class="q-px-sm text-weight-bold">Library demo</div>
     <q-separator vertical class="q-mx-sm" />
     <q-btn-dropdown flat dense no-caps label="Data"><q-list dense>
-      <q-item v-for="[k, l] in [['empty', 'First visit (no characters)'], ['few', 'A few characters'], ['many', 'Forty characters']]" :key="k" v-close-popup clickable @click="setData(k); nav.home()"><q-item-section>{{ l }}</q-item-section></q-item>
+      <q-item v-for="[k, l] in [['empty', 'First visit (no characters)'], ['few', 'A few characters']]" :key="k" v-close-popup clickable @click="setData(k); nav.home()"><q-item-section>{{ l }}</q-item-section></q-item>
     </q-list></q-btn-dropdown>
     <q-btn flat dense no-caps :label="lib.signedIn ? 'Signed in' : 'Signed out'" :icon="lib.signedIn ? 'login' : 'logout'" :text-color="lib.signedIn ? 'teal-8' : 'grey-8'" @click="lib.signedIn = !lib.signedIn"><q-tooltip>Sign in or out (the sign-in screens are #697). Signed out, cloud characters are greyed with Sign in to open.</q-tooltip></q-btn>
     <q-btn flat dense no-caps label="Changed elsewhere" :text-color="lib.conflictNext ? 'deep-orange-8' : undefined" @click="lib.conflictNext = !lib.conflictNext"><q-tooltip>The open character's saved copy was changed in another tab or on another device: the next save asks Overwrite / Save as copy / Cancel</q-tooltip></q-btn>

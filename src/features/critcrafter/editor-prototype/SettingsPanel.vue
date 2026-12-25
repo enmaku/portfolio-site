@@ -6,6 +6,8 @@
 // for the user, not per character and not undo steps.
 import { state } from './store.js'
 import NoPbPill from './NoPbPill.vue'
+import OptionsList from '../account-prototype/OptionsList.vue'
+import { acct } from '../account-prototype/account.js'
 import { setAbp } from '../gear-prototype/gear.js'
 // #675: Free Archetype, Ancestry Paragon and Proficiency without level are live (variants-prototype/variants.js).
 import { vs, setRule, dormantTake, RULES as VR } from '../variants-prototype/variants.js'
@@ -64,17 +66,9 @@ const fromImport = (k) => (state.variantsFromImport || []).includes(k)
           </q-list>
         </q-card-section>
         <q-card-section class="q-pt-none">
-          <div class="cc-label">Editor options</div>
-          <div class="text-caption text-grey-5 q-mb-sm">For you, on every character.</div>
-          <q-list dark separator>
-            <q-item tag="label">
-              <q-item-section>
-                <q-item-label class="row items-center no-wrap">Attach spells to any item<NoPbPill /></q-item-label>
-                <q-item-label caption class="text-grey-5">Adds Attach spells to each item's … menu on the Gear tab, to turn any item into a staff or wand. Staves and wands from the rules, and items that already have spells attached, work either way.</q-item-label>
-              </q-item-section>
-              <q-item-section side top><q-toggle v-model="state.options.attachSpells" color="teal" /></q-item-section>
-            </q-item>
-          </q-list>
+          <!-- #697: editor options sit here in A; B and C keep them with the account. -->
+          <OptionsList v-if="acct.take === 'A'" />
+          <div v-else class="text-caption text-grey-5">Editor options are under Account.</div>
         </q-card-section>
       </q-scroll-area>
     </q-card>

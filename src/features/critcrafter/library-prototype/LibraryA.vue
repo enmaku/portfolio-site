@@ -17,8 +17,6 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
       <q-toolbar>
         <q-btn flat dense no-caps icon="arrow_back" label="CritCrafter" to="/projects/critcrafter" class="q-mr-sm"><q-tooltip>Back to the CritCrafter viewer</q-tooltip></q-btn>
         <q-toolbar-title class="text-subtitle1">Characters</q-toolbar-title>
-        <q-chip v-if="lib.signedIn" dense outline icon="cloud_done" label="Signed in" />
-        <q-btn v-else flat dense no-caps icon="login" label="Sign in" @click="lib.signedIn = true" />
       </q-toolbar>
     </q-header>
     <!-- Left panel: Saved filters and the Folders heading stay pinned; only the folder list scrolls (owner, #695). -->

@@ -24,30 +24,18 @@ const FEW = () => [
   entry({ name: 'Marisol of the Tides', cls: 'Druid', level: 12, ancestry: 'Elf', heritage: 'Seer Elf', edited: ago(40 * day), where: 'browser', folder: '', preset: 'import' }),
   entry({ name: 'Old Pathbuilder import', cls: 'Champion', level: 7, ancestry: 'Human', heritage: 'Versatile Heritage', edited: ago(120 * day), where: 'cloud', folder: 'Retired', preset: 'import', shareKey: key() }),
 ]
-const CLASSES = ['Alchemist', 'Barbarian', 'Bard', 'Champion', 'Cleric', 'Druid', 'Fighter', 'Investigator', 'Kineticist', 'Magus', 'Monk', 'Oracle', 'Psychic', 'Ranger', 'Rogue', 'Sorcerer', 'Summoner', 'Swashbuckler', 'Thaumaturge', 'Witch', 'Wizard']
-const ANC = [['Human', 'Skilled Human'], ['Elf', 'Ancient Elf'], ['Dwarf', 'Rock Dwarf'], ['Goblin', 'Charhide Goblin'], ['Orc', 'Hold-Scarred Orc'], ['Leshy', 'Gourd Leshy'], ['Kobold', 'Dragonscaled Kobold'], ['Halfling', 'Jinxed Halfling']]
-const NAMES = ['Aldric', 'Bex', 'Corwin', 'Dara', 'Elowen', 'Fenn', 'Gisla', 'Hob', 'Iska', 'Jorrin', 'Kael', 'Lio', 'Mott', 'Nyx', 'Oda', 'Perrin', 'Quill', 'Rook', 'Sable', 'Tamsin']
-const FOLDERS = ['Abomination Vaults', 'Sunday one-shots', 'Season of Ghosts', 'Retired', 'PFS', '', 'Strength of Thousands', 'Kingmaker',
-  'Outlaws of Alkenstar', 'Blood Lords', 'Agents of Edgewatch', 'Extinction Curse', 'Age of Ashes', 'Gatewalkers', 'Stolen Fate',
-  'Sky King\'s Tomb', 'Wardens of Wildwood', 'Curtain Call', 'Spore War', 'Triumph of the Tusk', 'Rusthenge', 'Malevolence',
-  'Beginner Box', 'Troubles in Otari', 'Night of the Gray Death', 'Test builds and theorycrafting', 'Characters for the new player at Thursday game night', '']
-// Folders with no characters yet (made with New folder).
-const EMPTY_FOLDERS = ['Fists of the Ruby Phoenix', 'Prey for Death', 'Seven Dooms for Sandpoint', 'Homebrew ideas']
-const MANY = () => [...FEW(), ...Array.from({ length: 60 }, (_, i) => {
-  const [a, h] = ANC[i % ANC.length]
-  return entry({ name: NAMES[i % NAMES.length] + ['', ' II', ' III'][Math.floor(i / NAMES.length) % 3], cls: CLASSES[(i * 5) % CLASSES.length], level: 1 + ((i * 5) % 20), ancestry: a, heritage: h, edited: ago((i + 1) * 2.3 * day), where: i % 3 ? 'browser' : 'cloud', folder: FOLDERS[i % FOLDERS.length], preset: ['import', 'levelup', 'new'][i % 3], shareKey: i % 3 ? null : key() })
-})]
 
 export const lib = reactive({
   variant: 'A',
   signedIn: true,
-  chars: MANY(), // owner: enough characters and folders to see scrolling; Data → A few characters for the short list
-  extraFolders: [...EMPTY_FOLDERS], // folders made with "New folder" that have no characters yet
+  chars: FEW(),
+  extraFolders: [], // folders made with "New folder" that have no characters yet
   // The open character: an entry id, or 'new' for one never saved (it lives only in the tab until the first Save).
   openId: null,
   draft: null, // the never-saved character's entry (name, preset) while openId === 'new'
   dirty: false, // unsaved changes (Autosave off, or never saved)
   saving: false,
+  saveFailed: false, // #697: the last cloud save failed (offline, or the cloud didn't answer); dirty stays on
   storageAsked: false,
   openTabs: [], // C: characters open as in-app tabs, in order (ids or 'new')
   dlg: null, // { kind, ...args } shared dialogs: firstSave, del, conflict, unsaved, folder, share, rename
@@ -57,8 +45,8 @@ export const lib = reactive({
 })
 
 export function setData(k) {
-  lib.chars = k === 'empty' ? [] : k === 'many' ? MANY() : FEW()
-  lib.extraFolders = k === 'many' ? [...EMPTY_FOLDERS] : []
+  lib.chars = k === 'empty' ? [] : FEW()
+  lib.extraFolders = []
 }
 
 export const current = computed(() => (lib.openId === 'new' ? lib.draft : lib.chars.find((c) => c.id === lib.openId) || null))
@@ -91,7 +79,7 @@ export const listed = computed(() => {
 })
 
 /* ---------- hooks set by the page: open a character in the editor, or leave it ---------- */
-export const nav = { open: () => {}, home: () => {}, notify: () => {}, meta: () => ({}), rename: () => {} }
+export const nav = { open: () => {}, home: () => {}, notify: () => {}, meta: () => ({}), rename: () => {}, cloudGate: () => true, cloudDown: () => false }
 
 /* ---------- actions ---------- */
 // Leaving the open character (close, switch, new) with unsaved changes asks first. Autosave on and already saved: no question.
@@ -101,8 +89,9 @@ export function guard(then) {
 }
 export function openChar(id) {
   const c = lib.chars.find((x) => x.id === id)
-  if (c && locked(c)) { lib.dlg = { kind: 'signin', then: () => openChar(id) }; return }
-  guard(() => { lib.dirty = false; nav.open(id) })
+  // #697: a cloud character needs sign-in and a connection, unless its tab is already open.
+  if (c && c.where === 'cloud' && !lib.openTabs.includes(id) && !nav.cloudGate(() => openChar(id), `Sign in to open “${c.name}”.`)) return
+  guard(() => { lib.dirty = false; lib.saveFailed = false; nav.open(id) })
 }
 // C: Home is a tab; leaving a character for it asks first in this prototype (the toy store can't keep a tab's edits).
 export function goHome() { guard(() => { lib.dirty = false; nav.home() }) }
@@ -122,6 +111,9 @@ export function save(opts = {}) {
   if (lib.saving) return
   if (lib.openId === 'new') { lib.dlg = { kind: 'firstSave' }; return }
   if (lib.conflictNext && !opts.force) { lib.conflictNext = false; lib.dlg = { kind: 'conflict' }; return }
+  // #697: a cloud save with no connection spins, then fails; the changes stay unsaved in the tab.
+  if (c.where === 'cloud' && nav.cloudDown()) { lib.saving = true; lib.dirty = true; setTimeout(() => { lib.saving = false; lib.saveFailed = true }, 900); return }
+  lib.saveFailed = false
   const m = nav.meta(); if (m.name) c.name = m.name; c.level = m.level
   lib.saving = true
   setTimeout(() => { lib.saving = false }, 1200)
@@ -130,6 +122,7 @@ export function save(opts = {}) {
 
 // First save: the user picks where it lives. Cloud needs sign-in (the sign-in screens are #697).
 export function firstSave(where, name) {
+  if (where === 'cloud' && !nav.cloudGate(() => firstSave(where, name), 'Sign in to save to the cloud.')) return
   const d = lib.draft
   const c = { ...d, id: uid(), where, name: name || 'Unnamed character', edited: Date.now(), shareKey: where === 'cloud' ? key() : null }
   c.level = nav.meta().level || c.level
@@ -160,10 +153,19 @@ export function saveAsCopy(id) {
   nav.notify(`Saved as “${c.name}”; you are now editing the copy`)
 }
 
+// #697: the way out of a failed cloud save. The copy lives in this browser; the cloud character keeps its last saved state.
+export function saveCopyInBrowser() {
+  const src = current.value; if (!src) return
+  const c = { ...src, id: uid(), name: src.name + ' (copy)', where: 'browser', shareKey: null, edited: Date.now() }
+  lib.chars.push(c); lib.dirty = false; lib.saveFailed = false
+  nav.open(c.id, { keep: true }); nav.rename(c.name)
+  nav.notify(`Saved “${c.name}” in this browser; you are now editing the copy`)
+}
+
 export function move(id, where) {
   const c = lib.chars.find((x) => x.id === id)
   if (!c) return
-  if (where === 'cloud' && !lib.signedIn) { lib.dlg = { kind: 'signin', then: () => move(id, where) }; return }
+  if (!nav.cloudGate(() => move(id, where), `Sign in to move “${c.name}” to the cloud.`)) return
   c.where = where
   c.shareKey = where === 'cloud' ? key() : null
   if (where === 'browser') askStorage()

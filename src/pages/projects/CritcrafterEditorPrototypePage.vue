@@ -55,13 +55,20 @@ import TransferDialog from '../../features/critcrafter/runes-prototype/TransferD
 import { rs } from '../../features/critcrafter/runes-prototype/runes.js'
 // #695 character library: take C is decided (a Library tab holding A's library page, plus one tab per open character).
 // ?lib=A|B still shows the rejected takes by URL; the floating bar keeps only the demo buttons. ?open=<id>|new is the open character (none: the library,
-// in A and C); opening a character sets ?char to its toy preset. ?libdata=empty|few|many picks the data set.
+// in A and C); opening a character sets ?char to its toy preset. ?libdata=empty|few picks the data set.
 import { lib, current, nav, setData, markChanged, save, newChar } from '../../features/critcrafter/library-prototype/library.js'
 import LibraryA from '../../features/critcrafter/library-prototype/LibraryA.vue'
 import LoadDialogB from '../../features/critcrafter/library-prototype/LoadDialogB.vue'
 import TabStripC from '../../features/critcrafter/library-prototype/TabStripC.vue'
 import LibDialogs from '../../features/critcrafter/library-prototype/LibDialogs.vue'
-import LibSwitcher from '../../features/critcrafter/library-prototype/LibSwitcher.vue'
+// #697 sign-in, account and cloud status: ?acct=A|B|C, ?user=out|google|email|unverified. Its bar replaces the library demo bar.
+import { acct, setUser } from '../../features/critcrafter/account-prototype/account.js'
+import TakeA from '../../features/critcrafter/account-prototype/TakeA.vue'
+import TakeB from '../../features/critcrafter/account-prototype/TakeB.vue'
+import TakeC from '../../features/critcrafter/account-prototype/TakeC.vue'
+import AcctDialogs from '../../features/critcrafter/account-prototype/AcctDialogs.vue'
+import SaveProblem from '../../features/critcrafter/account-prototype/SaveProblem.vue'
+import AcctSwitcher from '../../features/critcrafter/account-prototype/AcctSwitcher.vue'
 // #704 choosing dormant runes: take A (sockets and shelf) is decided. ?dorm=B|C|now still shows the rejected takes; ?demo=one|two|lose|abp
 // runs a set-up and shows this prototype's bar instead of the library demo bar.
 import { dorm, startAsking } from '../../features/critcrafter/dormancy-prototype/dorm.js'
@@ -73,6 +80,8 @@ const VAR = ['A', 'B', 'C', 'D']
 
 const route = useRoute(); const router = useRouter()
 const LIBV = ['A', 'B', 'C']
+watch(() => route.query.acct, (v) => { acct.take = ['A', 'B', 'C'].includes(v) ? v : 'A' }, { immediate: true })
+if (route.query.user) setUser(route.query.user)
 const libV = computed(() => (LIBV.includes(route.query.lib) ? route.query.lib : 'C'))
 const openQ = computed(() => route.query.open || '')
 let loading = false
@@ -204,16 +213,21 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
     <div v-if="route.query.swatches" class="col scroll"><CondSwatches /></div>
     <template v-else>
       <TabStripC v-if="libV === 'C'" />
+      <SaveProblem />
       <div class="col relative-position">
         <VariantA v-if="showEditor" :key="char + lvl + chV + varV + begins" />
         <!-- C (owner, #695): A's library page is the Library tab; HomeC.vue (the card home) is kept unmounted as the record. -->
         <LibraryA v-else-if="libV === 'A' || libV === 'C'" />
+        <TakeC v-if="acct.take === 'C'" />
       </div>
     </template>
     <LoadDialogB />
     <LibDialogs />
     <DormSwitcher v-if="route.query.demo" />
-    <LibSwitcher v-else />
+    <AcctSwitcher v-else />
+    <TakeA v-if="acct.take === 'A'" />
+    <TakeB v-if="acct.take === 'B'" />
+    <AcctDialogs />
     <DormNotice />
     <DormAsk v-if="dorm.ask" :key="JSON.stringify(dorm.ask)" />
     <StepDialog v-if="state.picking || state.petChoice" />

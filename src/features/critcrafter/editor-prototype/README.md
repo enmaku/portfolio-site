@@ -496,7 +496,7 @@ How a user lands in the editor and moves between characters, following the lifec
 ([#694](https://github.com/enmaku/portfolio-site/issues/694): explicit Save plus Autosave, each character in this browser or the
 cloud). Code in `../library-prototype/`; `SaveButton.vue` replaces `SyncChip` in the top bar. **Take C is the decision**
 (owner, 2026-12-24: "happy with the way C looks and feels"), and the page opens on it; `?lib=A|B` still shows the rejected
-takes by URL. `?libdata=empty|few|many` (default many); a small demo bar signs in and out, marks the open character as
+takes by URL. `?libdata=empty|few` (default few); a small demo bar signs in and out, marks the open character as
 changed elsewhere (the next save asks Overwrite / Save as copy / Cancel) and arrives from the viewer's Edit button.
 
 - **A, Library page:** the editor opens on a full-page list (folders and Saved filters on the left, a table with class
@@ -519,7 +519,7 @@ the row menu has **Export to disk** (downloads `<name>.critcrafter.json`; a stub
 swaps its count for a pencil (**Rename**) and a red trash can (**Delete folder**, confirmed; its characters move to No
 folder, none is deleted); names are unique, case ignored. Scrolling (owner): the library's action row (New character, imports, search, sort) stays
 pinned and only the table scrolls; the left panel has the **Saved** filters on top, then the Folders heading, both
-pinned, and only the folder list scrolls. The default data set has 31 folders and 67 characters to show it. The icons are SVGs from `@quasar/extras/material-symbols-outlined`, since the site's Material Icons font has
+pinned, and only the folder list scrolls. (The large data set that showed the scrolling was removed during #697.) The icons are SVGs from `@quasar/extras/material-symbols-outlined`, since the site's Material Icons font has
 no Save Clock.
 
 Shared by all three: the first-save dialog (name, then this browser or the cloud; cloud needs sign-in), Autosave as a

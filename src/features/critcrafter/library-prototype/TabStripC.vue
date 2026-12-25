@@ -2,8 +2,13 @@
 // PROTOTYPE (#695) take C: the in-app tab strip above everything. The Library tab (A's library page) is pinned; each open character is a tab with a
 // dot for unsaved changes and a ×. Only the selected tab's character is live (the toy store holds one character, so a
 // tab you leave keeps no unsaved edits in this prototype; the real one would keep each tab's state and undo).
+import AcctButton from '../account-prototype/AcctButton.vue' // #697
+import { acct } from '../account-prototype/account.js'
 import { lib, openChar, newChar, closeChar, goHome } from './library.js'
 const name = (id) => (id === 'new' ? lib.draft?.name || 'New character' : lib.chars.find((c) => c.id === id)?.name || '?')
+// #697 take C: the Account tab covers the page without closing the character under it.
+const page = () => acct.take === 'C' && acct.open
+const leavePage = () => { if (page()) acct.open = false }
 function closeTab(id) {
   if (id !== lib.openId) { lib.openTabs = lib.openTabs.filter((t) => t !== id); return }
   closeChar()
@@ -11,13 +16,14 @@ function closeTab(id) {
 </script>
 <template>
   <div class="row no-wrap items-end lp-tabs">
-    <div class="lp-tab row items-center no-wrap" :class="{ 'lp-tab--on': !lib.openId }" @click="lib.openId && goHome()"><q-icon name="local_library" size="18px" class="q-mr-xs" />Library</div>
-    <div v-for="t in lib.openTabs" :key="t" class="lp-tab row items-center no-wrap" :class="{ 'lp-tab--on': t === lib.openId }" @click="t !== lib.openId && openChar(t)">
+    <div class="lp-tab row items-center no-wrap" :class="{ 'lp-tab--on': !lib.openId && !page() }" @click="leavePage(); lib.openId && goHome()"><q-icon name="local_library" size="18px" class="q-mr-xs" />Library</div>
+    <div v-for="t in lib.openTabs" :key="t" class="lp-tab row items-center no-wrap" :class="{ 'lp-tab--on': t === lib.openId && !page() }" @click="leavePage(); t !== lib.openId && openChar(t)">
       <span class="ellipsis" style="max-width:180px">{{ name(t) }}</span>
       <span v-if="t === lib.openId && lib.dirty" class="lp-dot q-ml-xs"><q-tooltip>Unsaved changes</q-tooltip></span>
       <q-btn flat round dense size="xs" icon="close" class="q-ml-xs" @click.stop="closeTab(t)"><q-tooltip>Close</q-tooltip></q-btn>
     </div>
-    <q-btn flat round dense size="sm" icon="add" class="q-ml-xs q-mb-xs" @click="newChar()"><q-tooltip>New character</q-tooltip></q-btn>
+    <q-btn flat round dense size="sm" icon="add" class="q-ml-xs q-mb-xs" @click="leavePage(); newChar()"><q-tooltip>New character</q-tooltip></q-btn>
+    <AcctButton />
   </div>
 </template>
 <style scoped>

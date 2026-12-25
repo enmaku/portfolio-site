@@ -3,7 +3,7 @@
 // the Overwrite / Save as copy / Cancel conflict (#694 item 7), delete (final), move to folder, viewer link, sign-in stand-in.
 import { ref, computed, watch } from 'vue'
 import { useQuasar } from 'quasar'
-import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, move, viewerUrl, folderTaken, createFolder, renameFolder, deleteFolder } from './library.js'
+import { lib, nav, current, folders, firstSave, save, saveAsCopy, del, setFolder, move, viewerUrl, folderTaken, createFolder, renameFolder, deleteFolder } from './library.js'
 import { charName } from '../choices-prototype/choices.js'
 const $q = useQuasar()
 const kind = computed(() => lib.dlg?.kind)
@@ -20,8 +20,8 @@ function leave(saveFirst) {
   if (saveFirst) save()
   lib.dlg = null; lib.dirty = false; then()
 }
-function signIn() { lib.signedIn = true; const t = lib.dlg?.then; lib.dlg = null; if (t) t() }
-function moveThenShare(id) { move(id, 'cloud'); if (lib.dlg?.kind !== 'signin') lib.dlg = { kind: 'share', id } }
+// #697: signing in first (when needed) and then showing the link.
+function moveThenShare(id) { lib.dlg = null; const go = () => { move(id, 'cloud'); lib.dlg = { kind: 'share', id } }; if (nav.cloudGate(go, 'Sign in to share a viewer link.')) go() }
 function copyLink() { $q.notify({ message: 'Viewer link copied (prototype)', timeout: 1200 }) }
 </script>
 <template>
@@ -37,10 +37,9 @@ function copyLink() { $q.notify({ message: 'Viewer link copied (prototype)', tim
             <q-item-section avatar><q-icon name="computer" /></q-item-section>
             <q-item-section><q-item-label>Save in this browser</q-item-label><q-item-label caption>Only on this device. Clearing this browser's site data deletes it.</q-item-label></q-item-section>
           </q-item>
-          <q-item clickable :disable="!lib.signedIn" @click="firstSave('cloud', name)">
+          <q-item clickable @click="firstSave('cloud', name)">
             <q-item-section avatar><q-icon name="cloud" /></q-item-section>
             <q-item-section><q-item-label>Save to cloud</q-item-label><q-item-label caption>{{ lib.signedIn ? 'On every device you sign in on, with a viewer link to share.' : 'Sign in to save to the cloud.' }}</q-item-label></q-item-section>
-            <q-item-section v-if="!lib.signedIn" side><q-btn dense flat no-caps color="primary" label="Sign in" @click.stop="lib.signedIn = true" /></q-item-section>
           </q-item>
         </q-list>
       </q-card-section>
@@ -143,12 +142,4 @@ function copyLink() { $q.notify({ message: 'Viewer link copied (prototype)', tim
     </q-card>
   </q-dialog>
 
-  <!-- Sign-in stand-in (the sign-in screens are #697) -->
-  <q-dialog :model-value="kind === 'signin'" @update:model-value="close">
-    <q-card class="tt-dialog-card" style="width:400px">
-      <q-card-section class="text-h6">Sign in to use the cloud</q-card-section>
-      <q-card-section class="q-pt-none text-grey-5">Prototype stand-in: the sign-in screens are their own ticket (#697).</q-card-section>
-      <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /><q-btn unelevated no-caps color="primary" icon="login" label="Sign in" @click="signIn" /></q-card-actions>
-    </q-card>
-  </q-dialog>
 </template>

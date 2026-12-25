@@ -1,6 +1,6 @@
 <script setup>
 // PROTOTYPE (#695). First visit: no characters anywhere. Shared by the library page (A), the load dialog (B) and home (C).
-import { lib, newChar, importChar, importFromDisk } from './library.js'
+import { lib, nav, newChar, importChar, importFromDisk } from './library.js'
 defineProps({ compact: Boolean })
 </script>
 <template>
@@ -13,6 +13,6 @@ defineProps({ compact: Boolean })
       <q-btn outline no-caps size="lg" icon="file_upload" label="Import from disk" @click="importFromDisk" />
       <q-btn outline no-caps size="lg" icon="upload_file" label="Import from Pathbuilder" @click="importChar" />
     </div>
-    <div v-if="!lib.signedIn && !compact" class="q-mt-lg text-grey-5">Saved characters in the cloud before? <q-btn flat dense no-caps color="primary" label="Sign in" @click="lib.signedIn = true" /> to see them.</div>
+    <div v-if="!lib.signedIn && !compact" class="q-mt-lg text-grey-5">Saved characters in the cloud before? <q-btn flat dense no-caps color="primary" label="Sign in" @click="nav.askSignIn()" /> to see them.</div>
   </div>
 </template>
