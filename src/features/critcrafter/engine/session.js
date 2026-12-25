@@ -1,0 +1,99 @@
+// An open character: the present, its history, and what is derived from it.
+import { ACTIONS } from './actions/index.js'
+import { View } from './view.js'
+
+const BAD = new Set(['unmet', 'unchecked', 'orphan-empty'])
+const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b)
+
+export class Session {
+  #book; #views = new WeakMap(); #walk = null
+  #present; #past = []; #future = []
+
+  constructor(book, character) { this.#book = book; this.#present = character }
+
+  /** The character as it is: { level, sheet, plan, slot(id), choice(id) }. */
+  get view() { return this.#viewOf(this.#present) }
+  #viewOf(character) {
+    if (!this.#views.has(character)) this.#views.set(character, new View(character, this.#book))
+    return this.#views.get(character)
+  }
+
+  #run(character, action) {
+    const act = ACTIONS[action.type]
+    if (!act) throw new Error(`No action "${action.type}"`)
+    const next = act(character, action, this.#viewOf(character))
+    return same(next.character, character) ? { character, label: '' } : next
+  }
+
+  /** The character as these actions would leave it. Nothing is kept. */
+  draft(...actions) {
+    let c = this.#present
+    for (const a of actions) c = this.#run(c, a).character
+    return this.#viewOf(c)
+  }
+
+  /**
+   * Do an action. One that changes nothing adds no history entry.
+   * @returns {{ changed: boolean, label: string, flagged: string[], removed: string[] }} `flagged`: slots now in trouble that weren't;
+   *   `removed`: slots that are gone.
+   */
+  apply(action) {
+    const { character, label } = this.#run(this.#present, action)
+    if (character === this.#present) return { changed: false, label: '', flagged: [], removed: [] }
+    const before = this.view.plan
+    if (this.#walk) this.#walk.labels.push(label)
+    else { this.#past.push({ label, character: this.#present }); this.#future = [] }
+    this.#present = character
+    const was = new Map(before.map((s) => [s.id, s.status]))
+    const now = new Map(this.view.plan.map((s) => [s.id, s.status]))
+    return {
+      changed: true, label, flagged: [...now].filter(([id, st]) => BAD.has(st) && !BAD.has(was.get(id))).map(([id]) => id), removed: [...was.keys()].filter((id) => !now.has(id)),
+    }
+  }
+
+  /** Labels of what was done, oldest first, and of what can be redone, next first. */
+  get history() { return this.#past.map((x) => x.label) }
+  get future() { return this.#future.map((x) => x.label).reverse() }
+
+  undo() {
+    const last = this.#past.pop()
+    if (!last) return false
+    this.#future.push({ label: last.label, character: this.#present })
+    this.#present = last.character
+    return true
+  }
+  redo() {
+    const next = this.#future.pop()
+    if (!next) return false
+    this.#past.push({ label: next.label, character: this.#present })
+    this.#present = next.character
+    return true
+  }
+  /** Go back to how it was before history entry `index` was done; the rest can be redone. */
+  revertTo(index) { while (this.#past.length > Math.max(0, index)) this.undo() }
+
+  /**
+   * Several actions as one history entry (the step dialog's walk through a level).
+   * @returns {{ step(): void, cancel(): void, finish(): { changed: boolean, label: string } }} `step` starts the next step; `cancel` drops the
+   *   current step only; `finish` closes the walk, as the one action or as "3 choices".
+   */
+  walk() {
+    if (this.#walk) throw new Error('A walk is already open')
+    const start = this.#present
+    const walk = this.#walk = { labels: [] }
+    let entered = { character: start, labels: 0 }
+    return {
+      step: () => { entered = { character: this.#present, labels: walk.labels.length } },
+      cancel: () => { this.#present = entered.character; walk.labels.length = entered.labels },
+      finish: () => {
+        if (this.#walk !== walk) return { changed: false, label: '' }
+        this.#walk = null
+        const n = walk.labels.length
+        if (!n || same(this.#present, start)) { this.#present = start; return { changed: false, label: '' } }
+        const label = n === 1 ? walk.labels[0] : `${n} choices`
+        this.#past.push({ label, character: start }); this.#future = []
+        return { changed: true, label }
+      },
+    }
+  }
+}

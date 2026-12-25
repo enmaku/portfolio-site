@@ -1,0 +1,50 @@
+// Reading a character: the sheet, the plan and what a picker shows. Worked out when asked for, and once per character.
+import { Build } from './build/build.js'
+import { KINDS } from './build/kinds/index.js'
+import { knownLanguages } from './build/kinds/languages.js'
+import { statsOf } from './numbers/stats/index.js'
+import { answerOf, withSlot, splitChoice } from './character.js'
+import { planOf } from './plan.js'
+
+export class View {
+  #sheet; #plan; #build
+  constructor(character, book) { this.character = character; this.book = book }
+
+  /** @internal The actions read it; the interface and tests use the getters below. */
+  get build() { return (this.#build ??= new Build(this.character, this.book)) }
+  get level() { return this.character.level }
+
+  /** Every number and fact of the character at its level. */
+  get sheet() {
+    if (this.#sheet) return this.#sheet
+    const { build, level, character } = this
+    const actor = build.at(level)
+    const { proficiencies } = actor.data.system
+    const ranks = (group) => Object.fromEntries(Object.entries(group).map(([k, v]) => [k, v.rank]))
+    return (this.#sheet = {
+      level, name: character.name,
+      attributes: Object.fromEntries(Object.entries(actor.attributes).map(([k, a]) => [k, { label: a.label, modifier: a.modifier, partial: a.partial, from: a.from }])),
+      keyAttribute: actor.data.system.keyAttribute || null,
+      stats: statsOf(build, actor, character),
+      size: actor.size || null, traits: [...actor.traits].sort(), languages: knownLanguages(build, level),
+      proficiencies: { attacks: ranks(proficiencies.attacks), defenses: ranks(proficiencies.defenses), spellcasting: proficiencies.spellcasting.rank },
+      entries: build.inPlay(level).map((e) => ({ entry: e.entry, level: e.level, slot: e.home, from: e.parent?.entry.name || null, choices: Object.values(e.labels) })),
+      unmodelled: [...build.unmodelled, ...actor.skipped].map((x) => ({ id: x.entry.id, name: x.entry.name, key: x.key })),
+    })
+  }
+
+  /** @returns {import('./plan.js').PlanSlot[]} */
+  get plan() { return (this.#plan ??= planOf(this.build)) }
+  slot(id) { return this.plan.find((s) => s.id === id) || null }
+
+  /** What a slot offers, with the reason beside each option that doesn't fit. The shape depends on the kind: see build/kinds. */
+  choice(id) {
+    const { build } = this
+    const slot = build.bySlot.get(id)
+    if (!slot) return null
+    const value = answerOf(this.character, id)
+    const kind = KINDS[slot.kind]
+    const without = splitChoice(id) || !this.character.slots[id] ? build : new Build(withSlot(this.character, id, null), this.book)
+    return { ...kind.choice({ build, slot, value, without }), filled: kind.filled({ build, slot, value }) }
+  }
+}

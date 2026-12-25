@@ -1,0 +1,33 @@
+// { type: 'choose', slot, value }: answer a slot, or clear it with null. The value's shape is the slot kind's (build/kinds).
+import { KINDS } from '../build/kinds/index.js'
+import { splitChoice, withSlot, refOf } from '../character.js'
+import { prune } from './prune.js'
+
+export default function choose(character, { slot: id, value }, view) {
+  const slot = view.build.bySlot.get(id)
+  if (!slot) throw new Error(`No slot "${id}" to choose for`)
+  const kind = KINDS[slot.kind]
+  const next = kind.store(value, { build: view.build, slot })
+  const text = next === undefined ? 'cleared' : kind.text({ build: view.build, slot, value: next }) || 'cleared'
+  const label = `${slot.label}${slot.level > 1 ? ` (level ${slot.level})` : ''}: ${text}`
+  return { character: prune(put(character, slot, next), view.book), label }
+}
+
+function put(character, slot, value) {
+  const inner = splitChoice(slot.id)
+  if (!inner) {
+    return withSlot(character, slot.id, value === undefined ? null
+      : { level: slot.level, kind: slot.kind, value, ...(slot.grantedBy ? { grantedBy: slot.grantedBy } : {}), ...(slot.kind === 'feat' ? { label: slot.label, category: slot.category } : {}) })
+  }
+  // Inside an entry: kept with the entry. One that wasn't picked (a class feature) gets a record to hold the answer.
+  const ref = refOf(character, inner.home) || { id: slot.inst.entry.id, name: slot.inst.entry.name }
+  const selections = { ...ref.selections }
+  if (value === undefined) delete selections[inner.flag]
+  else selections[inner.flag] = value
+  const { selections: _, ...bare } = ref
+  const kept = Object.keys(selections).length ? { ...bare, selections } : bare
+  const stored = character.slots[inner.home] || { level: slot.level, kind: 'pick', granted: true }
+  if (stored.granted && !kept.selections) return withSlot(character, inner.home, null)
+  const { acknowledged, imported, ...rest } = stored
+  return withSlot(character, inner.home, { ...rest, value: kept })
+}

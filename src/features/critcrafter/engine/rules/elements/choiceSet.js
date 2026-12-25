@@ -1,0 +1,102 @@
+// A choice inside an entry. When the entry also grants what is chosen (a class feature's options, General Training's
+// feat), the choice is a slot of its own that holds the granted entry: "granted:<home>". Any other answer is kept in the
+// home entry's `selections`, and its step in the plan is "<home>#<flag>".
+import { injectPredicate, injection } from '../inject.js'
+import { test } from '../predicate.js'
+import { getPath, setPath } from '../paths.js'
+import { optionLabel, words, SKILLS, skillName, isLore } from '../../text/labels.js'
+import { choiceId, refOf } from '../../character.js'
+import { PHASE } from '../../build/levels.js'
+
+const camel = (s) => { const w = s.split(/[^A-Za-z0-9]+/).filter(Boolean); return w.map((x, i) => (i ? x[0].toUpperCase() + x.slice(1) : x[0].toLowerCase() + x.slice(1))).join('') }
+const flagOf = (rule, entry) => (rule.flag ? camel(rule.flag) : camel(entry.id.split(':')[1]))
+const mentions = (value, flag) => typeof value === 'string' && value.includes(`rulesSelections.${flag}}`)
+
+// Choices Foundry names instead of listing: { list(build), custom } by name.
+const CONFIG = {
+  skills: { list: (build) => [...Object.keys(SKILLS), ...Object.keys(build.at(build.level).skills).filter(isLore)].map((id) => ({ value: id, label: skillName(id) })), skills: true },
+  saves: { list: () => ['fortitude', 'reflex', 'will'].map((id) => ({ value: id, label: words(id) })) },
+  specificLore: { list: (build) => build.book.lores.map((id) => ({ value: id, label: skillName(id) })), custom: 'lore' },
+}
+
+/** Every option (or only the one that is entry `only`) as { value, label, predicate, entry? }, or null when the engine can't list them (owned items, weapon groups…). */
+function listOptions(build, inst, rule, only) {
+  const c = rule.choices
+  if (typeof c === 'string') {
+    if (CONFIG[c]) return CONFIG[c].list(build)
+    const v = getPath(build.at(build.level).data, c)
+    const list = Array.isArray(v) ? v : v && typeof v === 'object' ? Object.values(v) : null
+    return list && list.map((x) => (x && typeof x === 'object' ? x : { value: x, label: optionLabel(null, x) }))
+  }
+  if (Array.isArray(c)) return c.map((o) => { const entry = typeof o.value === 'string' ? build.book.get(o.value) : null; return { value: o.value, label: entry?.name || optionLabel(o.label, o.value), predicate: o.predicate, entry } })
+  if (c?.config) return CONFIG[c.config]?.list(build).map((o) => ({ ...o, predicate: c.predicate })) ?? null
+  if (c?.filter) {
+    const pool = build.book.ofType(c.itemType)?.filter((e) => !only || e === only)
+    if (!pool) return null
+    const filter = injectPredicate(c.filter, injection(build, inst))
+    const number = (t) => (t === 'parent:granter:level' ? inst.level : null)
+    return pool.filter((e) => { const o = build.book.itemOptions(e); return test(filter, build.options.with(o.set, (t) => number(t) ?? o.lookup(t))) === true })
+      .map((entry) => ({ value: c.slugsAsValues ? entry.id.split(':')[1] : entry.id, label: entry.name, entry }))
+  }
+  return null
+}
+const listable = (build, rule) => {
+  const c = rule.choices
+  if (typeof c === 'string') return !!CONFIG[c] || getPath(build.at(build.level).data, c) !== undefined
+  return Array.isArray(c) || (c?.config ? !!CONFIG[c.config] : !!c?.filter && !!build.book.ofType(c.itemType))
+}
+
+const atoms = (p) => (typeof p === 'string' ? [p] : Array.isArray(p) ? p.flatMap(atoms) : p && typeof p === 'object' ? Object.entries(p).flatMap(([k, v]) => (k === 'nor' || k === 'not' ? [] : atoms(v))) : [])
+/** What the choice asks for: { kind: 'feat' | 'pick', category } of the entries it grants. */
+function granted(rule) {
+  const c = rule.choices
+  const said = atoms(c?.filter || [])
+  if (Array.isArray(c) || said.some((s) => s.startsWith('item:tag:') || s === 'item:type:feature')) return { kind: 'pick', category: 'feature' }
+  if (c?.itemType && c.itemType !== 'feat') return { kind: 'pick', category: c.itemType }
+  const category = said.find((s) => s.startsWith('item:category:'))?.split(':')[2] || (said.includes('item:trait:general') ? 'general' : said.includes('item:trait:skill') ? 'skill' : said.includes('item:trait:archetype') ? 'archetype' : null)
+  return { kind: 'feat', category }
+}
+
+export default {
+  walk({ build, inst, rule }) {
+    const { entry, home } = inst
+    const flag = flagOf(rule, entry)
+    const ctx = injection(build, inst)
+    if (test(injectPredicate(rule.predicate, ctx), build.options) !== true) return
+    const isGrant = (entry.system.rules || []).some((r) => r.key === 'GrantItem' && mentions(r.uuid, flag))
+    let value
+    if (inst.preset?.[flag] !== undefined) value = inst.preset[flag]
+    else if (!listable(build, rule)) { build.unmodelled.push({ entry, key: `ChoiceSet ${flag}` }); return }
+    else {
+      const level = build.level
+      // The options are listed when a picker opens, with the character as it is then (see build/kinds).
+      const options = (only) => listOptions(build, inst, rule, only).map((o) => ({ ...o, predicate: injectPredicate(o.predicate, { ...ctx, choice: { value: o.value } }) }))
+      if (isGrant) {
+        const many = entry.system.rules.filter((r) => r.key === 'GrantItem' && /rulesSelections\./.test(r.uuid || '')).length > 1
+        const id = `granted:${home}${many ? ':' + flag : ''}`
+        value = refOf(build.character, id)?.id
+        ;(inst.grantSlots ??= {})[flag] = { id, entryId: value }
+        const what = granted(rule)
+        build.addSlot({ id, level, inst, ...what, phase: what.kind === 'feat' ? Math.max(inst.phase, PHASE.feats) : inst.phase, grantedBy: home, from: entry.name, options,
+          label: what.kind === 'feat' && what.category ? `${words(what.category)} feat` : label(entry, flag, rule) })
+      } else {
+        value = inst.selections[flag]
+        build.addSlot({ id: choiceId(home, flag), level, inst, kind: 'choice', phase: inst.phase, grantedBy: home, from: entry.name, options, custom: rule.allowCustom ? CONFIG[rule.choices.config]?.custom || 'text' : null,
+          ranks: rule.choices?.config === 'skills' || rule.choices === 'skills', label: label(entry, flag, rule) })
+      }
+    }
+    if (value === undefined || value === null) return
+    inst.selected[flag] = value
+    inst.labels[flag] = build.book.get(value)?.name || (typeof value === 'string' && (SKILLS[value] || isLore(value)) ? skillName(value) : optionLabel(null, value))
+    const word = typeof value === 'string' ? build.book.get(value)?.id.split(':')[1] || value : value.slug
+    if (rule.rollOption && word) build.options.add(`${rule.rollOption}:${word}`)
+    if (rule.actorFlag) { setPath(build.flags, flag, value); build.changed() }
+  },
+}
+
+function label(entry, flag, rule) {
+  const own = words(flag)
+  if (['class', 'classFeature'].includes(entry.category)) return own
+  const what = rule.choices?.config === 'skills' || flag === 'skill' ? 'skill' : words(entry.id.split(':')[1]) === own ? 'choice' : own.toLowerCase()
+  return `${entry.name}: ${what}`
+}

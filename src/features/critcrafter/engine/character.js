@@ -1,0 +1,32 @@
+// The character as the engine holds it: the choices of the native format, nothing derived. Never changed in place: every
+// helper returns a new character, so an undo step is just the one before.
+//   slots: { [slotId]: { level, kind, value, acknowledged?, imported?, grantedBy? } }, only filled ones.
+//   A picked entry's value is a ref { id, name, selections? }; selections holds the choices inside it by flag.
+
+export const blankCharacter = () => ({ name: '', details: {}, level: 1, variants: {}, slots: {}, modifiers: [] })
+
+export const valueOf = (character, slotId) => character.slots[slotId]?.value
+export const refOf = (character, slotId) => {
+  const v = valueOf(character, slotId)
+  return v && !Array.isArray(v) && (v.id || v.unsupported) ? v : null
+}
+
+export function withSlot(character, slotId, stored) {
+  const slots = { ...character.slots }
+  if (stored) slots[slotId] = stored
+  else delete slots[slotId]
+  return { ...character, slots }
+}
+
+/** "class#fighterSkill" is the choice `fighterSkill` inside the entry kept in slot "class". */
+export const choiceId = (home, flag) => `${home}#${flag}`
+export function splitChoice(slotId) {
+  const at = slotId.indexOf('#')
+  return at < 0 ? null : { home: slotId.slice(0, at), flag: slotId.slice(at + 1) }
+}
+
+/** The stored answer of any slot id, choices inside an entry included. */
+export function answerOf(character, slotId) {
+  const inner = splitChoice(slotId)
+  return inner ? valueOf(character, inner.home)?.selections?.[inner.flag] : valueOf(character, slotId)
+}
