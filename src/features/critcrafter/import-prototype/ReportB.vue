@@ -1,6 +1,6 @@
 <script setup>
 // PROTOTYPE (#698) take B: no window. The report is a section at the top of the planner, like Needs attention: one line per row, a click
-// jumps and flashes, a check ticks it off. It goes away once everything is ticked or fixed, and comes back from Details.
+// opens the choice's or stat's dialog, a check ticks it off. It goes away once everything is ticked or fixed, and comes back from Details.
 import { ref, watch, computed } from 'vue'
 import { imp, items, left, tickable, GROUPS, inGroup, goTo, okAll, rep } from './imp.js'
 import DifferRow from './DifferRow.vue'

@@ -150,18 +150,12 @@ export function matchPb(i, on) {
   else if (had) state.overrides.push({ stat: i.label, delta: had })
 }
 export const usePb = (i) => matchPb(i, true)
+// A row opens what fixes or explains it: the choice's own dialog, the stat's detail dialog, or the tab that holds it. No scrolling.
 export function goTo(i) {
-  if (imp.take === 'C' && i.slot) { state.picking = i.slot; return }
-  imp.report = false
-  setTimeout(() => {
-    if (i.stat) { state.inspect = i.stat; return }
-    if (i.tab) { state.refTabReq = i.tab; return }
-    const el = document.querySelector(`[data-plan-row="${i.slot}"]`); if (!el) return
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' })
-    el.style.setProperty('--ep-flash-c', GROUPS[i.group].css)
-    el.classList.remove('ep-attn-flash'); void el.offsetWidth; el.classList.add('ep-attn-flash')
-    setTimeout(() => el.classList.remove('ep-attn-flash'), 1900)
-  }, 350)
+  if (imp.take !== 'C' || !i.slot) imp.report = false
+  if (i.stat) state.inspect = i.stat
+  else if (i.tab) state.refTabReq = i.tab
+  else state.picking = i.slot
 }
 
 /* ---------- restoring a backup ---------- */
