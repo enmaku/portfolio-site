@@ -9,8 +9,8 @@ import { attributesAt } from './attributes.js'
 import { keyAttributeOf } from '../build/boostGroups.js'
 
 const rank = (n = 0) => ({ rank: n })
-const ATTACKS = ['unarmed', 'simple', 'martial', 'advanced']
-const DEFENSES = ['unarmored', 'light', 'medium', 'heavy']
+export const ATTACKS = ['unarmed', 'simple', 'martial', 'advanced']
+export const DEFENSES = ['unarmored', 'light', 'medium', 'heavy']
 const SAVES = ['fortitude', 'reflex', 'will']
 
 /** Where a proficiency named by a class feature ("martial", "will", "fighter") is kept. */
@@ -93,6 +93,7 @@ export function computeActor(build, level, before, skip = null) {
     actor.raise('system.perception.rank', c.perception, inst)
     for (const [k, v] of Object.entries(c.savingThrows)) actor.raise(`system.saves.${k}.rank`, v, inst)
     for (const k of ATTACKS) actor.raise(`system.proficiencies.attacks.${k}.rank`, c.attacks[k] || 0, inst)
+    actor.raise('system.proficiencies.spellcasting.rank', c.spellcasting || 0, inst)
     for (const k of DEFENSES) actor.raise(`system.proficiencies.defenses.${k}.rank`, c.defenses[k] || 0, inst)
     // Every class is trained in its class DC (Player Core, "Class DC"); the class data doesn't say so.
     actor.raise(`system.proficiencies.classDCs.${classSlug}.rank`, 1, inst)

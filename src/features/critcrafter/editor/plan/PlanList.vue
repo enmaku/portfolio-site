@@ -3,7 +3,7 @@
 // #664: all 20 levels are always listed, unreached ones dimmed; a level header opens that level's choices; each
 // flagged row says why in one line; a row just added by a level-up is marked New.
 import { computed, onMounted, ref } from 'vue'
-import { state, slotText, petName, lv, statusOf } from '../store/index.js'
+import { state, slotText, slotById, petName, lv, statusOf, firstStep, LEVELS } from '../store/index.js'
 import { choicesFor, petIds, openChoice, ICON, iconTint, STATUS_ICON } from '../pets/pets.js'
 import { RULES, ruleOfSlot, rowTint, rowRule, deleteDormant } from './variants.js' // #675
 // #675: the dormant rows of a rule's group at one level (its slots and what they grant).
@@ -11,7 +11,6 @@ const groupRows = (s) => state.slots.filter((x) => x.level === s.level && rowRul
 import { ro } from '../viewerLink/view.js' // #709: levels and rows with nothing chosen are left out
 // #663: the planner also lists each pet's choices at their level.
 const petRows = () => petIds().flatMap((id) => choicesFor(id).filter((r) => r.kind !== 'name' && !r.sub))
-const levels = () => [...new Set([...state.slots.map((s) => s.level), ...petRows().map((r) => r.level)])].sort((a, b) => a - b)
 const openPet = (r) => openChoice(r.pet, r.key)
 const ICONS = { ok: 'check', acked: 'check', todo: 'radio_button_unchecked', unmet: 'warning', unchecked: 'help', unsupported: 'extension', dormant: 'bedtime' }
 const COLORS = { ok: 'positive', acked: 'grey-5', todo: 'grey-6', unmet: 'warning', unchecked: 'warning', unsupported: 'info', dormant: 'grey-6' }
@@ -22,20 +21,20 @@ function groupHead(s) {
   const prev = at[at.indexOf(s) - 1]
   return prev && ruleOfSlot(prev) === k ? null : RULES[k]
 }
-const visible = computed(() => (ro.value ? levels().filter((l) => rowsAt(l).length) : levels()))
+const visible = computed(() => (ro.value ? LEVELS.filter((l) => rowsAt(l).length) : LEVELS))
+// Most levels have no choices until there is a class: their button opens the class step.
+const empty = (l) => !rowsAt(l).length && !petRows().some((r) => r.level === l)
 const rowsAt = (l) => state.slots.filter((x) => x.level === l && (!ro.value || slotText(x)))
 const laidOut = ref(false) // a tooltip shown before the drawer settles lands on top of its button
 onMounted(() => setTimeout(() => { laidOut.value = true }, 500))
 const blank = computed(() => state.slots.every((s) => statusOf(s) === 'todo'))
 function openLevel(l) { if (ro.value) return; // at the first unfinished step; a finished (or blank) level opens at its beginning
-  const slots = state.slots.filter((x) => x.level === l)
   const pets = petRows().filter((x) => x.level === l)
-  const s = slots.find((x) => statusOf(x) === 'todo')
-  const r = !s && pets.find((x) => x.status === 'todo')
-  if (s) state.picking = s.id
+  const s = firstStep(l)
+  const r = pets.find((x) => x.status === 'todo') || (!s && pets[0])
+  if (s && (statusOf(s) === 'todo' || !r)) state.picking = s.id
   else if (r) openPet(r)
-  else if (slots[0]) state.picking = slots[0].id
-  else if (pets[0]) openPet(pets[0])
+  else state.picking = slotById('class').id
 }
 const byId = (id) => state.slots.find((s) => s.id === id)
 // #669: a row owned by another (a choice inside a feat, a slot a feat grants) is indented under its owner, one step per
@@ -76,7 +75,8 @@ import { vRoving } from '../a11y/roving.js'
   <q-list v-roving role="group" aria-label="Plan" dense class="ep-plan">
     <template v-for="lvl in visible" :key="lvl">
       <div class="q-px-sm q-pt-sm q-pb-xs">
-        <q-btn unelevated no-caps data-row class="full-width" :color="lvl > state.level ? 'grey-10' : 'primary'" :text-color="lvl === lv.fresh ? 'amber-5' : lvl > state.level ? 'grey-5' : 'white'" :icon-right="ro ? undefined : 'chevron_right'" :label="'Level ' + lvl" @click="openLevel(lvl)">
+        <q-btn unelevated no-caps data-row class="full-width" :color="lvl > state.level ? 'grey-10' : 'primary'" :text-color="lvl === lv.fresh ? 'amber-5' : lvl > state.level ? 'grey-5' : 'white'" :icon-right="ro ? undefined : 'chevron_right'" :label="'Level ' + lvl" :aria-label="empty(lvl) ? `Level ${lvl}: choose a class first` : undefined" @click="openLevel(lvl)">
+          <q-tooltip v-if="empty(lvl)">Choose a class first</q-tooltip>
           <q-badge v-if="lvl === lv.fresh" color="amber-8" text-color="black" floating label="New" />
           <q-tooltip v-if="lvl === 1 && laidOut && blank && !state.picking && !state.petChoice" :model-value="true" no-parent-event anchor="center right" self="center left" :offset="[12, 0]" class="ep-begin bg-amber-8 text-black text-body2 text-weight-bold">Click here to begin</q-tooltip>
         </q-btn>
