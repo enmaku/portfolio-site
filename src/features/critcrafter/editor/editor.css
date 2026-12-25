@@ -44,7 +44,7 @@
 .ep-drop { outline: 2px dashed var(--q-primary); outline-offset: -2px; }
 /* #668: a Gear row's ... menu shows on hover, on keyboard focus and while open */
 .ep-row-menu { opacity: 0; transition: opacity .15s; }
-.ep-hoverrow:hover .ep-row-menu, .ep-row-menu:focus-visible, .ep-row-menu--open { opacity: 1; }
+.ep-hoverrow:hover .ep-row-menu, .ep-hoverrow:has(:focus-visible) .ep-row-menu, .ep-row-menu:focus-visible, .ep-row-menu--open { opacity: 1; }
 /* #668: the invest gem on a Gear row; invested glows blue */
 .ep-gem { color: rgba(255,255,255,.28); display: inline-flex; vertical-align: -2px; transition: color .2s, filter .2s; }
 .ep-gem:hover { color: rgba(255,255,255,.6); }
@@ -77,3 +77,24 @@
 .ep-plan > .text-caption { padding-top: 6px !important; padding-bottom: 2px; }
 /* #675: the same hairline above a variant group header when a row sits above it */
 .ep-plan > .q-item + .text-caption { border-top: 1px solid rgba(255, 255, 255, .08); }
+
+/* #727 accessibility. Colours and focus are scoped to body.cc-editor (session/watchers.js), so the rest of the site keeps its own. */
+/* A button that looks like whatever it replaced. :where() weighs nothing, so any class on the element wins. */
+:where(.ep-plain) { background: none; border: 0; padding: 0; margin: 0; font: inherit; letter-spacing: inherit; text-align: left; text-transform: inherit; cursor: pointer; max-width: 100%; }
+:where(.ep-plain) { color: inherit; }
+/* Read out, not shown. */
+.ep-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Keyboard focus. A card or row reached through its HitButton wears the ring itself. */
+.cc-editor :is(button, a, input, [tabindex], .q-btn, .q-item, .q-chip, .q-tab):focus-visible { outline: 2px solid #90caf9; outline-offset: -2px; }
+.cc-editor :is(.q-field, .q-dialog__inner, .q-menu) :is(input, textarea):focus-visible, .cc-editor :is(.q-dialog__inner, .q-menu, .q-focus-helper):focus-visible { outline: none; }
+.cc-editor .ep-hit:focus-visible { outline: none; }
+.cc-editor .ep-hitcard:has(.ep-hit:focus-visible) { outline: 2px solid #90caf9; outline-offset: -2px; }
+.cc-editor .ep-pill button:focus-visible { outline-color: #000; }
+/* Text and icons in the site's slate, greys and red are too dark on the editor's surfaces. Filled buttons keep theirs. */
+.cc-editor { --ep-slate: #a9bcc4; --ep-grey: #9e9e9e; --ep-red: #ff6b6b; }
+.cc-editor .text-primary, .cc-editor .q-item--active:not(.text-white) { color: var(--ep-slate) !important; }
+.cc-editor .text-negative { color: var(--ep-red) !important; }
+.cc-editor :is(.text-grey-6, .text-grey-7) { color: var(--ep-grey) !important; }
+/* On the slate header bars. */
+.cc-editor .q-header .text-negative { color: #ffb4ab !important; }
+.cc-editor .q-header .text-grey-5 { color: #e0e0e0 !important; }

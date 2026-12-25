@@ -21,23 +21,24 @@ const look = computed(() => {
   return { icon: symOutlinedSave, color: undefined, tip: `Saved ${where.value}. Autosave is off.` }
 })
 function toggleAuto() { if (current.value && !isNew.value) current.value.autosave = !current.value.autosave }
+import { vRoving } from '../a11y/roving.js'
 </script>
 <template>
-  <q-btn-dropdown v-if="current" split outline dense :disable-main-btn="lib.saving" dropdown-icon="arrow_drop_down" class="q-ml-sm lp-savebtn" :class="{ 'lp-savebtn--failed': lib.saveFailed }" @click="save()">
+  <q-btn-dropdown v-if="current" split outline dense :disable-main-btn="lib.saving" dropdown-icon="arrow_drop_down" :aria-label="lib.saving ? 'Saving…' : `Save. ${look.tip}`" toggle-aria-label="Save options" class="q-ml-sm lp-savebtn" :class="{ 'lp-savebtn--failed': lib.saveFailed }" @click="save()">
     <template #label>
       <q-spinner v-if="lib.saving" size="22px" />
       <q-icon v-else :name="look.icon" :color="look.color" size="24px" />
       <q-tooltip>{{ lib.saving ? 'Saving…' : look.tip }}</q-tooltip>
     </template>
     <div v-if="lib.saveFailed" class="q-pa-md bg-negative text-white" style="width:300px"><div class="text-weight-medium">Couldn't save to the cloud</div>{{ netText }} Your changes are only in this tab.</div>
-    <q-list dense style="min-width:220px">
-      <q-item v-if="lib.saveFailed" v-close-popup clickable @click="saveCopyInBrowser"><q-item-section avatar><q-icon name="computer" /></q-item-section><q-item-section>Save a copy in this browser</q-item-section></q-item>
-      <q-item v-close-popup clickable :disable="lib.saving || !!unfinished" @click="save()"><q-item-section avatar><q-icon :name="symOutlinedSave" /></q-item-section><q-item-section>{{ lib.saveFailed ? 'Retry' : 'Save' }}<q-item-label v-if="unfinished" caption>After the import is finished</q-item-label></q-item-section><q-item-section side>Ctrl S</q-item-section></q-item>
-      <q-item v-close-popup clickable @click="share(lib.openId)"><q-item-section avatar><q-icon :name="symOutlinedLink" /></q-item-section><q-item-section>Viewer link…</q-item-section></q-item>
-      <q-item clickable :disable="isNew" @click="toggleAuto">
+    <q-list v-roving role="none" dense style="min-width:220px">
+      <q-item v-if="lib.saveFailed" v-close-popup role="menuitem" clickable @click="saveCopyInBrowser"><q-item-section avatar><q-icon name="computer" /></q-item-section><q-item-section>Save a copy in this browser</q-item-section></q-item>
+      <q-item v-close-popup role="menuitem" clickable :disable="lib.saving || !!unfinished" @click="save()"><q-item-section avatar><q-icon :name="symOutlinedSave" /></q-item-section><q-item-section>{{ lib.saveFailed ? 'Retry' : 'Save' }}<q-item-label v-if="unfinished" caption>After the import is finished</q-item-label></q-item-section><q-item-section side>Ctrl S</q-item-section></q-item>
+      <q-item v-close-popup role="menuitem" clickable @click="share(lib.openId)"><q-item-section avatar><q-icon :name="symOutlinedLink" /></q-item-section><q-item-section>Viewer link…</q-item-section></q-item>
+      <q-item clickable role="menuitemcheckbox" :aria-checked="!!auto" :disable="isNew" @click="toggleAuto">
         <q-item-section avatar><q-icon :name="symOutlinedAutorenew" /></q-item-section>
         <q-item-section>Autosave<q-item-label v-if="isNew" caption>After the first save</q-item-label></q-item-section>
-        <q-item-section side><q-toggle :model-value="!!auto" dense :disable="isNew" @update:model-value="toggleAuto" /></q-item-section>
+        <q-item-section side><q-toggle :model-value="!!auto" dense :disable="isNew" tabindex="-1" aria-hidden="true" style="pointer-events:none" /></q-item-section>
       </q-item>
     </q-list>
   </q-btn-dropdown>

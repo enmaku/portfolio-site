@@ -11,6 +11,7 @@ const active = computed(() => resolveActive(state.conds[props.who]).find((x) => 
 const all = computed(() => affectedBy(props.who, props.c.id))
 const hits = computed(() => all.value.filter((h) => h.delta))
 const beaten = computed(() => all.value.filter((h) => h.outweighed))
+import ChipBtn from '../a11y/ChipBtn.vue'
 </script>
 <template>
   <div>
@@ -20,7 +21,7 @@ const beaten = computed(() => all.value.filter((h) => h.outweighed))
     <div v-if="hits.length" class="q-mt-sm">
       <div class="cc-label">Changes now</div>
       <div class="row q-gutter-xs">
-        <q-chip v-for="h in hits" :key="h.key" dense square clickable :style="{ background: condColor(c), color: onColor(condColor(c)) }" @click="state.inspect = h.key">{{ h.label }} {{ h.flat ? h.value : fmt(h.value) }}<span class="q-ml-xs" style="opacity:.8">({{ fmt(h.delta) }})</span></q-chip>
+        <ChipBtn v-for="h in hits" :key="h.key" dense square :style="{ background: condColor(c), color: onColor(condColor(c)) }" @click="state.inspect = h.key">{{ h.label }} {{ h.flat ? h.value : fmt(h.value) }}<span class="q-ml-xs" style="opacity:.8">({{ fmt(h.delta) }})</span></ChipBtn>
       </div>
     </div>
     <div v-if="beaten.length" class="text-caption text-grey-5 q-mt-sm">Outweighed, doesn't stack ({{ [...new Set(beaten.map((b) => b.beatenBy))].join(', ') }} is worse): {{ beaten.map((b) => b.label).join(', ') }}</div>

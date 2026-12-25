@@ -4,6 +4,7 @@
 import { computed, ref } from 'vue'
 import { subDef, subOptions } from './choices.js'
 import { skillsAt } from './build.js'
+import ChipBtn from '../a11y/ChipBtn.vue'
 import RankDot from './RankDot.vue'
 const props = defineProps({ featSlot: { type: Object, required: true }, modelValue: { type: String, default: null }, compact: Boolean })
 const emit = defineEmits(['update:modelValue'])
@@ -23,8 +24,8 @@ function addLore(val, done) { const v = val.trim(); if (!v) return; done(/ lore$
     </q-select>
     <template v-else>
       <div class="row items-center q-gutter-xs">
-        <q-chip v-for="o in rows" :key="o.name" clickable dense :outline="modelValue !== o.name" :color="modelValue === o.name ? 'primary' : o.why ? 'grey-8' : undefined" :text-color="modelValue === o.name ? 'white' : o.why ? 'grey-5' : undefined" @click="emit('update:modelValue', o.name)">
-          <RankDot v-if="o.rank !== undefined" :rank="o.rank" class="q-mr-xs" />{{ o.name }}<q-tooltip v-if="o.why || o.note">{{ o.why || o.note }}</q-tooltip></q-chip>
+        <ChipBtn v-for="o in rows" :key="o.name" dense :aria-pressed="modelValue === o.name" :outline="modelValue !== o.name" :color="modelValue === o.name ? 'primary' : o.why ? 'grey-8' : undefined" :text-color="modelValue === o.name ? 'white' : o.why ? 'grey-5' : undefined" @click="emit('update:modelValue', o.name)">
+          <RankDot v-if="o.rank !== undefined" :rank="o.rank" class="q-mr-xs" />{{ o.name }}<q-tooltip v-if="o.why || o.note">{{ o.why || o.note }}</q-tooltip></ChipBtn>
       </div>
       <q-toggle v-if="opts.some((o) => o.why)" v-model="showBad" dense size="sm" label="Show ineligible" class="q-mt-xs text-caption" />
     </template>

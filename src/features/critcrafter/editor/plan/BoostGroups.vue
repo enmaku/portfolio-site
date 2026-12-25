@@ -29,10 +29,10 @@ function toggle(src, a) {
       <div v-if="src.missing" class="text-caption text-grey-6">{{ src.missing }}</div>
       <template v-else>
         <div v-if="src.note" class="text-caption text-grey-5">{{ src.note }}</div>
-        <div class="row q-gutter-xs q-mt-none">
+        <div class="row q-gutter-xs q-mt-none" role="group" :aria-label="src.label">
           <q-btn v-for="a in ATTRS.filter((x) => src.options.includes(x) || src.fixed.includes(x))" :key="a" dense no-caps unelevated class="q-px-sm" style="min-width:52px"
             :color="src.fixed.includes(a) || chosen(src).includes(a) ? 'primary' : 'grey-9'" :class="{ 'ep-preboost': src.fixed.includes(a) }" :label="a"
-            :disable="blocked(src, a)" @click="!src.fixed.includes(a) && toggle(src, a)" />
+            :disable="blocked(src, a)" :aria-pressed="src.fixed.includes(a) || chosen(src).includes(a)" @click="!src.fixed.includes(a) && toggle(src, a)" />
         </div>
         <div v-if="src.flaw" class="text-caption text-negative q-mt-xs">Flaw: {{ src.flaw }}</div>
         <q-checkbox v-if="src.canAlt" dense size="sm" class="q-mt-xs" :model-value="!!modelValue.altAncestry" label="Two free boosts and no flaw instead" @update:model-value="(v) => emit('update:modelValue', { ...modelValue, altAncestry: v, anc: [] })" />

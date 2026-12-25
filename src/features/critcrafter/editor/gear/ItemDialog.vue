@@ -20,9 +20,10 @@ function sell() { const n = it.value.qty; $q.dialog({ title: 'Sell', message: `S
 function del() { $q.dialog({ title: 'Delete item', message: `Delete ${it.value.name}${contents(it.value).length ? '? What is inside stays, loose' : ''}? No coins come back.`, cancel: true, ok: { label: 'Delete', color: 'negative', flat: true }, dark: true }).onOk(() => removeItem(it.value)) }
 function openSpells() { state.refTabReq = 'Spells'; gs.detail = null }
 import { ro } from '../viewerLink/view.js' // #709
+import { vRoving } from '../a11y/roving.js'
 </script>
 <template>
-  <q-dialog :model-value="!!it" @hide="gs.detail = null">
+  <q-dialog :aria-label="it ? fullName(it) : 'Item'" :model-value="!!it" @hide="gs.detail = null">
     <q-card v-if="it" class="tt-dialog-card" style="width:560px;max-width:96vw">
       <q-card-section class="row items-start no-wrap q-pb-sm">
         <div class="col">
@@ -32,7 +33,7 @@ import { ro } from '../viewerLink/view.js' // #709
               <div class="row no-wrap text-weight-bold q-mt-xs" style="border-top:1px solid rgba(255,255,255,.25)"><span class="col">Value · item {{ val.level }}</span><span>{{ money(val.cp) }}</span></div>
             </q-tooltip></span></template><template v-if="!it.unsupported"> · <BulkVal :v="c.bulk" /></template><span v-if="it.imported && !ro"> · imported</span></div>
         </div>
-        <q-btn flat round dense icon="close" @click="gs.detail = null"><q-tooltip>Close</q-tooltip></q-btn>
+        <q-btn flat round dense icon="close" aria-label="Close" @click="gs.detail = null"><q-tooltip>Close</q-tooltip></q-btn>
       </q-card-section>
       <q-card-section class="q-pt-none">
         <div data-edit><q-input :model-value="it.nick || ''" dense outlined clearable debounce="600" label="Nickname" :placeholder="it.name" :hint="it.nick ? `Shown everywhere in place of ${it.name}` : 'Optional. Shown everywhere in place of the item\'s name.'" class="q-mb-md" @update:model-value="setNick(it, $event)" /></div>
@@ -41,7 +42,7 @@ import { ro } from '../viewerLink/view.js' // #709
         <div v-if="c.fx" class="text-grey-4 q-mb-md">{{ c.fx }}</div>
         <div class="row items-center q-gutter-sm q-mb-md no-wrap">
           <!-- #673 (owner): quantity only on consumables and other stackables; anything else is one row per item. -->
-          <div v-if="showQty" data-edit class="row items-center no-wrap"><q-btn dense flat round icon="remove" :disable="it.qty <= 1" @click="setQty(it, it.qty - 1)" /><div class="text-h6 q-px-xs" style="min-width:32px;text-align:center">{{ it.qty }}</div><q-btn dense flat round icon="add" @click="setQty(it, it.qty + 1)" /></div>
+          <div v-if="showQty" data-edit class="row items-center no-wrap"><q-btn dense flat round icon="remove" aria-label="One fewer" :disable="it.qty <= 1" @click="setQty(it, it.qty - 1)" /><div class="text-h6 q-px-xs" style="min-width:32px;text-align:center" aria-live="polite">{{ it.qty }}</div><q-btn dense flat round icon="add" aria-label="One more" @click="setQty(it, it.qty + 1)" /></div>
           <div data-edit class="col"><q-select v-model="where" :options="dests" emit-value map-options dense outlined label="Where" /></div>
           <!-- #673: Runes sits in the item's control row, between Where and the hands (owner): glyph and label. -->
           <q-btn v-if="takesRunes(it)" data-edit flat dense no-caps color="deep-purple-3" class="q-px-sm" @click="gs.runes = it.uid; gs.detail = null"><span class="ep-rune q-mr-xs" aria-hidden="true">ᚱ</span>Runes</q-btn>
@@ -50,8 +51,8 @@ import { ro } from '../viewerLink/view.js' // #709
         <div class="text-caption text-grey-5 q-mb-md">Counts <BulkVal :v="bulkOf(it)" /> where it is ({{ destName(it.in) }}).</div>
         <template v-if="c.container">
           <div class="cc-label">Contents · <BulkVal :v="containerLoad(it)" :max="c.container.cap" /><span v-if="c.container.extradimensional"> · contents don't count toward your Bulk</span><span v-else-if="c.container.wornIgnores"> · worn: first {{ c.container.wornIgnores }} Bulk don't count</span></div>
-          <q-list dense class="q-mb-md"><q-item v-for="x in contents(it)" :key="x.uid" clickable @click="gs.detail = x.uid"><q-item-section>{{ fullName(x) }}</q-item-section><q-item-section side>{{ x.qty > 1 ? '×' + x.qty : '' }}</q-item-section></q-item>
-            <q-item v-if="!contents(it).length"><q-item-section class="text-grey-6">Empty.</q-item-section></q-item></q-list>
+          <q-list v-roving role="group" dense class="q-mb-md"><q-item v-for="x in contents(it)" :key="x.uid" clickable role="button" @click="gs.detail = x.uid"><q-item-section>{{ fullName(x) }}</q-item-section><q-item-section side>{{ x.qty > 1 ? '×' + x.qty : '' }}</q-item-section></q-item>
+            <q-item v-if="!contents(it).length" role="note"><q-item-section class="text-grey-6">Empty.</q-item-section></q-item></q-list>
         </template>
         <template v-if="isCaster(it)">
           <div class="cc-label row items-center no-wrap">Spellcasting · {{ itemMagic(it).kind === 'wand' ? 'wand' : 'staff' }}, {{ itemMagic(it).tradition }}<q-btn v-if="state.options.attachSpells" data-edit flat round dense size="xs" icon="edit" class="q-ml-xs" aria-label="Edit spells" @click="gs.attach = it.uid; gs.detail = null"><q-tooltip>Edit spells</q-tooltip></q-btn></div>
@@ -66,7 +67,7 @@ import { ro } from '../viewerLink/view.js' // #709
       <q-card-actions data-edit class="q-px-md q-pb-md">
         <q-btn v-if="!it.unsupported && val.cp" flat no-caps icon="sell" :label="'Sell · ' + money(sellPrice(it) * it.qty)" @click="sell" />
         <q-space />
-        <q-btn flat round icon="delete" color="negative" @click="del"><q-tooltip>Delete</q-tooltip></q-btn>
+        <q-btn flat round icon="delete" color="negative" :aria-label="`Delete ${it.name}`" @click="del"><q-tooltip>Delete</q-tooltip></q-btn>
       </q-card-actions>
     </q-card>
   </q-dialog>

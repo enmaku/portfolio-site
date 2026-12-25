@@ -4,8 +4,13 @@
 import { ref, computed, watch } from 'vue'
 import { CONDITIONS, COMMON, BY_ID, SUMMARY, setCondition } from './conditions.js'
 import { state, fmt } from '../store/index.js'
+import { usePickerKeys } from '../a11y/usePickerKeys.js'
+import { vRoving } from '../a11y/roving.js'
 import { WHO, setCond, previewDelta } from './condActions.js'
 const q = ref('')
+const search = ref(null)
+const list = ref(null)
+usePickerKeys({ search, list })
 const pick = ref(null)
 const value = ref(1)
 const dmg = ref('1d6')
@@ -37,21 +42,21 @@ function apply() {
 watch(() => state.condPicker, (o, prev) => { if (o && !prev) { q.value = ''; pick.value = o.id || null } })
 </script>
 <template>
-  <q-dialog :model-value="!!state.condPicker" @hide="state.condPicker = null">
+  <q-dialog aria-label="Add condition" :model-value="!!state.condPicker" @hide="state.condPicker = null">
     <q-card class="tt-dialog-card" style="width:820px;max-width:95vw">
       <q-card-section class="row items-center q-pb-sm">
         <div class="text-h6 col">Add condition</div>
-        <q-btn-toggle v-model="who" no-caps unelevated dense toggle-color="primary" color="dark" :options="WHO.map((w) => ({ label: w.name, value: w.id }))" />
-        <q-btn flat round dense icon="close" class="q-ml-sm" v-close-popup />
+        <q-btn-toggle v-model="who" role="group" aria-label="Who has the condition" no-caps unelevated dense toggle-color="primary" color="dark" :options="WHO.map((w) => ({ label: w.name, value: w.id }))" />
+        <q-btn flat round dense icon="close" aria-label="Close" class="q-ml-sm" v-close-popup />
       </q-card-section>
       <div class="row no-wrap" style="height:480px">
         <div class="column no-wrap" style="width:320px;border-right:1px solid rgba(142,141,139,.3)">
-          <q-input v-model="q" dense outlined autofocus class="q-mx-sm" placeholder="Search, e.g. fri 2" @keyup.enter="apply"><template #prepend><q-icon name="search" /></template></q-input>
+          <q-input ref="search" v-model="q" dense outlined autofocus class="q-mx-sm" placeholder="Search, e.g. fri 2" aria-label="Search conditions" @keyup.enter="apply"><template #prepend><q-icon name="search" /></template></q-input>
           <q-scroll-area class="col q-mt-sm">
-            <q-list dense>
+            <q-list ref="list" v-roving dense role="listbox" aria-label="Conditions">
               <template v-for="g in groups" :key="g.label">
                 <q-item-label header class="q-py-xs">{{ g.label }}</q-item-label>
-                <q-item v-for="c in g.items" :key="g.label + c.id" clickable :active="pick === c.id" active-class="bg-blue-grey-9 text-white" @click="pick = c.id">
+                <q-item v-for="c in g.items" :key="g.label + c.id" clickable role="option" :aria-selected="pick === c.id" :active="pick === c.id" active-class="bg-blue-grey-9 text-white" @click="pick = c.id">
                   <q-item-section><q-item-label>{{ c.name }}</q-item-label><q-item-label caption>{{ SUMMARY[c.id] || 'Rules text only' }}</q-item-label></q-item-section>
                   <q-item-section v-if="current(c.id)" side><q-chip dense color="primary" text-color="white">{{ c.valued ? 'Now ' + current(c.id).value : 'Active' }}</q-chip></q-item-section>
                 </q-item>
@@ -64,7 +69,7 @@ watch(() => state.condPicker, (o, prev) => { if (o && !prev) { q.value = ''; pic
             <div class="text-h6">{{ d.name }}</div>
             <div v-if="d.valued" class="row items-center q-gutter-sm q-my-sm">
               <span class="text-grey-5">Value</span>
-              <q-btn-group unelevated><q-btn class="cc-step" icon="remove" :disable="value <= 1" @click="value--" /><q-btn class="cc-step" :label="String(value)" style="min-width:56px" /><q-btn class="cc-step" icon="add" :disable="value >= (d.max || 9)" @click="value++" /></q-btn-group>
+              <q-btn-group unelevated><q-btn class="cc-step" icon="remove" aria-label="Lower the value" :disable="value <= 1" @click="value--" /><div class="cc-step row flex-center text-weight-medium" style="min-width:56px" aria-live="polite">{{ value }}</div><q-btn class="cc-step" icon="add" aria-label="Raise the value" :disable="value >= (d.max || 9)" @click="value++" /></q-btn-group>
               <span v-if="current(d.id)" class="text-caption text-grey-5">now {{ current(d.id).value }}: applying replaces it</span>
             </div>
             <div v-if="d.detail" class="row q-gutter-sm q-my-sm"><q-input v-model="dmg" dense outlined label="Damage" style="width:110px" /><q-select v-model="dtype" dense outlined :options="DTYPES" label="Type" style="width:160px" /></div>

@@ -1,0 +1,69 @@
+// Reads every template of the editor and fails on a control the keyboard can't reach or a screen reader can't name (#713, #727).
+// The patterns it asks for are described in roving.js, HitButton.vue and ChipBtn.vue. What only a browser can tell (contrast, focus
+// order) belongs to the browser suite (#808).
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { globSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { parse } from '@vue/compiler-dom'
+
+const ROOT = fileURLToPath(new URL('../', import.meta.url))
+const ELEMENT = 1
+const TEXT = 2
+const INTERPOLATION = 5
+
+const attr = (n, name) => n.props.find((p) => (p.type === 6 ? p.name === name : p.name === 'bind' && p.arg?.content === name))
+const has = (n, ...names) => names.some((x) => attr(n, x))
+const value = (n, name) => { const a = attr(n, name); return a?.type === 6 ? a.value?.content : a?.exp?.content }
+const onClick = (n) => n.props.some((p) => p.type === 7 && p.name === 'on' && p.arg?.content === 'click' && p.exp)
+const kids = (n) => (n.children || []).filter((c) => c.type === ELEMENT)
+const inside = (n) => kids(n).flatMap((c) => [c, ...inside(c)])
+
+// Elements with a role, a Tab stop and Enter/Space of their own. PascalCase components are checked in their own file.
+const REAL = new Set(['button', 'a', 'input', 'q-btn', 'q-btn-dropdown', 'q-item', 'q-tab', 'q-toggle', 'q-checkbox', 'q-radio', 'q-input', 'q-select'])
+const CONTROLS = new Set([...REAL, 'q-btn-toggle', 'HitButton', 'ChipBtn', 'EquipToggle', 'GripHands', 'RowMenu', 'RuneMenu', 'RowActions', 'TickBtn', 'GearMarks', 'EquipControls', 'RuneChips', 'CritcrafterUsageBoxes'])
+CONTROLS.delete('q-item')
+const FIELDS = new Set(['q-input', 'q-select', 'q-toggle', 'q-checkbox', 'q-radio', 'q-btn-toggle'])
+const isComponent = (n) => /^[A-Z]/.test(n.tag)
+const hidden = (n) => value(n, 'aria-hidden') === 'true'
+/** Visible words inside a control: its accessible name when it has no label. Tooltips, menus and icons don't count. */
+const words = (n) => (n.children || []).some((c) => (c.type === TEXT ? !!c.content.trim() : c.type === INTERPOLATION ? true : c.type === ELEMENT && !['q-tooltip', 'q-menu', 'q-icon', 'q-badge'].includes(c.tag) && !hidden(c) && words(c)))
+
+function problems(n, parents = []) {
+  const out = []
+  const say = (what) => out.push(`${n.loc.start.line}: <${n.tag}> ${what}`)
+  const below = inside(n)
+  if (onClick(n) && !REAL.has(n.tag) && !isComponent(n) && !(has(n, 'role') && has(n, 'tabindex')) && !below.some((c) => c.tag === 'HitButton')) say('is clicked but is not a control: use a <button>, or put a HitButton inside it')
+  if (n.tag === 'q-chip' && has(n, 'clickable')) say('is clicked: use ChipBtn')
+  if (n.tag === 'q-chip' && has(n, 'removable') && !has(n, 'remove-aria-label')) say('needs remove-aria-label')
+  if (n.tag === 'q-item' && value(n, 'tag') === 'label' && value(n, 'tabindex') !== '-1') say('is a label around a field: tabindex="-1", or it is a second Tab stop')
+  if (n.tag === 'q-item' && has(n, 'clickable')) {
+    if (below.some((c) => c.tag === 'HitButton')) { if (value(n, 'tabindex') !== '-1') say('holds a HitButton: tabindex="-1", or it is a second Tab stop') } else {
+      if (!has(n, 'role')) say('is clicked: role="button", "menuitem" or "option"')
+      const c = below.find((x) => CONTROLS.has(x.tag) && !hidden(x) && !parentsOf(x, n).some((p) => p.tag === 'q-menu'))
+      // A bound role may depend on the same switch as the control (view or edit mode), which only its author can judge.
+      if (c && attr(n, 'role')?.type === 6) say(`has a control inside (${c.tag}): put its title in a HitButton instead of giving it a role`)
+    }
+    if (parents.some((p) => ['q-menu', 'q-btn-dropdown'].includes(p.tag)) && !/^menuitem/.test(value(n, 'role') || '')) say('is a menu entry: role="menuitem"')
+  }
+  if (['q-btn', 'button'].includes(n.tag) && !hidden(n) && !has(n, 'label', 'aria-label') && !words(n)) say('has no name: aria-label')
+  if (FIELDS.has(n.tag) && !hidden(n) && !has(n, 'label', 'aria-label')) say('has no name: label or aria-label')
+  if (n.tag === 'q-dialog' && !has(n, 'aria-label', 'aria-labelledby')) say('has no name: aria-label')
+  return [...out, ...kids(n).flatMap((c) => problems(c, [...parents, n]))]
+}
+function parentsOf(x, top) {
+  const path = (n) => { for (const c of kids(n)) { if (c === x) return [n]; const p = path(c); if (p) return [n, ...p] } return null }
+  return path(top) || []
+}
+
+const files = globSync('**/*.vue', { cwd: ROOT }).sort()
+
+test('there are templates to check', () => assert.ok(files.length > 80))
+for (const file of files) {
+  test(`${file}: every control can be reached and has a name`, () => {
+    const src = readFileSync(ROOT + file, 'utf8')
+    const body = src.replace(/<(script|style)[\s\S]*?<\/\1>/g, (x) => x.replace(/[^\n]/g, ' '))
+    const found = parse(body).children.filter((c) => c.type === ELEMENT).flatMap((c) => problems(c))
+    assert.deepEqual(found, [], `\n${found.map((x) => `${file}:${x}`).join('\n')}\n`)
+  })
+}

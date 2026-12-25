@@ -5,22 +5,24 @@
 import AcctButton from '../account/AcctButton.vue' // #697
 import { lib, openChar, newChar, closeChar, goHome } from './library.js'
 const name = (id) => (id === 'shared' ? lib.shared?.name : id === 'new' ? lib.draft?.name || 'New character' : lib.chars.find((c) => c.id === id)?.name || '?')
+const say = (t) => name(t) + (t === 'shared' ? ', read-only' : '') + (t === lib.openId && lib.dirty ? ', unsaved changes' : '')
 function closeTab(id) {
   if (id !== lib.openId) { lib.openTabs = lib.openTabs.filter((t) => t !== id); return }
   closeChar()
 }
+import HitButton from '../a11y/HitButton.vue'
 </script>
 <template>
-  <div class="row no-wrap items-end lp-tabs">
-    <div class="lp-tab row items-center no-wrap" :class="{ 'lp-tab--on': !lib.openId }" @click="lib.openId && goHome()"><q-icon name="local_library" size="18px" class="q-mr-xs" />Library</div>
-    <div v-for="t in lib.openTabs" :key="t" class="lp-tab row items-center no-wrap" :class="{ 'lp-tab--on': t === lib.openId }" @click="t !== lib.openId && openChar(t)">
-      <q-icon v-if="t === 'shared'" name="visibility" size="16px" class="q-mr-xs"><q-tooltip>Read-only, from a viewer link</q-tooltip></q-icon><span class="ellipsis" style="max-width:180px">{{ name(t) }}</span>
+  <nav aria-label="Open characters" class="row no-wrap items-end lp-tabs">
+    <div class="lp-tab ep-hitcard row items-center no-wrap" :class="{ 'lp-tab--on': !lib.openId }" @click="lib.openId && goHome()"><q-icon name="local_library" size="18px" class="q-mr-xs" /><HitButton :aria-current="lib.openId ? undefined : 'page'">Library</HitButton></div>
+    <div v-for="t in lib.openTabs" :key="t" class="lp-tab ep-hitcard row items-center no-wrap" :class="{ 'lp-tab--on': t === lib.openId }" @click="t !== lib.openId && openChar(t)">
+      <q-icon v-if="t === 'shared'" name="visibility" size="16px" class="q-mr-xs"><q-tooltip>Read-only, from a viewer link</q-tooltip></q-icon><HitButton class="ellipsis" style="max-width:180px" :aria-current="t === lib.openId ? 'page' : undefined" :aria-label="say(t)">{{ name(t) }}</HitButton>
       <span v-if="t === lib.openId && lib.dirty" class="lp-dot q-ml-xs"><q-tooltip>Unsaved changes</q-tooltip></span>
-      <q-btn flat round dense size="xs" icon="close" class="q-ml-xs" @click.stop="closeTab(t)"><q-tooltip>Close</q-tooltip></q-btn>
+      <q-btn flat round dense size="xs" icon="close" class="q-ml-xs" :aria-label="`Close ${name(t)}`" @click.stop="closeTab(t)"><q-tooltip>Close</q-tooltip></q-btn>
     </div>
-    <q-btn flat round dense size="sm" icon="add" class="q-ml-xs q-mb-xs" @click="newChar()"><q-tooltip>New character</q-tooltip></q-btn>
+    <q-btn flat round dense size="sm" icon="add" aria-label="New character" class="q-ml-xs q-mb-xs" @click="newChar()"><q-tooltip>New character</q-tooltip></q-btn>
     <AcctButton />
-  </div>
+  </nav>
 </template>
 <style scoped>
 .lp-tabs { background:#111; padding:4px 8px 0; min-height:38px; overflow-x:auto }

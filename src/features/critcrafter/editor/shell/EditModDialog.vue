@@ -10,7 +10,7 @@ const base = computed(() => (row.value ? row.value.value - cur.value : 0))
 function save() { setModifier(row.value.label, Number(val.value) || 0); state.editing = null }
 </script>
 <template>
-  <q-dialog :model-value="!!row" @hide="state.editing = null">
+  <q-dialog aria-label="Edit modifier" :model-value="!!row" @hide="state.editing = null">
     <q-card v-if="row" class="tt-dialog-card" style="width:340px">
       <q-card-section><div class="cc-label">Edit modifier</div><div class="text-h6">{{ row.label }}</div></q-card-section>
       <q-card-section class="q-pt-none">

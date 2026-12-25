@@ -46,7 +46,7 @@ const remove = (name) => emit('update:modelValue', chosen.value.filter((x) => x 
     </q-select>
     <div class="row q-gutter-xs q-mt-sm">
       <q-chip v-for="n in known" :key="n" dense color="grey-9" text-color="grey-5">{{ n }}</q-chip>
-      <q-chip v-for="n in chosen" :key="n" dense removable color="primary" text-color="white" @remove="remove(n)">{{ n }}</q-chip>
+      <q-chip v-for="n in chosen" :key="n" dense removable :remove-aria-label="`Remove ${n}`" color="primary" text-color="white" @remove="remove(n)">{{ n }}</q-chip>
     </div>
   </div>
 </template>

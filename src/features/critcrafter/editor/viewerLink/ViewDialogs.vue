@@ -17,7 +17,7 @@ const info = computed(() => {
 const close = () => { state.picking = null; state.petChoice = null }
 </script>
 <template>
-  <q-dialog :model-value="!!info" @update:model-value="close"><q-card v-if="info" class="tt-dialog-card" style="width:460px">
+  <q-dialog :aria-label="info?.title" :model-value="!!info" @update:model-value="close"><q-card v-if="info" class="tt-dialog-card" style="width:460px">
     <q-card-section class="row items-center no-wrap q-pb-sm"><div class="cc-label col">{{ info.title }}</div><q-btn flat round dense icon="close" aria-label="Close" @click="close" /></q-card-section>
     <q-card-section class="q-pt-none">
       <template v-if="info.details"><div v-for="[k, l] in DETAIL_FIELDS.filter(([k]) => state.ch.details[k])" :key="k" class="row no-wrap q-mb-xs"><div class="text-grey-6" style="width:130px">{{ l }}</div><div class="col">{{ state.ch.details[k] }}</div></div></template>
@@ -27,15 +27,15 @@ const close = () => { state.picking = null; state.petChoice = null }
     </q-card-section>
   </q-card></q-dialog>
 
-  <q-dialog v-model="view.copying"><q-card class="tt-dialog-card" style="width:480px">
+  <q-dialog aria-label="Save a copy" v-model="view.copying"><q-card class="tt-dialog-card" style="width:480px">
     <q-card-section class="row items-center"><div class="text-h6">Save a copy</div><q-space /><q-btn flat round dense icon="close" aria-label="Close" @click="view.copying = false" /></q-card-section>
     <q-card-section class="q-pt-none">
       <div class="q-mb-md">The copy is yours to edit. It doesn't follow later changes to the original.</div>
       <q-input v-model="view.name" dense outlined autofocus label="Name" placeholder="Unnamed character" class="q-mb-md" />
       <div class="cc-label q-mb-xs">Where should it be saved?</div>
-      <q-list bordered separator class="rounded-borders">
-        <q-item clickable @click="saveCopy('browser')"><q-item-section avatar><q-icon name="computer" /></q-item-section><q-item-section><q-item-label>Save in this browser</q-item-label><q-item-label caption>Only on this device. Clearing this browser's site data deletes it.</q-item-label></q-item-section></q-item>
-        <q-item clickable @click="saveCopy('cloud')"><q-item-section avatar><q-icon name="cloud" /></q-item-section><q-item-section><q-item-label>Save to cloud</q-item-label><q-item-label caption>{{ lib.signedIn ? 'On every device you sign in on, with a viewer link to share.' : 'Sign in to save to the cloud.' }}</q-item-label></q-item-section></q-item>
+      <q-list role="group" aria-label="Where should it be saved?" bordered separator class="rounded-borders">
+        <q-item clickable role="button" @click="saveCopy('browser')"><q-item-section avatar><q-icon name="computer" /></q-item-section><q-item-section><q-item-label>Save in this browser</q-item-label><q-item-label caption>Only on this device. Clearing this browser's site data deletes it.</q-item-label></q-item-section></q-item>
+        <q-item clickable role="button" @click="saveCopy('cloud')"><q-item-section avatar><q-icon name="cloud" /></q-item-section><q-item-section><q-item-label>Save to cloud</q-item-label><q-item-label caption>{{ lib.signedIn ? 'On every device you sign in on, with a viewer link to share.' : 'Sign in to save to the cloud.' }}</q-item-label></q-item-section></q-item>
       </q-list>
     </q-card-section>
     <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="view.copying = false" /></q-card-actions>

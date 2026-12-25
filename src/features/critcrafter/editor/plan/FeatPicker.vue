@@ -2,10 +2,11 @@
 // #664: the feat / pick picker over the full-size catalogue (about 3,000 entries): search, a filter bar,
 // ineligible entries greyed with their reason on the row, prerequisites with one-click repairs in the detail pane,
 // "Needed by" (later picks that lean on this one), virtual scrolling, keyboard (arrows, Enter, / for search).
-import { ref, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, nextTick, onMounted } from 'vue'
 import { state } from '../store/index.js'
 import { candidates, requestChange, clearPick, ackPick, analysis, valNow } from './build.js'
 import { BY_NAME } from './catalog.js'
+import { usePickerKeys } from '../a11y/usePickerKeys.js'
 
 const props = defineProps({ id: { type: String, required: true } })
 const emit = defineEmits(['accept', 'next', 'fix', 'changed'])
@@ -52,11 +53,11 @@ function apply() {
 }
 function clear() { clearPick(sl.value) }
 defineExpose({ apply, clear, filled: computed(() => !!staged.value), canClear: computed(() => !!sl.value && !!valNow(sl.value)) })
-function onKey(e) {
-  if (e.key === '/' && document.activeElement?.tagName !== 'INPUT') { e.preventDefault(); search.value?.focus(); return }
-  if (e.key === 'ArrowDown') { e.preventDefault(); move(1) } else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1) } else if (e.key === 'Enter' && staged.value) { e.preventDefault(); emit(e.shiftKey ? 'next' : 'accept') }
-}
-onMounted(() => { window.addEventListener('keydown', onKey); const i = rows.value.findIndex((r) => r.name === staged.value); if (i > 0) nextTick(() => vs.value?.scrollTo(i, 'center')) }); onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+usePickerKeys({ search, list: vs, move, accept: (more) => { if (staged.value) emit(more ? 'next' : 'accept') } })
+// The list's one Tab stop: the selected row, or the first while none (or a filtered-out one) is selected.
+const tabStop = computed(() => (rows.value.some((r) => r.name === staged.value) ? staged.value : rows.value[0]?.name))
+const optionId = (name) => 'ep-feat-' + name.replace(/\W+/g, '-')
+onMounted(() => { const i = rows.value.findIndex((r) => r.name === staged.value); if (i > 0) nextTick(() => vs.value?.scrollTo(i, 'center')) })
 const statusColor = (c) => (c.ok === true ? 'positive' : c.ok === false ? 'warning' : 'grey-5')
 const statusIcon = (c) => (c.ok === true ? 'check_circle' : c.ok === false ? 'warning' : 'help')
 </script>
@@ -66,19 +67,19 @@ const statusIcon = (c) => (c.ok === true ? 'check_circle' : c.ok === false ? 'wa
       <q-tabs v-if="isFeat" v-model="tab" dense no-caps align="left" active-color="primary" class="q-px-md">
           <q-tab name="slot" :label="sl.label + 's (' + inSlot.toLocaleString() + ')'" /><q-tab name="all" :label="'All feats (' + all.length.toLocaleString() + ')'" />
         </q-tabs>
-      <q-input ref="search" v-model="q" dense outlined clearable autofocus placeholder="Search names, traits, text  ( / )" class="q-px-md q-pt-sm"><template #prepend><q-icon name="search" /></template></q-input>
+      <q-input ref="search" v-model="q" dense outlined clearable autofocus placeholder="Search names, traits, text  ( / )" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="ep-feats" :aria-activedescendant="cur ? optionId(staged) : undefined" class="q-px-md q-pt-sm"><template #prepend><q-icon name="search" /></template></q-input>
       <div v-if="!isFeat" class="q-px-md q-pt-sm"><q-toggle v-model="showBad" dense label="Show ineligible" /></div>
       <div v-if="isFeat" class="row items-center q-px-md q-pt-sm q-gutter-sm">
         <q-toggle v-model="showBad" dense label="Show ineligible" />
         <q-toggle v-model="showHigh" dense label="Show higher-level" />
-        <q-btn-toggle v-model="sort" dense no-caps unelevated toggle-color="primary" color="grey-9" :options="[{ label: 'Level ↓', value: 'level' }, { label: 'Level ↑', value: 'levelUp' }, { label: 'A–Z', value: 'name' }]" />
+        <q-btn-toggle v-model="sort" role="group" aria-label="Sort" dense no-caps unelevated toggle-color="primary" color="grey-9" :options="[{ label: 'Level ↓', value: 'level' }, { label: 'Level ↑', value: 'levelUp' }, { label: 'A–Z', value: 'name' }]" />
       </div>
       <div class="q-px-md q-py-xs text-caption text-grey-6">{{ rows.length.toLocaleString() }} shown · ↑ ↓ to move, Enter to accept, Shift+Enter forward</div>
       <q-separator />
       <div class="row col no-wrap" style="min-height:0">
         <div class="col-6" style="height:100%">
-          <q-virtual-scroll ref="vs" :items="rows" virtual-scroll-item-size="52" style="height:100%" v-slot="{ item }">
-            <q-item :key="item.id || item.name" clickable dense :active="staged === item.name" active-class="bg-primary text-white" style="min-height:52px" @click="staged = item.name" @dblclick="staged = item.name; emit('next')">
+          <q-virtual-scroll id="ep-feats" ref="vs" role="listbox" :aria-label="sl.label" :items="rows" virtual-scroll-item-size="52" style="height:100%" v-slot="{ item }">
+            <q-item :id="optionId(item.name)" :key="item.id || item.name" clickable role="option" :aria-selected="staged === item.name" :tabindex="tabStop === item.name ? '0' : '-1'" dense :active="staged === item.name" active-class="bg-primary text-white" style="min-height:52px" @click="staged = item.name" @dblclick="staged = item.name; emit('next')">
               <q-item-section :class="['ok', 'unchecked'].includes(item.status) || staged === item.name ? '' : 'text-grey-6'">
                 <q-item-label>{{ item.name }}</q-item-label>
                 <q-item-label caption :class="staged === item.name ? 'text-white' : item.status === 'unmet' ? 'text-warning' : 'text-grey-6'" lines="1">{{ item.why || item.traits.slice(0, 4).join(' · ') }}</q-item-label>

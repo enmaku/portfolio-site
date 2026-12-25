@@ -4,6 +4,8 @@
 // Used by layouts A and B; layout C edits in place in its builder instead.
 import { computed, ref, watch } from 'vue'
 import { state, petName } from '../store/index.js'
+import { usePickerKeys } from '../a11y/usePickerKeys.js'
+import { vRoving } from '../a11y/roving.js'
 import { choicesFor, setChoice, ABILS } from './pets.js'
 const row = computed(() => choicesFor(props.pet).find((r) => r.key === props.choice))
 const props = defineProps({ pet: { type: String, required: true }, choice: { type: String, required: true } })
@@ -12,6 +14,8 @@ const staged = ref(null)
 let initial = 'null'
 const q = ref('')
 const focus = ref(null)
+const search = ref(null); const list = ref(null)
+usePickerKeys({ search, list })
 watch(row, (r) => {
   if (!r) return
   const p = state.pets[r.pet]
@@ -45,24 +49,24 @@ defineExpose({ filled, apply, clear, canClear: computed(() => !!row.value && !['
 <template>
   <div v-if="row" class="column no-wrap" style="height:100%">
       <q-card-section v-if="row.source" class="q-py-xs text-caption text-grey-5">From {{ row.source }}<template v-if="row.daily"> · chosen again at each day's preparations, like prepared spells</template></q-card-section>
-      <q-card-section v-if="row.kind === 'name'"><q-input v-model="staged" dense outlined autofocus :placeholder="petName(row.pet)" @keyup.enter="emit('next')" /><div class="text-caption text-grey-5 q-mt-xs">Pathbuilder glues a companion's name to its kind; the editor keeps the name on its own and exports it the way Pathbuilder does.</div></q-card-section>
+      <q-card-section v-if="row.kind === 'name'"><q-input v-model="staged" dense outlined autofocus aria-label="Name" :placeholder="petName(row.pet)" @keyup.enter="emit('next')" /><div class="text-caption text-grey-5 q-mt-xs">Pathbuilder glues a companion's name to its kind; the editor keeps the name on its own and exports it the way Pathbuilder does.</div></q-card-section>
       <q-card-section v-else-if="row.kind === 'info'"><div>{{ row.value }}</div><div class="text-grey-5 q-mt-sm">{{ row.text }}</div></q-card-section>
       <q-card-section v-else-if="row.kind === 'boosts'">
         <div class="text-grey-5 q-mb-sm">Choose four different attributes. Each is +1 to the modifier (toy; the half-boost rule above +4 is the engine's job).</div>
-        <div class="row q-gutter-sm"><q-btn v-for="a in ABILS" :key="a" no-caps :outline="!staged.includes(a)" :color="staged.includes(a) ? 'primary' : 'grey-6'" :label="a" @click="toggle(a)" /></div>
+        <div class="row q-gutter-sm"><q-btn v-for="a in ABILS" :key="a" no-caps :outline="!staged.includes(a)" :color="staged.includes(a) ? 'primary' : 'grey-6'" :label="a" :aria-pressed="staged.includes(a)" @click="toggle(a)" /></div>
         <div class="q-mt-sm text-caption" :class="staged.length === 4 ? 'text-positive' : 'text-grey-5'">{{ staged.length }} of 4</div>
       </q-card-section>
       <template v-else>
         <div class="row items-center q-px-md q-pb-xs"><div class="col text-caption" :class="row.kind === 'multi' && staged.length < row.count ? 'text-warning' : 'text-grey-5'"><template v-if="row.kind === 'multi'">{{ staged.length }} of {{ row.count }} chosen</template></div>
-          <q-input v-model="q" dense outlined clearable placeholder="Search" style="width:220px"><template #prepend><q-icon name="search" /></template></q-input></div>
+          <q-input ref="search" v-model="q" dense outlined clearable placeholder="Search" aria-label="Search" style="width:220px"><template #prepend><q-icon name="search" /></template></q-input></div>
         <q-separator />
         <div class="row col no-wrap" style="min-height:0">
-          <q-scroll-area class="col-6" style="height:100%"><q-list dense>
+          <q-scroll-area class="col-6" style="height:100%"><q-list ref="list" v-roving dense role="listbox" :aria-label="row.label" :aria-multiselectable="row.kind === 'multi'">
             <template v-for="g in groups" :key="g">
               <q-item-label v-if="g" header class="text-primary">{{ g === 'master' ? 'Master abilities' : 'Familiar abilities' }}</q-item-label>
-              <q-item v-for="o in opts.filter((x) => (x.group || '') === g)" :key="o.name" clickable v-ripple :active="row.kind === 'single' ? staged === o.name : focus === o.name" active-class="bg-primary text-white"
+              <q-item v-for="o in opts.filter((x) => (x.group || '') === g)" :key="o.name" clickable v-ripple role="option" :aria-selected="row.kind === 'multi' ? staged.includes(o.name) : staged === o.name" :active="row.kind === 'single' ? staged === o.name : focus === o.name" active-class="bg-primary text-white"
                 @click="row.kind === 'multi' ? toggle(o.name) : (staged = o.name, focus = o.name)">
-                <q-item-section v-if="row.kind === 'multi'" side><q-checkbox :model-value="staged.includes(o.name)" dense @update:model-value="toggle(o.name)" /></q-item-section>
+                <q-item-section v-if="row.kind === 'multi'" side><q-checkbox :model-value="staged.includes(o.name)" dense tabindex="-1" aria-hidden="true" style="pointer-events:none" /></q-item-section>
                 <q-item-section>{{ o.name }}</q-item-section>
               </q-item>
             </template>
