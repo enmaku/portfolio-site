@@ -7,12 +7,10 @@ import RankDot from './RankDot.vue'
 import { RANK_NAME } from './ranks.js'
 import { usePickerKeys } from '../a11y/usePickerKeys.js'
 import { vRoving } from '../a11y/roving.js'
+import LoreAdd from './LoreAdd.vue'
 // #669: a Lore can be added in any trained-skill step (it counts as one of the picks).
 const loreOk = computed(() => sl.value?.kind === 'skills')
-const lore = ref(null); const loreOpts = ref([])
-function loreFilter(val, update) { update(() => { const n = val.toLowerCase(); loreOpts.value = (info.value.lores || []).filter((x) => x.toLowerCase().includes(n)) }) }
-function loreNew(val, done) { const v = val.trim(); if (v) done(/ lore$/i.test(v) ? v : `${v} Lore`, 'add-unique') }
-function addLore(v) { lore.value = null; if (!v || chosen.value.includes(v)) return; const now = chosen.value; if (info.value.count !== 1 && now.length >= info.value.count) return; emit('update:modelValue', info.value.count === 1 ? [v] : [...now, v]) }
+function addLore(v) { const now = chosen.value; if (info.value.count !== 1 && now.length >= info.value.count) return; emit('update:modelValue', info.value.count === 1 ? [v] : [...now, v]) }
 const props = defineProps({ slotId: { type: String, required: true }, modelValue: { type: [Array, String], default: null } })
 const emit = defineEmits(['update:modelValue', 'done'])
 const sl = computed(() => slotById(props.slotId))
@@ -57,7 +55,7 @@ const good = computed(() => chosen.value.filter((x) => info.value.options.some((
       </q-item>
     </q-list>
       <div v-if="loreOk" class="q-px-md q-pt-sm q-pb-md">
-        <q-select :model-value="lore" dense outlined use-input hide-selected fill-input input-debounce="0" new-value-mode="add-unique" :options="loreOpts" label="Add a Lore (counts as one pick)" :disable="good >= info.count" @filter="loreFilter" @new-value="loreNew" @update:model-value="addLore"><template #prepend><q-icon name="add" /></template></q-select>
+        <LoreAdd :lores="info.lores" :options="info.options" label="Add a Lore (counts as one pick)" :disable="good >= info.count" @add="addLore" />
       </div></q-scroll-area>
   </div>
 </template>

@@ -12,7 +12,8 @@ export default function languages(build) {
 }
 
 /** The step for the languages an entry lets the player choose. The entry is in its id: with another one the answer goes. */
-export function languageSlot(build, { entry, home, phase }) {
+export function languageSlot(build, inst) {
+  const { entry, home, phase } = inst
   const count = entry.system.subfeatures?.languages?.slots
-  if (count) build.addSlot({ id: `languages:${home}:${entry.id.split(':')[1]}`, kind: 'languages', phase, count, grantedBy: home, from: entry.name, label: `${entry.name}: ${count > 1 ? 'languages' : 'language'}` })
+  if (count) build.addSlot({ id: `languages:${home}:${entry.id.split(':')[1]}`, kind: 'languages', phase, inst, count, grantedBy: home, from: entry.name, label: `${entry.name}: ${count > 1 ? 'languages' : 'language'}` })
 }

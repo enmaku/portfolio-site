@@ -8,7 +8,7 @@ import { omit } from './omit.js'
  * status: 'todo' nothing (or not enough) chosen · 'ok' · 'unmet' something is against the rules · 'unchecked' a prerequisite the
  * engine can't check · 'acked' the user accepted either · 'dormant' its variant rule is off · 'orphan-empty' · 'unsupported'
  * @typedef {{ id: string, level: number, kind: string, category?: string, label: string, value: any, text: string, status: string,
- *   problems: { ok: false|null, text: string, why: string }[], grantedBy?: string, variant?: string, dormant?: boolean, orphan?: boolean, imported?: any }} PlanSlot
+ *   owner: string|null, problems: { ok: false|null, text: string, why: string }[], grantedBy?: string, variant?: string, dormant?: boolean, orphan?: boolean, imported?: any }} PlanSlot
  */
 export function planOf(build) {
   const { character } = build
@@ -39,12 +39,18 @@ export const isAsleep = (build, id) => build.slots.some((s) => s.dormant && isIn
 export const isOrphan = (build, id, stored) => stored.kind === 'feat' && !!stored.value && !build.bySlot.has(id)
 export const keyOf = (problems) => problems.map((p) => `${p.text}: ${p.why}`).join('|')
 
+/** The slot a step belongs under: the one whose pick carries it, also through what that pick grants. */
+function ownerOf(build, slot) {
+  for (let inst = slot.inst; inst; inst = inst.parent) if (build.bySlot.has(inst.home)) return inst.home
+  return null
+}
+
 function view(build, slot) {
   const value = answerOf(build.character, slot.id)
   const stored = build.character.slots[slot.id]
   const kind = KINDS[slot.kind]
   const ctx = { build, slot, value }
-  const out = { ...omit(slot, 'options', 'inst', 'phase'), value, text: kind.text(ctx), problems: [], imported: stored?.imported, status: 'ok' }
+  const out = { ...omit(slot, 'options', 'inst', 'phase'), owner: ownerOf(build, slot), value, text: kind.text(ctx), problems: [], imported: stored?.imported, status: 'ok' }
   if (value?.unsupported) out.status = 'unsupported'
   else if (slot.dormant) out.status = 'dormant'
   else if (!kind.filled(ctx)) out.status = 'todo'
