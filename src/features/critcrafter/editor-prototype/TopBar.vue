@@ -17,6 +17,7 @@ function addCondition() {
   else if (state.condVariant === 'B') state.condFocus++
   else { state.boardWho = 'self'; state.refTabReq = 'Conditions' }
 }
+import { imp, rep, left } from '../import-prototype/imp.js' // #698
 defineProps({ planToggle: Boolean })
 defineEmits(['plan'])
 </script>
@@ -34,6 +35,7 @@ defineEmits(['plan'])
       <q-btn flat dense round icon="undo" :disable="!state.history.length" @click="undo"><q-tooltip>{{ state.history.length ? `Undo “${state.history[state.history.length - 1].label}”` : 'Nothing to undo' }}</q-tooltip></q-btn>
       <q-btn flat dense round icon="redo" :disable="!state.future.length" @click="redo"><q-tooltip>Redo</q-tooltip></q-btn>
       <q-btn flat dense no-caps icon="add" label="Add condition" class="q-mr-sm" @click="addCondition" />
+      <q-chip v-if="imp.take === 'C' && rep && left" clickable dense outline color="info" icon="compare" :label="`Import (${left})`" @click="imp.report = true" />
       <SaveButton />
       <q-btn flat dense round icon="settings" class="q-ml-sm" aria-label="Settings" @click="state.settingsOpen = true"><q-tooltip>Settings</q-tooltip></q-btn>
       <SettingsPanel />

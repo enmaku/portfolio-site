@@ -21,6 +21,7 @@ import { shieldStats } from '../runes-prototype/runeRules.js'
 // #669 choices prototype
 import { cx, subDef, subVal } from '../choices-prototype/choices.js'
 import LearnedCard from '../choices-prototype/LearnedCard.vue'
+import { imp, left as impLeft } from '../import-prototype/imp.js' // #698
 import DetailsTab from '../choices-prototype/DetailsTab.vue'
 import FeatSubInline from '../choices-prototype/FeatSubInline.vue'
 import { RULES, ruleOfSlot, isDormant, rowTint, deleteDormant } from '../variants-prototype/variants.js' // #675
@@ -46,7 +47,7 @@ const e = engine
         <q-badge v-if="t === 'Conditions' && Object.values(state.conds).flat().length" color="deep-orange-10" floating>{{ Object.values(state.conds).flat().length }}</q-badge>
         <q-badge v-if="t === 'Feats' && (todos.length || issues.length)" color="warning" text-color="black" floating>{{ todos.length + issues.length }}</q-badge>
         <q-badge v-if="t === 'Pets' && petTodos.length" color="warning" text-color="black" floating>{{ petTodos.length }}</q-badge>
-        <q-badge v-if="t === 'Details' && state.diffs.length" color="warning" text-color="black" floating>{{ state.diffs.length }}</q-badge>
+        <q-badge v-if="t === 'Details' && impLeft && imp.take !== 'B'" color="info" text-color="black" floating>{{ impLeft }}</q-badge>
         <q-badge v-if="t === 'Spells' && elsewhereTodos.some((x) => x.kind === 'spells')" color="warning" text-color="black" floating>{{ elsewhereTodos.filter((x) => x.kind === 'spells').length }}</q-badge>
       </q-tab>
     </q-tabs>

@@ -69,7 +69,14 @@ import TakeB from '../../features/critcrafter/account-prototype/TakeB.vue'
 import TakeC from '../../features/critcrafter/account-prototype/TakeC.vue'
 import AcctDialogs from '../../features/critcrafter/account-prototype/AcctDialogs.vue'
 import SaveProblem from '../../features/critcrafter/account-prototype/SaveProblem.vue'
-import AcctSwitcher from '../../features/critcrafter/account-prototype/AcctSwitcher.vue'
+// #698 import: ?imp=A|B|C. Its bar replaces the account demo bar.
+import { imp, applyReport } from '../../features/critcrafter/import-prototype/imp.js'
+import StartA from '../../features/critcrafter/import-prototype/StartA.vue'
+import ReportA from '../../features/critcrafter/import-prototype/ReportA.vue'
+import ReportC from '../../features/critcrafter/import-prototype/ReportC.vue'
+import ImpConfirm from '../../features/critcrafter/import-prototype/ImpConfirm.vue'
+import RestoreDialog from '../../features/critcrafter/import-prototype/RestoreDialog.vue'
+import ImpSwitcher from '../../features/critcrafter/import-prototype/ImpSwitcher.vue'
 // #704 choosing dormant runes: take A (sockets and shelf) is decided. ?dorm=B|C|now still shows the rejected takes; ?demo=one|two|lose|abp
 // runs a set-up and shows this prototype's bar instead of the library demo bar.
 import { dorm, startAsking } from '../../features/critcrafter/dormancy-prototype/dorm.js'
@@ -83,6 +90,7 @@ const route = useRoute(); const router = useRouter()
 const LIBV = ['A', 'B', 'C']
 watch(() => route.query.acct, (v) => { acct.take = ['A', 'B', 'C'].includes(v) ? v : 'A' }, { immediate: true })
 if (route.query.user) setUser(route.query.user)
+watch(() => route.query.imp, (v) => { imp.take = ['A', 'B', 'C'].includes(v) ? v : 'A' }, { immediate: true })
 const libV = computed(() => (LIBV.includes(route.query.lib) ? route.query.lib : 'C'))
 const openQ = computed(() => route.query.open || '')
 let loading = false
@@ -126,8 +134,9 @@ function begin() {
   // #695: the toy wizard takes the opened character's name.
   const e = lib.openId === 'new' ? lib.draft : lib.chars.find((x) => x.id === openQ.value)
   if (e && state.ch) state.ch.details.name = e.name
+  if (e?.rep) applyReport() // #698
 }
-watch([char, lvl, chV, varV, openQ], () => { if (keepNext) { keepNext = false; return } begin(); begins.value++ }, { immediate: true })
+watch([char, lvl, chV, varV, openQ, () => imp.nonce], () => { if (keepNext) { keepNext = false; return } begin(); begins.value++ }, { immediate: true })
 startSync()
 onBeforeUnmount(startAsking())
 const GEAR = ['A', 'B', 'C']
@@ -220,12 +229,17 @@ onMounted(() => window.addEventListener('keydown', onKey)); onBeforeUnmount(() =
         <!-- C (owner, #695): A's library page is the Library tab; HomeC.vue (the card home) is kept unmounted as the record. -->
         <LibraryA v-else-if="libV === 'A' || libV === 'C'" />
         <TakeC v-if="acct.take === 'C'" />
+        <ReportC v-if="imp.take === 'C' && showEditor" />
       </div>
     </template>
     <LoadDialogB />
     <LibDialogs />
     <DormSwitcher v-if="route.query.demo" />
-    <AcctSwitcher v-else />
+    <ImpSwitcher v-else />
+    <StartA v-if="imp.take === 'A'" />
+    <ReportA v-if="imp.take === 'A'" />
+    <ImpConfirm />
+    <RestoreDialog />
     <TakeA v-if="acct.take === 'A'" />
     <TakeB v-if="acct.take === 'B'" />
     <AcctDialogs />

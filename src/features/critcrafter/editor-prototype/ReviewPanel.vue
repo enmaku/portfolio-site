@@ -1,10 +1,8 @@
 <script setup>
-import { state } from './store.js'
+// #698: the way back to the import report, for a character that came from Pathbuilder.
+import { imp, rep, left } from '../import-prototype/imp.js'
 </script>
 <template>
-  <div>
-    <div class="text-subtitle2">Import differences</div>
-    <div v-if="!state.diffs.length" class="text-grey-6 q-mb-sm">None. (Only present on an imported character.)</div>
-    <div v-for="d in state.diffs" :key="d.stat" class="cc-card q-my-sm"><b>{{ d.stat }}</b>: editor {{ d.engine }}, Pathbuilder {{ d.exported }}<div class="text-caption text-grey-5">{{ d.note }}</div></div>
-  </div>
+  <div v-if="rep" class="cc-card"><div class="cc-label">Imported from Pathbuilder</div>
+    <div class="row items-center"><div class="col">{{ left ? `${left} left to look at` : 'Everything looked at' }}</div><q-btn outline dense no-caps class="q-px-sm" label="Import report" @click="imp.report = true" /></div></div>
 </template>

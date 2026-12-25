@@ -79,7 +79,7 @@ export const listed = computed(() => {
 })
 
 /* ---------- hooks set by the page: open a character in the editor, or leave it ---------- */
-export const nav = { open: () => {}, home: () => {}, notify: () => {}, meta: () => ({}), rename: () => {}, cloudGate: () => true, cloudDown: () => false }
+export const nav = { open: () => {}, home: () => {}, notify: () => {}, meta: () => ({}), rename: () => {}, cloudGate: () => true, cloudDown: () => false, importStart: () => {}, importFile: () => {} }
 
 /* ---------- actions ---------- */
 // Leaving the open character (close, switch, new) with unsaved changes asks first. Autosave on and already saved: no question.
@@ -162,13 +162,14 @@ export function saveCopyInBrowser() {
   nav.notify(`Saved “${c.name}” in this browser; you are now editing the copy`)
 }
 
-export function move(id, where) {
+export function move(id, where, o = {}) {
   const c = lib.chars.find((x) => x.id === id)
   if (!c) return
   if (!nav.cloudGate(() => move(id, where), `Sign in to move “${c.name}” to the cloud.`)) return
   c.where = where
   c.shareKey = where === 'cloud' ? key() : null
   if (where === 'browser') askStorage()
+  if (o.quiet) return
   nav.notify(where === 'cloud' ? `Moved “${c.name}” to the cloud` : `Moved “${c.name}” to this browser. Its viewer link no longer works.`)
 }
 
@@ -223,19 +224,17 @@ export function share(id) {
 
 export const viewerUrl = (c) => `${location.origin}/projects/critcrafter?c=${c.shareKey?.replace('…', '')}`
 
-// Import from disk: a CritCrafter character file opens as a new, unsaved character (Save then asks where it goes).
-// Prototype: any JSON is accepted; the name comes from the file's details.name, else the file name.
-export function importFromDisk() {
-  const inp = document.createElement('input')
-  inp.type = 'file'; inp.accept = '.json,application/json'
-  inp.onchange = async () => {
-    const f = inp.files?.[0]; if (!f) return
-    let name = f.name.replace(/\.critcrafter\.json$|\.json$/i, '')
-    try { const j = JSON.parse(await f.text()); if (j?.details?.name) name = j.details.name } catch { /* prototype: not JSON, keep the file name */ }
-    guard(() => { lib.draft = entry({ name, preset: 'import', edited: Date.now() }); lib.dirty = true; nav.open('new'); nav.notify(`Opened “${name}” from disk. Save it to keep it.`, 'info') })
-  }
+// #698: the import prototype (import-prototype/imp.js) registers what these do. The picker takes any character file or a backup.
+export function pickFile(then) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json'
+  inp.onchange = () => { if (inp.files?.[0]) then(inp.files[0]) }
   inp.click()
 }
+export const importFromDisk = () => pickFile((f) => nav.importFile(f))
+export const importChar = () => nav.importStart()
+export const draftFrom = (o) => entry({ edited: Date.now(), ...o })
+export const addEntry = (o) => { const c = entry({ edited: Date.now(), ...o, id: uid() }); lib.chars.push(c); return c }
+export function freeName(n) { let k = 2; while (lib.chars.some((c) => c.name === `${n} (${k})`)) k++; return `${n} (${k})` }
 
 // Export to disk: downloads the character in CritCrafter's own format (#681). Prototype: a stub file with the list's fields.
 export function exportToDisk(id) {
@@ -249,5 +248,4 @@ export function exportToDisk(id) {
 }
 
 // Prototype stand-ins for the next tickets.
-export const importChar = () => nav.notify('Import: by Pathbuilder id, URL or file. The import screens are their own prototype (#698).', 'info')
 export const exportChar = () => nav.notify('Export: native file, Pathbuilder JSON, backup. Its own prototype (#699).', 'info')

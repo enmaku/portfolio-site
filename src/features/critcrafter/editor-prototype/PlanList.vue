@@ -70,7 +70,8 @@ function why(s) {
 }
 function tags(s) {
   const t = []
-  if (s.imported) t.push('imported')
+  if (s.guessed) t.push('guessed') // #698
+  else if (s.imported) t.push('imported')
   if (s.unsupported) t.push('unsupported')
   if (s.grantedBy && s.kind !== 'sub') t.push(s.orphan ? 'orphaned' : 'granted')
   const r = (s.retrains || []).filter((x) => x.at <= Math.max(state.level, s.level)).slice(-1)[0]

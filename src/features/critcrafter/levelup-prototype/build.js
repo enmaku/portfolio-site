@@ -394,7 +394,7 @@ function apply(sl, value, retrainAt) {
     if (value !== valAt(s, retrainAt - 1)) s.retrains.push({ at: retrainAt, value })
     s.retrains.sort((a, b) => a.at - b.at)
   } else { s.value = value; s.retrains = [] }
-  s.imported = false; s.ack = null; delete s.unsupported
+  s.imported = false; s.ack = null; delete s.unsupported; delete s.guessed
 }
 const describe = (sl, value, retrainAt) => (retrainAt ? `Retrain ${sl.label} (L${sl.level}) at level ${retrainAt}: ${value || 'cleared'}` : `${sl.label}${sl.level > 1 ? ' (L' + sl.level + ')' : ''}: ${Array.isArray(value) ? value.join(', ') || 'cleared' : value && typeof value === 'object' ? summary(Object.values(value).filter(Array.isArray).flat()) || 'cleared' : value || 'cleared'}`)
 

@@ -6,6 +6,9 @@ import { computed } from 'vue'
 import { lib, visible, listed, locked, folders, openChar, newChar, importChar, importFromDisk, rel, whereLabel, whereIcon } from './library.js'
 import RowActions from './RowActions.vue'
 import EmptyState from './EmptyState.vue'
+import { imp } from '../import-prototype/imp.js' // #698
+import ImpStart from '../import-prototype/ImpStart.vue'
+import StartC from '../import-prototype/StartC.vue'
 const count = (f) => visible.value.filter((c) => f === '*' || c.folder === f).length
 const unfiled = computed(() => visible.value.filter((c) => !c.folder).length)
 const anyBrowser = computed(() => listed.value.some((c) => c.where === 'browser'))
@@ -56,12 +59,14 @@ const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value
             <div class="row items-center q-gutter-sm  no-wrap">
             <q-btn unelevated no-caps color="primary" icon="note_add" label="New character" @click="newChar()" />
             <q-btn outline no-caps icon="file_upload" label="Import from disk" @click="importFromDisk" />
-            <q-btn outline no-caps icon="upload_file" label="Import from Pathbuilder" @click="importChar" />
+            <q-btn outline no-caps icon="upload_file" label="Import from Pathbuilder" @click="importChar"><!-- #698 take B: a popover on the button -->
+              <q-menu v-if="imp.take === 'B'" v-model="imp.start" no-parent-event anchor="bottom left" self="top left" :offset="[0, 6]"><div class="q-pa-md" style="width:440px"><ImpStart recent /></div></q-menu></q-btn>
             <q-space />
             <q-input v-model="lib.view.search" dense outlined clearable placeholder="Search" style="width:240px"><template #prepend><q-icon name="search" /></template></q-input>
             <q-select v-model="lib.view.sort" dense outlined emit-value map-options :options="SORTS" style="width:160px" label="Sort" />
           </div>
           </div>
+          <StartC v-if="imp.take === 'C'" class="col-auto" />
           <q-scroll-area class="col">
             <div class="q-px-lg q-pb-lg" style="max-width:1200px">
               <q-markup-table flat bordered separator="horizontal" class="cc-card q-pa-none">

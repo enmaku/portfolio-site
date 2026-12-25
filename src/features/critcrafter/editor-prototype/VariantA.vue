@@ -20,6 +20,8 @@ import ElsewhereList from '../choices-prototype/ElsewhereList.vue' // #669 take 
 import PetSheetB from '../pets-prototype/PetSheetB.vue'
 import PetRailC from '../pets-prototype/PetRailC.vue'
 import PetBuilderC from '../pets-prototype/PetBuilderC.vue'
+import { imp } from '../import-prototype/imp.js' // #698
+import ReportB from '../import-prototype/ReportB.vue'
 const petMode = computed(() => state.petVariant === 'B' && state.petFocus !== 'self')
 const plan = ref(true)
 const $q = useQuasar()
@@ -46,7 +48,7 @@ const ALL = computed(() => [...(state.condVariant === 'C' ? ['Conditions'] : [])
       <GuideDrawer v-if="lv.guide" />
       <q-scroll-area v-else class="fit"><div class="cc-label text-center q-pt-sm">{{ petMode ? 'Plan · ' + state.pets[state.petFocus].name : 'Plan' }}</div>
         <LevelStrip v-if="lv.variant === 'C' && !petMode" />
-        <AttentionList v-if="lv.variant === 'A' && !petMode" /><ElsewhereList v-if="!petMode" />
+        <ReportB v-if="imp.take === 'B' && !petMode" /><AttentionList v-if="lv.variant === 'A' && !petMode" /><ElsewhereList v-if="!petMode" />
         <PetSheetB v-if="petMode" part="plan" /><PlanList v-else /></q-scroll-area>
     </q-drawer>
     <q-page-container>
