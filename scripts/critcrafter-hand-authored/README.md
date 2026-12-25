@@ -1,8 +1,8 @@
 # Hand-authored rules data
 
-Corrections and tables merged into the Desktop editor's rules bundle by `npm run critcrafter:ingest` (runbook, "Rules bundle"). They never reach the Firestore corpus. Every item is cited and licence-tagged; the build fails on one that isn't.
+Corrections and tables merged into the Desktop editor's rules bundle by `npm run critcrafter:ingest` (runbook, "Rules bundle"). Corrections and tables never reach the Firestore corpus. Every one of them is cited and licence-tagged; the build fails on one that isn't.
 
-Common fields, all required: `license` (`ORC` or `OGL`), `remaster` (boolean), `title` (the book, spelled as Foundry spells it) and `source` (where in the book).
+Common fields of corrections and tables, all required: `license` (`ORC` or `OGL`), `remaster` (boolean), `title` (the book, spelled as Foundry spells it) and `source` (where in the book).
 
 ## `corrections/*.json`
 
@@ -20,3 +20,21 @@ The corrected entry carries `corrections: [{ source, reason }]`.
 ## `tables/*.json`
 
 Each file is one table: the common fields plus `id` (`table:<slug>`), `name` and the data itself, usually `rows`. It becomes an entry of the `table` category, in the file set of its licence. One table has one licence: split a table that draws on both ORC and OGL books.
+
+A reference in a correction or table (`uuid`, a choice's `value`) is a bundle entry id, and must be in the bundle.
+
+## `boundary.json`
+
+Decisions about single entries that Foundry's traits, tags and folders can't settle. Each needs a `reason`, and the build fails if the entry no longer exists.
+
+- `include`: `{ id, reason }`. In, with its tags as shipped.
+- `exclude`: `{ id, reason }`. Out, with every choice option and grant that leads to it.
+- `titles`: `{ path, title, reason }`. The book of a document Foundry ships with an empty title. Its licence and remaster tags stay as shipped.
+
+## `pathbuilder-names.json`
+
+Pathbuilder display name to entry: `label -> { type, name }`, where `name` is Foundry's. The corpus ingest uses it too. `legacy: true` marks a legacy entry's name that became another entry in the remaster: the importer treats the original as unsupported. Names that differ only by Foundry's own suffix, `Tusks (Orc)`, need no row: the build finds them.
+
+## `renamed-ids.json` (none yet)
+
+A list of `{ from, to, reason }` for entry ids that left the bundle and have a successor. Not needed for a plain rename in Foundry, which the build finds.

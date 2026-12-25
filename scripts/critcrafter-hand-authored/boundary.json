@@ -1,0 +1,101 @@
+{
+  "include": [
+    {
+      "id": "feat:magus-dedication",
+      "reason": "Magus multiclass archetype. Foundry still tags the dedication as legacy; its follow-up feats are remastered (#706)."
+    },
+    {
+      "id": "feat:signature-synergy",
+      "reason": "Summoner multiclass archetype. Foundry still tags this feat as legacy (#706)."
+    },
+    {
+      "id": "equipment:gamtu-hat",
+      "reason": "The goblin feat Glorious Gamtu conjures this item. Foundry only links it in the text."
+    },
+    {
+      "id": "equipment:bladed-scarf",
+      "reason": "The Unfurling Brocade hybrid study's qi-infused fabric uses this weapon's statistics. Foundry only links it in the text."
+    }
+  ],
+  "exclude": [
+    {
+      "id": "classFeature:envy",
+      "reason": "Runelord, a wizard class archetype (Lost Omens Rival Academies): this sin is one of its features"
+    },
+    {
+      "id": "classFeature:gluttony",
+      "reason": "Runelord, a wizard class archetype (Lost Omens Rival Academies): this sin is one of its features"
+    },
+    {
+      "id": "classFeature:greed",
+      "reason": "Runelord, a wizard class archetype (Lost Omens Rival Academies): this sin is one of its features"
+    },
+    {
+      "id": "classFeature:lust",
+      "reason": "Runelord, a wizard class archetype (Lost Omens Rival Academies): this sin is one of its features"
+    },
+    {
+      "id": "classFeature:pride",
+      "reason": "Runelord, a wizard class archetype (Lost Omens Rival Academies): this sin is one of its features"
+    },
+    {
+      "id": "classFeature:sloth",
+      "reason": "Runelord, a wizard class archetype (Lost Omens Rival Academies): this sin is one of its features"
+    },
+    {
+      "id": "classFeature:wrath",
+      "reason": "Runelord, a wizard class archetype (Lost Omens Rival Academies): this sin is one of its features"
+    },
+    {
+      "id": "classFeature:school-of-thassilonian-rune-magic",
+      "reason": "Runelord, a wizard class archetype (Lost Omens Rival Academies): its replacement for the arcane school"
+    },
+    {
+      "id": "classFeature:initial-creed",
+      "reason": "Battle Harbinger, a cleric class archetype (Lost Omens Divine Mysteries): only its Battle Creed doctrine grants this"
+    },
+    {
+      "id": "classFeature:lesser-creed",
+      "reason": "Battle Harbinger, a cleric class archetype (Lost Omens Divine Mysteries): only its Battle Creed doctrine grants this"
+    },
+    {
+      "id": "classFeature:moderate-creed",
+      "reason": "Battle Harbinger, a cleric class archetype (Lost Omens Divine Mysteries): only its Battle Creed doctrine grants this"
+    },
+    {
+      "id": "classFeature:greater-creed",
+      "reason": "Battle Harbinger, a cleric class archetype (Lost Omens Divine Mysteries): only its Battle Creed doctrine grants this"
+    },
+    {
+      "id": "classFeature:major-creed",
+      "reason": "Battle Harbinger, a cleric class archetype (Lost Omens Divine Mysteries): only its Battle Creed doctrine grants this"
+    },
+    {
+      "id": "classFeature:true-creed",
+      "reason": "Battle Harbinger, a cleric class archetype (Lost Omens Divine Mysteries): only its Battle Creed doctrine grants this"
+    },
+    {
+      "id": "classFeature:final-creed",
+      "reason": "Battle Harbinger, a cleric class archetype (Lost Omens Divine Mysteries): only its Battle Creed doctrine grants this"
+    },
+    {
+      "id": "classFeature:war-magic",
+      "reason": "War Mage, a wizard class archetype (Battlecry!): its replacement for the arcane school"
+    },
+    {
+      "id": "spell:shielding-formation",
+      "reason": "War Mage, a wizard class archetype (Battlecry!): only its Shielding Formation feat grants this focus spell"
+    },
+    {
+      "id": "spell:manifest-will",
+      "reason": "Seneschal, a witch class archetype (War of Immortals): its replacement for the patron's hex cantrip"
+    }
+  ],
+  "titles": [
+    {
+      "path": "class-features/runesmith/assured-runic-crafter.json",
+      "title": "Pathfinder Impossible Magic",
+      "reason": "Granted by the Runesmith at level 9 (Impossible Magic). Foundry ships it with an empty title and its default tags, OGL and legacy."
+    }
+  ]
+}

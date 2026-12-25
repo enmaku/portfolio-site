@@ -40,12 +40,13 @@ import {
   parseArgs,
 } from './critcrafter-ingest-lib.mjs'
 import { BUNDLE_PACK_TYPES, buildRulesBundle } from './critcrafter-bundle-lib.mjs'
-import { readHandAuthored, readManifest, writeBundle } from './critcrafter-bundle-io.mjs'
+import { bundleReportLines } from './critcrafter-bundle-report.mjs'
+import { PATHBUILDER_NAMES, readEntries, readHandAuthored, readManifest, writeBundle } from './critcrafter-bundle-io.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
-const LABELS_PATH = path.join(__dirname, 'critcrafter-pathbuilder-aliases.json')
 const HAND_AUTHORED_DIR = path.join(__dirname, 'critcrafter-hand-authored')
+const LABELS_PATH = path.join(HAND_AUTHORED_DIR, PATHBUILDER_NAMES)
 /** Where the site serves the bundle from; its manifest decides the next bundle version. */
 const PUBLISHED_BUNDLE_DIR = path.join(ROOT, 'public', 'critcrafter', 'rules')
 const DEFAULT_BUNDLE_OUT = path.join(ROOT, '.tmp-critcrafter-bundle')
@@ -226,11 +227,14 @@ async function fetchAonAliasPairs() {
 // ---- Firestore ----------------------------------------------------------------
 
 function writeRulesBundle(docs, args) {
+  const { boundary, ...handAuthored } = readHandAuthored(path.resolve(args.handAuthored ?? HAND_AUTHORED_DIR))
   const bundle = buildRulesBundle({
     docs,
     sha: args.sha,
-    handAuthored: readHandAuthored(path.resolve(args.handAuthored ?? HAND_AUTHORED_DIR)),
+    handAuthored,
+    boundary,
     previous: readManifest(PUBLISHED_BUNDLE_DIR),
+    previousEntries: readEntries(PUBLISHED_BUNDLE_DIR),
   })
   const out = path.resolve(args.bundleOut ?? DEFAULT_BUNDLE_OUT)
   writeBundle(out, bundle)
@@ -238,6 +242,7 @@ function writeRulesBundle(docs, args) {
   for (const f of bundle.manifest.files) {
     console.log(`  ${f.path.padEnd(42)} ${String(f.entries).padStart(5)} entries ${String(Math.ceil(f.bytes / 1024)).padStart(6)} KB`)
   }
+  for (const line of bundleReportLines(bundle.report)) console.log(`  ${line}`)
 }
 
 async function main() {
