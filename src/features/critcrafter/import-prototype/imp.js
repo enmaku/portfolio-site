@@ -134,10 +134,10 @@ export const items = computed(() => {
   return out
 })
 export const left = computed(() => items.value.filter((i) => !i.done).length)
-export const tickable = computed(() => items.value.some((i) => !i.done && i.group !== 'enter'))
+export const tickable = computed(() => items.value.some((i) => !i.done && !i.wait && i.group !== 'enter'))
 export const inGroup = (g) => items.value.filter((i) => i.group === g)
 export const ok = (i) => { rep.value.ok[i.id] = !rep.value.ok[i.id] }
-export const okAll = () => { for (const i of items.value) if (i.group !== 'enter') rep.value.ok[i.id] = true }
+export const okAll = () => { for (const i of items.value) if (i.group !== 'enter' && !i.wait) rep.value.ok[i.id] = true }
 // Matching Pathbuilder is a custom modifier labelled as such, on top of any the user already had; taking it off restores theirs.
 const pbMod = (label) => state.overrides.find((o) => o.stat === label && o.from === 'pb')
 export const sgn = sg

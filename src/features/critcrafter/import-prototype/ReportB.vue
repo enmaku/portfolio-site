@@ -1,12 +1,13 @@
 <script setup>
 // PROTOTYPE (#698) take B: no window. The report is a section at the top of the planner, like Needs attention: one line per row, a click
 // jumps and flashes, a check ticks it off. It goes away once everything is ticked or fixed, and comes back from Details.
-import { ref, watch } from 'vue'
+import { ref, watch, computed } from 'vue'
 import { imp, items, left, tickable, GROUPS, inGroup, goTo, okAll, rep } from './imp.js'
 import DifferRow from './DifferRow.vue'
 import TickBtn from './TickBtn.vue'
 const open = ref(true); const all = ref(false)
 watch(() => imp.report, (v) => { if (v) { open.value = true; all.value = true; imp.report = false } })
+const missing = computed(() => inGroup('enter').filter((i) => !i.done)) // these lock the numbers that differ
 const rows = (k) => inGroup(k).filter((i) => all.value || !i.done)
 </script>
 <template>
@@ -14,6 +15,7 @@ const rows = (k) => inGroup(k).filter((i) => all.value || !i.done)
     <div v-if="rep.pets" class="text-caption text-grey-5 q-px-md">Pet choices copied from the viewer: {{ rep.pets.join(', ') }}</div>
     <template v-for="(g, k) in GROUPS" :key="k"><template v-if="rows(k).length">
       <div class="row items-center no-wrap q-px-md q-pt-sm text-caption text-weight-bold"><q-icon :name="g.icon" :color="g.color" size="16px" class="q-mr-xs" />{{ g.label }}<q-tooltip anchor="center right" self="center left" max-width="260px">{{ g.note }}</q-tooltip></div>
+      <button v-if="k === 'differ' && missing.length && rows(k).some((i) => i.wait)" type="button" class="im-lock row no-wrap items-start" @click="goTo(missing[0])"><q-icon name="lock" color="warning" size="16px" class="q-mr-sm" style="margin-top:2px" /><span class="col">Enter <b>{{ missing.map((i) => i.title).join(', ') }}</b> first. It can change these numbers.</span><q-icon name="chevron_right" size="18px" /></button>
       <q-list dense><template v-for="i in rows(k)" :key="i.id">
         <DifferRow v-if="k === 'differ'" :i="i" />
         <q-item v-else clickable @click="goTo(i)">
@@ -24,3 +26,6 @@ const rows = (k) => inGroup(k).filter((i) => all.value || !i.done)
     <q-separator class="q-mt-xs" />
   </q-expansion-item>
 </template>
+<style scoped>
+.im-lock { width:calc(100% - 32px); margin:4px 16px; padding:6px 8px; text-align:left; font:inherit; font-size:12px; line-height:1.4; color:inherit; cursor:pointer; background:rgba(242,192,55,.1); border:1px solid var(--q-warning); border-radius:6px }
+</style>
