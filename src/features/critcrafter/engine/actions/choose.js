@@ -1,6 +1,7 @@
 // { type: 'choose', slot, value }: answer a slot, or clear it with null. The value's shape is the slot kind's (build/kinds).
 import { KINDS } from '../build/kinds/index.js'
 import { splitChoice, withSlot, refOf } from '../character.js'
+import { omit } from '../omit.js'
 import { prune } from './prune.js'
 
 export default function choose(character, { slot: id, value }, view) {
@@ -24,10 +25,9 @@ function put(character, slot, value) {
   const selections = { ...ref.selections }
   if (value === undefined) delete selections[inner.flag]
   else selections[inner.flag] = value
-  const { selections: _, ...bare } = ref
+  const bare = omit(ref, 'selections')
   const kept = Object.keys(selections).length ? { ...bare, selections } : bare
   const stored = character.slots[inner.home] || { level: slot.level, kind: 'pick', granted: true }
   if (stored.granted && !kept.selections) return withSlot(character, inner.home, null)
-  const { acknowledged, imported, ...rest } = stored
-  return withSlot(character, inner.home, { ...rest, value: kept })
+  return withSlot(character, inner.home, { ...omit(stored, 'acknowledged', 'imported'), value: kept })
 }

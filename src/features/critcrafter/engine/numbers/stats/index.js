@@ -9,6 +9,7 @@ import saves from './saves.js'
 import skills from './skills.js'
 import speed from './speed.js'
 import { applies } from '../actor.js'
+import { omit } from '../../omit.js'
 import { stack, total } from '../stack.js'
 import { proficiency } from '../proficiency.js'
 
@@ -38,9 +39,9 @@ function finish({ base, selectors, options = [], min = null, ...def }, actor, ch
     if (answer === true) modifiers.push(line)
     else if (answer === null) situational.push(line)
   }
-  const lines = stack(base.filter(Boolean), modifiers).map(({ modifier, ...l }) => l)
+  const lines = stack(base.filter(Boolean), modifiers).map((l) => omit(l, 'modifier'))
   for (const c of character.modifiers) if (c.stat === def.key) lines.push({ label: c.label || 'Custom modifier', value: c.amount, type: 'untyped', custom: true, ...(c.note ? { note: c.note } : {}) })
   const value = total(lines)
   if (min !== null && value < min) lines.push({ label: `Never below ${min}`, value: min - value, type: 'untyped' })
-  return { ...def, value: total(lines), lines, situational: situational.map(({ modifier, ...l }) => l) }
+  return { ...def, value: total(lines), lines, situational: situational.map((l) => omit(l, 'modifier')) }
 }

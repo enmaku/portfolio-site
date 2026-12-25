@@ -1,6 +1,7 @@
 // The plan: every slot with its answer and its status, in the order the choices are made.
 import { KINDS } from './build/kinds/index.js'
 import { answerOf } from './character.js'
+import { omit } from './omit.js'
 
 /**
  * status: 'todo' nothing (or not enough) chosen · 'ok' · 'unmet' something is against the rules · 'unchecked' a prerequisite the
@@ -33,8 +34,7 @@ function view(build, slot) {
   const stored = build.character.slots[slot.id]
   const kind = KINDS[slot.kind]
   const ctx = { build, slot, value }
-  const { options, inst, phase, ...shown } = slot
-  const out = { ...shown, value, text: kind.text(ctx), problems: [], imported: stored?.imported, status: 'ok' }
+  const out = { ...omit(slot, 'options', 'inst', 'phase'), value, text: kind.text(ctx), problems: [], imported: stored?.imported, status: 'ok' }
   if (value?.unsupported) out.status = 'unsupported'
   else if (slot.dormant) out.status = 'dormant'
   else if (!kind.filled(ctx)) out.status = 'todo'
