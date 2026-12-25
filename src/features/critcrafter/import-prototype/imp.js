@@ -4,8 +4,9 @@
 // C: a panel across the library, and the report as a page comparing Pathbuilder with CritCrafter.
 // Nothing is fetched or parsed: ids and files resolve to canned results, and every import is the toy wizard.
 import { reactive, computed } from 'vue'
-import { state, engine, slotText, commit, setPick } from '../editor-prototype/store.js'
-import { statusOf } from '../levelup-prototype/build.js'
+import { state, engine, slotText, commit, setPick, petName } from '../editor-prototype/store.js'
+import { statusOf, open as openSlots, flagged } from '../levelup-prototype/build.js'
+import { choicesFor, openChoice, petTodos } from '../pets-prototype/pets.js'
 import { lib, nav, current, guard, draftFrom, addEntry, freeName, move } from '../library-prototype/library.js'
 import { parsePathbuilderId } from '../viewer/pathbuilderId.js'
 
@@ -100,23 +101,32 @@ export function applyReport() {
   const was = { ac: e.ac.value + 1, fort: e.fort.value - 1 }
   for (const id of ['si3', 'si5']) { const s = sl(id); if (s) s.guessed = true }
   const b = sl('b1'); b.value = { ...b.value, bg: [], bgFree: [] }; b.imported = false
+  // Copied from the viewer: the answers Pathbuilder doesn't record, here the skill of Whiskers' Skilled ability.
+  if (rep.value.pets && state.pets.familiar) state.pets.familiar.skilled = 'Stealth'
   rep.value.was = was
+  rep.value.level = state.level
+  rep.value.blank = blanks()
   rep.value.first = { si3: slotText(sl('si3')), si5: slotText(sl('si5')) }
 }
 // Demo only: fills in the choice the import left empty.
 export function enterBoosts() { const b = state.slots.find((s) => s.id === 'b1'); if (b) setPick(b, { ...b.value, bg: ['Int'], bgFree: ['Dex'] }) }
+// Everything still open on the character and its pets, as keys: these are what puts yellow on the page.
+const blanks = () => [...openSlots.value.filter((s) => s.id !== 'b1' && s.level <= rep.value.level).map((s) => s.id), ...petTodos.value.filter((r) => r.level <= rep.value.level).map((r) => `${r.pet}/${r.key}`)]
 export const GROUPS = {
   enter: { label: 'Enter again', icon: 'edit_note', color: 'warning', css: 'var(--q-warning)', note: "Pathbuilder's version breaks the rules, so these were left empty." },
   differ: { label: 'Numbers that differ', icon: 'compare', color: 'warning', css: 'var(--q-warning)', note: 'CritCrafter follows the rules.' },
+  choose: { label: 'Not chosen', icon: 'checklist', color: 'warning', css: 'var(--q-warning)', note: "Pathbuilder doesn't record these." },
   guess: { label: 'Guessed', icon: 'help', color: 'info', css: 'var(--q-info)', note: "Pathbuilder doesn't say when these were picked. Your current numbers are right either way." },
   kept: { label: 'Unsupported', icon: 'extension', color: 'info', css: 'var(--q-info)', note: "Kept as they came. They can't be edited, and their numbers aren't checked." },
 }
+// These can't be ticked off, only filled in.
+export const must = (g) => g === 'enter' || g === 'choose'
 const sg = (n) => (n >= 0 ? '+' : '') + n
 export const items = computed(() => {
   const r = rep.value; if (!r?.was || !state.slots.length) return []
   const sl = (id) => state.slots.find((s) => s.id === id)
   const e = engine.value.byKey; const out = []
-  const push = (o) => out.push({ ...o, done: !!o.fixed || !!r.ok[o.id] })
+  const push = (o) => out.push({ ...o, done: !!o.fixed || (!must(o.group) && !!r.ok[o.id]) })
   // While a choice is still missing, a difference may only be that gap: a custom modifier made now would be wrong once it is entered.
   const missing = !!sl('b1') && statusOf(sl('b1')) === 'todo'
   if (sl('b1')) push({ id: 'b1', group: 'enter', title: 'Background ability boosts', pb: 'Intelligence twice', cc: statusOf(sl('b1')) === 'todo' ? 'Empty' : 'Entered', slot: 'b1', fixed: statusOf(sl('b1')) !== 'todo' })
@@ -127,17 +137,26 @@ export const items = computed(() => {
   }
   d('ac', 'Armor Class', true, 'Pathbuilder adds a bonus with no source')
   d('fort', 'Fortitude', false, 'Pathbuilder misses the level 5 increase')
+  // What the import left open, plus anything a choice made since has opened, until the import is finished.
+  for (const k of new Set([...r.blank, ...(r.finished ? [] : blanks())])) {
+    const [pet, key] = k.split('/')
+    if (key) { const c = choicesFor(pet).find((x) => x.key === key); if (c) push({ id: k, group: 'choose', title: c.label.replace(/ \(.*\)$/, ''), pb: petName(pet), cc: c.value || 'Empty', pet, key, fixed: c.status !== 'todo' }) }
+    else if (sl(k)) push({ id: k, group: 'choose', title: sl(k).label, pb: `Level ${sl(k).level}`, cc: slotText(sl(k)) || 'Empty', slot: k, fixed: statusOf(sl(k)) !== 'todo' })
+  }
   for (const [id, L] of [['si3', 3], ['si5', 5]]) if (sl(id)) push({ id, group: 'guess', title: `Skill increase, level ${L}`, pb: 'Not recorded', cc: slotText(sl(id)) || 'Empty', slot: id, fixed: slotText(sl(id)) !== r.first[id] })
   push({ id: 'sf4', group: 'kept', title: 'Impulse Junkie', pb: 'Skill feat, level 4', cc: 'Kept', slot: 'sf4' })
   push({ id: 'elem', group: 'kept', title: 'Elementalist', pb: 'Spellcaster', cc: 'Kept', tab: 'Spells' })
+  push({ id: 'horn', group: 'kept', title: 'Gunpowder horn', pb: 'Gear', cc: 'Kept', tab: 'Gear' })
   push({ id: 'capt', group: 'kept', title: 'Captain Dedication', pb: 'Follower', cc: 'Kept', tab: 'Pets' })
   return out
 })
 export const left = computed(() => items.value.filter((i) => !i.done).length)
-export const tickable = computed(() => items.value.some((i) => !i.done && !i.wait && i.group !== 'enter'))
+export const tickable = computed(() => items.value.some((i) => !i.done && !i.wait && !must(i.group)))
+// Nothing left in the report and nothing yellow left on the page (flagged picks sit in Needs attention).
+export const clear = computed(() => !!rep.value && items.value.length > 0 && !left.value && !openSlots.value.length && !petTodos.value.length && !flagged.value.length)
 export const inGroup = (g) => items.value.filter((i) => i.group === g)
 export const ok = (i) => { rep.value.ok[i.id] = !rep.value.ok[i.id] }
-export const okAll = () => { for (const i of items.value) if (i.group !== 'enter' && !i.wait) rep.value.ok[i.id] = true }
+export const okAll = () => { for (const i of items.value) if (!must(i.group) && !i.wait) rep.value.ok[i.id] = true }
 // Matching Pathbuilder is a custom modifier labelled as such, on top of any the user already had; taking it off restores theirs.
 const pbMod = (label) => state.overrides.find((o) => o.stat === label && o.from === 'pb')
 export const sgn = sg
@@ -154,6 +173,7 @@ export const usePb = (i) => matchPb(i, true)
 export function goTo(i) {
   if (imp.take !== 'C' || !i.slot) imp.report = false
   if (i.stat) state.inspect = i.stat
+  else if (i.pet) openChoice(i.pet, i.key)
   else if (i.tab) state.refTabReq = i.tab
   else state.picking = i.slot
 }

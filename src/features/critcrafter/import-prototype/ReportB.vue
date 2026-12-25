@@ -2,7 +2,7 @@
 // PROTOTYPE (#698) take B: no window. The report is a section at the top of the planner, like Needs attention: one line per row, a click
 // opens the choice's or stat's dialog, a check ticks it off. It goes away once everything is ticked or fixed, and comes back from Details.
 import { ref, watch, computed } from 'vue'
-import { imp, items, left, tickable, GROUPS, inGroup, goTo, okAll, rep } from './imp.js'
+import { imp, items, left, tickable, GROUPS, inGroup, goTo, okAll, rep, must } from './imp.js'
 import DifferRow from './DifferRow.vue'
 import TickBtn from './TickBtn.vue'
 const open = ref(true); const all = ref(false)
@@ -20,7 +20,7 @@ const rows = (k) => inGroup(k).filter((i) => all.value || !i.done)
         <DifferRow v-if="k === 'differ'" :i="i" />
         <q-item v-else clickable @click="goTo(i)">
           <q-item-section><q-item-label lines="1">{{ i.title }}</q-item-label><q-item-label caption lines="1">{{ k === 'guess' ? i.cc : i.pb }}</q-item-label></q-item-section>
-          <q-item-section side><q-icon v-if="k === 'enter' && !i.done" name="radio_button_unchecked" color="warning" size="18px" /><TickBtn v-else :i="i" /></q-item-section></q-item></template></q-list>
+          <q-item-section side><q-icon v-if="must(k) && !i.done" name="radio_button_unchecked" color="warning" size="18px" /><TickBtn v-else :i="i" /></q-item-section></q-item></template></q-list>
     </template></template>
     <div class="q-px-md q-py-sm"><q-btn v-if="tickable" outline dense no-caps icon="done_all" label="Accept all" class="full-width" @click="okAll" /><q-btn v-else-if="!left" outline dense no-caps label="Hide" class="full-width" @click="all = false" /></div>
     <q-separator class="q-mt-xs" />
