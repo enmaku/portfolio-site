@@ -250,7 +250,7 @@ export const engine = computed(() => {
   const add = (key, label, parts, extra = {}, target = null, who = 'self', ctx = { level: L }) => {
     const ov = who === 'self' ? state.overrides.filter((o) => o.stat === label) : []
     const cl = target ? linesFor(target, activeBy[who], ctx) : { winners: [], losers: [], situational: [], delta: 0 }
-    const lines = [...parts, ...ov.map((o) => ({ label: 'Custom modifier', v: o.delta, override: true })),
+    const lines = [...parts, ...ov.map((o) => ({ label: o.from === 'pb' ? 'Custom modifier, to match Pathbuilder' : 'Custom modifier', v: o.delta, override: true })),
       ...cl.winners.map((w) => ({ label: w.label, v: w.amount, type: w.type, cond: w.cond, roots: w.roots, color: condColor({ id: w.cond }) })),
       ...cl.losers.map((w) => ({ label: w.label, v: w.amount, type: w.type, cond: w.cond, roots: w.roots, struck: true, note: `doesn't stack with ${w.beatenBy}` }))]
     // Colour of the number: the condition with the biggest winning line. PLACEHOLDER for several conditions on one

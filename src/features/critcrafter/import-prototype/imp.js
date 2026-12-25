@@ -4,14 +4,16 @@
 // C: a panel across the library, and the report as a page comparing Pathbuilder with CritCrafter.
 // Nothing is fetched or parsed: ids and files resolve to canned results, and every import is the toy wizard.
 import { reactive, computed } from 'vue'
-import { state, engine, slotText, setModifier } from '../editor-prototype/store.js'
+import { state, engine, slotText, commit, setPick } from '../editor-prototype/store.js'
 import { statusOf } from '../levelup-prototype/build.js'
 import { lib, nav, current, guard, draftFrom, addEntry, freeName, move } from '../library-prototype/library.js'
 import { parsePathbuilderId } from '../viewer/pathbuilderId.js'
 
 export const TAKES = { A: 'Dialogs', B: 'In the planner', C: 'Compare page' }
+export const USES = { 1: 'Switch', 2: 'Sum', 3: 'Detail dialog' }
 export const imp = reactive({
-  take: 'A',
+  take: 'B',
+  use: '1', // how a differing number is matched to Pathbuilder: 1 switch, 2 sum, 3 in the stat's detail dialog
   start: false, // the take's own start surface
   text: '', busy: false, err: '',
   confirm: null, // { src, dup, pets } something to ask before the character opens
@@ -101,6 +103,8 @@ export function applyReport() {
   rep.value.was = was
   rep.value.first = { si3: slotText(sl('si3')), si5: slotText(sl('si5')) }
 }
+// Demo only: fills in the choice the import left empty.
+export function enterBoosts() { const b = state.slots.find((s) => s.id === 'b1'); if (b) setPick(b, { ...b.value, bg: ['Int'], bgFree: ['Dex'] }) }
 export const GROUPS = {
   enter: { label: 'Enter again', icon: 'edit_note', color: 'warning', css: 'var(--q-warning)', note: "Pathbuilder's version breaks the rules, so these were left empty." },
   differ: { label: 'Numbers that differ', icon: 'compare', color: 'warning', css: 'var(--q-warning)', note: 'CritCrafter follows the rules.' },
@@ -116,7 +120,11 @@ export const items = computed(() => {
   // While a choice is still missing, a difference may only be that gap: a custom modifier made now would be wrong once it is entered.
   const missing = !!sl('b1') && statusOf(sl('b1')) === 'todo'
   if (sl('b1')) push({ id: 'b1', group: 'enter', title: 'Background ability boosts', pb: 'Intelligence twice', cc: statusOf(sl('b1')) === 'todo' ? 'Empty' : 'Entered', slot: 'b1', fixed: statusOf(sl('b1')) !== 'todo' })
-  const d = (k, label, flat, why) => { const v = e[k].value; push({ id: k, group: 'differ', title: label, pb: flat ? r.was[k] : sg(r.was[k]), cc: flat ? v : sg(v), why, stat: k, label, delta: r.was[k] - v, wait: missing, fixed: v === r.was[k] }) }
+  // The comparison leaves conditions out. `base` is CritCrafter's number without the modifier that matches Pathbuilder.
+  const d = (k, label, flat, why) => {
+    const v = e[k].value - (e[k].condDelta || 0); const o = pbMod(label); const add = o ? o.delta - o.before : 0; const f = (n) => (flat ? n : sg(n))
+    push({ id: k, group: 'differ', title: label, why, stat: k, label, wait: missing && !o, on: !!o, base: f(v - add), delta: o ? add : r.was[k] - v, pb: f(r.was[k]), cc: f(v), fixed: imp.take !== 'B' && v === r.was[k] })
+  }
   d('ac', 'Armor Class', true, 'Pathbuilder adds a bonus with no source')
   d('fort', 'Fortitude', false, 'Pathbuilder misses the level 5 increase')
   for (const [id, L] of [['si3', 3], ['si5', 5]]) if (sl(id)) push({ id, group: 'guess', title: `Skill increase, level ${L}`, pb: 'Not recorded', cc: slotText(sl(id)) || 'Empty', slot: id, fixed: slotText(sl(id)) !== r.first[id] })
@@ -130,8 +138,18 @@ export const tickable = computed(() => items.value.some((i) => !i.done && i.grou
 export const inGroup = (g) => items.value.filter((i) => i.group === g)
 export const ok = (i) => { rep.value.ok[i.id] = !rep.value.ok[i.id] }
 export const okAll = () => { for (const i of items.value) if (i.group !== 'enter') rep.value.ok[i.id] = true }
-// "Use Pathbuilder's": a custom modifier that closes the gap, added to one that is already there.
-export function usePb(i) { const had = state.overrides.find((o) => o.stat === i.label)?.delta || 0; setModifier(i.label, had + i.delta) }
+// Matching Pathbuilder is a custom modifier labelled as such, on top of any the user already had; taking it off restores theirs.
+const pbMod = (label) => state.overrides.find((o) => o.stat === label && o.from === 'pb')
+export const sgn = sg
+export function matchPb(i, on) {
+  if (on === i.on || (on && i.wait)) return
+  const had = pbMod(i.label)?.before ?? state.overrides.find((o) => o.stat === i.label)?.delta ?? 0
+  commit(on ? `${i.label} matched to Pathbuilder` : `${i.label} back to CritCrafter's number`)
+  state.overrides = state.overrides.filter((o) => o.stat !== i.label)
+  if (on) state.overrides.push({ stat: i.label, delta: had + i.delta, from: 'pb', before: had })
+  else if (had) state.overrides.push({ stat: i.label, delta: had })
+}
+export const usePb = (i) => matchPb(i, true)
 export function goTo(i) {
   if (imp.take === 'C' && i.slot) { state.picking = i.slot; return }
   imp.report = false

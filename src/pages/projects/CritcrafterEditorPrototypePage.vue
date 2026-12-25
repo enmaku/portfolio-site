@@ -69,7 +69,7 @@ import TakeB from '../../features/critcrafter/account-prototype/TakeB.vue'
 import TakeC from '../../features/critcrafter/account-prototype/TakeC.vue'
 import AcctDialogs from '../../features/critcrafter/account-prototype/AcctDialogs.vue'
 import SaveProblem from '../../features/critcrafter/account-prototype/SaveProblem.vue'
-// #698 import: ?imp=A|B|C. Its bar replaces the account demo bar.
+// #698 import: take B is decided (?imp=A|C shows the others); ?use=1|2|3 is how a number is matched to Pathbuilder's. Its bar replaces the account demo bar.
 import { imp, applyReport } from '../../features/critcrafter/import-prototype/imp.js'
 import StartA from '../../features/critcrafter/import-prototype/StartA.vue'
 import ReportA from '../../features/critcrafter/import-prototype/ReportA.vue'
@@ -90,7 +90,8 @@ const route = useRoute(); const router = useRouter()
 const LIBV = ['A', 'B', 'C']
 watch(() => route.query.acct, (v) => { acct.take = ['A', 'B', 'C'].includes(v) ? v : 'A' }, { immediate: true })
 if (route.query.user) setUser(route.query.user)
-watch(() => route.query.imp, (v) => { imp.take = ['A', 'B', 'C'].includes(v) ? v : 'A' }, { immediate: true })
+watch(() => route.query.imp, (v) => { imp.take = ['A', 'B', 'C'].includes(v) ? v : 'B' }, { immediate: true })
+watch(() => route.query.use, (v) => { imp.use = ['1', '2', '3'].includes(v) ? v : '1' }, { immediate: true })
 const libV = computed(() => (LIBV.includes(route.query.lib) ? route.query.lib : 'C'))
 const openQ = computed(() => route.query.open || '')
 let loading = false
