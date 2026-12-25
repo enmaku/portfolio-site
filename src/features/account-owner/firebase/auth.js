@@ -23,11 +23,12 @@ const ACCOUNT_OWNER_PROVIDER_IDS = new Set(['google.com', 'password'])
 let authInstance = null
 
 /**
- * `host:port` of the Auth emulator, for local runs and browser tests. Never set in production.
+ * `host:port` of the Auth emulator, for local runs and browser tests. A production build ignores it.
  * @returns {string}
  */
 function authEmulatorHost() {
   const env = typeof import.meta.env !== 'undefined' ? import.meta.env : {}
+  if (env.PROD) return ''
   const fromProcess = typeof process !== 'undefined' && process.env ? process.env : {}
   const key = 'VITE_FIREBASE_AUTH_EMULATOR_HOST'
   return String(env[key] ?? fromProcess[key] ?? '').trim()
