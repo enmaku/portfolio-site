@@ -25,7 +25,7 @@ const TOY_CHARS = () => [
 ]
 
 export const lib = reactive({
-  signedIn: true,
+  signedIn: false, // set by account.js from the site's sign-in
   chars: TOY_CHARS(),
   extraFolders: [], // folders made with "New folder" that have no characters yet
   // The open character: an entry id, or 'new' for one never saved (it lives only in the tab until the first Save).

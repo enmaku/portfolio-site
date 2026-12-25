@@ -1,21 +1,18 @@
 <script setup>
 // #697: the sign-in form: Google first, then email. Four faces: sign in, create, reset, reset sent.
-// Toy errors: password "wrong" fails; creating an account with an address starting "taken" is refused.
+// What it says must not give away whether an address has an account: the texts are in account-owner/signInMessages.js.
 import { ref, computed, watch } from 'vue'
-import { acct, signInAs } from './account.js'
+import { signInGoogle, signInEmail, signUp, sendReset } from './account.js'
 const mode = ref('in'); const email = ref(''); const pw = ref(''); const show = ref(false); const err = ref(''); const busy = ref('')
 watch(mode, () => { err.value = '' })
 const ok = computed(() => /.+@.+/.test(email.value) && (mode.value === 'reset' || pw.value.length > (mode.value === 'up' ? 7 : 0)))
-function run(k, fn) { err.value = ''; busy.value = k; setTimeout(() => { busy.value = ''; if (acct.net !== 'ok') err.value = "Couldn't reach the sign-in service. Check your connection and try again."; else fn() }, 600) }
-const google = () => run('google', () => signInAs('google'))
-function submit() {
-  if (!ok.value) return
-  run('email', () => {
-    if (mode.value === 'reset') { mode.value = 'sent'; return }
-    if (mode.value === 'up') { if (email.value.startsWith('taken')) { err.value = 'This email already has an account. Sign in instead, or continue with Google if you used that.'; return } signInAs('unverified', email.value); return }
-    if (pw.value === 'wrong') { err.value = "That email and password don't match. If you signed up with Google, continue with Google."; return }
-    signInAs('email', email.value)
-  })
+async function run(k, fn) { err.value = ''; busy.value = k; try { err.value = await fn() } finally { busy.value = '' } }
+const google = () => run('google', signInGoogle)
+async function submit() {
+  if (!ok.value || busy.value) return
+  if (mode.value === 'in') run('email', () => signInEmail(email.value, pw.value))
+  else if (mode.value === 'up') run('email', () => signUp(email.value, pw.value))
+  else { await run('email', () => sendReset(email.value)); if (!err.value) mode.value = 'sent' }
 }
 </script>
 <template>
@@ -24,15 +21,15 @@ function submit() {
     <div>If {{ email }} has an account, a link to set a new password is on its way.</div>
     <q-btn outline no-caps label="Back to sign in" @click="mode = 'in'" />
   </div>
-  <q-form v-else data-protonpass-ignore="true" class="column q-gutter-y-md" @submit="submit">
+  <q-form v-else class="column q-gutter-y-md" @submit="submit">
     <template v-if="mode !== 'reset'">
       <q-btn outline no-caps icon="img:https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" label="Continue with Google" :loading="busy === 'google'" :disable="!!busy" @click="google" />
       <div class="row items-center no-wrap text-grey-5 text-caption"><q-separator class="col" /><span class="q-px-sm">or</span><q-separator class="col" /></div>
     </template>
     <div v-else>Enter your email to get a link for setting a new password.</div>
-    <q-banner v-if="err" dense rounded class="bg-negative text-white">{{ err }}</q-banner>
-    <q-input v-model="email" data-protonpass-ignore="true" data-1p-ignore data-lpignore="true" dense outlined type="email" label="Email" autocomplete="email" />
-    <q-input v-if="mode !== 'reset'" v-model="pw" data-protonpass-ignore="true" data-1p-ignore data-lpignore="true" dense outlined :type="show ? 'text' : 'password'" label="Password" :hint="mode === 'up' ? 'At least 8 characters' : undefined" :autocomplete="mode === 'up' ? 'new-password' : 'current-password'">
+    <q-banner v-if="err" role="alert" dense rounded class="bg-negative text-white">{{ err }}</q-banner>
+    <q-input v-model="email" dense outlined type="email" label="Email" autocomplete="email" />
+    <q-input v-if="mode !== 'reset'" v-model="pw" dense outlined :type="show ? 'text' : 'password'" label="Password" :hint="mode === 'up' ? 'At least 8 characters' : undefined" :autocomplete="mode === 'up' ? 'new-password' : 'current-password'">
       <template #append><q-btn flat round dense size="sm" :icon="show ? 'visibility_off' : 'visibility'" :aria-label="show ? 'Hide password' : 'Show password'" @click="show = !show" /></template>
     </q-input>
     <q-btn type="submit" unelevated no-caps color="primary" :label="{ in: 'Sign in', up: 'Create account', reset: 'Send link' }[mode]" :loading="busy === 'email'" :disable="!ok || !!busy" />
