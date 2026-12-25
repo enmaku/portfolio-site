@@ -22,7 +22,7 @@ const rows = (k) => inGroup(k).filter((i) => all.value || !i.done)
           <q-item-section><q-item-label lines="1">{{ i.title }}</q-item-label><q-item-label caption lines="1">{{ k === 'guess' ? i.cc : i.pb }}</q-item-label></q-item-section>
           <q-item-section side><q-icon v-if="k === 'enter' && !i.done" name="radio_button_unchecked" color="warning" size="18px" /><TickBtn v-else :i="i" /></q-item-section></q-item></template></q-list>
     </template></template>
-    <div class="row justify-end q-px-sm"><q-btn v-if="tickable" flat dense no-caps size="sm" label="All look right" @click="okAll" /><q-btn v-else-if="!left" flat dense no-caps size="sm" label="Hide" @click="all = false" /></div>
+    <div class="q-px-md q-py-sm"><q-btn v-if="tickable" outline dense no-caps icon="done_all" label="Accept all" class="full-width" @click="okAll" /><q-btn v-else-if="!left" outline dense no-caps label="Hide" class="full-width" @click="all = false" /></div>
     <q-separator class="q-mt-xs" />
   </q-expansion-item>
 </template>
