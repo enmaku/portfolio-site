@@ -11,9 +11,13 @@ function closeTab(id) {
   closeChar()
 }
 import HitButton from '../a11y/HitButton.vue'
+import { ref, watch } from 'vue'
+// Opening or leaving a character replaces the screen, and the focused row with it: go to the tab that names the new one.
+const strip = ref(null)
+watch(() => lib.openId, () => { if (document.activeElement === document.body) strip.value?.querySelector('[aria-current="page"]')?.focus() }, { flush: 'post' })
 </script>
 <template>
-  <nav aria-label="Open characters" class="row no-wrap items-end lp-tabs">
+  <nav ref="strip" aria-label="Open characters" class="row no-wrap items-end lp-tabs">
     <div class="lp-tab ep-hitcard row items-center no-wrap" :class="{ 'lp-tab--on': !lib.openId }" @click="lib.openId && goHome()"><q-icon name="local_library" size="18px" class="q-mr-xs" /><HitButton :aria-current="lib.openId ? undefined : 'page'">Library</HitButton></div>
     <div v-for="t in lib.openTabs" :key="t" class="lp-tab ep-hitcard row items-center no-wrap" :class="{ 'lp-tab--on': t === lib.openId }" @click="t !== lib.openId && openChar(t)">
       <q-icon v-if="t === 'shared'" name="visibility" size="16px" class="q-mr-xs"><q-tooltip>Read-only, from a viewer link</q-tooltip></q-icon><HitButton class="ellipsis" style="max-width:180px" :aria-current="t === lib.openId ? 'page' : undefined" :aria-label="say(t)">{{ name(t) }}</HitButton>

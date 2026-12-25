@@ -4,7 +4,8 @@
 //   <q-list v-roving role="group" aria-label="Skills">
 //
 // A row is any clickable q-item or an element marked `data-row`. When a row holds a HitButton, that button is what gets the
-// focus; otherwise the row itself does. Rows can come and go: the list looks after itself. In a menu, put it on the q-list.
+// focus; a row that does nothing itself hands it to its first control; otherwise the row takes it. Rows can come and go: the list
+// looks after itself. In a menu, put it on the q-list.
 
 /** Index of the row a key moves to, or null when the key does nothing. `i` is -1 while the focus is on no row. */
 export function nextRow(key, i, n) {
@@ -27,7 +28,12 @@ const CONTROL = 'button, a[href], [role="button"], .q-chip--clickable'
 const TEXT = 'input, textarea, select, [contenteditable="true"]'
 const visible = (el) => el.getClientRects().length > 0
 const rowOf = (el) => el.closest(ROW)
-const stopOf = (row) => { const hit = row.querySelector('.ep-hit'); return hit && rowOf(hit) === row ? hit : row }
+function stopOf(row) {
+  const hit = row.querySelector('.ep-hit')
+  if (hit && rowOf(hit) === row) return hit
+  if (row.matches('.q-item--clickable') || row.matches(CONTROL)) return row
+  return [...row.querySelectorAll(CONTROL)].find((c) => rowOf(c) === row) || row
+}
 const rowsIn = (list) => [...list.querySelectorAll(ROW)].filter((r) => r.closest('[data-roving]') === list)
 const controlsIn = (row) => { const stop = stopOf(row); return [...row.querySelectorAll(CONTROL)].filter((c) => c !== stop && rowOf(c) === row) }
 const setTab = (el, v) => { if (el.getAttribute('tabindex') !== v) el.setAttribute('tabindex', v) }

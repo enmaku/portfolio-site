@@ -94,7 +94,10 @@
 .cc-editor { --ep-slate: #a9bcc4; --ep-grey: #9e9e9e; --ep-red: #ff6b6b; }
 .cc-editor .text-primary, .cc-editor .q-item--active:not(.text-white) { color: var(--ep-slate) !important; }
 .cc-editor .text-negative { color: var(--ep-red) !important; }
+/* A focused field: its label and border. */
+.cc-editor .q-field__control { color: var(--ep-slate); }
 .cc-editor :is(.text-grey-6, .text-grey-7) { color: var(--ep-grey) !important; }
 /* On the slate header bars. */
 .cc-editor .q-header .text-negative { color: #ffb4ab !important; }
 .cc-editor .q-header .text-grey-5 { color: #e0e0e0 !important; }
+.cc-editor .cc-prep-dd { min-height: 24px; }

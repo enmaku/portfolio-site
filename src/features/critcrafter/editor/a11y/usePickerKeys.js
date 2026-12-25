@@ -34,7 +34,10 @@ export function usePickerKeys({ search, list, move, accept, listbox }) {
     if (!key) return
     if (key === 'search') { e.preventDefault(); searchBox()?.focus(); return }
     if (key.startsWith('accept')) { if (accept) { e.preventDefault(); accept(key === 'acceptMore') } return }
-    if (!move) { if (at === 'search' && key === 'down' && elOf(list) && focusNear(elOf(list), 0)) e.preventDefault(); return }
+    if (!move) { // v-roving has the keys inside the list; Down gets there from the search box, or from the dialog as it opens.
+      if (key === 'down' && elOf(list) && !elOf(list).contains(e.target) && focusNear(elOf(list), 0)) e.preventDefault()
+      return
+    }
     e.preventDefault()
     move({ up: -1, down: 1, first: -Infinity, last: Infinity }[key])
     // The focus follows the selection when it was in the list; from the search box it stays there.
