@@ -16,7 +16,8 @@ const attr = (n, name) => n.props.find((p) => (p.type === 6 ? p.name === name : 
 const has = (n, ...names) => names.some((x) => attr(n, x))
 const value = (n, name) => { const a = attr(n, name); return a?.type === 6 ? a.value?.content : a?.exp?.content }
 const onClick = (n) => n.props.some((p) => p.type === 7 && p.name === 'on' && p.arg?.content === 'click' && p.exp)
-const kids = (n) => (n.children || []).filter((c) => c.type === ELEMENT)
+// An `inert` part is only a picture (the toggle drawn on a checkbox menu entry).
+const kids = (n) => (n.children || []).filter((c) => c.type === ELEMENT && !c.props.some((p) => p.type === 6 && p.name === 'inert'))
 const inside = (n) => kids(n).flatMap((c) => [c, ...inside(c)])
 
 // Elements with a role, a Tab stop and Enter/Space of their own. PascalCase components are checked in their own file.

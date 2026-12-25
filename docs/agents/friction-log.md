@@ -70,3 +70,14 @@ Entry format: `N. **Short title** (date logged; where it bit). Symptom, cause, w
      created. The repo also has GitHub's default labels (`bug`, `enhancement`, `documentation`, ...).
    - **Fix:** run `gh label list -R enmaku/portfolio-site` before labelling. A bug that is already specified
      went in as `bug` plus `ready-for-agent` (#679).
+
+4. **Quasar components answer the keyboard twice, or lose the focus ring** (2026-12-25, CritCrafter editor accessibility, #727).
+   - `q-item` (clickable) acts on **keyup** of Enter/Space, also when the key was pressed on a real `<button>` inside it, so both fire.
+     Put `@keyup.enter.stop @keyup.space.stop` on the inner button (the editor's `a11y/HitButton.vue` does).
+   - `q-menu` inside a native `<button>` opens on Enter's keyup as well as on the click it causes. Add `@keydown.enter.prevent`.
+   - Focus moved on **keydown** lands before the keyup, so the newly focused `q-btn` or `q-item` may act on it. Move it to a control
+     that ignores keyup, or wait for the key to be released (`a11y/focusReturn.js`).
+   - `q-btn` carries `.no-outline` (`outline: 0 !important`): a focus ring in CSS needs `!important` too.
+   - `q-item tag="label"` around a toggle or radio is a second Tab stop. Give it `tabindex="-1"`.
+   - `autofocus` on a disabled field leaves the focus on `<body>`: Quasar's dialog then doesn't focus itself.
+   - Two dialogs' `window` key handlers can both be mounted. Check that the event came from your own dialog before you prevent it.
