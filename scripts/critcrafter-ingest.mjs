@@ -41,7 +41,15 @@ import {
 } from './critcrafter-ingest-lib.mjs'
 import { BUNDLE_PACK_TYPES, buildRulesBundle } from './critcrafter-bundle-lib.mjs'
 import { bundleReportLines } from './critcrafter-bundle-report.mjs'
-import { PATHBUILDER_NAMES, readEntries, readHandAuthored, readManifest, writeBundle } from './critcrafter-bundle-io.mjs'
+import {
+  PATHBUILDER_NAMES,
+  readEntries,
+  readHandAuthored,
+  readManifest,
+  writeBundle,
+  writeNotices,
+} from './critcrafter-bundle-io.mjs'
+import { buildNotices } from './critcrafter-notices-lib.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
@@ -227,7 +235,7 @@ async function fetchAonAliasPairs() {
 // ---- Firestore ----------------------------------------------------------------
 
 function writeRulesBundle(docs, args) {
-  const { boundary, ...handAuthored } = readHandAuthored(path.resolve(args.handAuthored ?? HAND_AUTHORED_DIR))
+  const { boundary, attributions, oglText, ...handAuthored } = readHandAuthored(path.resolve(args.handAuthored ?? HAND_AUTHORED_DIR))
   const bundle = buildRulesBundle({
     docs,
     sha: args.sha,
@@ -236,7 +244,9 @@ function writeRulesBundle(docs, args) {
     previous: readManifest(PUBLISHED_BUNDLE_DIR),
     previousEntries: readEntries(PUBLISHED_BUNDLE_DIR),
   })
+  const notices = buildNotices({ books: bundle.report.counts, attributions, oglText })
   const out = path.resolve(args.bundleOut ?? DEFAULT_BUNDLE_OUT)
+  writeNotices(out, notices)
   writeBundle(out, bundle)
   console.log(`Rules bundle ${bundle.manifest.bundle} -> ${out}`)
   for (const f of bundle.manifest.files) {

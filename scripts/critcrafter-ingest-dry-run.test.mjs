@@ -52,6 +52,10 @@ writeJson(path.join(handAuthored, 'corrections/x.json'), [
     changes: [{ path: '/name', from: 'Toughness', to: 'Tougher' }],
   },
 ])
+writeJson(path.join(handAuthored, 'attributions.json'), [
+  { title: 'Pathfinder Player Core', licenses: ['ORC'], notice: 'Player Core © 2023, Paizo Inc.', source: 'test' },
+])
+fs.writeFileSync(path.join(handAuthored, 'ogl-1.0a.txt'), 'OPEN GAME LICENSE Version 1.0a')
 
 const out = path.join(tmp, 'out')
 function dryRun(...extra) {
@@ -111,6 +115,22 @@ test('the next run replaces the files that changed and leaves other files in the
   assert.ok(after.includes('orc/NOTICE.json'))
   assert.equal(after.filter((f) => f.startsWith('orc/spell.')).length, 1)
   assert.notDeepEqual(after.filter((f) => f.startsWith('orc/spell.')), before.filter((f) => f.startsWith('orc/spell.')))
+})
+
+test('each file set gets its licence notice; a book without an attribution stops the run before anything is written', () => {
+  assert.equal(dryRun().status, 0)
+  assert.match(fs.readFileSync(path.join(out, 'orc/NOTICE.txt'), 'utf8'), /Player Core © 2023/)
+  assert.match(fs.readFileSync(path.join(out, 'ogl/LICENSE.txt'), 'utf8'), /OPEN GAME LICENSE/)
+  const before = manifest()
+  const file = packFile('feats/new-book.json')
+  const fromNewBook = item('From a new book', 'feat')
+  fromNewBook.system.publication.title = 'Pathfinder GM Core'
+  writeJson(file, fromNewBook)
+  const run = dryRun()
+  fs.rmSync(file)
+  assert.equal(run.status, 1)
+  assert.match(run.stderr, /Pathfinder GM Core: shipped as ORC without an attribution/)
+  assert.deepEqual(manifest(), before)
 })
 
 test('a build error stops the run and leaves the last bundle in place', () => {
