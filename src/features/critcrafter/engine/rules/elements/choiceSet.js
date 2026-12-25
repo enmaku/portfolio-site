@@ -81,17 +81,24 @@ export default {
           label: what.kind === 'feat' && what.category ? `${words(what.category)} feat` : label(entry, flag, rule) })
       } else {
         value = inst.selections[flag]
-        build.addSlot({ id: choiceId(home, flag), level, inst, kind: 'choice', phase: inst.phase, grantedBy: home, from: entry.name, options, custom: rule.allowCustom ? CONFIG[rule.choices.config]?.custom || 'text' : null,
+        build.addSlot({ id: choiceId(home, flag), level, inst, flag, rollOption: rule.rollOption, kind: 'choice', phase: inst.phase, grantedBy: home, from: entry.name, options, custom: rule.allowCustom ? CONFIG[rule.choices.config]?.custom || 'text' : null,
           ranks: rule.choices?.config === 'skills' || rule.choices === 'skills', label: label(entry, flag, rule) })
       }
     }
     if (value === undefined || value === null) return
     inst.selected[flag] = value
     inst.labels[flag] = build.book.get(value)?.name || (typeof value === 'string' && (SKILLS[value] || isLore(value)) ? skillName(value) : optionLabel(null, value))
-    const word = typeof value === 'string' ? build.book.get(value)?.id.split(':')[1] || value : value.slug
-    if (rule.rollOption && word) build.options.add(`${rule.rollOption}:${word}`)
-    if (rule.actorFlag) { setPath(build.flags, flag, value); build.changed() }
+    const option = rolled(build, rule.rollOption, value)
+    if (option) build.options.add(option)
+    if (rule.actorFlag) setPath(build.flags, flag, value)
+    build.changed() // the entry's other rule elements may use the answer
   },
+}
+
+/** The roll option an answer sets ("additional-lore:lore:Engineering"), or null. */
+export function rolled(build, rollOption, value) {
+  const word = typeof value === 'string' ? build.book.get(value)?.id.split(':')[1] || value : value?.slug
+  return rollOption && word ? `${rollOption}:${word}` : null
 }
 
 function label(entry, flag, rule) {

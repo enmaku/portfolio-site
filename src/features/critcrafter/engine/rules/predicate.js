@@ -19,6 +19,8 @@ export class Options {
     more.set = new Set([...this.set, ...list])
     return more
   }
+  /** The same options but one. */
+  without(option) { const less = this.with([]); less.set.delete(option); return less }
   /** true, false or null (can't tell). */
   has(option) {
     if (this.set.has(option)) return true

@@ -40,7 +40,7 @@ export function useOpenCharacter() {
   nav.notify = (message, type) => $q.notify({ message, timeout: type === 'info' ? 4000 : 2000, position: 'top', color: type === 'info' ? 'blue-grey-8' : 'grey-9', icon: { info: 'info', lock: 'lock' }[type] || 'check' })
   nav.rename = (n) => quietly(() => renameCharacter(n))
   // Until the character is loaded the store holds something else, so its own entry answers.
-  nav.meta = () => (!loaded.value && current.value) ? { name: current.value.name, level: current.value.level } : ({ name: charName() === 'Unnamed character' ? '' : charName(), level: state.level })
+  nav.meta = () => (!loaded.value) ? { name: current.value?.name || '', level: current.value?.level || 1 } : ({ name: charName() === 'Unnamed character' ? '' : charName(), level: state.level })
 
   watch(() => route.params.shareKey, (key) => { if (key) setLink(String(key)) }, { immediate: true })
   const routeId = computed(() => (route.params.shareKey ? 'shared' : String(route.params.id || '')))
@@ -50,7 +50,7 @@ export function useOpenCharacter() {
   const loaded = ref(false) // the store holds the character at this address
   function load() {
     const e = entryOf(routeId.value)
-    loaded.value = !e || rules.ready.value
+    loaded.value = !!e && rules.ready.value
     if (!loaded.value) return
     quietly(() => {
       openPreset(e.preset || 'new', e.name, { reviewing: !!e.rep })

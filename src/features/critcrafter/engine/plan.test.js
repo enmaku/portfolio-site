@@ -56,6 +56,19 @@ test('a choice inside a feat is a step under it, and follows the feat', async ()
   assert.equal(stat(s, 'save:will').rank, 3)
 })
 
+test('a Lore can be typed or picked, once for each Additional Lore', async () => {
+  const s = choose(await open(), { ...HUMAN_FIGHTER, 'skill-2': 'feat:additional-lore', 'skill-4': 'feat:additional-lore' })
+  s.apply({ type: 'setLevel', level: 4 })
+  choose(s, { 'skill-2#lore': 'Engineering Lore', 'skill-4#lore': 'Clockwork Lore' })
+  assert.equal(status(s, 'skill-2#lore'), 'ok')
+  assert.equal(s.view.choice('skill-2#lore').options.find((o) => o.name === 'Engineering Lore').why, '')
+  assert.equal(s.view.choice('skill-4#lore').options.find((o) => o.name === 'Engineering Lore').why, 'Not open to this character')
+  assert.equal(status(s, 'skill-4#lore'), 'ok')
+  assert.equal(value(s, 'skill:lore:Clockwork'), 4 + 4) // Int 0, expert from level 3 (Player Core, Additional Lore), level 4
+  choose(s, { 'skill-4#lore': 'Engineering Lore' })
+  assert.equal(status(s, 'skill-4#lore'), 'unmet')
+})
+
 test('a background that names a feat\'s choice answers it', async () => {
   const s = choose(await open(), { background: 'Scholar' })
   assert.deepEqual(ids(s).filter((id) => id.includes('#')), ['background#skill'])

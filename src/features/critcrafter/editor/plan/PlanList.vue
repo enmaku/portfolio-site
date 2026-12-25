@@ -58,6 +58,8 @@ function why(s) {
   if (!first || !['unmet', 'unchecked', 'acked'].includes(s.status)) return ''
   return `${first.text}: ${first.why}${s.problems.length > 1 ? ` (+${s.problems.length - 1})` : ''}${s.status === 'acked' ? ' · kept' : ''}`
 }
+// What a screen reader hears for a row: the choice, its answer, its tags and the reason for its status icon.
+const say = (s) => [`${s.label}: ${slotText(s) || 'not selected'}`, ...tags(s), ro.value ? '' : why(s)].filter(Boolean).join(', ')
 function tags(s) {
   const t = []
   if (ro.value) return t // #709
