@@ -1,6 +1,6 @@
 // Opening a character: a blank one, or one of the samples behind the toy Library (samples.js), with the toy parts that go with it.
 import { state } from './state.js'
-import { openCharacter, apply, view } from './session.js'
+import { openCharacter, apply, stock, view } from './session.js'
 import { lv } from './plan.js'
 import { SAMPLES, WITHOUT_BACKGROUND_BOOSTS, GUESSED } from './samples.js'
 import { setMarks } from './toy/importMarks.js'
@@ -26,7 +26,7 @@ export function openPreset(preset, name = null, { reviewing = false } = {}) {
   Object.assign(lv, { broke: null, fresh: null })
   openSpells(preset)
   setMarks([])
-  const actions = [...SAMPLES[preset], ...(reviewing ? WITHOUT_BACKGROUND_BOOSTS : []), ...(name === null ? [] : [{ type: 'setDetails', name }])]
+  const actions = [...SAMPLES[preset], stock(inventory.items), ...(reviewing ? WITHOUT_BACKGROUND_BOOSTS : []), ...(name === null ? [] : [{ type: 'setDetails', name }])]
   openCharacter(rules.bundle.value, actions)
   if (imported) { setMarks(view.value.plan, reviewing ? GUESSED : []); openCharacter(rules.bundle.value, actions) }
 }

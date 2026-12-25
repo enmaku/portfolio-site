@@ -2,6 +2,10 @@
 import { state } from './state.js'
 import { linesFor, condColor } from '../conditions/conditions.js'
 
+/** The engine's lines as a row's. */
+export const line = ({ label, value, type, struck, note, custom }) => ({ label, v: value, type, ...(struck ? { struck, note } : {}), ...(custom ? { override: true } : {}) })
+export const situational = ({ label, value, type }) => ({ label: `${label}: ${value >= 0 ? '+' : ''}${value}${type === 'untyped' ? '' : ` ${type}`}`, roots: [] })
+
 /** What kind of number this is, so conditions know whether they apply. */
 export const target = (kind, abil, ...tags) => ({ kind, abil, tags })
 

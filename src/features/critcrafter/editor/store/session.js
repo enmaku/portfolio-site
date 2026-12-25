@@ -1,12 +1,14 @@
 // The open character: the engine's session, and the way every change goes. After each change the parts the screens read are
 // copied into `state`, and `view` holds the engine's own view (sheet, plan, choices) for the rest of the store.
 //
-// The toy parts (gear, table state, pets, learned spells) aren't in the engine yet. They share its history: a toy change calls
+// Items are the engine's: `state.gear` holds a row for each (gearRows.js), and `commitGear` hands a change of the rows back to it.
+// The toy parts (runes, coins, table state, pets, learned spells) aren't in the engine yet. They share its history: a toy change calls
 // `commit(label)` just before it, which adds a `mark` entry, and a copy of the toy state is kept beside each entry.
 import { shallowRef } from 'vue'
 import { openSession } from '../../engine/index.js'
 import { state } from './state.js'
 import { slotViews } from './slots.js'
+import { gearRows, storedItem } from './gearRows.js'
 
 /** The engine's view of the open character; null before one is open. A new object after every change. */
 export const view = shallowRef(null)
@@ -30,6 +32,7 @@ function publish() {
   state.overrides = character.modifiers.map((m) => ({ stat: m.stat, delta: m.amount, label: m.label || null }))
   Object.assign(state.variants, { freeArchetype: !!character.variants.freeArchetype, ancestryParagon: !!character.variants.ancestryParagon, pwl: !!character.variants.proficiencyWithoutLevel })
   state.slots = slotViews(session.view)
+  state.gear = gearRows(session.view.gear, state.gear)
   state.history = session.history.map((label) => ({ label }))
   state.future = session.future.map((label) => ({ label }))
 }
@@ -43,8 +46,8 @@ export function openCharacter(bundle, actions) {
 }
 
 /** Do an engine action. Returns what the engine says it did: { changed, label, flagged, removed }. */
-export function apply(action) {
-  const before = toySnapshot()
+export function apply(action) { return run(action, toySnapshot()) }
+function run(action, before) {
   const done = session.apply(action)
   if (!done.changed) return done
   if (!walk) { toy.past.push(before); toy.future = [] }
@@ -53,6 +56,18 @@ export function apply(action) {
 }
 /** Call just before changing toy state: adds the history entry the change belongs to. */
 export function commit(label) { apply({ type: 'mark', label }) }
+
+/** The action that gives a character the items of these rows. */
+export const stock = (rows, label = 'Items', stored = []) => {
+  const now = new Map(stored.map((it) => [it.uid, it]))
+  return { type: 'mark', label, items: rows.map((r) => storedItem(r, now.get(r.uid))) }
+}
+/** Change the rows of `state.gear` (and the coins) in `change`: one history entry, and the engine gets the items as they are after it. */
+export function commitGear(label, change) {
+  const before = toySnapshot()
+  change()
+  return run(stock(state.gear, label, view.value.character.inventory.items), before)
+}
 
 /** The character as an action would leave it, for what a picker shows of an answer not applied yet. */
 export const draft = (action) => session.draft(action)

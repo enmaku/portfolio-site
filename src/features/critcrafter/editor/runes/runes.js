@@ -3,8 +3,9 @@
 // transferring or swapping 10% of the rune's price (the higher of a swapped pair), free out of a runestone. Days are shown,
 // not tracked. Toy prices.
 import { reactive } from 'vue'
-import { state, commit, shown } from '../store/index.js'
-import { RUNES, ITEM_BY_NAME, money } from '../gear/gearData.js'
+import { state, commit, commitGear, shown } from '../store/index.js'
+import { RUNES, money } from '../gear/gearData.js'
+import { itemNamed } from '../gear/catalog.js'
 import { makeItem, pay, coinsCp } from '../gear/gear.js'
 import { kindOf, runeDef, baseName, slotCount, usageWhy, shieldStats } from './runeRules.js'
 
@@ -79,13 +80,14 @@ export function transfer(from, slot, idx, to, { swapIdx = null, free = false } =
   const cost = stone || free ? 0 : Math.max(fee(k, slot, value), back ? fee(k, slot, back) : 0)
   const label = back && !stone ? `Swapped ${runeName(k, slot, value)} (${shown(from)}) with ${runeName(k, slot, back)} (${shown(to)})${cost ? ` (${money(cost)})` : ''}`
     : `Moved ${runeName(k, slot, value)} from ${shown(from)} to ${shown(to)}${cost ? ` (${money(cost)})` : ''}`
-  commit(label)
-  if (cost) pay(cost)
-  if (slot === 'props') { if (swapIdx != null) rt.props[swapIdx] = value; else rt.props.push(value) }
-  else rt[slot] = value
-  if (stone) { state.gear.splice(state.gear.indexOf(from), 1); return label }
-  if (slot === 'props') { if (back && swapIdx != null) rf.props[idx] = back; else rf.props.splice(idx, 1) }
-  else rf[slot] = back && !stone ? back : 0
+  commitGear(label, () => {
+    if (cost) pay(cost)
+    if (slot === 'props') { if (swapIdx != null) rt.props[swapIdx] = value; else rt.props.push(value) }
+    else rt[slot] = value
+    if (stone) { state.gear.splice(state.gear.indexOf(from), 1); return }
+    if (slot === 'props') { if (back && swapIdx != null) rf.props[idx] = back; else rf.props.splice(idx, 1) }
+    else rf[slot] = back || 0
+  })
   return label
 }
 
@@ -95,12 +97,13 @@ export function toStone(it, slot, idx, { free = false } = {}) {
   const value = slot === 'props' ? r.props[idx] : r[slot]
   const cost = free ? 0 : 300 + fee(k, slot, value)
   const label = `Moved ${runeName(k, slot, value)} from ${shown(it)} into a runestone${cost ? ` (${money(cost)})` : ''}`
-  commit(label)
-  if (cost) pay(cost)
-  if (slot === 'props') r.props.splice(idx, 1); else r[slot] = 0
-  const s = makeItem(ITEM_BY_NAME.Runestone.id, { in: it.in === 'stash' ? 'stash' : null })
-  s.name = `Runestone (${runeName(k, slot, value)})`; s.stone = { k, slot, value }
-  state.gear.push(s)
+  commitGear(label, () => {
+    if (cost) pay(cost)
+    if (slot === 'props') r.props.splice(idx, 1); else r[slot] = 0
+    const s = makeItem(itemNamed('Runestone').id, { in: it.in === 'stash' ? 'stash' : null })
+    s.name = `Runestone (${runeName(k, slot, value)})`; s.stone = { k, slot, value }
+    state.gear.push(s)
+  })
   return label
 }
 
