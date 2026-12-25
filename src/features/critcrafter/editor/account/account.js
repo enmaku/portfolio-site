@@ -79,8 +79,10 @@ export async function verified() {
 export function askSignOut() { if (lib.dirty && current.value?.where === 'cloud') acct.dlg = { kind: 'signout' }; else signOut() }
 export async function signOut() {
   acct.settings = false; acct.open = false; acct.dlg = null; acct.then = null
-  try { await signOutAccountOwner() } catch { nav.notify("Couldn't sign out. Try again.", 'info'); return }
-  lib.dirty = false; lib.saveFailed = false; setUser(null)
+  const { dirty } = lib
+  lib.dirty = false // first: an open cloud character closes as soon as the session ends, unless it has unsaved changes
+  try { await signOutAccountOwner() } catch { lib.dirty = dirty; nav.notify("Couldn't sign out. Try again.", 'info'); return }
+  lib.saveFailed = false; setUser(null)
 }
 export function deleteCloudChars() {
   const gone = cloudChars.value.map((c) => c.id); const n = gone.length
