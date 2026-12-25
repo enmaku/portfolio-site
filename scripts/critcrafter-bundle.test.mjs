@@ -4,38 +4,8 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { buildEntries } from './critcrafter-ingest-lib.mjs'
 import { readHandAuthored } from './critcrafter-bundle-io.mjs'
-import { buildRulesBundle } from './critcrafter-bundle-lib.mjs'
+import { SHA, CORE, build, doc, entriesOf, entryOf } from './critcrafter-bundle-fixtures.mjs'
 import { assertCited } from './critcrafter-hand-authored-lib.mjs'
-
-const SHA = 'a'.repeat(40)
-const CORE = { license: 'ORC', remaster: true, title: 'Pathfinder Player Core' }
-
-/** A pack document as the ingest reads it from the Foundry clone. */
-function doc(pack, slug, { name = slug, type = 'feat', publication = CORE, dir = pack, system = {}, ...top } = {}) {
-  return {
-    pack,
-    slug,
-    relPath: `${dir}/${slug}.json`,
-    json: {
-      _id: `id-${slug}`,
-      name,
-      type,
-      img: 'systems/pf2e/icons/x.webp',
-      ...top,
-      system: {
-        description: { value: `<p>${name} text.</p>` },
-        publication,
-        rules: [],
-        traits: { rarity: 'common', value: [] },
-        ...system,
-      },
-    },
-  }
-}
-
-const build = (docs, over = {}) => buildRulesBundle({ docs, sha: SHA, ...over })
-const entriesOf = (bundle) => bundle.files.flatMap((f) => JSON.parse(f.content).entries)
-const entryOf = (bundle, id) => entriesOf(bundle).find((e) => e.id === id)
 
 test('bundle entries have the same ids as the corpus, slug collisions included', () => {
   const docs = [
@@ -164,6 +134,7 @@ test('images are left out at every depth, and one in an unexpected place fails t
         items: { ab1: { name: 'Fleet', uuid: 'Compendium.pf2e.feats-srd.Item.Fleet', img: 'icons/b.svg' } },
       },
     }),
+    doc('feats', 'fleet', { name: 'Fleet' }),
   ])
   assert.doesNotMatch(bundle.files[0].content, /webp|svg|img/)
   assert.deepEqual(entryOf(bundle, 'feat:claws').system.rules, [{ key: 'Strike', slug: 'claw' }])
@@ -185,10 +156,13 @@ test('a spell embedded in a wand is a reference, not a second copy of the spell'
     _stats: { compendiumSource: 'Compendium.pf2e.spells-srd.Item.gKKq' },
     system: { level: { value: 1 }, location: { heightenedLevel: 3 }, publication: CORE, description: { value: 'text' } },
   }
-  const bundle = build([doc('equipment', 'wand', { type: 'consumable', system: { spell } })])
+  const bundle = build([
+    doc('equipment', 'wand', { type: 'consumable', system: { spell } }),
+    doc('spells', 'force-barrage', { _id: 'gKKq', name: 'Force Barrage', type: 'spell' }),
+  ])
   assert.deepEqual(entryOf(bundle, 'equipment:wand').system.spell, {
     name: 'Force Barrage',
-    uuid: 'Compendium.pf2e.spells-srd.Item.gKKq',
+    uuid: 'spell:force-barrage',
     rank: 3,
   })
 })

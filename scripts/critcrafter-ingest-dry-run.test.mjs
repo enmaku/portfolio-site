@@ -80,6 +80,25 @@ test('a dry run writes the manifest and the files it lists, without Firestore or
   assert.equal(entry.name, 'Tougher')
 })
 
+test('the run reports how many entries each book has in each category', () => {
+  const { stdout } = dryRun()
+  assert.match(stdout, /^\s*entries\s+feat\s+spell\s+book$/m)
+  assert.match(stdout, /^\s*2\s+1\s+1\s+Pathfinder Player Core$/m)
+  assert.match(stdout, /^\s*2\s+1\s+1\s+total$/m)
+  assert.match(stdout, /0 remastered classes, 0 remastered ancestries/)
+})
+
+test('a reference the packs can not answer stops the run', () => {
+  const file = packFile('feats/general/toughness.json')
+  const broken = item('Toughness', 'feat')
+  broken.system.rules = [{ key: 'GrantItem', uuid: 'Compendium.pf2e.feats-srd.Item.Gone' }]
+  writeJson(file, broken)
+  const run = dryRun()
+  writeJson(file, item('Toughness', 'feat'))
+  assert.equal(run.status, 1)
+  assert.match(run.stderr, /feat:toughness.*Gone/)
+})
+
 test('the next run replaces the files that changed and leaves other files in the folder alone', () => {
   const before = filesOnDisk()
   fs.writeFileSync(path.join(out, 'orc/NOTICE.json'), '{}')
