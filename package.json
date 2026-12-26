@@ -16,7 +16,7 @@
     "test:world-builder:coverage": "node --experimental-test-module-mocks --experimental-test-coverage --test-coverage-include='world-builder/core/**/*.js' --test-coverage-include='world-builder/renderer/**/*.js' --test-coverage-include='world-builder/worker/**/*.js' --test-coverage-include='world-builder/*.js' --test-coverage-exclude='**/*.test.js' --test \"world-builder/**/*.test.js\"",
     "test:database-rules": "firebase emulators:exec --only database \"node --test database.rules.test.mjs\"",
     "test:firestore-rules": "firebase emulators:exec --only firestore \"node --test firestore.rules.test.mjs\"",
-    "test:critcrafter-editor": "node --test \"e2e/critcrafter-editor/*.test.mjs\"",
+    "test:critcrafter-editor": "node e2e/critcrafter-editor/run.mjs",
     "check:firebase-rtdb": "node ./scripts/check-firebase-rtdb.mjs",
     "bgg:ranks:login": "node ./scripts/bgg-download-ranks.mjs login",
     "bgg:ranks:download": "node ./scripts/bgg-download-ranks.mjs download",

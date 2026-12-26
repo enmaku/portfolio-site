@@ -81,3 +81,7 @@ Entry format: `N. **Short title** (date logged; where it bit). Symptom, cause, w
    - `q-item tag="label"` around a toggle or radio is a second Tab stop. Give it `tabindex="-1"`.
    - `autofocus` on a disabled field leaves the focus on `<body>`: Quasar's dialog then doesn't focus itself.
    - Two dialogs' `window` key handlers can both be mounted. Check that the event came from your own dialog before you prevent it.
+
+5. **Playwright's headless shell drops Google's popup sign-in** (2026-12-25, CritCrafter browser suite, #721). Against the Auth
+   emulator, the popup posts its result to the emulator's iframe and it often never arrives, so the page stays signed out.
+   Launch the full build (`chromium.launch({ channel: 'chromium' })`, as `e2e/critcrafter-editor/harness.mjs` does).
