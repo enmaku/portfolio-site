@@ -1,0 +1,4 @@
+[
+  {"id":"classFeature:lesson-of-calamity","license":"OGL","remaster":false,"title":"Pathfinder #169: Kindled Magic","source":"Lesson of Calamity: the spells its text names","reason":"Foundry only links the spell in the text; the sheet needs it as data.","changes":[{"path":"/system/rules/-","to":{"key":"FocusSpell","as":"witch","uuid":"spell:stumbling-curse"}}]},
+  {"id":"classFeature:lesson-of-the-frozen-queen","license":"OGL","remaster":false,"title":"Pathfinder Lost Omens Legends","source":"Lesson of the Frozen Queen: the spells its text names","reason":"Foundry only links the spell in the text; the sheet needs it as data.","changes":[{"path":"/system/rules/-","to":{"key":"FocusSpell","as":"witch","uuid":"spell:glacial-heart"}}]}
+]

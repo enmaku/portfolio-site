@@ -97,3 +97,13 @@ test('a Forgefather’s seal: fire resistance, no armor penalties, more AC, and 
   assert.equal(value(s, 'ac'), plateAc)
   assert.equal(value(s, 'speed'), plateSpeed + 5)
 })
+
+test('invested handwraps reach the fist everyone has', async () => {
+  const s = await fighter({ wraps: 'equipment:handwraps-of-mighty-blows' })
+  etch(s, 'wraps', 'potency', 2)
+  etch(s, 'wraps', 'striking', 2)
+  wear(s, 'wraps')
+  assert.equal(potencyLine(s, 'unarmed:fist').value, 2)
+  assert.match(potencyLine(s, 'unarmed:fist').label, /Handwraps of Mighty Blows/)
+  assert.equal(damage(s, 'unarmed:fist').number, 3)
+})

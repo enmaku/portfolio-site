@@ -13,16 +13,16 @@ import speed from './speed.js'
 import spellcasting from './spellcasting.js'
 import speeds from './speeds.js'
 import statistics from './statistics.js'
-import strikes from './strikes.js'
+import strikes, { FIST } from './strikes.js'
 import { adjusted, modifiersFor } from '../modifiers.js'
 import { omit } from '../../omit.js'
 import { altered } from '../alter.js'
 import { stack, total } from '../stack.js'
 import { proficiency } from '../proficiency.js'
 import { armorInUse, shieldInUse } from '../../gear/armor.js'
-import { conditionLines } from '../../conditions/index.js'
 import { runesOn } from '../../gear/runes.js'
 import { shareRunes } from '../../gear/sharedRunes.js'
+import { conditionLines } from '../../conditions/index.js'
 
 const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, bulk, spellcasting]
 
@@ -30,7 +30,9 @@ const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed
 export const gearAt = (build, actor) => {
   const ctx = runeContext(build, actor.level)
   const read = (g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry) } : g)
-  return shareRunes(build.gear.map((g) => (g.entry ? { ...read(g), etched: working(runesOn(g, build.book, ctx)) } : g)), [...(actor.strikes?.values() || [])].map(read))
+  const granted = actor.strikes || new Map()
+  const unarmed = [...granted.values(), ...(granted.has(FIST.uid) ? [] : [FIST])].map(read)
+  return [...shareRunes(build.gear.map((g) => (g.entry ? { ...read(g), etched: working(runesOn(g, build.book, ctx)) } : g)), unarmed), ...(actor.naturalArmor ? [actor.naturalArmor] : [])]
 }
 
 const INNOVATIONS = { 'classFeature:weapon-innovation': 'weaponInnovation', 'classFeature:armor-innovation': 'armorInnovation' }

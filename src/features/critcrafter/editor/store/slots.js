@@ -3,7 +3,7 @@
 import { skillName } from '../../engine/index.js'
 import { markOf } from './toy/importMarks.js'
 
-const KIND = { boosts: 'boost', languages: 'langs', choice: 'sub' }
+const KIND = { boosts: 'boost', languages: 'langs', choice: 'sub', potency: 'sub', apex: 'sub' }
 /** The screens' name for a variant rule's feat slots. */
 export const VARIANT_CAT = { freeArchetype: 'free-archetype', ancestryParagon: 'ancestry-paragon' }
 const categoryOf = (s) => VARIANT_CAT[s.variant] || (s.kind === 'feat' ? `${s.category || 'bonus'}-feat` : s.category || null)
@@ -14,7 +14,7 @@ export function slotViews(view) {
     const kind = KIND[s.kind] || s.kind
     const mark = markOf(s)
     return {
-      id: s.id, level: s.level, kind, cat: categoryOf(s), label: s.label, from: s.from || null,
+      id: s.id, level: s.level, maxLevel: s.maxLevel, kind, cat: categoryOf(s), label: s.label, from: s.from || null,
       value: valueOf(s, kind), ref: s.value?.id || null, text: s.text, status: s.status === 'unresolved' ? 'unmet' : s.status, problems: s.leansOn ? [leaning(view.slot(s.leansOn))] : s.problems,
       grantedBy: s.owner || (s.orphan || ids.has(s.grantedBy) ? s.grantedBy : null), orphan: !!s.orphan, unresolved: s.status === 'unresolved', offBy: s.dormant ? s.variant : null, variant: s.variant || null,
       unsupported: s.status === 'unsupported' ? s.text : null, imported: !!mark, guessed: mark === 'guessed',

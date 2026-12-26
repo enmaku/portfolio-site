@@ -45,10 +45,13 @@ export function withItems(character, items, table = character.table) {
   const uids = new Set(items.map((it) => it.uid))
   const only = (map) => Object.fromEntries(Object.entries(map).filter(([uid]) => uids.has(uid)))
   const inUse = items.map((it) => inPlay(it, table)).find((it) => it.uid === table.raised && (it.held || it.worn))
+  // A source of an item that is gone: `item:<uid>`.
+  const kept = (key) => !key.startsWith('item:') || uids.has(key.slice(5))
+  const casting = table.casting && Object.fromEntries(Object.entries(table.casting).filter(([key]) => kept(key)))
   return {
     ...character, inventory: { ...character.inventory, items },
-    table: { ...table, raised: inUse ? table.raised : null, grips: only(table.grips), use: only(table.use), shields: only(table.shields) },
-    modifiers: character.modifiers.filter((m) => { const [group, uid] = m.stat.split(':'); return !['strike', 'strike-damage'].includes(group) || uids.has(uid) }),
+    table: { ...table, raised: inUse ? table.raised : null, grips: only(table.grips), use: only(table.use), shields: only(table.shields), ...(casting && { casting }) },
+    modifiers: character.modifiers.filter((m) => { const [group, uid] = m.stat.split(':'); return group === 'charges' ? kept(m.stat.slice(8)) : !['strike', 'strike-damage'].includes(group) || uids.has(uid) }),
   }
 }
 

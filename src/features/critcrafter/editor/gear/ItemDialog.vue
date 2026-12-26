@@ -6,7 +6,7 @@ import { useQuasar } from 'quasar'
 import { state } from '../store/index.js'
 import { money } from './gearData.js'
 import BulkVal from './BulkVal.vue'
-import { gs, cat, fullName, setQty, moveItem, containers, contents, sellItem, removeItem, isCaster, itemMagic, noSourceWhy, bulkOf, containerLoad, destName, setNick, valueOf, sellPrice, shown, choicesOf, chooseForItem } from './gear.js'
+import { gs, cat, fullName, setQty, moveItem, containers, contents, sellItem, removeItem, itemMagic, noSourceWhy, bulkOf, containerLoad, destName, setNick, valueOf, sellPrice, shown, choicesOf, chooseForItem } from './gear.js'
 import EquipControls from './EquipControls.vue'
 import { takesRunes } from '../runes/runeRules.js' // #673
 const $q = useQuasar()
@@ -56,9 +56,9 @@ import { vRoving } from '../a11y/roving.js'
           <q-list v-roving role="group" dense class="q-mb-md"><q-item v-for="x in contents(it)" :key="x.uid" clickable role="button" @click="gs.detail = x.uid"><q-item-section>{{ fullName(x) }}</q-item-section><q-item-section side>{{ x.qty > 1 ? '×' + x.qty : '' }}</q-item-section></q-item>
             <q-item v-if="!contents(it).length" role="note"><q-item-section class="text-grey-6">Empty.</q-item-section></q-item></q-list>
         </template>
-        <template v-if="isCaster(it)">
-          <div class="cc-label row items-center no-wrap">Spellcasting · {{ itemMagic(it).kind === 'wand' ? 'wand' : 'staff' }}, {{ itemMagic(it).tradition }}<q-btn v-if="state.options.attachSpells" data-edit flat round dense size="xs" icon="edit" class="q-ml-xs" aria-label="Edit spells" @click="gs.attach = it.uid; gs.detail = null"><q-tooltip>Edit spells</q-tooltip></q-btn></div>
-          <div class="text-grey-4 q-mb-xs">{{ itemMagic(it).spells.map((x) => x.n).join(', ') }}</div>
+        <template v-if="itemMagic(it)">
+          <div class="cc-label row items-center no-wrap">Spellcasting · {{ itemMagic(it).kind === 'wand' ? 'wand' : 'staff' }}{{ itemMagic(it).tradition ? `, ${itemMagic(it).tradition}` : '' }}<q-btn v-if="state.options.attachSpells || itemMagic(it).choose" data-edit flat round dense size="xs" icon="edit" class="q-ml-xs" aria-label="Edit spells" @click="gs.attach = it.uid; gs.detail = null"><q-tooltip>Edit spells</q-tooltip></q-btn></div>
+          <div class="text-grey-4 q-mb-xs">{{ itemMagic(it).spells.map((x) => x.name).join(', ') }}</div>
           <div class="row items-center q-mb-md">
             <q-icon :name="noSourceWhy(it) ? 'link_off' : 'bolt'" :color="noSourceWhy(it) ? 'grey-6' : 'amber'" class="q-mr-sm" />
             <div class="col" :class="noSourceWhy(it) ? 'text-grey-5' : ''">{{ noSourceWhy(it) ? noSourceWhy(it) + ': not on the Spells tab.' : itemMagic(it).kind === 'wand' ? 'On the Spells tab, under Wands.' : 'On the Spells tab as its own section.' }}</div>
