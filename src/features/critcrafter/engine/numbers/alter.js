@@ -28,6 +28,7 @@ const PROPERTIES = {
   traits: at('traits.value', list),
   'other-tags': at('traits.otherTags', list),
   materials: at('materials', list),
+  rarity: at('traits.rarity', (now, v) => v),
   'damage-type': at('damage.damageType', (now, v) => v),
   'damage-dice-faces': at('damage.die', (now, v, mode) => (now ? `d${v ? number(Number(now.slice(1)), v, mode) : stepDie(Number(now.slice(1)), mode === 'downgrade' ? -1 : 1)}` : now)),
   'runes-potency': at('bonus.value', number),

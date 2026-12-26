@@ -17,7 +17,7 @@ export const gs = reactive({
   // flash and otherOpen: jumping from the Gear tab to an item's tab; attach: the item whose spells are being edited (#668)
   flash: null, otherOpen: { Weapons: false, Defense: false }, drag: null, over: null, attach: null, picker: null, detail: null, runes: null })
 
-export const cat = (it) => itemInfo(it.id) || {}
+export const cat = (it) => itemInfo(it.formId || it.id) || {}
 
 /** A row for one more of a catalogue entry, under a uid none of `rows` has. */
 export function makeItem(id, extra = {}, rows = state.gear) {

@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-inventor",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Guns & Gears",
+  "source": "Guns & Gears (Remastered) pg. 49, Advanced Breakthrough: an inventor feat, your inventor level being half your character level; more than once",
+  "name": "Inventor archetype feat slots",
+  "rows": [
+    {
+      "from": "feat:advanced-breakthrough",
+      "trait": "inventor",
+      "maxLevel": "half",
+      "label": "Advanced Breakthrough feat"
+    }
+  ]
+}

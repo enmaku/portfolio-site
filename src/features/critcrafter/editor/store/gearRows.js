@@ -63,13 +63,16 @@ export function gearRows(view, rows) {
   const known = new Map(rows.map((r) => [r.uid, r]))
   return view.gear.map((g) => {
     const row = known.get(g.uid) || { uid: g.uid, ...toyPart() }
-    const info = itemInfo(g.id) || {}
+    const info = itemInfo(g.entry?.id || g.id) || {}
     const equipment = ['weapon', 'armor', 'shield', 'held'].includes(g.kind)
     Object.assign(row, {
       id: g.id, name: g.name, kind: info.kind || g.kind, qty: g.qty, in: g.in === NOT_CARRIED ? STASH : g.in,
       on: equipment && (g.held > 0 || g.worn), worn: !equipment && g.worn, invested: g.invested, raised: g.raised, shieldDamage: g.shieldDamage, grip: g.grip, versatile: g.canRegrip, buckler: g.buckler,
       material: g.material, stackable: g.stackable, investable: g.investable, wearable: g.wearable,
     })
+    // A dual-form weapon's details are those of the configuration it is in.
+    if (g.forms) row.formId = g.entry.id
+    else delete row.formId
     if (info.armor || info.shield) row.ac = (info.armor || info.shield).ac
     const runes = view.runesOn(g.uid)
     row.runes = { pot: runes?.potency || 0, str: runes?.striking || runes?.resilient || 0, reinf: runes?.reinforcing || 0, props: (runes?.property || []).filter((r) => r.index !== null).map((r) => r.name) }

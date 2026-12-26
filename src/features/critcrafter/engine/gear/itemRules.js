@@ -36,9 +36,11 @@ function choiceOf(entry, rule) {
 
 /** The choices an item asks for: [{ flag, label, options: [{ value, label }], value }]. */
 export function itemChoices(g) {
+  // A dual-form innovation asks which weapon it is now.
+  const forms = g?.forms ? [{ flag: 'configuration', label: 'Configuration', options: g.forms, value: g.entry.id }] : []
   const found = (g?.entry?.system.rules || []).map((r) => choiceOf(g.entry, r)).filter(Boolean)
   const labels = found.map((c) => (c.options.every((o) => o.value in SKILLS) ? 'Skill' : words(c.flag)))
-  return found.map((c, i) => ({ ...c, label: labels.filter((l) => l === labels[i]).length > 1 ? `${labels[i]} ${labels.slice(0, i + 1).filter((l) => l === labels[i]).length}` : labels[i], value: g.selections?.[c.flag] ?? null }))
+  return [...forms, ...found.map((c, i) => ({ ...c, label: labels.filter((l) => l === labels[i]).length > 1 ? `${labels[i]} ${labels.slice(0, i + 1).filter((l) => l === labels[i]).length}` : labels[i], value: g.selections?.[c.flag] ?? null }))]
 }
 
 /** The attribute an invested apex item raises: to +4, or by 1, whichever is higher. Only one works at a time. */

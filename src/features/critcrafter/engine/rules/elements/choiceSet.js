@@ -2,6 +2,7 @@
 // feat), the choice is a slot of its own that holds the granted entry: "granted:<home>". Any other answer is kept in the
 // home entry's `selections`, and its step in the plan is "<home>#<flag>".
 import { injectPredicate, injection } from '../inject.js'
+import { weaponInnovationOptions } from '../../gear/innovation.js'
 import { test } from '../predicate.js'
 import { getPath, setPath } from '../paths.js'
 import { optionLabel, words, SKILLS, skillName, isLore } from '../../text/labels.js'
@@ -146,6 +147,7 @@ export default {
     const own = Object.entries(inst.selected).map(([k, v]) => `own:${k}:${v}`)
     if (test(injectPredicate(rule.predicate, ctx), build.options.with(own, build.elsewhere(inst))) !== true) return
     if (rule.rollOption) build.options.close(`${rule.rollOption}:`)
+    if (entry.id === 'classFeature:weapon-innovation' && flag === 'weaponInnovation') build.options.close('weapon-innovation:')
     const isGrant = (entry.system.rules || []).some((r) => r.key === 'GrantItem' && mentions(r.uuid, flag))
     let value
     if (inst.preset?.[flag] !== undefined) value = inst.preset[flag]
@@ -176,6 +178,7 @@ export default {
     inst.labels[flag] = build.book.get(value)?.name || (typeof value === 'string' && (SKILLS[value] || isLore(value)) ? skillName(value) : optionLabel(data?.label, value))
     const option = rolled(build, rule.rollOption, value)
     if (option) build.gain(option, inst)
+    if (entry.id === 'classFeature:weapon-innovation' && flag === 'weaponInnovation' && build.book.get(value)) for (const o of weaponInnovationOptions(build.book, build.book.get(value))) build.gain(o, inst)
     if (rule.actorFlag) setPath(build.flags, flag, value)
     build.changed() // the entry's other rule elements may use the answer
   },
