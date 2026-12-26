@@ -2,7 +2,7 @@
 // built from the entries in play and the picks up to that level.
 import { APPLY, isModelled } from '../rules/elements/index.js'
 import { getPath } from '../rules/paths.js'
-import { KNOWN, Options, test } from '../rules/predicate.js'
+import { Options, test } from '../rules/predicate.js'
 import { valueOf } from '../character.js'
 import { SKILLS, loreId } from '../text/labels.js'
 import { attributesAt } from './attributes.js'
@@ -52,7 +52,7 @@ class Actor {
       if (term in worn.numbers) return worn.numbers[term]
       const skill = term.match(/^skill:(.+):rank$/)
       return skill ? this.skills[skill[1]] || 0 : null
-    }, [...KNOWN, ...worn.known])
+    }, [...build.options.known, ...worn.known])
   }
   get skills() { return Object.fromEntries(Object.entries(this.data.system.skills).map(([k, v]) => [k, v?.rank || 0])) }
   /** Remember what gave a rank, and which skills an origin trains by itself. */
@@ -85,6 +85,9 @@ export function computeActor(build, level, before, skip = null, out = new Set())
   const classSlug = cls?.id.split(':')[1] || null
   sys.details.class.trait = classSlug
   sys.details.ancestry.trait = ancestry?.id.split(':')[1] || null
+  const heritage = entries.find((e) => e.entry.category === 'heritage')?.entry
+  sys.details.heritage = { trait: heritage?.id.split(':')[1] || null }
+  actor.data.class = { slug: classSlug }
 
   actor.attributes = attributesAt(build, level)
   for (const [k, v] of Object.entries(actor.attributes)) sys.abilities[k] = { mod: v.modifier }
