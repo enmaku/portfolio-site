@@ -3,7 +3,7 @@
 // ineligible entries greyed with their reason on the row, prerequisites with one-click repairs in the detail pane,
 // "Needed by" (later picks that lean on this one), virtual scrolling, keyboard (arrows, Enter, / for search).
 import { ref, computed, nextTick, onMounted } from 'vue'
-import { state, optionsFor, setPick, clearSlot, ackSlot, problemsOf } from '../store/index.js'
+import { state, optionsFor, setPick, clearSlot, ackSlot, problemsOf, checksOf, neededBy } from '../store/index.js'
 import { usePickerKeys } from '../a11y/usePickerKeys.js'
 
 const props = defineProps({ id: { type: String, required: true } })
@@ -37,6 +37,8 @@ const rows = computed(() => {
 const inSlot = computed(() => all.filter((e) => e.status !== 'other').length)
 const cur = computed(() => all.find((e) => e.name === staged.value))
 const problems = computed(() => (sl.value ? problemsOf(sl.value) : []))
+const checks = computed(() => (cur.value ? checksOf(sl.value, cur.value) : []))
+const needs = computed(() => (cur.value ? neededBy(sl.value, cur.value.id) : []))
 const BADGE = { unmet: ['warning', 'black', 'prereq'], unchecked: ['grey-8', 'white', 'check'], taken: ['grey-8', 'white', 'taken'], high: ['grey-8', 'white', 'too high'], other: ['grey-8', 'white', 'other'] }
 const vs = ref(null); const search = ref(null)
 function move(d) {
@@ -94,12 +96,16 @@ const statusIcon = (c) => (c.ok === true ? 'check_circle' : c.ok === false ? 'wa
             <div class="q-my-xs"><q-chip v-for="t in cur.traits" :key="t" dense outline size="sm">{{ t }}</q-chip></div>
             <div class="text-grey-4 q-mb-md" style="white-space:pre-line">{{ cur.text() }}</div>
             <q-banner v-if="['other', 'high', 'taken'].includes(cur.status)" dense rounded class="bg-grey-9 q-mb-sm"><template #avatar><q-icon name="info" /></template>{{ cur.why }}. You can still take it; it will be flagged.</q-banner>
-            <template v-if="cur.checks?.length">
+            <template v-if="checks.length">
               <div class="cc-label">Prerequisites at level {{ sl.level }}</div>
-              <div v-for="(c, i) in cur.checks" :key="i" class="q-mb-sm">
+              <div v-for="(c, i) in checks" :key="i" class="q-mb-sm">
                 <div class="row no-wrap items-start"><q-icon :name="statusIcon(c)" :color="statusColor(c)" size="18px" class="q-mr-sm q-mt-xs" /><div><b>{{ c.text }}</b> <span class="text-grey-5">· {{ c.why }}</span></div></div>
                 <div v-if="c.fixes?.length" class="q-ml-lg q-mt-xs row q-gutter-xs"><q-btn v-for="f in c.fixes" :key="f.label" dense outline no-caps size="sm" :color="f.danger ? 'negative' : 'primary'" :icon="f.danger ? 'delete' : 'build'" :label="f.label" @click="emit('fix', f)" /></div>
               </div>
+            </template>
+            <template v-if="needs.length">
+              <div class="cc-label q-mt-md">Needed by</div>
+              <div v-for="n in needs" :key="n.id" class="text-grey-4">{{ n.text }} <span class="text-grey-6">· {{ n.label }} (L{{ n.level }}{{ n.level > state.level ? ', planned' : '' }})</span></div>
             </template>
             <template v-if="sl.value && staged !== sl.value">
               <div class="cc-label q-mt-md">Replacing {{ sl.value }}</div>
