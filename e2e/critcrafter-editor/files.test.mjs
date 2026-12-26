@@ -1,0 +1,82 @@
+/**
+ * CritCrafter files: exported from one browser, opened in another.
+ * Needs the app only (e2e/critcrafter-editor/README.md, step 2); nobody signs in.
+ */
+import test, { after, before } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { chromium } from 'playwright'
+
+const APP = process.env.E2E_APP_URL || 'http://localhost:9051'
+const EDIT = '/projects/critcrafter/edit'
+const ONE = /\/edit\/[0-9a-f-]{36}$/
+
+let browser
+before(async () => { browser = await chromium.launch() })
+after(() => browser.close())
+
+const errors = []
+async function computer() {
+  const context = await browser.newContext({ viewport: { width: 1500, height: 950 } })
+  const page = await context.newPage()
+  page.setDefaultTimeout(20000)
+  page.on('pageerror', (e) => errors.push(String(e)))
+  await page.goto(APP + EDIT)
+  return { context, page }
+}
+const button = (p, name) => p.getByRole('button', { name, exact: typeof name === 'string' }).first()
+const sheet = async (p) => { await button(p, /Armor class/i).waitFor(); return (await p.locator('.ep-hero').first().innerText()).replace(/\s+/g, ' ') }
+async function choose(p, file, text) {
+  const [chooser] = await Promise.all([p.waitForEvent('filechooser'), button(p, 'Import from disk').click()])
+  await chooser.setFiles(file ?? { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(text) })
+}
+async function saveAs(p, name) {
+  await p.getByRole('dialog').getByLabel('Name').fill(name)
+  await p.getByRole('button', { name: /Save in this browser/ }).click()
+  await p.waitForURL(ONE)
+  await p.getByRole('dialog').waitFor({ state: 'detached' })
+}
+
+test('a character exported here opens in another browser with the same numbers', async () => {
+  const here = await computer()
+  let p = here.page
+  await button(p, 'New character').click()
+  await sheet(p)
+  await button(p, /^Class/).click()
+  await p.getByRole('dialog').getByRole('option', { name: /^Fighter/ }).first().click()
+  await p.getByRole('dialog').getByRole('button', { name: 'Accept' }).click()
+  await p.getByRole('dialog').waitFor({ state: 'detached' })
+  await p.keyboard.press('Control+s')
+  await saveAs(p, 'Brakka')
+  const was = await sheet(p)
+  await p.goto(APP + EDIT)
+  await button(p, 'Brakka: more actions').click()
+  await p.getByRole('menuitem', { name: /Export/ }).click()
+  const [download] = await Promise.all([p.waitForEvent('download'), p.getByRole('dialog').getByRole('button', { name: 'Export' }).click()])
+  assert.equal(download.suggestedFilename(), 'Brakka.critcrafter.json')
+  const text = readFileSync(await download.path(), 'utf8')
+  await here.context.close()
+
+  const there = await computer()
+  p = there.page
+  await choose(p, null, text)
+  await saveAs(p, 'Brakka')
+  assert.equal(await sheet(p), was)
+  await p.reload()
+  assert.equal(await sheet(p), was)
+
+  // The same file again: it is already here, and can replace it.
+  await p.goto(APP + EDIT)
+  await choose(p, null, text)
+  await p.getByRole('button', { name: 'Replace mine' }).click()
+  await p.getByText('Replaced “Brakka”').waitFor()
+  assert.equal(await sheet(p), was)
+
+  await p.goto(APP + EDIT)
+  for (const [bad, message] of [[text.slice(0, 100), /damaged/], ['{"a":1}', /isn't a CritCrafter/], [text.replace('"schemaVersion": 1', '"schemaVersion": 9'), /newer version/]]) {
+    await choose(p, null, bad)
+    await p.getByText(message).waitFor()
+  }
+  await there.context.close()
+  assert.deepEqual(errors, [])
+})

@@ -1,14 +1,15 @@
 // #668: what the gear screens do with the character's items. The items, and what is held, worn, raised and invested, are the engine's
 // (store/gearRows.js, store/hands.js), and so are containers, Bulk and investment, buying, selling and nicknames; runes are worked out here
-// until #735, and staves and wands as spellcasting sources.
+// until #735.
 import { reactive, computed, watch } from 'vue'
-import { state, commit, apply, act, view, isWeapon, isHeldItem, notCarried, shown } from '../store/index.js'
-import { sp } from '../spells/spells.js'
-import { RUNES, L } from './gearData.js'
+import { state, apply, act, view, draft, isWeapon, isHeldItem, notCarried, shown } from '../store/index.js'
+import { spellInfo } from '../spells/spells.js'
+import { L } from './gearData.js'
+import { RUNES } from '../runes/runeData.js'
 import { itemInfo, itemNamed } from './catalog.js'
 import { toyPart } from '../store/gearRows.js'
 import { newUid, costOf, salePrice, copperOf, spend } from '../../engine/index.js'
-import { kindOf, activeProps, runeLines, valueWithRunes } from '../runes/runeRules.js'
+import { kindOf, activeProps, valueWithRunes } from '../runes/runeRules.js'
 
 // What is open on the gear screens.
 export const gs = reactive({
@@ -32,11 +33,11 @@ export function starterInventory(preset) {
   if (preset === 'new') { put("Explorer's Clothing", { on: true }); return { items, money: { pp: 0, gp: 15, sp: 0, cp: 0 } } }
   const imp = preset === 'import'
   const own = (name, extra) => put(name, { imported: imp, ...extra })
-  const wand = (n) => ({ kind: 'wand', tradition: 'arcane', spells: [{ n, r: 1 }] })
+  const wand = (n, attached = false) => ({ kind: 'wand', attached, tradition: 'arcane', spells: [{ n, r: 1 }] })
   own('Staff', { on: true, grip: 2, runes: { pot: 1, str: 0, props: [] } })
   // #668: the imported character's dagger arrives with spells attached (as a save made with "Attach spells" would), so
   // the option being off can be checked: it still works as a wand.
-  own('Dagger', imp ? { magic: wand('Sure Strike') } : {})
+  own('Dagger', imp ? { magic: wand('Sure Strike', true) } : {})
   own('Crossbow')
   own("Explorer's Clothing", { on: true })
   const pack = own('Backpack', { worn: true }).uid
@@ -49,7 +50,7 @@ export function starterInventory(preset) {
   own('Healing Potion (Minor)', { qty: 2, in: pack })
   own('Scroll of 2nd-rank Spell', { in: pack })
   own('Bracers of Missile Deflection', { worn: true, invested: true })
-  own('Magic Wand (1st-Rank Spell)', { magic: wand('Magic Missile') })
+  own('Magic Wand (1st-Rank Spell)', { magic: wand('Force Barrage') })
   own('Tent (Pup)', { in: 'stash' })
   if (imp) items.push({ uid: newUid(items), id: null, name: 'Gunpowder horn (Guns & Gears)', kind: 'item', qty: 1, in: pack, unsupported: 'Gunpowder horn (Guns & Gears)', imported: true, bulkRaw: L, runes: { pot: 0, str: 0, props: [] } })
   return { items, money: imp ? { pp: 0, gp: 84, sp: 9, cp: 7 } : { pp: 0, gp: 31, sp: 4, cp: 0 } }
@@ -88,7 +89,7 @@ export function runeLabel(it) {
   const r = it.runes || {}; const parts = []
   if (k === 'shield') return r.reinf ? RUNES.shield.reinf[r.reinf].name.toLowerCase() : ''
   if (!state.abp) { if (r.pot) parts.push('+' + r.pot); if (r.str) parts.push(RUNES[k].str[r.str].name.toLowerCase()) }
-  parts.push(...activeProps(it, state).map((x) => x.name.toLowerCase()))
+  parts.push(...activeProps(it).map((x) => x.name.toLowerCase()))
   return parts.join(' ')
 }
 export { shown }
@@ -108,11 +109,11 @@ export function removeItem(it) {
   if (gs.detail === it.uid) gs.detail = null
 }
 // An item's value with its runes and material, and what `n` of it sell for.
-export const valueOf = (it) => valueWithRunes(it, state)
-export const sellPrice = (it, n = it.qty) => salePrice(itemInfo(it.id)?.entry, { qty: n, material: it.material, runes: runeLines(it, state) })
+export const valueOf = (it) => valueWithRunes(it)
+export const sellPrice = (it, n = it.qty) => salePrice(itemInfo(it.id)?.entry, { qty: n, material: it.material, runes: view.value?.runeLines(it.uid) || [] })
 export function sellItem(it, n = it.qty) {
   const all = n >= it.qty
-  apply({ type: 'sellItem', uid: it.uid, qty: n, runes: runeLines(it, state) })
+  apply({ type: 'sellItem', uid: it.uid, qty: n })
   if (all && gs.detail === it.uid) gs.detail = null
 }
 export const setNick = (it, nickname) => apply({ type: 'setNickname', uid: it.uid, nickname })
@@ -122,54 +123,24 @@ export const moveItem = (it, dest) => act({ type: 'moveItem', uid: it.uid, to: p
 export const destName = (d) => (d == null ? 'carried' : d === 'stash' ? 'Not carried' : (shown(state.gear.find((g) => g.uid === d) || {}) || '?'))
 export const toggleInvest = (it) => act({ type: 'invest', uid: it.uid, on: !it.invested })
 export const toggleWorn = (it) => act({ type: 'equip', uid: it.uid, on: !it.worn })
-export function setAbp(v) { commit(v ? 'Automatic bonus progression on' : 'Automatic bonus progression off'); state.abp = v }
+export function setAbp(v) { apply({ type: 'setVariant', key: 'abp', on: v, name: 'Automatic bonus progression' }) }
 
-/* ---------- staves and wands as spellcasting sources (#668 decision: automatic, with two limits) ---------- */
-// A carried staff or wand makes its own source on the Spells tab, and the source goes when the item goes (sold, deleted,
-// Not carried). Limit 1: only if the character casts from the item's tradition (a class, archetype, imported or custom
-// caster has it). Limit 2: all usable wands share one "Wands" section. Any item can hold spells: "Attach spells" in the
-// Gear row's ... menu sets it.magic. Toy: a published staff doesn't bring its spells yet.
-export const itemMagic = (it) => it.magic || null
-export const isCaster = (it) => !!itemMagic(it)?.spells?.length
-export const castTraditions = () => new Set(sp.casters.filter((c) => !c.fromItem && !c.fromWands && c.type !== 'item').map((c) => c.tradition))
-// Why an item with spells has no source on the Spells tab ('' when it has one).
-export function noSourceWhy(it) {
-  const m = itemMagic(it)
-  if (!m?.spells?.length) return 'No spells attached'
-  if (notCarried(it)) return 'Not carried'
-  if (!castTraditions().has(m.tradition)) return `You don't cast ${m.tradition} spells, so you can't use it`
-  return ''
-}
-// Where the item is, for the source's caption: "held", "worn", "in your Backpack", "carried".
+/* ---------- staves and wands (#668 decision: automatic sources), the engine's (engine/casting/items.js) ---------- */
+/** What an item casts, or null: { kind, attached, tradition, charges, spells: [{ id, name, rank }], choose, why }. */
+export const itemMagic = (it) => view.value?.itemMagic(it.uid) || null
+export const isCaster = (it) => !!itemMagic(it)?.spells.length
+/** Why an item has no source on the Spells tab ('' when it has one). */
+export const noSourceWhy = (it) => itemMagic(it)?.why ?? 'No spells yet'
+
+// Where the item is, for a picker's caption: "held", "worn", "in your Backpack", "carried".
 export const whereText = (it) => (it.on ? 'held' : it.worn ? 'worn' : it.in ? `in your ${destName(it.in)}` : 'carried')
-export const wandUsedKey = (uid) => 'wand:' + uid
-function syncItemSources() {
-  const usable = state.gear.filter((it) => isCaster(it) && !noSourceWhy(it))
-  const staves = usable.filter((it) => itemMagic(it).kind === 'staff')
-  const wands = usable.filter((it) => itemMagic(it).kind === 'wand')
-  for (const c of [...sp.casters]) if ((c.fromItem && !staves.some((it) => it.uid === c.fromItem)) || (c.fromWands && !wands.length)) sp.casters.splice(sp.casters.indexOf(c), 1)
-  for (const it of staves) {
-    const m = itemMagic(it)
-    let c = sp.casters.find((x) => x.fromItem === it.uid)
-    if (!c) { c = { key: 'item-' + it.uid, type: 'item', kind: 'staff', abil: 'Int', fromItem: it.uid, adj: {}, slots: {}, table: { label: 'From the item', cite: 'the item' } }; sp.casters.push(c) }
-    Object.assign(c, { name: fullName(it), tradition: m.tradition, charges: m.charges || 3, spells: m.spells.map((x) => ({ ...x })), from: { name: fullName(it), where: whereText(it) } })
-  }
-  if (wands.length) {
-    let c = sp.casters.find((x) => x.fromWands)
-    if (!c) { c = { key: 'wands', name: 'Wands', type: 'item', kind: 'wands', abil: 'Int', fromWands: true, adj: {}, slots: {}, charges: 1, table: { label: 'From your wands', cite: 'the wands you carry' } }; sp.casters.push(c) }
-    const trads = [...new Set(wands.map((w) => itemMagic(w).tradition))]
-    Object.assign(c, { wands: wands.map((w) => w.uid), tradition: trads.join(', '),
-      spells: wands.flatMap((w) => itemMagic(w).spells.map((x) => ({ ...x, tradition: itemMagic(w).tradition, wand: { uid: w.uid, name: fullName(w), where: whereText(w) } }))) })
-  }
-}
-const sourcesKey = () => JSON.stringify([state.gear.map((g) => [g.uid, g.name, g.nick, g.in, g.on, g.worn, g.magic, g.runes]), sp.casters.filter((c) => !c.fromItem && !c.fromWands).map((c) => c.tradition)])
 
 /* ---------- attach spells to any item ---------- */
-export function setMagic(it, magic) {
-  commit(magic ? `Attached spells to ${shown(it)}` : `Removed spells from ${shown(it)}`)
-  if (magic) it.magic = magic
-  else delete it.magic
-}
+/** The action that sets an item's spells: { kind, attached, tradition, charges, spells: [{ n, r }] }, or null to take them off. */
+export const spellsAction = (uid, magic) => ({ type: 'setItemSpells', uid, spells: magic && { ...magic, spells: magic.spells.map((x) => ({ spell: spellInfo(x.n).id, rank: x.r })) } })
+export const setMagic = (it, magic) => apply(spellsAction(it.uid, magic))
+/** Why the item would have no source with these spells. */
+export const draftWhy = (it, magic) => draft(spellsAction(it.uid, magic)).itemMagic(it.uid)?.why ?? ''
 
 /* ---------- encumbered ---------- */
 // Over the limit the engine has the character Encumbered; this says so as it happens.
@@ -177,9 +148,9 @@ function syncEncumbered(on) {
   if (on && state.conds.self.some((c) => c.auto)) state.notice = `Encumbered: carrying ${Math.round(bulk.value.total * 10) / 10} Bulk, limit ${bulk.value.enc}`
 }
 
-// Started by the editor root: keeps the item sources on the Spells tab and the Encumbered condition in step with the gear.
+// Started by the editor root: keeps the Encumbered condition in step with the gear.
 export function startGearSync() {
-  const stops = [watch(sourcesKey, syncItemSources, { immediate: true }), watch(encumbered, syncEncumbered)]
+  const stops = [watch(encumbered, syncEncumbered)]
   return () => stops.forEach((stop) => stop())
 }
 

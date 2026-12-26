@@ -1,6 +1,7 @@
 // Ancestry, heritage, background and class, and the class's features level by level.
 import { PHASE } from '../levels.js'
 import { refOf } from '../../character.js'
+import { handOut } from '../handOut.js'
 
 const ORIGINS = [['ancestry', 'Ancestry'], ['heritage', 'Heritage'], ['background', 'Background'], ['class', 'Class']]
 const picked = (build, id) => { const ref = refOf(build.character, id); return { ref, entry: ref && build.book.get(ref.id) } }
@@ -15,22 +16,11 @@ export default function origin(build) {
       build.addSlot({ id, kind: 'pick', category: id, phase, label })
       if (entry) build.add(entry, { home: id, selections: ref.selections, phase })
       if (entry && id === 'class') features(build, entry, phase)
-      else if (entry) items(build, entry, id, phase)
+      else if (entry) handOut(build, entry, id, phase)
     }
   } else {
     const { entry } = picked(build, 'class')
     if (entry) features(build, entry, phase)
-  }
-}
-
-/** What an ancestry or background hands out with itself (an ancestry feature, a feat). */
-function items(build, entry, home, phase) {
-  const parent = build.entries.findLast((e) => e.entry === entry)
-  for (const it of Object.values(entry.system.items || {})) {
-    const given = build.book.get(it.uuid)
-    if (!given) { build.unmodelled.push({ entry, key: `item ${it.uuid || it.name}` }); continue }
-    const at = `granted:${home}:${given.id.split(':')[1]}`
-    build.add(given, { home: at, parent, selections: refOf(build.character, at)?.selections, phase: given.category === 'feat' ? PHASE.feats : phase })
   }
 }
 

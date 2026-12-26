@@ -5,7 +5,8 @@
 //   Pathbuilder has no dormancy and counts them all. `extraDamage` and `display` carry only the active ones. Under automatic
 //   bonus progression `pot`, `str` and `res` are the level's values, as Pathbuilder writes them (#680).
 // Field names and rune spellings follow the real captures (#678); fields that have nothing to do with runes are left out.
-import { RUNES, abpAt } from '../gear/gearData.js'
+import { abpAt } from '../../engine/index.js'
+import { RUNES } from './runeData.js'
 import { itemInfo } from '../gear/catalog.js'
 import { kindOf, baseName, energyOf, propStatus, activeProps } from './runeRules.js'
 
@@ -38,7 +39,7 @@ function fromPb(s, k) {
 }
 export function pbRow(it, st) {
   const k = kindOf(it); const r = it.runes; const a = st.abp ? abpAt(st.level) : null
-  const pot = a ? (k === 'weapon' ? a.atk : a.def) : r.pot || 0
+  const pot = a ? (k === 'weapon' ? a.attack : a.defense) : r.pot || 0
   const tier = a ? (k === 'weapon' ? a.dice - 1 : a.save) : r.str || 0
   const act = activeProps(it, st)
   const fund = [pot ? '+' + pot + (k === 'armor' ? ' Armor' : '') : '', tier ? cap(['', '', ' (Greater)', ' (Major)'].map((x) => (k === 'weapon' ? 'Striking' : 'Resilient') + x)[tier]) : '']
