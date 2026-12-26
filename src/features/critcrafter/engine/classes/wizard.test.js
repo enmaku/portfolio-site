@@ -2,7 +2,7 @@
 // schools and their curriculum and focus spells, arcane theses, class feats, the multiclass archetype and prerequisites.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { open, choose, give, value, stat, status } from '../testing.js'
+import { open, choose, value, stat, status } from '../testing.js'
 import { hero } from '../ladders/ladder.js'
 import { prerequisiteOf } from '../prerequisites/parse.js'
 

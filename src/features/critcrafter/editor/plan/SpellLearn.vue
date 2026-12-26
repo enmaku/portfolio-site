@@ -60,14 +60,14 @@ const counts = computed(() => [['Cantrips', 'cantrips'], ['Spells', 'spells'], [
       </div>
       <div class="row items-center q-gutter-sm q-mt-xs no-wrap">
         <q-input ref="search" v-model="q" dense outlined clearable placeholder="Search spells" aria-label="Search spells" class="col"><template #prepend><q-icon name="search" /></template></q-input>
-        <q-toggle v-model="showHigh" dense label="Show higher-rank" />
+        <q-toggle v-if="!w.pick" v-model="showHigh" dense label="Show higher-rank" />
       </div>
     </div>
     <q-scroll-area class="col q-mt-xs"><div ref="list" v-roving role="listbox" aria-label="Spells" aria-multiselectable="true" class="q-px-md q-pb-md">
       <template v-for="g in groups" :key="g.r">
         <div class="cc-label q-mt-sm">{{ rl(g.r) }}<span v-if="g.r > w.cap" class="text-warning"> · above rank {{ w.cap }}</span></div>
         <q-list dense role="group" :aria-label="rl(g.r)">
-          <q-item v-for="c in g.items" :key="c.id" dense :clickable="!taken(c)" role="option" :aria-selected="chosen.has(c.id)" :aria-disabled="taken(c) ? 'true' : undefined" @click="toggle(c)" :class="{ 'text-grey-6': taken(c) }">
+          <q-item v-for="c in g.items" :key="c.id" dense :clickable="!taken(c)" role="option" :aria-selected="chosen.has(c.id)" :aria-disabled="taken(c) ? 'true' : undefined" @click="toggle(c)" :class="{ 'text-grey-6': taken(c) || (!chosen.has(c.id) && rankTaken(c)) }">
             <q-item-section avatar style="min-width:32px"><q-icon :name="chosen.has(c.id) || taken(c) ? 'check_box' : 'check_box_outline_blank'" :color="taken(c) ? 'grey-7' : chosen.has(c.id) ? 'primary' : 'grey-5'" /></q-item-section>
             <q-item-section><q-item-label>{{ c.name }}</q-item-label><q-item-label caption>{{ caption(c) }}</q-item-label></q-item-section>
             <q-item-section side><span v-if="taken(c)" class="text-caption">{{ knownAt(c) }}</span><span v-else-if="c.rank > w.cap" class="text-caption text-warning">too high for level {{ level }}</span></q-item-section>
