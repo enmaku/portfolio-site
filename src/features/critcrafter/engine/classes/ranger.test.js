@@ -188,3 +188,24 @@ test("the archetype's warden spell is trained, with Wisdom", async () => {
   assert.deepEqual(focus(s), ['Gravity Weapon'])
   assert.equal(stat(s, 'spell-attack:focus:ranger').rank, 1)
 })
+
+test('Stealthy Companion raises Stealth only for an ambusher', async () => {
+  const stealth = async (spec) => {
+    const s = await ranger(16, { 'class-1': 'Animal Companion (Ranger)', 'class-6': 'Mature Animal Companion (Ranger)', 'class-10': 'Incredible Companion (Ranger)', 'class-2': 'Favored Terrain', 'class-14': 'Stealthy Companion', 'class-16': 'Specialized Companion (Ranger)' })
+    s.apply({ type: 'pet', pet: 'companion', choice: 'animal', value: 'animal:wolf' })
+    s.apply({ type: 'pet', pet: 'companion', choice: 'incredible', value: 'incredible:nimble' })
+    s.apply({ type: 'pet', pet: 'companion', choice: 'spec:0', value: `specialization:${spec}` })
+    return s.view.sheet.stats['pet:companion:skill:stealth'].rank
+  }
+  assert.equal(await stealth('ambusher'), 3)
+  assert.equal(await stealth('tracker'), 1)
+})
+
+test('the dedication: another skill when Survival is trained already', async () => {
+  const s = await fighter(2, { 'skills:class': ['survival'], 'class-2': 'Ranger Dedication', 'class-2#attribute': 'Strength' })
+  const slot = 'granted:class-2:trained'
+  assert.equal(s.view.choice(slot).count, 1)
+  choose(s, { [slot]: ['arcana'] })
+  assert.equal(stat(s, 'skill:arcana').rank, 1)
+  assert.equal(stat(s, 'class-dc:ranger').value, 10 + s.view.sheet.attributes.str.modifier + 4)
+})
