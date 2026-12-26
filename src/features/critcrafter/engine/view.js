@@ -11,6 +11,7 @@ import { strikesOf } from './numbers/stats/strikes.js'
 import { answerOf, withSlot, splitChoice } from './character.js'
 import { handsInUse, MAX_HANDS, wornArmor } from './gear/inventory.js'
 import { activeRunes, runeLines, runesOn, shieldNumbers } from './gear/runes.js'
+import { runeTargets, stoneCost } from './gear/transfer.js'
 import { runeChoices } from './gear/etching.js'
 import { itemValue } from './gear/value.js'
 import { runeContext } from './numbers/stats/index.js'
@@ -89,6 +90,9 @@ export class View {
   runeLines(uid) { return this.#onItem(uid, (g, ctx) => runeLines(g, this.book, ctx)) || [] }
   /** What could be etched into one place of an item, with why not: see gear/etching.js. */
   runeChoices(uid, slot, index, free) { return runeChoices(this, uid, slot, index, free) }
+  /** Where a rune of an item can move, and what moving it into a new runestone costs: see gear/transfer.js. */
+  runeTargets(uid, slot, index, options) { return runeTargets(this, uid, slot, index, options) }
+  stoneCost(uid, slot, index, free) { return stoneCost(this, uid, slot, index, free) }
   /** One of an item with its runes and material: { cp, level, lines } (gear/value.js). */
   valueOf(uid) { return this.#onItem(uid, (g) => g.entry && itemValue(g.entry, { material: g.material, runes: this.runeLines(uid) })) }
   /** A shield's { hardness, maxHp, bt } with its reinforcing rune. */
