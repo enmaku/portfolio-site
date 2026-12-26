@@ -10,7 +10,7 @@ import { state, view, openPreset, openSaved, writeSaved, tableNow, documentSaved
 import { lib, nav, current, locked, markChanged, keepPlay, openChar, goHome, entryOf, isDraft, shelve, hold, unshelve, closeNow, read, openedToy, refresh, STORAGE_TEXT } from '../library/library.js'
 import { acct } from '../account/account.js'
 import { LIBRARY_PATH, editPath, viewPath } from '../library/paths.js'
-import { imp, applyReport } from '../importing/imp.js'
+import { imp, applyReport, finishSave } from '../importing/imp.js'
 import { rules } from '../rules/rules.js'
 import { view as link, ro, isOwn, problem, setLink, editOwn } from '../viewerLink/view.js'
 
@@ -93,9 +93,11 @@ export function useOpenCharacter() {
       try {
         const found = await read(e.id)
         if (mine !== turn) return // another character was opened meanwhile
-        if (!found) throw Object.assign(new Error('gone'), { reason: 'gone' })
-        quietly(() => { openSaved(found); loaded.value = true })
+        if (!found && !e.file) throw Object.assign(new Error('gone'), { reason: 'gone' })
+        // `file`: an opened CritCrafter file not yet saved, a new character or one replacing this one, whose table state stays.
+        quietly(() => { openSaved(e.file ? { document: e.file, table: found?.table } : found); loaded.value = true })
         hold(id)
+        if (e.file) { lib.dirty = true; if (!e.rep && lib.openId === id) finishSave() }
       } catch (error) {
         if (mine === turn) cantOpen(e, error)
         return
@@ -110,6 +112,7 @@ export function useOpenCharacter() {
     console.error(error)
     closeNow(routeId.value)
     lib.openId = null
+    lib.dirty = false
     go('replace', LIBRARY_PATH)
     nav.notify(`Couldn't open “${e.name}”. ${why || 'Something went wrong.'}`, 'info')
     if (error.reason === 'gone') refresh()
