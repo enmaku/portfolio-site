@@ -9,23 +9,26 @@ import perception from './perception.js'
 import saves from './saves.js'
 import skills from './skills.js'
 import speed from './speed.js'
+import speeds from './speeds.js'
+import statistics from './statistics.js'
 import strikes from './strikes.js'
-import { modifiersFor } from '../modifiers.js'
+import { adjusted, modifiersFor } from '../modifiers.js'
 import { omit } from '../../omit.js'
 import { stack, total } from '../stack.js'
 import { proficiency } from '../proficiency.js'
 import { armorInUse, shieldInUse } from '../../gear/armor.js'
 
-const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, strikes]
+const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes]
 
 /** @returns {Record<string, Stat>} { key, label, value, lines: [{ label, value, type, struck?, note? }], situational, rank?, attribute? } */
 export function statsOf(build, actor, character) {
   const ctx = {
     build, actor, level: actor.level, armor: armorInUse(build.gear, actor.attributes), shield: shieldInUse(build.gear),
-    attribute: (key) => ({ label: actor.attributes[key].label, value: actor.attributes[key].modifier, type: 'ability' }),
+    attribute: (key) => ({ slug: key, label: actor.attributes[key].label, value: actor.attributes[key].modifier, type: 'ability' }),
+    out: {},
     proficiency: (rank, from) => proficiency(rank, actor.level, character.variants, from),
   }
-  const out = {}
+  const { out } = ctx
   for (const group of GROUPS) for (const def of [group(ctx)].flat()) if (def) out[def.key] = finish(def, actor, character)
   return out
 }
@@ -36,10 +39,10 @@ function finish({ base, selectors, options = [], numbers = () => null, lookup, m
     options: [...options, ...(def.rank === undefined ? [] : [`proficiency:${['untrained', 'trained', 'expert', 'master', 'legendary'][def.rank]}`])],
     numbers: (t) => (t === 'skill:rank' ? def.rank ?? null : numbers(t)),
   })
-  const lines = stack(base.filter(Boolean), modifiers).map((l) => omit(l, 'modifier'))
+  const lines = stack(base.filter(Boolean).map((l) => adjusted(actor, l, selectors, options, numbers)), modifiers).map((l) => omit(l, 'modifier', 'slug'))
   for (const c of character.modifiers) if (c.stat === def.key) lines.push({ label: c.label || 'Custom modifier', value: c.amount, type: 'untyped', custom: true, ...(c.note ? { note: c.note } : {}) })
   const value = total(lines)
   if (min !== null && value < min) lines.push({ label: `Never below ${min}`, value: min - value, type: 'untyped' })
   const damage = def.damage && { damage: { ...def.damage, extra: [...def.damage.extra, ...extra] } }
-  return { ...def, ...damage, value: total(lines), lines, situational: [...moment.filter(Boolean), ...situational.map((l) => omit(l, 'modifier'))] }
+  return { ...def, ...damage, ...(def.dc ? { dc: 10 + total(lines) } : {}), value: total(lines), lines, situational: [...moment.filter(Boolean), ...situational.map((l) => omit(l, 'modifier'))] }
 }

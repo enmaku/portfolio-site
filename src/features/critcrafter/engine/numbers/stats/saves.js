@@ -5,7 +5,7 @@ const SAVES = { fortitude: ['Fortitude', 'con'], reflex: ['Reflex', 'dex'], will
 
 export default function saves({ actor, armor, attribute, proficiency }) {
   const more = armor && hasTrait(armor.item.entry, 'bulwark') ? 3 - actor.attributes.dex.modifier : 0
-  const bulwark = { label: 'Bulwark (+3 instead of Dex, against damaging effects)', value: more, type: 'untyped' }
+  const bulwark = { slug: 'bulwark', label: 'Bulwark (+3 instead of Dex, against damaging effects)', value: more, type: 'untyped' }
   return Object.entries(SAVES).map(([id, [label, a]]) => {
     const { rank } = actor.data.system.saves[id]
     return { key: `save:${id}`, label, rank, attribute: a, selectors: [id, 'saving-throw', `${a}-based`, 'all', 'check'], options: ['check:type:saving-throw', `check:statistic:${id}`], moment: [id === 'reflex' && more > 0 && bulwark], base: [attribute(a), ...proficiency(rank, actor.rankFrom[`system.saves.${id}.rank`])] }

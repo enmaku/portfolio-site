@@ -9,6 +9,7 @@ function answer(root, path, { inst, actor, choice }) {
   if (path.startsWith('flags.system.rulesSelections.')) return getPath(inst.selected, path.slice('flags.system.rulesSelections.'.length))
   if (path.startsWith('flags.system.rulesSelectionLabels.')) return inst.labels?.[path.split('.').pop()]
   if (path === 'name') return inst.entry.name
+  if (inst.uid && (path === 'id' || path === '_id')) return inst.uid // an item's own Strike
   if (path === 'id' || path === 'slug') return inst.entry.id.split(':')[1]
   return getPath(inst.entry, path)
 }

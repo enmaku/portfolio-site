@@ -10,9 +10,10 @@ import dexterityModifierCap from './dexterityModifierCap.js'
 import flatModifier from './flatModifier.js'
 import grantItem from './grantItem.js'
 import martialProficiency from './martialProficiency.js'
+import { NUMERIC } from './numeric.js'
 import rollOption from './rollOption.js'
 
-const HANDLERS = { ActiveEffectLike: activeEffectLike, ActorTraits: actorTraits, AdjustModifier: adjustModifier, ChoiceSet: choiceSet, DexterityModifierCap: dexterityModifierCap, FlatModifier: flatModifier, GrantItem: grantItem, MartialProficiency: martialProficiency, RollOption: rollOption }
+const HANDLERS = { ...NUMERIC, ActiveEffectLike: activeEffectLike, ActorTraits: actorTraits, AdjustModifier: adjustModifier, ChoiceSet: choiceSet, DexterityModifierCap: dexterityModifierCap, FlatModifier: flatModifier, GrantItem: grantItem, MartialProficiency: martialProficiency, RollOption: rollOption }
 
 export const isModelled = (key) => key in HANDLERS
 const pick = (part) => Object.fromEntries(Object.entries(HANDLERS).filter(([, h]) => h[part]).map(([k, h]) => [k, h[part]]))
