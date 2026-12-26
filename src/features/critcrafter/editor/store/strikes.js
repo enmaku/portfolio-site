@@ -18,7 +18,7 @@ export function proficiencyText() {
   const { sheet, gear, book } = view.value
   const ranks = sheet.proficiencies.attacks
   const groups = [4, 3, 2, 1, 0].map((r) => [Object.keys(CATEGORY).filter((k) => ranks[k] === r).map((k) => CATEGORY[k]).join(', '), RANK[r]])
-  const better = sheet.strikes.flatMap(({ uid }) => {
+  const better = sheet.strikes.filter((s) => !s.granted).flatMap(({ uid }) => {
     const { id } = gear.find((g) => g.uid === uid)
     const { rank } = view.value.rankWith(id)
     return rank > ranks[book.get(id).system.category] ? [`${book.get(id).name}: ${RANK[rank]}.`] : []
@@ -30,22 +30,24 @@ export function proficiencyText() {
 export function strikes({ add, sheet, abp, active }) {
   const enfeebled = active.find((c) => c.id === 'enfeebled' && !c.suppressedBy)?.value || 0
   return sheet.strikes.map((s) => {
-    const item = state.gear.find((g) => g.uid === s.uid)
+    // An unarmed attack an entry gives isn't an item: no runes, nothing to hold.
+    const item = s.granted ? { uid: s.uid, on: true } : state.gear.find((g) => g.uid === s.uid)
+    const name = s.granted ? s.name : shown(item)
     const attack = sheet.stats[s.attack]
     const damage = s.damage && sheet.stats[s.damage]
     const potency = abp ? abp.atk : item.runes?.pot || 0
-    const row = add(s.attack, `${shown(item)} Strike`, [...attack.lines.map(line), ...(potency ? [{ label: abp ? 'Attack potency (automatic bonus progression)' : `+${potency} weapon potency rune`, v: potency }] : [])],
+    const row = add(s.attack, `${name} Strike`, [...attack.lines.map(line), ...(potency ? [{ label: abp ? 'Attack potency (automatic bonus progression)' : `+${potency} weapon potency rune`, v: potency }] : [])],
       { rank: attack.rank * 2, situational: [...attack.situational, ...(damage?.situational || []).map((l) => ({ ...l, label: `Damage, ${l.label}` }))].map(situational) },
       target('check', attack.attribute, 'attack', s.melee ? 'melee' : 'ranged'))
-    const runes = propStatus(item, state)
+    const runes = s.granted ? [] : propStatus(item, state)
     row.dmg = '—'
-    if (damage) Object.assign(row, damageOf({ item, damage, runes, abp, enfeebled: damage.attribute === 'str' ? enfeebled : 0 }))
-    return { item, key: s.attack, atk: row.value, dmg: row.dmg, rank: RANK[attack.rank], traits: itemInfo(item.id).weapon.traits }
+    if (damage) Object.assign(row, damageOf({ item, name, damage, runes, abp, enfeebled: damage.attribute === 'str' ? enfeebled : 0 }))
+    return { item, name, granted: !!s.granted, situational: !!s.situational, key: s.attack, atk: row.value, dmg: row.dmg, rank: RANK[attack.rank], traits: s.granted ? s.traits : itemInfo(item.id).weapon.traits }
   })
 }
 
 /** #673: the damage's own block in the Breakdown: the dice and where they come from, the flat lines, then each rune's dice; dormant and outranked runes are struck through. */
-function damageOf({ item, damage, runes, abp, enfeebled }) {
+function damageOf({ item, name, damage, runes, abp, enfeebled }) {
   const striking = abp ? abp.dice - 1 : item.runes?.str || 0
   const { faces, type } = damage.damage
   const number = damage.damage.number + (faces ? striking : 0)
@@ -57,7 +59,7 @@ function damageOf({ item, damage, runes, abp, enfeebled }) {
       ...(number ? [{ text: `${number}d${faces}`, label: from }] : []),
       ...damage.lines.map((l) => ({ text: signed(l.value), label: l.label, struck: l.struck, note: l.note })),
       ...(enfeebled ? [{ text: `-${enfeebled}`, label: `Enfeebled ${enfeebled}` }] : []),
-      ...damage.damage.extra.map((x) => ({ text: `+${damageText(x)}`, label: x.from || item.name })),
+      ...damage.damage.extra.map((x) => ({ text: `+${damageText(x)}`, label: x.from || name })),
       ...runes.filter((x) => x.def?.dmg || x.status !== 'active').map((x) => ({ text: x.def?.dmg ? '+' + x.def.dmg : '—', label: `${x.name} rune`, struck: x.status !== 'active', note: statusNote(x) })),
     ],
   }

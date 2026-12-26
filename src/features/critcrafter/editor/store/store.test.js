@@ -2,7 +2,7 @@ import test, { before, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS } from './index.js'
+import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS, proficiencyText } from './index.js'
 
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
 beforeEach(() => openPreset('levelup', 'Pip'))
@@ -164,4 +164,16 @@ test('a feat that trains a skill shows a typed Lore before it is applied', () =>
   assert.equal(c.filled, true)
   assert.ok(c.options.some((o) => o.name === 'Clockwork Lore' && !o.why))
   assert.equal(state.history.length, 2)
+})
+
+test('an unarmed attack a feature gives is listed with the Strikes, and goes with it', () => {
+  setPick(slotById('class'), 'Barbarian')
+  setPick(slotById('granted:class:instinct'), 'Animal Instinct')
+  setPick(slotById('granted:class:instinct#animalInstinct'), 'Bear')
+  const jaws = () => engine.value.weapons.find((w) => w.name === 'Jaws')
+  assert.ok(jaws().granted)
+  assert.match(jaws().dmg, /d1[02]/)
+  assert.ok(proficiencyText())
+  undo()
+  assert.equal(jaws(), undefined)
 })
