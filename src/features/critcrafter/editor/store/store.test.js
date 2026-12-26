@@ -45,14 +45,15 @@ test('undo, redo and revert walk the same stack', () => {
 test('a change to the toy parts shares the undo stack with the picks', () => {
   setPick(slotById('ancestry-5'), 'Clever Improviser')
   commit('Bonus progression')
-  state.conds.self = [{ id: 'frightened', value: 1 }]
+  const [pet] = Object.keys(state.pets)
+  state.pets[pet].marked = true
   setModifier('ac', 1, 'Armor Class', 'Test')
   assert.deepEqual(state.history.map((h) => h.label).slice(1), ['Bonus progression', state.history[2].label])
   undo(); undo()
-  assert.deepEqual(state.conds.self || [], [])
+  assert.equal(state.pets[pet].marked, undefined)
   assert.equal(slotById('ancestry-5').value, 'Clever Improviser')
   redo()
-  assert.equal(state.conds.self.length, 1)
+  assert.equal(state.pets[pet].marked, true)
 })
 
 test('a walk through the steps is one history entry, and its last step can be dropped', () => {
