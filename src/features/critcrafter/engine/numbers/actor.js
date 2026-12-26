@@ -30,6 +30,7 @@ export function proficiencyPath(slug, classSlug) {
 class Actor {
   constructor(build, level) {
     this.level = level
+    this.book = build.book
     this.dexCaps = [] // { value, label }: limits on the Dexterity in AC besides the armor's own
     this.adjustments = [] // AdjustModifiers: changes to the FlatModifiers of one slug
     this.modifiers = [] // FlatModifiers, before their predicates are asked
