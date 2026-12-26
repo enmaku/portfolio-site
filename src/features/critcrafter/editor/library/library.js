@@ -4,7 +4,7 @@ import { reactive, computed, watch } from 'vue'
 import { copyOf } from '../../engine/index.js'
 import { browserStore, characterStore, StorageError } from '../storage/characterStore.js'
 import { copyTable } from '../storage/copyTable.js'
-import { moveCharacter, finishMoves } from '../storage/moveCharacter.js'
+import { moveCharacter, finishMoves, unsettled } from '../storage/moveCharacter.js'
 import { viewPath } from './paths.js'
 import { storedFolders, storeFolders, storedCloudRows, storeCloudRows } from './local.js'
 
@@ -173,7 +173,7 @@ function takeList(where, stored, had) {
  * Returns the function that stops keeping them.
  */
 export function startSummaries() {
-  if (!lib.ready && !lib.chars.length) {
+  if (!owner && !lib.ready && !lib.chars.length) {
     const kept = storedCloudRows()
     owner = kept.uid
     lib.chars = kept.rows.map((row) => entry({ ...row, where: 'cloud' }))
@@ -259,6 +259,7 @@ export async function saveAway(id) {
 /** #697: make the cloud saves that failed for want of an answer. Called on reconnecting, and every so often after. */
 export async function retryFailed() {
   if (!cloud || running) return
+  if (unsettled(owner)) await refresh()
   if (lib.saveFailed === 'cloud' && current.value?.where === 'cloud' && !lib.dlg) await save()
   for (const [id, was] of [...away]) if (was.saveFailed === 'cloud' && entryOf(id)?.where === 'cloud') await saveAway(id)
 }

@@ -11,6 +11,8 @@ function note(id, what) {
   else delete all[id]
   try { localStorage.setItem(NOTES, JSON.stringify(all)) } catch { /* only an interrupted move is then left in both */ }
 }
+/** Is there a move of this account's still to be settled? */
+export const unsettled = (owner) => Object.values(notes()).some((move) => move.owner === owner)
 const done = (promise) => promise.then(() => true, () => false)
 
 /**
