@@ -49,7 +49,12 @@ export function damageRules(actor, w, selectors) {
     const found = read(each)
     if (!found || rule.property === 'tags') continue
     const value = found.read(rule.value)
-    if (found.holds === null) { situational.push({ label: `${found.name}: changes the damage`, value: 0, type: 'untyped' }); continue }
+    if (found.holds === null) {
+      // Dice of another element that become more or fewer in some moment (a second or third hit) are named with their size.
+      const die = rule.property === 'dice-number' && typeof value === 'number' && (actor.damageDice || []).find((x) => x.rule.slug === rule.slug)?.rule.dieSize
+      situational.push({ label: die ? `${found.name}: ${value}${die}` : `${found.name}: changes the damage`, value: 0, type: 'untyped' })
+      continue
+    }
     for (const dice of rule.slug && rule.slug !== 'base' ? extra.filter((x) => x.slug === rule.slug) : [own]) {
       const next = (now) => (rule.mode === 'upgrade' ? Math.max(now || 0, value) : rule.mode === 'downgrade' ? Math.min(now ?? value, value) : rule.mode === 'add' ? (now || 0) + value : value)
       if (rule.property === 'damage-type' && typeof value === 'string') dice.type = value

@@ -1,0 +1,371 @@
+[
+ {
+  "id": "classFeature:masterful-hunter",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Masterful Hunter: \"If you have master proficiency in Perception, you gain a +4 circumstance bonus to Perception checks when you Seek your prey, and if you have master proficiency in Survival, you gain a +4 circumstance bonus to Survival checks when you Track your prey\"",
+  "reason": "Foundry upgrades both of Hunt Prey's bonuses on the Perception rank alone, and names them by ids the Hunt Prey action doesn't carry.",
+  "changes": [
+   {
+    "path": "/system/rules/0",
+    "from": {
+     "key": "AdjustModifier",
+     "mode": "upgrade",
+     "predicate": [
+      {
+       "gte": [
+        "perception:rank",
+        3
+       ]
+      },
+      {
+       "or": [
+        "bonus:slug:hunt-prey-seek",
+        "bonus:slug:hunt-prey-track"
+       ]
+      }
+     ],
+     "selectors": [
+      "perception",
+      "survival"
+     ],
+     "value": 4
+    },
+    "to": {
+     "key": "AdjustModifier",
+     "mode": "upgrade",
+     "predicate": [
+      {
+       "or": [
+        "proficiency:master",
+        "proficiency:legendary"
+       ]
+      }
+     ],
+     "selector": "perception",
+     "slug": "hunt-prey",
+     "value": 4
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "AdjustModifier",
+     "mode": "upgrade",
+     "predicate": [
+      {
+       "or": [
+        "proficiency:master",
+        "proficiency:legendary"
+       ]
+      }
+     ],
+     "selector": "survival",
+     "slug": "hunt-prey",
+     "value": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:masterful-hunter-precision",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Masterful Hunter (Precision): \"The second time in a round you hit your hunted prey, you also deal 1d8 precision damage. At 19th level, your second hit ... deals 2d8 precision damage, and your third hit ... deals 1d8\"",
+  "reason": "Foundry names both damage changes alike and leaves the third hit's level to its toggle.",
+  "changes": [
+   {
+    "path": "/system/rules/1",
+    "from": {
+     "key": "DamageAlteration",
+     "mode": "override",
+     "predicate": [
+      "precision-hunters-edge:second-hit"
+     ],
+     "property": "dice-number",
+     "selectors": [
+      "strike-damage"
+     ],
+     "slug": "precision",
+     "value": "ternary(gte(@actor.level,19),2,1)"
+    },
+    "to": {
+     "key": "DamageAlteration",
+     "mode": "override",
+     "predicate": [
+      "precision-hunters-edge:second-hit"
+     ],
+     "property": "dice-number",
+     "selectors": [
+      "strike-damage"
+     ],
+     "slug": "precision",
+     "value": "ternary(gte(@actor.level,19),2,1)",
+     "label": "Precision, second hit"
+    }
+   },
+   {
+    "path": "/system/rules/2",
+    "from": {
+     "key": "DamageAlteration",
+     "mode": "override",
+     "predicate": [
+      "precision-hunters-edge:third-hit"
+     ],
+     "property": "dice-number",
+     "selectors": [
+      "strike-damage"
+     ],
+     "slug": "precision",
+     "value": 1
+    },
+    "to": {
+     "key": "DamageAlteration",
+     "mode": "override",
+     "predicate": [
+      "precision-hunters-edge:third-hit",
+      {
+       "gte": [
+        "self:level",
+        19
+       ]
+      }
+     ],
+     "property": "dice-number",
+     "selectors": [
+      "strike-damage"
+     ],
+     "slug": "precision",
+     "value": 1,
+     "label": "Precision, third hit"
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:favored-terrain",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Favored Terrain: \"Choose aquatic, arctic, desert, forest, mountain, plains, sky, swamp, or underground as your favored terrain.\" and its unimpeded journey benefits",
+  "reason": "Foundry has no choice and no Speeds: its effects are applied by hand at the table.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "favoredTerrain",
+     "rollOption": "favored-terrain",
+     "adjustName": false,
+     "choices": [
+      {
+       "label": "Aquatic",
+       "value": "aquatic"
+      },
+      {
+       "label": "Arctic",
+       "value": "arctic"
+      },
+      {
+       "label": "Desert",
+       "value": "desert"
+      },
+      {
+       "label": "Forest",
+       "value": "forest"
+      },
+      {
+       "label": "Mountain",
+       "value": "mountain"
+      },
+      {
+       "label": "Plains",
+       "value": "plains"
+      },
+      {
+       "label": "Sky",
+       "value": "sky"
+      },
+      {
+       "label": "Swamp",
+       "value": "swamp"
+      },
+      {
+       "label": "Underground",
+       "value": "underground"
+      }
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "BaseSpeed",
+     "predicate": [
+      "feature:unimpeded-journey",
+      "favored-terrain:aquatic",
+      "terrain:favored"
+     ],
+     "selector": "swim",
+     "value": "@actor.system.movement.speeds.land.value"
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "FlatModifier",
+     "label": "Favored Terrain (aquatic)",
+     "predicate": [
+      "feature:unimpeded-journey",
+      "favored-terrain:aquatic",
+      "terrain:favored"
+     ],
+     "selector": "swim-speed",
+     "type": "status",
+     "value": 10
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "BaseSpeed",
+     "predicate": [
+      "feature:unimpeded-journey",
+      {
+       "or": [
+        "favored-terrain:forest",
+        "favored-terrain:mountain",
+        "favored-terrain:underground"
+       ]
+      },
+      "terrain:favored"
+     ],
+     "selector": "climb",
+     "value": "@actor.system.movement.speeds.land.value"
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "FlatModifier",
+     "label": "Favored Terrain (climbing terrain)",
+     "predicate": [
+      "feature:unimpeded-journey",
+      {
+       "or": [
+        "favored-terrain:forest",
+        "favored-terrain:mountain",
+        "favored-terrain:underground"
+       ]
+      },
+      "terrain:favored"
+     ],
+     "selector": "climb-speed",
+     "type": "status",
+     "value": 10
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "FlatModifier",
+     "label": "Favored Terrain (plains)",
+     "predicate": [
+      "feature:unimpeded-journey",
+      "favored-terrain:plains",
+      "terrain:favored"
+     ],
+     "selector": "land-speed",
+     "type": "status",
+     "value": 10
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "FlatModifier",
+     "label": "Favored Terrain (sky)",
+     "predicate": [
+      "feature:unimpeded-journey",
+      "favored-terrain:sky",
+      "terrain:favored"
+     ],
+     "selector": "fly-speed",
+     "type": "status",
+     "value": 10
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:favored-prey",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Favored Prey: \"choose animals, beasts, dragons, or both fungi and plants as your favored prey\"",
+  "reason": "Foundry has no choice.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "favoredPrey",
+     "adjustName": false,
+     "choices": [
+      {
+       "label": "Animals",
+       "value": "animals"
+      },
+      {
+       "label": "Beasts",
+       "value": "beasts"
+      },
+      {
+       "label": "Dragons",
+       "value": "dragons"
+      },
+      {
+       "label": "Fungi and plants",
+       "value": "fungi-plants"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:wardens-focus",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Warden's Focus: \"When you Refocus, you regain all your Focus Points instead of 1.\"",
+  "reason": "Foundry gives this in text only.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "override",
+     "path": "flags.system.refocusAll",
+     "value": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:specialized-companion-ranger",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Specialized Companion, Special: \"You can select this feat up to three times.\"",
+  "reason": "Foundry leaves maxTakable out.",
+  "changes": [
+   {
+    "path": "/system/maxTakable",
+    "to": 3
+   }
+  ]
+ }
+]

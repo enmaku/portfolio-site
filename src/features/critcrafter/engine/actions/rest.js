@@ -12,13 +12,13 @@ import { poolOf, withPool } from '../table.js'
 import { omit } from '../omit.js'
 
 /**
- * Refocus gives one focus point back (Player Core, "Refocus"). A night, or longer, gives every slot, focus point and use of an
+ * Refocus gives one focus point back (Player Core, "Refocus"), all of them with Warden's Focus and its like. A night, or longer, gives every slot, focus point and use of an
  * innate spell back, except those counted by the week, which an extended rest gives back.
  */
 function restedCasting(casting, kind, view) {
   if (kind === 'refocus') {
     const used = casting.focus?.used
-    return used ? { ...casting, focus: { used: used - 1 } } : casting
+    return used ? { ...casting, focus: { used: view.sheet.refocusAll ? 0 : used - 1 } } : casting
   }
   const weekly = kind === 'extended' ? [] : view.sheet.innate.filter((r) => r.per === 'week').map((r) => r.key)
   return Object.fromEntries(Object.entries(casting).map(([key, source]) => {

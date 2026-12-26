@@ -1,0 +1,24 @@
+{
+  "id": "table:prerequisites-ranger",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Ranger, Warden Spells (\"Certain feats grant you warden spells\"; Initiate Warden is the first of them); Animal Strength, Prerequisite: animal feature warden spell (Advanced Warden)",
+  "name": "Prerequisites: ranger",
+  "rows": [
+    {
+      "text": "warden spells",
+      "predicate": {
+        "or": [
+          "feat:initiate-warden",
+          "feature:warden-spells",
+          "feature:vindicator"
+        ]
+      }
+    },
+    {
+      "text": "animal feature warden spell",
+      "predicate": "chosen:feat:advanced-warden:animal feature"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-ranger",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Ranger archetype, Advanced Hunter's Trick: \"your ranger level is equal to half your character level\"; it can be selected more than once",
+  "name": "Feat slots: ranger",
+  "rows": [
+    {
+      "from": "feat:advanced-hunters-trick",
+      "trait": "ranger",
+      "label": "Advanced Hunter's Trick feat",
+      "maxLevel": "half"
+    }
+  ]
+}
