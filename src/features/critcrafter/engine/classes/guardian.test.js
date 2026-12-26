@@ -108,10 +108,12 @@ test('Guardian Dedication gives Taunt, the guardian class DC, light and medium a
   assert.ok(has(s, 'action:taunt'))
   assert.equal(stat(s, 'class-dc:guardian').rank, 1)
   assert.deepEqual([armor(s).light, armor(s).medium, armor(s).heavy], [1, 1, 0])
-  choose(s, { 'class-2#otherSkill': 'stealth' }) // Farmhand trains Athletics
+  // Farmhand trains Athletics: one skill is chosen instead, and the dedication asks nothing else.
+  assert.deepEqual(s.view.plan.filter((x) => x.level === 2 && x.id.includes('class-2')).map((x) => x.id), ['class-2', 'granted:class-2:trained'])
+  choose(s, { 'granted:class-2:trained': ['stealth'] })
   assert.equal(stat(s, 'skill:stealth').rank, 1)
   const scholar = await multiclass(2, 'Wizard', 'Scholar')
-  assert.equal(scholar.view.choice('class-2#otherSkill'), null)
+  assert.equal(scholar.view.slot('granted:class-2:trained'), null)
   assert.equal(stat(scholar, 'skill:athletics').rank, 1)
 })
 

@@ -4,8 +4,8 @@
     "license": "ORC",
     "remaster": true,
     "title": "Pathfinder Battlecry!",
-    "source": "Pathfinder Battlecry!, Guardian Dedication: \"if you were already trained in Athletics, you instead become trained in a skill of your choice\"; \"If you already were trained in light armor and medium armor, you gain training in heavy armor as well\"",
-    "reason": "Foundry has no choice of another skill, and asks the player which armor training applies.",
+    "source": "Pathfinder Battlecry!, Guardian Dedication: \"If you already were trained in light armor and medium armor, you gain training in heavy armor as well\"",
+    "reason": "Foundry asks the player which armor training applies. The skill instead of Athletics is build/overlap.js.",
     "changes": [
       {
         "path": "/system/rules",
@@ -96,32 +96,6 @@
             "key": "ActiveEffectLike",
             "mode": "upgrade",
             "path": "system.skills.athletics.rank",
-            "value": 1
-          },
-          {
-            "key": "ChoiceSet",
-            "adjustName": false,
-            "flag": "otherSkill",
-            "prompt": "PF2E.SpecificRule.Prompt.Skill",
-            "choices": {
-              "config": "skills",
-              "predicate": [
-                "skill:{choice|value}:rank:0"
-              ]
-            },
-            "predicate": [
-              {
-                "gte": [
-                  "elsewhere:skill:athletics:rank",
-                  1
-                ]
-              }
-            ]
-          },
-          {
-            "key": "ActiveEffectLike",
-            "mode": "upgrade",
-            "path": "system.skills.{item|flags.system.rulesSelections.otherSkill}.rank",
             "value": 1
           },
           {
