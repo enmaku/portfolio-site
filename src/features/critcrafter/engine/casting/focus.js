@@ -56,11 +56,15 @@ function proficiencyOf(actor, entries, as) {
 }
 
 export function focusOf(actor, inPlay) {
-  const entries = inPlay.filter((e) => !fromDedication(e))
+  // What a dedication gave (a school, a bloodline) grants no focus spell by itself, but a feat of the archetype that does
+  // (Arcane School Spell) finds it.
+  const given = new Set(inPlay.filter((e) => !fromDedication(e)).map((e) => e.entry.id))
+  const entries = inPlay
+  const barred = new Set(inPlay.map((e) => e.entry.id).filter((id) => !given.has(id)))
   const spells = new Map()
   const sources = {}
   for (const f of actor.facts) {
-    if (f.kind !== 'focus' || applies(actor, f, []) !== true) continue
+    if (f.kind !== 'focus' || barred.has(f.entry) || applies(actor, f, []) !== true) continue
     const ids = f.spell ? [f.spell] : rowsOf(actor.book, entries, f.line, f.domain).map((r) => r[f.step]).filter(Boolean)
     const source = focusSource(actor.book, f.as)
     for (const id of ids) {

@@ -108,7 +108,8 @@ function chargedRow(s, gear) {
       n: w.name, r: w.rank, used: w.used, max: w.max, key: w.key, wand: { uid: w.uid, name: w.item, where: whereIs(gear, w.uid) },
     })) }
   }
-  const counted = { ...base, spells, charges: s.max, spent: s.used }
+  const counted = { ...base, spells, charges: s.max, spent: s.used, ...(s.expend && { expend: s.expend, extra: s.extra }) }
+  if (s.kind === 'nexus') return { ...counted, kind: 'staff', nexus: true }
   if (s.kind === 'staff') return { ...counted, kind: 'staff', fromItem: s.uid, from: { name: s.name, where: whereIs(gear, s.uid) } }
   return { ...counted, kind: s.type === 'charges' ? 'staff' : 'wand', sourceKind: s.type, custom: true, table: { cite: 'added by you' } }
 }
@@ -190,6 +191,8 @@ export function removeSpell(c, list, rank, idx) {
   return engine.apply({ type: 'forgetSpell', source: c.key, spell: idOf((at ? c.rep[at] : c.cantrips)[idx]), rank: at })
 }
 export function toggleSignature(c, r, n) { engine.apply({ type: 'setSignature', source: c.key, spell: idOf(n), rank: r, on: !isSignature(c, r, n) }) }
+/** Staff Nexus: the charges from the spells expended at today's preparations. */
+export function setExtra(c, extra) { engine.apply({ type: 'setStaffExtra', source: c.key, extra: Number(extra) || 0 }) }
 /** `d`: the rank's custom modifier. A source of the player's own has no table under one: its slots themselves change. */
 export function setAdjust(c, r, d) {
   if (c.custom) return engine.apply({ type: 'setSourceSlots', source: c.key, rank: r, count: (c.slots[r] || 0) + d })

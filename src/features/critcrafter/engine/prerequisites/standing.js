@@ -4,7 +4,7 @@
 //     "language:muan", "divine-font:heal", "eidolon:tradition:occult", "chosen:feat:x:<its choice>", "rune:diacritic"
 //   numbers: "<skill:x | save:x | perception | proficiency:light | weapon | weapon:group:bow | weapon:base:x | spellcasting>:rank", "attribute:str",
 //     "languages", "class-hp", "with-trait:stance", "familiar-abilities", "kinetic-elements",
-//     "sneak-attack-dice", "prepared-tactics"
+//     "sneak-attack-dice", "prepared-tactics", "focus-pool"
 import { Options, test } from '../rules/predicate.js'
 import { injectPredicate, inject } from '../rules/inject.js'
 import { computeActor } from '../numbers/actor.js'
@@ -13,6 +13,7 @@ import { knownLanguages } from '../build/kinds/languages.js'
 import { preparedTactics } from '../build/sources/tactics.js'
 import { optionOf } from '../rulebook.js'
 import { plain } from './names.js'
+import { focusOf } from '../casting/focus.js'
 import { deityOf, deityOptions, weaponsOf } from '../deities.js'
 
 const KNOWN = ['ancestry:', 'heritage:', 'background:', 'class:', 'feat:', 'feature:', 'action:', 'self:', 'sense:', 'speed:', 'language:', 'divine-font:', 'chosen:', 'eidolon:', 'rune:']
@@ -79,6 +80,7 @@ function compute(build, level, without) {
     if (term === 'kinetic-elements') return [...options].filter((o) => /^kinetic-gate:(air|earth|fire|metal|water|wood)$/.test(o)).length
     if (term === 'sneak-attack-dice') return actor.data.flags?.system?.sneakAttackDamage?.number || 0
     if (term === 'prepared-tactics') return preparedTactics(build.book, have)
+    if (term === 'focus-pool') return focusOf(actor, have).spells.filter((s) => !s.cantrip).length + (actor.data.system.resources.focus?.max || 0)
     if (term === 'familiar-abilities') return actor.data.system.attributes.familiarAbilities?.value || 0
     const traits = term.match(/^with-trait:(.+)$/)?.[1].split('+')
     return traits ? new Set(have.filter((e) => traits.every((t) => e.entry.system.traits?.value?.includes(t))).map((e) => e.entry)).size : null

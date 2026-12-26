@@ -1,0 +1,14 @@
+[
+  {
+    "as": "modelled",
+    "reason": "Advanced Arcana opens a wizard feat slot (table:feat-slots-wizard), Basic Arcana chooses its feat, Arcane School Spell gives the school's spell, and the tables are read by the engine.",
+    "ids": [
+      "feat:wizard-dedication",
+      "feat:basic-arcana",
+      "feat:advanced-arcana",
+      "feat:arcane-school-spell",
+      "table:prerequisites-wizard",
+      "table:feat-slots-wizard"
+    ]
+  }
+]

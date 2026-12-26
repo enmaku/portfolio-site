@@ -32,7 +32,7 @@ function pool(build, slot, only) {
   const me = who(build, slot.level)
   return (only ? [only] : build.book.list('feat')).map((entry) => {
     // A slot for one class's feats (Advanced Maneuver, daily feats) takes those, whatever the character's own class.
-    const fits = !!FEATS[slot.category]?.(entry, traitsOf(entry), slot.trait ? { ...me, cls: slot.trait } : me) && (!slot.trait || entry.system.category === 'class' && traitsOf(entry).has(slot.trait))
+    const fits = !!FEATS[slot.category]?.(entry, traitsOf(entry), slot.trait ? { ...me, cls: slot.trait } : me) && (!slot.trait || entry.system.category === 'class' && traitsOf(entry).has(slot.trait)) && (!slot.also || traitsOf(entry).has(slot.also))
     return { entry, fits, why: fits ? '' : `${traitsOf(entry).has('archetype') ? 'Archetype' : capital(entry.system.category)} feat` }
   })
 }

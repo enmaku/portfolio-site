@@ -124,7 +124,13 @@ export class View {
       const max = stats[`charges:${key}`]?.value ?? 0
       return { max, used: Math.min(this.character.table.casting?.[key]?.charges || 0, max) }
     }
-    return this.#itemCasting.sources.map((found) => omit(found, 'base')).map((s) => (s.kind === 'wands' ? { ...s, spells: s.spells.map((w) => ({ ...w, ...counted(w.key) })) } : { ...s, ...counted(s.key) }))
+    return this.#itemCasting.sources.map((found) => omit(found, 'base')).map((s) => {
+      if (s.kind === 'wands') return { ...s, spells: s.spells.map((w) => ({ ...w, ...counted(w.key) })) }
+      if (!s.expend) return { ...s, ...counted(s.key) }
+      const extra = this.character.table.casting?.[s.key]?.extra || 0
+      const over = extra > s.expend.most ? [`${extra} charges from expended spells; ${s.expend.spells} of your slots give ${s.expend.most} at most`] : []
+      return { ...s, ...counted(s.key), extra, issues: [...s.issues, ...over] }
+    })
   }
   /** What an item casts, with why it is no source ('' when it is one); null for one that casts nothing. */
   itemMagic(uid) { return this.#itemCasting.items[uid] || null }

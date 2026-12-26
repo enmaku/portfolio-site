@@ -3,7 +3,7 @@
 import CritcrafterUsageBoxes from '../../components/CritcrafterUsageBoxes.vue'
 import CasterHead from './CasterHead.vue'
 import GrantedHead from './GrantedHead.vue'
-import { sp, slotCount, usedAt, casterRanks, castSlot, cycleFocus, cycleInnate, removeSpell, toggleSignature, rl, isPrepared, cycleCharges, cycleWand, setCharges, togglePrepared, removeFromBook, preparedCount, extraPrepared, heightenOptions, unprepareAt, spellbookByRank, isGranted, isSignature } from './spells.js'
+import { sp, slotCount, usedAt, casterRanks, castSlot, cycleFocus, cycleInnate, removeSpell, toggleSignature, rl, isPrepared, cycleCharges, cycleWand, setCharges, setExtra, togglePrepared, removeFromBook, preparedCount, extraPrepared, heightenOptions, unprepareAt, spellbookByRank, isGranted, isSignature } from './spells.js'
 defineProps({ edit: Boolean })
 const open = (key, list, rank, idx) => (sp.pickFor = { key, list, rank, idx })
 import HitButton from '../a11y/HitButton.vue'
@@ -30,6 +30,8 @@ import { vRoving } from '../a11y/roving.js'
         <div class="row items-center" style="height:44px"><span class="col cc-label">{{ c.kind === 'staff' ? 'Charges' : 'Uses per day' }}</span>
           <q-input v-if="edit && c.custom" :model-value="c.charges" type="number" dense outlined min="1" debounce="500" :aria-label="c.kind === 'staff' ? 'Charges' : 'Uses per day'" style="width:70px" class="q-mr-sm" @update:model-value="(v) => v > 0 && setCharges(c, v)" />
           <CritcrafterUsageBoxes data-play v-else :used="c.spent" :max="c.charges" :label="c.kind === 'staff' ? 'charges' : 'uses'" @cycle="cycleCharges(c)" /></div>
+        <div v-if="c.expend" class="row items-center q-mb-xs" style="height:44px"><span class="col text-grey-5">From {{ c.expend.spells === 1 ? 'a spell' : `up to ${c.expend.spells} spells` }} expended today, {{ c.expend.most }} at most</span>
+          <q-input data-play :model-value="c.extra" type="number" dense outlined min="0" debounce="500" :aria-label="`${c.name}: charges from expended spells`" style="width:70px" @update:model-value="(v) => setExtra(c, v)" /></div>
         <q-list dense><q-item v-for="(x, i) in c.spells" :key="x.n + x.r" :data-row="edit && c.custom ? '' : null"><q-item-section>{{ x.n }}</q-item-section><q-item-section side><ReadButton :of="spell(x.n)" :name="x.n" /></q-item-section><q-item-section side class="text-grey-5">{{ rl(x.r) }}</q-item-section>
           <q-item-section v-if="edit && c.custom" side><q-btn dense flat round icon="delete" color="negative" :aria-label="`Delete ${x.n}`" @click="removeSpell(c, 'item', x.r, i)"><q-tooltip>Delete</q-tooltip></q-btn></q-item-section></q-item>
           <q-item v-if="!c.spells.length"><q-item-section class="text-grey-6">No spells yet.</q-item-section></q-item>

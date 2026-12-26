@@ -28,7 +28,7 @@ export function archetypeCasters(build, level) {
       tradition: archetype.tradition ?? null, ability: archetype.ability, name: given.entry.name,
       // "You're trained in the spell attack modifier and spell DC statistics"; Expert and Master Spellcasting raise it.
       rank: top?.rank || 1, rankFrom: top && top.rank > 1 ? build.book.get(archetype.benefits[top.benefit])?.name : given.entry.name,
-      table: { name: `${given.entry.name} spells per day`, title: table.title, source: table.source, rows, book: archetype.book, cantrips: archetype.cantrips },
+      table: { name: `${given.entry.name} spells per day`, title: table.title, source: table.source, rows, book: archetype.book, cantrips: archetype.cantrips, more: archetype.more },
     }
     if (archetype.bloodline) {
       const own = inPlay.find((e) => e.parent === given && e.entry.system.traits?.otherTags?.includes(archetype.bloodline))

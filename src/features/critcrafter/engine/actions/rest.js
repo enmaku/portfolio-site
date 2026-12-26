@@ -12,7 +12,7 @@ import { poolOf, withPool } from '../table.js'
 import { omit } from '../omit.js'
 
 /** "Whenever you Refocus, completely refill your focus pool." */
-const REFILLS_POOL = new Set(['feat:domain-focus'])
+const REFILLS_POOL = new Set(['feat:domain-focus', 'feat:bonded-focus'])
 
 /**
  * Refocus gives one focus point back (Player Core, "Refocus"), all of them with Warden's Focus and its like. A night, or longer, gives every slot, focus point and use of an
@@ -28,7 +28,7 @@ function restedCasting(casting, kind, view) {
   return Object.fromEntries(Object.entries(casting).map(([key, source]) => {
     if (key === 'focus') return [key, { used: 0 }]
     if (key === 'innate') return [key, { used: Object.fromEntries(Object.entries(source.used || {}).filter(([k]) => weekly.includes(k))) }]
-    return [key, omit(source, 'slots', 'charges')]
+    return [key, omit(source, 'slots', 'charges', 'extra')]
   }))
 }
 

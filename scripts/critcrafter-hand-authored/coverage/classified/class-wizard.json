@@ -1,0 +1,109 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The class's ranks, slots, spellbook and features are on the sheet and in the plan.",
+    "ids": [
+      "class:wizard",
+      "classFeature:archwizards-spellcraft",
+      "classFeature:prodigious-will"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The school's curriculum is read from its text into the spellbook steps and slots, and its school spells are focus spells from table:focus-spells.",
+    "ids": [
+      "classFeature:red-mantis-magic-school",
+      "classFeature:school-of-ars-grammatica",
+      "classFeature:school-of-battle-magic",
+      "classFeature:school-of-breathtaking-influence",
+      "classFeature:school-of-civic-wizardry",
+      "classFeature:school-of-corentyn-armada",
+      "classFeature:school-of-gates",
+      "classFeature:school-of-kalistrade",
+      "classFeature:school-of-keen-inquiry",
+      "classFeature:school-of-magical-technologies",
+      "classFeature:school-of-mentalism",
+      "classFeature:school-of-nexian-spaces",
+      "classFeature:school-of-protean-form",
+      "classFeature:school-of-quantic-control",
+      "classFeature:school-of-rooted-wisdom",
+      "classFeature:school-of-shadow-veils",
+      "classFeature:school-of-the-boundary",
+      "classFeature:school-of-the-reclamation",
+      "classFeature:school-of-unified-magical-theory"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "A branch of Rooted Wisdom adds its curriculum to the school's.",
+    "ids": [
+      "classFeature:cascade-bearers",
+      "classFeature:emerald-boughs",
+      "classFeature:rain-scribes",
+      "classFeature:tempest-sun-mages",
+      "classFeature:uzunjati"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The makeshift staff is a source with its two spells chosen from the book, and takes the charges of expended spells (table:spellcasting-wizard).",
+    "ids": [
+      "classFeature:staff-nexus"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Slots, cantrips and refocusing that the feat changes are applied.",
+    "ids": [
+      "feat:archwizards-might",
+      "feat:spell-mastery",
+      "feat:bonded-focus"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Trading slots is done at daily preparations or in ten minutes: the player prepares what they like, with custom slot modifiers where the count changes (spec: no Spell Blending control).",
+    "ids": [
+      "classFeature:spell-blending",
+      "classFeature:spell-substitution"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Changes how a spell or preparation is used at the table: no number, choice or lasting slot of the sheet. Uses of Drain Bonded Item aren't counted, and scrolls made for a day are added in Gear if wanted.",
+    "ids": [
+      "feat:form-retention",
+      "feat:infinite-possibilities",
+      "feat:irresistible-magic",
+      "feat:keen-magical-detection",
+      "feat:knowledge-is-power-wizard",
+      "feat:linked-focus",
+      "feat:reprepare-spell",
+      "feat:scroll-adept",
+      "feat:spatial-awareness",
+      "feat:spell-combination",
+      "feat:spell-tinker",
+      "feat:split-slot",
+      "feat:superior-bond",
+      "feat:shrink-spell",
+      "feat:clever-counterspell"
+    ]
+  },
+  {
+    "as": "prose",
+    "reason": "An action, reaction, free action or spellshape the player uses at the table; its text is shown.",
+    "ids": [
+      "feat:call-wizardly-tools",
+      "feat:convincing-illusion",
+      "feat:dizzying-spell",
+      "feat:elemental-defense",
+      "feat:incriminating-spell",
+      "feat:knockback-spell",
+      "feat:redirect-teleportation",
+      "feat:second-thoughts",
+      "feat:shared-focus",
+      "feat:spell-protection-array",
+      "feat:spellbinding-speech"
+    ]
+  }
+]

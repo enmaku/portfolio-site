@@ -13,7 +13,8 @@ const curricula = new WeakMap()
 export function curriculumOf(book, school) {
   if (!curricula.has(school)) {
     const text = school.description || ''
-    const start = text.indexOf('>Curriculum<')
+    // A school's branch (Rooted Wisdom) calls its list "Additional Curriculum"; "No Curriculum" is no list.
+    const start = text.search(/>(Additional )?Curriculum</)
     const end = text.indexOf('School Spell', start)
     const byName = new Map(book.list('spell').map((s) => [s.name, s.id]))
     const out = {}

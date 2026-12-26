@@ -1,0 +1,57 @@
+{
+  "id": "table:prerequisites-wizard",
+  "name": "Prerequisites: wizard",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Arcane School (pg. 195); Wizard Dedication: \"Select a school; you don't gain any abilities from your choice of school, but qualify for feats as a member\"; Linked Focus; Shared Focus (Pathfinder Impossible Magic)",
+  "rows": [
+    {
+      "text": "arcane school",
+      "predicate": {
+        "or": [
+          "feature:arcane-school",
+          "feature:red-mantis-magic-school",
+          "feature:school-of-ars-grammatica",
+          "feature:school-of-battle-magic",
+          "feature:school-of-breathtaking-influence",
+          "feature:school-of-civic-wizardry",
+          "feature:school-of-corentyn-armada",
+          "feature:school-of-gates",
+          "feature:school-of-kalistrade",
+          "feature:school-of-keen-inquiry",
+          "feature:school-of-magical-technologies",
+          "feature:school-of-mentalism",
+          "feature:school-of-nexian-spaces",
+          "feature:school-of-protean-form",
+          "feature:school-of-quantic-control",
+          "feature:school-of-rooted-wisdom",
+          "feature:school-of-shadow-veils",
+          "feature:school-of-the-boundary",
+          "feature:school-of-the-reclamation",
+          "feature:school-of-unified-magical-theory"
+        ]
+      }
+    },
+    {
+      "text": "curriculum spells",
+      "predicate": {
+        "and": [
+          "feature:arcane-school",
+          {
+            "not": "feature:school-of-unified-magical-theory"
+          }
+        ]
+      }
+    },
+    {
+      "text": "focus pool",
+      "predicate": {
+        "gte": [
+          "focus-pool",
+          1
+        ]
+      }
+    }
+  ]
+}

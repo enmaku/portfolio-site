@@ -6,6 +6,7 @@
 //   addSourceSpell { source, spell, rank? } / removeSourceSpell { source, index }     charges and uses sources
 //   setSourceSlots { source, rank, count }                                            prepared and spontaneous sources
 //   setItemSpells { uid, spells: null | { kind: 'staff'|'wand', attached?, tradition?, charges?, spells: [{ spell, rank? }] } }
+//   setStaffExtra { source, extra }  table state: a staff's charges from expended spells (Staff Nexus), until the next night
 //   useCharges { source, used }      table state: how many charges or uses are spent; `item:<uid>` for a staff or a wand
 import { spellRef, spellRank } from '../casting/spells.js'
 import { sourceOf } from '../casting/casters.js'
@@ -95,6 +96,16 @@ export function setItemSpells(character, { uid, spells }, view) {
   const items = character.inventory.items.map((it) => (it === found ? next : it))
   const name = found.nickname || found.item.name
   return { character: { ...character, inventory: { ...character.inventory, items } }, label: next.spells ? `Set the spells of ${name}` : `Remove the spells of ${name}` }
+}
+
+/** Staff Nexus: the charges a staff has from the spells expended at today's preparations. */
+export function setStaffExtra(character, { source, extra }, view) {
+  const stat = view.sheet.stats[`charges:${source}`]
+  if (!stat) throw new Error(`No charges on "${source}"`)
+  const n = Math.max(0, Math.trunc(Number(extra)) || 0)
+  const casting = { ...character.table.casting, [source]: { ...omit(character.table.casting?.[source] || {}, 'extra'), ...(n && { extra: n }) } }
+  if (!Object.keys(casting[source]).length) delete casting[source]
+  return { character: { ...character, table: { ...character.table, casting } }, label: `${stat.label}: ${n} from expended spells` }
 }
 
 export function useCharges(character, { source, used }, view) {
