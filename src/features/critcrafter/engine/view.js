@@ -7,6 +7,10 @@ import { itemRank } from './numbers/itemRank.js'
 import { statsOf } from './numbers/stats/index.js'
 import { answerOf, withSlot, splitChoice } from './character.js'
 import { planOf } from './plan.js'
+import { predicatesOf } from './prerequisites/check.js'
+import { optionOf } from './rulebook.js'
+
+const names = (p, option) => p === option || !!(p.or || p.and)?.some((x) => names(x, option))
 
 export class View {
   #sheet; #plan; #build
@@ -41,6 +45,13 @@ export class View {
   /** @returns {import('./plan.js').PlanSlot[]} */
   get plan() { return (this.#plan ??= planOf(this.build)) }
   slot(id) { return this.plan.find((s) => s.id === id) || null }
+
+  /** The picks from this slot's level on whose prerequisites name an entry. */
+  neededBy(id, entryId) {
+    const [slot, entry] = [this.slot(id), this.book.get(entryId)]
+    if (!slot || !entry) return []
+    return this.plan.filter((s) => s.id !== id && s.level >= slot.level && s.kind === 'feat' && !s.dormant && this.book.get(s.value?.id) && predicatesOf(this.book, this.book.get(s.value.id)).some((p) => names(p, optionOf(entry))))
+  }
 
   /** What a slot offers, with the reason beside each option that doesn't fit. The shape depends on the kind: see build/kinds. */
   choice(id) {

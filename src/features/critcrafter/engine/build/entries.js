@@ -1,4 +1,5 @@
 // Bringing an entry into play: its roll options, the choices inside it and what it grants, in the order of its rule elements.
+import { optionOf } from '../rulebook.js'
 import { WALK } from '../rules/elements/index.js'
 
 /**
@@ -10,8 +11,7 @@ import { WALK } from '../rules/elements/index.js'
 export function addEntry(build, entry, { home, selections, preset, parent = null, phase }) {
   const inst = { entry, home, parent, level: build.level, phase, preset, selections: selections || {}, selected: {}, labels: {} }
   build.entries.push(inst)
-  const slug = entry.id.split(':')[1]
-  build.options.add(`${{ classFeature: 'feature', ancestryFeature: 'feature' }[entry.category] || entry.category}:${slug}`)
+  build.gain(optionOf(entry), inst)
   build.changed()
   for (const rule of entry.system.rules || []) {
     const walk = WALK[rule.key]

@@ -12,8 +12,8 @@ import { ro } from '../viewerLink/view.js' // #709: levels and rows with nothing
 // #663: the planner also lists each pet's choices at their level.
 const petRows = () => petIds().flatMap((id) => choicesFor(id).filter((r) => r.kind !== 'name' && !r.sub))
 const openPet = (r) => openChoice(r.pet, r.key)
-const ICONS = { ok: 'check', acked: 'check', todo: 'radio_button_unchecked', unmet: 'warning', unchecked: 'help', unsupported: 'extension', dormant: 'bedtime' }
-const COLORS = { ok: 'positive', acked: 'grey-5', todo: 'grey-6', unmet: 'warning', unchecked: 'warning', unsupported: 'info', dormant: 'grey-6' }
+const ICONS = { ok: 'check', acked: 'check', todo: 'radio_button_unchecked', unmet: 'warning', unchecked: 'help', shaky: 'link', unsupported: 'extension', dormant: 'bedtime' }
+const COLORS = { ok: 'positive', acked: 'grey-5', todo: 'grey-6', unmet: 'warning', unchecked: 'warning', shaky: 'warning', unsupported: 'info', dormant: 'grey-6' }
 // #675: a small header above each rule's group of extra slots at a level.
 function groupHead(s) {
   const k = ruleOfSlot(s); if (!k) return null
@@ -54,7 +54,7 @@ function depth(s) {
 function why(s) {
   if (s.status === 'dormant') return s.offBy ? `Dormant: ${RULES[s.offBy].name} is off. Not counted.` : 'Dormant: granted by a dormant pick. Not counted.'
   const [first] = s.problems
-  if (!first || !['unmet', 'unchecked', 'acked'].includes(s.status)) return ''
+  if (!first || !['unmet', 'unchecked', 'shaky', 'acked'].includes(s.status)) return ''
   return `${first.text}: ${first.why}${s.problems.length > 1 ? ` (+${s.problems.length - 1})` : ''}${s.status === 'acked' ? ' · kept' : ''}`
 }
 // What a screen reader hears for a row: the choice, its answer, its tags and the reason for its status icon.
