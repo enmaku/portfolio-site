@@ -16,7 +16,6 @@ feat:advanced-martial-magic
 feat:advanced-muses-whispers
 feat:advanced-mysteries
 feat:advanced-rune-magic
-feat:advanced-shooting
 feat:advanced-synergy
 feat:advanced-thaumaturgy
 feat:advanced-thoughtform

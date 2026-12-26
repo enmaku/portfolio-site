@@ -66,7 +66,7 @@ function weaponOf(g, actor, book) {
   const runes = activeRunes(g.etched)
   const words = { slug: entry.id.split(':')[1], group, base: baseItem, side: melee ? 'melee' : 'ranged', kind: category === 'unarmed' ? 'unarmed' : 'weapon' }
   return {
-    g, entry, melee, rank, from, words, ownSelector: g.granted && `${g.granted.split(':')[1]}-damage`, dice: number, faces, potency, runes,
+    g, entry, melee, rank, from, words, fatal: traitValue(entry, 'fatal'), ownSelector: g.granted && `${g.granted.split(':')[1]}-damage`, dice: number, faces, potency, runes,
     potencyLine: actor.abp ? abpLine('Attack', potency) : potency && { label: `${fundamentalName(book, 'weapon', 'potency', potency)} rune${g.etched?.via ? ` (${g.etched.via})` : ''}`, value: potency, type: 'item' },
     diceFrom: !striking ? 'Weapon die' : actor.abp ? 'Devastating attacks (automatic bonus progression)' : `${fundamentalName(book, 'weapon', 'striking', striking)} rune`, type: damage.damageType, persistent: damage.persistent, splash: splashDamage?.value || 0,
     itemBonus: entry.system.bonus?.value || 0, dex: actor.attributes.dex.modifier, str: actor.attributes.str.modifier,
