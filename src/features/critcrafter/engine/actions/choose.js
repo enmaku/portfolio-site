@@ -15,7 +15,8 @@ export default function choose(character, { slot: id, value }, view) {
   return { character: prune(put(character, slot, next), view.book), label }
 }
 
-function put(character, slot, value) {
+/** The character with a slot's kept value, without the tidying after: the import does that once, at the end. */
+export function put(character, slot, value) {
   const inner = splitChoice(slot.id)
   if (!inner) {
     const had = refOf(character, slot.id)

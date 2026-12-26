@@ -5,6 +5,7 @@ import { Session } from './session.js'
 import { readDocument } from './document/read.js'
 import { readTable } from './table.js'
 import { isOutdated, moveDocument, upgradeReport } from './document/upgrade.js'
+import { readPathbuilder } from './pathbuilder/read.js'
 
 export { DocumentError, SCHEMA_VERSION, isFresh, copyOf, summaryOf } from './document/index.js'
 export { STAT_KEY, isStatKey, parseStatKey, petStat } from './statKeys.js'
@@ -25,12 +26,19 @@ export { skillName, skillId, ATTRIBUTES, ATTRIBUTE_LABEL } from './text/labels.j
 
 /**
  * Open a character on a loaded rules bundle, with an empty history: a blank one, a saved `document`, or what `actions` make of either.
+ * Or a `pathbuilder` export (`{ success, build }`): `session.importReport` then says what was guessed or left out (pathbuilder/read.js).
  * `table` is the table state kept beside the document (`session.table`).
  * Throws a DocumentError (its `reason` says why) for a document that can't be opened. `session.write` gives the document to save.
  * A document saved on an older bundle is opened on this one, and `session.upgrade` says what that changed (document/upgrade.js).
  */
-export function openSession({ bundle, document, table, actions = [] }) {
+export function openSession({ bundle, document, pathbuilder, table, actions = [] }) {
   const book = rulebookOf(bundle)
+  if (pathbuilder) {
+    const { character, report } = readPathbuilder(pathbuilder, book)
+    const session = new Session(book, character)
+    session.importReport = report
+    return session
+  }
   const moved = isOutdated(document, book) ? moveDocument(document, book) : null
   const { character, envelope } = document === undefined ? { character: blankCharacter(), envelope: {} } : readDocument(moved ? moved.document : document)
   if (table) character.table = readTable(table)
