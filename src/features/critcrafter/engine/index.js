@@ -9,6 +9,7 @@ export { DocumentError, isFresh, copyOf, summaryOf } from './document/index.js'
 export { STAT_KEY, isStatKey, parseStatKey, petStat } from './statKeys.js'
 export { readDocument }
 export { damageText } from './text/damage.js'
+export { PET_REFS } from './pets/index.js'
 export { MAX_HANDS, newUid } from './gear/inventory.js'
 export { isStackable, isSpecific } from './gear/items.js'
 export { costOf, itemValue, salePrice } from './gear/value.js'
@@ -16,7 +17,8 @@ export { copperOf, spend } from './gear/money.js'
 export { FUNDAMENTAL, REINFORCING, ENERGY, RUNESTONE, effectOf, runeHost, isFundamental, runeName, runeRef, shieldNumbers, usageProblem } from './gear/runes.js'
 export { abpAt } from './abp.js'
 export { LEVELS } from './build/levels.js'
-export { CONDITIONS, BY_CONDITION, conditionLabel, setCondition, removeCondition, resolveConditions, conditioned, hpOffer } from './conditions/index.js'
+export { incomingDamage } from './pets/damage.js'
+export { CONDITIONS, BY_CONDITION, conditionLabel, setCondition, removeCondition, resolveConditions, conditioned, hpOffer, immuneTo } from './conditions/index.js'
 export { skillName, skillId, ATTRIBUTES, ATTRIBUTE_LABEL } from './text/labels.js'
 
 /**

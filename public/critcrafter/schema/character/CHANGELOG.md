@@ -6,3 +6,5 @@ version only add.
 ## Version 1 (draft)
 
 First publication.
+- An animal companion's block no longer requires `animal`: a companion can be named, or its later choices made, first.
+- A familiar's block may carry `aquatic`, `bonus` and `grantedSkill`.

@@ -2,10 +2,13 @@
 // Player Core, "Temporary Hit Points") or 'set' (current HP becomes `amount`). `who`: a pet's key; `max`: its maximum, or the character's where
 // something the engine doesn't work out yet changes it. With a `label` it is an entry of the history even when HP doesn't change.
 import { poolOf, withPool } from '../table.js'
+import { incomingDamage } from '../pets/damage.js'
 
-export default function hp(character, { mode, amount, who, max, label }, view) {
+export default function hp(character, { mode, amount, who, max, label, via, kinds }, view) {
   const top = max ?? view.sheet.stats.hp.value
-  const n = Math.max(0, Math.trunc(amount) || 0)
+  // `via`: damage a swarm or horde takes for the character, after its weakness and resistance to these `kinds`.
+  const rules = via && mode === 'damage' ? view.pets.find((p) => p.key === via)?.damageRules : null
+  const n = incomingDamage(rules, amount, kinds).amount
   const pool = poolOf(character.table, who)
   let { damage, temp } = pool
   const lost = Math.min(damage, top)

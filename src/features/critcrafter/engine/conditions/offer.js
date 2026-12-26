@@ -4,7 +4,7 @@ import { setCondition } from './index.js'
 const without = (list, ...ids) => list.filter((c) => !ids.includes(c.id))
 
 /** @returns {null | { title, text, options: { label, danger?, apply: (list) => list }[] }} */
-export function hpOffer(applied, before, after) {
+export function hpOffer(applied, before, after, immune = []) {
   const value = (id) => applied.find((c) => c.id === id)?.value || 0
   const [dying, wounded, doomed] = ['dying', 'wounded', 'doomed'].map(value)
   const deathAt = 4 - doomed
@@ -12,7 +12,7 @@ export function hpOffer(applied, before, after) {
   if (before > 0 && after === 0 && !dying) {
     return {
       title: 'Down to 0 HP', text: `Apply dying? ${wounded ? `Wounded ${wounded} adds to it. ` : ''}${doomed ? `Doomed ${doomed}: dies at dying ${deathAt}.` : ''}`.trim(),
-      options: [option(1 + wounded, 'Hit'), option(2 + wounded, 'Critical hit'), { label: 'Nonlethal: unconscious', apply: (list) => setCondition(list, 'unconscious') }],
+      options: [option(1 + wounded, 'Hit'), option(2 + wounded, 'Critical hit'), ...(immune.includes('unconscious') ? [] : [{ label: 'Nonlethal: unconscious', apply: (list) => setCondition(list, 'unconscious') }])],
     }
   }
   if (before === 0 && after === 0 && dying) {

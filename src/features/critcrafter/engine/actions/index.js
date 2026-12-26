@@ -14,6 +14,8 @@ import hp from './hp.js'
 import invest from './invest.js'
 import mark from './mark.js'
 import moveItem from './moveItem.js'
+import pet from './pet.js'
+import petRecord from './petRecord.js'
 import raise from './raise.js'
 import remove from './remove.js'
 import removeItem from './removeItem.js'
@@ -31,4 +33,4 @@ import shieldHp from './shieldHp.js'
 import { useFocus, useInnate } from './focus.js'
 import { prepare, unprepare, setCantrip, learnSpell, forgetSpell, swapSpell, setSignature, useSlots } from './spells.js'
 
-export const ACTIONS = { choose, remove, acknowledge, setLevel, setDetails, setModifier, setVariant, addItem, buyItem, sellItem, setNickname, removeItem, equip, setGrip, raise, moveItem, invest, setQty, setMoney, hp, rest, shieldHp, conditions, etchRune, removeRune, swapRunes, transferRune, mark, prepare, unprepare, setCantrip, learnSpell, forgetSpell, swapSpell, setSignature, useSlots, useFocus, useInnate }
+export const ACTIONS = { choose, remove, acknowledge, setLevel, setDetails, setModifier, setVariant, addItem, buyItem, sellItem, setNickname, removeItem, equip, setGrip, raise, moveItem, invest, setQty, setMoney, hp, rest, shieldHp, conditions, etchRune, removeRune, swapRunes, transferRune, mark, pet, petRecord, prepare, unprepare, setCantrip, learnSpell, forgetSpell, swapSpell, setSignature, useSlots, useFocus, useInnate }

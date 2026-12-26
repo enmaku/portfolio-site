@@ -12,7 +12,9 @@ export const NOT_CARRIED = 'not-carried'
  *   stackable: boolean, investable: boolean, wearable: boolean, container: ?{ capacity: number, ignored: number, extradimensional: boolean }, unsupported?: object }[]}
  *   `held`: hands it is in, 0 when it isn't; `grip`: hands it takes when held; `entry` is null for one the bundle doesn't have.
  */
-export function gearOf({ inventory, table }, book) {
+export function gearOf({ inventory, table, slots }, book) {
+  // A weapon with runes can be invested to share them with an eidolon, though weapons can't otherwise (Impossible Magic p. 63).
+  const eidolon = Object.values(slots || {}).some((s) => s.value?.id === 'class:summoner' || s.value?.id === 'feat:summoner-dedication')
   const items = inventory.items.map((it) => inPlay(it, table))
   const byUid = new Map(items.map((it) => [it.uid, it]))
   const carried = (it) => { for (let at = it.in, n = 0; at && n <= items.length; at = byUid.get(at)?.in, n++) if (at === NOT_CARRIED) return false; return true }
@@ -22,7 +24,7 @@ export function gearOf({ inventory, table }, book) {
       uid: it.uid, id: it.item.id || null, entry, name: entry?.name || it.item.name, nickname: it.nickname || null, kind: kindOf(entry), qty: it.qty, in: it.in, material: it.material || null, runes: it.runes || null, carried: carried(it),
       held: it.held || 0, worn: !!it.worn, invested: !!it.invested, raised: table.raised === it.uid, shieldDamage: table.shields[it.uid] || 0,
       grip: it.held || table.grips[it.uid] || handsFor(entry), canRegrip: canRegrip(entry), buckler: isBuckler(entry),
-      stackable: isStackable(entry), investable: isInvestable(entry) || (kindOf(entry) === 'armor' && hasRunes(it.runes)), wearable: isWearable(entry), container: containerOf(entry), ...(it.item.unsupported ? { unsupported: it.item.unsupported } : {}),
+      stackable: isStackable(entry), investable: isInvestable(entry) || ((kindOf(entry) === 'armor' || (eidolon && kindOf(entry) === 'weapon')) && hasRunes(it.runes)), wearable: isWearable(entry), container: containerOf(entry), ...(it.item.unsupported ? { unsupported: it.item.unsupported } : {}),
     }
   })
 }

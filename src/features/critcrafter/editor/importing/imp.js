@@ -5,7 +5,7 @@
 import { reactive, computed, markRaw, toRaw } from 'vue'
 import { state, engine, slotText, slotById, petName, statusOf, setModifier, todos as openSlots, issues as flagged } from '../store/index.js'
 import { GUESSED } from '../store/samples.js'
-import { choicesFor, openChoice, petTodos } from '../pets/pets.js'
+import { choicesFor, openChoice, petTodos, setChoice } from '../pets/pets.js'
 import { lib, nav, current, guard, openDraft, forget, isDraft, addEntry, freeName, move, save } from '../library/library.js'
 import { openedFile } from '../library/files.js'
 import { parsePathbuilderId } from '../../viewer/pathbuilderId.js'
@@ -97,7 +97,7 @@ export function applyReport() {
   const e = engine.value.byKey
   const was = { ac: e.ac.value + 1, 'save:fortitude': e['save:fortitude'].value - 1 }
   // Copied from the viewer: the answers Pathbuilder doesn't record, here the skill of Whiskers' Skilled ability.
-  if (rep.value.pets && state.pets.familiar) state.pets.familiar.skilled = 'Stealth'
+  if (rep.value.pets && state.pets.familiar) setChoice('familiar', 'skill:0', 'Society')
   rep.value.was = was
   rep.value.level = state.level
   rep.value.blank = blanks()

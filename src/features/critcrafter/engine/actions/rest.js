@@ -3,7 +3,8 @@
 // (Player Core, "Rest and Daily Preparations"); an extended rest gives back all of them. All but Refocus end temp HP.
 // It does to every creature's conditions what the rules say (../conditions/index.js); where drained goes down, current HP doesn't gain
 // what the maximum does.
-// `pets`: [{ who, max, con }] for those with their own HP, which rest by the same rule with their own Constitution.
+// `pets`: [{ who, max, con, repairOnly? }] for those with their own HP, which rest by the same rule with their own Constitution.
+// A `repairOnly` one (a construct) gets no HP back but from an extended rest, the downtime in which it is Repaired (#532).
 // The result's `changes` says what happened to the character's HP, `pets` to each pet's (['+6 HP', '4 temp HP cleared']), and
 // `conditions` to each creature's conditions: { who: { changes, kept } }.
 import { restConditions, drainedLoss } from '../conditions/index.js'
@@ -36,11 +37,11 @@ export default function rest(character, { kind, max, pets = [] }, view) {
   const conditions = {}
   const full = {}
   /** Rest one creature's HP pool; `who` 'self' or a pet's key. Returns what changed, in words. */
-  const heal = (who, top, con, bonus = 0) => {
+  const heal = (who, top, con, { bonus = 0, repairOnly = false } = {}) => {
     const key = who === 'self' ? undefined : who
     const pool = poolOf(table, key)
     const lost = Math.min(pool.damage, top)
-    const back = kind === 'refocus' ? 0 : Math.min(lost, NIGHTS[kind] * (Math.max(1, con) * character.level + bonus))
+    const back = kind === 'refocus' || (repairOnly && kind !== 'extended') ? 0 : Math.min(lost, NIGHTS[kind] * (Math.max(1, con) * character.level + bonus))
     full[who] = lost === back
     const applied = table.conditions[who] || []
     const done = restConditions(applied, kind, { fullHp: full[who] })
@@ -52,8 +53,8 @@ export default function rest(character, { kind, max, pets = [] }, view) {
     if (damage !== pool.damage || pool.temp) table = withPool(table, key, { damage, temp: 0 })
     return [...(back ? [`+${back} HP`] : []), ...(pool.temp ? [`${pool.temp} temp HP cleared`] : [])]
   }
-  const changes = heal('self', max ?? view.sheet.stats.hp.value, view.sheet.attributes.con.modifier, view.sheet.restBonus)
-  const healed = Object.fromEntries(pets.map((p) => [p.who, heal(p.who, p.max, p.con)]))
+  const changes = heal('self', max ?? view.sheet.stats.hp.value, view.sheet.attributes.con.modifier, { bonus: view.sheet.restBonus })
+  const healed = Object.fromEntries(pets.map((p) => [p.who, heal(p.who, p.max, p.con, { repairOnly: p.repairOnly })]))
   // Those without HP of their own (an eidolon) go by the character's.
   for (const who of Object.keys(table.conditions)) {
     if (who in full || !table.conditions[who].length) continue
