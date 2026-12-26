@@ -1,0 +1,34 @@
+{
+  "id": "table:feat-slots-fighter",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "pg. 138-145 (Combat Flexibility, Improved Flexibility, Ultimate Flexibility) and pg. 219 (Advanced Maneuver)",
+  "name": "Feat slots: fighter",
+  "rows": [
+    {
+      "from": "feat:advanced-maneuver",
+      "trait": "fighter",
+      "label": "Advanced Maneuver feat",
+      "maxLevel": "half"
+    },
+    {
+      "from": "classFeature:combat-flexibility",
+      "trait": "fighter",
+      "daily": true,
+      "maxLevel": 8
+    },
+    {
+      "from": "classFeature:improved-flexibility",
+      "trait": "fighter",
+      "daily": true,
+      "maxLevel": 14
+    },
+    {
+      "from": "feat:ultimate-flexibility",
+      "trait": "fighter",
+      "daily": true,
+      "maxLevel": 18
+    }
+  ]
+}

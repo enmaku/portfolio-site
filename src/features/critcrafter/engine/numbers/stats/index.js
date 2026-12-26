@@ -10,6 +10,7 @@ import perception from './perception.js'
 import saves from './saves.js'
 import skills from './skills.js'
 import speed from './speed.js'
+import spellcasting from './spellcasting.js'
 import speeds from './speeds.js'
 import statistics from './statistics.js'
 import strikes from './strikes.js'
@@ -19,11 +20,32 @@ import { altered } from '../alter.js'
 import { stack, total } from '../stack.js'
 import { proficiency } from '../proficiency.js'
 import { armorInUse, shieldInUse } from '../../gear/armor.js'
+import { runesOn } from '../../gear/runes.js'
+import { conditionLines } from '../../conditions/index.js'
 
-const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, bulk]
+const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, bulk, spellcasting]
 
 /** What the Strikes and the armor are worked out from: the items as altered, then the unarmed attacks entries give. */
-export const gearAt = (build, actor) => [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry) } : g)), ...(actor.strikes?.values() || [])]
+export const gearAt = (build, actor) => {
+  const ctx = runeContext(build, actor.level)
+  return [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry), etched: runesOn(g, build.book, ctx) } : g)), ...(actor.strikes?.values() || [])]
+}
+
+const INNOVATIONS = { 'classFeature:weapon-innovation': 'weaponInnovation', 'classFeature:armor-innovation': 'armorInnovation' }
+
+/** What the runes of an item depend on besides the item: see runesOn. */
+export function runeContext(build, level) {
+  const has = build.inPlay(level)
+  let capacity = null
+  // Rune Capacity (Guns & Gears): the inventor's weapon or armor innovation, taken to be the item of its kind, the one in use first.
+  if (has.some((e) => e.entry.id === 'classFeature:rune-capacity')) {
+    const inst = has.find((e) => INNOVATIONS[e.entry.id])
+    const id = inst && (inst.selections[INNOVATIONS[inst.entry.id]] ?? inst.selected[INNOVATIONS[inst.entry.id]])
+    const mine = build.gear.filter((g) => g.id === id)
+    capacity = (mine.find((g) => g.held > 0 || g.worn) || mine[0])?.uid || null
+  }
+  return { abp: !!build.character.variants.abp, level, capacity }
+}
 
 /** @returns {Record<string, Stat>} { key, label, value, lines: [{ label, value, type, struck?, note? }], situational, rank?, attribute? } */
 export function statsOf(build, actor, character) {
@@ -35,20 +57,32 @@ export function statsOf(build, actor, character) {
     proficiency: (rank, from) => proficiency(rank, actor.level, character.variants, from),
   }
   const { out } = ctx
-  for (const group of GROUPS) for (const def of [group(ctx)].flat()) if (def) out[def.key] = finish(def, actor, character)
+  const applied = [...(character.table.conditions?.self || [])]
+  const add = (group) => { for (const def of [group(ctx)].flat()) if (def) out[def.key] = finish(def, actor, character, applied) }
+  // Bulk first: over the limit, the character is encumbered, and that changes other numbers (see View.conditions).
+  add(bulk)
+  if (out.bulk && !character.table.unburdened && Math.floor(out.bulk.value) > out['bulk-encumbered'].value) applied.push({ id: 'encumbered' })
+  for (const group of GROUPS) if (group !== bulk) add(group)
   return out
 }
 
-function finish({ base, selectors, options = [], numbers = () => null, lookup, moment = [], min = null, ...def }, actor, character) {
+function finish({ base, selectors, options = [], numbers = () => null, lookup, moment = [], min = null, ...def }, actor, character, applied) {
   const { lines: modifiers, situational, extra } = modifiersFor(actor, {
     selectors, lookup, damageType: def.damage?.type,
     options: [...options, ...(def.rank === undefined ? [] : [`proficiency:${['untrained', 'trained', 'expert', 'master', 'legendary'][def.rank]}`])],
     numbers: (t) => (t === 'skill:rank' ? def.rank ?? null : numbers(t)),
   })
-  const lines = stack(base.filter(Boolean).map((l) => adjusted(actor, l, selectors, options, numbers)), modifiers).map((l) => omit(l, 'modifier', 'slug'))
-  for (const c of character.modifiers) if (c.stat === def.key) lines.push({ label: c.label || 'Custom modifier', value: c.amount, type: 'untyped', custom: true, ...(c.note ? { note: c.note } : {}) })
-  const value = total(lines)
-  if (min !== null && value < min) lines.push({ label: `Never below ${min}`, value: min - value, type: 'untyped' })
+  const conditions = conditionLines(applied, selectors, actor.level)
+  const counted = (more) => {
+    const lines = stack(base.filter(Boolean).map((l) => adjusted(actor, l, selectors, options, numbers)), [...modifiers, ...more]).map((l) => omit(l, 'modifier', 'slug'))
+    for (const c of character.modifiers) if (c.stat === def.key) lines.push({ label: c.label || 'Custom modifier', value: c.amount, type: 'untyped', custom: true, ...(c.note ? { note: c.note } : {}) })
+    const value = total(lines)
+    if (min !== null && value < min) lines.push({ label: `Never below ${min}`, value: min - value, type: 'untyped' })
+    return lines
+  }
+  const lines = counted(conditions.lines)
+  // What the conditions change the number by, where any touch it.
+  const condDelta = conditions.lines.length ? { condDelta: total(lines) - total(counted([])) } : {}
   const damage = def.damage && { damage: { ...def.damage, extra: [...def.damage.extra, ...extra] } }
-  return { ...def, ...damage, ...(def.dc ? { dc: 10 + total(lines) } : {}), value: total(lines), lines, situational: [...moment.filter(Boolean), ...situational.map((l) => omit(l, 'modifier'))] }
+  return { ...def, ...damage, ...condDelta, ...(def.dc ? { dc: 10 + total(lines) } : {}), value: total(lines), lines, situational: [...moment.filter(Boolean), ...situational.map((l) => omit(l, 'modifier')), ...conditions.situational] }
 }
