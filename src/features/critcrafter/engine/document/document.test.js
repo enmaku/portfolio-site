@@ -238,3 +238,26 @@ test('saving under another id makes a new character, and only what was saved cou
   s.saved(copy)
   assert.deepEqual([s.write({ now: NOW }).id, s.write({ now: NOW }).meta.createdAt], [id, LATER])
 })
+
+test('typed Lores, languages a feat gives and answers inside feats save and open the same', async () => {
+  const s = choose(await open(), {
+    ...HUMAN_FIGHTER, 'languages:start': ['River cant'], 'skills:class': ['society', 'lore:Clockwork toys'],
+    'skill-2': 'Multilingual', 'languages:skill-2:multilingual': ['Elven', 'Sea song'], 'skill-4': 'Additional Lore', 'skill-4#lore': 'Engineering Lore',
+  })
+  const document = save(s)
+  assertValid(document)
+  const again = await open({ document })
+  assert.deepEqual(seen(again), seen(s))
+  assert.deepEqual(save(again).choices, document.choices)
+  s.apply({ type: 'acknowledge', slot: 'languages:start' })
+  assertValid(save(s))
+})
+
+test('an accepted language that is already known stays accepted', async () => {
+  const s = choose(await open(), { ancestry: 'Human', 'languages:start': ['Elven'] })
+  s.apply({ type: 'choose', slot: 'languages:start', value: ['common'] })
+  s.apply({ type: 'acknowledge', slot: 'languages:start' })
+  const document = save(s)
+  assertValid(document)
+  assert.equal(status(await open({ document }), 'languages:start'), 'acked')
+})

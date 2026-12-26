@@ -22,13 +22,23 @@ export const isLore = (id) => id.startsWith('lore:')
 export const skillName = (id) => (isLore(id) ? `${id.slice(5)} Lore` : capital(id))
 export const skillAttribute = (id) => SKILLS[id] || 'int'
 
+// Texts of Foundry's localisation (static/lang/en.json at the bundle's commit) for keys that don't say it themselves.
+const TEXTS = {
+  'PF2E.AbilityStr': 'Strength', 'PF2E.AbilityDex': 'Dexterity', 'PF2E.NoneOption': 'None', 'PF2E.WeaponTypeUnarmed': 'Unarmed Attack',
+  'PF2E.ActorSizeTiny': 'Tiny', 'PF2E.ActorSizeSmall': 'Small', 'PF2E.ActorSizeMedium': 'Medium', 'PF2E.ActorSizeLarge': 'Large',
+  'PF2E.Actor.Character.Proficiency.Defense.LightShort': 'Light', 'PF2E.Actor.Character.Proficiency.Defense.MediumShort': 'Medium', 'PF2E.Actor.Character.Proficiency.Defense.HeavyShort': 'Heavy',
+  'PF2E.Actor.Creature.Sense.Type.LowLightVision': 'Low-Light Vision', 'PF2E.ProficiencyLevel1': 'Trained', 'PF2E.ProficiencyLevel2': 'Expert',
+  'PF2E.PreciousMaterialAdamantine': 'Adamantine', 'PF2E.PreciousMaterialColdIron': 'Cold Iron', 'PF2E.PreciousMaterialSilver': 'Silver',
+  'PF2E.TraitVersatileB': 'Versatile B', 'PF2E.TraitVersatileP': 'Versatile P', 'PF2E.TraitVersatileS': 'Versatile S',
+}
 const VAGUE = /^(label|title|name|grant|prompt)$/i
 /** An option's label: a real text as it is, a localisation key by its last telling part, or else the value. */
 export function optionLabel(label, value) {
+  if (TEXTS[label]) return TEXTS[label]
   if (label && !/^[A-Z][\w]*(\.[\w-]+)+$/.test(label)) return label
   const parts = (label || '').split('.').slice(1).filter((p) => !VAGUE.test(p))
   const last = parts.pop()?.replace(/^(Trait|Saves|WeaponType)(?=[A-Z])/, '').replace(/Label$/, '')
-  return words(last || (typeof value === 'string' ? value : value?.slug || 'option'))
+  return words(last || (typeof value === 'string' ? value : value?.slug || value?.strikeLabel || 'option'))
 }
 /** The skill id a name stands for: "Athletics" -> "athletics", "Warfare Lore" -> "lore:Warfare". */
 export const skillId = (name) => (/ lore$/i.test(name) ? loreId(name) : name.toLowerCase())

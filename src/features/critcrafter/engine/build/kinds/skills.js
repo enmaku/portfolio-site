@@ -1,5 +1,6 @@
 // Skills to become trained in: a list of skill ids.
 import { SKILLS, skillName, isLore } from '../../text/labels.js'
+import { loreNamed } from '../lores.js'
 import { intelligence, doubled } from '../sources/skills.js'
 
 export function countOf(build, slot) {
@@ -11,7 +12,7 @@ const already = ({ build, slot }) => build.at(slot.level).already[slot.id] || []
 const legal = (ctx) => { const met = already(ctx).map((x) => x.id); return (ctx.value || []).filter((id) => !met.includes(id)) }
 
 export default {
-  store: (v) => (v?.length ? [...new Set(v)] : undefined),
+  store: (v, { build, slot }) => (v?.length ? [...new Set(v.map((id) => (isLore(id) ? loreNamed(build, slot.level, id) : id)))] : undefined),
   text: ({ value }) => (value || []).map(skillName).join(', '),
   filled(ctx) { const n = countOf(ctx.build, ctx.slot); return n > 0 && legal(ctx).length >= n },
   problems(ctx) {

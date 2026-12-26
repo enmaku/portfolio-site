@@ -79,7 +79,7 @@
     },
     "slotId": {
       "type": "string",
-      "description": "Where a choice belongs. The same choice always has the same id: ancestry, heritage, background, class, deity; boosts-<level>; skills:class, skills:int-<level>; skill-increase-<level>; languages:start, languages:int-<level>; feat slots <group>-<level> with the groups ancestry, class, skill, general, archetype (Free Archetype) and ancestry-paragon. granted:<home> is the slot opened by the entry at <home>, with :<flag> or :<slug> after it when that entry opens several or gives the entry itself (granted:heritage, granted:class:arcane-school). class:<feature> is a class feature that holds answers. '#' never appears: a choice inside an entry is in that entry's `selections`.",
+      "description": "Where a choice belongs. The same choice always has the same id: ancestry, heritage, background, class, deity; boosts-<level>; skills:class, skills:int-<level>; skill-increase-<level>; languages:start, languages:int-<level>, and languages:<home>:<slug> for the languages an entry at <home> gives; feat slots <group>-<level> with the groups ancestry, class, skill, general, archetype (Free Archetype) and ancestry-paragon. granted:<home> is the slot opened by the entry at <home>, with :<flag> or :<slug> after it when that entry opens several or gives the entry itself (granted:heritage, granted:class:arcane-school). class:<feature> is a class feature that holds answers. '#' never appears: a choice inside an entry is in that entry's `selections`.",
       "pattern": "^[a-z][a-z0-9-]*(:[A-Za-z0-9_-]+)*$"
     },
     "contentId": {

@@ -9,7 +9,22 @@ import { choiceId, refOf } from '../../character.js'
 import { PHASE } from '../../build/levels.js'
 
 const camel = (s) => { const w = s.split(/[^A-Za-z0-9]+/).filter(Boolean); return w.map((x, i) => (i ? x[0].toUpperCase() + x.slice(1) : x[0].toLowerCase() + x.slice(1))).join('') }
-const flagOf = (rule, entry) => (rule.flag ? camel(rule.flag) : camel(entry.id.split(':')[1]))
+const flagLists = new WeakMap()
+/** The name a choice is kept under: its flag, or the entry's slug. A second choice of the entry with the same name goes by its roll option, or a number. */
+function flagOf(rule, entry) {
+  if (!flagLists.has(entry)) {
+    const flags = new Map()
+    const free = (name) => ![...flags.values()].includes(name)
+    for (const r of (entry.system.rules || []).filter((x) => x.key === 'ChoiceSet')) {
+      const own = camel(r.flag || entry.id.split(':')[1])
+      let name = free(own) ? own : camel(r.rollOption || own)
+      for (let n = 2; !free(name); n++) name = own + n
+      flags.set(r, name)
+    }
+    flagLists.set(entry, flags)
+  }
+  return flagLists.get(entry).get(rule)
+}
 const mentions = (value, flag) => typeof value === 'string' && value.includes(`rulesSelections.${flag}}`)
 
 // Choices Foundry names instead of listing: { list(build), custom } by name.
@@ -43,7 +58,7 @@ function listOptions(build, inst, rule, only) {
     const list = Array.isArray(v) ? v : v && typeof v === 'object' ? Object.values(v) : null
     return list && list.map((x) => (x && typeof x === 'object' ? x : { value: x, label: optionLabel(null, x) }))
   }
-  if (Array.isArray(c)) return c.map((o) => { const entry = typeof o.value === 'string' ? build.book.get(o.value) : null; return { value: o.value, id: answerId(o, c), label: entry?.name || optionLabel(o.label, o.value), predicate: o.predicate, entry } })
+  if (Array.isArray(c)) return distinct(c.map((o) => { const entry = typeof o.value === 'string' ? build.book.get(o.value) : null; return { value: o.value, id: answerId(o, c), label: entry?.name || optionLabel(o.label, o.value), predicate: o.predicate, entry } }))
   if (c?.config) return CONFIG[c.config]?.list(build).map((o) => ({ ...o, predicate: c.predicate })) ?? null
   if (c?.filter) {
     const pool = build.book.ofType(c.itemType)?.filter((e) => !only || e === only)
@@ -54,6 +69,20 @@ function listOptions(build, inst, rule, only) {
       .map((entry) => ({ value: c.slugsAsValues ? entry.id.split(':')[1] : entry.id, label: entry.name, entry }))
   }
   return null
+}
+/** Options with the same label and details of their own are told apart by the first detail that differs ("Sky (spirit)", "Sky (electricity)"). */
+function distinct(list) {
+  return list.map((o) => {
+    const twin = o.value && typeof o.value === 'object' && list.find((x) => x !== o && x.label === o.label)
+    const key = twin && Object.keys(o.value).find((k) => typeof o.value[k] === 'string' && o.value[k] !== twin.value?.[k])
+    return key ? { ...o, label: `${o.label} (${words(o.value[key]).toLowerCase()})` } : o
+  })
+}
+/** Two options that read the same are one choice whose effect depends on the character ("Deception": trained, or expert if already trained). The one that fits now. */
+export function fitting(options, value, fits) {
+  const mine = options.find((o) => o.value === value)
+  if (!mine || mine.entry || fits(mine)) return value
+  return options.find((o) => o.label === mine.label && fits(o))?.value ?? value
 }
 const listable = (build, rule) => {
   const c = rule.choices
@@ -96,8 +125,9 @@ export default {
           label: what.kind === 'feat' && what.category ? `${words(what.category)} feat` : label(entry, flag, rule) })
       } else {
         value = inst.selections[flag]
+        if (value !== undefined && Array.isArray(rule.choices)) value = fitting(options(), value, (o) => test(o.predicate, build.options) === true)
         build.addSlot({ id: choiceId(home, flag), level, inst, flag, rollOption: rule.rollOption, kind: 'choice', phase: inst.phase, grantedBy: home, from: entry.name, options, custom: rule.allowCustom ? CONFIG[rule.choices.config]?.custom || 'text' : null,
-          ranks: rule.choices?.config === 'skills' || rule.choices === 'skills', label: label(entry, flag, rule) })
+          ranks: rule.choices?.config === 'skills' || rule.choices === 'skills', trains: rule.choices?.config === 'skills' && atoms(rule.choices.predicate || []).includes('skill:{choice|value}:rank:0'), label: label(entry, flag, rule) })
       }
     }
     if (value === undefined || value === null) return
@@ -112,6 +142,14 @@ export default {
   },
 }
 
+/** The rule elements of an entry that wait for one of its choices or for a later one of its choices. */
+export function dueTo(entry, flag) {
+  const rules = entry.system.rules || []
+  const sets = rules.filter((r) => r.key === 'ChoiceSet')
+  const words = sets.slice(sets.findIndex((r) => flagOf(r, entry) === flag)).flatMap((r) => [`rulesSelections\\.${flagOf(r, entry)}\\b`, ...(r.rollOption ? [`"${r.rollOption}:`] : [])])
+  return new Set(rules.filter((r) => { const text = JSON.stringify(r); return r.key !== 'ChoiceSet' && words.some((w) => new RegExp(w).test(text)) }))
+}
+
 /** The roll option an answer sets ("additional-lore:lore:Engineering"), or null. */
 export function rolled(build, rollOption, value) {
   const word = typeof value === 'string' ? build.book.get(value)?.id.split(':')[1] || value : value?.slug
@@ -119,6 +157,12 @@ export function rolled(build, rollOption, value) {
 }
 
 function label(entry, flag, rule) {
+  const text = shortLabel(entry, flag, rule)
+  // Several choices that would read the same go by their own names ("skill one", "skill two").
+  const again = entry.system.rules.some((r) => r !== rule && r.key === 'ChoiceSet' && shortLabel(entry, flagOf(r, entry), r) === text)
+  return again ? `${entry.name}: ${words(flag).toLowerCase()}` : text
+}
+function shortLabel(entry, flag, rule) {
   const same = flag === camel(entry.id.split(':')[1])
   if (['class', 'classFeature'].includes(entry.category)) return same ? entry.name : words(flag)
   const what = rule.choices?.config === 'skills' || flag === 'skill' ? 'skill' : same ? 'choice' : words(flag).toLowerCase()
