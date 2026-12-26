@@ -1,0 +1,7 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The plan adds a thaumaturge feat slot capped at half the level (tables/feat-slots-thaumaturge.json).",
+    "ids": ["feat:advanced-thaumaturgy"]
+  }
+]

@@ -72,7 +72,7 @@ test("a wand's damage type, and its adept's second one", async () => {
 test("Implement's Empowerment and every bonus of a held implement depend on the moment", async () => {
   const s = await thaumaturge('Regalia', 7)
   give(s, { sword: 'equipment:longsword' })
-  s.apply({ type: 'equip', uid: 'sword', hands: 1 })
+  s.apply({ type: 'equip', uid: 'sword', on: true })
   const sword = s.view.sheet.strikes.find((x) => x.uid === 'sword')
   assert.equal(line(s, sword.damage, /Empowerment/), 2)
   const own = stat(s, 'skill:diplomacy')
@@ -93,7 +93,7 @@ test("Regalia's adept: +2 only with master proficiency, and its aura's bonuses",
 test("a weapon's and an amulet's intensified vulnerability from 9th level", async () => {
   const s = await thaumaturge('Amulet', 9, { [SECOND]: 'Weapon' })
   give(s, { sword: 'equipment:longsword' })
-  s.apply({ type: 'equip', uid: 'sword', hands: 1 })
+  s.apply({ type: 'equip', uid: 'sword', on: true })
   assert.equal(line(s, 'ac', /amulet/), 2)
   assert.equal(line(s, s.view.sheet.strikes.find((x) => x.uid === 'sword').attack, /weapon/), 2)
   s.apply({ type: 'setLevel', level: 8 })
@@ -187,7 +187,7 @@ test('a reaction implement is asked for by Esoteric Reflexes', async () => {
 test("a shield implement's adept benefit adds its AC bonus to saves against magic while raised", async () => {
   const s = await thaumaturge('Shield', 7, { [ADEPT]: 'Adept Benefit (Shield)' })
   give(s, { shield: 'equipment:steel-shield' })
-  s.apply({ type: 'equip', uid: 'shield', hands: 1 })
+  s.apply({ type: 'equip', uid: 'shield', on: true })
   s.apply({ type: 'raise', uid: 'shield', on: true })
   assert.equal(line(s, 'save:reflex', /Shield adept/), 2)
 })

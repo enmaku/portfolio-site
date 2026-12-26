@@ -40,7 +40,6 @@ equipment:alloy-orb-standard-grade
 equipment:amber
 equipment:amethyst
 equipment:amphora-with-lavish-scenes
-equipment:amulet-implement
 equipment:ancient-dragon-skull-etched-with-mystic-sigils
 equipment:animal-staff
 equipment:animal-staff-greater
@@ -81,7 +80,6 @@ equipment:bastard-sword
 equipment:battle-axe
 equipment:beacon-shot
 equipment:bedroll
-equipment:bell-implement
 equipment:belladonna
 equipment:berserkers-cloak
 equipment:berserkers-cloak-greater
@@ -165,7 +163,6 @@ equipment:chain-10-feet
 equipment:chain-mail
 equipment:chain-shirt
 equipment:chair-storage
-equipment:chalice-implement
 equipment:chalice-of-justice
 equipment:chalk
 equipment:chandelier-crafted-from-dreams
@@ -561,7 +558,6 @@ equipment:ladder-10-foot
 equipment:lance
 equipment:lantern-bulls-eye
 equipment:lantern-hooded
-equipment:lantern-implement
 equipment:lapis-lazuli
 equipment:lapis-lazuli-pendant
 equipment:leadenleg
@@ -638,7 +634,6 @@ equipment:messengers-ring
 equipment:messengers-ring-greater
 equipment:mindfog-mist
 equipment:mirror
-equipment:mirror-implement
 equipment:mirror-of-sorshen
 equipment:mistform-elixir-greater
 equipment:mistform-elixir-lesser
@@ -803,7 +798,6 @@ equipment:rations
 equipment:ready
 equipment:ready-greater
 equipment:reflecting-shield
-equipment:regalia-implement
 equipment:reinforced-chassis
 equipment:reinforcing-rune-greater
 equipment:reinforcing-rune-lesser
@@ -1090,7 +1084,6 @@ equipment:tiger-menuki
 equipment:tigers-eye
 equipment:time-shield-potion
 equipment:timeless-salts
-equipment:tome-implement
 equipment:tool-long
 equipment:tool-short
 equipment:topaz
@@ -1132,7 +1125,6 @@ equipment:vorpal
 equipment:voyagers-pack
 equipment:wakizashi
 equipment:walking-cauldron
-equipment:wand-implement
 equipment:wand-of-continuation-1st-rank-spell
 equipment:wand-of-continuation-2nd-rank-spell
 equipment:wand-of-continuation-3rd-rank-spell
