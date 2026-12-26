@@ -40,7 +40,7 @@ mock.module('firebase/auth', {
 })
 
 const { acct, startAccount, signInGoogle, signInEmail, signUp, sendReset, sendLink, verified, signOut, askSignIn, closeSurface } = await import('./account.js')
-const { lib, nav } = await import('../library/library.js')
+const { lib, nav, addEntry } = await import('../library/library.js')
 
 let stop = () => {}
 let notes = []
@@ -133,6 +133,7 @@ test('an account that was never confirmed can ask for a link', async () => {
 })
 
 test('signing out leaves browser characters alone', async () => {
+  addEntry({ name: 'Brakka' })
   await signInGoogle()
   const before = JSON.stringify(lib.chars)
   await signOut()

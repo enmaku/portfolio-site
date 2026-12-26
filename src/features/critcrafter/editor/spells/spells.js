@@ -58,6 +58,11 @@ export function openSpells(preset) {
   Object.assign(sp, preset === 'new' ? { casters: [], focus: { pool: 0, sources: [] }, innate: [] } : samples(), { used: {} })
 }
 
+const KEPT = ['casters', 'focus', 'innate', 'used']
+/** Toy: a character's spellcasting as text, to keep with it, and back. */
+export const spellsNow = () => JSON.stringify(Object.fromEntries(KEPT.map((k) => [k, sp[k]])))
+export const restoreSpells = (text) => { if (text) Object.assign(sp, JSON.parse(text)) }
+
 export const byKey = (k) => sp.casters.find((c) => c.key === k)
 export const slotCount = (c, r) => (c.slots[r] || 0) + (c.adj[r] || 0)
 export const usedAt = (c, r) => sp.used[`${c.key}:${r}`] || 0
@@ -173,10 +178,9 @@ export const SOURCE_KINDS = [
   { value: 'prepared', label: 'Custom prepared caster', type: 'prepared' },
   { value: 'spontaneous', label: 'Custom spontaneous caster', type: 'spontaneous' },
 ]
-let seq = 0
 export function addSource({ name, kind, tradition, abil, charges }) {
   const k = SOURCE_KINDS.find((x) => x.value === kind)
-  const base = { key: 'custom' + ++seq, name, type: k.type, kind, tradition, abil, custom: true, adj: {}, slots: {}, table: { label: 'Added by you', cite: 'added by you, not from the rules or an import' } }
+  const base = { key: `custom-${crypto.randomUUID().slice(0, 8)}`, name, type: k.type, kind, tradition, abil, custom: true, adj: {}, slots: {}, table: { label: 'Added by you', cite: 'added by you, not from the rules or an import' } }
   if (k.type === 'item') Object.assign(base, { charges: Number(charges) || 1, spells: [] })
   if (k.type === 'prepared') Object.assign(base, { cantripSlots: 0, cantrips: [], book: [], prep: {} })
   if (k.type === 'spontaneous') Object.assign(base, { cantripSlots: 0, cantrips: [], rep: {}, repSize: {}, sig: {} })

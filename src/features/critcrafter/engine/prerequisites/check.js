@@ -10,15 +10,18 @@ const NONE = []
 const textsOf = (entry) => entry.system.prerequisites?.value || NONE
 export const predicatesOf = (book, entry) => textsOf(entry).map((p) => prerequisiteOf(book, p.value).predicate)
 
-/** @returns {{ ok: true|false|null, text: string, why: string }[]} */
+/** @returns {{ code?: string, ok: true|false|null, text: string, why: string }[]} */
 export function checkPrerequisites(build, entry, slot) {
   const texts = textsOf(entry)
   if (!texts.length) return NONE
   const standing = standingAt(build, slot.level, [slot.id])
-  return texts.map(({ value: text }) => {
+  return texts.map(({ value: text }, i) => {
     const { predicate } = prerequisiteOf(build.book, text)
     const ok = test(predicate, standing)
-    return { ok, text, why: ok === null ? UNREAD : ok ? met(predicate, { build, standing, slot }) : unmet(predicate, { build, standing, slot }) }
+    if (ok) return { ok, text, why: met(predicate, { build, standing, slot }) }
+    // The code tells "not met" from "not checked", so accepting one does not accept the other.
+    const code = `prerequisite-${ok === null ? 'unchecked' : 'unmet'}:${i + 1}`
+    return { code, ok, text, why: ok === null ? UNREAD : unmet(predicate, { build, standing, slot }) }
   })
 }
 

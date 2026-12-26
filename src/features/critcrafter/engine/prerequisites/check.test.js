@@ -34,7 +34,7 @@ test('a pick doesn\'t meet its own prerequisite', async () => {
 
 test('an ineligible feat can be taken: flagged with its reason, until it is accepted or fits', async () => {
   const s = await hero({ 'skill-2': 'Intimidating Glare' })
-  assert.deepEqual(s.view.slot('skill-2').problems, [{ ok: false, text: 'trained in Intimidation', why: 'Untrained in Intimidation at level 2' }])
+  assert.deepEqual(s.view.slot('skill-2').problems, [{ code: 'prerequisite-unmet:1', ok: false, text: 'trained in Intimidation', why: 'Untrained in Intimidation at level 2' }])
   s.apply({ type: 'acknowledge', slot: 'skill-2' })
   assert.equal(status(s, 'skill-2'), 'acked')
   choose(s, { 'skills:class': ['intimidation', 'stealth', 'society'] })

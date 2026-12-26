@@ -2,18 +2,22 @@
 import { rulebookOf } from './rulebook.js'
 import { blankCharacter } from './character.js'
 import { Session } from './session.js'
+import { readDocument } from './document/read.js'
 
+export { DocumentError, isFresh, copyOf, summaryOf } from './document/index.js'
+export { STAT_KEY, isStatKey, parseStatKey, petStat } from './statKeys.js'
 export { damageText } from './text/damage.js'
 export { MAX_HANDS, newUid } from './gear/inventory.js'
 export { LEVELS } from './build/levels.js'
 export { skillName, skillId, ATTRIBUTES, ATTRIBUTE_LABEL } from './text/labels.js'
 
 /**
- * Open a character on a loaded rules bundle: a blank one, or the one that `actions` make of it, with an empty history.
- * (Opening a saved document is #720's: it belongs here, as `document`.)
+ * Open a character on a loaded rules bundle, with an empty history: a blank one, a saved `document`, or what `actions` make of either.
+ * Throws a DocumentError (its `reason` says why) for a document that can't be opened. `session.write` gives the document to save.
  */
-export function openSession({ bundle, actions = [] }) {
+export function openSession({ bundle, document, actions = [] }) {
   const book = rulebookOf(bundle)
-  if (!actions.length) return new Session(book, blankCharacter())
-  return new Session(book, new Session(book, blankCharacter()).draft(...actions).character)
+  const { character, envelope } = document === undefined ? { character: blankCharacter(), envelope: {} } : readDocument(document)
+  if (!actions.length) return new Session(book, character, envelope)
+  return new Session(book, new Session(book, character).draft(...actions).character, envelope)
 }

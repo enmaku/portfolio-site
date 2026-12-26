@@ -72,17 +72,17 @@ export default {
   problems({ build, slot, value }) {
     if (!value || value.unsupported) return []
     const entry = build.book.get(value.id)
-    if (!entry) return [{ ok: false, text: value.name, why: 'not in the rules data any more' }]
+    if (!entry) return [{ code: 'unresolved', ok: false, text: value.name, why: 'not in the rules data any more' }]
     const found = pool(build, slot, entry).find((o) => o.entry === entry) || { entry, fits: false, why: 'Not one of the options' }
     const had = copies(build, slot.level)
     had.set(entry.id, had.get(entry.id) - 1)
     const judged = judge(found, slot, had, build)
     const { status, why } = judged
     const checks = judged.checks.filter((c) => c.ok !== true)
-    if (status === 'other') return [{ ok: false, text: why, why: slot.category === 'heritage' ? 'your ancestry is another one' : `doesn't belong in a ${slot.label.toLowerCase()} slot` }, ...checks]
-    if (status === 'high') return [{ ok: false, text: `Level ${levelOf(entry)} feat`, why: `in a level ${slot.level} slot` }, ...checks]
-    if (status === 'taken') return [{ ok: false, text: 'Taken twice', why: `${entry.name} is already yours by level ${slot.level}` }, ...checks]
-    if (why === CLOSED) return [{ ok: false, text: entry.name, why: 'not open to this character' }, ...checks]
+    if (status === 'other') return [{ code: 'other-category', ok: false, text: why, why: slot.category === 'heritage' ? 'your ancestry is another one' : `doesn't belong in a ${slot.label.toLowerCase()} slot` }, ...checks]
+    if (status === 'high') return [{ code: 'level', ok: false, text: `Level ${levelOf(entry)} feat`, why: `in a level ${slot.level} slot` }, ...checks]
+    if (status === 'taken') return [{ code: 'taken-twice', ok: false, text: 'Taken twice', why: `${entry.name} is already yours by level ${slot.level}` }, ...checks]
+    if (why === CLOSED) return [{ code: 'not-open', ok: false, text: entry.name, why: 'not open to this character' }, ...checks]
     return checks
   },
   choice({ slot, without }) {
