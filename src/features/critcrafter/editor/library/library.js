@@ -38,6 +38,7 @@ export const lib = reactive({
   saveFailed: '', // why the last save failed: 'cloud' (#697: offline, or no answer), 'full' or 'unavailable' (this browser); dirty stays on
   openTabs: [], // characters open as in-app tabs, in order (ids, draft ids or 'shared')
   unsaved: [], // tabs that aren't on screen and have unsaved changes
+  locks: {}, // #759: tabs of characters saved by newer rules: 'reload' (not opened until then) or 'readonly' (nothing is kept)
   picked: [], // rows ticked in the Library
   dlg: null, // { kind, ...args } shared dialogs: firstSave, del, conflict, unsaved, folder, share, rename
   view: { sort: 'edited', search: '', folder: '*', where: '*' },
@@ -49,6 +50,8 @@ export const entryOf = (id) => (id === 'shared' ? lib.shared : isDraft(id) ? lib
 export const current = computed(() => entryOf(lib.openId))
 // Signed out, cloud characters stay listed but greyed, with "Sign in to open" (owner, #695).
 export const visible = computed(() => lib.chars)
+/** The open character can't be changed: it was saved by newer rules (release/release.js). */
+const frozen = () => !!lib.locks[lib.openId]
 export const locked = (c) => c.where === 'cloud' && !lib.signedIn
 export const folders = computed(() => [...new Set([...visible.value.map((c) => c.folder).filter(Boolean), ...lib.extraFolders])].sort())
 export const whereLabel = (w) => (w === 'cloud' ? 'Cloud' : 'This browser')
@@ -77,7 +80,7 @@ export const listed = computed(() => {
 })
 
 /* ---------- hooks set by the editor root, account.js, imp.js and exp.js: open a character in the editor, or leave it ---------- */
-export const nav = { open: () => {}, home: () => {}, notify: () => {}, write: () => null, table: () => null, saved: () => {}, cloudGate: () => true, cloudDown: () => false, importStart: () => {}, keep: () => null, resume: () => {}, importFile: () => {}, share: () => {}, unfinished: () => 0, importing: () => false }
+export const nav = { checkRelease: () => {}, newerRules: () => false, open: () => {}, home: () => {}, notify: () => {}, write: () => null, table: () => null, saved: () => {}, cloudGate: () => true, cloudDown: () => false, importStart: () => {}, keep: () => null, resume: () => {}, importFile: () => {}, share: () => {}, unfinished: () => 0, importing: () => false }
 // #698: an import can't be saved until everything in its report is settled and nothing is flagged. The number of items left, or 0.
 export const unfinished = computed(() => nav.unfinished())
 // Until the first save after an import, Autosave waits: only the user's own save (Finish import or the save button) stores it.
@@ -171,6 +174,7 @@ export function forget(id) {
 /** Take a tab off the strip, without asking. */
 export function closeNow(id) {
   forget(id)
+  delete lib.locks[id]
   // A file that replaced it and was never saved is given up with the tab.
   const row = lib.chars.find((c) => c.id === id)
   if (row) row.file = null
@@ -246,7 +250,7 @@ export function closeChar() { closeTab(lib.openId) }
 let changes = 0 // counts edits, so a save knows whether there were more while it ran
 export function markChanged() {
   const c = current.value
-  if (!c || lib.openId === 'shared') return
+  if (!c || lib.openId === 'shared' || frozen()) return
   changes++
   lib.dirty = true
   if (!isDraft(lib.openId) && c.autosave && !importing.value && lib.dlg?.kind !== 'conflict') save()
@@ -258,7 +262,7 @@ export function markChanged() {
  */
 export function keepPlay() {
   const c = current.value
-  if (!c || c.preset || isDraft(lib.openId) || lib.openId === 'shared') return
+  if (!c || c.preset || isDraft(lib.openId) || lib.openId === 'shared' || frozen()) return
   const table = nav.table()
   if (!table) return
   store.setTable(c.id, lib.dirty ? { play: table.play } : table).catch((error) => nav.notify(storageText(error), 'info'))
@@ -271,7 +275,7 @@ let running = null // the save that is going on, with what was changed while it 
  */
 export async function save({ force = false } = {}) {
   const c = current.value
-  if (!c || lib.openId === 'shared') return false
+  if (!c || lib.openId === 'shared' || frozen()) return false
   if (running) { await running; return current.value === c && lib.dirty && !lib.dlg ? save({ force }) : !lib.dirty }
   if (unfinished.value) { refuse(); return false }
   if (isDraft(lib.openId)) { lib.dlg = { kind: 'firstSave' }; return false }
@@ -283,10 +287,16 @@ export async function save({ force = false } = {}) {
   })
 }
 async function saveOnce(c, force) {
+  nav.checkRelease()
   const at = changes
   const written = nav.write({ id: c.id, now: new Date().toISOString() })
   if (!written) return false
   try {
+    // #759: "Overwrite" never puts older rules over a character that newer ones have saved since.
+    if (force && nav.newerRules((await store.load(c.id))?.document)) {
+      nav.notify(`Not saved. “${c.name}” was saved with newer rules. Reload to open it.`, 'info')
+      return false
+    }
     // #697: a cloud save with no connection spins, then fails; the changes stay unsaved in the tab.
     if (c.where === 'cloud' && nav.cloudDown()) { await new Promise((r) => setTimeout(r, 900)); throw Object.assign(new Error('The cloud is out of reach'), { code: 'cloud' }) }
     const e = await store.save({ ...written, meta: { folder: c.folder, autosave: c.autosave } }, { expected: force ? undefined : revision(c.id) })
@@ -317,6 +327,7 @@ async function during(work) {
  */
 export async function saveAsNew({ name, where = 'browser', folder = '', autosave = true, rep = null, copy = false }) {
   await running
+  nav.checkRelease()
   const from = lib.openId
   const id = uid()
   const write = () => nav.write({ id, name: name.trim(), now: new Date().toISOString() })

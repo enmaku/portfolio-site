@@ -5,6 +5,8 @@ import { computed } from 'vue'
 import { state, engine, undo, redo, todos, issues } from '../store/index.js'
 import { petTodos } from '../pets/pets.js'
 import SaveButton from '../library/SaveButton.vue'
+import { lib } from '../library/library.js'
+import RulesUpdated from '../release/RulesUpdated.vue'
 import { charName } from '../plan/details.js'
 import SettingsPanel from './SettingsPanel.vue'
 import CondStrip from '../conditions/CondStrip.vue'
@@ -25,12 +27,13 @@ defineEmits(['plan'])
       <q-btn flat dense round icon="undo" :aria-label="state.history.length ? `Undo ${state.history[state.history.length - 1].label}` : 'Undo'" :disable="!state.history.length" @click="undo"><q-tooltip>{{ state.history.length ? `Undo “${state.history[state.history.length - 1].label}”` : 'Nothing to undo' }}</q-tooltip></q-btn>
       <q-btn flat dense round icon="redo" aria-label="Redo" :disable="!state.future.length" @click="redo"><q-tooltip>Redo</q-tooltip></q-btn>
       <q-btn flat dense no-caps icon="add" label="Add condition" class="q-mr-sm" @click="state.condPicker = { who: 'self' }" />
-      <CopyButton v-if="ro" /><SaveButton v-else />
+      <CopyButton v-if="lib.openId === 'shared'" /><SaveButton v-else-if="!ro" />
       <q-btn flat dense round icon="settings" class="q-ml-sm" aria-label="Settings" @click="state.settingsOpen = true"><q-tooltip>Settings</q-tooltip></q-btn>
       <SettingsPanel />
     </q-toolbar>
     <q-toolbar v-if="state.conds.self.length" class="ep-condbar"><CondStrip who="self" /><q-space />
       <q-btn flat round dense icon="delete" color="negative" aria-label="Remove all conditions" @click="clearConds('self')"><q-tooltip>Remove all conditions</q-tooltip></q-btn>
     </q-toolbar>
+    <RulesUpdated />
   </q-header>
 </template>
