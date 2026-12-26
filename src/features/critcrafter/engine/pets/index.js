@@ -10,14 +10,18 @@
 //   card({ build, record, key, level, grant, master }) { choices, sub, stats (defs for finish.js) | null, ...what the card shows };
 //                                      `master()` is the character's own stats, `label` overrides the kind's
 //   choose(block, choice, option, ctx)  the block with a choice made, `option` null to clear it, a list for a `multi` choice
-// Followers, eidolons, swarms and hordes each add their module to KINDS.
+// Eidolons add their module to KINDS. `sharedHp` and `damageRules` on a card: it has no HP of its own, and damage to it is
+// its character's after these (damage.js). An attack with `dc` is a save against its DC, not a roll to hit.
 import animalCompanion from './companion/index.js'
 import familiar from './familiar/index.js'
 import construct from './construct/index.js'
+import follower from './follower/index.js'
+import swarm from './swarm/index.js'
+import horde from './horde/index.js'
 import { finishStats } from './finish.js'
 import { damageText } from '../text/damage.js'
 
-export const KINDS = [animalCompanion, familiar, construct]
+export const KINDS = [animalCompanion, familiar, construct, follower, swarm, horde]
 const byKind = Object.fromEntries(KINDS.map((k) => [k.kind, k]))
 export const PET_REFS = new Set(KINDS.flatMap((k) => k.refs))
 
@@ -97,6 +101,9 @@ export function chooseFor(build, pet, choiceKey, value, level) {
     text = String(value || '').trim()
     if (text) record.name = text
     else delete record.name
+  } else if (choice.kind === 'text') {
+    text = String(value || '').trim()
+    Object.assign(record, kind.choose(record, choiceKey, text, { build, level }))
   } else {
     const find = (id) => {
       const found = choice.options.find((o) => o.id === id)
