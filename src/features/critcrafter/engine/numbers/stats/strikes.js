@@ -28,7 +28,7 @@ function withPenalty(def, actor) {
 export default function strikes({ build, gear, actor, attribute, proficiency }) {
   return gear.filter((g) => g.kind === 'weapon' && g.carried).flatMap((g) => {
     const w = weaponOf(g, actor, build.book)
-    return [withPenalty({ ...attackOf(w, attribute, proficiency), agile: hasTrait(g.entry, 'agile') }, actor), damageOf(w, actor, attribute)]
+    return [withPenalty({ ...attackOf(w, attribute, proficiency), agile: hasTrait(g.entry, 'agile') }, actor), damageOf(w, actor, attribute, build.book)]
   })
 }
 
@@ -84,7 +84,14 @@ function attackOf(w, attribute, proficiency) {
   }
 }
 
-function damageOf(w, actor, attribute) {
+/** The line a Strike's damage gets when something gives critical specialization with this weapon. */
+function critical(w, actor, book) {
+  const text = book.criticalSpecializations.get(w.words.group)
+  const has = text && actor.facts.some((f) => f.kind === 'critical' && applies(actor, f, w.options, w.numbers) === true)
+  return has ? moment(`Critical specialization (${w.words.group}): ${text}`, 0, 'untyped') : null
+}
+
+function damageOf(w, actor, attribute, book) {
   const { entry, melee, words: { slug, group, base, side, kind }, dice, faces, type, splash, persistent } = w
   if (!dice && !splash && !persistent) return null
   const half = !melee && hasTrait(entry, 'propulsive') && w.str > 0
@@ -108,6 +115,7 @@ function damageOf(w, actor, attribute) {
       ],
     },
     moment: [
+      critical(w, actor, book),
       ...ruled.situational,
       ...w.runes.flatMap((r) => (r.situational || []).map((text) => moment(`${r.name} rune: ${text}`, 0, 'untyped'))),
       hasTrait(entry, 'forceful') && moment('Forceful (second attack this turn)', dice, 'circumstance'),

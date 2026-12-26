@@ -1,0 +1,187 @@
+[
+  {
+    "id": "feat:fighter-dedication",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Pathfinder Player Core pg. 219, Fighter Dedication: \"if you are already trained in both of these skills, you instead become trained in a skill of your choice\"",
+    "reason": "Foundry offers only Acrobatics and Athletics.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.fighterDedicationCount",
+            "value": 1
+          },
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.AbilityStr",
+                "value": "str"
+              },
+              {
+                "label": "PF2E.AbilityDex",
+                "value": "dex"
+              }
+            ],
+            "flag": "attribute",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Prompt.ClassDCAbilityScore"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "system.proficiencies.classDCs.fighter.attribute",
+            "value": "{item|flags.system.rulesSelections.attribute}"
+          },
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.Skill.Acrobatics",
+                "value": "acrobatics"
+              },
+              {
+                "label": "PF2E.Skill.Athletics",
+                "value": "athletics"
+              }
+            ],
+            "flag": "skill",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.skill}.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.proficiencies.attacks.simple.rank",
+            "value": 1
+          }
+        ],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.fighterDedicationCount",
+            "value": 1
+          },
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.AbilityStr",
+                "value": "str"
+              },
+              {
+                "label": "PF2E.AbilityDex",
+                "value": "dex"
+              }
+            ],
+            "flag": "attribute",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Prompt.ClassDCAbilityScore"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "system.proficiencies.classDCs.fighter.attribute",
+            "value": "{item|flags.system.rulesSelections.attribute}"
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "flag": "otherSkill",
+            "key": "ChoiceSet",
+            "predicate": [
+              {
+                "and": [
+                  {
+                    "gte": [
+                      "skill:acrobatics:rank",
+                      1
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "skill:athletics:rank",
+                      1
+                    ]
+                  }
+                ]
+              }
+            ],
+            "prompt": "PF2E.SpecificRule.Prompt.Skill"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.otherSkill}.rank",
+            "value": 1
+          },
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.Skill.Acrobatics",
+                "value": "acrobatics"
+              },
+              {
+                "label": "PF2E.Skill.Athletics",
+                "value": "athletics"
+              }
+            ],
+            "flag": "skill",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "predicate": [
+              {
+                "not": {
+                  "and": [
+                    {
+                      "gte": [
+                        "skill:acrobatics:rank",
+                        1
+                      ]
+                    },
+                    {
+                      "gte": [
+                        "skill:athletics:rank",
+                        1
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.skill}.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.proficiencies.attacks.simple.rank",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  }
+]

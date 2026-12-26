@@ -1,0 +1,10 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The engine reads them: the fighter feat slots, and the critical specialization lines on Strikes.",
+    "ids": [
+      "table:feat-slots-fighter",
+      "table:critical-specializations"
+    ]
+  }
+]

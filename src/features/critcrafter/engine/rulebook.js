@@ -29,6 +29,8 @@ class Rulebook {
     this.options = new WeakMap()
     /** Prerequisites written by hand, by their published text in lower case. */
     this.prerequisites = new Map(this.list('table').filter((t) => t.id.startsWith('table:prerequisites')).flatMap((t) => t.rows.map((r) => [r.text.toLowerCase(), r.predicate])))
+    this.featSlots = this.list('table').filter((t) => t.id.startsWith('table:feat-slots-')).flatMap((t) => t.rows)
+    this.criticalSpecializations = new Map(this.get('table:critical-specializations')?.rows.map((r) => [r.group, r.text]))
   }
   get(id) { return this.byId.get(id) || null }
   list(category) { return this.lists.get(category) || [] }
