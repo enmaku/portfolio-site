@@ -163,7 +163,7 @@ test('core attunement chooses two arcane spells, and two more when enhanced', as
   const session = await build('Automaton', 'Mage Automaton', 17)
   choose(session, { 'ancestry-9': 'Core Attunement', 'ancestry-17': 'Greater Augmentation' })
   choose(session, { [session.view.plan.find((s) => s.id.startsWith('ancestry-17#')).id]: 'core-attunement' })
-  assert.equal(session.view.plan.filter((s) => s.id.startsWith('ancestry-9#')).length, 4)
+  assert.equal(session.view.plan.filter((s) => s.id.startsWith('ancestry-17#')).length, 3)
 })
 
 test('an adaptable performer picks a second specialty', async () => {

@@ -312,90 +312,6 @@
           "tradition": "arcane",
           "uses": 1
         }
-      },
-      {
-        "path": "/system/rules/-",
-        "to": {
-          "key": "ChoiceSet",
-          "flag": "third",
-          "prompt": "Spell",
-          "choices": {
-            "itemType": "spell",
-            "filter": [
-              {
-                "not": "item:trait:focus"
-              },
-              {
-                "not": "item:trait:cantrip"
-              },
-              {
-                "lte": [
-                  "item:rank",
-                  5
-                ]
-              },
-              "item:tradition:arcane",
-              "item:rarity:common"
-            ]
-          },
-          "predicate": [
-            "enhancement:core-attunement"
-          ]
-        }
-      },
-      {
-        "path": "/system/rules/-",
-        "to": {
-          "key": "InnateSpell",
-          "uuid": "{item|flags.system.rulesSelections.third}",
-          "tradition": "arcane",
-          "uses": 1,
-          "predicate": [
-            "enhancement:core-attunement"
-          ]
-        }
-      },
-      {
-        "path": "/system/rules/-",
-        "to": {
-          "key": "ChoiceSet",
-          "flag": "fourth",
-          "prompt": "Spell",
-          "choices": {
-            "itemType": "spell",
-            "filter": [
-              {
-                "not": "item:trait:focus"
-              },
-              {
-                "not": "item:trait:cantrip"
-              },
-              {
-                "lte": [
-                  "item:rank",
-                  6
-                ]
-              },
-              "item:tradition:arcane",
-              "item:rarity:common"
-            ]
-          },
-          "predicate": [
-            "enhancement:core-attunement"
-          ]
-        }
-      },
-      {
-        "path": "/system/rules/-",
-        "to": {
-          "key": "InnateSpell",
-          "uuid": "{item|flags.system.rulesSelections.fourth}",
-          "tradition": "arcane",
-          "uses": 1,
-          "predicate": [
-            "enhancement:core-attunement"
-          ]
-        }
       }
     ]
   },
@@ -662,6 +578,100 @@
           "key": "InnateSpell",
           "uuid": "spell:figment",
           "tradition": "occult"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:greater-augmentation",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Pathfinder Guns & Gears, Greater Augmentation",
+    "reason": "Upstream leaves Core Attunement’s two further spells to be chosen by hand.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "third",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "not": "item:trait:cantrip"
+              },
+              {
+                "lte": [
+                  "item:rank",
+                  5
+                ]
+              },
+              "item:tradition:arcane",
+              "item:rarity:common"
+            ]
+          },
+          "predicate": [
+            "enhancement:core-attunement"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.third}",
+          "tradition": "arcane",
+          "uses": 1,
+          "predicate": [
+            "enhancement:core-attunement"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "fourth",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "not": "item:trait:cantrip"
+              },
+              {
+                "lte": [
+                  "item:rank",
+                  6
+                ]
+              },
+              "item:tradition:arcane",
+              "item:rarity:common"
+            ]
+          },
+          "predicate": [
+            "enhancement:core-attunement"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.fourth}",
+          "tradition": "arcane",
+          "uses": 1,
+          "predicate": [
+            "enhancement:core-attunement"
+          ]
         }
       }
     ]
