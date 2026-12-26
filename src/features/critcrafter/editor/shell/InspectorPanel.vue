@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { state, engine, fmt, editMod, setModifier } from '../store/index.js'
 import { items, matchPb } from '../importing/imp.js' // #698
 import CondNum from '../conditions/CondNum.vue'
+import { ro } from '../viewerLink/view.js' // #709
 // #698: the import's difference on this stat, and removing a custom modifier from its own line.
 const diff = computed(() => items.value.find((i) => i.group === 'differ' && i.stat === state.inspect) || null)
 function dropMod() { if (diff.value?.on) matchPb(diff.value, false); else setModifier(state.inspect, 0, row.value.label) }
@@ -32,7 +33,7 @@ const row = computed(() => engine.value.byKey[state.inspect])
         <!-- #673: a Strike's damage: dice and where they come from, the ability, each property rune (dormant or not-counted ones struck through). -->
         <template v-if="row.dmgLines">
           <div class="cc-label q-mt-sm">Damage · {{ row.dmg }}</div>
-          <div v-for="(l, i) in row.dmgLines" :key="'d' + i" class="row no-wrap items-baseline" :class="l.struck ? 'text-grey-7' : ''">
+          <div v-for="(l, i) in row.dmgLines.filter((x) => !(ro && x.dormant))" :key="'d' + i" class="row no-wrap items-baseline" :class="l.struck ? 'text-grey-7' : ''">
             <span class="ep-num" :style="l.struck ? 'text-decoration:line-through' : ''">{{ l.text }}</span>
             <span class="q-ml-sm text-grey-5" :style="l.struck ? 'text-decoration:line-through' : ''">{{ l.label }}</span>
             <span v-if="l.note" class="q-ml-xs text-caption text-grey-6">· {{ l.note }}</span>

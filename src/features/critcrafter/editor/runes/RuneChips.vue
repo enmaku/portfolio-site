@@ -7,7 +7,8 @@ import { computed } from 'vue'
 import { gs } from '../gear/gear.js'
 import { propStatus, statusNote } from './runeRules.js'
 const props = defineProps({ it: { type: Object, required: true } })
-const off = computed(() => propStatus(props.it).filter((x) => x.status !== 'active'))
+// A visitor isn't shown dormant picks (#754).
+const off = computed(() => propStatus(props.it).filter((x) => x.status !== 'active' && !(ro.value && x.status === 'dormant')))
 import { ro } from '../viewerLink/view.js' // #709
 const open = () => { if (ro.value) return; gs.runes = props.it.uid }
 import ChipBtn from '../a11y/ChipBtn.vue'

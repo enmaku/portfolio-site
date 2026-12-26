@@ -41,6 +41,9 @@ const sheet = async (p) => { await button(p, /Armor class/i).waitFor(); return (
 const settled = (p) => p.getByRole('button', { name: /^Save\. Autosave is on\. Saved to the cloud/ }).waitFor()
 async function signIn(p) {
   await button(p, 'Sign in').click()
+  await fillSignIn(p)
+}
+async function fillSignIn(p) {
   const dialog = p.getByRole('dialog').last()
   await dialog.getByLabel('Email').fill(EMAIL)
   await dialog.getByLabel('Password', { exact: true }).fill(PW)
@@ -305,3 +308,59 @@ test('characters move to the cloud and back with their table state, stay listed 
   await button(page, 'Sign in').waitFor()
   await holds('Wizard')
 })
+
+test('a cloud character has a link that shows it read-only without an account, until the link is replaced or the character leaves the cloud', async () => {
+  const owner = await computer()
+  await make(owner, 'Brakka', /Save in this browser/)
+  await button(owner, 'Save options').click()
+  await owner.getByRole('menuitem', { name: 'Viewer link…' }).click()
+  const dialog = owner.getByRole('dialog', { name: 'Viewer link' })
+  await dialog.getByText('Only characters in the cloud have a viewer link.').waitFor()
+  await dialog.getByRole('button', { name: 'Sign in and move to cloud' }).click()
+  await fillSignIn(owner)
+  const address = await dialog.getByLabel('Viewer link').inputValue()
+  assert.match(address, /\/projects\/critcrafter\/view\/[0-9a-f]{40}$/)
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await damage(owner, 4)
+  await settled(owner)
+
+  const visitor = await computer()
+  await visitor.goto(address)
+  const seen = await sheet(visitor)
+  await visitor.getByText('Read-only').first().waitFor()
+  await button(visitor, 'Save a copy').waitFor()
+  assert.equal(await visitor.getByRole('button', { name: /^(Ancestry|Heritage|Background)$/ }).count(), 0)
+  for (const name of [/^Save\./, 'Level up', 'Level down']) assert.equal(await visitor.getByRole('button', { name }).count(), 0, String(name))
+  // The owner's numbers, with table state of the visitor's own that isn't kept.
+  assert.match(seen, / 10 \/ 10/)
+  assert.equal(seen.replace(' 10 / 10', ' 6 / 10'), await sheet(owner))
+  await damage(visitor, 2)
+  assert.match(await sheet(visitor), / 8 \/ 10/)
+  await visitor.reload()
+  assert.match(await sheet(visitor), / 10 \/ 10/)
+
+  // The owner's own link opens the character for editing.
+  await owner.goto(address)
+  await owner.waitForURL(ONE)
+
+  await button(owner, 'Save options').click()
+  await owner.getByRole('menuitem', { name: 'Viewer link…' }).click()
+  await dialog.getByRole('button', { name: 'New link…' }).click()
+  await owner.getByRole('button', { name: 'Replace link' }).click()
+  await owner.getByRole('alert').filter({ hasText: 'The old one no longer works.' }).waitFor()
+  const next = await dialog.getByLabel('Viewer link').inputValue()
+  assert.notEqual(next, address)
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await visitor.reload()
+  await visitor.getByText("This link doesn't work").waitFor()
+  await visitor.goto(next)
+  await sheet(visitor)
+
+  await button(owner, 'Library').click()
+  await button(owner, 'Brakka: more actions').click()
+  await owner.getByRole('menuitem', { name: 'Move to this browser' }).click()
+  await row(owner, 'Brakka').getByText('This browser').waitFor()
+  await visitor.reload()
+  await visitor.getByText("This link doesn't work").waitFor()
+})
+

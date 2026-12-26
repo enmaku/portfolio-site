@@ -1,30 +1,60 @@
-// #709: a character opened from a viewer link, /projects/critcrafter/view/<share key>. In memory only, nothing is fetched.
-// It is a tab beside the visitor's Library, open as 'shared'. Editing controls are gone; table state can be played with and
-// nothing is kept. Your own link opens your character for editing instead.
+// #709, #754: a character opened from a viewer link, /projects/critcrafter/view/<share key>. Its share document is read without an
+// account and worked out in memory: a tab beside the visitor's Library, open as 'shared'. Editing controls are gone; table
+// state can be played with and nothing is kept. Your own link opens your character for editing instead.
 // Markers in the components: data-edit changes the character, data-play changes table state, data-playonly only makes sense
 // in play. While a character is read-only the body carries `cc-readonly`, and view.css hides the data-edit ones.
-import { reactive, computed, watch } from 'vue'
+import { reactive, computed, watch, markRaw } from 'vue'
+import { summaryOf } from '../../engine/index.js'
+import { getPortfolioFirestore } from '../../../account-owner/firebase/firestore.js'
+import { readShare } from '../storage/shareLink.js'
 import { lib, nav, saveAsNew, goOnWith, closeNow, forget } from '../library/library.js'
 
-// What the toy keys lead to: ok (someone else's character), newer (a newer format), offline (no connection). A key of one of
-// your own characters is yours; any other key is gone.
-export const TOY_LINKS = { '7f3ac21b': 'ok', 'newer-format': 'newer', 'no-connection': 'offline' }
+const fromCloud = async (key) => {
+  const db = getPortfolioFirestore()
+  if (!db) throw new Error('Firebase is not configured here')
+  return readShare(db, key)
+}
+let read = fromCloud
+/** For tests: another place to read shared characters from. */
+export function useShareReader(reader) { read = reader || fromCloud }
+
+// link: loading | ok | gone (no such link) | newer (a newer format, or newer rules than this tab's) | offline
 export const view = reactive({ link: null, key: '', copying: false, name: '' })
 
 const ownEntry = () => lib.chars.find((c) => c.shareKey && c.shareKey === view.key)
 const visiting = computed(() => lib.openId === 'shared')
 // The character on screen is read-only: someone else's, or one saved by rules that were since withdrawn (#759).
 export const ro = computed(() => visiting.value || lib.locks[lib.openId] === 'readonly')
-export const isOwn = computed(() => visiting.value && view.link === 'own' && lib.signedIn && !!ownEntry()) // signed out, an owner is a visitor like any other
-export const problem = computed(() => visiting.value && ['gone', 'newer', 'offline'].includes(view.link))
+export const isOwn = computed(() => visiting.value && lib.signedIn && !!ownEntry()) // signed out, an owner is a visitor like any other
+export const problem = computed(() => visiting.value && !isOwn.value && ['gone', 'newer', 'offline'].includes(view.link))
 
-export function setLink(key) {
-  view.key = key
-  const own = ownEntry()
-  if (lib.shared?.shareKey !== key) forget('shared') // another link: nothing of the last one stays
-  view.link = own ? 'own' : TOY_LINKS[key] || 'gone'
-  const base = own || { name: 'Wren Ashdown', cls: 'Wizard', level: 5, ancestry: 'Human', heritage: 'Versatile Human', edited: Date.now() }
-  lib.shared = { ...base, id: 'shared', preset: 'import', folder: '', where: 'shared', shareKey: key, autosave: false }
+const row = (key, o) => ({ id: 'shared', name: 'Shared character', cls: '', level: 1, ancestry: '', heritage: '', folder: '', preset: null, where: 'shared', shareKey: key, autosave: false, ...o })
+
+let turn = 0
+/** The address names this key. A tab that already shows it stays as it is; otherwise the character is read. */
+export async function setLink(key) {
+  if (view.key === key && lib.openTabs.includes('shared') && ['loading', 'ok'].includes(view.link)) return
+  const mine = ++turn
+  forget('shared') // nothing of the last one stays
+  delete lib.locks.shared
+  Object.assign(view, { key, link: 'loading', copying: false })
+  lib.shared = row(key)
+  let document
+  try { document = await read(key) } catch (error) {
+    console.error(error)
+    if (mine === turn) view.link = 'offline'
+    return
+  }
+  if (mine !== turn) return
+  if (!document) { view.link = 'gone'; return }
+  try {
+    const { name, level, class: cls, ancestry, heritage } = summaryOf(document)
+    lib.shared = row(key, { name: name || 'Unnamed character', cls, level, ancestry, heritage, document: markRaw(document) })
+    view.link = 'ok'
+  } catch (error) {
+    console.error(error)
+    view.link = 'gone' // not a character
+  }
 }
 
 /* ---------- save a copy ---------- */

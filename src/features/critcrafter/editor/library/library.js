@@ -35,7 +35,6 @@ export async function useCloud(store, uid = null) {
   if (!store) { lib.cloudReady = true; return }
   try { await refreshCloud() } finally { if (store === cloud) lib.cloudReady = true }
 }
-export const newShareKey = () => Math.random().toString(16).slice(2, 10)
 
 // A row of the Library. `preset`: a toy character (an import, a viewer link) that opens from a sample; its first save makes it a real one.
 function entry(o) {
@@ -43,7 +42,7 @@ function entry(o) {
 }
 /** What a stored entry says, in a row's terms. */
 function told({ id, savedAt, summary, meta }) {
-  return { id, name: summary.name || 'Unnamed character', cls: summary.class, level: summary.level, ancestry: summary.ancestry, heritage: summary.heritage, edited: Date.parse(savedAt), folder: meta.folder || '', autosave: meta.autosave !== false }
+  return { id, name: summary.name || 'Unnamed character', cls: summary.class, level: summary.level, ancestry: summary.ancestry, heritage: summary.heritage, edited: Date.parse(savedAt), folder: meta.folder || '', autosave: meta.autosave !== false, shareKey: meta.shareKey || null }
 }
 
 export const lib = reactive({
@@ -163,9 +162,8 @@ function takeList(where, stored, had) {
   for (const e of stored) {
     if (moving.has(e.id)) continue
     const c = lib.chars.find((x) => x.id === e.id)
-    // The viewer link is still a toy (#754).
-    if (c) Object.assign(c, told(e), { where, shareKey: where === 'cloud' ? c.shareKey || newShareKey() : null })
-    else lib.chars.push(entry({ ...told(e), where, shareKey: where === 'cloud' ? newShareKey() : null }))
+    if (c) Object.assign(c, told(e), { where })
+    else lib.chars.push(entry({ ...told(e), where }))
   }
 }
 /**
@@ -448,7 +446,7 @@ export async function saveAsNew({ name, where = 'browser', folder = '', autosave
   // What was on screen is the new character now: the one it came from is as stored again.
   const src = entryOf(from)
   if (src) src.file = null
-  const c = entry({ ...told(e), where, rep, shareKey: where === 'cloud' ? newShareKey() : null })
+  const c = entry({ ...told(e), where, rep })
   lib.chars.push(c)
   if (where === 'browser') askStorage()
   if (lib.openId !== from) return lib.chars.at(-1) // the user went elsewhere meanwhile
@@ -514,14 +512,14 @@ export function goOnWith(id, o) {
 async function duplicate(src) {
   const name = `${src.name} (copy)`
   let c
-  if (src.preset) c = addEntry({ ...src, name, edited: Date.now(), shareKey: src.where === 'cloud' ? newShareKey() : null })
+  if (src.preset) c = addEntry({ ...src, name, edited: Date.now(), shareKey: null })
   else {
     await running
     try {
       const at = storeFor(src.where)
       const { document, table } = await at.load(src.id)
       const e = await at.save({ document: copyOf(document, { id: uid(), name, now: new Date().toISOString() }), table: copyTable(table), meta: { folder: src.folder, autosave: src.autosave } }, { expected: null })
-      c = addEntry({ ...told(e), where: src.where, shareKey: src.where === 'cloud' ? newShareKey() : null })
+      c = addEntry({ ...told(e), where: src.where })
     } catch (error) { nav.notify(`Not duplicated. ${storageText(error)}`, 'info'); return }
   }
   nav.notify(`Duplicated as “${c.name}”`)
@@ -542,7 +540,7 @@ export async function move(id, where, o = {}) {
     return true
   }
   // A toy character (an import) isn't stored yet, so only its row changes place.
-  if (c.preset) { Object.assign(c, { where, shareKey: where === 'cloud' ? newShareKey() : null }); return arrived() }
+  if (c.preset) { Object.assign(c, { where }); return arrived() }
   moving.add(id)
   try {
     // Saves wait, and then go to the new place.
@@ -552,7 +550,7 @@ export async function move(id, where, o = {}) {
       const { folder, autosave } = c
       try {
         const { entry: e, was } = await moveCharacter(id, { from, to: where, source: storeFor(from), target: storeFor(where), owner })
-        Object.assign(c, { where, shareKey: where === 'cloud' ? newShareKey() : null })
+        Object.assign(c, { where, shareKey: e.meta.shareKey || null })
         // A tab that had it as it was stored goes on from the new copy, unsaved changes and all.
         if (open?.id === id && open.revision === was) open.revision = e.revision
         const tab = away.get(id)
@@ -647,6 +645,19 @@ function drop(ids) {
 }
 
 export function share(id) { nav.share(id) } // #699: exporting/exp.js
+
+/** #754: give a cloud character a new viewer link; the old one stops working. Resolves to whether it has one now. */
+export async function newLink(id) {
+  const c = lib.chars.find((x) => x.id === id)
+  if (!c || c.where !== 'cloud' || c.preset) return false
+  try {
+    await running
+    const e = await storeFor('cloud').newLink(id)
+    if (!e) throw new StorageError('cloud')
+    c.shareKey = e.meta.shareKey
+    return true
+  } catch (error) { console.error(error); nav.notify(`Couldn't make a link. ${storageText(error)}`, 'info'); return false }
+}
 
 export const viewerUrl = (c) => `${location.origin}${viewPath(c.shareKey)}`
 

@@ -127,9 +127,25 @@ service cloud.firestore {
             && data.get('shareKey', '') is string && data.get('shareKey', '').size() <= 128;
         }
 
+        // A new viewer-link key is one this batch publishes for this character, and the one it replaces is taken down.
+        function linkIsKept() {
+          let now = request.resource.data.get('shareKey', '');
+          let was = resource == null ? '' : resource.data.get('shareKey', '');
+          return now == was
+            || ((was == '' || !existsAfter(/databases/$(database)/documents/critcrafterShares/$(was)))
+              && now != ''
+              && getAfter(/databases/$(database)/documents/critcrafterShareOwners/$(now)).data.uid == ownerUid
+              && getAfter(/databases/$(database)/documents/critcrafterShareOwners/$(now)).data.characterId == characterId);
+        }
+
+        function linkIsGone() {
+          let was = resource == null ? '' : resource.data.get('shareKey', '');
+          return was == '' || !existsAfter(/databases/$(database)/documents/critcrafterShares/$(was));
+        }
+
         allow read: if isCritcrafterOwner(ownerUid);
-        allow create, update: if isCritcrafterOwner(ownerUid) && existsAfter(characterPath(characterId)) && isMeta();
-        allow delete: if isCritcrafterOwner(ownerUid) && !existsAfter(characterPath(characterId));
+        allow create, update: if isCritcrafterOwner(ownerUid) && existsAfter(characterPath(characterId)) && isMeta() && linkIsKept();
+        allow delete: if isCritcrafterOwner(ownerUid) && !existsAfter(characterPath(characterId)) && linkIsGone();
       }
 
       // Table state (HP, conditions, slots): last write wins.
@@ -146,6 +162,51 @@ service cloud.firestore {
         allow create, update: if isCritcrafterOwner(ownerUid) && existsAfter(characterPath(characterId)) && isTable();
         allow delete: if isCritcrafterOwner(ownerUid) && !existsAfter(characterPath(characterId));
       }
+    }
+
+    // CritCrafter viewer links. The share document's id is the key, and it holds nothing but the character: anyone with the
+    // exact key may read it, nobody may list. Whose it is stands in a record of its own that nobody reads, because every
+    // visitor can read what is in the share. The two are created and deleted together.
+    match /critcrafterShares/{key} {
+      function recordPath() {
+        return /databases/$(database)/documents/critcrafterShareOwners/$(key);
+      }
+
+      function isDocument() {
+        return request.resource.data.keys().hasOnly(['json'])
+          && request.resource.data.json is string
+          && request.resource.data.json.toUtf8().size() <= 262144;
+      }
+
+      allow get: if true;
+      allow list: if false;
+      allow create: if isDocument() && existsAfter(recordPath()) && isCritcrafterOwner(getAfter(recordPath()).data.uid);
+      allow update: if isDocument() && exists(recordPath()) && isCritcrafterOwner(get(recordPath()).data.uid);
+      allow delete: if exists(recordPath()) && isCritcrafterOwner(get(recordPath()).data.uid) && !existsAfter(recordPath());
+    }
+
+    // { uid, characterId, nonce }. The key is a hash of the uid and the nonce, so a key that was taken down (and is still
+    // known to whoever had the link) can't be published again by anyone else. No link without a character that names it,
+    // which also holds an account to 100 links.
+    match /critcrafterShareOwners/{key} {
+      function sharePath() {
+        return /databases/$(database)/documents/critcrafterShares/$(key);
+      }
+
+      function isRecord() {
+        let data = request.resource.data;
+        return data.keys().hasOnly(['uid', 'characterId', 'nonce'])
+          && isCritcrafterOwner(data.uid)
+          && data.characterId is string
+          && data.nonce is string && data.nonce.size() == 64
+          && key == hashing.sha256(data.uid + data.nonce).toHexString().lower()[0:40];
+      }
+
+      allow read: if false;
+      allow create: if isRecord() && existsAfter(sharePath())
+        && getAfter(/databases/$(database)/documents/critcrafterOwners/$(request.resource.data.uid)/characterMeta/$(request.resource.data.characterId)).data.shareKey == key;
+      allow update: if false;
+      allow delete: if isCritcrafterOwner(resource.data.uid) && !existsAfter(sharePath());
     }
 
     match /gameManagerOwners/{ownerUid} {
