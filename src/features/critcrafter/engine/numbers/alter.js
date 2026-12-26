@@ -63,7 +63,7 @@ function optionsFor(actor, book, entry, state) {
 }
 
 function targets(a, actor, book, entry, injection, state) {
-  if (a.itemId !== undefined) { const id = a.itemId === '{item|id}' ? slugOf(a.inst.entry) : inject(a.itemId, injection); if (id !== slugOf(entry) && id !== entry.id) return false }
+  if (a.itemId !== undefined) { const id = a.itemId === '{item|id}' ? slugOf(a.inst.entry) : inject(a.itemId, injection); if (id !== slugOf(entry) && id !== entry.id && !state.includes(`item:id:${id}`)) return false }
   else if (a.itemType && a.itemType !== typeOf(entry)) return false
   return test(injectPredicate(a.predicate, injection), optionsFor(actor, book, entry, state)) === true
 }
@@ -83,6 +83,7 @@ export function altered(actor, book, entry, state = []) {
     if (a.property === 'name') copy.name = optionLabel(value)
     else if (a.property === 'description') copy.added = [...(copy.added || []), ...texts(value).map((v) => ({ text: v.text, from: a.inst.entry.name }))]
     else PROPERTIES[a.property](copy.system, value, a.mode)
+    book.options.delete(copy) // the next alteration asks what this one made of it
     if (!copy.altered.includes(a.inst.entry.name)) copy.altered.push(a.inst.entry.name)
   }
   return copy || entry

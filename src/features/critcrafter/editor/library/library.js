@@ -1,11 +1,12 @@
 // #695: the character library and the save model from the lifecycle decision (#694). A character is kept in this browser or in the
 // cloud: two stores with one interface (storage/characterStore.js, storage/cloudStore.js), picked by the row's `where`.
-import { reactive, computed } from 'vue'
+import { reactive, computed, watch } from 'vue'
 import { copyOf } from '../../engine/index.js'
 import { browserStore, characterStore, StorageError } from '../storage/characterStore.js'
 import { copyTable } from '../storage/copyTable.js'
+import { moveCharacter, finishMoves, unsettled } from '../storage/moveCharacter.js'
 import { viewPath } from './paths.js'
-import { storedFolders, storeFolders, devSamples } from './local.js'
+import { storedFolders, storeFolders, storedCloudRows, storeCloudRows } from './local.js'
 
 const uid = () => crypto.randomUUID()
 let browser = browserStore
@@ -15,21 +16,23 @@ const noCloud = characterStore(async () => { throw new StorageError('cloud') })
 const storeFor = (where) => (where === 'cloud' ? cloud || noCloud : browser)
 const storeOf = (id) => storeFor(lib.chars.find((c) => c.id === id)?.where)
 /** For tests: other places to keep characters. */
-export function useStore(forBrowser, forCloud = null) { browser = forBrowser; cloud = forCloud; owner = ''; open = null; running = null; held = null; asked = false; away.clear() }
+export function useStore(forBrowser, forCloud = null) { browser = forBrowser; cloud = forCloud; owner = ''; open = null; running = null; held = null; asked = false; away.clear(); moving.clear() }
 
-/** The cloud that can be read now (null: signed out, or not confirmed), and whose it is. Lists what is in it. */
-export async function useCloud(store, uid) {
+/** Who is signed in (null: nobody), and their cloud (null too until the email is confirmed). Lists what is in it. */
+export async function useCloud(store, uid = null) {
   cloud = store
-  if (!store) { lib.cloudReady = true; return }
-  if (uid !== owner) {
+  if (uid && uid !== owner) {
     // Another account's: they go, except those that are open with something to lose.
     const gone = owner ? lib.chars.filter((c) => c.where === 'cloud' && !c.preset && !lib.unsaved.includes(c.id) && !(c.id === lib.openId && lib.dirty)) : []
     for (const c of gone) closeNow(c.id)
     if (gone.some((c) => c.id === lib.openId)) { lib.openId = null; nav.home({ deleted: true }) }
     lib.chars = lib.chars.filter((c) => !gone.includes(c))
     owner = uid
-    lib.cloudReady = false
+    lib.cloudReady = !store
   }
+  // Signed out: cloud characters in other tabs close, unless there is something to lose. The one on screen: useOpenCharacter.js.
+  if (!uid) for (const t of [...lib.openTabs]) if (t !== lib.openId && !lib.unsaved.includes(t) && entryOf(t)?.where === 'cloud') closeNow(t)
+  if (!store) { lib.cloudReady = true; return }
   try { await refreshCloud() } finally { if (store === cloud) lib.cloudReady = true }
 }
 export const newShareKey = () => Math.random().toString(16).slice(2, 10)
@@ -74,7 +77,12 @@ export const visible = computed(() => lib.chars)
 /** The open character can't be changed: it was saved by newer rules (release/release.js). */
 const frozen = () => !!lib.locks[lib.openId]
 export const locked = (c) => c.where === 'cloud' && !lib.signedIn
-export const folders = computed(() => [...new Set([...visible.value.map((c) => c.folder).filter(Boolean), ...lib.extraFolders])].sort())
+// Folders with the same name are one folder, case ignored: two computers may each have made it (#695).
+export const sameFolder = (a, b) => a.toLowerCase() === b.toLowerCase()
+export const folders = computed(() => {
+  const names = [...visible.value.map((c) => c.folder).filter(Boolean), ...lib.extraFolders]
+  return names.filter((n, i) => names.findIndex((m) => sameFolder(m, n)) === i).sort()
+})
 export const whereLabel = (w) => (w === 'cloud' ? 'Cloud' : 'This browser')
 export const whereIcon = (w) => (w === 'cloud' ? 'cloud' : 'computer')
 export const classLine = (c) => (c.cls ? `${c.cls} ${c.level}` : `Level ${c.level}`)
@@ -94,7 +102,7 @@ export function rel(t) {
 
 export const listed = computed(() => {
   const v = lib.view; const q = v.search.trim().toLowerCase()
-  let xs = visible.value.filter((c) => (v.folder === '*' || c.folder === v.folder) && (v.where === '*' || c.where === v.where) &&
+  let xs = visible.value.filter((c) => (v.folder === '*' || sameFolder(c.folder, v.folder)) && (v.where === '*' || c.where === v.where) &&
     (!q || [c.name, c.cls, c.ancestry, c.heritage, c.folder].join(' ').toLowerCase().includes(q)))
   const by = { edited: (a, b) => b.edited - a.edited, name: (a, b) => a.name.localeCompare(b.name), level: (a, b) => b.level - a.level || a.name.localeCompare(b.name), cls: (a, b) => a.cls.localeCompare(b.cls) || a.name.localeCompare(b.name) }
   return [...xs].sort(by[v.sort])
@@ -135,7 +143,11 @@ export async function refresh() {
 async function refreshCloud() {
   const from = cloud
   if (!from) return
-  const had = rowIds()
+  let had = rowIds()
+  if (await finishMoves({ browser, cloud: from, owner, skip: (id) => moving.has(id) })) {
+    try { takeList('browser', await browser.list(), had) } catch (error) { console.error(error) }
+    had = rowIds()
+  }
   let stored
   try { stored = await from.list() } catch (error) { console.error(error); nav.notify(`Couldn't list your cloud characters. ${storageText(error)}`, 'info'); return }
   if (from === cloud) takeList('cloud', stored, had)
@@ -145,42 +157,58 @@ const rowIds = () => new Set(lib.chars.map((c) => c.id))
 function takeList(where, stored, had) {
   const ids = new Set(stored.map((e) => e.id))
   // Another tab may have deleted some. Toys, and the character that is open here, stay.
-  const gone = lib.chars.filter((c) => c.where === where && had.has(c.id) && !ids.has(c.id) && !c.preset && c.id !== lib.openId && !lib.unsaved.includes(c.id))
+  const gone = lib.chars.filter((c) => c.where === where && had.has(c.id) && !ids.has(c.id) && !c.preset && c.id !== lib.openId && !lib.unsaved.includes(c.id) && !moving.has(c.id))
   for (const c of gone) closeNow(c.id)
   lib.chars = lib.chars.filter((c) => !gone.includes(c))
   for (const e of stored) {
+    if (moving.has(e.id)) continue
     const c = lib.chars.find((x) => x.id === e.id)
-    if (c) Object.assign(c, told(e), { where })
     // The viewer link is still a toy (#754).
+    if (c) Object.assign(c, told(e), { where, shareKey: where === 'cloud' ? c.shareKey || newShareKey() : null })
     else lib.chars.push(entry({ ...told(e), where, shareKey: where === 'cloud' ? newShareKey() : null }))
   }
 }
+/**
+ * Keep the cloud rows' summaries in this browser, and list the kept ones: signed out they stay in the Library, greyed (#694).
+ * Returns the function that stops keeping them.
+ */
+export function startSummaries() {
+  if (!owner && !lib.ready && !lib.chars.length) {
+    const kept = storedCloudRows()
+    owner = kept.uid
+    lib.chars = kept.rows.map((row) => entry({ ...row, where: 'cloud' }))
+  }
+  const rows = () => JSON.stringify(lib.chars.filter((c) => c.where === 'cloud' && !c.preset).map(({ id, name, cls, level, ancestry, heritage, edited, folder }) => ({ id, name, cls, level, ancestry, heritage, edited, folder })))
+  return watch(rows, (now) => { if (owner) storeCloudRows(owner, JSON.parse(now)) })
+}
 /** Started by the editor root. */
 export function startLibrary() {
-  if (!lib.ready) {
-    lib.extraFolders = storedFolders()
-    lib.chars = devSamples().map(entry)
-  }
+  if (!lib.ready) lib.extraFolders = storedFolders()
+  const stopSummaries = startSummaries()
   refresh()
   const onShow = () => { if (document.visibilityState === 'visible') refresh() }
   document.addEventListener('visibilitychange', onShow)
   // Never removed: unsaved tabs are kept while the user is on another page of the site.
   globalThis.window?.addEventListener('beforeunload', warnUnsaved)
-  return () => document.removeEventListener('visibilitychange', onShow)
+  return () => { stopSummaries(); document.removeEventListener('visibilitychange', onShow) }
 }
 const warnUnsaved = (e) => { if (lib.dirty || lib.unsaved.length) { e.preventDefault(); e.returnValue = '' } }
 
 /* ---------- tabs: each keeps its character, its undo and its unsaved changes while another is on screen ---------- */
 let held = null // the tab whose character the editor's store holds
-const away = new Map() // tab id → { memo, revision, dirty, saveFailed }
+// tab id → { memo, revision, dirty, saveFailed, pending, saved }. `pending`: what a save of the unsaved changes would write, so
+// that it can be made without showing the tab (saveAway). `saved`: what such a save wrote, to tell the editor when it is back.
+const away = new Map()
 /** The store now holds the character of this tab. */
 export function hold(id) { held = id }
 /** Put away what is on screen, before `next` (nothing, for the Library) takes its place. */
 export function shelve(next) {
   if (!held || held === next) return
   const id = held
+  const row = entryOf(id)
+  const pending = lib.dirty && row && !isDraft(id) && !row.preset && !lib.locks[id] && !unfinished.value ? nav.write({ id, now: new Date().toISOString() }) : null
   held = null
-  away.set(id, { memo: nav.keep(), revision: revision(id), dirty: lib.dirty, saveFailed: lib.saveFailed })
+  away.set(id, { memo: nav.keep(), revision: revision(id), dirty: lib.dirty, saveFailed: lib.saveFailed, pending })
   if (lib.dirty) lib.unsaved.push(id)
   Object.assign(lib, { dirty: false, saveFailed: '' })
 }
@@ -197,11 +225,43 @@ export async function unshelve(id) {
   return () => {
     forget(id)
     nav.resume(was.memo)
+    if (was.saved) nav.saved(was.saved)
     held = id
     open = was.revision ? { id, revision: was.revision } : null
     Object.assign(lib, { dirty: was.dirty, saveFailed: was.saveFailed })
     if (lib.closing === id) { lib.closing = null; closeTab(id) }
   }
+}
+/** Has a tab that isn't on screen something a save would write? */
+export const canSaveAway = (id) => !!away.get(id)?.pending
+/** Save the unsaved changes of a tab that isn't on screen. Resolves to whether they are stored; if not, the tab keeps them. */
+export async function saveAway(id) {
+  while (running) await running
+  const was = away.get(id)
+  const c = entryOf(id)
+  if (!was?.pending || !c) return false
+  nav.checkRelease()
+  return during(async () => {
+    try {
+      const e = await storeFor(c.where).save({ ...was.pending, meta: { folder: c.folder, autosave: c.autosave } }, { expected: was.revision })
+      Object.assign(c, told(e))
+      Object.assign(was, { revision: e.revision, dirty: false, saveFailed: '', saved: was.pending.document, pending: null })
+      lib.unsaved = lib.unsaved.filter((t) => t !== id)
+      return true
+    } catch (error) {
+      console.error(error)
+      // A conflict is for the user to settle, when the tab is next saved: no retry.
+      was.saveFailed = error.code === 'conflict' ? '' : error.code || 'unavailable'
+      return false
+    }
+  })
+}
+/** #697: make the cloud saves that failed for want of an answer. Called on reconnecting, and every so often after. */
+export async function retryFailed() {
+  if (!cloud || running) return
+  if (unsettled(owner)) await refresh()
+  if (lib.saveFailed === 'cloud' && current.value?.where === 'cloud' && !lib.dlg && !unfinished.value) await save()
+  for (const [id, was] of [...away]) if (was.saveFailed === 'cloud' && entryOf(id)?.where === 'cloud') await saveAway(id)
 }
 /** Drop what a tab keeps: it is closing, or its character is being replaced. */
 export function forget(id) {
@@ -335,8 +395,8 @@ async function saveOnce(c, force) {
       nav.notify(`Not saved. “${c.name}” was saved with newer rules. Reload to open it.`, 'info')
       return false
     }
-    // #697: a cloud save with no connection spins, then fails; the changes stay unsaved in the tab.
-    if (c.where === 'cloud' && nav.cloudDown()) { await new Promise((r) => setTimeout(r, 900)); throw Object.assign(new Error('The cloud is out of reach'), { code: 'cloud' }) }
+    // #697: with no connection, don't wait for Firestore to give up. The changes stay unsaved in the tab.
+    if (c.where === 'cloud' && nav.cloudDown()) throw new StorageError('cloud')
     const e = await storeFor(c.where).save({ ...written, meta: { folder: c.folder, autosave: c.autosave } }, { expected: force ? undefined : revision(c.id) })
     Object.assign(c, told(e), { preset: null, file: null })
     if (current.value !== c) return true
@@ -467,17 +527,51 @@ async function duplicate(src) {
   nav.notify(`Duplicated as “${c.name}”`)
 }
 
-export function move(id, where, o = {}) {
+const moving = new Set() // ids on their way between the two places: a list taken meanwhile says nothing about them
+/**
+ * Move a character between this browser and the cloud, with its table state. Resolves to whether it moved; if not, the user
+ * has been told and it is where it was.
+ */
+export async function move(id, where, o = {}) {
   const c = lib.chars.find((x) => x.id === id)
-  if (!c) return false
+  if (!c || c.where === where || moving.has(id)) return false
   if (!nav.cloudGate(() => move(id, where), `Sign in to move “${c.name}” to the cloud.`)) return false
-  // #753 moves a stored character. Only a toy one can change places until then.
-  if (!c.preset) { nav.notify("Moving a character between this browser and the cloud isn't available yet. Nothing was changed.", 'info'); return false }
-  c.where = where
-  c.shareKey = where === 'cloud' ? newShareKey() : null
-  if (where === 'browser') askStorage()
-  if (!o.quiet) nav.notify(where === 'cloud' ? `Moved “${c.name}” to the cloud` : `Moved “${c.name}” to this browser. Its viewer link no longer works.`)
-  return true
+  const arrived = () => {
+    if (where === 'browser') askStorage()
+    if (!o.quiet) nav.notify(where === 'cloud' ? `Moved “${c.name}” to the cloud` : `Moved “${c.name}” to this browser. Its viewer link no longer works.`)
+    return true
+  }
+  // A toy character (an import) isn't stored yet, so only its row changes place.
+  if (c.preset) { Object.assign(c, { where, shareKey: where === 'cloud' ? newShareKey() : null }); return arrived() }
+  moving.add(id)
+  try {
+    // Saves wait, and then go to the new place.
+    while (running) await running
+    return await during(async () => {
+      const from = c.where
+      const { folder, autosave } = c
+      try {
+        const { entry: e, was } = await moveCharacter(id, { from, to: where, source: storeFor(from), target: storeFor(where), owner })
+        Object.assign(c, { where, shareKey: where === 'cloud' ? newShareKey() : null })
+        // A tab that had it as it was stored goes on from the new copy, unsaved changes and all.
+        if (open?.id === id && open.revision === was) open.revision = e.revision
+        const tab = away.get(id)
+        if (tab?.revision === was) Object.assign(tab, { revision: e.revision, saveFailed: '' })
+        if (lib.openId === id) lib.saveFailed = ''
+        // What changed while it was on its way.
+        if (c.folder !== folder || c.autosave !== autosave) await storeFor(where).setMeta(id, { folder: c.folder, autosave: c.autosave })
+        if (held === id) keepPlay()
+        return arrived()
+      } catch (error) {
+        console.error(error)
+        const why = error.code === 'conflict' ? 'It changed somewhere else.' : error.code === 'gone' ? 'It was deleted somewhere else.' : storageText(error)
+        nav.notify(error.unsure ? `Couldn't tell whether “${c.name}” moved. It is settled when the cloud answers.` : `“${c.name}” wasn't moved. ${why}`, 'info')
+        return false
+      }
+    })
+  } finally {
+    moving.delete(id)
+  }
 }
 
 /** `id`: one tab or row id, or several. */
@@ -491,27 +585,36 @@ export function setFolder(id, folder) {
 function keepFolders(names) { lib.extraFolders = names; storeFolders(names) }
 
 /* ---------- folders (one level, as in Pathbuilder) ---------- */
-export const folderTaken = (name, except) => !!name && name !== except && folders.value.some((f) => f.toLowerCase() === name.toLowerCase())
+export const folderTaken = (name, except) => !!name && !(except && sameFolder(name, except)) && folders.value.some((f) => sameFolder(f, name))
 export function createFolder(name) {
   name = name.trim(); if (!name || folderTaken(name)) return false
   keepFolders([...lib.extraFolders, name]); lib.dlg = null; return true
 }
+// Signed out, cloud characters can't be changed: they stay in the folder they are in.
+const inFolder = (name) => lib.chars.filter((c) => sameFolder(c.folder, name))
+const staying = (name) => (inFolder(name).some(locked) ? ` Cloud characters stay in “${name}” until you sign in.` : '')
 export function renameFolder(old, name) {
   name = name.trim(); if (!name || folderTaken(name, old)) return false
-  for (const c of lib.chars) if (c.folder === old) setMeta(c, { folder: name })
-  for (const d of Object.values(lib.drafts)) if (d.folder === old) d.folder = name
-  keepFolders(lib.extraFolders.map((f) => (f === old ? name : f)))
-  if (lib.view.folder === old) lib.view.folder = name
-  lib.dlg = null; return true
+  const left = staying(old)
+  for (const c of inFolder(old)) if (!locked(c)) setMeta(c, { folder: name })
+  for (const d of Object.values(lib.drafts)) if (sameFolder(d.folder, old)) d.folder = name
+  keepFolders([...lib.extraFolders.filter((f) => !sameFolder(f, old)), name])
+  if (sameFolder(lib.view.folder, old)) lib.view.folder = name
+  lib.dlg = null
+  if (left) nav.notify(`Renamed the folder to “${name}”.${left}`, 'info')
+  return true
 }
 // Deleting a folder never deletes characters: they move to No folder.
 export function deleteFolder(name) {
-  const n = lib.chars.filter((c) => c.folder === name).length
-  for (const c of lib.chars) if (c.folder === name) setMeta(c, { folder: '' })
-  keepFolders(lib.extraFolders.filter((f) => f !== name))
-  if (lib.view.folder === name) lib.view.folder = '*'
+  const left = staying(name)
+  const xs = inFolder(name).filter((c) => !locked(c))
+  const n = xs.length
+  for (const c of xs) setMeta(c, { folder: '' })
+  keepFolders(lib.extraFolders.filter((f) => !sameFolder(f, name)))
+  if (sameFolder(lib.view.folder, name)) lib.view.folder = '*'
   lib.dlg = null
-  nav.notify(n ? `Deleted the folder “${name}”; its ${n} character${n === 1 ? '' : 's'} moved to No folder` : `Deleted the folder “${name}”`)
+  const said = n ? `Deleted the folder “${name}”; its ${n} character${n === 1 ? '' : 's'} moved to No folder` : `Deleted the folder “${name}”`
+  nav.notify(left ? `${n ? `Moved ${n} to No folder.` : ''}${left}`.trim() : said, left ? 'info' : undefined)
 }
 
 /** `id`: one tab or row id, or several. */

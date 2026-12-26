@@ -9,7 +9,7 @@ export const playHp = ({ who, max = maxHp() } = {}) => view.value?.hp({ who, max
 export const curHp = () => playHp().current
 export const tempHp = () => playHp().temp
 /** `mode` 'damage', 'heal' or 'temp': see the engine's hp action. */
-export const changeHp = (mode, amount, { who, max = maxHp(), label } = {}) => apply({ type: 'hp', mode, amount, who, max, label })
+export const changeHp = (mode, amount, { who, max = maxHp(), label, via, kinds } = {}) => apply({ type: 'hp', mode, amount, who, max, label, via, kinds })
 
 export const RESTS = [
   { kind: 'refocus', label: 'Refocus', icon: 'self_improvement' },

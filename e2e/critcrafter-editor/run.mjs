@@ -111,7 +111,7 @@ async function inner(files) {
     console.log(`App ${env.E2E_APP_URL}, Auth emulator ${auth}, Firestore emulator ${firestore}`)
     // One file at a time: they share the emulators.
     const tests = files.length ? files : [join(HERE, '*.test.mjs')]
-    return await exit(spawn(process.execPath, ['--test', '--test-concurrency=1', ...tests], { env, stdio: 'inherit' }))
+    return await exit(spawn(process.execPath, ['--test', '--test-concurrency=1', '--test-timeout=120000', ...tests], { env, stdio: 'inherit' }))
   } finally {
     app.stop()
   }

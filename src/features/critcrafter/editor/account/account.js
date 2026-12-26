@@ -1,5 +1,5 @@
 // #697, #751: who is signed in, and what waits for a sign-in. Sign-in is the site's shared one (features/account-owner), so
-// signing in or out here does the same in Time Tracker and Game Manager. Being offline is still a toy (`acct.net`, #753).
+// signing in or out here does the same in Time Tracker and Game Manager.
 import { reactive, computed, watch } from 'vue'
 import {
   createAccountWithEmailPassword, getPortfolioAuth, isAccountOwnerUser, isPortfolioFirebaseConfigured, refreshAccountOwner, sendConfirmationEmail,
@@ -9,13 +9,13 @@ import { getPortfolioFirestore } from '../../../account-owner/firebase/firestore
 import { cloudStore, CAP } from '../storage/cloudStore.js'
 import { signInMessage } from '../../../account-owner/signInMessages.js'
 import { state } from '../store/index.js'
-import { lib, nav, save, current, move, erase, useCloud } from '../library/library.js'
+import { lib, nav, save, current, move, erase, useCloud, saveAway, canSaveAway, closeNow, entryOf, unfinished, retryFailed } from '../library/library.js'
 
 export { CAP }
 export const acct = reactive({
   ready: false, // whether we know yet if someone is signed in
   user: null, // { uid, email, name, provider: google | password, verified }
-  net: 'ok', // ok | offline | error
+  net: 'ok', // ok | offline: what the browser says of the connection
   open: false, // the sign-in dialog
   settings: false, // the Account dialog
   why: '', // the line over the sign-in form: what the user was doing
@@ -35,13 +35,13 @@ function setUser(u) {
   if (acct.user && !known) { acct.dlg = null; acct.settings = false; acct.then = null }
   acct.user = known ? { uid: u.uid, email: u.email || '', name: u.displayName || '', provider: u.providerData.some((p) => p.providerId === 'google.com') ? 'google' : 'password', verified: u.emailVerified } : null
   lib.signedIn = known
-  openCloud(acct.user?.verified ? acct.user.uid : null)
+  openCloud(acct.user?.uid ?? null, !!acct.user?.verified)
 }
 let cloudOf = null // whose cloud is open
-function openCloud(uid) {
-  if (uid && uid === cloudOf) return
-  cloudOf = uid
-  const db = uid && getPortfolioFirestore()
+function openCloud(uid, verified) {
+  if (uid && verified && uid === cloudOf) return
+  const db = uid && verified && getPortfolioFirestore()
+  cloudOf = db ? uid : null
   useCloud(db ? cloudStore(db, uid, { renew: () => getPortfolioAuth().currentUser?.getIdToken(true) }) : null, uid)
 }
 /** Follow the shared session: this tab, another tab, or another project on the site. Started by the editor root. */
@@ -86,13 +86,33 @@ export async function verified() {
   acct.dlg = null; nav.notify('Email confirmed'); goOn()
 }
 
-export function askSignOut() { if (lib.dirty && current.value?.where === 'cloud') acct.dlg = { kind: 'signout' }; else signOut() }
+/** The tabs with changes that aren't in the cloud, the one on screen first. */
+export const unsavedCloud = () => [
+  ...(lib.dirty && current.value?.where === 'cloud' ? [lib.openId] : []),
+  ...lib.unsaved.filter((id) => entryOf(id)?.where === 'cloud'),
+]
+/** Can all of them be saved? An unfinished import can't. */
+export const canSaveAll = () => unsavedCloud().every((id) => (id === lib.openId ? !unfinished.value : canSaveAway(id)))
+export function askSignOut() { if (unsavedCloud().length) acct.dlg = { kind: 'signout' }; else signOut() }
+/** Save every unsaved cloud tab, then sign out. If one can't be saved, stay signed in and say which. */
+export async function saveAllAndSignOut() {
+  acct.dlg = null
+  for (const id of unsavedCloud()) {
+    // A save of the one on screen that fails shows why itself (the save button, the conflict dialog).
+    if (id === lib.openId) { if (!await save()) return }
+    else if (!await saveAway(id)) { nav.notify(`Still signed in: “${entryOf(id).name}” couldn't be saved. Open it and save it.`, 'info'); return }
+  }
+  await signOut()
+}
 export async function signOut() {
   acct.settings = false; acct.open = false; acct.dlg = null; acct.then = null
   const { dirty } = lib
   lib.dirty = false // first: an open cloud character closes as soon as the session ends, unless it has unsaved changes
   try { await signOutAccountOwner() } catch { lib.dirty = dirty; nav.notify("Couldn't sign out. Try again.", 'info'); return }
-  lib.saveFailed = ''; setUser(null)
+  lib.saveFailed = ''
+  // What wasn't saved in another tab is given up. (The one on screen: useOpenCharacter.js closes it.)
+  for (const t of [...lib.openTabs]) if (t !== lib.openId && entryOf(t)?.where === 'cloud') closeNow(t)
+  setUser(null)
 }
 /** How many were deleted; 0 when they couldn't be. */
 export async function deleteCloudChars() {
@@ -100,13 +120,13 @@ export async function deleteCloudChars() {
   acct.dlg = null
   return await erase(gone) ? gone.length : 0
 }
-export function moveMany(ids) {
-  const go = () => {
-    const moved = ids.filter((id) => move(id, 'cloud', { quiet: true })).length
-    acct.dlg = null
-    if (moved) nav.notify(`Moved ${moved} character${moved === 1 ? '' : 's'} to the cloud`)
-  }
-  if (nav.cloudGate(go)) go()
+/** Move several characters, one at a time. What doesn't move says why. */
+export async function moveMany(ids, where = 'cloud') {
+  if (!nav.cloudGate(() => moveMany(ids, where), where === 'cloud' ? undefined : 'Sign in to move characters.')) return
+  acct.dlg = null
+  let n = 0
+  for (const id of ids) if (await move(id, where, { quiet: true })) n++
+  if (n) nav.notify(`Moved ${n} character${n === 1 ? '' : 's'} to ${where === 'cloud' ? 'the cloud' : `this browser. ${n === 1 ? 'Its viewer link no longer works' : 'Their viewer links no longer work'}.`}`)
 }
 function whenReady(fn) { const stop = watch(() => acct.ready, (r) => { if (r) { stop(); fn() } }) }
 // Every cloud action passes here: sign in first, confirm the email first, and a connection. True means go ahead.
@@ -119,7 +139,24 @@ nav.cloudGate = (then, why = 'Sign in to use the cloud.') => {
 }
 nav.askSignIn = () => askSignIn()
 nav.cloudDown = () => acct.net !== 'ok'
-// Back online: a save that failed goes through by itself. Started by the editor root.
-export const startSaveRetry = () => watch(() => acct.net, (n) => { if (n === 'ok' && lib.saveFailed) save() })
+const RETRY_EVERY = 15000 // a cloud that didn't answer, with the connection up
+/**
+ * Follow the browser's connection; a cloud save that failed goes through by itself once it can. Started by the editor root,
+ * returns the function that stops.
+ */
+export function startSaveRetry({ every = RETRY_EVERY } = {}) {
+  const follow = () => { acct.net = globalThis.navigator?.onLine === false ? 'offline' : 'ok' }
+  follow()
+  globalThis.window?.addEventListener('online', follow)
+  globalThis.window?.addEventListener('offline', follow)
+  const stop = watch(() => acct.net, (n) => { if (n === 'ok') retryFailed() })
+  const timer = setInterval(() => { if (acct.net === 'ok') retryFailed() }, every)
+  return () => {
+    stop()
+    clearInterval(timer)
+    globalThis.window?.removeEventListener('online', follow)
+    globalThis.window?.removeEventListener('offline', follow)
+  }
+}
 export const optionsNote = computed(() => (acct.user ? 'For you, on every character and every device you sign in on.' : 'For you, on every character in this browser. Sign in to have them on every device.'))
 export const options = state.options

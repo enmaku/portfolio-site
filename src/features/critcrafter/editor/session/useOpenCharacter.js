@@ -77,7 +77,10 @@ export function useOpenCharacter() {
     const e = entryOf(routeId.value)
     loaded.value = false
     const id = routeId.value
-    if (!e || !rules.ready.value) return
+    // A cloud row kept from last time is listed before its cloud can be read.
+    if (!e || !rules.ready.value || (e.where === 'cloud' && !e.preset && !lib.cloudReady)) return
+    // Signed out there is nothing to read: the watcher below closes it and asks for a sign-in.
+    if (locked(e) && !e.preset && !lib.unsaved.includes(id)) return
     let back = null
     try { back = await unshelve(id) } catch (error) { if (mine === turn) cantOpen(e, error); return }
     if (mine !== turn) return // another character was opened meanwhile

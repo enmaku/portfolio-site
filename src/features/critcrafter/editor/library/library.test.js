@@ -11,7 +11,7 @@ import { applyHp, setCond } from '../conditions/condActions.js'
 import { sp } from '../spells/spells.js'
 import { characterStore, STORES, StorageError } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
-import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, openedToy, addEntry, openChar, goHome, closeTab, shelve, hold, unshelve, isDraft } from './library.js'
+import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, shelve, hold, unshelve, isDraft } from './library.js'
 
 let store, said
 before(async () => {
@@ -195,8 +195,6 @@ test('duplicate, folders, and delete change what is stored', async () => {
   assert.equal(lib.openId, null)
   assert.deepEqual((await store.list()).map((e) => e.id), [copy.id])
   assert.deepEqual(lib.chars.map((c) => c.id), [copy.id])
-  move(copy.id, 'cloud')
-  assert.deepEqual([(await store.list()).length, lib.chars[0].where], [1, 'browser'], 'a stored character stays where it is until moving is built (#753)')
 })
 
 test('the list follows other tabs, and keeps the character that is open here', async () => {
@@ -391,6 +389,164 @@ test('signing in as someone else drops the other account\'s characters from the 
   assert.deepEqual(lib.chars.map((c) => c.name), ['Brakka'], 'signed out it stays, greyed')
   await useCloud(characterStore(memoryDatabase(STORES)), 'bob')
   assert.deepEqual([lib.chars, lib.openTabs], [[], []])
+})
+
+/* ---------- #753: moving, failed saves, signed out ---------- */
+const tick = () => new Promise((r) => setTimeout(r, 5))
+/** A cloud that can be made to stop answering. */
+function flakyCloud() {
+  const inner = characterStore(memoryDatabase(STORES))
+  const net = { down: false }
+  const cloud = Object.fromEntries(Object.entries(inner).map(([k, f]) => [k, async (...a) => { if (net.down) throw new StorageError('cloud'); return f(...a) }]))
+  return { inner, cloud, net }
+}
+async function signedIn() {
+  const c = flakyCloud()
+  useStore(store, c.cloud)
+  lib.signedIn = true
+  await useCloud(c.cloud, 'ann')
+  return c
+}
+const gate = () => { nav.cloudGate = () => true }
+
+test('characters move between this browser and the cloud with their table state, and are never in both', async () => {
+  gate()
+  const { inner } = await signedIn()
+  const id = await played()
+  const hp = curHp()
+  assert.equal(await move(id, 'cloud'), true)
+  assert.deepEqual([await store.list(), (await inner.list()).map((e) => e.id), lib.chars.map((c) => c.where)], [[], [id], ['cloud']])
+  assert.equal((await inner.load(id)).table.play.hp.damage, 4)
+  // The open tab goes on with it, without a conflict.
+  setModifier('ac', 2, 'AC')
+  assert.equal(await save(), true)
+  assert.equal(lib.dlg, null)
+  assert.equal(await move(id, 'browser'), true)
+  assert.deepEqual([(await store.list()).map((e) => e.id), await inner.list(), lib.chars.map((c) => c.where), curHp()], [[id], [], ['browser'], hp])
+})
+
+test('a tab with unsaved changes moves too, and saves them to the new place', async () => {
+  gate()
+  const { inner } = await signedIn()
+  const id = await fighter()
+  setAutosave(lib.chars[0], false)
+  setModifier('ac', 2, 'AC'); markChanged()
+  goHome()
+  await move(id, 'cloud')
+  await show(id)
+  assert.equal(lib.dirty, true)
+  assert.equal(await save(), true)
+  assert.deepEqual((await inner.load(id)).document.choices.modifiers.map((m) => m.amount), [2])
+})
+
+test('a move that fails says so and changes nothing', async () => {
+  gate()
+  const { net } = await signedIn()
+  const id = await fighter()
+  net.down = true
+  assert.equal(await move(id, 'cloud'), false)
+  // Whether it arrived can't be asked, so that isn't claimed either.
+  assert.match(said.at(-1), /Couldn't tell whether “Brakka” moved/)
+  assert.deepEqual([(await store.list()).length, lib.chars[0].where], [1, 'browser'])
+})
+
+test('a move to a full account says why', async () => {
+  gate()
+  const { cloud } = flakyCloud()
+  useStore(store, { ...cloud, save: async () => { throw new StorageError('limit') } })
+  const id = await fighter()
+  assert.equal(await move(id, 'cloud'), false)
+  assert.match(said.at(-1), /“Brakka” wasn't moved. Your account holds 100/)
+  assert.deepEqual([(await store.list()).length, lib.chars[0].where], [1, 'browser'])
+})
+
+test('a failed cloud save is made again, on screen or in another tab, once the cloud answers', async () => {
+  const { inner, net } = await signedIn()
+  const amountsIn = async (id) => (await inner.load(id)).document.choices.modifiers.map((m) => m.amount)
+  const a = await fighter()
+  await move(a, 'cloud')
+  net.down = true
+  setModifier('ac', 2, 'AC'); markChanged()
+  await tick()
+  assert.deepEqual([lib.saveFailed, lib.dirty], ['cloud', true])
+  net.down = false
+  await retryFailed()
+  assert.deepEqual([lib.saveFailed, lib.dirty, await amountsIn(a)], ['', false, [2]])
+
+  net.down = true
+  setModifier('ac', 3, 'AC'); markChanged()
+  await tick()
+  goHome()
+  await retryFailed()
+  assert.deepEqual(lib.unsaved, [a], 'still down: the tab keeps them')
+  net.down = false
+  await retryFailed()
+  assert.deepEqual([lib.unsaved, await amountsIn(a)], [[], [3]])
+  await show(a)
+  assert.deepEqual([amounts(), lib.dirty], [[3], false])
+  undo()
+  assert.deepEqual(amounts(), [2], 'the tab kept its undo')
+  assert.equal(await save(), true)
+})
+
+test('a retry that finds the character changed elsewhere leaves the choice to the user', async () => {
+  const { inner, net } = await signedIn()
+  const a = await fighter()
+  await move(a, 'cloud')
+  net.down = true
+  setModifier('ac', 2, 'AC'); markChanged()
+  await tick()
+  goHome()
+  const { document } = await inner.load(a)
+  await inner.save({ document: { ...document, meta: { ...document.meta, name: 'Theirs' } } })
+  net.down = false
+  await retryFailed()
+  assert.deepEqual([lib.unsaved, await saveAway(a), (await inner.load(a)).document.meta.name], [[a], false, 'Theirs'])
+  await show(a)
+  assert.equal(await save(), false)
+  assert.equal(lib.dlg.kind, 'conflict')
+})
+
+test('cloud rows are kept as summaries, and listed again signed out', async (t) => {
+  const kept = new Map()
+  globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) }
+  t.after(() => { delete globalThis.localStorage })
+  await signedIn()
+  let stop = startSummaries()
+  const id = await fighter()
+  setFolder(id, 'Vaults')
+  await move(id, 'cloud')
+  await tick()
+  stop()
+  const row = JSON.parse(kept.get('critcrafter-cloud-rows'))
+  assert.equal(row.uid, 'ann')
+  assert.deepEqual(Object.keys(row.rows[0]).sort(), ['ancestry', 'cls', 'edited', 'folder', 'heritage', 'id', 'level', 'name'])
+  // A reload, signed out.
+  useStore(store)
+  Object.assign(lib, { chars: [], openTabs: [], openId: null, signedIn: false, ready: false })
+  stop = startSummaries()
+  await useCloud(null)
+  await refresh()
+  assert.deepEqual(lib.chars.map((c) => [c.name, c.cls, c.where, c.folder]), [['Brakka', 'Fighter', 'cloud', 'Vaults']])
+  // Another account: they aren't theirs.
+  await useCloud(characterStore(memoryDatabase(STORES)), 'bob')
+  await tick()
+  stop()
+  assert.deepEqual([lib.chars, JSON.parse(kept.get('critcrafter-cloud-rows'))], [[], { uid: 'bob', rows: [] }])
+})
+
+test('folders with the same name are one, and signed out its cloud characters stay put', async () => {
+  const a = addEntry({ name: 'Here', folder: 'vaults' })
+  const b = addEntry({ name: 'There', folder: 'Vaults', where: 'cloud' })
+  lib.signedIn = false
+  assert.deepEqual(folders.value, ['vaults'])
+  lib.view.folder = 'vaults'
+  assert.equal(listed.value.length, 2)
+  lib.view.folder = '*'
+  a.preset = 'new'
+  renameFolder('vaults', 'Crypts')
+  assert.deepEqual([a.folder, b.folder, folders.value], ['Crypts', 'Vaults', ['Crypts', 'Vaults']])
+  assert.match(said.at(-1), /until you sign in/)
 })
 
 /* ---------- #759: rules updates ---------- */

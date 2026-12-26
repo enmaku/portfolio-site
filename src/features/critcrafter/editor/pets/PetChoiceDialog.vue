@@ -16,17 +16,23 @@ const q = ref('')
 const focus = ref(null)
 const search = ref(null); const list = ref(null)
 usePickerKeys({ search, list })
+const showBad = ref(false)
 watch(row, (r) => {
   if (!r) return
   const p = state.pets[r.pet]
   q.value = ''
-  if (r.kind === 'multi') staged.value = [...(r.key === 'abilities' ? p.abilities : p.resist)]
+  if (r.kind === 'multi') staged.value = [...(r.selected || [])]
   else if (r.kind === 'boosts') staged.value = [...(p.boosts[r.key.slice(7)] || [])]
-  else staged.value = r.kind === 'name' ? p.name : p[r.key] ?? null
+  else staged.value = r.value ?? (r.kind === 'name' || r.kind === 'text' ? '' : null)
   focus.value = r.kind === 'single' ? staged.value : null
   initial = JSON.stringify(staged.value)
 }, { immediate: true })
-const opts = computed(() => (row.value?.options || []).filter((o) => o.name.toLowerCase().includes(q.value.toLowerCase())))
+// Ineligible ones are hidden until "Show ineligible" (site standard); the current answer is always listed.
+const isStaged = (n) => (Array.isArray(staged.value) ? staged.value.includes(n) : staged.value === n)
+// Why an option doesn't fit; `needs` are options that have to be ticked beside it.
+const whyNot = (o) => o.why || (o.needs && !o.needs.every(isStaged) ? o.needsWhy : '')
+const opts = computed(() => (row.value?.options || []).filter((o) => o.name.toLowerCase().includes((q.value || '').toLowerCase()) && (showBad.value || !whyNot(o) || isStaged(o.name))))
+const ineligible = computed(() => (row.value?.options || []).some(whyNot))
 const cur = computed(() => (row.value?.options || []).find((o) => o.name === focus.value))
 const groups = computed(() => [...new Set(opts.value.map((o) => o.group || ''))])
 function toggle(n) {
@@ -40,7 +46,7 @@ function apply() { if (row.value && row.value.kind !== 'info' && JSON.stringify(
 function clear() { setChoice(row.value.pet, row.value.key, row.value.kind === 'multi' || row.value.kind === 'boosts' ? [] : null) }
 const filled = computed(() => {
   const r = row.value
-  if (!r || r.kind === 'info') return true
+  if (!r || r.kind === 'info' || r.optional) return true
   if (JSON.stringify(staged.value) === initial) return r.status !== 'todo'
   return ['multi', 'boosts'].includes(r.kind) ? staged.value.length >= (r.count ?? 4) : !!staged.value
 })
@@ -50,6 +56,7 @@ defineExpose({ filled, apply, clear, canClear: computed(() => !!row.value && !['
   <div v-if="row" class="column no-wrap" style="height:100%">
       <q-card-section v-if="row.source" class="q-py-xs text-caption text-grey-5">From {{ row.source }}<template v-if="row.daily"> · chosen again at each day's preparations, like prepared spells</template></q-card-section>
       <q-card-section v-if="row.kind === 'name'"><q-input v-model="staged" dense outlined autofocus aria-label="Name" :placeholder="petName(row.pet)" @keyup.enter="emit('next')" /><div class="text-caption text-grey-5 q-mt-xs">Pathbuilder glues a companion's name to its kind; the editor keeps the name on its own and exports it the way Pathbuilder does.</div></q-card-section>
+      <q-card-section v-else-if="row.kind === 'text'"><q-input v-model="staged" dense outlined autofocus :aria-label="row.label" :placeholder="row.label" @keyup.enter="emit('next')" /></q-card-section>
       <q-card-section v-else-if="row.kind === 'info'"><div>{{ row.value }}</div><div class="text-grey-5 q-mt-sm">{{ row.text }}</div></q-card-section>
       <q-card-section v-else-if="row.kind === 'boosts'">
         <div class="text-grey-5 q-mb-sm">Choose four different attributes. Each is +1 to the modifier (toy; the half-boost rule above +4 is the engine's job).</div>
@@ -58,6 +65,7 @@ defineExpose({ filled, apply, clear, canClear: computed(() => !!row.value && !['
       </q-card-section>
       <template v-else>
         <div class="row items-center q-px-md q-pb-xs"><div class="col text-caption" :class="row.kind === 'multi' && staged.length < row.count ? 'text-warning' : 'text-grey-5'"><template v-if="row.kind === 'multi'">{{ staged.length }} of {{ row.count }} chosen</template></div>
+          <q-toggle v-if="ineligible" v-model="showBad" dense size="sm" label="Show ineligible" class="q-mr-md text-caption" />
           <q-input ref="search" v-model="q" dense outlined clearable placeholder="Search" aria-label="Search" style="width:220px"><template #prepend><q-icon name="search" /></template></q-input></div>
         <q-separator />
         <div class="row col no-wrap" style="min-height:0">
@@ -67,7 +75,7 @@ defineExpose({ filled, apply, clear, canClear: computed(() => !!row.value && !['
               <q-item v-for="o in opts.filter((x) => (x.group || '') === g)" :key="o.name" clickable v-ripple role="option" :aria-selected="row.kind === 'multi' ? staged.includes(o.name) : staged === o.name" :active="row.kind === 'single' ? staged === o.name : focus === o.name" active-class="bg-primary text-white"
                 @click="row.kind === 'multi' ? toggle(o.name) : (staged = o.name, focus = o.name)">
                 <q-item-section v-if="row.kind === 'multi'" side><q-checkbox :model-value="staged.includes(o.name)" dense tabindex="-1" aria-hidden="true" style="pointer-events:none" /></q-item-section>
-                <q-item-section>{{ o.name }}</q-item-section>
+                <q-item-section>{{ o.name }}<q-item-label v-if="whyNot(o)" caption class="text-warning">{{ whyNot(o) }}</q-item-label></q-item-section>
               </q-item>
             </template>
           </q-list></q-scroll-area>

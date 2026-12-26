@@ -1,0 +1,20 @@
+{
+  "id": "table:prerequisites-exemplar",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder War of Immortals",
+  "source": "Vow of Mortal Defiance, Special; Shield of Stone, Usage",
+  "name": "Prerequisites: exemplar",
+  "rows": [
+    {
+      "text": "no Vow of Mortal Defiance",
+      "predicate": {
+        "not": "feat:vow-of-mortal-defiance"
+      }
+    },
+    {
+      "text": "Mirrored Aegis",
+      "predicate": "feature:mirrored-aegis"
+    }
+  ]
+}
