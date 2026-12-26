@@ -1,6 +1,7 @@
 // Feat slots that an entry gives and Foundry's rules don't (tables/feat-slots-<class>.json). A row is
-//   { from, trait, also?, since?, maxLevel: n | 'half', label?, daily? }: whoever has `from` gets a slot for a class feat with `trait`, of at most
-// `maxLevel` ('half': half the character's level, rounded down). A `daily` one is chosen at daily preparations: it is there at the
+//   { from, trait, also?, not?, only?, since?, maxLevel: n | 'half' | { below: n }, label?, daily? }: whoever has `from` gets a slot for a class feat
+// with `trait` (and `also`, without `not`, one of `only`), of at most `maxLevel` ('half': half the character's level, rounded down;
+// `below`: the level less n). A `daily` one is chosen at daily preparations: it is there at the
 // character's level only (from level `since`), of a feat that has the `also` trait too, and each of its rows of a class is one
 // more slot, in the table's order.
 // A row with `levels` gives no feat slot here: it limits the class's own slots of its `category` at those levels (see feats.js),
@@ -23,6 +24,7 @@ export default function granted(build) {
   }
 }
 
-function slot(build, { trait, also, maxLevel }, spec) {
-  featSlot(build, { category: 'class', trait, also, maxLevel: maxLevel === 'half' ? Math.floor(build.level / 2) : maxLevel, phase: PHASE.feats, ...spec })
+function slot(build, { trait, also, not, only, maxLevel }, spec) {
+  const max = maxLevel === 'half' ? Math.floor(build.level / 2) : maxLevel?.below ? build.level - maxLevel.below : maxLevel
+  featSlot(build, { category: 'class', trait, also, not, only, maxLevel: max, phase: PHASE.feats, ...spec })
 }
