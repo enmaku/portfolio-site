@@ -1,8 +1,8 @@
 {
   "format": "critcrafter-rules-bundle",
   "schemaVersion": 1,
-  "bundle": "25-f56074aa93c3",
-  "version": 25,
+  "bundle": "26-bc7135431dc4",
+  "version": 26,
   "foundry": {
     "repo": "foundryvtt/pf2e",
     "sha": "909e0d084efa09a58c66da24c75f85d2fcc7ced1"
@@ -137,12 +137,12 @@
       "sha256": "3c3d0ead6d99c7ce97be44756eec6f1bdfc2308948bfcc7c002e3bee62bc5250"
     },
     {
-      "path": "orc/classFeature.f8afe99b47020169.json",
+      "path": "orc/classFeature.395a13526a858634.json",
       "license": "ORC",
       "category": "classFeature",
       "entries": 728,
-      "bytes": 1458065,
-      "sha256": "f8afe99b47020169e5015ab52e2a5f587b7f186e5353c313af5cb303ceaeb2e6"
+      "bytes": 1458267,
+      "sha256": "395a13526a858634c7ace8eb926090168fce54305c0809e3bd487d80a8056bcb"
     },
     {
       "path": "orc/condition.a5246911b9c2b38f.json",
@@ -177,12 +177,12 @@
       "sha256": "f201f47677282d3ab324d6e9e13daaecc32780301b4a5d969c2c45d10675a02e"
     },
     {
-      "path": "orc/feat.b152ec0bb4b35e3f.json",
+      "path": "orc/feat.ed98be329b159abd.json",
       "license": "ORC",
       "category": "feat",
       "entries": 3301,
-      "bytes": 3845974,
-      "sha256": "b152ec0bb4b35e3f3216917bbf4518e8a916f4944840be00c46abe1b95a42f91"
+      "bytes": 3849065,
+      "sha256": "ed98be329b159abd75074aa10746cd3fd03cdd9c1027df0fb1f4eae18b2a3264"
     },
     {
       "path": "orc/heritage.b3a48aa63c1413c8.json",
@@ -201,12 +201,12 @@
       "sha256": "1b0bcccca05d0adcc6b483982a9a28fce1216f36f39779439d607bd36c8ad811"
     },
     {
-      "path": "orc/table.9847f320c195c1e2.json",
+      "path": "orc/table.34b21fd50dd3a813.json",
       "license": "ORC",
       "category": "table",
-      "entries": 35,
-      "bytes": 50766,
-      "sha256": "9847f320c195c1e2d129c25c25e66650c6746cb14a953ddd3eed9d9af44b3df0"
+      "entries": 40,
+      "bytes": 83898,
+      "sha256": "34b21fd50dd3a813aaf71143e45d5cde91c1afa5cdad038009db780d1fab9016"
     }
   ]
 }

@@ -13,13 +13,14 @@ const BASIC_ACTIONS = ['Stride', 'Strike', 'Step', 'Interact', 'Seek', 'Raise a 
 const ACTIONS = { action: (e) => String(e.system.actions?.value || 1), reaction: () => 'R', free: () => 'F' }
 const capital = (s) => s[0].toUpperCase() + s.slice(1)
 
-/** Versatile vials, what can be made a day, and how many formulas the class and feats have given: [{ label, value }]. */
-function supplies({ resources, crafting, formulas }) {
+/** Versatile vials, what can be made a day, how many formulas the class and feats have given, and how many runes can be etched: [{ label, value }]. */
+function supplies({ resources, crafting, formulas, repertoire }) {
   const vials = resources['versatile-vials']
   return [
     vials && { label: vials.level ? `Versatile vials (item level ${vials.level})` : 'Versatile vials', value: vials.max },
     ...crafting.filter((c) => c.maxSlots).map((c) => ({ label: `${c.label} items a day`, value: c.maxSlots })),
     formulas && { label: 'Formulas from class and feats', value: formulas },
+    repertoire && { label: 'Maximum etched runes', value: repertoire.etched },
   ].filter(Boolean)
 }
 

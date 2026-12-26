@@ -1,9 +1,12 @@
 <script setup>
-// The character's activities, each opening to its rules text.
+// The character's activities, each opening to its rules text, and a runesmith's runic repertoire.
 import { computed } from 'vue'
 import { engine as e, view } from '../store/index.js'
 import { activities } from '../store/rulesText.js'
+import ReadButton from './ReadButton.vue'
 const list = computed(() => (view.value ? activities(view.value) : []))
+const repertoire = computed(() => view.value?.sheet.repertoire)
+const noteOf = (r) => [r.level ? `Level ${r.level} rune` : null, r.from, r.tattoo ? 'tattooed' : null].filter(Boolean).join(' · ')
 </script>
 <template>
   <div class="cc-label">From your character</div>
@@ -13,5 +16,14 @@ const list = computed(() => (view.value ? activities(view.value) : []))
       <div class="q-px-md q-pb-sm text-grey-4" style="white-space:pre-line">{{ a.text }}</div>
     </q-expansion-item>
   </q-list>
+  <template v-if="repertoire">
+    <div class="cc-label q-mt-sm">Runic repertoire · up to {{ repertoire.etched }} etched</div>
+    <q-list dense separator aria-label="Runic repertoire">
+      <q-item v-for="r in repertoire.runes" :key="r.id" dense>
+        <q-item-section>{{ r.name }}<q-item-label caption>{{ noteOf(r) }}</q-item-label></q-item-section>
+        <q-item-section side><ReadButton :of="r.id" :name="r.name" /></q-item-section>
+      </q-item>
+    </q-list>
+  </template>
   <div class="cc-label q-mt-sm">Basic</div><div class="text-grey-5">{{ e.basic.join(' · ') }}</div>
 </template>

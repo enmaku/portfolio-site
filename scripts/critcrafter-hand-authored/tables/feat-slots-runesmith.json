@@ -1,0 +1,15 @@
+{
+  "id": "table:feat-slots-runesmith",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Impossible Magic",
+  "source": "p. 90, Advanced Rune Magic",
+  "name": "Feat slots: runesmith",
+  "rows": [
+    {
+      "from": "feat:advanced-rune-magic",
+      "trait": "runesmith",
+      "maxLevel": "half"
+    }
+  ]
+}

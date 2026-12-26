@@ -1,7 +1,7 @@
 // What a character has at one level, for prerequisites to ask about: entries, ranks, attributes, traits, senses, Speeds.
 // A prerequisite is checked at its slot's own level, and never against what the pick itself brings.
 //   true or false: "feat:x", "feature:x", "heritage:x", "class:x", "action:x", "self:trait:x", "self:size:med", "sense:scent", "speed:swim",
-//     "language:muan", "divine-font:heal", "eidolon:tradition:occult", "chosen:feat:x:<its choice>"
+//     "language:muan", "divine-font:heal", "eidolon:tradition:occult", "chosen:feat:x:<its choice>", "rune:diacritic"
 //   numbers: "<skill:x | save:x | perception | proficiency:light | weapon | weapon:group:bow | weapon:base:x | spellcasting>:rank", "attribute:str",
 //     "languages", "class-hp", "with-trait:stance", "familiar-abilities", "kinetic-elements",
 //     "sneak-attack-dice", "prepared-tactics"
@@ -15,7 +15,7 @@ import { optionOf } from '../rulebook.js'
 import { plain } from './names.js'
 import { deityOf, deityOptions, weaponsOf } from '../deities.js'
 
-const KNOWN = ['ancestry:', 'heritage:', 'background:', 'class:', 'feat:', 'feature:', 'action:', 'self:', 'sense:', 'speed:', 'language:', 'divine-font:', 'chosen:', 'eidolon:']
+const KNOWN = ['ancestry:', 'heritage:', 'background:', 'class:', 'feat:', 'feature:', 'action:', 'self:', 'sense:', 'speed:', 'language:', 'divine-font:', 'chosen:', 'eidolon:', 'rune:']
 
 class Standing extends Options {
   constructor(list, number, maybe, known) { super(list, number, known); this.maybe = maybe }

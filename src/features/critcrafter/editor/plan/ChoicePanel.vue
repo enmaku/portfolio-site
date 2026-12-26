@@ -1,9 +1,10 @@
 <script setup>
-// #669: the step dialog's panel for the spells, "<feat>: <choice>" and "Name and details" steps.
+// #669: the step dialog's panel for the spells, runes, "<feat>: <choice>" and "Name and details" steps.
 // Same contract as the other panels: apply() as the step is left, filled, clear, canClear.
 import { computed, ref } from 'vue'
 import { state, slotById, setPick, clearSlot, setDetails, apply as act, view } from '../store/index.js'
 import SpellLearn from './SpellLearn.vue'
+import RuneLearn from './RuneLearn.vue'
 import SubChoice from './SubChoice.vue'
 import DetailsForm from './DetailsForm.vue'
 const props = defineProps({ id: { type: String, required: true } })
@@ -42,7 +43,7 @@ defineExpose({ apply, filled, clear, canClear })
       <DetailsForm v-model="staged" />
     </div></q-scroll-area>
     <template v-else>
-      <div class="col" style="min-height:0;width:720px;max-width:100%;margin:0 auto"><SpellLearn v-model="staged" :key="sl.id" :slot-id="sl.id" /></div>
+      <div class="col" style="min-height:0;width:720px;max-width:100%;margin:0 auto"><component :is="kind === 'runes' ? RuneLearn : SpellLearn" v-model="staged" :key="sl.id" :slot-id="sl.id" /></div>
     </template>
   </div>
 </template>

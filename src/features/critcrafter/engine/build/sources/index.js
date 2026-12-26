@@ -11,5 +11,6 @@ import variants from './variants.js'
 import granted from './granted.js'
 import spells from './spells.js'
 import tactics from './tactics.js'
+import runes from './runes.js'
 
-export const SOURCES = [details, origin, boosts, skills, feats, variants, abp, granted, languages, tactics, spells]
+export const SOURCES = [details, origin, boosts, skills, feats, variants, abp, granted, languages, tactics, spells, runes]

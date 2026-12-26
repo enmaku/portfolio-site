@@ -3,6 +3,7 @@ import { Options } from './rules/predicate.js'
 import { loreId, words } from './text/labels.js'
 import { PET_REFS } from './pets/index.js'
 import { deityEntries } from './deities.js'
+import { runeEntries, RUNE } from './runesmith.js'
 
 const books = new WeakMap()
 const VALUED = /^(deadly|fatal|fatal-aim|jousting|reload|scatter|thrown|two-hand|versatile|volley)-(?:d?\d+|[bps])$/
@@ -39,6 +40,10 @@ class Rulebook {
       this.lists.get('deity').push(e)
     }
     this.lists.get('deity')?.sort((a, b) => a.name.localeCompare(b.name))
+    const runes = runeEntries(this.get('table:runesmith-runes')).sort((a, b) => a.name.localeCompare(b.name))
+    for (const e of runes) this.byId.set(e.id, e)
+    this.lists.set(RUNE, runes)
+    this.repertoire = this.get('table:runic-repertoire')?.rows || []
     /** Prerequisites written by hand, by their published text in lower case. */
     this.prerequisites = new Map(this.list('table').filter((t) => t.id.startsWith('table:prerequisites')).flatMap((t) => t.rows.map((r) => [r.text.toLowerCase(), r.predicate])))
     this.featSlots = this.list('table').filter((t) => t.id.startsWith('table:feat-slots-')).flatMap((t) => t.rows)
@@ -74,7 +79,7 @@ class Rulebook {
         // A trait with a value ("fatal-d10", "scatter-10") also answers to its name, as in Foundry.
         ...(s.traits?.value || []).flatMap((t) => [`item:trait:${t}`, ...(VALUED.test(t) ? [`item:trait:${t.replace(VALUED, '$1')}`] : [])]), ...(s.traits?.otherTags || []).map((t) => `item:tag:${t}`), ...(s.traits?.traditions || []).map((t) => `item:tradition:${t}`),
         `item:category:${typeof s.category === 'string' ? s.category : entry.category.toLowerCase()}`, `item:rarity:${s.traits?.rarity || 'common'}`,
-        ...(entry.category === 'equipment' ? gearOptions(entry) : []), ...(entry.category === 'spell' && Object.keys(s.damage || {}).length ? ['item:damaging'] : []), ...(s.ancestry?.slug ? [`item:ancestry:${s.ancestry.slug}`] : [])]
+        ...(entry.category === 'equipment' ? gearOptions(entry) : []), ...(entry.category === 'spell' && Object.keys(s.damage || {}).length ? ['item:damaging'] : []), ...(entry.category === 'spell' ? castOptions(s.time?.value) : []), ...(s.ancestry?.slug ? [`item:ancestry:${s.ancestry.slug}`] : [])]
       const level = s.level?.value ?? s.level ?? 0
       this.options.set(entry, new Options(own, (t) => (t === 'item:level' || t === 'item:rank' ? level : null)))
     }
@@ -118,6 +123,8 @@ const OPTION = { classFeature: 'feature', ancestryFeature: 'feature' }
 /** The roll option that says a character has an entry: "feature:maestro". */
 export const optionOf = (entry) => `${OPTION[entry.category] || entry.category}:${entry.id.split(':')[1]}`
 
+/** The actions casting a spell can take: "item:cast:1", and both of "1 to 3" that fit. */
+const castOptions = (time = '') => (/^[123]( (to|or) [123])?$/.test(time) ? [...time.matchAll(/\d/g)].map(([n]) => `item:cast:${n}`) : [])
 /** What a proficiency's definition asks about a weapon or armor. */
 function gearOptions({ foundry, system: s }) {
   const own = [`item:type:${foundry.type}`, `item:group:${s.group}`, `item:base:${s.baseItem}`]
