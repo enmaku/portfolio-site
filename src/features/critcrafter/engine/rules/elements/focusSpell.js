@@ -5,11 +5,13 @@
 // by `domain`, the others by the character's own bloodline, mystery, school, study, order or fascination.
 import { inject } from '../inject.js'
 import { addFact } from '../fact.js'
+import { fromDedication } from '../../prerequisites/dedication.js'
 
 export default {
   priority: () => 100,
   apply(ctx) {
-    const { rule, injection } = ctx
+    const { rule, injection, inst } = ctx
+    if (fromDedication(inst)) return
     const spell = rule.uuid ? inject(rule.uuid, injection) : null
     const domain = rule.domain ? inject(rule.domain, injection) : null
     if (rule.uuid ? !spell : rule.domain && !domain) return // the choice's own step asks for it

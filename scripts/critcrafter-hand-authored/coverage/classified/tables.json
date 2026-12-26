@@ -13,6 +13,7 @@
     "as": "modelled",
     "reason": "A spellcasting table: the engine reads it for slots, cantrips and the spells each level adds.",
     "ids": [
+      "table:spellcasting-archetype",
       "table:spellcasting-sorcerer",
       "table:spellcasting-wizard"
     ]
