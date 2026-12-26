@@ -1,13 +1,14 @@
 // #698: starting an import, what the import tells you, re-importing, and restoring a backup. It starts from a popover on the
 // Library's Import button, and the report is a section of the planner (ImportReport).
-// A CritCrafter file is read and opened. Pathbuilder and backups are still toy: nothing is fetched, ids and files resolve to canned
-// results, and every Pathbuilder import is the toy wizard.
+// CritCrafter files are read and opened, and backups restored (library/backup.js). Pathbuilder is still toy: nothing is fetched,
+// ids and files resolve to canned results, and every Pathbuilder import is the toy wizard.
 import { reactive, computed, markRaw, toRaw } from 'vue'
+import { planRestore, restore, restores, newFolders } from '../library/backup.js'
 import { state, engine, slotText, slotById, petName, statusOf, setModifier, todos as openSlots, issues as flagged } from '../store/index.js'
 import { GUESSED } from '../store/samples.js'
 import { choicesFor, openChoice, petTodos, setChoice } from '../pets/pets.js'
-import { lib, nav, current, guard, openDraft, forget, isDraft, addEntry, freeName, move, save } from '../library/library.js'
-import { openedFile } from '../library/files.js'
+import { lib, nav, current, guard, openDraft, forget, isDraft, freeName, save, STORAGE_TEXT } from '../library/library.js'
+import { openedFile, BACKUP_FORMAT } from '../library/files.js'
 import { parsePathbuilderId } from '../../viewer/pathbuilderId.js'
 
 export const imp = reactive({
@@ -55,7 +56,7 @@ export function readFile(file) {
     imp.start = false
     if (problem) { nav.notify(problem, 'info'); return }
     if (document) { ask({ from: 'native', name: document.meta.name || 'Unnamed character', document: markRaw(document) }); return } // raw: the engine clones it
-    if (json.format === 'critcrafter-backup') { startRestore(); return }
+    if (json.format === BACKUP_FORMAT) { startRestore(json); return }
     ask({ from: 'pathbuilder', name: json.build.name || 'Unnamed character' })
   }, () => nav.notify("That file couldn't be read.", 'info'))
 }
@@ -170,34 +171,41 @@ export function goTo(i) {
 }
 
 /* ---------- restoring a backup ---------- */
-function startRestore() {
+async function startRestore(json) {
   imp.start = false
-  const mine = (n) => byName(n)?.edited
-  const day = 864e5
-  imp.restore = {
-    made: Date.now() - 12 * day, where: 'browser',
-    rows: [
-      { name: 'Tamsin Reed', sub: 'Ranger 6 · Elf', state: 'new', on: true },
-      { name: 'Gorrim', sub: 'Barbarian 3 · Orc', state: 'new', on: true },
-      { name: 'Lio Marsh', sub: 'Oracle 10 · Human', state: 'new', on: true },
-      ...['Brakka Ironsong', 'Ash-in-Winter'].filter(mine).map((name) => ({ name, state: 'same' })),
-      ...['Pip Thistledown', 'Marisol of the Tides'].filter(mine).map((name, i) => ({ name, state: 'clash', mine: mine(name), theirs: Date.now() - (i ? 13 : 30) * day, pick: 'both' })),
-    ],
-  }
+  let plan
+  try { plan = await planRestore(json) } catch (error) { console.error(error); nav.notify(`Not restored. ${STORAGE_TEXT[error.code] || STORAGE_TEXT.unavailable}`, 'info'); return }
+  if (plan.problem) { nav.notify(plan.problem, 'info'); return }
+  imp.restore = { ...plan, json: markRaw(json), busy: false }
 }
-export const restoreCount = computed(() => imp.restore?.rows.filter((r) => (r.state === 'new' && r.on) || (r.state === 'clash' && r.pick !== 'mine')).length || 0)
+export const restoreCount = computed(() => imp.restore?.rows.filter(restores).length || 0)
+export const canRestore = computed(() => !!imp.restore && !imp.restore.busy && (restoreCount.value > 0 || newFolders(imp.restore).length > 0))
 export function doRestore() {
-  const go = () => {
-    const { rows, where } = imp.restore; const n = restoreCount.value; const made = []
-    for (const r of rows) {
-      if (r.state === 'new' && r.on) { const [cl, anc] = r.sub.split(' · '); const m = cl.match(/(.*) (\d+)$/); made.push(addEntry({ name: r.name, cls: m[1], level: +m[2], ancestry: anc, heritage: anc, preset: 'import' })) }
-      if (r.state === 'clash') { const c = byName(r.name); if (r.pick === 'theirs') c.edited = r.theirs; if (r.pick === 'both') made.push(addEntry({ ...c, preset: 'import', name: freeName(c.name), edited: r.theirs, where: 'browser', shareKey: null })) }
+  const go = async () => {
+    const plan = imp.restore
+    if (!plan || plan.busy) return
+    plan.busy = true
+    // Signed in or out since the file was read: what clashes may be another matter now, so show it again first.
+    if (plan.signedIn !== lib.signedIn) {
+      const was = plan.rows.map((r) => `${r.key} ${r.state} ${!!r.unread}`).join()
+      await startRestore(plan.json)
+      if (!imp.restore) return
+      imp.restore.where = plan.where
+      if (imp.restore.rows.map((r) => `${r.key} ${r.state} ${!!r.unread}`).join() !== was) return
+      doRestore(); return
     }
-    if (where === 'cloud') for (const c of made) move(c.id, 'cloud', { quiet: true })
-    imp.restore = null
-    nav.notify(`Restored ${n} character${n === 1 ? '' : 's'}`)
+    const { done, replaced } = await restore(plan)
+    plan.busy = false
+    // A replaced character that is on screen with nothing unsaved is loaded again; one with changes asks when it is saved.
+    if (replaced.includes(lib.openId) && !lib.dirty) { forget(lib.openId); imp.nonce++ }
+    const failed = plan.rows.filter((r) => r.why && r.state !== 'bad').length
+    // What couldn't be stored stays in the dialog, with the reason.
+    if (!failed && imp.restore === plan) imp.restore = null
+    const said = `Restored ${done} character${done === 1 ? '' : 's'}`
+    nav.notify(failed ? `${said}. ${failed} not restored.` : said, failed ? 'info' : undefined)
   }
-  if (imp.restore.where !== 'cloud' || nav.cloudGate(go, 'Sign in to restore to the cloud.')) go()
+  const toCloud = imp.restore.where === 'cloud' && imp.restore.rows.some((r) => restores(r) && r.pick !== 'theirs')
+  if (!toCloud || nav.cloudGate(go, 'Sign in to restore to the cloud.')) go()
 }
 nav.importStart = openStart
 nav.importing = () => !!rep.value && !rep.value.finished

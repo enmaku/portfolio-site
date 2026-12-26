@@ -192,6 +192,20 @@ export function startLibrary() {
 }
 const warnUnsaved = (e) => { if (lib.dirty || lib.unsaved.length) { e.preventDefault(); e.returnValue = '' } }
 
+/* ---------- for the backup (backup.js): by place, not by row ---------- */
+export const hasCloud = () => !!cloud
+export async function storedList(where) { await running; return storeFor(where).list() }
+export async function storedAt(where, id) { await running; return storeFor(where).load(id) }
+/** Store a restored document, and list it. `folder` left out: the stored one stays, as does everything else beside the character. */
+export async function putStored(where, document, { folder, expected }) {
+  await running
+  const e = await storeFor(where).save({ document, ...(folder !== undefined && { meta: { folder } }) }, { expected })
+  const row = lib.chars.find((c) => c.id === e.id)
+  if (row) Object.assign(row, told(e), { where, preset: null, file: null })
+  else lib.chars.push(entry({ ...told(e), where }))
+  if (where === 'browser') askStorage()
+}
+
 /* ---------- tabs: each keeps its character, its undo and its unsaved changes while another is on screen ---------- */
 let held = null // the tab whose character the editor's store holds
 // tab id → { memo, revision, dirty, saveFailed, pending, saved }. `pending`: what a save of the unsaved changes would write, so
@@ -581,6 +595,11 @@ export function setFolder(id, folder) {
   lib.dlg = null
 }
 function keepFolders(names) { lib.extraFolders = names; storeFolders(names) }
+/** Keep these folders, those there aren't yet, with or without characters in them. */
+export function addFolders(names) {
+  const added = names.filter((n, i) => !folders.value.some((f) => sameFolder(f, n)) && names.findIndex((m) => sameFolder(m, n)) === i)
+  keepFolders([...lib.extraFolders, ...added])
+}
 
 /* ---------- folders (one level, as in Pathbuilder) ---------- */
 export const folderTaken = (name, except) => !!name && !(except && sameFolder(name, except)) && folders.value.some((f) => sameFolder(f, name))

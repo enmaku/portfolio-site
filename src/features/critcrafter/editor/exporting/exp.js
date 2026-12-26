@@ -1,13 +1,13 @@
 // #699: getting a character out: the CritCrafter file, the Pathbuilder JSON, the viewer link, and a backup.
 // One Export dialog with a format choice; a separate Viewer link dialog; Back up all is a button under the folders.
-// The files are stubs with the list's fields (marked `stub`). Nothing reads the real format, and no key is stored anywhere.
+// The Pathbuilder file is still a stub with the list's fields (marked `stub`). The backup is library/backup.js.
 import { reactive, computed } from 'vue'
 import { copyToClipboard } from 'quasar'
 import { state } from '../store/index.js'
 import { isDormant } from '../plan/variants.js'
-import { nativeItem } from '../runes/runeFiles.js'
 import { lib, nav, locked, move, viewerUrl, save, newLink, entryOf, STORAGE_TEXT } from '../library/library.js'
 import { savedFile, fileNameFor } from '../library/files.js'
+import { backupFile } from '../library/backup.js'
 
 export const exp = reactive({
   dlg: null, // { id } the export dialog
@@ -42,7 +42,6 @@ export function losses(c) {
 
 /* ---------- files ---------- */
 const STUB = 'Not the real format yet'
-const nativeDoc = (c) => ({ format: 'critcrafter-character', schemaVersion: 1, id: c.id, stub: STUB, details: { name: c.name }, choices: { class: c.cls, level: c.level, ancestry: c.ancestry, heritage: c.heritage, ...(c.id === lib.openId ? { inventory: { items: state.gear.map(nativeItem) } } : {}) } })
 const pbDoc = (c) => ({ success: true, stub: STUB, build: { name: c.name, class: c.cls, level: c.level, ancestry: c.ancestry, heritage: c.heritage } })
 export const fileName = (c, fmt) => fileNameFor(c.name, fmt === 'pb' ? 'pathbuilder' : 'critcrafter')
 function download(name, text) {
@@ -64,11 +63,12 @@ export async function exportFile(id, fmt) {
 // Signed out, cloud characters can't be read, so they can't be backed up.
 export const canBackUp = computed(() => lib.chars.filter((c) => !locked(c)))
 export const lockedCount = computed(() => lib.chars.filter(locked).length)
-export const backupName = () => `CritCrafter backup ${new Date().toLocaleDateString('en-CA')}.json`
-export function backUp(ids) {
-  const cs = canBackUp.value.filter((c) => ids.includes(c.id)); if (!cs.length) return
-  download(backupName(), JSON.stringify({ format: 'critcrafter-backup', schemaVersion: 1, stub: STUB, made: new Date().toISOString(), folders: [...new Set(cs.map((c) => c.folder).filter(Boolean))], characters: cs.map((c) => ({ folder: c.folder, character: nativeDoc(c) })) }, null, 2))
-  nav.notify(`Backed up ${cs.length} character${cs.length === 1 ? '' : 's'}`)
+export async function backUp() {
+  let file
+  try { file = await backupFile() } catch (error) { console.error(error); nav.notify(`Not backed up. ${STORAGE_TEXT[error.code] || STORAGE_TEXT.unavailable}`, 'info'); return }
+  download(file.name, file.text)
+  const unsaved = lib.dirty || lib.unsaved.length ? " Unsaved changes aren't in it." : ''
+  nav.notify(`Backed up ${file.count} character${file.count === 1 ? '' : 's'}.${unsaved}`)
 }
 
 /* ---------- opening ---------- */
