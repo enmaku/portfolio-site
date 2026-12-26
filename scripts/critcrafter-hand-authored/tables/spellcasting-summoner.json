@@ -1,0 +1,41 @@
+{
+  "id": "table:spellcasting-summoner",
+  "name": "Summoner spells per day",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Impossible Magic",
+  "source": "Summoner class, from pg. 63: Summoner Spells per Day table, Summoner Spellcasting, Spell Repertoire, Signature Spells",
+  "class": "class:summoner",
+  "casting": "spontaneous",
+  "ability": "cha",
+  "traditionFrom": "eidolon",
+  "gifts": {
+    "maxRank": 0,
+    "cantrips": 0
+  },
+  "signature": {
+    "from": "classFeature:signature-spells"
+  },
+  "rows": [
+    {"level": 1, "cantrips": 5, "slots": [1], "repertoire": [1]},
+    {"level": 2, "cantrips": 5, "slots": [2], "repertoire": [2]},
+    {"level": 3, "cantrips": 5, "slots": [2, 1], "repertoire": [2, 1]},
+    {"level": 4, "cantrips": 5, "slots": [2, 2], "repertoire": [2, 2]},
+    {"level": 5, "cantrips": 5, "slots": [2, 2, 1], "repertoire": [2, 2, 1]},
+    {"level": 6, "cantrips": 5, "slots": [2, 2, 2], "repertoire": [2, 2, 2]},
+    {"level": 7, "cantrips": 5, "slots": [2, 2, 2, 1], "repertoire": [2, 2, 2, 1]},
+    {"level": 8, "cantrips": 5, "slots": [2, 2, 2, 2], "repertoire": [2, 2, 2, 2]},
+    {"level": 9, "cantrips": 5, "slots": [2, 2, 2, 2, 1], "repertoire": [2, 2, 2, 2, 1]},
+    {"level": 10, "cantrips": 5, "slots": [2, 2, 2, 2, 2], "repertoire": [2, 2, 2, 2, 2]},
+    {"level": 11, "cantrips": 5, "slots": [2, 2, 2, 2, 2, 1], "repertoire": [2, 2, 2, 2, 2, 1]},
+    {"level": 12, "cantrips": 5, "slots": [2, 2, 2, 2, 2, 2], "repertoire": [2, 2, 2, 2, 2, 2]},
+    {"level": 13, "cantrips": 5, "slots": [2, 2, 2, 2, 2, 2, 1], "repertoire": [2, 2, 2, 2, 2, 2, 1]},
+    {"level": 14, "cantrips": 5, "slots": [2, 2, 2, 2, 2, 2, 2], "repertoire": [2, 2, 2, 2, 2, 2, 2]},
+    {"level": 15, "cantrips": 5, "slots": [2, 2, 2, 2, 2, 2, 2, 1], "repertoire": [2, 2, 2, 2, 2, 2, 2, 1]},
+    {"level": 16, "cantrips": 5, "slots": [2, 2, 2, 2, 2, 2, 2, 2], "repertoire": [2, 2, 2, 2, 2, 2, 2, 2]},
+    {"level": 17, "cantrips": 5, "slots": [2, 2, 2, 2, 2, 2, 2, 2, 1], "repertoire": [2, 2, 2, 2, 2, 2, 2, 2, 1]},
+    {"level": 18, "cantrips": 5, "slots": [2, 2, 2, 2, 2, 2, 2, 2, 2], "repertoire": [2, 2, 2, 2, 2, 2, 2, 2, 2]},
+    {"level": 19, "cantrips": 5, "slots": [2, 2, 2, 2, 2, 2, 2, 2, 2], "repertoire": [2, 2, 2, 2, 2, 2, 2, 2, 2]},
+    {"level": 20, "cantrips": 5, "slots": [2, 2, 2, 2, 2, 2, 2, 2, 2], "repertoire": [2, 2, 2, 2, 2, 2, 2, 2, 2]}
+  ]
+}

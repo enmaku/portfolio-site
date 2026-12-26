@@ -2,6 +2,8 @@
 // and (numbers.js) what it comes to. It has no Hit Points of its own: it shares the character's.
 import table from '../../../../../../functions/critcrafter/data/pets/eidolons.json' with { type: 'json' }
 import { capital } from '../../text/labels.js'
+import { chooseEvolution, chosenAbilities, energyResistances, evolutionChoices, evolvedTraits } from './evolutions.js'
+import { eidolonTradition } from '../../casting/casters.js'
 import { BOOST_LEVELS, ENERGY_HEART, PHYSICAL, PRIMARY, RANGED, SECONDARY } from './data.js'
 import { ATTRIBUTES, attributesOf, heldBy, numbers } from './numbers.js'
 
@@ -51,6 +53,12 @@ const attackIn = (own, role) => (own.attacks || []).find((a) => a.role === role)
 /** The name the user gave an attack, or ''. */
 const formOf = (attack, role) => (attack && attack.name !== ROLE[role] ? attack.name : '')
 
+/** The starting attacks' traits as the table gives them, by role. */
+const baseTraits = (own) => ({
+  ...(PRIMARY[attackIn(own, 'primary')?.option] && { primary: PRIMARY[attackIn(own, 'primary').option].traits }),
+  secondary: SECONDARY.traits,
+})
+
 const blockOptions = Object.entries(PRIMARY).map(([id, a]) => ({ id, name: `1d${a.faces}, ${a.traits.join(', ')}`, fx: `A primary unarmed attack dealing 1d${a.faces}, with ${a.traits.join(' and ')}.` }))
 const typeOptions = (types) => types.map((t) => ({ id: `damage:${t}`, name: capital(t), fx: `The attack deals ${t} damage.` }))
 
@@ -87,6 +95,7 @@ function choices({ build, record }) {
     out.push({ key: 'transcendence', level: transcendent.level, label: 'Transcendence attribute', kind: 'single', source: 'Eidolon Transcendence', value: LABELS[own.transcendence] || null,
       options: ATTRIBUTES.map((a) => ({ id: `attribute:${a}`, name: LABELS[a], fx: `+1 to the eidolon’s ${LABELS[a]} modifier.` })) })
   }
+  out.push(...evolutionChoices(build, own, baseTraits(own), eidolonTradition(build, build.character.level)))
   const feats = evolutionsOf(build)
   out.push({ key: 'evolutions', level: 2, label: 'Evolution feats', kind: 'info', value: feats.length ? feats.map((e) => e.entry.name).join(', ') : 'None', text: 'Evolution feats are class feats: take them in your plan’s class feat slots.' })
   return out
@@ -98,6 +107,8 @@ function choose(record, key, option, { build }) {
   const own = { ...record.eidolon }
   const type = typeIn(build)
   if (type) own.type = { id: type.entry.id, name: type.entry.name }
+  const evolved = chooseEvolution(own, key, option)
+  if (evolved) return { eidolon: evolved }
   const [what, rest] = key.split(':')
   if (what === 'preset' || what === 'size') {
     if (option) own[what] = option.name
@@ -157,6 +168,8 @@ function card({ build, record, level, master }) {
     ...(combatant ? [{ role: 'ranged', name: 'Ranged', faces: RANGED.faces, traits: RANGED.traits, type: combatant.selections.rangedCombatant || 'physical', ranged: true }] : []),
   ]
   const size = has('feat:towering-size') ? 'Huge' : has('feat:hulking-size') ? 'Large' : own.size || (row.sizes.length > 1 ? 'Medium' : row.sizes[0])
+  const traits = evolvedTraits(build, level, own, baseTraits(own))
+  for (const a of attacks) if (traits[a.role]) a.traits = traits[a.role]
   if (size === 'Large' || size === 'Huge') for (const a of attacks) a.traits = [...a.traits, `reach ${size === 'Huge' ? 15 : 10} feet`]
 
   const own1 = typeAbilities(type?.entry || build.book.get(id), level)
@@ -167,17 +180,17 @@ function card({ build, record, level, master }) {
   ].filter(([, text]) => text)
   if (has('classFeature:twin-juggernauts')) abilities.push(['Twin Juggernauts', 'A success on a Fortitude save is a critical success.'])
   if (has('classFeature:shared-resolve')) abilities.push(['Shared Resolve', 'A success on a Will save is a critical success.'])
-  const half = Math.max(1, Math.floor(level / 2))
+  const resist = energyResistances(build, level, own)
   if (has('feat:energy-heart')) {
-    const types = (own.attacks || []).map((a) => a.damageType).filter((t) => ENERGY_HEART.includes(t))
-    abilities.push(['Energy resistance', `Resistance ${has('feat:energy-resistance') ? level : half} to ${types.join(' and ') || 'the energy of its heart'}.`])
+    abilities.push(['Energy resistance', resist.length ? `Resistance ${resist[0].value} to ${resist.map((r) => r.key).join(' and ')}.` : 'Choose the energy of its heart as an attack’s damage type.'])
   }
   for (const e of evolutionsOf(build)) if (e.level <= level) abilities.push([e.entry.name, plain(e.entry.description)])
 
-  const resilient = has('feat:resilient-shell') && (level >= 17 ? 6 : 5)
+  abilities.push(...chosenAbilities(build, level, own))
+  if (has('feat:resilient-shell')) resist.push({ key: 'physical', label: 'physical', value: level >= 17 ? 6 : 5 })
   return {
     ...base, note: block ? null : 'Choose its primary attack', abilities, size, senses: sensesOf(row, has), mods: attributes,
-    ...(resilient ? { damageRules: { resist: [{ key: 'physical', label: 'physical', value: resilient }], weak: [] } } : {}),
+    ...(resist.length ? { damageRules: { resist, weak: [] } } : {}),
     ...numbers({ build, level, master: master(), attributes, preset, dedication, speeds: speedsOf(row, has), attacks, vigilant: has('feat:ever-vigilant-senses'), spellRepelling: has('feat:spell-repelling-form') }),
   }
 }

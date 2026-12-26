@@ -107,6 +107,15 @@
           }
         ]
       }
+    },
+    {
+      "text": "your eidolon is a phantom",
+      "predicate": {
+        "or": [
+          "feature:anger-phantom-eidolon",
+          "feature:devotion-phantom-eidolon"
+        ]
+      }
     }
   ]
 }

@@ -1,11 +1,11 @@
 <script setup>
 // #699: the export dialog, the viewer link dialog, and the New link question.
 import { computed } from 'vue'
-import { exp, charOf, losses, exportFile, fileName, renewLink } from './exp.js'
+import { exp, charOf, exportFile, fileName, renewLink } from './exp.js'
 import LossList from './LossList.vue'
 import LinkBox from './LinkBox.vue'
 const c = computed(() => charOf(exp.dlg?.id))
-const n = computed(() => losses(c.value).length)
+const n = computed(() => exp.pb?.losses?.length || 0)
 const go = () => { exportFile(exp.dlg.id, exp.fmt); exp.dlg = null }
 </script>
 <template>
@@ -17,7 +17,11 @@ const go = () => { exportFile(exp.dlg.id, exp.fmt); exp.dlg = null }
         <q-item tag="label" tabindex="-1"><q-item-section side top><q-radio v-model="exp.fmt" val="pb" aria-label="Pathbuilder JSON" dense /></q-item-section><q-item-section><q-item-label>Pathbuilder JSON</q-item-label><q-item-label caption>For Foundry and other tools that read Pathbuilder exports. Pathbuilder itself can't import it.</q-item-label></q-item-section>
           <q-item-section v-if="n" side class="text-warning">{{ n }} left out or simplified</q-item-section></q-item>
       </q-list>
-      <q-slide-transition><div v-if="exp.fmt === 'pb'"><div class="q-pt-md scroll" style="max-height:38vh"><LossList :c="c" /></div></div></q-slide-transition>
+      <q-slide-transition><div v-if="exp.fmt === 'pb'"><div class="q-pt-md scroll" style="max-height:38vh">
+        <LossList v-if="exp.pb?.losses" :rows="exp.pb.losses" />
+        <div v-else-if="exp.pb?.unsaved" class="text-grey-5">Save “{{ c.name }}” first, then export it.</div>
+        <div v-else-if="exp.pb?.failed" class="text-warning">{{ exp.pb.failed }}</div>
+      </div></div></q-slide-transition>
     </q-card-section>
     <q-card-actions align="right"><span class="text-caption text-grey-5 q-ml-sm ellipsis col">{{ fileName(c, exp.fmt) }}</span><q-btn flat no-caps label="Cancel" @click="exp.dlg = null" /><q-btn unelevated no-caps color="primary" icon="file_download" label="Export" @click="go" /></q-card-actions>
   </q-card></q-dialog>

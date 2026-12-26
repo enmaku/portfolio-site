@@ -26,7 +26,8 @@ export function literalSkills(entry) {
  * character has already. Call once the entry is in play, its own choices answered.
  */
 export function grantedOverlapSlot(build, inst) {
-  const by = inst.parent
+  // A feature the dedication gave may give the choice itself (the eidolon's type, under the Eidolon feature).
+  const by = inst.parent?.entry.category === 'classFeature' ? inst.parent.parent : inst.parent
   if (!by || !isDedication(by.entry) || !SAYS_SO.test(by.entry.description || '') || inst.entry.category !== 'classFeature') return
   const ctx = injection(build, inst)
   const trained = (inst.entry.system.rules || []).flatMap((r) => {
