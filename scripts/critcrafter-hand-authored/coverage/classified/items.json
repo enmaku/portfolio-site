@@ -1253,5 +1253,15 @@
    "equipment:wide-landscape-by-an-expert",
    "equipment:zircon"
   ]
+ },
+ {
+  "as": "modelled",
+  "reason": "Its runes reach the Strikes it says (engine/gear/sharedRunes.js), and the seal's standing numbers are in the rune table (GM Core). Activations stay as text.",
+  "ids": [
+   "equipment:doubling-rings",
+   "equipment:doubling-rings-greater",
+   "equipment:forgefathers-seal",
+   "equipment:handwraps-of-mighty-blows"
+  ]
  }
 ]

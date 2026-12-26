@@ -31,6 +31,8 @@ const PROPERTY = {
   'energy-resistant': { resist: 5 }, 'energy-resistant-greater': { resist: 10 },
   shadow: { skill: ['stealth', 1] }, 'shadow-greater': { skill: ['stealth', 2] }, 'shadow-major': { skill: ['stealth', 3] },
   slick: { escape: 1 }, 'slick-greater': { escape: 2 }, 'slick-major': { escape: 3 },
+  // Its own entry (GM Core): takes the place of two property runes. The shield repair and activations are play.
+  'forgefathers-seal': { resist: 40, type: 'fire', noPenalties: true, ac: 1, takes: 2 },
   antimagic: { saves: '+1 status bonus to saves against magical effects (Antimagic rune)' },
   fortification: { heavier: 1 }, 'fortification-greater': { heavier: 1 },
 }
@@ -43,6 +45,8 @@ export function gradeProblem(g, rune) {
   return rune.system.level.value > GRADE_CAP[grade] ? `${sentence(grade)}-grade material holds runes up to level ${GRADE_CAP[grade]}` : ''
 }
 
+/** Worn, but etched and counted like a melee weapon (GM Core, "Handwraps of Mighty Blows"). */
+export const isHandwraps = (entry) => !!entry?.system.traits?.otherTags?.includes('handwraps-of-mighty-blows')
 const slug = (id) => id.slice(id.indexOf(':') + 1)
 /** "flaming" for "equipment:flaming-greater": the rune a copy is of. */
 const baseOf = (id) => slug(id).replace(/-(greater|major)$/, '')
@@ -69,6 +73,7 @@ export function runeRef(book, id, selections) {
 /** 'weapon' | 'armor' | 'shield' | 'stone', what of an item takes runes, or null. */
 export function hostOf(g) {
   if (g.id === RUNESTONE) return 'stone'
+  if (isHandwraps(g.entry)) return 'weapon'
   return g.entry && ['weapon', 'armor', 'shield'].includes(g.kind) ? g.kind : null
 }
 
@@ -82,6 +87,8 @@ export const isFundamental = (id) => Object.values(FUNDAMENTAL).some((slots) => 
 
 // The book's usage line of a rune: why it can't go on this item, or ''.
 export function usageProblem(entry, rune) {
+  // Handwraps take any weapon rune: it works on the attacks it suits.
+  if (isHandwraps(entry)) return ''
   const usage = rune.system.usage?.value || ''
   const { system: s } = entry
   const type = s.damage?.damageType
@@ -102,7 +109,7 @@ export const abpPotency = (kind, level) => ABP[kind]?.filter((l) => l <= level).
 
 // A specific item's own runes, as the pf2e data names them ("greaterFrost").
 function builtIn(g, book) {
-  const own = (isSpecific(g.entry) && g.entry.system.runes) || {}
+  const own = ((isSpecific(g.entry) || isHandwraps(g.entry)) && g.entry.system.runes) || {}
   const property = (Array.isArray(own.property) ? own.property : []).filter((p) => typeof p === 'string').flatMap((p) => {
     const [, tier, rest] = p.match(/^(greater|major)?(.*)$/)
     const id = `equipment:${rest.replace(/^./, (c) => c.toLowerCase()).replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}${tier ? `-${tier}` : ''}`
@@ -135,9 +142,11 @@ export function runesOn(g, book, ctx) {
     slots = Math.min(4, potency + (orichalcum ? 1 : 0) + (ctx.capacity === g.uid ? 1 : 0))
   }
   const list = (stored.property || []).map((ref, index) => ({ ref, index }))
-  const property = [...list, ...own.property.map((ref) => ({ ref, index: null }))].map(({ ref, index }) => ({
-    ref, index, name: runeName(ref), entry: (ref.id && book.get(ref.id)) || null, status: index === null || index < slots ? 'active' : 'dormant',
-  }))
+  let taken = 0
+  const property = [...list, ...own.property.map((ref) => ({ ref, index: null }))].map(({ ref, index }) => {
+    if (index !== null) taken += effectOf(ref.id || '').takes || 1
+    return { ref, index, name: runeName(ref), entry: (ref.id && book.get(ref.id)) || null, status: index === null || taken <= slots ? 'active' : 'dormant' }
+  })
   if (host !== 'stone') outrank(property)
   // GM Core p. 224: armor with runes is invested, and gives what is magic about it only when it is.
   return { host, inert: host === 'armor' && !g.invested, ...etched, counts, own, slots: host === 'stone' ? 0 : slots, property }

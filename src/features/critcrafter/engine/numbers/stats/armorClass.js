@@ -18,6 +18,7 @@ export default function armorClass({ build, actor, armor, shield, attribute, pro
       armor?.bonus && { label: armor.name, value: armor.bonus, type: 'item' },
       // The potency rune raises the armor's item bonus, so it adds to it (GM Core p. 224).
       armor?.potency && { label: `+${armor.potency} armor potency rune (${armor.name})`, value: armor.potency, type: 'potency' },
+      armor?.raised && { label: `${armor.raised.from} rune (${armor.name})`, value: armor.raised.value, type: 'potency' },
       shield?.raised && { label: `${shield.name} (raised)`, value: shield.bonus, type: 'circumstance' },
     ],
   }

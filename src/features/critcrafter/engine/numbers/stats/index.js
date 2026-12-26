@@ -22,6 +22,7 @@ import { proficiency } from '../proficiency.js'
 import { armorInUse, shieldInUse } from '../../gear/armor.js'
 import { conditionLines } from '../../conditions/index.js'
 import { runesOn } from '../../gear/runes.js'
+import { shareRunes } from '../../gear/sharedRunes.js'
 
 const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, bulk, spellcasting]
 
@@ -29,7 +30,7 @@ const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed
 export const gearAt = (build, actor) => {
   const ctx = runeContext(build, actor.level)
   const read = (g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry) } : g)
-  return [...build.gear.map((g) => (g.entry ? { ...read(g), etched: working(runesOn(g, build.book, ctx)) } : g)), ...[...(actor.strikes?.values() || [])].map(read)]
+  return shareRunes(build.gear.map((g) => (g.entry ? { ...read(g), etched: working(runesOn(g, build.book, ctx)) } : g)), [...(actor.strikes?.values() || [])].map(read))
 }
 
 const INNOVATIONS = { 'classFeature:weapon-innovation': 'weaponInnovation', 'classFeature:armor-innovation': 'armorInnovation' }

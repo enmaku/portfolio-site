@@ -1,4 +1,0 @@
-equipment:doubling-rings
-equipment:doubling-rings-greater
-equipment:forgefathers-seal
-equipment:handwraps-of-mighty-blows

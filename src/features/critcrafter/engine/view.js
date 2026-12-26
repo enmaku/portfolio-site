@@ -25,13 +25,13 @@ import { optionOf } from './rulebook.js'
 
 const names = (p, option) => p === option || !!(p.or || p.and)?.some((x) => names(x, option))
 
-/** Energy-resistant runes on the worn armor: of one type only the highest resistance counts. */
+/** Resistances from runes (Energy-resistant, the Forgefather's seal) on the worn armor: of one type only the highest resistance counts. */
 function withRuneResistances(facts, gear) {
   const runes = activeRunes(wornArmor(gear)?.etched).filter((r) => r.resist)
   if (!runes.length) return facts
   let resistances = facts.defences.resistances
   for (const r of runes) {
-    const type = r.ref.selections?.damageType
+    const type = r.ref.selections?.damageType || r.type
     if (!type) continue
     const label = type[0].toUpperCase() + type.slice(1)
     const same = resistances.find((x) => x.label === label)

@@ -58,7 +58,7 @@ function weaponOf(g, actor, book) {
   const runes = activeRunes(g.etched)
   const words = { slug: entry.id.split(':')[1], group, base: baseItem, side: melee ? 'melee' : 'ranged', kind: category === 'unarmed' ? 'unarmed' : 'weapon' }
   return {
-    g, entry, melee, rank, from, words, ownSelector: g.granted && `${g.granted.split(':')[1]}-damage`, dice: number, faces, potency, runes, potencyName: fundamentalName(book, 'weapon', 'potency', potency), type: damage.damageType, persistent: damage.persistent, splash: splashDamage?.value || 0,
+    g, entry, melee, rank, from, words, ownSelector: g.granted && `${g.granted.split(':')[1]}-damage`, dice: number, faces, potency, runes, potencyName: `${fundamentalName(book, 'weapon', 'potency', potency)} rune${g.etched?.via ? ` (${g.etched.via})` : ''}`, type: damage.damageType, persistent: damage.persistent, splash: splashDamage?.value || 0,
     itemBonus: entry.system.bonus?.value || 0, dex: actor.attributes.dex.modifier, str: actor.attributes.str.modifier,
     options: [...book.itemOptions(entry).set, `item:id:${entry.id.split(':')[1]}`, `item:id:${g.uid}`, `item:damage:type:${damage.damageType}`, ...(entry.system.traits?.value || []), ...(isThrown(entry) ? ['item:thrown'] : []), ...(hasTrait(entry, 'magical') ? ['item:magical'] : []), ...(g.held ? ['item:equipped'] : [])],
     numbers: (t) => numbers[t] ?? null,
@@ -75,7 +75,7 @@ function attackOf(w, attribute, proficiency) {
   return {
     ...shared(w), key: attackKey(w.g.uid), label: `${shownName(w.g)} attack`, rank: w.rank, attribute: key,
     selectors: ['attack', 'attack-roll', 'strike-attack-roll', `${side}-strike-attack-roll`, `${side}-attack-roll`, `${group}-group-attack-roll`, `${kind}-attack`, `${kind}-attack-roll`, `${key}-based`, `${slug}-attack`, `${w.g.uid}-attack`, 'all', 'check'],
-    base: [attribute(key), ...proficiency(w.rank, w.from), w.itemBonus && { label: shownName(w.g), value: w.itemBonus, type: 'item' }, w.potency && { label: `${w.potencyName} rune`, value: w.potency, type: 'item' }],
+    base: [attribute(key), ...proficiency(w.rank, w.from), w.itemBonus && { label: shownName(w.g), value: w.itemBonus, type: 'item' }, w.potency && { label: w.potencyName, value: w.potency, type: 'item' }],
     moment: [
       volley && moment(`Volley (target within ${volley} feet)`, -2, 'untyped'),
       hasTrait(entry, 'sweep') && moment('Sweep (another target than your last attack this turn)', 1, 'circumstance'),
