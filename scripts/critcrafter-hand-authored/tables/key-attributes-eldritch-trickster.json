@@ -1,0 +1,88 @@
+{
+  "id": "table:key-attributes-eldritch-trickster",
+  "license": "OGL",
+  "remaster": false,
+  "title": "Pathfinder Advanced Player's Guide",
+  "source": "Eldritch Trickster; each attribute is the spellcasting attribute its multiclass archetype's dedication names",
+  "name": "Key attributes: eldritch trickster",
+  "rows": [
+    {
+      "from": "classFeature:eldritch-trickster",
+      "granted": "feat:animist-dedication",
+      "keys": [
+        "wis"
+      ]
+    },
+    {
+      "from": "classFeature:eldritch-trickster",
+      "granted": "feat:bard-dedication",
+      "keys": [
+        "cha"
+      ]
+    },
+    {
+      "from": "classFeature:eldritch-trickster",
+      "granted": "feat:cleric-dedication",
+      "keys": [
+        "wis"
+      ]
+    },
+    {
+      "from": "classFeature:eldritch-trickster",
+      "granted": "feat:druid-dedication",
+      "keys": [
+        "wis"
+      ]
+    },
+    {
+      "from": "classFeature:eldritch-trickster",
+      "granted": "feat:magus-dedication",
+      "keys": [
+        "int"
+      ]
+    },
+    {
+      "from": "classFeature:eldritch-trickster",
+      "granted": "feat:oracle-dedication",
+      "keys": [
+        "cha"
+      ]
+    },
+    {
+      "from": "classFeature:eldritch-trickster",
+      "granted": "feat:psychic-dedication",
+      "keys": [
+        "int",
+        "cha"
+      ]
+    },
+    {
+      "from": "classFeature:eldritch-trickster",
+      "granted": "feat:sorcerer-dedication",
+      "keys": [
+        "cha"
+      ]
+    },
+    {
+      "from": "classFeature:eldritch-trickster",
+      "granted": "feat:summoner-dedication",
+      "keys": [
+        "cha"
+      ]
+    },
+    {
+      "from": "classFeature:eldritch-trickster",
+      "granted": "feat:witch-dedication",
+      "keys": [
+        "int"
+      ]
+    },
+    {
+      "from": "classFeature:eldritch-trickster",
+      "granted": "feat:wizard-dedication",
+      "keys": [
+        "int"
+      ]
+    }
+  ]
+}

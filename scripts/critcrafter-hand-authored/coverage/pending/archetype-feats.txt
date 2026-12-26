@@ -5,7 +5,6 @@ feat:advanced-blood-potency
 feat:advanced-breakthrough
 feat:advanced-concoction
 feat:advanced-death-dealing
-feat:advanced-deduction
 feat:advanced-defender
 feat:advanced-devotion
 feat:advanced-dogma

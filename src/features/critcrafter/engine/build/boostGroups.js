@@ -38,7 +38,9 @@ export function boostGroups(build, slot, value = {}) {
 
   if (!cls) out.push(group('class', 'Class', { missing: 'Choose a class first' }))
   else {
-    const options = [...new Set([...cls.system.keyAbility.value, ...build.entries.flatMap((e) => e.entry.system.subfeatures?.keyOptions || [])])]
+    // Some choices add key attributes by what they grant (the eldritch trickster's dedication): table:key-attributes-*.
+    const granted = build.book.grantedKeys.filter((r) => build.entries.some((e) => e.entry.id === r.granted && e.parent?.entry.id === r.from)).flatMap((r) => r.keys)
+    const options = [...new Set([...cls.system.keyAbility.value, ...build.entries.flatMap((e) => e.entry.system.subfeatures?.keyOptions || []), ...granted])]
     const label = `Class: ${cls.name} key attribute`
     out.push(group('class', label, options.length === 1 ? { fixed: options } : options.length ? { count: 1, options } : { missing: 'Finish the class choices first' }))
   }

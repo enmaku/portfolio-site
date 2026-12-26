@@ -106,7 +106,7 @@ function rankIn(p, standing) {
   const rank = standing.number(p.gte[0])
   const [group, ...rest] = key.split(':')
   const id = rest.join(':')
-  const what = key === 'skill:lore' ? 'any Lore' : group === 'skill' ? skillName(id) : group === 'save' ? capital(id) : group === 'weapon' ? 'any such weapon'
+  const what = key === 'skill:lore' ? 'any Lore' : group === 'skill' ? skillName(id) : group === 'save' ? capital(id) : group === 'weapon' ? (id.startsWith('base:') ? `${words(id.slice(5)).toLowerCase()}s` : 'any such weapon')
     : group === 'proficiency' ? { unarmored: 'unarmored defense', unarmed: 'unarmed attacks', light: 'light armor', medium: 'medium armor', heavy: 'heavy armor' }[id] || `${id} weapons` : capital(key)
   return { rank, words: `${RANKS[rank]} in ${what}` }
 }
@@ -122,6 +122,7 @@ function figure(p, { build, standing, slot }) {
   const term = (p.gte || p.lte)?.[0]
   if (!term) return null
   const n = standing.number(term)
+  if (term === 'sneak-attack-dice') return n ? `sneak attack ${n}d${at}` : `no sneak attack${at}`
   if (term.startsWith('attribute:')) return `${ATTRIBUTE_LABEL[term.slice(10)]} ${signed(n)}${at}`
   if (term === 'languages') return `${n} known${at}`
   if (term === 'class-hp') return `your class gives ${n}`
