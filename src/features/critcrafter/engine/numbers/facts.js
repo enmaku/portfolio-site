@@ -88,7 +88,7 @@ export function factsOf(actor) {
   return {
     innate: innateOf(actor, of('innate')),
     senses: Object.values(senses), defences: { resistances: highest('resistance'), weaknesses: highest('weakness'), immunities: highest('immunity') },
-    situational, reach: sys.attributes.reach.base, restBonus: sys.attributes.restBonus || 0, dying: { ...sys.attributes.dying }, familiarAbilities: sys.attributes.familiarAbilities.value,
+    situational, reach: sys.attributes.reach.base, restBonus: sys.attributes.restBonus || 0, refocusAll: !!actor.data.flags.system.refocusAll, dying: { ...sys.attributes.dying }, familiarAbilities: sys.attributes.familiarAbilities.value,
     bulk: { ...actor.data.inventory.bulk }, resources, crafting: Object.values(crafting),
     tempHp: of('tempHp').map((f) => ({ value: f.value, from: f.from })), fastHealing: of('fastHealing').map((f) => ({ value: f.value, type: f.type, from: f.from })),
   }

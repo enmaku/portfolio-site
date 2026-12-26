@@ -57,7 +57,12 @@ export function damageRules(actor, w, selectors) {
     const targets = rule.slug && rule.slug !== 'base' ? extra.filter((x) => x.slug === rule.slug) : asks && !rule.slug ? [own, ...extra] : [own]
     const answers = asks ? targets.map((dice) => [dice, read(each, dice === own ? 'base' : dice.slug)]) : targets.map((dice) => [dice, read(each)])
     const unsure = answers.find(([, found]) => found && found.holds === null)
-    if (unsure) situational.push({ label: `${unsure[1].name}: changes the damage${rule.property === 'dice-faces' ? ' die' : ''}`, value: 0, type: 'untyped' })
+    if (unsure) {
+      // Dice of another element that become more or fewer in some moment (a second or third hit) are named with their size.
+      const value = unsure[1].read(rule.value)
+      const die = rule.property === 'dice-number' && typeof value === 'number' && (actor.damageDice || []).find((x) => x.rule.slug === rule.slug)?.rule.dieSize
+      situational.push({ label: die ? `${unsure[1].name}: ${value}${die}` : `${unsure[1].name}: changes the damage${rule.property === 'dice-faces' ? ' die' : ''}`, value: 0, type: 'untyped' })
+    }
     for (const [dice, found] of answers) {
       if (!found || found.holds !== true) continue
       const value = found.read(rule.value)

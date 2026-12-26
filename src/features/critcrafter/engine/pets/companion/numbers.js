@@ -91,7 +91,8 @@ function advance(st, { row, level, mature, incredible, specs, changes }) {
   for (const c of changes) {
     for (const [id, rank] of Object.entries(c.skills || {})) st.skills[id] = atLeast(st.skills[id], rank)
     if (c.performance) st.skills.performance = st.skills.performance >= 2 ? 4 : 2
-    if (c.stealthy) st.skills.stealth = st.skills.stealth >= 6 ? 8 : 6
+    // Stealthy Companion raises Stealth only for a specialized ambusher (Player Core).
+    if (c.stealthy && specs.includes('ambusher')) st.skills.stealth = st.skills.stealth >= 6 ? 8 : 6
     if (c.speed && (!c.animal || c.animal === row.key)) status('land', c.speed, c.name)
   }
 }
