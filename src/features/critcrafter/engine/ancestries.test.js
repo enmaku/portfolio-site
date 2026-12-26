@@ -118,3 +118,15 @@ test('Pack Rat fits half as much again into a mundane container', async () => {
   give(session, { bag: 'equipment:backpack' })
   assert.equal(session.view.bulk.containers.bag.capacity, 6)
 })
+
+test('Bestial Brutality makes the chosen Bestial Manifestation attack deadly', async () => {
+  const session = await feat('Human', 'Nephilim', 'Bestial Manifestation', { 'ancestry-1#bestialManifestation': 'jaws' }, 5)
+  choose(session, { 'ancestry-5': 'Bestial Brutality' })
+  assert.ok(session.view.sheet.strikes.find((s) => s.name === 'Jaws').traits.includes('deadly-d6'))
+})
+
+test('Deadly Aspect sharpens the Draconic Aspect attack', async () => {
+  const session = await feat('Human', 'Dragonblood', 'Draconic Aspect', { 'ancestry-1#draconicAspectStrike': 'jaws' }, 5)
+  choose(session, { 'ancestry-5': 'Deadly Aspect' })
+  assert.ok(session.view.sheet.strikes.find((s) => s.name === 'Jaws').traits.includes('deadly-d8'))
+})

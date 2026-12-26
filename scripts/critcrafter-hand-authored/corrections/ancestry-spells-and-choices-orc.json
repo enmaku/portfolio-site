@@ -437,6 +437,29 @@
     ]
   },
   {
+    "id": "feat:bestial-brutality",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder War of Immortals",
+    "source": "Bestial Brutality (feat)",
+    "reason": "Upstream adds no trait to the chosen Bestial Manifestation attack.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ItemAlteration",
+          "itemType": "weapon",
+          "mode": "add",
+          "property": "traits",
+          "value": "deadly-d6",
+          "predicate": [
+            "item:slug:bestial-manifestation"
+          ]
+        }
+      }
+    ]
+  },
+  {
     "id": "feat:blood-must-have-blood",
     "license": "ORC",
     "remaster": true,
