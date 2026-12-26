@@ -9,6 +9,7 @@ import actorTraits from './actorTraits.js'
 import choiceSet from './choiceSet.js'
 import damageAlteration from './damageAlteration.js'
 import damageDice from './damageDice.js'
+import deity from './deity.js'
 import dexterityModifierCap from './dexterityModifierCap.js'
 import flatModifier from './flatModifier.js'
 import grantItem from './grantItem.js'
@@ -19,7 +20,7 @@ import rollOption from './rollOption.js'
 import strike from './strike.js'
 
 const HANDLERS = { ...NUMERIC, ActiveEffectLike: activeEffectLike, ActorTraits: actorTraits, AdjustModifier: adjustModifier, ChoiceSet: choiceSet, DexterityModifierCap: dexterityModifierCap, FlatModifier: flatModifier, GrantItem: grantItem, MartialProficiency: martialProficiency, RollOption: rollOption,
-  AdjustStrike: adjustStrike, DamageAlteration: damageAlteration, DamageDice: damageDice, ItemAlteration: itemAlteration, Strike: strike }
+  AdjustStrike: adjustStrike, DamageAlteration: damageAlteration, DamageDice: damageDice, Deity: deity, ItemAlteration: itemAlteration, Strike: strike }
 
 export const isModelled = (key) => key in HANDLERS
 const pick = (part) => Object.fromEntries(Object.entries(HANDLERS).filter(([, h]) => h[part]).map(([k, h]) => [k, h[part]]))

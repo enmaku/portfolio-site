@@ -3,8 +3,12 @@ import { inject, injectPredicate } from '../inject.js'
 import { test } from '../predicate.js'
 import { optionLabel } from '../../text/labels.js'
 
+// `fist: true` asks for the ordinary fist (Player Core, "Unarmed Attacks").
+const FIST = { slug: 'fist', label: 'Fist', group: 'brawling', traits: ['agile', 'finesse', 'nonlethal', 'unarmed'], damage: { base: { dice: 1, die: 'd4', damageType: 'bludgeoning' } } }
+
 export default {
-  apply({ actor, rule, inst, injection }) {
+  apply({ actor, rule: given, inst, injection }) {
+    const rule = given.fist ? { ...FIST, ...given } : given
     const holds = test(injectPredicate(rule.predicate, injection), actor.options)
     if (holds === false) return
     const slug = inject(rule.slug, injection) || inst.entry.id.split(':')[1]
