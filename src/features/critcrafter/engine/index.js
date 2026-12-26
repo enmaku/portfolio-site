@@ -24,18 +24,26 @@ export { incomingDamage } from './pets/damage.js'
 export { CONDITIONS, BY_CONDITION, conditionLabel, setCondition, removeCondition, resolveConditions, conditioned, hpOffer, immuneTo } from './conditions/index.js'
 export { skillName, skillId, ATTRIBUTES, ATTRIBUTE_LABEL } from './text/labels.js'
 
+/** What the import couldn't carry over, in the document's plain terms. */
+const differencesOf = ({ left, unplaced, differs }) => [
+  ...left.map((x) => ({ what: x.slot || x.name, note: `${x.name}: ${x.why}` })),
+  ...unplaced.map((x) => ({ what: x.name, note: `Level ${x.level} ${x.type}: no slot for it` })),
+  ...differs.map((x) => ({ what: `skill:${x.skill.toLowerCase()}`, note: `Pathbuilder has rank ${x.pathbuilder}, the rules give ${x.rules}` })),
+]
+
 /**
  * Open a character on a loaded rules bundle, with an empty history: a blank one, a saved `document`, or what `actions` make of either.
  * Or a `pathbuilder` export (`{ success, build }`): `session.importReport` then says what was guessed or left out (pathbuilder/read.js).
+ * With `now` (ISO 8601) the document it writes says it came by an import.
  * `table` is the table state kept beside the document (`session.table`).
  * Throws a DocumentError (its `reason` says why) for a document that can't be opened. `session.write` gives the document to save.
  * A document saved on an older bundle is opened on this one, and `session.upgrade` says what that changed (document/upgrade.js).
  */
-export function openSession({ bundle, document, pathbuilder, table, actions = [] }) {
+export function openSession({ bundle, document, pathbuilder, now, table, actions = [] }) {
   const book = rulebookOf(bundle)
   if (pathbuilder) {
     const { character, report } = readPathbuilder(pathbuilder, book)
-    const session = new Session(book, character)
+    const session = new Session(book, character, now ? { import: { source: 'pathbuilder', importedAt: now, differences: differencesOf(report) } } : {})
     session.importReport = report
     return session
   }

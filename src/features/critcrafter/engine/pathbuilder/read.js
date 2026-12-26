@@ -8,11 +8,13 @@ import { prune } from '../actions/prune.js'
 import { KINDS } from '../build/kinds/index.js'
 import { MAX_LEVEL } from '../build/levels.js'
 import { ATTRIBUTES, ATTRIBUTE_LABEL, SKILLS } from '../text/labels.js'
-import { matching } from './names.js'
+import { matching, nameKey } from './names.js'
+import { keepUnsupported } from './unsupported.js'
+import { readLanguages } from './languages.js'
 import { skillPlan } from './skills.js'
 import { isSkillChoice } from './choices.js'
 
-const FEAT_SLOTS = { 'Class Feat': 'class', 'Skill Feat': 'skill', 'General Feat': 'general', 'Ancestry Feat': 'ancestry' }
+export const FEAT_SLOTS = { 'Class Feat': 'class', 'Skill Feat': 'skill', 'General Feat': 'general', 'Ancestry Feat': 'ancestry' }
 const DAILY = /Flexibility/
 const PARTS = { 'Free Archetype': 'archetype', 'Ancestry Paragon': 'ancestry-paragon' }
 
@@ -43,6 +45,7 @@ class Reading {
     this.marks = {} // slot id -> 'guessed'; a filled slot without one is as the export says
     this.answers = {} // home slot -> the choice the export names for the entry there
     this.left = [] // { slot?, name, why }: what has no legal reading
+    this.outside = [] // { slot?, name, level, kind, category? }: what the editor has no rules for (unsupported.js)
     this.tried = new Set() // slots already answered, so one that keeps nothing isn't answered again
   }
 
@@ -56,7 +59,12 @@ class Reading {
     for (const [slot, category, said] of [['ancestry', 'ancestry', build.ancestry], ['heritage', 'heritage', build.heritage], ['background', 'background', build.background], ['class', 'class', build.class]]) {
       const [, base, choice] = String(said || '').replace(/\s*\[[^\]]*\]$/, '').match(/^(.*?)\s*\((.*)\)$/) || [null, String(said || '').replace(/\s*\[[^\]]*\]$/, '')]
       const [entry] = [...matching(book, book.list(category), said || ''), ...matching(book, book.list(category), base || '')]
-      if (!entry) { if (said) this.left.push({ slot, name: said, why: 'not in the rules data' }); continue }
+      // A legacy heritage has a remaster stand-in in the alias table, but it isn't that heritage.
+      const legacy = book.aliases.some((a) => a.kind === 'name' && a.legacy && a.from === nameKey(said))
+      if (!entry || legacy || !this.view.build.bySlot.has(slot)) {
+        if (said && said !== 'Not set') this.outside.push({ slot, name: said, level: 1, kind: category })
+        continue
+      }
       if (choice && entry.name !== said) this.answers[slot] = choice
       this.choose(slot, entry.id)
     }
@@ -209,6 +217,11 @@ class Reading {
     if (free) put(free, rest)
   }
 
+  dualClass() {
+    const { dualClass } = this.build
+    if (dualClass) this.outside.push({ name: dualClass, level: 1, kind: 'class', category: 'Second class' })
+  }
+
   skills() {
     const plan = skillPlan(this)
     this.short = plan.short
@@ -234,14 +247,14 @@ class Reading {
   }
 
   report() {
+    const unplaced = keepUnsupported(this)
     const slots = Object.fromEntries(Object.entries(this.c.slots).map(([id, s]) => [id, { ...s, imported: this.marks[id] ? { confidence: this.marks[id] } : true }]))
     this.c = { ...this.c, slots }
-    const unplaced = this.items.filter((i) => !i.placed).map((i) => ({ name: i.name, level: i.level, type: i.type }))
     const empty = this.view.plan.filter((s) => s.level <= this.c.level && s.status === 'todo' && ['boosts', 'skills', 'skill', 'feat', 'pick', 'choice'].includes(s.kind)).map((s) => s.id)
     const short = Object.entries(this.short).map(([skill, ranks]) => ({ skill, ranks }))
     // Ranks no legal plan reaches are the export's fault only when nothing was simply left unchosen in it.
     const status = this.left.length || (short.length && !this.spare) ? 'illegal' : empty.some((id) => /^(boosts|skills|skill-increase)|:increase|:trained/.test(id)) ? 'unfinished' : 'legal'
-    return { status, guessed: Object.keys(this.marks), left: this.left, unplaced, empty, short, differs: this.differs }
+    return { status, guessed: Object.keys(this.marks), left: this.left, unsupported: this.outside.map(({ name, level }) => ({ name, level })), unplaced, empty, short, differs: this.differs }
   }
 }
 
@@ -259,7 +272,8 @@ function closeness(slot, item) {
  * @param {object} json a Pathbuilder export, `{ success, build }`
  * @returns {{ character: object, report: { status: 'legal'|'unfinished'|'illegal', guessed: string[], left: object[], unplaced: object[],
  *   empty: string[], short: { skill: string, ranks: number }[], differs: object[] } }}
- *   `left`: choices the export makes that have no legal reading; `unplaced`: feats with no slot or entry here; `short`: ranks no
+ *   `left`: choices the export makes that have no legal reading; `unsupported`: what is kept by name only; `unplaced`: feats of the rules
+ *   with no slot here; `short`: ranks no
  *   legal plan reaches; `differs`: ranks the rules give that the export doesn't have.
  */
 export function readPathbuilder(json, book) {
@@ -271,6 +285,8 @@ export function readPathbuilder(json, book) {
   reading.boosts()
   // Boosts open the trained skills Intelligence gives, which some picks wait for.
   reading.place()
+  reading.dualClass()
+  readLanguages(reading)
   reading.skills()
   reading.c = prune(reading.c, book)
   reading.judge()
