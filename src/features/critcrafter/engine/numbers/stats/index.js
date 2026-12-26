@@ -29,10 +29,13 @@ const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed
 export const gearAt = (build, actor) => {
   const ctx = runeContext(build, actor.level)
   const read = (g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry) } : g)
-  return [...build.gear.map((g) => (g.entry ? { ...read(g), etched: runesOn(g, build.book, ctx) } : g)), ...[...(actor.strikes?.values() || [])].map(read)]
+  return [...build.gear.map((g) => (g.entry ? { ...read(g), etched: working(runesOn(g, build.book, ctx)) } : g)), ...[...(actor.strikes?.values() || [])].map(read)]
 }
 
 const INNOVATIONS = { 'classFeature:weapon-innovation': 'weaponInnovation', 'classFeature:armor-innovation': 'armorInnovation' }
+
+// Fundamental runes that do nothing add nothing.
+const working = (runes) => (runes?.inert ? { ...runes, counts: { potency: 0, striking: 0, resilient: 0, reinforcing: 0 } } : runes)
 
 /** What the runes of an item depend on besides the item: see runesOn. */
 export function runeContext(build, level) {

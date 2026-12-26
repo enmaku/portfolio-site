@@ -1,4 +1,5 @@
 // The character's items: how they are stored, and how they are read.
+import { hasRunes } from './runes.js'
 import { canRegrip, containerOf, handsFor, isBuckler, isInvestable, isStackable, isWearable, kindOf } from './items.js'
 
 export const MAX_HANDS = 2
@@ -21,7 +22,7 @@ export function gearOf({ inventory, table }, book) {
       uid: it.uid, id: it.item.id || null, entry, name: entry?.name || it.item.name, nickname: it.nickname || null, kind: kindOf(entry), qty: it.qty, in: it.in, material: it.material || null, selections: it.selections || {}, runes: it.runes || null, carried: carried(it),
       held: it.held || 0, worn: !!it.worn, invested: !!it.invested, raised: table.raised === it.uid, shieldDamage: table.shields[it.uid] || 0,
       grip: it.held || table.grips[it.uid] || handsFor(entry), canRegrip: canRegrip(entry), buckler: isBuckler(entry),
-      stackable: isStackable(entry), investable: isInvestable(entry), wearable: isWearable(entry), container: containerOf(entry), ...(it.item.unsupported ? { unsupported: it.item.unsupported } : {}),
+      stackable: isStackable(entry), investable: isInvestable(entry) || (kindOf(entry) === 'armor' && hasRunes(it.runes)), wearable: isWearable(entry), container: containerOf(entry), ...(it.item.unsupported ? { unsupported: it.item.unsupported } : {}),
     }
   })
 }
