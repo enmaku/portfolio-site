@@ -8,7 +8,6 @@ feat:advanced-element-control
 feat:advanced-field-training
 feat:advanced-hunters-trick
 feat:advanced-martial-magic
-feat:advanced-muses-whispers
 feat:advanced-mysteries
 feat:advanced-synergy
 feat:advanced-thoughtform
@@ -59,7 +58,6 @@ feat:eldritch-reload
 feat:endemic-herbs
 feat:enterprising-ritualist
 feat:expert-animist-spellcasting
-feat:expert-bard-spellcasting
 feat:expert-druid-spellcasting
 feat:expert-eldritch-archer-spellcasting
 feat:expert-magus-spellcasting
@@ -99,7 +97,6 @@ feat:magical-scrounger
 feat:makeshift-strike
 feat:many-guises-vigilante
 feat:master-animist-spellcasting
-feat:master-bard-spellcasting
 feat:master-druid-spellcasting
 feat:master-eldritch-archer-spellcasting
 feat:master-magus-spellcasting

@@ -4,7 +4,7 @@
   "license": "ORC",
   "remaster": true,
   "title": "Pathfinder Player Core",
-  "source": "Archetypes, Spellcasting Archetypes, from pg. 215: Basic, Expert and Master Spellcasting Benefits; Wizard Dedication, Basic, Expert and Master Wizard Spellcasting and Arcane Breadth; Cleric Dedication, Basic, Expert and Master Cleric Spellcasting and Divine Breadth; Pathfinder Player Core 2: Sorcerer Dedication, Basic, Expert and Master Sorcerer Spellcasting and Bloodline Breadth",
+  "source": "Archetypes, Spellcasting Archetypes, from pg. 215: Basic, Expert and Master Spellcasting Benefits; Wizard Dedication, Basic, Expert and Master Wizard Spellcasting and Arcane Breadth; Cleric Dedication, Basic, Expert and Master Cleric Spellcasting and Divine Breadth; Bard Dedication, Basic, Expert and Master Bard Spellcasting and Occult Breadth; Pathfinder Player Core 2: Sorcerer Dedication, Basic, Expert and Master Sorcerer Spellcasting and Bloodline Breadth",
   "casting": "archetype",
   "rows": [
     { "benefit": "basic", "rank": 1, "slots": { "1": 1, "2": 6, "3": 8 }, "signatureAt": 6 },
@@ -32,6 +32,7 @@
       "casting": "spontaneous",
       "ability": "cha",
       "cantrips": 2,
+      "more": [{ "feat": "feat:cantrip-expansion", "cantrips": 2 }],
       "bloodline": "sorcerer-bloodline"
     },
     {
@@ -44,6 +45,17 @@
       "ability": "wis",
       "cantrips": 2,
       "deity": true
+    },
+    {
+      "slug": "bard",
+      "dedication": "feat:bard-dedication",
+      "benefits": { "basic": "feat:basic-bard-spellcasting", "expert": "feat:expert-bard-spellcasting", "master": "feat:master-bard-spellcasting" },
+      "breadth": "feat:occult-breadth",
+      "more": [{ "feat": "feat:cantrip-expansion", "cantrips": 2 }],
+      "casting": "spontaneous",
+      "ability": "cha",
+      "tradition": "occult",
+      "cantrips": 2
     }
   ]
 }

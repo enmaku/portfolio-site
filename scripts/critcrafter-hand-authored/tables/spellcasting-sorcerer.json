@@ -14,6 +14,7 @@
     "from": "classFeature:signature-spells",
     "more": { "feat": "feat:signature-spell-expansion", "count": 2, "maxRank": 3 }
   },
+  "more": [{ "feat": "feat:cantrip-expansion", "cantrips": 2 }],
   "repertoireFeat": { "feat": "feat:greater-mental-evolution", "perRank": 1 },
   "refocusAll": "feat:bloodline-focus",
   "extras": [

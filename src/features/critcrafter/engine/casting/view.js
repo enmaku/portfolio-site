@@ -76,12 +76,18 @@ function repertoire({ build, character, level }, caster, record, day, adapted) {
   const by = {}
   for (const ref of known) if (ref.rank) (by[ref.rank] ||= []).push(ref)
   // A feat that widens the repertoire (Greater Mental Evolution) adds to every rank the character casts.
-  const { repertoireFeat: more } = caster.table
-  const extra = more && build.inPlay(level).some((e) => e.entry.id === more.feat) ? more.perRank : 0
+  const rows = [caster.table.repertoireFeat || []].flat()
+  const has = build.inPlay(level).map((e) => e.entry.id)
+  const extra = rows.filter((row) => has.includes(row.feat)).reduce((sum, row) => sum + row.perRank, 0)
+  // Spells a feat adds on top of the count, which are signature spells for good (Faceless Trickster).
+  const added = known.filter((r) => caster.extra?.includes(r.id) && r.from === 'granted')
+  // Signature spells the player can't unmark: those, or the whole repertoire (Ultimate Polymath).
+  const locked = {}
+  for (const ref of caster.signature?.all ? known : added) if (ref.rank) (locked[ref.rank] ||= []).push(ref.id)
   return {
     cantrips: known.filter((r) => !r.rank), repertoire: by,
-    repSize: Object.fromEntries(Object.entries(day.repertoire).map(([r, n]) => [r, n + extra])),
-    signature: record?.signature || {}, signing: caster.signature, also: caster.also || [],
+    repSize: Object.fromEntries(Object.entries(day.repertoire).map(([r, n]) => [r, n + extra + added.filter((a) => a.rank === Number(r)).length])),
+    signature: record?.signature || {}, locked, signing: caster.signature, also: caster.also || [],
   }
 }
 
@@ -164,7 +170,7 @@ function repertoireIssues(book, c) {
       if (entry && spellRank(entry) > rank) out.push(`${ref.name} is rank ${spellRank(entry)}, above the rank ${rank} it is known at`)
     }
   }
-  if (!c.signing) return [...new Set(out)]
+  if (!c.signing || c.signing.all) return [...new Set(out)]
   // An archetype gives a number of signature spells, whatever their ranks.
   if (c.signing.total) {
     const marked = Object.entries(c.signature).flatMap(([rank, ids]) => ids.filter((id) => c.repertoire[rank]?.some((r) => r.id === id)))
@@ -174,7 +180,7 @@ function repertoireIssues(book, c) {
   // One signature spell a rank, and the extra ones a feat gives, which are of a low base rank.
   let extra = 0
   for (const [rank, ids] of Object.entries(c.signature)) {
-    const marked = ids.filter((id) => c.repertoire[rank]?.some((r) => r.id === id))
+    const marked = ids.filter((id) => !c.locked[rank]?.includes(id) && c.repertoire[rank]?.some((r) => r.id === id))
     if (marked.length < 2) continue
     extra += marked.length - 1
     const high = marked.filter((id) => spellRank(book.get(id) || { system: {} }) > c.signing.maxRank)

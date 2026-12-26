@@ -1,0 +1,77 @@
+{
+  "id": "table:spellcasting-bard",
+  "name": "Bard spells per day",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Bard class, from pg. 94: Bard Spells per Day table, Bard Spellcasting, Spell Repertoire, Signature Spells, Muses, Magnum Opus; Perfect Encore, Cantrip Expansion, Deep Lore, Faceless Trickster and Ultimate Polymath feats",
+  "class": "class:bard",
+  "casting": "spontaneous",
+  "ability": "cha",
+  "tradition": "occult",
+  "gifts": {
+    "maxRank": 1,
+    "cantrips": 0
+  },
+  "muses": {
+    "classFeature:enigma": "spell:sure-strike",
+    "classFeature:maestro": "spell:soothe",
+    "classFeature:polymath": "spell:phantasmal-minion",
+    "classFeature:trickster": "spell:biting-words",
+    "classFeature:warrior": "spell:fear",
+    "classFeature:zoophonia": "spell:summon-animal"
+  },
+  "signature": {
+    "from": "classFeature:signature-spells",
+    "all": "feat:ultimate-polymath"
+  },
+  "granted": [
+    {
+      "feat": "feat:faceless-trickster",
+      "spells": [
+        "spell:pest-form",
+        "spell:animal-form"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "feat": "feat:cantrip-expansion",
+      "cantrips": 2
+    },
+    {
+      "feat": "feat:perfect-encore",
+      "slots": {
+        "10": 1
+      }
+    }
+  ],
+  "repertoireFeat": [
+    {
+      "feat": "feat:deep-lore",
+      "perRank": 1
+    }
+  ],
+  "rows": [
+    { "level": 1, "cantrips": 5, "slots": [2], "repertoire": [3] },
+    { "level": 2, "cantrips": 5, "slots": [3], "repertoire": [4] },
+    { "level": 3, "cantrips": 5, "slots": [3, 2], "repertoire": [4, 2] },
+    { "level": 4, "cantrips": 5, "slots": [3, 3], "repertoire": [4, 3] },
+    { "level": 5, "cantrips": 5, "slots": [3, 3, 2], "repertoire": [4, 3, 2] },
+    { "level": 6, "cantrips": 5, "slots": [3, 3, 3], "repertoire": [4, 3, 3] },
+    { "level": 7, "cantrips": 5, "slots": [3, 3, 3, 2], "repertoire": [4, 3, 3, 2] },
+    { "level": 8, "cantrips": 5, "slots": [3, 3, 3, 3], "repertoire": [4, 3, 3, 3] },
+    { "level": 9, "cantrips": 5, "slots": [3, 3, 3, 3, 2], "repertoire": [4, 3, 3, 3, 2] },
+    { "level": 10, "cantrips": 5, "slots": [3, 3, 3, 3, 3], "repertoire": [4, 3, 3, 3, 3] },
+    { "level": 11, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 2], "repertoire": [4, 3, 3, 3, 3, 2] },
+    { "level": 12, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3], "repertoire": [4, 3, 3, 3, 3, 3] },
+    { "level": 13, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 2], "repertoire": [4, 3, 3, 3, 3, 3, 2] },
+    { "level": 14, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3], "repertoire": [4, 3, 3, 3, 3, 3, 3] },
+    { "level": 15, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3, 2], "repertoire": [4, 3, 3, 3, 3, 3, 3, 2] },
+    { "level": 16, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3, 3], "repertoire": [4, 3, 3, 3, 3, 3, 3, 3] },
+    { "level": 17, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3, 3, 2], "repertoire": [4, 3, 3, 3, 3, 3, 3, 3, 2] },
+    { "level": 18, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3, 3, 3], "repertoire": [4, 3, 3, 3, 3, 3, 3, 3, 3] },
+    { "level": 19, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3, 3, 3, 1], "repertoire": [4, 3, 3, 3, 3, 3, 3, 3, 3, 2] },
+    { "level": 20, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3, 3, 3, 1], "repertoire": [4, 3, 3, 3, 3, 3, 3, 3, 3, 2] }
+  ]
+}

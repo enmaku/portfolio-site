@@ -77,9 +77,10 @@ function syncGranted(view) {
 /** A spontaneous caster's lists by name. `granted`: "<rank>:<name>" of what the class gives, which can't be deleted. */
 function known(c) {
   const name = (rank, id) => (rank ? c.repertoire[rank] : c.cantrips)?.find((r) => r.id === id)?.name
+  const namedByRank = (marks = {}) => Object.fromEntries(Object.entries(marks).map(([r, ids]) => [r, ids.map((id) => name(Number(r), id)).filter(Boolean)]))
   return {
     rep: Object.fromEntries(Object.entries(c.repertoire).map(([r, list]) => [r, list.map((x) => x.name)])), repSize: { ...c.repSize },
-    sig: Object.fromEntries(Object.entries(c.signature).map(([r, ids]) => [r, ids.map((id) => name(Number(r), id)).filter(Boolean)])), canSign: !!c.signing,
+    sig: namedByRank(c.signature), locked: namedByRank(c.locked), canSign: !!c.signing,
     granted: [...c.cantrips, ...Object.values(c.repertoire).flat()].filter((r) => r.from === 'granted').map((r) => `${r.rank}:${r.name}`),
     today: [...c.cantrips, ...Object.values(c.repertoire).flat()].filter((r) => r.from === 'daily').map((r) => `${r.rank}:${r.name}`),
     // What feats add: see casting/view.js.
@@ -89,7 +90,8 @@ function known(c) {
 export const isGranted = (c, rank, name) => !!c.granted?.includes(`${rank}:${name}`)
 /** Added for the day by a feat: gone after the next daily preparations. */
 export const isForToday = (c, rank, name) => !!c.today?.includes(`${rank}:${name}`)
-export const isSignature = (c, rank, name) => c.canSign !== false && !!c.sig?.[rank]?.includes(name)
+export const isLocked = (c, rank, name) => c.canSign !== false && !!c.locked?.[rank]?.includes(name)
+export const isSignature = (c, rank, name) => isLocked(c, rank, name) || (c.canSign !== false && !!c.sig?.[rank]?.includes(name))
 /** Whether an engine repertoire already has a spell at a rank (0: among the cantrips). */
 export const isKnown = (c, rank, name) => c.engine && c.type === 'spontaneous' && !!(rank ? c.rep[rank] : c.cantrips)?.includes(name)
 
@@ -200,7 +202,7 @@ export const cycleExtra = (c, x) => engine.apply({ type: 'useExtra', source: c.k
 export const pickDaily = (c, d) => { sp.pickFor = { key: c.key, list: 'daily', daily: d.key, rank: null } }
 export const clearDaily = (c, d) => engine.apply({ type: 'setDaily', source: c.key, key: d.key, spell: null })
 export const toggleCrossblooded = (c, o) => engine.apply({ type: 'setCrossblooded', source: c.key, spell: o.id, on: !o.on })
-export function toggleSignature(c, r, n) { engine.apply({ type: 'setSignature', source: c.key, spell: idOf(n), rank: r, on: !isSignature(c, r, n) }) }
+export function toggleSignature(c, r, n) { if (!isLocked(c, r, n)) engine.apply({ type: 'setSignature', source: c.key, spell: idOf(n), rank: r, on: !isSignature(c, r, n) }) }
 /** Staff Nexus: the charges from the spells expended at today's preparations. */
 export function setExtra(c, extra) { engine.apply({ type: 'setStaffExtra', source: c.key, extra: Number(extra) || 0 }) }
 /** `d`: the rank's custom modifier. A source of the player's own has no table under one: its slots themselves change. */

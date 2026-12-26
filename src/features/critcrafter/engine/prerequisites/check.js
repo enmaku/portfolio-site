@@ -13,11 +13,19 @@ export const predicatesOf = (book, entry) => textsOf(entry).map((p) => prerequis
 // Daily picks can't meet a permanent pick's prerequisites, and a later one can't meet an earlier one's (Player Core, "Improved Flexibility").
 const tooLate = (build, slot) => build.slots.filter((s) => s.daily && s.id !== slot.id && !(s.daily < slot.daily)).map((s) => s.id)
 
+// Versatile Performance: "you can use your proficiency rank in Performance to meet the prerequisites of skill feats that require
+// a particular proficiency rank in Deception, Diplomacy, or Intimidation."
+const STOOD_IN = ['skill:deception:rank', 'skill:diplomacy:rank', 'skill:intimidation:rank']
+function forEntry(entry, standing) {
+  if (!entry.system.traits?.value?.includes('skill') || !standing.has('feat:versatile-performance')) return standing
+  return Object.create(standing, { number: { value: (term) => (STOOD_IN.includes(term) ? Math.max(standing.number(term), standing.number('skill:performance:rank')) : standing.number(term)) } })
+}
+
 /** @returns {{ code?: string, ok: true|false|null, text: string, why: string }[]} */
 export function checkPrerequisites(build, entry, slot) {
   const texts = textsOf(entry)
   if (!texts.length) return NONE
-  const standing = withStandIns(build.book, entry, standingAt(build, slot.level, [slot.id, ...tooLate(build, slot)]))
+  const standing = forEntry(entry, withStandIns(build.book, entry, standingAt(build, slot.level, [slot.id, ...tooLate(build, slot)])))
   return texts.map(({ value: text }, i) => {
     const { predicate } = prerequisiteOf(build.book, text)
     const ok = test(predicate, standing)
