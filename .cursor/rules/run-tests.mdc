@@ -5,25 +5,41 @@ alwaysApply: true
 
 # Running tests
 
-The full suite is ~30s. Never run it after every edit — scope first.
+## Which tests to run
 
-## During iteration
+The suite is large and slow, and the products in this repo are mostly isolated from each other. **Run the tests of the
+product you are changing, not the whole suite.** This applies to every agent, including `/implement` and `/implement-spec`
+implementers and mergers, and overrides any skill or brief that asks for a full run at each step.
 
-Run the file you changed, then its owning sub-suite:
+- **While iterating:** the file you changed, then its product's sub-suite.
+- **Before a commit, and at each merge into an integration branch:** that product's sub-suites only.
+- **Full `npm test`:** once, at the end of the whole piece of work (for a spec: after the final review fixes), or now and
+  then on long work. Never once per ticket or per merge: it stalls every agent waiting behind it.
+  The end run is what catches a file missing from the `npm test` script or a break in another product.
 
 ```bash
 node --experimental-test-module-mocks --test src/features/game-timer/election.test.js
 node --experimental-test-module-mocks --test "src/features/game-timer/**/*.test.js"
 ```
 
-Sub-suite globs: `src/features/<feature>/**`, `src/composables/**`, `src/layouts/**`,
-`src/router/**`, `world-builder/**`, `scripts/*.test.mjs` (CritCrafter: `scripts/critcrafter-*.test.mjs`), `functions/bgg/*`, `functions/critcrafter/**`.
+Sub-suite globs: `src/features/<feature>/**`, `src/composables/**`, `src/layouts/**`, `src/router/**`, `world-builder/**`,
+`scripts/*.test.mjs`, `functions/bgg/*`, `functions/critcrafter/**`. CritCrafter is `src/features/critcrafter/**/*.test.{js,mjs}`,
+`scripts/critcrafter-*.test.mjs` and `functions/critcrafter/**`.
 
-## Full suite
+### Where products are not isolated
 
-`npm test` only before commit/PR, or when touching shared code (`src/stores/`,
-`src/features/p2p/`, `src/utils/`, `src/features/p2p/test/`). The test script enumerates
-every path explicitly, so it is the only thing that catches a file you forgot.
+When you change one of these, also run the sub-suites of the products that use it (not everything):
+
+| Shared code | Used by |
+| --- | --- |
+| `src/features/p2p/` | account-owner, dungeon-runner, game-timer, movie-vote |
+| `src/features/account-owner/` | critcrafter, game-manager, time-tracker |
+| `src/features/game-timer/` | game-manager |
+| `src/stores/`, `src/composables/`, `src/utils/`, `src/components/` | several: search for the importers (`rg`) |
+| `src/share-metadata.js` | share pages and `scripts/` generators |
+
+The Firestore and database rules files cover every app, so run their rules tests when you change them. `deleteAccount`
+removes data belonging to several apps.
 
 ## Browser tests (CritCrafter editor)
 
@@ -33,7 +49,7 @@ saving or sign-in. Details: `e2e/critcrafter-editor/README.md`.
 
 ## Expensive groups
 
-`world-builder` is ~24s of the ~30s total. Run it as its own step, never per-edit.
+`world-builder` is the largest group. Run it only when you change world-builder, and as its own step.
 
 ## Never
 

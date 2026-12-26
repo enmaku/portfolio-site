@@ -1,0 +1,90 @@
+[
+  {
+    "id": "equipment:sanguine-pendant",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Sanguine Pendant: \"The pendant grants a +2 item bonus to both of your bloodline skills\"",
+    "reason": "Foundry gives the pendant no rule elements (#764). The player names the two bloodline skills.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "skill1",
+          "choices": "skills"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "{item|flags.system.rulesSelections.skill1}",
+          "type": "item",
+          "value": 2
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "skill2",
+          "choices": "skills"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "{item|flags.system.rulesSelections.skill2}",
+          "type": "item",
+          "value": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "equipment:sanguine-pendant-greater",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Sanguine Pendant (Greater): \"The pendant grants a +3 item bonus to both of your bloodline skills\"",
+    "reason": "Foundry gives the pendant no rule elements (#764). The player names the two bloodline skills.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "skill1",
+          "choices": "skills"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "{item|flags.system.rulesSelections.skill1}",
+          "type": "item",
+          "value": 3
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "skill2",
+          "choices": "skills"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "{item|flags.system.rulesSelections.skill2}",
+          "type": "item",
+          "value": 3
+        }
+      }
+    ]
+  }
+]

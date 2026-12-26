@@ -5,7 +5,7 @@ import { openCharacter, apply, stock, view, writeDocument, toySnapshot, toyResto
 import { lv } from './plan.js'
 import { SAMPLES, WITHOUT_BACKGROUND_BOOSTS, GUESSED } from './samples.js'
 import { setMarks, marksNow, restoreMarks } from './toy/importMarks.js'
-import { starterInventory } from '../gear/gear.js'
+import { starterInventory, spellsAction } from '../gear/gear.js'
 import { openSpells, spellsNow, restoreSpells } from '../spells/spells.js'
 import { rules } from '../rules/rules.js'
 
@@ -18,7 +18,7 @@ import { rules } from '../rules/rules.js'
 export function openPreset(preset, name = null, { reviewing = false } = {}) {
   const imported = preset === 'import'
   const inventory = toyParts(preset)
-  const actions = [...SAMPLES[preset], stock(inventory.items, inventory.money), ...(reviewing ? WITHOUT_BACKGROUND_BOOSTS : []), ...(name === null ? [] : [{ type: 'setDetails', name }])]
+  const actions = [...SAMPLES[preset], stock(inventory.items, inventory.money), ...inventory.items.filter((it) => it.magic).map((it) => spellsAction(it.uid, it.magic)), ...(reviewing ? WITHOUT_BACKGROUND_BOOSTS : []), ...(name === null ? [] : [{ type: 'setDetails', name }])]
   openCharacter(rules.bundle.value, { actions })
   if (imported) { setMarks(view.value.plan, reviewing ? GUESSED : []); openCharacter(rules.bundle.value, { actions }) }
 }

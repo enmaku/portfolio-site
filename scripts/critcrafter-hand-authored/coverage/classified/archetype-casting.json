@@ -1,0 +1,16 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The engine reads these from table:spellcasting-archetype: slots, proficiency, spells and signature spells of the archetype's own source.",
+    "ids": [
+      "feat:arcane-breadth",
+      "feat:basic-sorcerer-spellcasting",
+      "feat:basic-wizard-spellcasting",
+      "feat:bloodline-breadth",
+      "feat:expert-sorcerer-spellcasting",
+      "feat:expert-wizard-spellcasting",
+      "feat:master-sorcerer-spellcasting",
+      "feat:master-wizard-spellcasting"
+    ]
+  }
+]

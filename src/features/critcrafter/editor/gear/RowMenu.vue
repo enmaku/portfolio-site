@@ -4,7 +4,7 @@
 import { ref, computed } from 'vue'
 import { state, notCarried } from '../store/index.js'
 import { money } from './gearData.js'
-import { gs, cat, containers, homeOf, goTo, moveItem, investable, toggleInvest, addItem, sellItem, removeItem, isCaster, shown, sellPrice, priceOf, coinsCp, inUse, canUse } from './gear.js'
+import { gs, cat, containers, homeOf, goTo, moveItem, investable, toggleInvest, addItem, sellItem, removeItem, isCaster, itemMagic, shown, sellPrice, priceOf, coinsCp, inUse, canUse } from './gear.js'
 import { takesRunes } from '../runes/runeRules.js'
 const props = defineProps({ it: { type: Object, required: true } })
 const open = ref(false)
@@ -42,7 +42,7 @@ import { vRoving } from '../a11y/roving.js'
             </q-list>
           </q-menu>
         </q-item>
-        <q-item v-if="state.options.attachSpells && !it.unsupported" v-close-popup role="menuitem" clickable @click="gs.attach = it.uid"><q-item-section avatar><q-icon name="bolt" /></q-item-section><q-item-section>{{ isCaster(it) ? 'Edit spells' : 'Attach spells' }}</q-item-section></q-item>
+        <q-item v-if="(state.options.attachSpells || itemMagic(it)?.choose) && !it.unsupported" v-close-popup role="menuitem" clickable @click="gs.attach = it.uid"><q-item-section avatar><q-icon name="bolt" /></q-item-section><q-item-section>{{ isCaster(it) ? 'Edit spells' : itemMagic(it)?.choose ? 'Choose spell' : 'Attach spells' }}</q-item-section></q-item>
         <q-item v-if="investable(it)" v-close-popup role="menuitem" clickable @click="toggleInvest(it)"><q-item-section avatar><q-icon name="diamond" /></q-item-section><q-item-section>{{ it.invested ? 'Uninvest' : 'Invest' }}</q-item-section></q-item>
         <q-item v-if="it.id" v-close-popup role="menuitem" clickable :disable="priceOf(it.id) > coinsCp()" @click="addItem(it.id, { buy: true, into: it.in ?? null })"><q-item-section avatar><q-icon name="add_shopping_cart" /></q-item-section><q-item-section>Buy another</q-item-section><q-item-section side>{{ money(priceOf(it.id)) }}</q-item-section></q-item>
         <q-separator />

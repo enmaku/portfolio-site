@@ -13,6 +13,6 @@ export function gearOptions(gear) {
     set.push(`armor:category:${category}`, ...(group ? [`armor:group:${group}`] : []), ...(baseItem ? [`armor:base:${baseItem}`] : []), ...(traits?.value || []).map((t) => `armor:trait:${t}`))
   }
   const shield = equippedShield(gear)
-  if (shield) set.push('self:shield:equipped', ...(shield.raised ? ['self:shield:raised'] : []))
-  return { set, numbers: { 'hands-free': Math.max(0, MAX_HANDS - handsInUse(gear)) }, known: ['self:armored', 'armor:', 'self:shield:equipped', 'self:shield:raised'] }
+  if (shield) set.push('self:shield:equipped', ...(shield.raised ? ['self:shield:raised'] : []), ...(shield.buckler ? ['self:shield:buckler'] : []))
+  return { set, numbers: { 'hands-free': Math.max(0, MAX_HANDS - handsInUse(gear)) }, known: ['self:armored', 'armor:', 'self:shield:equipped', 'self:shield:raised', 'self:shield:buckler'] }
 }
