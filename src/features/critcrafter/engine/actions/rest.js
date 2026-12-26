@@ -17,13 +17,16 @@ import { omit } from '../omit.js'
 function restedCasting(casting, kind, view) {
   if (kind === 'refocus') {
     const used = casting.focus?.used
-    return used ? { ...casting, focus: { used: used - 1 } } : casting
+    if (!used) return casting
+    // A feat can make Refocus fill the pool (a table's `refocusAll`: Bloodline Focus).
+    const full = view.book.list('table').some((t) => t.refocusAll && view.build.inPlay(view.level).some((e) => e.entry.id === t.refocusAll))
+    return { ...casting, focus: { used: full ? 0 : used - 1 } }
   }
   const weekly = kind === 'extended' ? [] : view.sheet.innate.filter((r) => r.per === 'week').map((r) => r.key)
   return Object.fromEntries(Object.entries(casting).map(([key, source]) => {
     if (key === 'focus') return [key, { used: 0 }]
     if (key === 'innate') return [key, { used: Object.fromEntries(Object.entries(source.used || {}).filter(([k]) => weekly.includes(k))) }]
-    return [key, omit(source, 'slots', 'charges')]
+    return [key, omit(source, 'slots', 'charges', 'extra', 'daily')]
   }))
 }
 

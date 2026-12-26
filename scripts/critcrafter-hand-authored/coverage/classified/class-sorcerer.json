@@ -1,0 +1,86 @@
+[
+  {
+    "as": "modelled",
+    "reason": "Ranks, the repertoire, slots, bloodline skills, tradition, granted spells, focus spells and feat slots are on the sheet and in the plan.",
+    "ids": [
+      "class:sorcerer",
+      "classFeature:sorcerer-spellcasting",
+      "classFeature:bloodline-aberrant",
+      "classFeature:bloodline-aesir",
+      "classFeature:bloodline-angelic",
+      "classFeature:bloodline-demonic",
+      "classFeature:bloodline-diabolic",
+      "classFeature:bloodline-draconic",
+      "classFeature:bloodline-elemental",
+      "classFeature:bloodline-fey",
+      "classFeature:bloodline-genie",
+      "classFeature:bloodline-hag",
+      "classFeature:bloodline-harrow",
+      "classFeature:bloodline-imperial",
+      "classFeature:bloodline-nymph",
+      "classFeature:bloodline-paragon",
+      "classFeature:bloodline-phoenix",
+      "classFeature:bloodline-psychopomp",
+      "classFeature:bloodline-shadow",
+      "classFeature:bloodline-undead",
+      "classFeature:bloodline-wyrmblessed",
+      "classFeature:defensive-robes"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The Spells tab gives the slot, the daily use, the daily spell or the spells it adds (table:spellcasting-sorcerer).",
+    "ids": [
+      "feat:bloodline-focus",
+      "feat:bloodline-perfection",
+      "feat:divine-evolution",
+      "feat:greater-crossblooded-evolution",
+      "feat:greater-mental-evolution",
+      "feat:greater-physical-evolution",
+      "feat:greater-vital-evolution",
+      "feat:primal-evolution",
+      "feat:signature-spell-expansion"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The plan adds a sorcerer feat slot capped at half the level (tables/feat-slots-sorcerer.json).",
+    "ids": [
+      "feat:advanced-blood-potency",
+      "table:feat-slots-sorcerer"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The proficiency rank is applied; what a result on the save becomes is applied at the table.",
+    "ids": [
+      "classFeature:majestic-will"
+    ]
+  },
+  {
+    "as": "prose",
+    "reason": "A spell, or an action, reaction or free action the player uses at the table; its text is shown.",
+    "ids": [
+      "feat:anoint-ally",
+      "feat:bleed-out",
+      "feat:diverting-vortex",
+      "feat:energy-ward",
+      "feat:interweave-dispel",
+      "feat:spell-relay",
+      "spell:dragon-breath",
+      "spell:flurry-of-claws"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Changes what happens in a moment of play or to a spell as it is cast; no number, choice or slot of the sheet.",
+    "ids": [
+      "classFeature:sorcerous-potency",
+      "feat:blood-ascendancy",
+      "feat:explosion-of-power",
+      "feat:reflect-spell",
+      "feat:greater-spiritual-evolution",
+      "feat:spellshape-mastery"
+    ]
+  }
+]
