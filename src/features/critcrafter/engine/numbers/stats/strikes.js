@@ -22,7 +22,7 @@ const attackKey = (uid) => `strike:${uid}`
 const damageKey = (uid) => `strike-damage:${uid}`
 
 // The penalty to the second and third attack: the smallest an entry allows with this weapon. One that depends on play is situational.
-function withPenalty(def, actor) {
+export function withPenalty(def, actor) {
   let first = def.agile ? -4 : -5
   const moment = [...def.moment]
   for (const f of actor.facts.filter((x) => x.kind === 'map' && x.selectors.some((s) => def.selectors.includes(s)))) {

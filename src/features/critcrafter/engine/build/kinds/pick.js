@@ -61,6 +61,23 @@ function ofSkills(entry, slot, book) {
   return skills.length ? suited > 0 : null
 }
 
+const ELEMENTS = ['air', 'earth', 'fire', 'metal', 'water', 'wood']
+/**
+ * An impulse needs each element it names among the kinetic elements (Rage of Elements, "Impulses"); Elemental Overlap's composite
+ * is the exception. A gate to an element already channeled can't be opened again. Returns a bar, or null.
+ */
+function elementBar(build, entry, slot) {
+  const { traits } = entry.system
+  if (traits?.otherTags?.includes('kineticist-kinetic-gate')) {
+    const had = build.entries.some((e) => e.entry.id === entry.id && e.home !== slot.id && e.level <= slot.level)
+    return had ? { code: 'element-taken', text: 'Element already open', why: 'Already one of your kinetic elements' } : null
+  }
+  if (!traits?.value?.includes('impulse') || slot.from === 'Elemental Overlap') return null
+  const mine = build.at(slot.level).data.flags.system.kineticist?.elements?.map((e) => e.value)
+  const missing = mine?.length ? ELEMENTS.filter((e) => traits.value.includes(e) && !mine.includes(e)) : []
+  return missing.length ? { code: 'kinetic-element', text: 'Not your element', why: `${missing.map(capital).join(' and ')} isn't one of your kinetic elements` } : null
+}
+
 const CLOSED = 'Not open to this character'
 /** What stands against an entry in a slot: { status, why, checks }. */
 function judge({ entry, fits, why, predicate }, slot, had, build) {
@@ -76,6 +93,8 @@ function judge({ entry, fits, why, predicate }, slot, had, build) {
   const from = entry.category === 'feat' && build.book.takeLevels.get(entry.id)?.[had.get(entry.id) || 0]
   if (from > slot.level) return { status: 'unmet', bar: { code: 'take-level', text: `Level ${from}` }, why: `Taking it this time needs level ${from}`, checks }
   if (overLimit(entry, slot, had, build)) return { status: 'unmet', bar: { code: 'resiliency-limit', text: 'Resiliency limit' }, why: `More Resiliency feats than half of level ${slot.level}`, checks }
+  const barred = elementBar(build, entry, slot)
+  if (barred) return { status: 'unmet', bar: barred, why: barred.why, checks }
   if (predicate && test(predicate, build.options) === false) return { status: 'unmet', why: CLOSED, checks }
   const against = checks.filter((c) => c.ok === false)
   if (against.length) return { status: 'unmet', why: against.map((c) => `${c.text}: ${c.why}`).join('; '), checks }

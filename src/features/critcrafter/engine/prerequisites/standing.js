@@ -75,7 +75,7 @@ function compute(build, level, without) {
     if (term.startsWith('attribute:')) return actor.attributes[term.slice(10)]?.modifier ?? null
     if (term === 'languages') return languages.length
     if (term === 'class-hp') return have.find((e) => e.entry.category === 'class')?.entry.system.hp ?? null
-    if (term === 'kinetic-elements') return [...options].filter((o) => o.startsWith('kinetic-gate:')).length
+    if (term === 'kinetic-elements') return [...options].filter((o) => /^kinetic-gate:(air|earth|fire|metal|water|wood)$/.test(o)).length
     if (term === 'sneak-attack-dice') return actor.data.flags?.system?.sneakAttackDamage?.number || 0
     if (term === 'familiar-abilities') return actor.data.system.attributes.familiarAbilities?.value || 0
     const traits = term.match(/^with-trait:(.+)$/)?.[1].split('+')

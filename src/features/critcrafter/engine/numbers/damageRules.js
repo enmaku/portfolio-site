@@ -3,6 +3,7 @@
 import { inject, injectPredicate } from '../rules/inject.js'
 import { test } from '../rules/predicate.js'
 import { evaluate } from '../rules/formula.js'
+import { lookupFor } from '../rules/fact.js'
 import { stepDie } from './alter.js'
 
 const faces = (size) => (size ? Number(String(size).slice(1)) || null : null)
@@ -21,7 +22,7 @@ export function damageRules(actor, w, selectors) {
     let asked = options
     if (die) { asked = options.with([`dice:slug:${die}`]); asked.close('dice:slug:') }
     const holds = test(injectPredicate(rule.predicate, injection), asked)
-    const read = (v) => { const x = inject(v, injection); return typeof x === 'string' ? evaluate(x, w.lookup) ?? x : x }
+    const read = (v) => { const x = inject(v, injection); return typeof x === 'string' ? evaluate(x, (path) => w.lookup(path) ?? (path.startsWith('item.') ? lookupFor(actor, inst)(path) : null)) ?? x : x }
     return holds === false ? null : { holds, read, name: rule.label && !/^PF2E\./.test(rule.label) ? rule.label : inst.entry.name }
   }
 
@@ -56,7 +57,7 @@ export function damageRules(actor, w, selectors) {
     const targets = rule.slug && rule.slug !== 'base' ? extra.filter((x) => x.slug === rule.slug) : asks && !rule.slug ? [own, ...extra] : [own]
     const answers = asks ? targets.map((dice) => [dice, read(each, dice === own ? 'base' : dice.slug)]) : targets.map((dice) => [dice, read(each)])
     const unsure = answers.find(([, found]) => found && found.holds === null)
-    if (unsure) situational.push({ label: `${unsure[1].name}: changes the damage`, value: 0, type: 'untyped' })
+    if (unsure) situational.push({ label: `${unsure[1].name}: changes the damage${rule.property === 'dice-faces' ? ' die' : ''}`, value: 0, type: 'untyped' })
     for (const [dice, found] of answers) {
       if (!found || found.holds !== true) continue
       const value = found.read(rule.value)
