@@ -10,7 +10,8 @@ export function countOf(build, slot) {
   return cls ? cls.system.trainedSkills.additional + intelligence(build, 1) + doubled(build) : 0
 }
 const already = ({ build, slot }) => build.at(slot.level).already[slot.id] || []
-const legal = (ctx) => { const met = already(ctx).map((x) => x.id); return (ctx.value || []).filter((id) => !met.includes(id)) }
+const fits = (slot) => (id) => !slot.loreOnly || isLore(id)
+const legal = (ctx) => { const met = already(ctx).map((x) => x.id); return (ctx.value || []).filter((id) => !met.includes(id) && fits(ctx.slot)(id)) }
 
 export default {
   store: (v, { build, slot }) => (v?.length ? [...new Set(v.map((id) => (isLore(id) ? loreNamed(build, slot.level, id) : id)))] : undefined),
@@ -20,6 +21,7 @@ export default {
     const { build, slot, value } = ctx
     const n = countOf(build, slot)
     return [
+      ...(value || []).filter((id) => !fits(slot)(id)).map((id) => ({ code: `not-lore:${id}`, ok: false, text: skillName(id), why: 'only a Lore skill can be chosen here' })),
       ...already(ctx).map(({ id, from }) => ({ code: `trained:${id}`, ok: false, text: skillName(id), why: `already trained${from ? ` (${from})` : ''}` })),
       ...(legal(ctx).length > n ? [{ code: 'too-many', ok: false, text: 'Too many skills', why: `${value.length} chosen, ${n} to choose` }] : []),
     ]
@@ -36,7 +38,7 @@ export default {
     const from = (id) => have.rankFrom[`system.skills.${id}.rank`]
     const got = Object.entries(have.skills).filter(([, r]) => r).map(([id]) => id)
     if (got.length) notes.push(`Already trained: ${got.map((id) => `${skillName(id)}${from(id) ? ` (${from(id)})` : ''}`).join(', ')}.`)
-    const ids = [...new Set([...Object.keys(SKILLS), ...got.filter(isLore), ...(value || [])])]
+    const ids = [...new Set([...Object.keys(SKILLS), ...got.filter(isLore), ...(value || [])])].filter(fits(slot))
     return { count: countOf(build, slot), notes, lores: build.book.lores.map(skillName), options: ids.map((id) => ({ id, name: skillName(id), rank: have.skills[id] || 0, why: have.skills[id] ? 'Already trained' : '' })) }
   },
 }

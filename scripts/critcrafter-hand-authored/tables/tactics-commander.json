@@ -1,0 +1,48 @@
+{
+  "id": "table:tactics-commander",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Battlecry!",
+  "source": "Commander class (Tactics: a folio of five, three prepared; Expert, Master and Legendary Tactician: two more in the folio, one more prepared; Efficient Preparation) and Commander archetype (Commander Dedication: a folio of two, one prepared; Tactical Excellence; Tactical Expansion)",
+  "name": "Tactics: folio and prepared, commanders",
+  "rows": [
+    {
+      "from": "class:commander",
+      "folio": 5,
+      "prepared": 3
+    },
+    {
+      "from": "classFeature:expert-tactician",
+      "folio": 2,
+      "prepared": 1
+    },
+    {
+      "from": "classFeature:master-tactician",
+      "folio": 2,
+      "prepared": 1
+    },
+    {
+      "from": "classFeature:legendary-tactician",
+      "folio": 2,
+      "prepared": 1
+    },
+    {
+      "from": "feat:efficient-preparation",
+      "prepared": 1
+    },
+    {
+      "from": "feat:tactical-expansion",
+      "folio": 2
+    },
+    {
+      "from": "feat:commander-dedication",
+      "folio": 2,
+      "prepared": 1
+    },
+    {
+      "from": "feat:tactical-excellence",
+      "folio": 2,
+      "prepared": 1
+    }
+  ]
+}

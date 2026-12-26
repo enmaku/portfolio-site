@@ -102,7 +102,10 @@ function judge({ entry, fits, why, predicate }, slot, had, build) {
   if (suited === null) checks.push({ code: 'skill-unchecked', ok: null, text: needs, why: UNREAD })
   if (!fits) return { status: 'other', why, checks }
   if (slot.kind === 'feat' && levelOf(entry) > (slot.maxLevel ?? slot.level)) return { status: 'high', why: `Level ${levelOf(entry)}, above this slot`, checks }
-  if ((entry.category === 'feat' || entry.system.traits?.otherTags?.includes('exemplar-ikon')) && (had.get(entry.id) || 0) >= limit(entry)) return { status: 'taken', why: 'Already taken', checks }
+  if (slot.chosen?.has(entry.id)) return { status: 'taken', why: 'Already prepared', checks }
+  // A folio holds a tactic once.
+  const tactic = !slot.chosen && entry.system.traits?.value?.includes('tactic')
+  if ((tactic || entry.category === 'feat' || entry.system.traits?.otherTags?.includes('exemplar-ikon')) && (had.get(entry.id) || 0) >= limit(entry)) return { status: 'taken', why: 'Already taken', checks }
   const from = entry.category === 'feat' && build.book.takeLevels.get(entry.id)?.[had.get(entry.id) || 0]
   if (from > slot.level) return { status: 'unmet', bar: { code: 'take-level', text: `Level ${from}` }, why: `Taking it this time needs level ${from}`, checks }
   if (overLimit(entry, slot, had, build)) return { status: 'unmet', bar: { code: 'resiliency-limit', text: 'Resiliency limit' }, why: `More Resiliency feats than half of level ${slot.level}`, checks }
@@ -144,7 +147,7 @@ export default {
     const checks = judged.checks.filter((c) => c.ok !== true)
     if (status === 'other') return [{ code: 'other-category', ok: false, text: why, why: slot.category === 'heritage' ? 'your ancestry is another one' : `doesn't belong in a ${slot.label.toLowerCase()} slot` }, ...checks]
     if (status === 'high') return [{ code: 'level', ok: false, text: `Level ${levelOf(entry)} feat`, why: `in a level ${slot.level} slot` }, ...checks]
-    if (status === 'taken') return [{ code: 'taken-twice', ok: false, text: 'Taken twice', why: `${entry.name} is already yours by level ${slot.level}` }, ...checks]
+    if (status === 'taken') return [{ code: 'taken-twice', ok: false, text: 'Taken twice', why: slot.chosen ? `${entry.name} is prepared twice` : `${entry.name} is already yours by level ${slot.level}` }, ...checks]
     if (judged.bar) return [{ code: judged.bar.code, ok: false, text: judged.bar.text, why }, ...checks]
     if (why === CLOSED) return [{ code: 'not-open', ok: false, text: entry.name, why: 'not open to this character' }, ...checks]
     return checks

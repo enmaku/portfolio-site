@@ -39,7 +39,7 @@ export class Build {
   /** Answers "elsewhere:skill:society:rank" and "elsewhere:defense:light:rank", the ranks without this entry: whether it was trained already. */
   elsewhere(inst) {
     return (term) => {
-      const [, kind, id] = term.match(/^elsewhere:(skill|defense):([\w-]+)/) || []
+      const [, kind, id] = term.match(/^elsewhere:(skill|defense):(.+?):rank/) || []
       if (!kind) return null
       const actor = computeActor(this, this.level, this.level > 1 ? this.at(this.level - 1) : null, null, new Set([inst]))
       return (kind === 'skill' ? actor.skills[id] : actor.data.system.proficiencies.defenses[id]?.rank) || 0

@@ -30,6 +30,8 @@ A table with `casting` is a spellcasting source the engine builds (`engine/casti
 
 A table with `casting: "archetype"` holds what a spellcasting archetype's feats give (`spellcasting-archetype.json`): `rows`, one per benefit (`basic`, `expert`, `master`) with the proficiency `rank`, the character level each slot rank comes at, and `signatureAt`; and `archetypes`, one per dedication (`slug`, `dedication`, `benefits`, `breadth`, `casting`, `ability`, `cantrips`, `tradition` or `bloodline`, and `book` for a spellbook). To add an archetype, add its row there.
 
+`tables/tactics-*.json` says what each entry adds to a commander's folio and prepared tactics (`engine/build/sources/tactics.js`). A prerequisites table may carry `standIns`: `{ from, skill, by, mentions }`, a rank of `by` counting as `skill` for feats whose text has one of `mentions`.
+
 A reference in a correction or table (`uuid`, a choice's `value`) is a bundle entry id, and must be in the bundle.
 
 ## `boundary.json`
