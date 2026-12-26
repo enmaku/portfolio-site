@@ -28,7 +28,7 @@ const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed
 /** What the Strikes and the armor are worked out from: the items as altered, then the unarmed attacks entries give. */
 export const gearAt = (build, actor) => {
   const ctx = runeContext(build, actor.level)
-  return [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry), etched: runesOn(g, build.book, ctx) } : g)), ...(actor.strikes?.values() || [])]
+  return [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry), etched: runesOn(g, build.book, ctx) } : g)), ...[...(actor.strikes?.values() || [])].map((g) => ({ ...g, entry: altered(actor, build.book, g.entry) }))]
 }
 
 const INNOVATIONS = { 'classFeature:weapon-innovation': 'weaponInnovation', 'classFeature:armor-innovation': 'armorInnovation' }
