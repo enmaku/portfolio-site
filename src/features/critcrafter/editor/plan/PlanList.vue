@@ -24,7 +24,7 @@ function groupHead(s) {
 const visible = computed(() => (ro.value ? LEVELS.filter((l) => rowsAt(l).length) : LEVELS))
 // Most levels have no choices until there is a class: their button opens the class step.
 const empty = (l) => !rowsAt(l).length && !petRows().some((r) => r.level === l)
-const rowsAt = (l) => state.slots.filter((x) => x.level === l && (!ro.value || slotText(x)))
+const rowsAt = (l) => state.slots.filter((x) => x.level === l && (!ro.value || (slotText(x) && statusOf(x) !== 'dormant')))
 const laidOut = ref(false) // a tooltip shown before the drawer settles lands on top of its button
 onMounted(() => setTimeout(() => { laidOut.value = true }, 500))
 const blank = computed(() => state.slots.every((s) => statusOf(s) === 'todo'))

@@ -79,6 +79,7 @@ export function useOpenCharacter() {
     const id = routeId.value
     // A cloud row kept from last time is listed before its cloud can be read.
     if (!e || !rules.ready.value || (e.where === 'cloud' && !e.preset && !lib.cloudReady)) return
+    if (id === 'shared' && link.link !== 'ok') return // still being read, or there is nothing to show
     // Signed out there is nothing to read: the watcher below closes it and asks for a sign-in.
     if (locked(e) && !e.preset && !lib.unsaved.includes(id)) return
     let back = null
@@ -86,6 +87,20 @@ export function useOpenCharacter() {
     if (mine !== turn) return // another character was opened meanwhile
     if (back) {
       quietly(() => { loaded.value = true; back() })
+    } else if (id === 'shared') {
+      // Worked out here, from the document in the link's share, with no table state; nothing is ever written back.
+      try {
+        const lock = await lockFor(e.document.rules?.bundle)
+        if (mine !== turn) return
+        if (lock === 'reload') { link.link = 'newer'; return }
+        if (lock) lib.locks[id] = lock
+        quietly(() => { openSaved({ document: e.document, table: null }); loaded.value = true })
+        hold(id)
+      } catch (error) {
+        console.error(error)
+        if (mine === turn) link.link = error.reason === 'newer-version' ? 'newer' : 'gone'
+        return
+      }
     } else if (e.preset) {
       openedToy()
       quietly(() => {
@@ -139,8 +154,8 @@ export function useOpenCharacter() {
     if (lib.openId && !lib.openTabs.includes(id)) lib.openTabs.push(id)
     if (id && !lib.openId) go('replace', LIBRARY_PATH) // no such character here
   }, { immediate: true })
-  watch([routeId, () => lib.shared?.name, () => imp.nonce, () => lib.ready, () => lib.cloudReady], (now, before) => {
-    if (loaded.value && (now[3] !== before?.[3] || now[4] !== before?.[4])) return // a list arrived after the character
+  watch([routeId, () => imp.nonce, () => lib.ready, () => lib.cloudReady, () => (routeId.value === 'shared' ? link.link : null)], (now, before) => {
+    if (loaded.value && (now[2] !== before?.[2] || now[3] !== before?.[3])) return // a list arrived after the character
     if (keepNext) { keepNext = false; return }
     load()
   }, { immediate: true })

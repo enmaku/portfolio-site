@@ -61,7 +61,7 @@ function damageOf({ item, name, damage, runes, abp }) {
       ...(number ? [{ text: `${number}d${faces}`, label: from }] : []),
       ...damage.lines.map((l) => ({ text: signed(l.value), label: l.label, struck: l.struck, note: l.note, ...(l.custom ? { override: true } : {}) })),
       ...damage.damage.extra.map((x) => ({ text: `+${damageText(x)}`, label: x.from || name })),
-      ...runes.filter((x) => x.status !== 'active').map((x) => ({ text: '—', label: `${x.name} rune`, struck: true, note: statusNote(x) })),
+      ...runes.filter((x) => x.status !== 'active').map((x) => ({ text: '—', label: `${x.name} rune`, struck: true, note: statusNote(x), ...(x.status === 'dormant' && { dormant: true }) })),
     ],
   }
 }

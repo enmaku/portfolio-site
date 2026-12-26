@@ -18,7 +18,7 @@ import { vRoving } from '../a11y/roving.js'
     <q-item-section v-if="f.slot.ref" side><ReadButton :of="f.slot.ref" :name="f.name" /></q-item-section>
     <q-item-section side><q-chip dense outline :icon="ruleOfSlot(f.slot) ? RULES[ruleOfSlot(f.slot)].icon : undefined" :style="ruleOfSlot(f.slot) ? { color: RULES[ruleOfSlot(f.slot)].color } : {}">L{{ f.level }} {{ f.cat.replace('-', ' ') }}</q-chip></q-item-section></q-item></q-list>
   <!-- #675: dormant picks are listed apart, not counted. -->
-  <q-expansion-item v-if="dormant.length" dense icon="bedtime" header-class="text-grey-5" :label="`Dormant (${dormant.length}): their variant rule is off`" class="q-mt-sm">
+  <q-expansion-item v-if="!ro && dormant.length" dense icon="bedtime" header-class="text-grey-5" :label="`Dormant (${dormant.length}): their variant rule is off`" class="q-mt-sm">
     <q-list v-roving dense><q-item v-for="s in dormant" :key="s.id" clickable tabindex="-1" class="ep-dormant ep-hitcard" :style="rowTint(s, true)" @click="state.picking = s.id"><q-item-section style="text-decoration:line-through"><HitButton :aria-label="`${s.value}, dormant`" style="text-decoration:inherit">{{ s.value }}</HitButton></q-item-section><q-item-section side><q-chip dense outline>L{{ s.level }} {{ s.cat.replace('-', ' ') }}</q-chip></q-item-section><q-item-section side style="opacity:1"><q-btn data-edit flat round dense size="sm" icon="delete" color="negative" :aria-label="`Delete ${s.value}`" @click.stop="deleteDormant([s])"><q-tooltip>Delete {{ s.value }}</q-tooltip></q-btn></q-item-section></q-item></q-list>
   </q-expansion-item>
 </template>

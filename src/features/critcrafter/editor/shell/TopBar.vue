@@ -27,7 +27,7 @@ defineEmits(['plan'])
       <q-btn flat dense round icon="undo" :aria-label="state.history.length ? `Undo ${state.history[state.history.length - 1].label}` : 'Undo'" :disable="!state.history.length" @click="undo"><q-tooltip>{{ state.history.length ? `Undo “${state.history[state.history.length - 1].label}”` : 'Nothing to undo' }}</q-tooltip></q-btn>
       <q-btn flat dense round icon="redo" aria-label="Redo" :disable="!state.future.length" @click="redo"><q-tooltip>Redo</q-tooltip></q-btn>
       <q-btn flat dense no-caps icon="add" label="Add condition" class="q-mr-sm" @click="state.condPicker = { who: 'self' }" />
-      <CopyButton v-if="lib.openId === 'shared'" /><SaveButton v-else-if="!ro" />
+      <CopyButton v-if="lib.openId === 'shared' && !lib.locks.shared" /><SaveButton v-else-if="!ro" />
       <q-btn flat dense round icon="settings" class="q-ml-sm" aria-label="Settings" @click="state.settingsOpen = true"><q-tooltip>Settings</q-tooltip></q-btn>
       <SettingsPanel />
     </q-toolbar>

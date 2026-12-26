@@ -6,7 +6,7 @@ import { copyToClipboard } from 'quasar'
 import { state } from '../store/index.js'
 import { isDormant } from '../plan/variants.js'
 import { nativeItem } from '../runes/runeFiles.js'
-import { lib, nav, locked, move, viewerUrl, save, newShareKey, entryOf, STORAGE_TEXT } from '../library/library.js'
+import { lib, nav, locked, move, viewerUrl, save, newLink, entryOf, STORAGE_TEXT } from '../library/library.js'
 import { savedFile, fileNameFor } from '../library/files.js'
 
 export const exp = reactive({
@@ -80,7 +80,13 @@ export function copyLink(c) { copyToClipboard(viewerUrl(c)).then(() => nav.notif
 // #709: your own link, in a new browser tab.
 export const visit = (c) => { window.open(viewerUrl(c), '_blank') }
 export function renewLink(id) {
-  const go = () => { const c = charOf(id); c.shareKey = newShareKey(); exp.renew = null; copyToClipboard(viewerUrl(c)).catch(() => {}); nav.notify('New link copied. The old one no longer works.') }
+  const go = async () => {
+    exp.renew = null
+    if (!await newLink(id)) return
+    // Not every browser still allows copying after the wait for the cloud.
+    const copied = await copyToClipboard(viewerUrl(charOf(id))).then(() => true, () => false)
+    nav.notify(copied ? 'New link copied. The old one no longer works.' : 'New link made. The old one no longer works.')
+  }
   if (nav.cloudGate(go, 'Sign in to replace the viewer link.')) go()
 }
 // A browser character has no link until it moves; the dialog shows it afterwards.
