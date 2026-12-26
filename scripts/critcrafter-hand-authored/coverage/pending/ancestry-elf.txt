@@ -7,7 +7,6 @@ feat:elf-step
 feat:elven-persistence
 feat:expert-longevity
 feat:eyes-of-the-sea
-feat:free-heart
 feat:magic-rider
 feat:otherworldly-acumen
 feat:otherworldly-magic

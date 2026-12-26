@@ -11,4 +11,3 @@ feat:spiritual-echo
 feat:the-moon-weavers-art
 feat:tikling-bird-twirl
 feat:trample-sarangay
-heritage:half-moon-sarangay
