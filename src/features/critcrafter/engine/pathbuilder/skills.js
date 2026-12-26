@@ -1,7 +1,7 @@
 // The skills of an export: what the character gets by itself comes from the engine's own build, and the solver (search.js)
 // fills the choices that are left: skills to train, skill increases, and the skills a feat or a background asks for.
 import { SKILLS, loreId, isLore } from '../text/labels.js'
-import { isSkillChoice } from './choices.js'
+import { isSkillChoice, skillOf } from './choices.js'
 import { countOf } from '../build/kinds/skills.js'
 import { predicatesOf } from '../prerequisites/check.js'
 import { Options, test } from '../rules/predicate.js'
@@ -96,10 +96,10 @@ function entryChoices(reading, target) {
     const offered = slot.custom === 'lore' ? Object.keys(target).filter(isLore).map((id) => ({ id, value: id })) : slot.options().map((o) => ({ id: o.id ?? o.value, value: o.value }))
     if (slot.trains) offered.push(...Object.keys(target).filter(isLore).map((id) => ({ id, value: id })))
     const given = view.build.at(reading.c.level).skills
-    const has = (o) => Object.entries(given).some(([id, r]) => r && name(id) === name(String(o.value)))
-    const candidates = offered.filter((o, i) => target[name(String(o.value))] > 0 && offered.findIndex((x) => x.id === o.id) === i)
+    const has = (o) => Object.entries(given).some(([id, r]) => r && name(id) === name(skillOf(o.value)))
+    const candidates = offered.filter((o, i) => target[name(skillOf(o.value))] > 0 && offered.findIndex((x) => x.id === o.id) === i)
       // What nothing else gives, and the least raised, which leaves the free picks the most room.
-      .sort((a, b) => has(a) - has(b) || target[name(String(a.value))] - target[name(String(b.value))] || String(a.value).localeCompare(String(b.value)))
+      .sort((a, b) => has(a) - has(b) || target[name(skillOf(a.value))] - target[name(skillOf(b.value))] || String(a.value).localeCompare(String(b.value)))
     if (!candidates.length) continue
     const before = reading.c
     let best = null
