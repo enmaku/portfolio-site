@@ -7,7 +7,6 @@ feat:advanced-dogma
 feat:advanced-element-control
 feat:advanced-field-training
 feat:advanced-hunters-trick
-feat:advanced-kata
 feat:advanced-martial-magic
 feat:advanced-muses-whispers
 feat:advanced-mysteries

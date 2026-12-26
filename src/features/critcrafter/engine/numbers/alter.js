@@ -62,8 +62,11 @@ function optionsFor(actor, book, entry, state) {
     (t) => (t === 'item:level' || t === 'item:rank' ? entry.system.level?.value ?? 0 : null))
 }
 
+// The id Foundry gives the fist every character has.
+const FOUNDRY_FIST = 'xxxxxxFISTxxxxxx'
+
 function targets(a, actor, book, entry, injection, state) {
-  if (a.itemId !== undefined) { const id = a.itemId === '{item|id}' ? slugOf(a.inst.entry) : inject(a.itemId, injection); if (id !== slugOf(entry) && id !== entry.id && !state.includes(`item:id:${id}`)) return false }
+  if (a.itemId !== undefined) { const id = a.itemId === '{item|id}' ? slugOf(a.inst.entry) : a.itemId === FOUNDRY_FIST ? 'fist' : inject(a.itemId, injection); if (id !== slugOf(entry) && id !== entry.id && !state.includes(`item:id:${id}`)) return false }
   else if (a.itemType && a.itemType !== typeOf(entry)) return false
   return test(injectPredicate(a.predicate, injection), optionsFor(actor, book, entry, state)) === true
 }

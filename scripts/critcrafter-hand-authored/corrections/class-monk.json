@@ -1,0 +1,1025 @@
+[
+  {
+    "id": "feat:asp-stance",
+    "license": "ORC",
+    "remaster": true,
+    "title": "The Dead God's Hand",
+    "source": "The Dead God's Hand, Asp Stance: \"your unarmed Strikes deal piercing damage, and you gain poison resistance equal to half your level\"",
+    "reason": "Foundry puts this stance's Strikes and bonuses on an effect item that the bundle leaves out.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Resistance",
+          "type": "poison",
+          "value": "max(1,floor(@actor.level/2))",
+          "predicate": [
+            "self:effect:asp-stance"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "DamageAlteration",
+          "mode": "override",
+          "property": "damage-type",
+          "value": "piercing",
+          "selectors": [
+            "strike-damage"
+          ],
+          "predicate": [
+            "self:effect:asp-stance",
+            "item:category:unarmed"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:cobra-stance",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Cobra Stance: \"cobra fang unarmed attacks. These deal 1d4 piercing damage; +1 circumstance bonus to Fortitude saves; poison resistance equal to half your level\"",
+    "reason": "Foundry puts this stance's Strikes and bonuses on an effect item that the bundle leaves out.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Strike",
+          "slug": "cobra-fang",
+          "label": "Cobra Fang",
+          "category": "unarmed",
+          "group": "brawling",
+          "traits": [
+            "agile",
+            "deadly-d10",
+            "finesse",
+            "unarmed",
+            "venomous"
+          ],
+          "damage": {
+            "base": {
+              "dice": 1,
+              "die": "d4",
+              "damageType": "piercing"
+            }
+          },
+          "predicate": [
+            "self:effect:cobra-stance"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "fortitude",
+          "value": 1,
+          "label": "Cobra Stance",
+          "type": "circumstance",
+          "predicate": [
+            "self:effect:cobra-stance"
+          ],
+          "slug": "cobra-stance"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Resistance",
+          "type": "poison",
+          "value": "max(1,floor(@actor.level/2))",
+          "predicate": [
+            "self:effect:cobra-stance"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:crane-stance",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Crane Stance: \"+1 circumstance bonus to AC; crane wing attacks deal 1d6 bludgeoning damage\"",
+    "reason": "Foundry puts this stance's Strikes and bonuses on an effect item that the bundle leaves out.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Strike",
+          "slug": "crane-wing",
+          "label": "Crane Wing",
+          "category": "unarmed",
+          "group": "brawling",
+          "traits": [
+            "agile",
+            "finesse",
+            "nonlethal",
+            "unarmed"
+          ],
+          "damage": {
+            "base": {
+              "dice": 1,
+              "die": "d6",
+              "damageType": "bludgeoning"
+            }
+          },
+          "predicate": [
+            "self:effect:crane-stance"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "ac",
+          "value": 1,
+          "label": "Crane Stance",
+          "type": "circumstance",
+          "predicate": [
+            "self:effect:crane-stance"
+          ],
+          "slug": "crane-stance"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:dragon-stance",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Dragon Stance: \"dragon tail attacks that deal 1d10 bludgeoning damage\"",
+    "reason": "Foundry puts this stance's Strikes and bonuses on an effect item that the bundle leaves out.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Strike",
+          "slug": "dragon-tail",
+          "label": "Dragon Tail",
+          "category": "unarmed",
+          "group": "brawling",
+          "traits": [
+            "backswing",
+            "nonlethal",
+            "unarmed"
+          ],
+          "damage": {
+            "base": {
+              "dice": 1,
+              "die": "d10",
+              "damageType": "bludgeoning"
+            }
+          },
+          "predicate": [
+            "self:effect:dragon-stance"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:flood-stance",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Rival Academies",
+    "source": "Pathfinder Lost Omens Rival Academies, Flood Stance: \"flooded river unarmed attacks. These deal 1d8 bludgeoning damage\"",
+    "reason": "Foundry puts this stance's Strikes and bonuses on an effect item that the bundle leaves out.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Strike",
+          "slug": "flooded-river",
+          "label": "Flooded River",
+          "category": "unarmed",
+          "group": "brawling",
+          "traits": [
+            "nonlethal",
+            "trip",
+            "unarmed",
+            "water"
+          ],
+          "damage": {
+            "base": {
+              "dice": 1,
+              "die": "d8",
+              "damageType": "bludgeoning"
+            }
+          },
+          "predicate": [
+            "self:effect:flood-stance"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:ironblood-stance",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Ironblood Stance: \"iron sweep unarmed attacks, 1d8 bludgeoning; resistance 2 to all damage, 3 at 12th, 4 at 16th and 5 at 20th level\"",
+    "reason": "Foundry puts this stance's Strikes and bonuses on an effect item that the bundle leaves out.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Strike",
+          "slug": "iron-sweep",
+          "label": "Iron Sweep",
+          "category": "unarmed",
+          "group": "brawling",
+          "traits": [
+            "nonlethal",
+            "parry",
+            "sweep",
+            "unarmed"
+          ],
+          "damage": {
+            "base": {
+              "dice": 1,
+              "die": "d8",
+              "damageType": "bludgeoning"
+            }
+          },
+          "predicate": [
+            "self:effect:ironblood-stance"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Resistance",
+          "type": "all-damage",
+          "value": "ternary(gte(@actor.level,20),5,ternary(gte(@actor.level,16),4,ternary(gte(@actor.level,12),3,2)))",
+          "predicate": [
+            "self:effect:ironblood-stance"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:kaiju-stance",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Pathfinder Lost Omens Tian Xia Character Guide, Kaiju Stance: \"shattering earth attacks. These strikes deal 1d8 bludgeoning damage\"",
+    "reason": "Foundry puts this stance's Strikes and bonuses on an effect item that the bundle leaves out.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Strike",
+          "slug": "shattering-earth",
+          "label": "Shattering Earth",
+          "category": "unarmed",
+          "group": "brawling",
+          "traits": [
+            "backswing",
+            "fatal-d12",
+            "reach",
+            "unarmed"
+          ],
+          "damage": {
+            "base": {
+              "dice": 1,
+              "die": "d8",
+              "damageType": "bludgeoning"
+            }
+          },
+          "predicate": [
+            "self:effect:kaiju-stance"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:mountain-stance",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Mountain Stance: \"falling stone attacks deal 1d8 bludgeoning; +4 item bonus to AC, Dexterity modifier cap +0, Speeds reduced by 5 feet (Mountain Stronghold raises the cap to +1, Mountain Quake to +2)\"",
+    "reason": "Foundry puts this stance's Strikes and bonuses on an effect item that the bundle leaves out.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Strike",
+          "slug": "falling-stone",
+          "label": "Falling Stone",
+          "category": "unarmed",
+          "group": "brawling",
+          "traits": [
+            "forceful",
+            "nonlethal",
+            "unarmed"
+          ],
+          "damage": {
+            "base": {
+              "dice": 1,
+              "die": "d8",
+              "damageType": "bludgeoning"
+            }
+          },
+          "predicate": [
+            "self:effect:mountain-stance"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "ac",
+          "value": 4,
+          "label": "Mountain Stance",
+          "type": "item",
+          "predicate": [
+            "self:effect:mountain-stance"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "land-speed",
+          "value": -5,
+          "label": "Mountain Stance",
+          "type": "untyped",
+          "predicate": [
+            "self:effect:mountain-stance"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "DexterityModifierCap",
+          "value": 0,
+          "predicate": [
+            "self:effect:mountain-stance",
+            {
+              "not": "feat:mountain-stronghold"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:reflective-ripple-stance",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Rival Academies",
+    "source": "Pathfinder Lost Omens Rival Academies, Reflective Ripple Stance: \"flowing wave attacks deal 1d6 bludgeoning; +1 circumstance bonus to Athletics checks to Disarm, Swim, or Trip\"",
+    "reason": "Foundry puts this stance's Strikes and bonuses on an effect item that the bundle leaves out.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Strike",
+          "slug": "flowing-wave",
+          "label": "Flowing Wave",
+          "category": "unarmed",
+          "group": "brawling",
+          "traits": [
+            "agile",
+            "disarm",
+            "finesse",
+            "nonlethal",
+            "trip",
+            "unarmed",
+            "water"
+          ],
+          "damage": {
+            "base": {
+              "dice": 1,
+              "die": "d6",
+              "damageType": "bludgeoning"
+            }
+          },
+          "predicate": [
+            "self:effect:reflective-ripple-stance"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "athletics",
+          "value": 1,
+          "label": "Reflective Ripple Stance (Disarm, Swim, Trip)",
+          "type": "circumstance",
+          "predicate": [
+            "self:effect:reflective-ripple-stance"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:rushing-goat-stance",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Pathfinder Lost Omens Tian Xia Character Guide, Rushing Goat Stance: \"ramming horn attacks deal 1d8 bludgeoning; after you Climb, Stride or Leap, a circumstance bonus to damage equal to the number of weapon damage dice\"",
+    "reason": "Foundry puts this stance's Strikes and bonuses on an effect item that the bundle leaves out.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Strike",
+          "slug": "ramming-horn",
+          "label": "Ramming Horn",
+          "category": "unarmed",
+          "group": "brawling",
+          "traits": [
+            "forceful",
+            "nonlethal",
+            "shove",
+            "unarmed"
+          ],
+          "damage": {
+            "base": {
+              "dice": 1,
+              "die": "d8",
+              "damageType": "bludgeoning"
+            }
+          },
+          "predicate": [
+            "self:effect:rushing-goat-stance"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "ramming-horn-damage",
+          "value": "@weapon.system.damage.dice",
+          "label": "Rushing Goat Stance (after Climb, Stride or Leap)",
+          "type": "circumstance",
+          "predicate": [
+            "self:effect:rushing-goat-stance"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:stumbling-stance",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Stumbling Stance: \"+1 circumstance bonus to Deception checks to Feint; stumbling swing attacks deal 1d8 bludgeoning\"",
+    "reason": "Foundry puts this stance's Strikes and bonuses on an effect item that the bundle leaves out.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Strike",
+          "slug": "stumbling-swing",
+          "label": "Stumbling Swing",
+          "category": "unarmed",
+          "group": "brawling",
+          "traits": [
+            "agile",
+            "backstabber",
+            "finesse",
+            "nonlethal",
+            "unarmed"
+          ],
+          "damage": {
+            "base": {
+              "dice": 1,
+              "die": "d8",
+              "damageType": "bludgeoning"
+            }
+          },
+          "predicate": [
+            "self:effect:stumbling-stance"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "deception",
+          "value": 1,
+          "label": "Stumbling Stance (Feint)",
+          "type": "circumstance",
+          "predicate": [
+            "self:effect:stumbling-stance"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:tangled-forest-stance",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Tangled Forest Stance: \"lashing branch unarmed attacks. These deal 1d8 slashing damage\"",
+    "reason": "Foundry puts this stance's Strikes and bonuses on an effect item that the bundle leaves out.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Strike",
+          "slug": "lashing-branch",
+          "label": "Lashing Branch",
+          "category": "unarmed",
+          "group": "brawling",
+          "traits": [
+            "agile",
+            "finesse",
+            "nonlethal",
+            "unarmed"
+          ],
+          "damage": {
+            "base": {
+              "dice": 1,
+              "die": "d8",
+              "damageType": "slashing"
+            }
+          },
+          "predicate": [
+            "self:effect:tangled-forest-stance"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:tiger-stance",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Tiger Stance: \"tiger claw attacks deal 1d8 slashing; on a critical success the target takes 1d4 persistent bleed damage\"",
+    "reason": "Foundry puts this stance's Strikes and bonuses on an effect item that the bundle leaves out.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Strike",
+          "slug": "tiger-claw",
+          "label": "Tiger Claw",
+          "category": "unarmed",
+          "group": "brawling",
+          "traits": [
+            "agile",
+            "finesse",
+            "nonlethal",
+            "unarmed"
+          ],
+          "damage": {
+            "base": {
+              "dice": 1,
+              "die": "d8",
+              "damageType": "slashing"
+            }
+          },
+          "predicate": [
+            "self:effect:tiger-stance"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "DamageDice",
+          "selector": "tiger-claw-damage",
+          "diceNumber": 1,
+          "dieSize": "d4",
+          "damageType": "bleed",
+          "category": "persistent",
+          "critical": true,
+          "predicate": [
+            "self:effect:tiger-stance"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:twisting-petal-stance",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Pathfinder Lost Omens Tian Xia Character Guide, Twisting Petal Stance: \"gale blossom strikes deal 1d6 slashing; +1 circumstance bonus to Athletics checks to Shove and to Deception checks to Feint\"",
+    "reason": "Foundry puts this stance's Strikes and bonuses on an effect item that the bundle leaves out.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Strike",
+          "slug": "gale-blossom",
+          "label": "Gale Blossom",
+          "category": "unarmed",
+          "group": "brawling",
+          "traits": [
+            "agile",
+            "finesse",
+            "nonlethal",
+            "shove",
+            "unarmed"
+          ],
+          "damage": {
+            "base": {
+              "dice": 1,
+              "die": "d6",
+              "damageType": "slashing"
+            }
+          },
+          "predicate": [
+            "self:effect:twisting-petal-stance"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "athletics",
+          "value": 1,
+          "label": "Twisting Petal Stance (Shove)",
+          "type": "circumstance",
+          "predicate": [
+            "self:effect:twisting-petal-stance"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "deception",
+          "value": 1,
+          "label": "Twisting Petal Stance (Feint)",
+          "type": "circumstance",
+          "predicate": [
+            "self:effect:twisting-petal-stance"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:wolf-stance",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Wolf Stance: \"wolf jaw unarmed attacks. These deal 1d8 piercing damage\"",
+    "reason": "Foundry puts this stance's Strikes and bonuses on an effect item that the bundle leaves out.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Strike",
+          "slug": "wolf-jaws",
+          "label": "Wolf Jaw",
+          "category": "unarmed",
+          "group": "brawling",
+          "traits": [
+            "agile",
+            "backstabber",
+            "finesse",
+            "nonlethal",
+            "unarmed"
+          ],
+          "damage": {
+            "base": {
+              "dice": 1,
+              "die": "d8",
+              "damageType": "piercing"
+            }
+          },
+          "predicate": [
+            "self:effect:wolf-stance"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:clinging-shadows-initiate",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Clinging Shadows Initiate: \"Clinging Shadows Stance: shadow grasp Strikes deal 1d4 void damage; +2 circumstance bonus to Athletics checks to Grapple\"",
+    "reason": "Foundry puts this stance's Strikes and bonuses on an effect item that the bundle leaves out.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Strike",
+          "slug": "shadow-grasp",
+          "label": "Shadow Grasp",
+          "category": "unarmed",
+          "group": "brawling",
+          "traits": [
+            "agile",
+            "grapple",
+            "reach",
+            "unarmed"
+          ],
+          "damage": {
+            "base": {
+              "dice": 1,
+              "die": "d4",
+              "damageType": "void"
+            }
+          },
+          "predicate": [
+            "self:effect:clinging-shadows-stance"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "athletics",
+          "value": 2,
+          "label": "Clinging Shadows Stance (Grapple)",
+          "type": "circumstance",
+          "predicate": [
+            "self:effect:clinging-shadows-stance"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:wild-winds-initiate",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Wild Winds Initiate: \"Wild Winds Stance: wind crash ranged Strikes within 30 feet deal 1d6 bludgeoning; +2 circumstance bonus to AC against ranged attacks\"",
+    "reason": "Foundry puts this stance's Strikes and bonuses on an effect item that the bundle leaves out.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Strike",
+          "slug": "wind-crash",
+          "label": "Wind Crash",
+          "category": "unarmed",
+          "group": "brawling",
+          "traits": [
+            "agile",
+            "nonlethal",
+            "propulsive",
+            "unarmed"
+          ],
+          "damage": {
+            "base": {
+              "dice": 1,
+              "die": "d6",
+              "damageType": "bludgeoning"
+            }
+          },
+          "predicate": [
+            "self:effect:wild-winds-stance"
+          ],
+          "range": {
+            "increment": 30
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "ac",
+          "value": 2,
+          "label": "Wild Winds Stance (against ranged attacks)",
+          "type": "circumstance",
+          "predicate": [
+            "self:effect:wild-winds-stance"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:master-of-many-styles",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Pathfinder Player Core, Master of Many Styles: \"Prerequisites Opening Stance (Fighter) or Reflexive Stance (Monk)\"",
+    "reason": "Foundry ships the two class alternatives as two prerequisites, so both would be needed.",
+    "changes": [
+      {
+        "path": "/system/prerequisites/value",
+        "from": [
+          {
+            "value": "Opening Stance (Fighter)"
+          },
+          {
+            "value": "Reflexive Stance (Monk)"
+          }
+        ],
+        "to": [
+          {
+            "value": "Opening Stance or Reflexive Stance"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:monk-dedication",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Monk Dedication: \"if you are already trained in both of these skills, you become trained in a skill of your choice\"",
+    "reason": "Foundry offers only Acrobatics and Athletics.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.monkDedicationCount",
+            "value": 1
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "classFeature:powerful-fist"
+          },
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.AbilityStr",
+                "value": "str"
+              },
+              {
+                "label": "PF2E.AbilityDex",
+                "value": "dex"
+              }
+            ],
+            "flag": "attribute",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Prompt.ClassDCAbilityScore"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "system.proficiencies.classDCs.monk.ability",
+            "value": "{item|flags.system.rulesSelections.attribute}"
+          },
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.Skill.Acrobatics",
+                "value": "acrobatics"
+              },
+              {
+                "label": "PF2E.Skill.Athletics",
+                "value": "athletics"
+              }
+            ],
+            "flag": "skill",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.skill}.rank",
+            "value": 1
+          }
+        ],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.monkDedicationCount",
+            "value": 1
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "classFeature:powerful-fist"
+          },
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.AbilityStr",
+                "value": "str"
+              },
+              {
+                "label": "PF2E.AbilityDex",
+                "value": "dex"
+              }
+            ],
+            "flag": "attribute",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Prompt.ClassDCAbilityScore"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "system.proficiencies.classDCs.monk.ability",
+            "value": "{item|flags.system.rulesSelections.attribute}"
+          },
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.Skill.Acrobatics",
+                "value": "acrobatics"
+              },
+              {
+                "label": "PF2E.Skill.Athletics",
+                "value": "athletics"
+              }
+            ],
+            "flag": "skill",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "predicate": [
+              {
+                "not": {
+                  "and": [
+                    {
+                      "gte": [
+                        "elsewhere:skill:acrobatics:rank",
+                        1
+                      ]
+                    },
+                    {
+                      "gte": [
+                        "elsewhere:skill:athletics:rank",
+                        1
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.skill}.rank",
+            "value": 1
+          },
+          {
+            "key": "ChoiceSet",
+            "adjustName": false,
+            "flag": "otherSkill",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "predicate": [
+              {
+                "and": [
+                  {
+                    "gte": [
+                      "elsewhere:skill:acrobatics:rank",
+                      1
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "elsewhere:skill:athletics:rank",
+                      1
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.otherSkill}.rank",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  }
+]

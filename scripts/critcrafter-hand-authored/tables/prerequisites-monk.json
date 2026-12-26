@@ -1,0 +1,14 @@
+{
+  "id": "table:prerequisites-monk",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Elemental Fist (prerequisite Inner Upheaval, a qi spell from Qi Spells)",
+  "name": "Prerequisites: monk",
+  "rows": [
+    {
+      "text": "inner upheaval",
+      "predicate": "chosen:feat:qi-spells:inner upheaval"
+    }
+  ]
+}

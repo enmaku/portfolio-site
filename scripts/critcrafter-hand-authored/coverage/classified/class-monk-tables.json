@@ -1,0 +1,10 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The engine reads them: the Advanced Kata feat slot and Elemental Fist's prerequisite.",
+    "ids": [
+      "table:feat-slots-monk",
+      "table:prerequisites-monk"
+    ]
+  }
+]
