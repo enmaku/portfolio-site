@@ -6,12 +6,12 @@ import Ajv2020 from 'ajv/dist/2020.js'
 import addFormats from 'ajv-formats'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, view, engine, openPreset, openSaved, writeSaved, keepOpen, reopenKept, undo, redo, documentSaved, renameCharacter, setPick, setModifier, commit, slotById, curHp } from '../store/index.js'
+import { state, view, engine, openPreset, openSaved, writeSaved, tableNow, keepOpen, reopenKept, undo, redo, documentSaved, renameCharacter, setPick, setModifier, commit, slotById, curHp } from '../store/index.js'
 import { applyHp, setCond } from '../conditions/condActions.js'
 import { sp } from '../spells/spells.js'
-import { characterStore, STORES } from '../storage/characterStore.js'
+import { characterStore, STORES, StorageError } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
-import { lib, nav, useStore, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, openedToy, addEntry, openChar, goHome, closeTab, shelve, hold, unshelve, isDraft } from './library.js'
+import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, openedToy, addEntry, openChar, goHome, closeTab, shelve, hold, unshelve, isDraft } from './library.js'
 
 let store, said
 before(async () => {
@@ -23,6 +23,7 @@ before(async () => {
   nav.resume = reopenKept
   nav.notify = (m) => said.push(m)
   nav.write = writeSaved
+  nav.table = tableNow
   nav.saved = (d) => { documentSaved(d); if (view.value.character.name !== d.meta.name) renameCharacter(d.meta.name) }
 })
 beforeEach(() => {
@@ -195,7 +196,7 @@ test('duplicate, folders, and delete change what is stored', async () => {
   assert.deepEqual((await store.list()).map((e) => e.id), [copy.id])
   assert.deepEqual(lib.chars.map((c) => c.id), [copy.id])
   move(copy.id, 'cloud')
-  assert.equal((await store.list()).length, 1, 'the toy cloud loses nothing')
+  assert.deepEqual([(await store.list()).length, lib.chars[0].where], [1, 'browser'], 'a stored character stays where it is until moving is built (#753)')
 })
 
 test('the list follows other tabs, and keeps the character that is open here', async () => {
@@ -334,6 +335,64 @@ test('the first browser save asks for persistent storage, once', async (t) => {
   assert.equal(asked, 1)
 })
 
+/* ---------- cloud characters (#752): the cloud is another store, here in memory; the real one is tested with the rules ---------- */
+function withCloud() {
+  const cloud = characterStore(memoryDatabase(STORES))
+  useStore(store, cloud)
+  return cloud
+}
+
+test('a character saved to the cloud goes there and nowhere else, autosaves, and reopens with its folder and table state', async () => {
+  const cloud = withCloud()
+  newChar(); openedToy(); openPreset('new', ''); hold(lib.openId)
+  setPick(slotById('class'), 'Fighter')
+  await firstSave('cloud', 'Brakka')
+  const id = lib.openId
+  setFolder(id, 'Vaults')
+  setModifier('ac', 2, 'AC'); markChanged()
+  await new Promise((r) => setTimeout(r, 5))
+  applyHp('self', 'damage', 4); keepPlay()
+  await new Promise((r) => setTimeout(r, 5))
+  assert.deepEqual([await store.list(), lib.dirty, lib.saveFailed], [[], false, ''])
+  const was = numbers()
+  // Another computer.
+  Object.assign(lib, { chars: [], openId: null, openTabs: [] })
+  useStore(characterStore(memoryDatabase(STORES)))
+  await useCloud(cloud, 'ann')
+  assert.deepEqual(lib.chars.map((c) => [c.id, c.name, c.folder, c.where]), [[id, 'Brakka', 'Vaults', 'cloud']])
+  await reopen(id)
+  assert.deepEqual([numbers(), curHp()], [was, 10 - 4])
+})
+
+test('a cloud that refuses a save says why, and nothing is lost', async () => {
+  let refusal = 'limit'
+  const inner = withCloud()
+  useStore(store, { ...inner, save: async (...args) => { if (refusal) throw new StorageError(refusal); return inner.save(...args) } })
+  newChar(); openedToy(); openPreset('new', ''); hold(lib.openId)
+  await save()
+  await firstSave('cloud', 'Brakka')
+  assert.deepEqual([lib.openId, lib.chars, lib.dlg.kind, lib.dirty], ['new', [], 'firstSave', true])
+  assert.match(said.at(-1), /holds 100 characters/)
+  refusal = ''
+  await firstSave('cloud', 'Brakka')
+  refusal = 'too-large'
+  setModifier('ac', 2, 'AC'); markChanged()
+  await new Promise((r) => setTimeout(r, 5))
+  assert.deepEqual([lib.saveFailed, lib.dirty, amounts()], ['too-large', true, [2]])
+})
+
+test('signing in as someone else drops the other account\'s characters from the list', async () => {
+  const ann = withCloud()
+  await useCloud(ann, 'ann')
+  newChar(); openedToy(); openPreset('new', ''); hold(lib.openId)
+  await firstSave('cloud', 'Brakka')
+  nav.home()
+  await useCloud(null)
+  assert.deepEqual(lib.chars.map((c) => c.name), ['Brakka'], 'signed out it stays, greyed')
+  await useCloud(characterStore(memoryDatabase(STORES)), 'bob')
+  assert.deepEqual([lib.chars, lib.openTabs], [[], []])
+})
+
 /* ---------- #759: rules updates ---------- */
 /** Put a stored character under another bundle stamp, as an older or newer editor would have left it. */
 async function stamp(id, bundle, change = (d) => d) {
@@ -384,5 +443,24 @@ test('overwriting never puts older rules over a character newer ones have saved'
   assert.equal(await save({ force: true }), false)
   assert.equal((await store.load(id)).document.rules.bundle, '999-new')
   assert.match(said.at(-1), /newer rules/)
+  nav.newerRules = () => false
+})
+
+test('a cloud save checks for an update, and never overwrites newer rules in the cloud', async () => {
+  const cloud = withCloud()
+  let checks = 0
+  nav.checkRelease = () => { checks++ }
+  nav.newerRules = (d) => d.rules.bundle === '999-new'
+  newChar(); openedToy(); openPreset('new', ''); hold(lib.openId)
+  await firstSave('cloud', 'Brakka')
+  const id = lib.openId
+  assert.ok(checks > 0)
+  const { document } = await cloud.load(id)
+  await cloud.save({ document: { ...document, rules: { bundle: '999-new' } } })
+  checks = 0
+  setModifier('ac', 3, 'Armor Class', 'Charm'); lib.dirty = true
+  assert.equal(await save({ force: true }), false)
+  assert.deepEqual([(await cloud.load(id)).document.rules.bundle, checks], ['999-new', 1])
+  nav.checkRelease = () => {}
   nav.newerRules = () => false
 })

@@ -11,8 +11,9 @@ import { lib, current, save, share, saveCopyInBrowser, setAutosave, unfinished, 
 const isNew = computed(() => isDraft(lib.openId))
 const auto = computed(() => !isNew.value && current.value?.autosave)
 const where = computed(() => (current.value?.where === 'cloud' ? 'to the cloud' : 'in this browser'))
-const inCloud = computed(() => lib.saveFailed === 'cloud')
-const failure = computed(() => ({ title: inCloud.value ? "Couldn't save to the cloud" : "Couldn't save in this browser", why: inCloud.value ? netText.value : STORAGE_TEXT[lib.saveFailed] || STORAGE_TEXT.unavailable }))
+const inCloud = computed(() => !!lib.saveFailed && current.value?.where === 'cloud')
+const why = computed(() => (lib.saveFailed !== 'cloud' ? STORAGE_TEXT[lib.saveFailed] || STORAGE_TEXT.unavailable : lib.signedIn ? netText.value : 'Sign in to save to the cloud.'))
+const failure = computed(() => ({ title: inCloud.value ? "Couldn't save to the cloud" : "Couldn't save in this browser", why: why.value }))
 const look = computed(() => {
   if (unfinished.value) return { icon: 'lock', color: 'grey-5', tip: `Finish the import to save. ${unfinished.value} left.` } // #698: a click says so too
   if (isNew.value) return { icon: symOutlinedSave, color: 'warning', tip: 'Not saved yet. Save picks this browser or the cloud.' }

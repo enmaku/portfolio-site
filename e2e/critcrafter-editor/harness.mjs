@@ -26,12 +26,13 @@ async function answers(url, what, at) {
   }
 }
 
-/** Where the app and the Auth emulator are. No defaults: a server that happens to be on a usual port is never used. */
+/** Where the app and the emulators are. No defaults: a server that happens to be on a usual port is never used. */
 export async function servers(env = process.env) {
-  const missing = ['E2E_APP_URL', 'E2E_AUTH_EMULATOR_HOST'].filter((name) => !env[name])
+  const missing = ['E2E_APP_URL', 'E2E_AUTH_EMULATOR_HOST', 'E2E_FIRESTORE_EMULATOR_HOST'].filter((name) => !env[name])
   if (missing.length) throw new Error(`${missing.join(' and ')} not set. ${HOW}`)
-  const { E2E_APP_URL: app, E2E_AUTH_EMULATOR_HOST: auth } = env
+  const { E2E_APP_URL: app, E2E_AUTH_EMULATOR_HOST: auth, E2E_FIRESTORE_EMULATOR_HOST: firestore } = env
   await answers(`http://${auth}/`, 'The Auth emulator', auth)
+  await answers(`http://${firestore}/`, 'The Firestore emulator', firestore)
   await answers(app, 'The app', app)
-  return { APP: app.replace(/\/$/, ''), AUTH: `http://${auth}` }
+  return { APP: app.replace(/\/$/, ''), AUTH: `http://${auth}`, FIRESTORE: `http://${firestore}` }
 }
