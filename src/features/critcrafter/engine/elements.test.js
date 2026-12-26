@@ -2,6 +2,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, give, having, stat, value, HUMAN_FIGHTER } from './testing.js'
+import { writeDocument } from './document/write.js'
+import { isStatKey } from './statKeys.js'
 
 const fighter = async () => choose(await open(), HUMAN_FIGHTER)
 const sheet = (s) => s.view.sheet
@@ -127,4 +129,13 @@ test('special resources and crafting entries', async () => {
   assert.deepEqual([sheet(s).resources['versatile-vials'].max, sheet(s).resources['versatile-vials'].level], [4, 1])
   assert.equal(sheet(s).resources.focus.max, 1)
   assert.equal(sheet(s).crafting.find((c) => c.slug === 'advanced-alchemy').maxSlots, 4) // 4 + Int 0
+})
+
+test('the saved snapshot holds senses, weaknesses and an entry’s own statistic, under published keys', async () => {
+  const s = having(choose(await open(), { ancestry: 'Dwarf', class: 'Kineticist' }), ['feat:fey-skin', 'classFeature:impulses'])
+  const { sheet } = writeDocument(s.view, { id: '6d2f9a71-3b84-4c0e-b1f5-0e8a7c3d2b44' }, { now: '2026-12-25T18:00:00.000Z' }).computed
+  assert.deepEqual(sheet.senses, ['Darkvision'])
+  assert.equal(sheet.stats['weakness:cold-iron'].value, 5)
+  assert.ok(sheet.stats['statistic:impulse'])
+  assert.ok(Object.keys(sheet.stats).every(isStatKey))
 })

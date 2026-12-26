@@ -43,7 +43,7 @@ function copies(build, level) {
 const limit = (e) => (e.system.maxTakable === null ? Infinity : e.system.maxTakable ?? 1)
 
 // The published prerequisites as they read. Checking them is the prerequisite ticket's (#723): until then, "not checked".
-const prerequisites = (e) => (e.system.prerequisites?.value || []).map((p) => ({ ok: null, text: p.value, why: "the editor can't check this yet; confirm it yourself" }))
+const prerequisites = (e) => (e.system.prerequisites?.value || []).map((p, i) => ({ code: `prerequisite-unchecked:${i + 1}`, ok: null, text: p.value, why: "the editor can't check this yet; confirm it yourself" }))
 
 /** What stands against an entry in a slot: { status, why, checks }. */
 function judge({ entry, fits, why, predicate }, slot, had, options) {
@@ -71,15 +71,15 @@ export default {
   problems({ build, slot, value }) {
     if (!value || value.unsupported) return []
     const entry = build.book.get(value.id)
-    if (!entry) return [{ ok: false, text: value.name, why: 'not in the rules data any more' }]
+    if (!entry) return [{ code: 'unresolved', ok: false, text: value.name, why: 'not in the rules data any more' }]
     const found = pool(build, slot, entry).find((o) => o.entry === entry) || { entry, fits: false, why: 'Not one of the options' }
     const had = copies(build, slot.level)
     had.set(entry.id, had.get(entry.id) - 1)
     const { status, why, checks } = judge(found, slot, had, build.options)
-    if (status === 'other') return [{ ok: false, text: why, why: slot.category === 'heritage' ? 'your ancestry is another one' : `doesn't belong in a ${slot.label.toLowerCase()} slot` }, ...checks]
-    if (status === 'high') return [{ ok: false, text: `Level ${levelOf(entry)} feat`, why: `in a level ${slot.level} slot` }, ...checks]
-    if (status === 'taken') return [{ ok: false, text: 'Taken twice', why: `${entry.name} is already yours by level ${slot.level}` }, ...checks]
-    if (status === 'unmet') return [{ ok: false, text: entry.name, why: 'not open to this character' }, ...checks]
+    if (status === 'other') return [{ code: 'other-category', ok: false, text: why, why: slot.category === 'heritage' ? 'your ancestry is another one' : `doesn't belong in a ${slot.label.toLowerCase()} slot` }, ...checks]
+    if (status === 'high') return [{ code: 'level', ok: false, text: `Level ${levelOf(entry)} feat`, why: `in a level ${slot.level} slot` }, ...checks]
+    if (status === 'taken') return [{ code: 'taken-twice', ok: false, text: 'Taken twice', why: `${entry.name} is already yours by level ${slot.level}` }, ...checks]
+    if (status === 'unmet') return [{ code: 'not-open', ok: false, text: entry.name, why: 'not open to this character' }, ...checks]
     return checks
   },
   choice({ slot, without }) {

@@ -1,35 +1,37 @@
 // A choice inside an entry (Assurance's skill, a fighter's Acrobatics or Athletics). The answer is one of the listed values, which can be
-// anything the rules data uses; the interface names each option by a string id.
+// anything the rules data uses; the character keeps its id (answerId), and the interface names each option by it.
 import { test } from '../../rules/predicate.js'
-import { rolled } from '../../rules/elements/choiceSet.js'
+import { rolled, answerId } from '../../rules/elements/choiceSet.js'
 import { isLore, skillName, RANKS } from '../../text/labels.js'
 import { loreNamed } from '../lores.js'
 
-export const optionId = (value) => (typeof value === 'string' ? value : value?.slug || value?.value || JSON.stringify(value))
-const find = (slot, id) => slot.options().find((o) => optionId(o.value) === optionId(id))
+const idOf = (o) => o.id ?? answerId(o)
+const find = (slot, id) => slot.options().find((o) => String(idOf(o)) === String(id))
 
 export default {
   store(value, { build, slot }) {
     if (value === null || value === undefined || value === '') return undefined
     const o = find(slot, value)
-    if (o) return o.value
+    if (o) return idOf(o)
     // A Lore is a skill too: what trains any skill trains one of any name.
     if (slot.custom === 'lore' || (slot.trains && /^lore:| lore$/i.test(value))) return loreNamed(build, slot.level, value)
     if (!slot.custom) throw new Error(`${slot.id}: "${value}" is not one of its options`)
     return value
   },
-  text: ({ slot, value }) => (value === undefined || value === null ? '' : typeof value === 'string' && isLore(value) ? skillName(value) : find(slot, value)?.label || optionId(value)),
+  text: ({ slot, value }) => (value === undefined || value === null ? '' : typeof value === 'string' && isLore(value) ? skillName(value) : find(slot, value)?.label || String(value)),
   filled: ({ value }) => value !== undefined && value !== null,
   problems({ build, slot, value }) {
-    const o = find(slot, slot.inst.selected[slot.flag] ?? value)
-    if (!o) return slot.custom ? [] : [{ ok: false, text: optionId(value), why: 'no longer one of the options' }]
-    return o.predicate && test(o.predicate, optionsAt(build, slot)) === false ? [{ ok: false, text: o.label, why: 'not open to this character' }] : []
+    // The rules may have swapped the answer for its twin that fits (see `fitting` in choiceSet.js).
+    const used = slot.inst.selected[slot.flag]
+    const o = find(slot, used === undefined || typeof used === 'object' ? value : used)
+    if (!o) return slot.custom ? [] : [{ code: 'not-an-option', ok: false, text: String(value), why: 'no longer one of the options' }]
+    return o.predicate && test(o.predicate, optionsAt(build, slot)) === false ? [{ code: 'not-open', ok: false, text: o.label, why: 'not open to this character' }] : []
   },
   choice({ build, slot }) {
     const have = optionsAt(build, slot)
     const { skills } = build.atWithout(slot.level, slot.inst, slot.flag)
     const shown = slot.options().map((o) => {
-      const id = optionId(o.value)
+      const id = String(idOf(o))
       const fits = test(o.predicate, have) !== false
       const rank = slot.ranks ? skills[id] || 0 : undefined
       return { id, name: o.label, rank, why: fits ? '' : slot.ranks ? lack(o, id, rank, have) : 'Not open to this character' }

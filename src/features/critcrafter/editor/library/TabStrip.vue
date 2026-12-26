@@ -1,11 +1,11 @@
 <script setup>
 // #695: the in-app tab strip above everything. The Library tab is pinned; each open character is a tab with a dot for unsaved
-// changes and a ×. Only the selected tab's character is live (the toy store holds one character, so a tab you leave keeps no
-// unsaved edits yet).
+// changes and a ×. Only the selected tab's character is live (the store holds one character, so a tab you leave keeps no
+// unsaved edits).
 import AcctButton from '../account/AcctButton.vue' // #697
 import { lib, openChar, newChar, closeChar, goHome } from './library.js'
 const name = (id) => (id === 'shared' ? lib.shared?.name : id === 'new' ? lib.draft?.name || 'New character' : lib.chars.find((c) => c.id === id)?.name || '?')
-const say = (t) => name(t) + (t === 'shared' ? ', read-only' : '') + (t === lib.openId && lib.dirty ? ', unsaved changes' : '')
+const say = (t) => name(t) + (t === 'shared' ? ', read-only' : '') + (t === lib.openId && lib.dirty && !lib.busy ? ', unsaved changes' : '')
 function closeTab(id) {
   if (id !== lib.openId) { lib.openTabs = lib.openTabs.filter((t) => t !== id); return }
   closeChar()
@@ -21,7 +21,7 @@ watch(() => lib.openId, () => { if (document.activeElement === document.body) st
     <div class="lp-tab ep-hitcard row items-center no-wrap" :class="{ 'lp-tab--on': !lib.openId }" @click="lib.openId && goHome()"><q-icon name="local_library" size="18px" class="q-mr-xs" /><HitButton :aria-current="lib.openId ? undefined : 'page'">Library</HitButton></div>
     <div v-for="t in lib.openTabs" :key="t" class="lp-tab ep-hitcard row items-center no-wrap" :class="{ 'lp-tab--on': t === lib.openId }" @click="t !== lib.openId && openChar(t)">
       <q-icon v-if="t === 'shared'" name="visibility" size="16px" class="q-mr-xs"><q-tooltip>Read-only, from a viewer link</q-tooltip></q-icon><HitButton class="ellipsis" style="max-width:180px" :aria-current="t === lib.openId ? 'page' : undefined" :aria-label="say(t)">{{ name(t) }}</HitButton>
-      <span v-if="t === lib.openId && lib.dirty" class="lp-dot q-ml-xs"><q-tooltip>Unsaved changes</q-tooltip></span>
+      <span v-if="t === lib.openId && lib.dirty && !lib.busy" class="lp-dot q-ml-xs"><q-tooltip>Unsaved changes</q-tooltip></span>
       <q-btn flat round dense size="xs" icon="close" class="q-ml-xs" :aria-label="`Close ${name(t)}`" @click.stop="closeTab(t)"><q-tooltip>Close</q-tooltip></q-btn>
     </div>
     <q-btn flat round dense size="sm" icon="add" aria-label="New character" class="q-ml-xs q-mb-xs" @click="newChar()"><q-tooltip>New character</q-tooltip></q-btn>

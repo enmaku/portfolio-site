@@ -1,0 +1,668 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://focusdisorder.com/critcrafter/schema/character/v1.json",
+  "$comment": "SPDX-License-Identifier: CC0-1.0. This schema is dedicated to the public domain (https://creativecommons.org/publicdomain/zero/1.0/). That covers the schema and its examples, not the rules content a character refers to.",
+  "title": "CritCrafter character, version 1 (DRAFT)",
+  "description": "DRAFT: this version may still change without notice until CritCrafter's Desktop editor is released; CHANGELOG.md beside this file lists what did. After that, changes within a version only add. The format holds a character's choices, which are the source of truth, and a snapshot of the numbers worked out from them. It holds content ids, names and the user's own text; never rules text, table state (current HP, conditions, slots spent), data or ids of another program, account data or a link that shares the character. Readers ignore what they don't know, and only `extensions` is sure to survive a save by CritCrafter. A reader that meets a higher schemaVersion than it knows may show `computed`, but must not save the file. Files are named *.critcrafter.json. What a schema can't express is in README.md beside this file.",
+  "type": "object",
+  "required": ["format", "schemaVersion", "id", "rules", "meta", "choices"],
+  "properties": {
+    "$schema": {"type": "string", "description": "Optional: the address of this schema, for editors and validators."},
+    "format": {"const": "critcrafter-character", "description": "Tells a CritCrafter character from any other JSON file."},
+    "schemaVersion": {"type": "integer", "minimum": 1, "description": "Bumped only for a breaking change. Additive changes keep the number."},
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "The character's own id, given once, when it is first saved or copied. Not a key that shares it, and not another program's id."
+    },
+    "rules": {
+      "type": "object",
+      "description": "The rules bundle the content ids in `choices` were last saved against. A program with a newer bundle looks renamed ids up in that bundle's alias table.",
+      "required": ["bundle"],
+      "properties": {
+        "bundle": {"type": "string", "description": "The bundle's id: its version and the start of its content hash, such as '1-18722a6310e0'."},
+        "foundrySha": {"type": "string", "description": "Optional: the foundryvtt/pf2e commit the bundle was built from."}
+      }
+    },
+    "meta": {
+      "type": "object",
+      "required": ["name", "createdAt", "updatedAt"],
+      "properties": {
+        "name": {"type": "string", "description": "The character's name. May be empty."},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "updatedAt": {"type": "string", "format": "date-time"},
+        "generator": {
+          "type": "object",
+          "description": "The program that last wrote the file.",
+          "required": ["app"],
+          "properties": {"app": {"type": "string"}, "version": {"type": "string"}}
+        }
+      }
+    },
+    "details": {
+      "type": "object",
+      "description": "Descriptive text by the user. No number depends on it. Any key may be used.",
+      "properties": {
+        "player": {"type": "string"},
+        "pronouns": {"type": "string"},
+        "age": {"type": "string"},
+        "height": {"type": "string"},
+        "weight": {"type": "string"},
+        "deity": {"type": "string"},
+        "ethnicity": {"type": "string"},
+        "nationality": {"type": "string"},
+        "birthplace": {"type": "string"},
+        "appearance": {"type": "string"},
+        "personality": {"type": "string"},
+        "notes": {"type": "string"}
+      },
+      "additionalProperties": {"type": "string"}
+    },
+    "choices": {"$ref": "#/$defs/choices"},
+    "import": {"$ref": "#/$defs/import"},
+    "computed": {"$ref": "#/$defs/computed"},
+    "extensions": {
+      "type": "object",
+      "description": "Other tools' data, one key per tool, named by reverse domain or package name ('org.example.mytool'). CritCrafter keeps it as it is and never reads it.",
+      "propertyNames": {"pattern": "^[a-z0-9]+([.-][a-z0-9]+)+$"}
+    }
+  },
+  "$defs": {
+    "attribute": {"enum": ["str", "dex", "con", "int", "wis", "cha"]},
+    "rank": {"enum": ["U", "T", "E", "M", "L"], "description": "Untrained, trained, expert, master, legendary."},
+    "tradition": {"enum": ["arcane", "divine", "occult", "primal"]},
+    "bonusType": {"enum": ["ability", "proficiency", "level", "item", "status", "circumstance", "potency", "untyped", "base"]},
+    "skillId": {
+      "type": "string",
+      "description": "A core skill, 'lore:' and the Lore's name, or a Lore that a feat gives a rank of its own ('bardic-lore').",
+      "pattern": "^(acrobatics|arcana|athletics|crafting|deception|diplomacy|intimidation|medicine|nature|occultism|performance|religion|society|stealth|survival|thievery|lore:.+|[a-z]+(?:-[a-z]+)*-lore)$"
+    },
+    "slotId": {
+      "type": "string",
+      "description": "Where a choice belongs. The same choice always has the same id: ancestry, heritage, background, class, deity; boosts-<level>; skills:class, skills:int-<level>; skill-increase-<level>; languages:start, languages:int-<level>, and languages:<home>:<slug> for the languages an entry at <home> gives; feat slots <group>-<level> with the groups ancestry, class, skill, general, archetype (Free Archetype) and ancestry-paragon. granted:<home> is the slot opened by the entry at <home>, with :<flag> or :<slug> after it when that entry opens several or gives the entry itself (granted:heritage, granted:class:arcane-school). class:<feature> is a class feature that holds answers. '#' never appears: a choice inside an entry is in that entry's `selections`.",
+      "pattern": "^[a-z][a-z0-9-]*(:[A-Za-z0-9_-]+)*$"
+    },
+    "contentId": {
+      "type": "string",
+      "description": "An entry of the rules bundle, '<category>:<slug>', such as feat:power-attack or classFeature:arcane-school. Languages and other entries without rules of their own have ids too (language:elven).",
+      "pattern": "^[a-z][A-Za-z]*:[^\\s:]+$"
+    },
+    "statKey": {
+      "type": "string",
+      "pattern": "^(?:pet:[a-z0-9][a-z0-9-]*:)?(?:hp|ac|perception|initiative|focus-pool|save:(?:fortitude|reflex|will)|skill:(?:acrobatics|arcana|athletics|crafting|deception|diplomacy|intimidation|medicine|nature|occultism|performance|religion|society|stealth|survival|thievery|lore:.+|[a-z]+(?:-[a-z]+)*-lore)|(?:speed|class-dc)(?::[a-z0-9][a-z0-9-]*)?|strike(?:-damage)?:(?:unarmed:[a-z0-9][a-z0-9-]*|[A-Za-z0-9_-]{1,64})|(?:spell-attack|spell-dc|charges):(?:(?:class|archetype|custom|unsupported|item|focus|innate):[A-Za-z0-9_-]{1,64}|wands|innate)|spell-slots:(?:(?:class|archetype|custom|unsupported|item|focus|innate):[A-Za-z0-9_-]{1,64}|wands|innate):(?:[0-9]|10)|uses:(?:(?:class|archetype|custom|unsupported|item|focus|innate):[A-Za-z0-9_-]{1,64}|wands|innate):[^\\s:]+|shield-(?:hp|hardness):[A-Za-z0-9_-]{1,64}|bulk(?:-encumbered|-max)?|(?:resistance|weakness|statistic):[a-z0-9][a-z0-9-]*)$",
+      "description": "The name of a number, the same in custom modifiers, the snapshot and a program's own table state: hp, ac, perception, initiative, save:will, skill:arcana, skill:lore:Farming, speed, speed:fly, class-dc, strike:<item uid> (attack) and strike-damage:<item uid> (flat damage), strike:unarmed:fist, spell-attack:<source>, spell-dc:<source>, spell-slots:<source>:<rank>, charges:<source>, uses:<source>:<spell>, focus-pool, shield-hp:<item uid>, shield-hardness:<item uid>, bulk, bulk-encumbered, bulk-max, resistance:<type>, weakness:<type>, statistic:<slug> (an entry's own, such as statistic:impulse); for a pet, pet:<pet key>: in front of any of them. A source is class:<slug>, archetype:<slug>, custom:<name>, unsupported:<name>, item:<uid>, focus:<slug>, innate:<slug>, innate or wands."
+    },
+    "importMark": {
+      "description": "On whatever an import filled in: true, or how sure the import was, with a note for the user.",
+      "oneOf": [
+        {"const": true},
+        {
+          "type": "object",
+          "required": ["confidence"],
+          "properties": {"confidence": {"enum": ["exact", "inferred", "guessed"]}, "note": {"type": "string"}}
+        }
+      ]
+    },
+    "contentRef": {
+      "type": "object",
+      "description": "A picked entry of the rules bundle. `name` is for readers without the bundle. An id the current bundle doesn't have is kept as it is; that it is unresolved is worked out on reading, never stored.",
+      "required": ["id", "name"],
+      "properties": {
+        "id": {"$ref": "#/$defs/contentId"},
+        "name": {"type": "string"},
+        "selections": {
+          "type": "object",
+          "description": "The choices inside the entry (Assurance's skill), by the entry's own name for each. A value is a content id, a skill id, an attribute, or the option's slug.",
+          "additionalProperties": {"oneOf": [{"type": "string"}, {"type": "integer"}, {"type": "array", "items": {"type": "string"}}]}
+        },
+        "option": {"type": "string", "description": "A sub-choice an import couldn't place in `selections`, as text."}
+      },
+      "not": {"required": ["unsupported"]}
+    },
+    "unsupportedRef": {
+      "type": "object",
+      "description": "An Unsupported entry: content the editor has no rules for, which came by an import. Shown by name, never recomputed, described in plain terms.",
+      "required": ["name", "unsupported"],
+      "properties": {
+        "name": {"type": "string", "description": "The entry's name as imported."},
+        "unsupported": {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": {"enum": ["ancestry", "heritage", "background", "class", "classfeature", "feat", "spell", "item", "rune", "language", "other"]},
+            "category": {"type": "string", "description": "The entry's category in words, e.g. 'Skill Feat', 'Archetype Feat'."},
+            "level": {"type": "integer", "minimum": 0},
+            "option": {"type": "string", "description": "A sub-choice as imported, free text."},
+            "sourceBook": {"type": "string", "description": "The book it comes from, when known (e.g. 'Rage of Elements')."},
+            "pinned": {"type": "array", "items": {"$ref": "#/$defs/pinnedLine"}}
+          }
+        }
+      },
+      "not": {"required": ["id"]}
+    },
+    "pinnedLine": {
+      "type": "object",
+      "description": "A number an Unsupported entry gives, as imported. Shown in the Breakdown as 'from import (unverified)'.",
+      "required": ["stat", "amount", "type"],
+      "properties": {"stat": {"$ref": "#/$defs/statKey"}, "amount": {"type": "integer"}, "type": {"$ref": "#/$defs/bonusType"}}
+    },
+    "ref": {"oneOf": [{"$ref": "#/$defs/contentRef"}, {"$ref": "#/$defs/unsupportedRef"}]},
+    "choices": {
+      "type": "object",
+      "description": "Everything the numbers depend on, and nothing else. The character can be rebuilt from this alone. Lists written by CritCrafter have a fixed order (slots by level, then id; modifiers by stat), so the same choices always give the same hash.",
+      "required": ["level", "variants", "slots", "spellcasting", "inventory", "pets", "modifiers"],
+      "properties": {
+        "level": {"type": "integer", "minimum": 1, "maximum": 20},
+        "variants": {
+          "type": "object",
+          "description": "Variant rules and house rules of this character. One left out is off. A pick whose rule is off stays in `slots` without a mark.",
+          "properties": {
+            "freeArchetype": {"type": "boolean", "description": "Free Archetype (GM Core)."},
+            "ancestryParagon": {"type": "boolean", "description": "Ancestry Paragon."},
+            "abp": {"type": "boolean", "description": "Automatic Bonus Progression (GM Core)."},
+            "proficiencyWithoutLevel": {"type": "boolean", "description": "Proficiency without Level (GM Core)."},
+            "untrainedPenalty": {"type": "integer", "enum": [-2, 0], "description": "What untrained gives under Proficiency without Level. Left out: -2."},
+            "weightlessCoins": {"type": "boolean", "description": "House rule: coins have no Bulk."},
+            "noBulkTracking": {"type": "boolean", "description": "House rule: Bulk is not tracked."}
+          },
+          "additionalProperties": {"type": ["boolean", "integer", "string"]}
+        },
+        "slots": {
+          "type": "array",
+          "description": "The filled choices; an open one is not listed. Those above `level` are planned ahead. Each id once.",
+          "items": {"$ref": "#/$defs/slot"}
+        },
+        "spellcasting": {
+          "type": "object",
+          "required": ["sources"],
+          "properties": {
+            "sources": {
+              "type": "array",
+              "description": "Class, archetype, custom and unsupported spellcasting sources. Staves and wands follow from `inventory`, focus and innate spells from `slots`.",
+              "items": {"$ref": "#/$defs/spellSource"}
+            }
+          }
+        },
+        "inventory": {
+          "type": "object",
+          "required": ["items", "money"],
+          "properties": {
+            "items": {"type": "array", "items": {"$ref": "#/$defs/item"}},
+            "money": {
+              "type": "object",
+              "required": ["pp", "gp", "sp", "cp"],
+              "properties": {
+                "pp": {"type": "integer", "minimum": 0},
+                "gp": {"type": "integer", "minimum": 0},
+                "sp": {"type": "integer", "minimum": 0},
+                "cp": {"type": "integer", "minimum": 0}
+              }
+            }
+          }
+        },
+        "pets": {"type": "array", "items": {"$ref": "#/$defs/pet"}},
+        "modifiers": {
+          "type": "array",
+          "description": "Custom modifiers: at most one for each stat.",
+          "items": {
+            "type": "object",
+            "required": ["stat", "amount"],
+            "properties": {
+              "stat": {"$ref": "#/$defs/statKey"},
+              "amount": {"type": "integer", "not": {"const": 0}},
+              "note": {"type": "string"},
+              "label": {"type": "string", "description": "Replaces 'Custom modifier' as the name of its line in the Breakdown."}
+            }
+          }
+        },
+        "baselines": {
+          "type": "array",
+          "description": "Facts an import couldn't rebuild as choices, honoured until the user makes the choice.",
+          "items": {
+            "type": "object",
+            "required": ["target", "value"],
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "What the baseline pins, e.g. 'skill-rank:medicine', 'proficiency:martial', 'class:weapon-mastery'."
+              },
+              "value": {"oneOf": [{"type": "string"}, {"type": "integer"}, {"$ref": "#/$defs/contentRef"}]},
+              "note": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "slot": {
+      "type": "object",
+      "required": ["id", "level", "kind", "value"],
+      "properties": {
+        "id": {"$ref": "#/$defs/slotId"},
+        "level": {"type": "integer", "minimum": 1, "maximum": 20},
+        "kind": {
+          "enum": ["pick", "feat", "boosts", "skills", "skill", "languages", "granted"],
+          "description": "What `value` holds. 'granted': nothing was picked, the entry (a class feature, say) came by itself, and the slot holds the choices made inside it."
+        },
+        "value": {
+          "description": "By kind: an entry; boosts by where they come from; skills; one skill; languages; or a granted entry with its `selections`."
+        },
+        "imported": {"$ref": "#/$defs/importMark"},
+        "acknowledged": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^(#[^\\s:]+:)?[a-z][a-z-]*(:.+)?$"},
+          "description": "The problems the user accepted on this pick, by code ('level', 'prerequisite-unchecked:1'); one of a choice inside the entry starts with '#<its name>:'. A problem with another code is flagged again."
+        },
+        "grantedBy": {
+          "$ref": "#/$defs/slotId",
+          "description": "For granted:… slots: the home that opened it. A filled slot stays when its home no longer does, and is flagged on reading."
+        },
+        "category": {
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z-]*$",
+          "description": "For 'feat': the kind of feat the slot takes (class, skill, general, ancestry, archetype…). It words the slot when nothing grants it any more."
+        }
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"enum": ["pick", "feat"]}}}, "then": {"properties": {"value": {"$ref": "#/$defs/ref"}}}},
+        {"if": {"properties": {"kind": {"const": "boosts"}}}, "then": {"properties": {"value": {"$ref": "#/$defs/boostPicks"}}}},
+        {
+          "if": {"properties": {"kind": {"const": "skills"}}},
+          "then": {"properties": {"value": {"type": "array", "items": {"$ref": "#/$defs/skillId"}}}}
+        },
+        {"if": {"properties": {"kind": {"const": "skill"}}}, "then": {"properties": {"value": {"$ref": "#/$defs/skillId"}}}},
+        {
+          "if": {"properties": {"kind": {"const": "languages"}}},
+          "then": {
+            "properties": {
+              "value": {
+                "type": "array",
+                "items": {
+                  "oneOf": [{"$ref": "#/$defs/contentRef"}, {"type": "object", "required": ["custom"], "properties": {"custom": {"type": "string"}}}]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"const": "granted"}}},
+          "then": {"properties": {"value": {"allOf": [{"$ref": "#/$defs/contentRef"}, {"required": ["selections"]}]}}}
+        }
+      ]
+    },
+    "boostPicks": {
+      "type": "object",
+      "description": "Attribute boosts by where they come from. At level 1 all of them; at 5, 10, 15 and 20 only `free`. The boosts and flaws an ancestry fixes are not stored.",
+      "properties": {
+        "ancestry": {"type": "array", "items": {"$ref": "#/$defs/attribute"}},
+        "alternateAncestryBoosts": {"type": "boolean", "description": "The ancestry's fixed boosts and flaw are replaced by two free boosts."},
+        "background": {"type": "array", "items": {"$ref": "#/$defs/attribute"}},
+        "backgroundFree": {"type": "array", "items": {"$ref": "#/$defs/attribute"}},
+        "class": {"type": "array", "items": {"$ref": "#/$defs/attribute"}},
+        "free": {"type": "array", "items": {"$ref": "#/$defs/attribute"}, "maxItems": 4},
+        "background2": {"type": "array", "items": {"$ref": "#/$defs/attribute"}}
+      },
+      "additionalProperties": false
+    },
+    "spellSource": {
+      "type": "object",
+      "required": ["key", "kind", "name"],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^(class|archetype|custom|unsupported):[A-Za-z0-9_-]{1,64}$",
+          "description": "Stable for the character's life: class:<slug>, archetype:<slug>, or custom: and unsupported: with a name of their own. Stat keys use it."
+        },
+        "kind": {
+          "enum": ["class", "archetype", "custom", "unsupported"],
+          "description": "Class and archetype sources are inferred from the slots and cannot be deleted; custom and unsupported can."
+        },
+        "name": {"type": "string"},
+        "grantedBy": {"$ref": "#/$defs/slotId", "description": "The home that gives it."},
+        "type": {
+          "enum": ["prepared", "spontaneous", "charges", "uses"],
+          "description": "Custom staff-like sources are 'charges', wand- or scroll-like 'uses'. Inferred sources may omit it (the class says)."
+        },
+        "tradition": {"$ref": "#/$defs/tradition"},
+        "ability": {"$ref": "#/$defs/attribute"},
+        "cantrips": {"type": "array", "items": {"$ref": "#/$defs/ref"}},
+        "spellbook": {"type": "array", "description": "Prepared casters: every spell known (the whole book).", "items": {"$ref": "#/$defs/ref"}},
+        "prepared": {
+          "type": "object",
+          "description": "Prepared casters: per slot rank, the spells prepared today (build data). A spell whose base rank is lower than the key is heightened; a repeated entry is prepared again.",
+          "propertyNames": {"pattern": "^([1-9]|10)$"},
+          "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/ref"}}
+        },
+        "repertoire": {
+          "type": "object",
+          "description": "Spontaneous casters: per rank the spell was learned at (may be above the spell's base rank).",
+          "propertyNames": {"pattern": "^([1-9]|10)$"},
+          "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/ref"}}
+        },
+        "signature": {
+          "type": "object",
+          "description": "Spontaneous casters: the signature spell per rank, by content id (must be in that rank's repertoire).",
+          "propertyNames": {"pattern": "^([1-9]|10)$"},
+          "additionalProperties": {"$ref": "#/$defs/contentId"}
+        },
+        "slots": {
+          "type": "object",
+          "description": "Custom and unsupported sources, which have no table: slots per rank. A change to a class's or archetype's slots is a custom modifier on spell-slots:<key>:<rank>.",
+          "propertyNames": {"pattern": "^([0-9]|10)$"},
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        },
+        "charges": {"type": "integer", "minimum": 1, "description": "Custom 'charges' and 'uses' sources: charges or uses per day."},
+        "spells": {
+          "type": "array",
+          "description": "Custom 'charges' and 'uses' sources: the spells it casts.",
+          "items": {"$ref": "#/$defs/itemSpell"}
+        },
+        "proficiency": {"$ref": "#/$defs/rank", "description": "Unsupported sources: the casting proficiency as imported."},
+        "imported": {"$ref": "#/$defs/importMark"}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "unsupported"}}}, "then": {"required": ["type", "tradition", "ability"]}},
+        {"if": {"properties": {"kind": {"const": "custom"}}}, "then": {"required": ["type", "tradition", "ability"]}}
+      ]
+    },
+    "itemSpell": {
+      "type": "object",
+      "required": ["spell", "rank"],
+      "properties": {"spell": {"$ref": "#/$defs/ref"}, "rank": {"type": "integer", "minimum": 0, "maximum": 10}}
+    },
+    "item": {
+      "type": "object",
+      "required": ["uid", "item", "qty", "in"],
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "description": "Stable within the character, a pet's equipment included. Containers and stat keys refer to it. 'not-carried' is reserved.",
+          "not": {"const": "not-carried"}
+        },
+        "item": {"$ref": "#/$defs/ref"},
+        "qty": {"type": "integer", "minimum": 1},
+        "in": {
+          "description": "Where it is: null = carried loose (or worn or held), a container item's uid = inside it (containers nest), 'not-carried' = left behind (no Bulk).",
+          "anyOf": [{"type": "null"}, {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$"}]
+        },
+        "worn": {
+          "type": "boolean",
+          "description": "Worn (body armor, a worn backpack, worn magic items). Build data: AC, investment and Bulk depend on it."
+        },
+        "held": {"type": "integer", "enum": [0, 1, 2], "description": "In how many hands it is held. Saved as the loadout."},
+        "invested": {
+          "type": "boolean",
+          "description": "Only meaningful on items with the Invested trait. An invested item is never inside a container (uninvest to stow)."
+        },
+        "nickname": {"type": "string", "minLength": 1, "description": "Shown instead of its name; the item stays what it is."},
+        "runes": {
+          "type": "object",
+          "description": "The runes on the item, whatever Automatic Bonus Progression makes of them.",
+          "properties": {
+            "potency": {"type": "integer", "minimum": 0, "maximum": 4},
+            "striking": {"type": "integer", "minimum": 0, "maximum": 3, "description": "Weapons: 1 striking, 2 greater, 3 major."},
+            "resilient": {"type": "integer", "minimum": 0, "maximum": 3, "description": "Armor: 1 resilient, 2 greater, 3 major."},
+            "reinforcing": {"type": "integer", "minimum": 0, "maximum": 6, "description": "Shields: minor to supreme."},
+            "property": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/ref"},
+              "description": "In order, active ones first: those past the item's slots are dormant."
+            }
+          },
+          "additionalProperties": false
+        },
+        "material": {"type": "object", "properties": {"material": {"$ref": "#/$defs/contentRef"}, "grade": {"enum": ["low", "standard", "high"]}}},
+        "spells": {
+          "type": "object",
+          "description": "Spells the item casts that were chosen: attached ones, or the spell of a wand or scroll. A staff's own spells are not stored.",
+          "required": ["kind", "spells"],
+          "properties": {
+            "kind": {"enum": ["staff", "wand", "scroll"]},
+            "attached": {"type": "boolean", "description": "True when added with Attach spells (works even with the option off)."},
+            "tradition": {"$ref": "#/$defs/tradition"},
+            "charges": {"type": "integer", "minimum": 1},
+            "spells": {"type": "array", "items": {"$ref": "#/$defs/itemSpell"}}
+          }
+        },
+        "container": {"const": true, "description": "A container the bundle doesn't know as one. What is `in` it stays there."},
+        "imported": {"$ref": "#/$defs/importMark"}
+      },
+      "allOf": [
+        {"if": {"required": ["invested"], "properties": {"invested": {"const": true}}}, "then": {"properties": {"in": {"type": "null"}}}},
+        {
+          "if": {"properties": {"in": {"const": "not-carried"}}},
+          "then": {
+            "not": {
+              "anyOf": [
+                {"required": ["held"], "properties": {"held": {"enum": [1, 2]}}},
+                {"required": ["worn"], "properties": {"worn": {"const": true}}},
+                {"required": ["invested"], "properties": {"invested": {"const": true}}}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "pet": {
+      "type": "object",
+      "required": ["key", "kind"],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "Stable for the character's life, such as 'familiar' or 'familiar-2'. Stat keys use it."
+        },
+        "kind": {
+          "enum": ["animalCompanion", "familiar", "eidolon", "construct", "follower", "swarm", "horde"],
+          "description": "Every kind has its own block, named after it."
+        },
+        "name": {"type": "string", "description": "The user's name for the pet; absent = shown by its kind."},
+        "grantedBy": {
+          "$ref": "#/$defs/slotId",
+          "description": "The slot whose pick grants the pet (a character can have two construct or familiar routes)."
+        },
+        "equipment": {"type": "array", "items": {"$ref": "#/$defs/item"}, "description": "Its gear, in the same shape as the character's."},
+        "unsupported": {
+          "type": "object",
+          "properties": {
+            "grantedByName": {"type": "string", "description": "Name of the out-of-boundary feat or feature that grants it, e.g. 'Captain Dedication'."},
+            "sourceBook": {"type": "string"}
+          },
+          "description": "A pet of content the editor has no rules for: its choices are kept, no numbers are worked out."
+        },
+        "imported": {"$ref": "#/$defs/importMark"},
+        "animalCompanion": {
+          "type": "object",
+          "required": ["animal"],
+          "properties": {
+            "animal": {"$ref": "#/$defs/ref"},
+            "incredible": {
+              "oneOf": [{"type": "null"}, {"$ref": "#/$defs/ref"}],
+              "description": "Incredible type (Nimble, Savage, ...); takes effect at the level its feat grants it. Mature is derived from feats."
+            },
+            "specializations": {"type": "array", "items": {"$ref": "#/$defs/ref"}}
+          }
+        },
+        "familiar": {
+          "type": "object",
+          "properties": {
+            "specific": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/ref"}]},
+            "form": {"type": "string", "description": "Appearance only (Cat, Raven)."},
+            "abilities": {
+              "type": "array",
+              "description": "The abilities chosen for today. `option`: a skill for Skilled, a speed for Fast Movement, two damage types for Resistance.",
+              "items": {
+                "type": "object",
+                "required": ["ability"],
+                "properties": {
+                  "ability": {"$ref": "#/$defs/ref"},
+                  "option": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]}
+                }
+              }
+            }
+          }
+        },
+        "eidolon": {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": {"$ref": "#/$defs/ref", "description": "Eidolon type (Beast, Dragon, Elemental (Air), ...)."},
+            "preset": {"type": "string", "description": "The type's attribute spread name (Brazen, Slinking, or a legacy type's own)."},
+            "size": {"type": "string"},
+            "boosts": {
+              "type": "object",
+              "description": "Four different attributes at each of levels 5, 10, 15, 20 (planned levels may be filled ahead).",
+              "propertyNames": {"enum": ["5", "10", "15", "20"]},
+              "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/attribute"}, "maxItems": 4, "uniqueItems": true}
+            },
+            "transcendence": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/attribute"}], "description": "Level 17 Eidolon Transcendence attribute."},
+            "attacks": {
+              "type": "array",
+              "description": "Its unarmed attacks. `option` is the entry of the attack table it was chosen from.",
+              "items": {
+                "type": "object",
+                "required": ["role", "name"],
+                "properties": {
+                  "role": {"enum": ["primary", "secondary"]},
+                  "name": {"type": "string"},
+                  "damageType": {"type": "string"},
+                  "option": {"type": "string"}
+                }
+              }
+            }
+          }
+        },
+        "follower": {"type": "object", "properties": {"type": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/ref"}, {"type": "string"}]}}},
+        "swarm": {"$ref": "#/$defs/collectivePet", "description": "A Swarmkeeper swarm."},
+        "horde": {"$ref": "#/$defs/collectivePet", "description": "A Necrologist undead horde."}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "animalCompanion"}}}, "then": {"required": ["animalCompanion"]}},
+        {"if": {"properties": {"kind": {"const": "eidolon"}}}, "then": {"required": ["eidolon"]}},
+        {"if": {"properties": {"kind": {"const": "swarm"}}}, "then": {"required": ["swarm"]}},
+        {"if": {"properties": {"kind": {"const": "horde"}}}, "then": {"required": ["horde"]}}
+      ]
+    },
+    "collectivePet": {
+      "type": "object",
+      "description": "A swarm or horde: what it is made of, then the abilities taken for it.",
+      "properties": {
+        "creature": {
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/ref"}],
+          "description": "The creature type or form the swarm or horde is made of, where the archetype offers a choice."
+        },
+        "form": {"type": "string", "description": "Appearance only."},
+        "abilities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["ability"],
+            "properties": {"ability": {"$ref": "#/$defs/ref"}, "option": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]}}
+          }
+        }
+      }
+    },
+    "import": {
+      "type": "object",
+      "description": "That the character came by an import, and what the import reported. Nothing is computed from it.",
+      "required": ["source", "importedAt"],
+      "properties": {
+        "source": {"enum": ["pathbuilder"]},
+        "importedAt": {"type": "string", "format": "date-time"},
+        "differences": {
+          "type": "array",
+          "description": "Numbers that differed and warnings, in plain values.",
+          "items": {
+            "type": "object",
+            "required": ["what", "note"],
+            "properties": {
+              "what": {"type": "string", "description": "A stat key, a slot id, an item uid or a short label in native terms."},
+              "level": {"enum": ["difference", "warning", "info"]},
+              "engine": {"type": ["integer", "string", "null"]},
+              "imported": {"type": ["integer", "string", "null"]},
+              "note": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "computed": {
+      "type": "object",
+      "description": "DERIVED: the numbers as CritCrafter worked them out, for programs that have no rules engine and to compare with after a rules update. Never a source of truth. It belongs to `choices` only while choicesHash matches them and `bundle` equals `rules.bundle`. No table state is applied.",
+      "required": ["derived", "generatedAt", "engine", "bundle", "choicesHash", "sheet"],
+      "properties": {
+        "derived": {"const": true},
+        "generatedAt": {"type": "string", "format": "date-time"},
+        "engine": {"type": "object", "required": ["name", "version"], "properties": {"name": {"type": "string"}, "version": {"type": "string"}}},
+        "bundle": {"type": "string"},
+        "choicesHash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "SHA-256 of `choices` in RFC 8785 canonical form."},
+        "sheet": {"$ref": "#/$defs/snapshotSheet"}
+      }
+    },
+    "snapshotSheet": {
+      "type": "object",
+      "required": ["level", "attributes", "stats"],
+      "properties": {
+        "level": {"type": "integer", "minimum": 1, "maximum": 20},
+        "ancestry": {"type": "string", "description": "Name."},
+        "heritage": {"type": "string", "description": "Name."},
+        "background": {"type": "string", "description": "Name."},
+        "class": {"type": "string", "description": "Name."},
+        "size": {"type": "string", "description": "As the rules data has it: tiny, sm, med, lg, huge, grg."},
+        "traits": {"type": "array", "items": {"type": "string"}},
+        "languages": {"type": "array", "items": {"type": "string"}},
+        "senses": {"type": "array", "items": {"type": "string"}},
+        "keyAttribute": {"$ref": "#/$defs/attribute"},
+        "attributes": {
+          "type": "object",
+          "description": "Modifiers.",
+          "required": ["str", "dex", "con", "int", "wis", "cha"],
+          "properties": {
+            "str": {"type": "integer"},
+            "dex": {"type": "integer"},
+            "con": {"type": "integer"},
+            "int": {"type": "integer"},
+            "wis": {"type": "integer"},
+            "cha": {"type": "integer"}
+          }
+        },
+        "proficiencies": {
+          "type": "object",
+          "description": "Ranks with armor and weapons.",
+          "properties": {
+            "attacks": {"type": "object", "additionalProperties": {"$ref": "#/$defs/rank"}},
+            "defenses": {"type": "object", "additionalProperties": {"$ref": "#/$defs/rank"}}
+          }
+        },
+        "stats": {
+          "type": "object",
+          "description": "Every number, the pets' included, by stat key.",
+          "propertyNames": {"$ref": "#/$defs/statKey"},
+          "additionalProperties": {"$ref": "#/$defs/stat"}
+        }
+      }
+    },
+    "stat": {
+      "type": "object",
+      "description": "A number and the lines that add up to it. Bonuses that count only in some situations are not listed.",
+      "required": ["label", "value", "breakdown"],
+      "properties": {
+        "label": {"type": "string"},
+        "value": {"type": "number"},
+        "rank": {"$ref": "#/$defs/rank"},
+        "attribute": {"$ref": "#/$defs/attribute"},
+        "dice": {"type": "string", "description": "strike-damage: the dice that go with the flat number, such as '2d8'."},
+        "breakdown": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "amount", "type"],
+            "properties": {"label": {"type": "string"}, "amount": {"type": "number"}, "type": {"$ref": "#/$defs/bonusType"}}
+          }
+        }
+      }
+    }
+  }
+}

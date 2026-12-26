@@ -2,7 +2,8 @@
 //   store(value, { build, slot })   the value to keep, tidied; undefined when that leaves the slot empty
 //   text({ build, slot, value })    the answer in words, '' when there is none
 //   filled({ build, slot, value })  whether nothing is left to choose
-//   problems?({ build, slot, value }) what is wrong with the answer: [{ ok: false | null, text, why }] (null: can't be checked)
+//   problems?({ build, slot, value }) what is wrong with the answer: [{ code, ok: false | null, text, why }] (null: can't be checked).
+//                                 `code` is saved when the user accepts the problem: stable, no wording, another one for another problem
 //   choice({ build, slot, value, without }) what a picker shows. `without` is the build with this slot empty.
 // To add one: write its file, add it here, and have a source add slots of that kind.
 import boosts from './boosts.js'
