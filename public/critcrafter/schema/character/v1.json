@@ -477,7 +477,6 @@
         "imported": {"$ref": "#/$defs/importMark"},
         "animalCompanion": {
           "type": "object",
-          "required": ["animal"],
           "properties": {
             "animal": {"$ref": "#/$defs/ref"},
             "incredible": {

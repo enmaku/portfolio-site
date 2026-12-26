@@ -2,13 +2,14 @@
 // copied into `state`, and `view` holds the engine's own view (sheet, plan, choices) for the rest of the store.
 //
 // Items are the engine's: `state.gear` holds a row for each (gearRows.js), and `commitGear` hands a change of the rows back to it.
-// The toy parts (runes, buying and selling, table state, pets, the casters the rules don't give yet) aren't in the engine yet. They share its history: a toy change calls
+// The toy parts (runes, buying and selling, table state, the casters the rules don't give yet) aren't in the engine yet. They share its history: a toy change calls
 // `commit(label)` just before it, which adds a `mark` entry, and a copy of the toy state is kept beside each entry.
 import { reactive, shallowRef } from 'vue'
 import { openSession } from '../../engine/index.js'
 import { state } from './state.js'
 import { slotViews } from './slots.js'
 import { gearRows, storedItem } from './gearRows.js'
+import { TOY_KINDS, fromRecord } from './toy/petRecords.js'
 import { sp, syncCasters, engine as casting } from '../spells/spells.js'
 
 /** The engine's view of the open character; null before one is open. A new object after every change. */
@@ -23,10 +24,18 @@ const count = (isPlay) => changes[isPlay ? 'play' : 'edit']++
 /** Whether two characters differ in their table state alone. */
 const onlyPlay = (a, b) => JSON.stringify({ ...a, table: 0, marks: 0 }) === JSON.stringify({ ...b, table: 0, marks: 0 })
 
-export const toySnapshot = () => JSON.stringify({ p: state.pets, g: [state.gear, state.money, state.abp] })
+export const toySnapshot = () => JSON.stringify({ g: [state.gear, state.money, state.abp] })
 export function toyRestore(json) {
-  const { p, g } = JSON.parse(json)
-  state.pets = p; [state.gear, state.money, state.abp] = g
+  const { g } = JSON.parse(json)
+  ;[state.gear, state.money, state.abp] = g
+}
+
+/** Every pet by key: see state.pets. */
+function petsOf({ pets, character }) {
+  return Object.fromEntries([
+    ...pets.map((p) => [p.key, { name: p.name, planned: p.planned }]),
+    ...character.pets.filter((p) => TOY_KINDS.includes(p.kind)).map((p) => [p.key, fromRecord(p)]),
+  ])
 }
 
 function publish() {
@@ -40,7 +49,8 @@ function publish() {
   state.abp = !!character.variants.abp
   state.slots = slotViews(session.view)
   state.gear = gearRows(session.view, state.gear)
-  state.conds = Object.fromEntries(['self', 'companion', 'eidolon', 'familiar'].map((who) => [who, session.view.conditions(who)]))
+  state.pets = petsOf(session.view)
+  state.conds = Object.fromEntries(['self', 'companion', 'eidolon', 'familiar', ...Object.keys(state.pets)].map((who) => [who, session.view.conditions(who)]))
   syncCasters(session.view)
   state.history = session.history.map((label) => ({ label }))
   state.future = session.future.map((label) => ({ label }))

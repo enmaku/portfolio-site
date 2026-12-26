@@ -45,7 +45,7 @@ const row = computed(() => engine.value.byKey[state.inspect])
         </template>
       </q-card-section>
       <q-separator />
-      <q-card-actions align="right"><template v-if="row.who === 'self'"><q-btn data-edit flat no-caps icon="edit" :label="damage ? 'Edit attack modifier' : 'Edit modifier'" @click="edit(state.inspect)" /><q-btn v-if="damage" data-edit flat no-caps icon="edit" label="Edit damage modifier" @click="edit(row.dmgKey)" /></template></q-card-actions>
+      <q-card-actions align="right"><template v-if="row.who === 'self' || row.editable"><q-btn data-edit flat no-caps icon="edit" :label="damage ? 'Edit attack modifier' : 'Edit modifier'" @click="edit(state.inspect)" /><q-btn v-if="damage" data-edit flat no-caps icon="edit" label="Edit damage modifier" @click="edit(row.dmgKey)" /></template></q-card-actions>
     </q-card>
   </q-dialog>
 </template>

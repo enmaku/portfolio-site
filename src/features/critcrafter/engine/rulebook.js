@@ -2,6 +2,7 @@
 import { Options } from './rules/predicate.js'
 import { loreId, words } from './text/labels.js'
 import { deityEntries } from './deities.js'
+import { PET_REFS } from './pets/index.js'
 
 const books = new WeakMap()
 export function rulebookOf(bundle) {
@@ -82,7 +83,8 @@ class Rulebook {
   }
   /** Whether a text looks like an entry's id: "feat:…", not "lore:…". */
   isId(text) { return text.includes(':') && this.lists.has(text.split(':')[0]) }
-  has(id) { return this.byId.has(id) || this.languages.some((l) => l.id === id) }
+  // A pet's choices name rows of its own tables, not entries of the bundle.
+  has(id) { return this.byId.has(id) || PET_REFS.has(id) || /^(familiarAbility|eidolonType):/.test(id) || this.languages.some((l) => l.id === id) }
 
   /** Languages named by the ancestries: the bundle has no list of its own. */
   get languages() {

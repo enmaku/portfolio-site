@@ -1,7 +1,7 @@
 // #666: play actions for conditions. The engine keeps them as table state and applies their rules; every change is one history entry
 // (one stack for edits and play actions, #661). Toasts go through state.notice.
 import { reactive, watchEffect } from 'vue'
-import { state, engine, apply, curHp, playHp, changeHp, doRest, draft, view, PETS, petName } from '../store/index.js'
+import { state, engine, apply, curHp, playHp, changeHp, doRest, draft, view, petName, petKind } from '../store/index.js'
 import { BY_ID, condLabel, setCondition, removeCondition } from './conditions.js'
 import { hpOffer } from '../../engine/index.js'
 import { withConditions } from '../store/rows.js'
@@ -9,16 +9,16 @@ import { withConditions } from '../store/rows.js'
 export const whoName = (who) => (who === 'self' ? (state.ch?.details.name || 'Character').split(' ')[0] : petName(who))
 // #663: the creatures with their own stats follow the character's pets (a follower has none) and their live names.
 export const WHO = reactive([])
-watchEffect(() => { WHO.splice(0, WHO.length, { id: 'self', name: whoName('self') }, ...PETS.filter((p) => state.pets[p.id]).map((p) => ({ id: p.id, name: petName(p.id) }))) })
+watchEffect(() => { WHO.splice(0, WHO.length, { id: 'self', name: whoName('self') }, ...Object.entries(state.pets).filter(([id, p]) => petKind(id) !== 'follower' && !p.planned).map(([id]) => ({ id, name: petName(id) }))) })
 
 // ---- HP per creature (eidolon shares the character's) ----
-const OWN_HP = ['companion', 'familiar']
+const ownHp = (who) => who !== 'self' && !!engine.value.byKey[`pet:${who}:hp`]
 const petMax = (who) => engine.value.byKey[`pet:${who}:hp`].value
 export function hpOf(who) {
-  const hp = playHp(OWN_HP.includes(who) ? { who, max: petMax(who) } : {})
+  const hp = playHp(ownHp(who) ? { who, max: petMax(who) } : {})
   return { cur: hp.current, max: hp.max, temp: hp.temp }
 }
-const poolKey = (who) => (OWN_HP.includes(who) ? who : undefined)
+const poolKey = (who) => (ownHp(who) ? who : undefined)
 
 /** A creature's new conditions, as one history entry. */
 const changeConds = (who, label, list) => apply({ type: 'conditions', who, list, label })
@@ -67,7 +67,7 @@ export function takeOffer(opt) {
 /** A rest, one undo entry: HP, temp HP, slots, focus, and what the rules say a rest does to conditions, all in one toast. */
 export function restAll(r) {
   const hp0 = curHp()
-  const pets = WHO.filter((w) => OWN_HP.includes(w.id)).map((w) => ({ who: w.id, max: petMax(w.id), con: engine.value.pets.find((p) => p.id === w.id)?.mods?.Con ?? 0 }))
+  const pets = WHO.filter((w) => ownHp(w.id)).map((w) => ({ who: w.id, max: petMax(w.id), con: engine.value.pets.find((p) => p.id === w.id)?.mods?.Con ?? 0 }))
   const done = doRest(r.kind, { pets })
   state.offer = null
   offerFor('self', hp0)
@@ -84,7 +84,7 @@ export function previewDelta(who, list) {
   if (!view.value) return []
   const after = draft({ type: 'conditions', who, list, label: 'preview' }).sheet.stats
   const moved = (r) => {
-    if (!r.selectors) return who === 'self' && after[r.key] ? (after[r.key].condDelta || 0) - r.condDelta : 0
+    if (!r.selectors) return after[r.key] ? (after[r.key].condDelta || 0) - r.condDelta : 0
     return r.who === who ? withConditions(r.parts, r.selectors, list, engine.value.L).condDelta - r.condDelta : 0
   }
   return engine.value.rows.flatMap((r) => { const d = moved(r); return d ? [{ key: r.key, label: short(who, r.label), from: r.value, to: r.value + d, flat: r.flat }] : [] })
