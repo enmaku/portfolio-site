@@ -48,7 +48,7 @@ export function injectPredicate(predicate, ctx) {
   const one = (s) => {
     const text = inject(s, ctx) ?? 'unanswered'
     // Which entry gave this one is known here and nowhere else: an empty "and" holds, an empty "or" doesn't.
-    const granter = ctx.inst && text.startsWith(GRANTER) ? text.slice(GRANTER.length) : null
+    const granter = ctx.inst && typeof text === 'string' && text.startsWith(GRANTER) ? text.slice(GRANTER.length) : null
     if (granter === null) return text
     return ctx.inst.parent?.entry.id.split(':')[1] === granter ? { and: [] } : { or: [] }
   }
