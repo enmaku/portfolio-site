@@ -4,7 +4,6 @@
 // Expert and Master Spellcasting feats give). Player Core, "Focus Spells".
 import { applies } from '../numbers/actor.js'
 import { isCantrip } from './spells.js'
-import { fromDedication } from '../prerequisites/dedication.js'
 
 export const CANTRIP_RANK = (level) => Math.ceil(level / 2)
 
@@ -56,7 +55,9 @@ function proficiencyOf(actor, entries, as) {
 }
 
 export function focusOf(actor, inPlay) {
-  const entries = inPlay.filter((e) => !fromDedication(e))
+  // A second bloodline (Crossblooded Evolution) gives its blood magic only. What a dedication's own entries would give by
+  // themselves is never added (rules/elements/focusSpell.js); a feat of the archetype reads them.
+  const entries = inPlay.filter((e) => e.parent?.entry.id !== 'feat:crossblooded-evolution')
   const spells = new Map()
   const sources = {}
   for (const f of actor.facts) {

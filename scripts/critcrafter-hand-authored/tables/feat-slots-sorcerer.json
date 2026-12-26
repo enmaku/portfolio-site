@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-sorcerer",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Sorcerer archetype, Advanced Blood Potency (from pg. 176)",
+  "name": "Feat slots: sorcerer",
+  "rows": [
+    {
+      "from": "feat:advanced-blood-potency",
+      "trait": "sorcerer",
+      "label": "Advanced Blood Potency feat",
+      "maxLevel": "half"
+    }
+  ]
+}

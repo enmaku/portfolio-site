@@ -1,7 +1,6 @@
 feat:acquired-tolerance
 feat:additional-companion
 feat:advanced-arcana
-feat:advanced-blood-potency
 feat:advanced-breakthrough
 feat:advanced-concoction
 feat:advanced-death-dealing

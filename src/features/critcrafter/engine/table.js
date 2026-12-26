@@ -8,7 +8,8 @@
 //   pets     { pet key: { damage, temp } }, for pets with their own HP
 //   conditions { 'self' or pet key: [{ id, value?, detail? }] }, in the order applied (conditions/)
 //   unburdened  Encumbered from Bulk was removed by hand
-//   casting  { spellcasting source key: { slots: { rank: how many are spent }, charges: spent (staves, wands, the player's own) },
+//   casting  { spellcasting source key: { slots: { rank: how many are spent }, charges: spent (staves, wands, the player's own),
+//              extra: { feat id: uses spent }, daily: { feat id: the spell chosen for the day } },
 //              focus: { used: points spent }, innate: { used: { view.sheet.innate key: uses spent } } }
 export const blankTable = () => ({ raised: null, grips: {}, use: {}, shields: {}, hp: { damage: 0, temp: 0 }, pets: {}, conditions: {}, unburdened: false, casting: {} })
 

@@ -32,6 +32,13 @@ export function castersOf(build, level = build.level) {
       const extra = find(more.feat) ? more.count : 0
       caster.signature = find(from) ? { extra, maxRank: more.maxRank } : null
     }
+    // What feats add to the source.
+    caster.extras = (table.extras || []).filter((x) => find(x.feat)).map((x) => ({ ...x, name: find(x.feat).entry.name }))
+    const second = caster.extras.find((x) => x.kind === 'crossblooded')
+    if (second) {
+      const other = inPlay.find((e) => e.entry.system.traits?.otherTags?.includes(table.bloodline) && e.parent?.entry.id === second.from)
+      second.gifts = other ? bloodlineOf(build.book, other.entry, other.selected).gifts : {}
+    }
     out.push(caster)
   }
   return [...out, ...archetypeCasters(build, level), ...customCasters(build)]
@@ -58,9 +65,12 @@ export function perDay(caster, level) {
   const row = caster.table.rows[level - 1]
   const byRank = (list = []) => Object.fromEntries(list.map((n, i) => [i + 1, n]).filter(([, n]) => n))
   const slots = byRank(row.slots)
+  // Slots a feat adds to a rank the table has (Bloodline Perfection).
+  const more = Object.fromEntries((caster.extras || []).filter((x) => x.kind === 'slots' && slots[x.rank]).map((x) => [x.rank, { count: x.count, name: x.name }]))
+  for (const [rank, { count }] of Object.entries(more)) slots[rank] += count
   const rule = caster.curriculum && caster.table.school
   return {
-    cantrips: row.cantrips + (rule ? rule.cantrips : 0), slots, repertoire: byRank(row.repertoire),
+    cantrips: row.cantrips + (rule ? rule.cantrips : 0), slots, more, repertoire: byRank(row.repertoire),
     curriculum: rule ? Object.fromEntries(Object.keys(slots).filter((r) => Number(r) <= rule.maxRank).map((r) => [r, rule.slots])) : {},
     maxRank: row.slots.length,
   }

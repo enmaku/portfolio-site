@@ -66,7 +66,8 @@ export default function spellcasting({ build, actor, level, attribute, proficien
       ...ranks.map((r) => ({
         key: `${prefix}${r}`, label: `${caster.name} rank ${r} slots`, selectors: [], min: 0,
         base: [
-          day.slots[r] && { label: caster.kind === 'custom' ? caster.table.name : `${caster.table.name}, level ${level}`, value: day.slots[r], type: 'base' },
+          day.slots[r] && { label: caster.kind === 'custom' ? caster.table.name : `${caster.table.name}, level ${level}`, value: day.slots[r] - (day.more[r]?.count || 0), type: 'base' },
+          day.more[r] && { label: day.more[r].name, value: day.more[r].count, type: 'untyped' },
           day.curriculum[r] && { label: `${caster.school.name} curriculum slot`, value: day.curriculum[r], type: 'untyped' },
         ],
       })),

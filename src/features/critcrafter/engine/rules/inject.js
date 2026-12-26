@@ -1,6 +1,7 @@
 // "{item|flags.system.rulesSelections.skill}" and "{actor|system.details.class.trait}" inside rule elements.
 import { getPath } from './paths.js'
 
+const GRANTER = 'parent:granter:slug:'
 const REF = /\{(item|actor|choice)\|([^}]+)\}/g
 
 function answer(root, path, { inst, actor, choice }) {
@@ -44,7 +45,14 @@ export function inject(value, ctx) {
 /** A predicate about unanswered things isn't a failure: a statement whose reference is empty just never matches. */
 export function injectPredicate(predicate, ctx) {
   if (!predicate) return predicate
-  const fill = (s) => (typeof s === 'string' ? inject(s, ctx) ?? 'unanswered' : typeof s === 'number' ? s : Array.isArray(s) ? s.map(fill) : Object.fromEntries(Object.entries(s).map(([k, v]) => [k, fill(v)])))
+  const one = (s) => {
+    const text = inject(s, ctx) ?? 'unanswered'
+    // Which entry gave this one is known here and nowhere else: an empty "and" holds, an empty "or" doesn't.
+    const granter = ctx.inst && text.startsWith(GRANTER) ? text.slice(GRANTER.length) : null
+    if (granter === null) return text
+    return ctx.inst.parent?.entry.id.split(':')[1] === granter ? { and: [] } : { or: [] }
+  }
+  const fill = (s) => (typeof s === 'string' ? one(s) : typeof s === 'number' ? s : Array.isArray(s) ? s.map(fill) : Object.fromEntries(Object.entries(s).map(([k, v]) => [k, fill(v)])))
   return fill([predicate].flat())
 }
 
