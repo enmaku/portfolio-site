@@ -3,12 +3,16 @@
 //   { key, kind: 'class' | 'archetype', home, type: 'prepared' | 'spontaneous', tradition, ability, name, table,
 //     school, curriculum,               prepared, with an arcane school
 //     bloodline, gifts, signature }     spontaneous: `gifts` is { rank: spell id }, `signature` { extra, maxRank } or null
+//     fromList, granted, font           prepared without a spellbook (cleric): any spell of the list, the deity's `granted`
+//                                       besides; `font` { name, ids, count, maxRank } its extra slots at the top rank
 //     since, rank, rankFrom, also        archetype: the dedication's level, the proficiency its feats give and from which,
 //                                       and the bloodline's spells, which are open to it though off the list
 // `key` names the source everywhere: choices.spellcasting.sources, stat keys, table state and its plan steps.
 import { curriculumOf, spellRank } from './spells.js'
 import { bloodlineOf } from './bloodline.js'
 import { archetypeCasters } from './archetype.js'
+import { deityOf } from '../deities.js'
+import { words } from '../text/labels.js'
 import { LEVELS } from '../build/levels.js'
 
 export function castersOf(build, level = build.level) {
@@ -32,9 +36,29 @@ export function castersOf(build, level = build.level) {
       const extra = find(more.feat) ? more.count : 0
       caster.signature = find(from) ? { extra, maxRank: more.maxRank } : null
     }
+    if (caster.type === 'prepared' && !table.book) caster.fromList = true
+    if (table.deity) Object.assign(caster, deitySpells(build, level))
+    if (table.font) caster.font = fontOf(table.font, inPlay, level)
+    if (table.extra && find(table.extra.feat)) caster.extra = table.extra
     out.push(caster)
   }
   return [...out, ...archetypeCasters(build, level), ...customCasters(build)]
+}
+
+/** "Your deity also adds spells to your spell list": the spells, by the rank the deity gives each at, and open though off it. */
+export function deitySpells(build, level) {
+  const granted = deityOf(build, level)?.entry.system.deity.spells || []
+  return { granted, also: granted.map((s) => s.id) }
+}
+
+/** The slots of the divine font: which spells they take and how many there are at a level, or null before a font is chosen. */
+function fontOf(rule, inPlay, level) {
+  const chosen = inPlay.find((e) => e.entry.id === rule.feature)?.selected.divineFont
+  if (!chosen) return null
+  const both = inPlay.some((e) => e.entry.id === rule.versatile)
+  const fonts = both ? Object.keys(rule.spells) : [chosen]
+  const count = Object.entries(rule.slots).findLast(([from]) => level >= Number(from))[1]
+  return { name: `${fonts.map(words).join(' or ')} font`, ids: fonts.map((f) => rule.spells[f]), count, maxRank: rule.maxRank }
 }
 
 /** The casters of the player's own: no table but the slots set on them, no steps, and trained at least. */
@@ -58,10 +82,14 @@ export function perDay(caster, level) {
   const row = caster.table.rows[level - 1]
   const byRank = (list = []) => Object.fromEntries(list.map((n, i) => [i + 1, n]).filter(([, n]) => n))
   const slots = byRank(row.slots)
+  const { extra, font } = caster
+  if (extra && slots[extra.rank]) slots[extra.rank] += extra.slots
   const rule = caster.curriculum && caster.table.school
+  // The restricted slots on top of the table's: one a rank from a curriculum, or the divine font's at the highest rank.
+  const top = font && Math.min(row.slots.length, font.maxRank)
   return {
     cantrips: row.cantrips + (rule ? rule.cantrips : 0), slots, repertoire: byRank(row.repertoire),
-    curriculum: rule ? Object.fromEntries(Object.keys(slots).filter((r) => Number(r) <= rule.maxRank).map((r) => [r, rule.slots])) : {},
+    curriculum: rule ? Object.fromEntries(Object.keys(slots).filter((r) => Number(r) <= rule.maxRank).map((r) => [r, rule.slots])) : font ? { [top]: font.count } : {},
     maxRank: row.slots.length,
   }
 }
@@ -81,6 +109,8 @@ function repertoireAt(caster, level) {
 export function wantedAt(caster, level) {
   if (caster.kind === 'archetype') return archetypeAt(caster, level)
   if (caster.type === 'spontaneous') return repertoireAt(caster, level)
+  // Nothing is learned by level: every spell of the list can be prepared.
+  if (caster.fromList) return { cantrips: 0, spells: 0, curriculum: 0, cap: perDay(caster, level).maxRank }
   const { book, school } = caster.table
   const cap = perDay(caster, level).maxRank
   const first = level === 1
@@ -98,6 +128,7 @@ function archetypeAt(caster, level) {
   const before = level > caster.since ? perDay(caster, level - 1) : { repertoire: {}, slots: {} }
   const first = level === caster.since
   if (caster.type === 'prepared') {
+    if (caster.fromList) return { cantrips: 0, spells: 0, curriculum: 0, cap: now.maxRank }
     const gained = Object.keys(now.slots).filter((r) => !before.slots[r]).length
     return { cantrips: first ? caster.table.book.cantrips : 0, spells: gained * caster.table.book.perRank, curriculum: 0, cap: now.maxRank }
   }

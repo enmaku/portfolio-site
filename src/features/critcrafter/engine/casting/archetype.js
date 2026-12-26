@@ -3,6 +3,7 @@
 // worked out from the levels those feats are had at, so everything else reads it like a class's table.
 import { bloodlineOf } from './bloodline.js'
 import { MAX_LEVEL, LEVELS } from '../build/levels.js'
+import { deitySpells } from './casters.js'
 
 export function archetypeCasters(build, level) {
   const table = build.book.get('table:spellcasting-archetype')
@@ -35,6 +36,9 @@ export function archetypeCasters(build, level) {
       // The bloodline's spells are not added by themselves here: they are open to be chosen.
       Object.assign(caster, { bloodline: own?.entry || null, tradition, gifts: {}, also: Object.values(gifts) })
     }
+    if (caster.type === 'prepared' && !archetype.book) caster.fromList = true
+    // The deity's spells can be prepared once there are slots of the archetype's to hold them (Basic Cleric Spellcasting).
+    if (archetype.deity && benefits.length) Object.assign(caster, deitySpells(build, level))
     if (caster.type === 'spontaneous') caster.signature = signatures ? { extra: 0, maxRank: 0, total: signatures } : null
     out.push(caster)
   }

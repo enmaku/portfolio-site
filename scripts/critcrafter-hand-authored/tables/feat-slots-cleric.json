@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-cleric",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Cleric multiclass archetype, Advanced Dogma",
+  "name": "Feat slots: cleric",
+  "rows": [
+    {
+      "from": "feat:advanced-dogma",
+      "trait": "cleric",
+      "label": "Advanced Dogma feat",
+      "maxLevel": "half"
+    }
+  ]
+}
