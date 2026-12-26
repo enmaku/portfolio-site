@@ -255,7 +255,7 @@ test('typed Lores, languages a feat gives and answers inside feats save and open
 
 test('an accepted language that is already known stays accepted', async () => {
   const s = choose(await open(), { ancestry: 'Human', 'languages:start': ['Elven'] })
-  s.apply({ type: 'choose', slot: 'languages:start', value: ['common'] })
+  s.apply({ type: 'choose', slot: 'languages:start', value: ['common', 'Elven'] })
   s.apply({ type: 'acknowledge', slot: 'languages:start' })
   const document = save(s)
   assertValid(document)
