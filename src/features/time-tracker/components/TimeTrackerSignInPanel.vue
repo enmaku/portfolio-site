@@ -82,6 +82,7 @@
             />
           </q-form>
         </div>
+        <div class="text-caption text-center q-mt-md"><router-link class="text-light-blue-3" :to="PRIVACY_PATH" target="_blank">Privacy</router-link></div>
       </q-card-section>
     </template>
   </q-card>
@@ -90,6 +91,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useTimeTrackerAuth } from '../composables/useTimeTrackerAuth.js'
+import { PRIVACY_PATH } from '../../account-owner/privacyPath.js'
 
 const {
   loading,

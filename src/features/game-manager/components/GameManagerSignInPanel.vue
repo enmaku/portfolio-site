@@ -123,6 +123,7 @@
             />
           </form>
         </div>
+        <div class="text-caption text-center q-mt-md"><router-link class="text-light-blue-3" :to="PRIVACY_PATH" target="_blank">Privacy</router-link></div>
       </q-card-section>
     </template>
   </q-card>
@@ -132,6 +133,7 @@
 import { computed, ref } from 'vue'
 import MeepleIcon from '../../../components/MeepleIcon.vue'
 import { useGameManagerAuth } from '../composables/useGameManagerAuth.js'
+import { PRIVACY_PATH } from '../../account-owner/privacyPath.js'
 import { useGameManagerBackLayerRef } from '../composables/useGameManagerBrowserBack.js'
 
 const {
