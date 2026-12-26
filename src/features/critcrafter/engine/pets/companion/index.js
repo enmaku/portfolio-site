@@ -1,6 +1,6 @@
 // Animal companions: the feats that give and advance one, the choices they open, and (numbers.js) what it comes to.
 import table from '../../../../../../functions/critcrafter/data/pets/animal-companions.json' with { type: 'json' }
-import { BARDING, CHANGES, GRANTS, INCREDIBLE, INCREDIBLE_FEATS, MATURE, MATURE_TEXT, MAX_SPECIALIZATIONS, SPECIALIZATIONS, SPECIALIZED } from './data.js'
+import { BARDING, CHANGES, GRANTS, INCREDIBLE, INCREDIBLE_FEATS, INCREDIBLE_ONLY, MATURE, MATURE_TEXT, MAX_SPECIALIZATIONS, SPECIALIZATIONS, SPECIALIZED } from './data.js'
 import { numbers } from './numbers.js'
 
 const ROWS = new Map(table.rows.map((r) => [`animal:${r.key}`, r]))
@@ -39,6 +39,13 @@ function advancement(build, level) {
   return { mature: has(MATURE), incredible: has(INCREDIBLE_FEATS), specs: specs.map((e) => SPECIALIZED[e.entry.id]) }
 }
 
+/** Why an incredible type isn't open: a feat that names its types, when it is the only one that makes the companion incredible. */
+function barred(build, type) {
+  const feats = found(build, (id) => INCREDIBLE_FEATS.has(id))
+  const only = feats.every((e) => INCREDIBLE_ONLY[e.entry.id] && !INCREDIBLE_ONLY[e.entry.id].includes(type))
+  return only ? `${feats[0].entry.name}: nimble or savage` : ''
+}
+
 function choices({ build, record }) {
   const own = record?.animalCompanion || {}
   const out = []
@@ -51,7 +58,7 @@ function choices({ build, record }) {
   const incredible = found(build, (id) => INCREDIBLE_FEATS.has(id))[0]
   const type = INCREDIBLE[own.incredible && slug(own.incredible.id)]
   if (incredible) {
-    out.push({ key: 'incredible', level: incredible.level, label: 'Incredible type', kind: 'single', value: own.incredible?.name || null, source: fromFeat(incredible), options: Object.entries(INCREDIBLE).map(([k, x]) => ({ id: incredibleId(k), name: x.name, fx: x.text })) })
+    out.push({ key: 'incredible', level: incredible.level, label: 'Incredible type', kind: 'single', value: own.incredible?.name || null, source: fromFeat(incredible), options: Object.entries(INCREDIBLE).map(([k, x]) => ({ id: incredibleId(k), name: x.name, fx: x.text, why: barred(build, k) })) })
   }
   const taken = (own.specializations || []).map((s) => s.id)
   found(build, (id) => SPECIALIZED[id]).sort((a, b) => a.level - b.level).slice(0, MAX_SPECIALIZATIONS).forEach((e, i) => {

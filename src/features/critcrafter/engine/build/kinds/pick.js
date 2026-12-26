@@ -1,7 +1,8 @@
 // One entry of the bundle: an ancestry, a heritage, a feat, an option of a class feature. The value is a ref
 // { id, name, selections? }.
 import { test } from '../../rules/predicate.js'
-import { checkPrerequisites } from '../../prerequisites/check.js'
+import { checkPrerequisites, predicatesOf, UNREAD } from '../../prerequisites/check.js'
+import { skillAttribute, ATTRIBUTE_LABEL } from '../../text/labels.js'
 import { dedicationBar } from './dedication.js'
 
 const FEATS = {
@@ -50,16 +51,44 @@ const isResiliency = (id) => /^feat:.+-resiliency$/.test(id)
 const overLimit = (entry, slot, had, build) => build.character.variants.freeArchetype && slot.kind === 'feat' && isResiliency(entry.id)
   && 1 + [...had].reduce((t, [id, n]) => t + (isResiliency(id) ? n : 0), 0) > Math.floor(slot.level / 2)
 
+/** A slot for skill feats of certain attributes' skills: true, false, or null when the feat names no skill. */
+function ofAttributes(entry, slot, book) {
+  if (slot.allow?.includes(entry.id)) return true
+  const skills = [...JSON.stringify(predicatesOf(book, entry)).matchAll(/"skill:(.+?):rank"/g)].map((m) => m[1])
+  const suited = skills.filter((id) => slot.attributes.includes(skillAttribute(id))).length
+  // One that names skills of both kinds and asks which is chosen (Assurance) is only known once chosen.
+  if (suited && suited < skills.length && entry.system.rules?.some((r) => r.key === 'ChoiceSet' && r.choices?.config === 'skills')) return null
+  return skills.length ? suited > 0 : null
+}
+
+/** A feat imbued into an ikon needs one of a kind it can go into (War of Immortals, "Ikon Feats"): the kinds, when none is had. */
+function lacksIkon(build, entry, level) {
+  const kinds = (entry.system.traits?.otherTags || []).map((t) => t.match(/^(\w+)-ikon-feat$/)?.[1]).filter(Boolean)
+  const has = (kind) => build.inPlay(level).some((e) => e.entry.system.traits?.otherTags?.includes(`exemplar-${kind}-ikon`))
+  return kinds.length && !kinds.some(has) ? kinds.join(' or ') : null
+}
+
 const CLOSED = 'Not open to this character'
 /** What stands against an entry in a slot: { status, why, checks }. */
 function judge({ entry, fits, why, predicate }, slot, had, build) {
-  const checks = checkPrerequisites(build, entry, slot)
+  const checks = [...checkPrerequisites(build, entry, slot)]
+  const suited = fits && slot.attributes ? ofAttributes(entry, slot, build.book) : true
+  const needs = slot.attributes && `${slot.attributes.map((a) => ATTRIBUTE_LABEL[a]).join(', ')} skill`
+  if (suited === false) return { status: 'other', why: `Not an ${needs} feat`, checks }
+  if (suited === null) checks.push({ code: 'skill-unchecked', ok: null, text: needs, why: UNREAD })
   if (!fits) return { status: 'other', why, checks }
   if (slot.kind === 'feat' && levelOf(entry) > (slot.maxLevel ?? slot.level)) return { status: 'high', why: `Level ${levelOf(entry)}, above this slot`, checks }
-  if (entry.category === 'feat' && (had.get(entry.id) || 0) >= limit(entry)) return { status: 'taken', why: 'Already taken', checks }
+  if (slot.chosen?.has(entry.id)) return { status: 'taken', why: 'Already prepared', checks }
+  // A folio holds a tactic once.
+  const tactic = !slot.chosen && entry.system.traits?.value?.includes('tactic')
+  if ((tactic || entry.category === 'feat' || entry.system.traits?.otherTags?.includes('exemplar-ikon')) && (had.get(entry.id) || 0) >= limit(entry)) return { status: 'taken', why: 'Already taken', checks }
+  const from = entry.category === 'feat' && build.book.takeLevels.get(entry.id)?.[had.get(entry.id) || 0]
+  if (from > slot.level) return { status: 'unmet', bar: { code: 'take-level', text: `Level ${from}` }, why: `Taking it this time needs level ${from}`, checks }
   if (overLimit(entry, slot, had, build)) return { status: 'unmet', bar: { code: 'resiliency-limit', text: 'Resiliency limit' }, why: `More Resiliency feats than half of level ${slot.level}`, checks }
   const barred = dedicationBar(build, entry, slot)
   if (barred) return { status: 'unmet', bar: barred, why: barred.why, checks }
+  const ikon = lacksIkon(build, entry, slot.level)
+  if (ikon) return { status: 'unmet', bar: { code: 'ikon', text: `A ${ikon} ikon` }, why: `You have no ${ikon} ikon`, checks }
   if (predicate && test(predicate, build.options) === false) return { status: 'unmet', why: CLOSED, checks }
   const against = checks.filter((c) => c.ok === false)
   if (against.length) return { status: 'unmet', why: against.map((c) => `${c.text}: ${c.why}`).join('; '), checks }
@@ -91,7 +120,7 @@ export default {
     const checks = judged.checks.filter((c) => c.ok !== true)
     if (status === 'other') return [{ code: 'other-category', ok: false, text: why, why: slot.category === 'heritage' ? 'your ancestry is another one' : `doesn't belong in a ${slot.label.toLowerCase()} slot` }, ...checks]
     if (status === 'high') return [{ code: 'level', ok: false, text: `Level ${levelOf(entry)} feat`, why: `in a level ${slot.level} slot` }, ...checks]
-    if (status === 'taken') return [{ code: 'taken-twice', ok: false, text: 'Taken twice', why: `${entry.name} is already yours by level ${slot.level}` }, ...checks]
+    if (status === 'taken') return [{ code: 'taken-twice', ok: false, text: 'Taken twice', why: slot.chosen ? `${entry.name} is prepared twice` : `${entry.name} is already yours by level ${slot.level}` }, ...checks]
     if (judged.bar) return [{ code: judged.bar.code, ok: false, text: judged.bar.text, why }, ...checks]
     if (why === CLOSED) return [{ code: 'not-open', ok: false, text: entry.name, why: 'not open to this character' }, ...checks]
     return checks

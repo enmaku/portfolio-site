@@ -1,0 +1,157 @@
+[
+  {
+    "as": "modelled",
+    "reason": "Proficiencies, from the class data or the feat (engine/ladders/exemplar.test.js). Degree-of-success changes are applied at the roll.",
+    "ids": [
+      "class:exemplar",
+      "classFeature:burnished-armor-expertise",
+      "classFeature:burnished-armor-mastery",
+      "classFeature:deific-mastery",
+      "classFeature:divine-premonition",
+      "classFeature:divine-weapon-mastery",
+      "classFeature:godly-expertise",
+      "classFeature:greater-unassailable-soul",
+      "classFeature:mortality-reforged",
+      "classFeature:unassailable-soul",
+      "feat:exemplar-expertise"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The ikon is chosen from the gear; its Speed and check bonuses are situational on the spark.",
+    "ids": [
+      "classFeature:skybearers-belt"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Reach and the extra reach are situational on the spark.",
+    "ids": [
+      "feat:compliant-gold"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The thrown trait and range go on the ikon's Strike while the spark is there.",
+    "ids": [
+      "feat:hurl-at-the-horizon"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The twin trait goes on a one-handed ikon while split.",
+    "ids": [
+      "feat:twin-stars"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The 4th-rank Enlarge's numbers, situational (corrections/class-exemplar.json).",
+    "ids": [
+      "feat:warped-by-rage"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The damage type is chosen; changing spirit damage to it is situational.",
+    "ids": [
+      "feat:energized-spark"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "A daily ikon feat slot (tables/feat-slots-exemplar.json); the rest is table play.",
+    "ids": [
+      "feat:cutting-without-blade"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The AC bonus is situational; the action is granted.",
+    "ids": [
+      "feat:destined-victory"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Heaven Rains an Ending's changes are situational; the immanence is table play.",
+    "ids": [
+      "feat:infinite-blades-celestial-arrow"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Burn out of Time's dice are situational; dooming a target is table play.",
+    "ids": [
+      "feat:eternity-incinerating-blaze"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Rejoin in Flight's die is situational; the returning rune is table play.",
+    "ids": [
+      "feat:mated-birds-in-paired-flight"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "An ikon feat: it asks which ikon and gives its transcendence action; what the action and immanence do is at the table.",
+    "ids": [
+      "feat:binding-serpents-celestial-arrow",
+      "feat:branched-tree-of-pain",
+      "feat:breath-of-vital-ash",
+      "feat:crown-of-rule",
+      "feat:follow-the-threads-of-fate",
+      "feat:gift-of-the-immortal-herb",
+      "feat:journey-of-the-sky-chariot",
+      "feat:mark-of-the-sage",
+      "feat:motionless-cutter",
+      "feat:riddle-the-sphinx",
+      "feat:seven-colored-cosmic-bridge",
+      "feat:shield-of-stone",
+      "feat:shroud-of-ghosts",
+      "feat:steel-on-steel",
+      "feat:sunwrecker",
+      "feat:through-the-needles-eye"
+    ]
+  },
+  {
+    "as": "prose",
+    "reason": "An activity: its text is the rule.",
+    "ids": [
+      "action:shift-immanence",
+      "feat:as-a-thousand-soldiers",
+      "feat:battle-hymn-to-the-lost",
+      "feat:complete-the-heros-journey",
+      "feat:extract-vow-of-nonviolence",
+      "feat:exult-in-violence",
+      "feat:fish-from-the-falls-edge",
+      "feat:flow-of-war",
+      "feat:forward-gaze-into-life",
+      "feat:raise-island",
+      "feat:rapid-spark",
+      "feat:rejoice-in-solstice-storm",
+      "feat:topple-the-titans"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Changes what happens at the table, no number on the sheet.",
+    "ids": [
+      "feat:leap-the-falls",
+      "feat:only-the-worthy",
+      "feat:reach-for-immortality",
+      "feat:red-gold-mortality",
+      "feat:remake-the-world",
+      "feat:strike-rivers-seize-winds"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Read by the plan: feat slots and prerequisites.",
+    "ids": [
+      "table:feat-slots-exemplar",
+      "table:prerequisites-exemplar"
+    ]
+  }
+]

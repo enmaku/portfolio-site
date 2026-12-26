@@ -7,6 +7,7 @@ import { altered } from './numbers/alter.js'
 import { itemRank } from './numbers/itemRank.js'
 import { statsOf, gearAt } from './numbers/stats/index.js'
 import { factsOf } from './numbers/facts.js'
+import { formulasOf } from './numbers/formulas.js'
 import { strikesOf } from './numbers/stats/strikes.js'
 import { answerOf, withSlot, splitChoice } from './character.js'
 import { handsInUse, MAX_HANDS, wornArmor } from './gear/inventory.js'
@@ -80,6 +81,7 @@ export class View {
       stats, strikes: strikesOf(gearAt(build, actor), stats), ...withRuneResistances(facts, gearAt(build, actor)),
       focus: focusSheet(focusOf(actor, build.inPlay(level)), stats, character.table),
       innate: withUses(facts.innate).map((r) => ({ ...r, used: Math.min(character.table.casting?.innate?.used?.[r.key] || 0, r.max || 0) })),
+      formulas: formulasOf(build, level, actor.attributes),
       size: actor.size || null, traits: [...actor.traits].sort(), languages: knownLanguages(build, level),
       proficiencies: { attacks: ranks(proficiencies.attacks, ATTACKS), defenses: ranks(proficiencies.defenses, DEFENSES), spellcasting: proficiencies.spellcasting.rank },
       entries: build.inPlay(level).map((e) => ({ entry: altered(actor, this.book, e.entry), level: e.level, slot: e.home, from: e.parent?.entry.name || null, choices: Object.values(e.labels) })),

@@ -17,7 +17,7 @@ const tooLate = (build, slot) => build.slots.filter((s) => s.daily && s.id !== s
 export function checkPrerequisites(build, entry, slot) {
   const texts = textsOf(entry)
   if (!texts.length) return NONE
-  const standing = standingAt(build, slot.level, [slot.id, ...tooLate(build, slot)])
+  const standing = withStandIns(build.book, entry, standingAt(build, slot.level, [slot.id, ...tooLate(build, slot)]))
   return texts.map(({ value: text }, i) => {
     const { predicate } = prerequisiteOf(build.book, text)
     const ok = test(predicate, standing)
@@ -25,6 +25,16 @@ export function checkPrerequisites(build, entry, slot) {
     // The code tells "not met" from "not checked", so accepting one does not accept the other.
     const code = `prerequisite-${ok === null ? 'unchecked' : 'unmet'}:${i + 1}`
     return { code, ok, text, why: ok === null ? UNREAD : unmet(predicate, { build, standing, slot }) }
+  })
+}
+
+/** The same character with a rank counted as another skill's, for the feats a stand-in covers. */
+function withStandIns(book, entry, standing) {
+  const rows = book.standIns.filter((r) => standing.has(r.from) && r.mentions.some((words) => (entry.description || '').includes(words)))
+  if (!rows.length) return standing
+  return standing.with([], (term) => {
+    const by = rows.filter((r) => term === `skill:${r.skill}:rank`).map((r) => standing.number(`skill:${r.by}:rank`))
+    return by.length ? Math.max(standing.number(term), ...by) : null
   })
 }
 
@@ -106,7 +116,7 @@ function rankIn(p, standing) {
   const rank = standing.number(p.gte[0])
   const [group, ...rest] = key.split(':')
   const id = rest.join(':')
-  const what = key === 'skill:lore' ? 'any Lore' : group === 'skill' ? skillName(id) : group === 'save' ? capital(id) : group === 'weapon' ? 'any such weapon'
+  const what = key === 'skill:lore' ? 'any Lore' : group === 'skill' ? skillName(id) : group === 'save' ? capital(id) : group === 'weapon' ? (id.startsWith('base:') ? `${words(id.slice(5)).toLowerCase()}s` : 'any such weapon')
     : group === 'proficiency' ? { unarmored: 'unarmored defense', unarmed: 'unarmed attacks', light: 'light armor', medium: 'medium armor', heavy: 'heavy armor' }[id] || `${id} weapons` : capital(key)
   return { rank, words: `${RANKS[rank]} in ${what}` }
 }
@@ -122,8 +132,10 @@ function figure(p, { build, standing, slot }) {
   const term = (p.gte || p.lte)?.[0]
   if (!term) return null
   const n = standing.number(term)
+  if (term === 'sneak-attack-dice') return n ? `sneak attack ${n}d${at}` : `no sneak attack${at}`
   if (term.startsWith('attribute:')) return `${ATTRIBUTE_LABEL[term.slice(10)]} ${signed(n)}${at}`
   if (term === 'languages') return `${n} known${at}`
+  if (term === 'prepared-tactics') return `you can prepare ${n}${at}`
   if (term === 'class-hp') return `your class gives ${n}`
   if (term.startsWith('with-trait:')) return n ? `${n}${at}` : `none${at}`
   return null

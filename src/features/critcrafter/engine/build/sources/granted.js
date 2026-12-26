@@ -2,6 +2,7 @@
 //   { from, trait, maxLevel: n | 'half', label?, daily? }: whoever has `from` gets a slot for a class feat with `trait`, of at most
 // `maxLevel` ('half': half the character's level, rounded down). A `daily` one is chosen at daily preparations: it is there at the
 // character's level only, and each of its rows of a class is one more slot, in the table's order.
+// A row with `levels` gives no slot: it limits the class's own slots of its `category` at those levels (see feats.js).
 import { PHASE } from '../levels.js'
 import { featSlot } from './feats.js'
 
@@ -15,7 +16,7 @@ export default function granted(build) {
   // The list grows while it is walked: a feat from one of these slots may give a slot of its own.
   for (const e of build.entries) {
     if (e.level !== build.level) continue
-    for (const row of rows) if (!row.daily && row.from === e.entry.id) slot(build, row, { id: `granted:${e.home}:feat`, label: row.label, grantedBy: e.home, inst: e })
+    for (const row of rows) if (!row.daily && !row.levels && row.from === e.entry.id) slot(build, row, { id: `granted:${e.home}:feat`, label: row.label, grantedBy: e.home, inst: e })
   }
 }
 

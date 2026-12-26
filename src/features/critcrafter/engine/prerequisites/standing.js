@@ -2,13 +2,15 @@
 // A prerequisite is checked at its slot's own level, and never against what the pick itself brings.
 //   true or false: "feat:x", "feature:x", "heritage:x", "class:x", "action:x", "self:trait:x", "self:size:med", "sense:scent", "speed:swim",
 //     "language:muan", "divine-font:heal", "eidolon:tradition:occult", "chosen:feat:x:<its choice>"
-//   numbers: "<skill:x | save:x | perception | proficiency:light | weapon | weapon:group:bow | spellcasting>:rank", "attribute:str",
-//     "languages", "class-hp", "with-trait:stance", "familiar-abilities", "kinetic-elements"
+//   numbers: "<skill:x | save:x | perception | proficiency:light | weapon | weapon:group:bow | weapon:base:x | spellcasting>:rank", "attribute:str",
+//     "languages", "class-hp", "with-trait:stance", "familiar-abilities", "kinetic-elements",
+//     "sneak-attack-dice", "prepared-tactics"
 import { Options, test } from '../rules/predicate.js'
 import { injectPredicate, inject } from '../rules/inject.js'
 import { computeActor } from '../numbers/actor.js'
 import { itemRank } from '../numbers/itemRank.js'
 import { knownLanguages } from '../build/kinds/languages.js'
+import { preparedTactics } from '../build/sources/tactics.js'
 import { optionOf } from '../rulebook.js'
 import { plain } from './names.js'
 import { deityOf, deityOptions, weaponsOf } from '../deities.js'
@@ -75,6 +77,8 @@ function compute(build, level, without) {
     if (term === 'languages') return languages.length
     if (term === 'class-hp') return have.find((e) => e.entry.category === 'class')?.entry.system.hp ?? null
     if (term === 'kinetic-elements') return [...options].filter((o) => o.startsWith('kinetic-gate:')).length
+    if (term === 'sneak-attack-dice') return actor.data.flags?.system?.sneakAttackDamage?.number || 0
+    if (term === 'prepared-tactics') return preparedTactics(build.book, have)
     if (term === 'familiar-abilities') return actor.data.system.attributes.familiarAbilities?.value || 0
     const traits = term.match(/^with-trait:(.+)$/)?.[1].split('+')
     return traits ? new Set(have.filter((e) => traits.every((t) => e.entry.system.traits?.value?.includes(t))).map((e) => e.entry)).size : null
@@ -107,11 +111,14 @@ function rankOf(key, actor, book) {
   if (group === 'proficiency') return (system.proficiencies.attacks[id] || system.proficiencies.defenses[id])?.rank ?? null
   if (key === 'skill:lore') return Math.max(0, ...Object.entries(actor.skills).filter(([k]) => k.startsWith('lore:')).map(([, r]) => r))
   if (group === 'skill') {
+    const stand = actor.data.flags.system.skillSubstitutions?.[id]
     const own = actor.skills[id]
+    if (stand) return Math.max(own || 0, actor.skills[stand] || 0)
     return own ?? (Object.entries(actor.skills).find(([k]) => k.toLowerCase() === id.toLowerCase())?.[1] || 0) // a Lore typed in other letters
   }
   if (group !== 'weapon') return null
   const wanted = id.match(/^group:(.+)$/)?.[1]
-  const weapons = book.list('equipment').filter((e) => e.foundry.type === 'weapon' && (!wanted || e.system.group === wanted))
-  return Math.max(...(wanted ? [] : [system.proficiencies.attacks.unarmed.rank]), 0, ...weapons.map((e) => itemRank(actor, book, e).rank))
+  const base = id.match(/^base:(.+)$/)?.[1]
+  const weapons = book.list('equipment').filter((e) => e.foundry.type === 'weapon' && (!wanted || e.system.group === wanted) && (!base || e.system.baseItem === base))
+  return Math.max(...(wanted || base ? [] : [system.proficiencies.attacks.unarmed.rank]), 0, ...weapons.map((e) => itemRank(actor, book, e).rank))
 }

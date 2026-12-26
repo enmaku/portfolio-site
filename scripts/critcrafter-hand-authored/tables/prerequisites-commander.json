@@ -1,0 +1,30 @@
+{
+  "id": "table:prerequisites-commander",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Battlecry!",
+  "source": "Officer's Medical Training and Deceptive Tactics, Requirements; Deceptive Tactics: \"can use your proficiency rank in Warfare Lore instead of your proficiency rank in Deception to meet the prerequisites of feats that modify the Create a Diversion or Feint actions\"",
+  "name": "Prerequisites: commander",
+  "rows": [
+    {
+      "text": "can prepare at least three tactics",
+      "predicate": {
+        "gte": [
+          "prepared-tactics",
+          3
+        ]
+      }
+    }
+  ],
+  "standIns": [
+    {
+      "from": "feat:deceptive-tactics",
+      "skill": "deception",
+      "by": "lore:Warfare",
+      "mentions": [
+        "Create a Diversion",
+        "Feint"
+      ]
+    }
+  ]
+}

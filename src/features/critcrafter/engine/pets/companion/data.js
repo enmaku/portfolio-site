@@ -21,6 +21,8 @@ export const INCREDIBLE_FEATS = new Set([
   'feat:incredible-companion-druid', 'feat:incredible-companion-ranger', 'feat:incredible-beastmaster-companion',
   'feat:incredible-mount', 'feat:imposing-destrier', 'feat:battle-hardened-companion',
 ])
+/** Feats that offer only some incredible types (Battlecry!, "Battle-Hardened Companion": "now a nimble or savage animal companion"). */
+export const INCREDIBLE_ONLY = { 'feat:battle-hardened-companion': ['nimble', 'savage'] }
 /** Feats that give one specialization each. `also`: a specialization only this feat offers. */
 export const SPECIALIZED = {
   'feat:specialized-companion-druid': {},

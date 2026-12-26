@@ -28,6 +28,8 @@ A table with `casting` is a spellcasting source the engine builds (`engine/casti
 - `prepared`: `tradition`, `book` (spells learned as plan steps: `start`, `perLevel`) and, for a school with a curriculum, `school` (`spellcasting-wizard.json`).
 - `spontaneous`: `rows[].repertoire` (spells per rank, the granted ones among them), `tradition` or `bloodline` (the tag of the entry whose text names tradition and granted spells), `gifts` (the highest rank granted), `signature` and `repertoireFeat` (`spellcasting-sorcerer.json`).
 
+`tables/tactics-*.json` says what each entry adds to a commander's folio and prepared tactics (`engine/build/sources/tactics.js`). A prerequisites table may carry `standIns`: `{ from, skill, by, mentions }`, a rank of `by` counting as `skill` for feats whose text has one of `mentions`.
+
 A reference in a correction or table (`uuid`, a choice's `value`) is a bundle entry id, and must be in the bundle.
 
 ## `boundary.json`
