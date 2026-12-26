@@ -6,6 +6,7 @@ const FUNCTIONS = {
   clamp: (lo, x, hi) => Math.min(Math.max(x, lo), hi),
   gte: (a, b) => a >= b, gt: (a, b) => a > b, lte: (a, b) => a <= b, lt: (a, b) => a < b, eq: (a, b) => a === b, ne: (a, b) => a !== b,
   and: (...xs) => xs.every(Boolean), or: (...xs) => xs.some(Boolean), not: (x) => !x,
+  btwn: (x, lo, hi) => x >= lo && x <= hi,
   ternary: (c, a, b) => (c ? a : b),
   when: (c, v) => (c ? v : undefined),
   match: (...xs) => xs.find((x) => x !== undefined),

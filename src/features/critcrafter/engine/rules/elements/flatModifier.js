@@ -4,16 +4,26 @@ import { inject, injectPredicate } from '../inject.js'
 import { evaluate } from '../formula.js'
 import { optionLabel } from '../../text/labels.js'
 
+const slugOf = (text) => text.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
 export default {
   priority: () => 100,
   apply({ actor, rule, inst, injection }) {
-    const value = evaluate(inject(rule.value, injection), actor.lookup)
-    if (value === null) { actor.skip(inst, 'FlatModifier'); return }
+    const formula = inject(rule.value, injection)
+    // An attribute in place of the usual one has no value of its own.
+    const value = rule.type === 'ability' && rule.value === undefined ? actor.attributes[rule.ability]?.modifier ?? null : evaluate(formula, actor.lookup)
+    // A formula about the weapon is worked out for each Strike.
+    const perWeapon = value === null && /@weapon\./.test(formula ?? '')
+    if (value === null && !perWeapon) { actor.skip(inst, 'FlatModifier'); return }
+    const { name } = inst.entry
+    const keyed = /^PF2E\./.test(rule.label)
+    const label = rule.label && !keyed ? inject(rule.label, injection) || name : name
     actor.modifiers.push({
       selectors: [rule.selector].flat().map((s) => inject(s, injection)).filter(Boolean),
-      type: rule.type || 'untyped', value, predicate: injectPredicate(rule.predicate, injection),
-      label: rule.label && !/^PF2E\./.test(rule.label) ? inject(rule.label, injection) || inst.entry.name : inst.entry.name,
-      note: rule.label && /^PF2E\./.test(rule.label) ? optionLabel(rule.label) : undefined, entry: inst.entry.id,
+      slug: rule.slug || slugOf(label), type: rule.type || 'untyped', value, predicate: injectPredicate(rule.predicate, injection),
+      ...(perWeapon ? { formula } : {}), ...(rule.ability ? { ability: rule.ability } : {}),
+      ...(rule.damageType ? { damageType: inject(rule.damageType, injection) } : {}), ...(['persistent', 'splash'].includes(rule.damageCategory) ? { category: rule.damageCategory } : {}), ...(rule.critical ? { critical: true } : {}),
+      label, note: keyed ? optionLabel(rule.label) : undefined, entry: inst.entry.id,
     })
   },
 }

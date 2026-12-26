@@ -3,6 +3,7 @@
 import { KNOWN, Options } from '../rules/predicate.js'
 import { addEntry } from './entries.js'
 import { computeActor } from '../numbers/actor.js'
+import { gearOf } from '../gear/inventory.js'
 import { SOURCES } from './sources/index.js'
 import { MAX_LEVEL } from './levels.js'
 import { dueTo } from '../rules/elements/choiceSet.js'
@@ -14,6 +15,7 @@ export class Build {
     this.slots = [] // { id, level, kind, phase, label, ... }: see build/kinds
     this.entries = [] // what the character has: { entry, home, level, selected, parent, options }
     this.flags = {} // choices other rules read as actor flags
+    this.gear = gearOf(character, book) // the same at every level
     this.unmodelled = [] // rule elements the engine doesn't apply: { entry, key }
     this.level = 1
     this.actors = new Map()

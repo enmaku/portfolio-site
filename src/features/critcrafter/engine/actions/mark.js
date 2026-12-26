@@ -1,3 +1,5 @@
-// { type: 'mark', label }: a history entry for a change the engine doesn't hold yet (the toy gear, table state, spells and pets kept by
-// editor/store/toy). Delete it with the last of them.
-export default (character, { label }) => ({ character: { ...character, marks: (character.marks || 0) + 1 }, label })
+// { type: 'mark', label, items? }: a history entry for a change the engine has no rule for yet (table state, spells, pets, and moving, buying or
+// selling gear, kept by editor/store). `items` is the inventory after it. Delete it with the last of them.
+import { withItems } from '../gear/inventory.js'
+
+export default (character, { label, items }) => ({ character: { ...(items ? withItems(character, items) : character), marks: (character.marks || 0) + 1 }, label })

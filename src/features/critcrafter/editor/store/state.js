@@ -14,7 +14,8 @@ export const state = reactive({
   variants: { freeArchetype: false, ancestryParagon: false, pwl: false, weightlessCoins: false, noBulk: false }, variantsFromImport: [],
   // ch.details is the engine's; the learned spells are toy.
   ch: null,
-  // Toy build data and table state: gear, automatic bonus progression, pets, HP, conditions per creature.
+  // gear: a row for each of the engine's items, see gearRows.js. Change it with commitGear or the engine's actions.
+  // Toy build data and table state: coins, automatic bonus progression, pets, HP, conditions per creature.
   gear: [], money: { pp: 0, gp: 0, sp: 0, cp: 0 }, abp: false, pets: {},
   hpCur: null, hpTemp: 0, conds: { self: [], companion: [], eidolon: [], familiar: [] }, petHp: { companion: null, familiar: null },
   // What is open on screen: a slot's picker, a pet's choice, a stat's breakdown, a stat's modifier dialog, and so on.
