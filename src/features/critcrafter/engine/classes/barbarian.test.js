@@ -159,3 +159,30 @@ test("every barbarian feat's prerequisites are read", async () => {
     .flatMap((e) => (e.system.prerequisites?.value || []).filter((p) => JSON.stringify(prerequisiteOf(book, p.value)).includes('unread:') && !p.value.includes('low-light vision')).map((p) => `${e.name}: ${p.value}`))
   assert.deepEqual(unread, [])
 })
+
+test('Animal Skin raises unarmored defense and caps Dexterity while raging; Raging Thrower adds Rage to thrown Strikes', async () => {
+  const s = await barbarian('Animal', 6, { [`${INSTINCT}#animalInstinct`]: 'Bear' })
+  choose(s, { 'class-6': 'Animal Skin' })
+  assert.equal(s.view.sheet.proficiencies.defenses.unarmored, 2)
+  assert.ok(stat(s, 'ac').situational.some((m) => m.value === 2))
+
+  const t = await barbarian('Fury', 2)
+  give(t, { javelin: 'equipment:javelin' })
+  assert.deepEqual(rage(t, 'javelin'), [])
+  choose(t, { 'class-2': 'Raging Thrower' })
+  assert.deepEqual(rage(t, 'javelin'), [3])
+})
+
+test('Scouring Rage asks for an instinct that changes the damage type', async () => {
+  for (const [instinct, expected] of [['Spirit', 'ok'], ['Fury', 'unmet']]) {
+    const s = await barbarian(instinct, 6)
+    assert.equal(option(s, 'class-6', 'Scouring Rage').status, expected, instinct)
+  }
+})
+
+test('Invulnerable Rager: heavy armor keeps pace with medium', async () => {
+  for (const [level, rank] of [[8, 1], [13, 2], [19, 3]]) {
+    const s = await barbarian('Fury', level, { 'class-8': 'Invulnerable Rager' })
+    assert.equal(s.view.sheet.proficiencies.defenses.heavy, rank, `level ${level}`)
+  }
+})
