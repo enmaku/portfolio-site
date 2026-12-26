@@ -25,6 +25,7 @@ const BY_ACTION = {
     "We couldn't create an account with that email. If you already have one, sign in, reset your password, or continue with Google if you used that.",
   reset: "Couldn't send the link. Try again.",
   confirm: "Couldn't send the link. Try again.",
+  reauth: "Couldn't confirm it's you. Try again.",
 }
 
 /** Refusals that say something about the account, so they get the action's own text. */
@@ -39,15 +40,24 @@ const ABOUT_THE_ACCOUNT = {
   signUp: new Set(['auth/email-already-in-use']),
 }
 
+/** Signing in again, as the account already signed in: nothing to give away. */
+const WHEN_CONFIRMING = {
+  'auth/invalid-credential': "That password isn't right.",
+  'auth/wrong-password': "That password isn't right.",
+  'auth/missing-password': 'Enter your password.',
+  'auth/user-mismatch': "That's a different Google account. Choose the one you're signed in with.",
+}
+
 /**
  * @param {unknown} err what a function of `firebase/auth.js` threw
- * @param {'google' | 'signIn' | 'signUp' | 'reset' | 'confirm' | 'refresh'} action
+ * @param {'google' | 'signIn' | 'signUp' | 'reset' | 'confirm' | 'refresh' | 'reauth'} action
  * @returns {string} empty when the user cancelled, so there is nothing to say
  */
 export function signInMessage(err, action) {
   const code = /** @type {{ code?: string }} */ (err)?.code ?? ''
   if (CANCELLED.has(code)) return ''
   if (BY_CODE[code]) return BY_CODE[code]
+  if (action === 'reauth' && WHEN_CONFIRMING[code]) return WHEN_CONFIRMING[code]
   const generic = "Sign-in isn't working right now. Try again in a few minutes."
   const aboutAccounts = ABOUT_THE_ACCOUNT[action]
   if (aboutAccounts && !aboutAccounts.has(code)) return generic

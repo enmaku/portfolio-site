@@ -167,6 +167,9 @@ test('getGameManagerAuth returns auth when Firebase is configured', authMockTest
   mock.module('firebase/auth', {
     namedExports: {
       getAuth: () => mockAuth,
+      EmailAuthProvider: {},
+      reauthenticateWithCredential: async () => {},
+      reauthenticateWithPopup: async () => {},
       connectAuthEmulator: () => {},
       reload: async () => {},
       sendEmailVerification: async () => {},
@@ -202,6 +205,9 @@ test('signInWithGooglePopup delegates to firebase/auth when configured', authMoc
   mock.module('firebase/auth', {
     namedExports: {
       getAuth: () => mockAuth,
+      EmailAuthProvider: {},
+      reauthenticateWithCredential: async () => {},
+      reauthenticateWithPopup: async () => {},
       connectAuthEmulator: () => {},
       reload: async () => {},
       sendEmailVerification: async () => {},

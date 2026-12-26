@@ -121,6 +121,9 @@ test('getTimeTrackerAuth returns auth when Firebase is configured', authMockTest
   mock.module('firebase/auth', {
     namedExports: {
       getAuth: () => mockAuth,
+      EmailAuthProvider: {},
+      reauthenticateWithCredential: async () => {},
+      reauthenticateWithPopup: async () => {},
       connectAuthEmulator: () => {},
       reload: async () => {},
       sendEmailVerification: async () => {},

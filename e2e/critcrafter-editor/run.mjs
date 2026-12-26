@@ -5,7 +5,7 @@
  * `firebase emulators:exec` owns the emulators and runs this file again, with --inner, once they are up.
  */
 import { spawn } from 'node:child_process'
-import { copyFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -34,17 +34,21 @@ const exit = (child) =>
   })
 
 async function outer(files) {
-  const [auth, firestore, websocket, hub, logging] = await freePorts(5)
+  const [auth, firestore, websocket, hub, logging, functions] = await freePorts(6)
   const dir = mkdtempSync(join(tmpdir(), 'critcrafter-e2e-'))
   const config = join(dir, 'firebase.json')
   // The repo's own rules, so the suite runs against what is deployed.
   copyFileSync(join(ROOT, 'firestore.rules'), join(dir, 'firestore.rules'))
-  writeFileSync(config, JSON.stringify({ firestore: { rules: 'firestore.rules' }, emulators: { auth: { port: auth }, firestore: { port: firestore, websocketPort: websocket }, hub: { port: hub }, logging: { port: logging }, ui: { enabled: false } } }))
+  // The CLI wants the functions under the config's own folder.
+  symlinkSync(join(ROOT, 'functions'), join(dir, 'functions'))
+  writeFileSync(config, JSON.stringify({ firestore: { rules: 'firestore.rules' }, functions: { source: 'functions' }, emulators: { functions: { port: functions }, auth: { port: auth }, firestore: { port: firestore, websocketPort: websocket }, hub: { port: hub }, logging: { port: logging }, ui: { enabled: false } } }))
   const inner = [process.execPath, SELF, '--inner', ...files].map((a) => JSON.stringify(a)).join(' ')
   // Ctrl-C reaches the children too; wait for them to stop instead of leaving them behind.
   process.on('SIGINT', () => {})
+  // The other functions' secrets: without a value the emulator would look for them in the cloud.
+  const env = { ...process.env, GAME_MANAGER_API_KEY: 'demo-key' }
   try {
-    return await exit(spawn('firebase', ['emulators:exec', '--config', config, '--project', PROJECT, '--only', 'auth,firestore', inner], { cwd: dir, stdio: 'inherit' }))
+    return await exit(spawn('firebase', ['emulators:exec', '--config', config, '--project', PROJECT, '--only', 'auth,firestore,functions', inner], { cwd: dir, env, stdio: 'inherit' }))
   } catch (e) {
     if (e.code !== 'ENOENT') throw e
     console.error('The Firebase emulators need the Firebase CLI: npm install -g firebase-tools (and a Java runtime).')
@@ -55,7 +59,7 @@ async function outer(files) {
 }
 
 /** The dev server's environment: the demo project, and none of this checkout's own settings. */
-function appEnv(auth, firestore) {
+function appEnv(auth, firestore, functions) {
   const names = readdirSync(ROOT)
     .filter((f) => f.startsWith('.env') && existsSync(join(ROOT, f)))
     .flatMap((f) => [...readFileSync(join(ROOT, f), 'utf8').matchAll(/^\s*(?:export\s+)?(VITE_\w+)\s*=/gm)].map((m) => m[1]))
@@ -66,6 +70,7 @@ function appEnv(auth, firestore) {
     ...Object.fromEntries([...names, ...inherited].map((name) => [name, ''])),
     VITE_FIREBASE_AUTH_EMULATOR_HOST: auth,
     VITE_FIREBASE_FIRESTORE_EMULATOR_HOST: firestore,
+    VITE_FIREBASE_FUNCTIONS_EMULATOR_HOST: functions,
     VITE_FIREBASE_API_KEY: 'demo-key',
     VITE_FIREBASE_AUTH_DOMAIN: `${PROJECT}.firebaseapp.com`,
     VITE_FIREBASE_DATABASE_URL: `https://${PROJECT}-default-rtdb.firebaseio.com`,
@@ -76,11 +81,11 @@ function appEnv(auth, firestore) {
 }
 
 /** Start our own dev server and resolve with the address it says it took, which is never one that was in use. */
-async function startApp(auth, firestore) {
+async function startApp(auth, firestore, functions) {
   const [port] = await freePorts(1)
   const child = spawn(join(ROOT, 'node_modules/.bin/quasar'), ['dev', '--port', String(port)], {
     cwd: ROOT,
-    env: appEnv(auth, firestore),
+    env: appEnv(auth, firestore, functions),
     detached: true, // its own process group, so stop() takes its workers too
     stdio: ['ignore', 'pipe', 'pipe'],
   })
@@ -104,7 +109,9 @@ async function startApp(auth, firestore) {
 async function inner(files) {
   const auth = process.env.FIREBASE_AUTH_EMULATOR_HOST
   const firestore = process.env.FIRESTORE_EMULATOR_HOST
-  const app = await startApp(auth, firestore)
+  // The hub knows where the functions emulator listens.
+  const running = await (await fetch(`http://${process.env.FIREBASE_EMULATOR_HUB}/emulators`)).json()
+  const app = await startApp(auth, firestore, `127.0.0.1:${running.functions.port}`)
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { app.stop(); process.exit(1) })
   try {
     const env = { ...process.env, E2E_APP_URL: await app.url, E2E_AUTH_EMULATOR_HOST: auth, E2E_FIRESTORE_EMULATOR_HOST: firestore }

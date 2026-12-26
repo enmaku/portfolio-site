@@ -13,6 +13,8 @@ const sent = { confirm: [], reset: [] }
 const auth = { currentUser: null }
 let tell = () => {}
 let hold = null // set to a promise to keep Google's window open
+let closed = false // the user closes Google's window
+let serverFails = '' // the code deleteAccount fails with
 function person(email, provider, verified) {
   return { uid: `u-${email}`, email, displayName: provider === 'google.com' ? 'Robin Example' : null, emailVerified: verified, isAnonymous: false, providerData: [{ providerId: provider }], getIdToken: async () => 'token' }
 }
@@ -36,20 +38,26 @@ mock.module('firebase/auth', {
     sendPasswordResetEmail: async (_a, email) => { if (!users.has(email)) fail('auth/user-not-found'); sent.reset.push(email) },
     reload: async () => {},
     signOut: async () => { auth.currentUser = null; tell(null) },
+    EmailAuthProvider: { credential: (email, password) => ({ email, password }) },
+    reauthenticateWithPopup: async () => { if (closed) fail('auth/popup-closed-by-user') },
+    reauthenticateWithCredential: async (_u, { email, password }) => { if (users.get(email)?.password !== password) fail('auth/invalid-credential') },
   },
 })
+
+// What the function deletes is tested against the emulators (account-deletion.test.mjs).
+mock.module('../../../account-owner/firebase/deleteAccount.js', { namedExports: { deleteAccountAndData: async () => { if (serverFails) fail(serverFails); auth.currentUser = null } } })
 
 // The cloud itself is tested with the security rules (firestore.rules.test.mjs).
 mock.module('../storage/cloudStore.js', { namedExports: { CAP: 100, cloudStore: () => ({ list: async () => [] }) } })
 
-const { acct, startAccount, signInGoogle, signInEmail, signUp, sendReset, sendLink, verified, signOut, askSignOut, askSignIn, closeSurface, startSaveRetry } = await import('./account.js')
+const { acct, startAccount, signInGoogle, signInEmail, signUp, sendReset, sendLink, verified, signOut, askSignOut, askSignIn, closeSurface, startSaveRetry, confirmIdentity, deleteAccount } = await import('./account.js')
 const { lib, nav, addEntry } = await import('../library/library.js')
 
 let stop = () => {}
 let notes = []
 beforeEach(() => {
   stop()
-  auth.currentUser = null; users.clear(); sent.confirm = []; sent.reset = []; hold = null; notes = []
+  auth.currentUser = null; users.clear(); sent.confirm = []; sent.reset = []; hold = null; notes = []; closed = false; serverFails = ''
   nav.notify = (m) => notes.push(m)
   Object.assign(acct, { user: null, open: false, settings: false, why: '', then: null, dlg: null, linkSent: false, ready: false, net: 'ok' })
   Object.assign(lib, { signedIn: false, dirty: false, openId: null, openTabs: [] })
@@ -191,5 +199,39 @@ test('signing out with unsaved cloud changes in any tab asks first', async () =>
   assert.equal(acct.user?.email, 'robin@example.com')
   await signOut() // Don't save
   assert.deepEqual([acct.user, lib.openTabs, lib.unsaved], [null, [], []])
+  Object.assign(lib, { chars: [] })
+})
+
+test('confirming who you are: the password, and a closed Google window is neither a yes nor an error', async () => {
+  await signUp('ada@example.com', 'long enough')
+  assert.deepEqual(await confirmIdentity('wrong'), { ok: false, error: "That password isn't right." })
+  assert.deepEqual(await confirmIdentity('long enough'), { ok: true, error: '' })
+  await signOut()
+  await signInGoogle()
+  closed = true
+  assert.deepEqual(await confirmIdentity(), { ok: false, error: '' })
+})
+
+test('deleting the account takes the cloud characters off the list and signs out; browser ones stay, edits and all', async () => {
+  await signInGoogle()
+  const cloud = addEntry({ name: 'Brakka', where: 'cloud' })
+  const here = addEntry({ name: 'Pip' })
+  Object.assign(lib, { openId: here.id, openTabs: [here.id, cloud.id], dirty: true })
+  assert.equal(await deleteAccount(), '')
+  assert.equal(acct.user, null)
+  assert.deepEqual(lib.chars.map((c) => c.name), ['Pip'])
+  assert.deepEqual([lib.openTabs, lib.openId, lib.dirty], [[here.id], here.id, true])
+  Object.assign(lib, { chars: [] })
+})
+
+test('a deletion that fails says so, and stays signed in to try again', async (t) => {
+  t.mock.method(console, 'error', () => {})
+  await signInGoogle()
+  addEntry({ name: 'Brakka', where: 'cloud' })
+  serverFails = 'functions/internal'
+  assert.equal(await deleteAccount(), "Your account wasn't fully deleted. Try again to finish.")
+  serverFails = 'functions/failed-precondition'
+  assert.equal(await deleteAccount(), "Confirm it's you again, then delete.")
+  assert.equal(acct.user?.email, 'robin@example.com')
   Object.assign(lib, { chars: [] })
 })

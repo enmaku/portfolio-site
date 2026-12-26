@@ -1,0 +1,28 @@
+'use strict'
+
+const { HttpsError } = require('firebase-functions/v2/https')
+const logger = require('firebase-functions/logger')
+const admin = require('firebase-admin')
+const { callerToDelete, deleteAccount, Refusal } = require('./deleteAccount')
+
+/** The callable's handler. Takes no data: the account is the one that calls. */
+async function deleteAccountHandler(request) {
+  let uid
+  try {
+    uid = callerToDelete(request.auth)
+  } catch (error) {
+    if (error instanceof Refusal) throw new HttpsError(error.code, error.message)
+    throw error
+  }
+  if (!admin.apps.length) admin.initializeApp()
+  try {
+    await deleteAccount({ db: admin.firestore(), auth: admin.auth(), uid })
+  } catch (error) {
+    logger.error('deleteAccount failed', { uid, message: error.message })
+    throw new HttpsError('internal', 'The account was not fully deleted.')
+  }
+  logger.info('account deleted', { uid })
+  return {}
+}
+
+module.exports = { deleteAccountHandler }

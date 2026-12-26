@@ -2,9 +2,12 @@ import { getApps } from 'firebase/app'
 import {
   connectAuthEmulator,
   createUserWithEmailAndPassword,
+  EmailAuthProvider,
   getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
   reload,
   sendEmailVerification,
   sendPasswordResetEmail,
@@ -144,6 +147,20 @@ export async function refreshAccountOwner() {
   await reload(auth.currentUser)
   if (auth.currentUser?.emailVerified) await auth.currentUser.getIdToken(true)
   return auth.currentUser
+}
+
+/**
+ * Sign the signed-in user in again, for what needs a recent sign-in: Google's window for a Google account, the password for any
+ * other. The token is renewed, so the server sees the new sign-in.
+ * @param {string} [password]
+ * @returns {Promise<void>}
+ */
+export async function reauthenticateAccountOwner(password) {
+  const user = getPortfolioAuth()?.currentUser
+  if (!user) return
+  if (user.providerData.some((p) => p.providerId === 'google.com')) await reauthenticateWithPopup(user, new GoogleAuthProvider())
+  else await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password))
+  await user.getIdToken(true)
 }
 
 /**

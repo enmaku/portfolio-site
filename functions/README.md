@@ -99,3 +99,16 @@ curl -s -X POST -H 'content-type: application/json' \
 ```
 
 A demo project id keeps everything local. The same corpus feeds `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 VITE_FIREBASE_PROJECT_ID=demo-critcrafter npm run critcrafter:regen-fixtures`. Registering the App Check key and deploying are separate (#505).
+
+# Site account: `deleteAccount`
+
+Callable function (`us-central1`, 540 s, `maxInstances: 5`) behind "Delete my account" (`account/`). It takes no data: it deletes the caller, who must not be anonymous and must have signed in within the last 5 minutes.
+
+It removes, in this order: CritCrafter viewer links (`critcrafterShares`, `critcrafterShareOwners`), Time Tracker invoice links (`timeTrackerInvoiceLinks`), everything under `critcrafterOwners/{uid}`, `gameManagerOwners/{uid}` and `timeTrackerOwners/{uid}`, then the Auth user, then once more whatever another device saved meanwhile. Calling it again after a failure finishes the job. **A new per-user collection must be added to `account/deleteAccount.js`.**
+
+```bash
+npm run test:account-deletion                        # against the Auth and Firestore emulators
+firebase deploy --only functions:deleteAccount       # deploy
+firebase functions:log --only deleteAccount          # logs: the uid and whether it finished
+firebase functions:delete deleteAccount --region us-central1   # roll back: the dialog then says the account wasn't deleted
+```
