@@ -8,7 +8,7 @@ export default function conditions(character, { who = 'self', list, label }, vie
   const now = view.conditions(who)
   // What a curse brings is worked out, never stored, and Cursebound goes no higher than the character's curse does.
   const most = view.curseboundMax || 4
-  const kept = list.filter((c) => !c.auto).map(({ brings, ...c }) => (c.id === 'cursebound' ? { ...c, value: Math.min(c.value, most) } : c))
+  const kept = list.filter((c) => !c.auto).map((c) => (c.id === 'cursebound' ? { id: c.id, value: Math.min(c.value, most) } : c))
   let table = { ...character.table, conditions: { ...character.table.conditions, [who]: kept } }
   // Encumbered from Bulk isn't stored. Taking it away by hand is.
   if (who === 'self') {

@@ -2,7 +2,7 @@
 // repertoire, the curses and Cursebound, the multiclass archetype and the class feats.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { open, choose, give, stat, value, status, HUMAN_FIGHTER } from '../testing.js'
+import { open, choose, stat, value, HUMAN_FIGHTER } from '../testing.js'
 import { hero } from '../ladders/ladder.js'
 
 const MYSTERY = 'granted:class:mystery'
