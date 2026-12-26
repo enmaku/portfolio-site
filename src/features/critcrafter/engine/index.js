@@ -6,7 +6,7 @@ import { readDocument } from './document/read.js'
 import { readTable } from './table.js'
 import { isOutdated, moveDocument, upgradeReport } from './document/upgrade.js'
 
-export { DocumentError, isFresh, copyOf, summaryOf } from './document/index.js'
+export { DocumentError, SCHEMA_VERSION, isFresh, copyOf, summaryOf } from './document/index.js'
 export { STAT_KEY, isStatKey, parseStatKey, petStat } from './statKeys.js'
 export { readDocument }
 export { bundleVersion } from './document/upgrade.js'

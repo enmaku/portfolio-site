@@ -1,7 +1,7 @@
 // The saved character: reading and writing are the session's (openSession({ document }), session.write). These work on a document as it lies.
 import { choicesHash } from './hash.js'
 
-export { DocumentError } from './read.js'
+export { DocumentError, SCHEMA_VERSION } from './read.js'
 
 /** Whether a document's numbers belong to its choices and its bundle. */
 export const isFresh = ({ choices, computed, rules }) => !!computed && computed.bundle === rules.bundle && computed.choicesHash === choicesHash(choices)
