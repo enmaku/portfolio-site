@@ -21,7 +21,6 @@ function tg(kind, abil) {
 export function petRows({ add, byKey, L }) {
   const pets = []
   const P = state.pets
-  const lineIf = (cond, label, v) => (cond && v ? [{ label, v }] : [])
   const stat = (who, name, k, label, parts, selectors) => add(`pet:${who}:${k}`, `${name} ${label}`, parts, {}, selectors, who)
   // Damage a condition takes off a Strength attack (enfeebled).
   const sapped = (who) => conditioned([], ['str-damage'], state.conds[who] || [], L).delta
