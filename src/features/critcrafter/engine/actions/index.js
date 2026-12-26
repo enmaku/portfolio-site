@@ -4,6 +4,7 @@ import acknowledge from './acknowledge.js'
 import addItem from './addItem.js'
 import buyItem from './buyItem.js'
 import choose from './choose.js'
+import chooseForItem from './chooseForItem.js'
 import conditions from './conditions.js'
 import equip from './equip.js'
 import etchRune from './etchRune.js'
@@ -34,4 +35,4 @@ import { useFocus, useInnate } from './focus.js'
 import { addSource, updateSource, deleteSource, addSourceSpell, removeSourceSpell, setSourceSlots, setItemSpells, useCharges } from './sources.js'
 import { prepare, unprepare, setCantrip, learnSpell, forgetSpell, swapSpell, setSignature, useSlots } from './spells.js'
 
-export const ACTIONS = { choose, remove, acknowledge, setLevel, setDetails, setModifier, setVariant, addItem, buyItem, sellItem, setNickname, removeItem, equip, setGrip, raise, moveItem, invest, setQty, setMoney, hp, rest, shieldHp, conditions, etchRune, removeRune, swapRunes, transferRune, mark, pet, petRecord, prepare, unprepare, setCantrip, learnSpell, forgetSpell, swapSpell, setSignature, useSlots, useFocus, useInnate, addSource, updateSource, deleteSource, addSourceSpell, removeSourceSpell, setSourceSlots, setItemSpells, useCharges }
+export const ACTIONS = { choose, chooseForItem, remove, acknowledge, setLevel, setDetails, setModifier, setVariant, addItem, buyItem, sellItem, setNickname, removeItem, equip, setGrip, raise, moveItem, invest, setQty, setMoney, hp, rest, shieldHp, conditions, etchRune, removeRune, swapRunes, transferRune, mark, pet, petRecord, prepare, unprepare, setCantrip, learnSpell, forgetSpell, swapSpell, setSignature, useSlots, useFocus, useInnate, addSource, updateSource, deleteSource, addSourceSpell, removeSourceSpell, setSourceSlots, setItemSpells, useCharges }

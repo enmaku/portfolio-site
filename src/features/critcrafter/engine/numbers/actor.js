@@ -9,7 +9,7 @@ import { attributesAt } from './attributes.js'
 import { keyAttributeOf } from '../build/boostGroups.js'
 import { gearOptions } from '../gear/options.js'
 import { equippedShield, wornArmor } from '../gear/inventory.js'
-import { isEquipmentInUse } from '../gear/inUse.js'
+import { applyApex, itemChoices, itemInstances, itemOptions } from '../gear/itemRules.js'
 import { originFacts } from './origins.js'
 import { abpAt } from '../abp.js'
 
@@ -110,6 +110,8 @@ export function computeActor(build, level, before, skip = null, out = new Set())
   actor.data.class = { slug: classSlug }
 
   actor.attributes = attributesAt(build, level)
+  applyApex(build.gear, level, actor.attributes)
+  for (const option of itemOptions(build.gear)) actor.options.add(option)
   for (const [k, v] of Object.entries(actor.attributes)) sys.abilities[k] = { mod: v.modifier }
   if (ancestry) {
     actor.speed = ancestry.system.speed
@@ -152,11 +154,11 @@ export function computeActor(build, level, before, skip = null, out = new Set())
 
   originFacts(actor, entries, ancestry)
   // Worn and held items give their numbers too; their choices and grants aren't walked.
-  const items = build.gear.filter(isEquipmentInUse).map((g) => ({ entry: g.entry, uid: g.uid, level: 1, selected: {}, labels: {}, selections: {} }))
+  const items = itemInstances(build.gear)
   const work = [...entries, ...items].flatMap((inst) => (inst.entry.system.rules || []).filter((rule) => inst !== skip?.inst || !skip.rules.has(rule)).map((rule) => ({ inst, rule })))
   for (const { inst, rule } of work) if (!isModelled(rule.key)) actor.skip(inst, rule.key)
   for (const { inst, rule } of work) if (APPLY[rule.key] && !supported(rule.predicate)) actor.skip(inst, `${rule.key} predicate`)
-  for (const { inst, rule } of work) if (inst.uid && (rule.key === 'ChoiceSet' || rule.key === 'GrantItem')) actor.skip(inst, rule.key)
+  for (const { inst, rule } of work) if (inst.uid && ((rule.key === 'ChoiceSet' && !itemChoices(inst).length) || rule.key === 'GrantItem')) actor.skip(inst, rule.key)
   const todo = work.filter(({ rule }) => APPLY[rule.key]).map((w) => ({ ...w, handler: APPLY[w.rule.key] })).map((w) => ({ ...w, at: w.handler.priority?.(w.rule) ?? 0 }))
   const run = (list) => { for (const { inst, rule, handler } of list) handler.apply({ actor, inst, rule, injection: { inst, actor: actor.data } }) }
   todo.sort((a, b) => a.at - b.at)

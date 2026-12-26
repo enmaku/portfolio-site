@@ -21,6 +21,7 @@ import { stack, total } from '../stack.js'
 import { proficiency } from '../proficiency.js'
 import { armorInUse, shieldInUse } from '../../gear/armor.js'
 import { runesOn } from '../../gear/runes.js'
+import { shareRunes } from '../../gear/sharedRunes.js'
 import { conditionLines } from '../../conditions/index.js'
 
 const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, bulk, spellcasting]
@@ -31,9 +32,10 @@ const carried = (g) => [`item:id:${g.uid}`, ...(g.held > 0 || g.worn ? ['item:eq
 /** What the Strikes and the armor are worked out from: the items as altered, then the unarmed attacks entries give. */
 export const gearAt = (build, actor) => {
   const ctx = runeContext(build, actor.level)
+  const read = (g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry, carried(g)) } : g)
   const granted = actor.strikes || new Map()
-  const unarmed = [...granted.values(), ...(granted.has(FIST.uid) ? [] : [FIST])].map((g) => ({ ...g, entry: altered(actor, build.book, g.entry, carried(g)) }))
-  return [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry, carried(g)), etched: working(runesOn(g, build.book, ctx)) } : g)), ...unarmed, ...(actor.naturalArmor ? [actor.naturalArmor] : [])]
+  const unarmed = [...granted.values(), ...(granted.has(FIST.uid) ? [] : [FIST])].map(read)
+  return [...shareRunes(build.gear.map((g) => (g.entry ? { ...read(g), etched: working(runesOn(g, build.book, ctx)) } : g)), unarmed), ...(actor.naturalArmor ? [actor.naturalArmor] : [])]
 }
 
 const INNOVATIONS = { 'classFeature:weapon-innovation': 'weaponInnovation', 'classFeature:armor-innovation': 'armorInnovation' }

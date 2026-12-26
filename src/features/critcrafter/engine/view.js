@@ -17,6 +17,7 @@ import { runeChoices } from './gear/etching.js'
 import { itemValue } from './gear/value.js'
 import { runeContext } from './numbers/stats/index.js'
 import { weigh, coinTenths } from './gear/bulk.js'
+import { itemChoices } from './gear/itemRules.js'
 import { planOf } from './plan.js'
 import { petsOf } from './pets/index.js'
 import { castingOf } from './casting/view.js'
@@ -37,13 +38,13 @@ function focusSheet({ spells, sources }, stats, table) {
 
 const names = (p, option) => p === option || !!(p.or || p.and)?.some((x) => names(x, option))
 
-/** Energy-resistant runes on the worn armor: of one type only the highest resistance counts. */
+/** Resistances from runes (Energy-resistant, the Forgefather's seal) on the worn armor: of one type only the highest resistance counts. */
 function withRuneResistances(facts, gear) {
   const runes = activeRunes(wornArmor(gear)?.etched).filter((r) => r.resist)
   if (!runes.length) return facts
   let resistances = facts.defences.resistances
   for (const r of runes) {
-    const type = r.ref.selections?.damageType
+    const type = r.ref.selections?.damageType || r.type
     if (!type) continue
     const label = type[0].toUpperCase() + type.slice(1)
     const same = resistances.find((x) => x.label === label)
@@ -139,6 +140,7 @@ export class View {
 
   /** Everything the character owns, in its order, as it is in play: see gear/inventory.js. */
   get gear() { return this.build.gear }
+  itemChoices(uid) { return itemChoices(this.gear.find((g) => g.uid === uid)) }
   get hands() { return { used: handsInUse(this.gear), max: MAX_HANDS } }
 
   /** The runes on an item and what they do there (gear/runes.js), or null for one that takes none. */

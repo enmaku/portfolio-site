@@ -117,6 +117,8 @@ export function sellItem(it, n = it.qty) {
   if (all && gs.detail === it.uid) gs.detail = null
 }
 export const setNick = (it, nickname) => apply({ type: 'setNickname', uid: it.uid, nickname })
+export const choicesOf = (it) => view.value?.itemChoices(it.uid) || []
+export const chooseForItem = (it, flag, value) => apply({ type: 'chooseForItem', uid: it.uid, flag, value })
 export function setQty(it, q) { apply({ type: 'setQty', uid: it.uid, qty: Math.max(1, q | 0) }) }
 /** `dest`: a container's uid, 'stash', null for carried (put away), or 'in-use' to hold or wear it. */
 export const moveItem = (it, dest) => act({ type: 'moveItem', uid: it.uid, to: place(dest) })

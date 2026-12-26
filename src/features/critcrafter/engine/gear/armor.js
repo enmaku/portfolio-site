@@ -13,9 +13,12 @@ export function armorInUse(gear, attributes) {
   const { category, acBonus, dexCap, strength, checkPenalty, speedPenalty } = item.entry.system
   // Enough Strength cancels the check penalty and takes 5 feet off the Speed penalty.
   const strongEnough = strength === null || strength === undefined || attributes.str.modifier >= strength + heavier(item)
+  const runes = activeRunes(item.etched)
+  const unhindered = runes.some((r) => r.noPenalties)
+  const raised = ['light', 'medium'].includes(category) ? runes.find((r) => r.ac) : null
   return {
-    item, name: shownName(item), category, bonus: acBonus || 0, dexCap: dexCap ?? null, strongEnough, potency: item.etched?.counts.potency || 0, resilient: item.etched?.counts.resilient || 0, runes: activeRunes(item.etched),
-    checkPenalty: checkPenalty || 0, speedPenalty: Math.min(0, (speedPenalty || 0) + (strongEnough ? 5 : 0)),
+    item, name: shownName(item), category, bonus: acBonus || 0, dexCap: dexCap ?? null, strongEnough: unhindered || strongEnough, raised: raised && { from: raised.name, value: raised.ac }, potency: item.etched?.counts.potency || 0, resilient: item.etched?.counts.resilient || 0, runes,
+    checkPenalty: unhindered ? 0 : checkPenalty || 0, speedPenalty: unhindered ? 0 : Math.min(0, (speedPenalty || 0) + (strongEnough ? 5 : 0)),
   }
 }
 
