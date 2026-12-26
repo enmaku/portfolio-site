@@ -35,7 +35,15 @@ export class Build {
   /** The numbers at a level as they are without one choice of an entry: what its options are measured against. */
   atWithout(level, inst, flag) { return computeActor(this, level, level > 1 ? this.at(level - 1) : null, { inst, rules: dueTo(inst.entry, flag) }) }
   /** A skill's rank at this level with nothing from one entry: whether that entry finds it trained already. */
-  rankElsewhere(inst, skill) { return computeActor(this, this.level, this.level > 1 ? this.at(this.level - 1) : null, null, new Set([inst])).skills[skill] || 0 }
+  /** Answers "elsewhere:skill:society:rank" and "elsewhere:defense:light:rank", the ranks without this entry: whether it was trained already. */
+  elsewhere(inst) {
+    return (term) => {
+      const [, kind, id] = term.match(/^elsewhere:(skill|defense):([\w-]+)/) || []
+      if (!kind) return null
+      const actor = computeActor(this, this.level, this.level > 1 ? this.at(this.level - 1) : null, null, new Set([inst]))
+      return (kind === 'skill' ? actor.skills[id] : actor.data.system.proficiencies.defenses[id]?.rank) || 0
+    }
+  }
   /** Something the numbers from this level on read has been added. */
   changed(level = this.level) { for (const l of [...this.actors.keys()]) if (l >= level) this.actors.delete(l) }
 

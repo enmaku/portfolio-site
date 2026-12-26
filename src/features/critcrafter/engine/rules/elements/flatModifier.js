@@ -29,7 +29,7 @@ export default {
     actor.modifiers.push({
       selectors,
       slug: rule.slug || slugOf(label), type: rule.type || 'untyped', value, predicate: injectPredicate(rule.predicate, injection),
-      ...(perWeapon ? { formula } : {}), ...(levelless ? { keepZero: true } : {}), ...(rule.ability ? { ability: rule.ability } : {}),
+      ...(rule.tags ? { tags: rule.tags } : {}), ...(perWeapon ? { formula } : {}), ...(levelless ? { keepZero: true } : {}), ...(rule.ability ? { ability: rule.ability } : {}),
       ...(rule.damageType ? { damageType: inject(rule.damageType, injection) } : {}), ...(['persistent', 'splash'].includes(rule.damageCategory) ? { category: rule.damageCategory } : {}), ...(rule.critical ? { critical: true } : {}),
       label, note: keyed ? optionLabel(rule.label) : undefined, entry: inst.entry.id,
     })

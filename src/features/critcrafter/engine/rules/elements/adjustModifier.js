@@ -19,6 +19,6 @@ export default {
     const selectors = [rule.selectors ?? rule.selector ?? []].flat().map((s) => inject(s, injection)).filter(Boolean)
     const suppress = !!rule.suppress
     if (!rule.slug || (!suppress && (!change || value === null))) { cannot(ctx); return }
-    actor.adjustments.push({ slug: rule.slug, selectors, change: suppress ? () => 0 : (now) => change(now, value), order: rule.priority ?? ORDER[rule.mode] ?? 99, predicate: injectPredicate(rule.predicate, injection), label: rule.relabel ? inst.entry.name : null, source: inst.entry.name })
+    actor.adjustments.push({ slug: rule.slug, selectors, change: suppress ? () => 0 : (now) => change(now, value), order: rule.priority ?? ORDER[rule.mode] ?? 99, predicate: injectPredicate(rule.predicate, injection), label: rule.relabel ? inst.entry.name : null, source: inst.entry.name, entry: inst.entry.id })
   },
 }

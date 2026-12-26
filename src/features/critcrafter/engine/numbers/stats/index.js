@@ -73,8 +73,9 @@ function finish({ base, selectors, options = [], numbers = () => null, lookup, m
     numbers: (t) => (t === 'skill:rank' ? def.rank ?? null : numbers(t)),
   })
   const conditions = conditionLines(applied, selectors, actor.level)
+  const stacked = (more) => stack(base.filter(Boolean).map((l) => adjusted(actor, l, selectors, options, numbers)), [...modifiers, ...more])
   const counted = (more) => {
-    const lines = stack(base.filter(Boolean).map((l) => adjusted(actor, l, selectors, options, numbers)), [...modifiers, ...more]).map((l) => omit(l, 'modifier', 'slug'))
+    const lines = stacked(more).map((l) => omit(l, 'modifier', 'slug'))
     for (const c of character.modifiers) if (c.stat === def.key) lines.push({ label: c.label || 'Custom modifier', value: c.amount, type: 'untyped', custom: true, ...(c.note ? { note: c.note } : {}) })
     const value = total(lines)
     if (min !== null && value < min) lines.push({ label: `Never below ${min}`, value: min - value, type: 'untyped' })
@@ -83,6 +84,17 @@ function finish({ base, selectors, options = [], numbers = () => null, lookup, m
   const lines = counted(conditions.lines)
   // What the conditions change the number by, where any touch it.
   const condDelta = conditions.lines.length ? { condDelta: total(lines) - total(counted([])) } : {}
+  // A line that stands in for others is worth what it adds over them, and is left out when that is nothing.
+  const net = ({ replaces, ...line }) => {
+    if (!replaces) return line
+    const gone = stacked(conditions.lines).filter((l) => !l.struck).map((l) => ({ l, by: replaces.filter((a) => a.slug === l.slug).reduce((v, a) => a.change(v), l.value) - l.value })).filter((x) => x.by)
+    const value = gone.reduce((sum, x) => sum + x.by, line.value)
+    return value > 0 ? { ...line, value, label: gone.length ? `${line.label}, instead of ${gone.map((x) => x.l.label).join(' and ')}` : line.label } : null
+  }
+  // Its "instead of" line already counts what it takes away from other modifiers.
+  const counting = new Set(situational.filter((l) => l.replaces).map((l) => l.entry))
+  // The engine's own lines for a moment can be suppressed too (Bulwark under Mighty Bulwark).
+  const own = moment.filter(Boolean).flatMap((l) => { const now = adjusted(actor, l, selectors, options, numbers); return l.value && !now.value ? [] : [omit(now, 'slug')] })
   const damage = def.damage && { damage: { ...def.damage, extra: [...def.damage.extra, ...extra] } }
-  return { ...def, ...damage, ...condDelta, ...(def.dc ? { dc: 10 + total(lines) } : {}), value: total(lines), lines, situational: [...moment.filter(Boolean), ...situational.map((l) => omit(l, 'modifier')), ...conditions.situational] }
+  return { ...def, ...damage, ...condDelta, ...(def.dc ? { dc: 10 + total(lines) } : {}), value: total(lines), lines, situational: [...own, ...situational.filter((l) => !counting.has(l.dependsOn)).map(net).filter(Boolean).map((l) => omit(l, 'modifier', 'slug', 'dependsOn')), ...conditions.situational] }
 }

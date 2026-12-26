@@ -1,0 +1,208 @@
+[
+  {
+    "id": "feat:guardian-dedication",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Pathfinder Battlecry!, Guardian Dedication: \"if you were already trained in Athletics, you instead become trained in a skill of your choice\"; \"If you already were trained in light armor and medium armor, you gain training in heavy armor as well\"",
+    "reason": "Foundry has no choice of another skill, and asks the player which armor training applies.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.guardianDedicationCount",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.athletics.rank",
+            "value": 1
+          },
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.Actor.Character.Proficiency.Defense.LightShort",
+                "predicate": [
+                  {
+                    "or": [
+                      "defense:light:rank:0",
+                      "defense:medium:rank:0"
+                    ]
+                  }
+                ],
+                "value": "light-and-medium"
+              },
+              {
+                "label": "PF2E.Actor.Character.Proficiency.Defense.HeavyShort",
+                "predicate": [
+                  {
+                    "nor": [
+                      "defense:light:rank:0",
+                      "defense:medium:rank:0"
+                    ]
+                  }
+                ],
+                "value": "heavy"
+              }
+            ],
+            "key": "ChoiceSet",
+            "rollOption": "guardian-dedication"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.proficiencies.defenses.light.rank",
+            "predicate": [
+              "guardian-dedication:light-and-medium"
+            ],
+            "value": "max(@actor.system.proficiencies.defenses.medium.rank,ternary(gte(@actor.level,13),min(@actor.system.proficiencies.defenses.unarmored.rank,2),1))"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.proficiencies.defenses.medium.rank",
+            "predicate": [
+              "guardian-dedication:light-and-medium"
+            ],
+            "value": "max(@actor.system.proficiencies.defenses.light.rank,ternary(gte(@actor.level,13),min(@actor.system.proficiencies.defenses.unarmored.rank,2),1))"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.proficiencies.defenses.heavy.rank",
+            "predicate": [
+              "guardian-dedication:heavy"
+            ],
+            "value": "max(@actor.system.proficiencies.defenses.light.rank,@actor.system.proficiencies.defenses.medium.rank,ternary(gte(@actor.level,13),min(@actor.system.proficiencies.defenses.unarmored.rank,2),1))"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "action:taunt"
+          }
+        ],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.guardianDedicationCount",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.athletics.rank",
+            "value": 1
+          },
+          {
+            "key": "ChoiceSet",
+            "adjustName": false,
+            "flag": "otherSkill",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "predicate": [
+              {
+                "gte": [
+                  "elsewhere:skill:athletics:rank",
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.otherSkill}.rank",
+            "value": 1
+          },
+          {
+            "key": "RollOption",
+            "option": "feat:guardian-dedication:heavy",
+            "predicate": [
+              {
+                "and": [
+                  {
+                    "gte": [
+                      "elsewhere:defense:light:rank",
+                      1
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "elsewhere:defense:medium:rank",
+                      1
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "RollOption",
+            "option": "feat:guardian-dedication:light-and-medium",
+            "predicate": [
+              {
+                "not": {
+                  "and": [
+                    {
+                      "gte": [
+                        "elsewhere:defense:light:rank",
+                        1
+                      ]
+                    },
+                    {
+                      "gte": [
+                        "elsewhere:defense:medium:rank",
+                        1
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.proficiencies.defenses.light.rank",
+            "predicate": [
+              "feat:guardian-dedication:light-and-medium"
+            ],
+            "value": "max(@actor.system.proficiencies.defenses.medium.rank,ternary(gte(@actor.level,13),min(@actor.system.proficiencies.defenses.unarmored.rank,2),1))"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.proficiencies.defenses.medium.rank",
+            "predicate": [
+              "feat:guardian-dedication:light-and-medium"
+            ],
+            "value": "max(@actor.system.proficiencies.defenses.light.rank,ternary(gte(@actor.level,13),min(@actor.system.proficiencies.defenses.unarmored.rank,2),1))"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.proficiencies.defenses.heavy.rank",
+            "predicate": [
+              "feat:guardian-dedication:heavy"
+            ],
+            "value": "max(@actor.system.proficiencies.defenses.light.rank,@actor.system.proficiencies.defenses.medium.rank,ternary(gte(@actor.level,13),min(@actor.system.proficiencies.defenses.unarmored.rank,2),1))"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "action:taunt"
+          }
+        ]
+      }
+    ]
+  }
+]
