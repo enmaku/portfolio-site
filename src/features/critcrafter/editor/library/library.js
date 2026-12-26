@@ -220,7 +220,7 @@ export function shelve(next) {
   if (!held || held === next) return
   const id = held
   const row = entryOf(id)
-  const pending = lib.dirty && row && !isDraft(id) && !row.preset && !lib.locks[id] && !unfinished.value ? nav.write({ id, now: new Date().toISOString() }) : null
+  const pending = lib.dirty && row && !isDraft(id) && !row.preset && !lib.locks[id] && !unfinished.value && !importing.value ? nav.write({ id, now: new Date().toISOString() }) : null
   held = null
   away.set(id, { memo: nav.keep(), revision: revision(id), dirty: lib.dirty, saveFailed: lib.saveFailed, pending })
   if (lib.dirty) lib.unsaved.push(id)
@@ -289,7 +289,7 @@ export function closeNow(id) {
   delete lib.locks[id]
   // A file that replaced it and was never saved is given up with the tab.
   const row = lib.chars.find((c) => c.id === id)
-  if (row) row.file = null
+  if (row) { row.file = null; if (row.rep && !row.rep.finished) row.rep = null } // so is an import that was never finished
   delete lib.drafts[id]
   lib.openTabs = lib.openTabs.filter((t) => t !== id)
 }

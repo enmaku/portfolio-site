@@ -2,6 +2,7 @@
 import { withSlot } from '../character.js'
 import { matching, nameKey } from './names.js'
 import { FEAT_SLOTS } from './read.js'
+import { modifierOf, proficient } from './numbers.js'
 
 /** A feat row of the rules by some name. One that isn't is outside the content boundary, or homebrew. */
 const known = (book, name) => ['feat', 'classFeature'].some((category) => matching(book, book.list(category), name).length)
@@ -15,11 +16,27 @@ function slotFor(reading, build, item) {
   return build.slots.find((s) => !s.dormant && s.kind === 'feat' && s.category === category && s.level === item.level && !reading.c.slots[s.id])?.id || null
 }
 
+/** The numbers an ancestry or class the editor has no rules for gives, as Pathbuilder has them: they count like any other line. */
+function pinnedOf(build, kind, pwl) {
+  const a = build.attributes || {}
+  const line = (stat, amount) => ({ stat, amount: Number(amount) || 0, type: 'untyped' })
+  if (kind === 'ancestry') return [line('hp', a.ancestryhp), line('speed', a.speed)].filter((l) => l.amount)
+  const prof = build.proficiencies || {}
+  const level = Number(build.level) || 1
+  return [
+    line('hp', (Number(a.classhp) + modifierOf(build, 'con')) * level),
+    ...['fortitude', 'reflex', 'will'].map((s) => line(`save:${s}`, proficient(build, prof[s], pwl))),
+    line('perception', proficient(build, prof.perception, pwl)),
+    line('ac', proficient(build, prof.unarmored, pwl)),
+  ].filter((l) => l.amount)
+}
+
 function keep(reading, build, at, { name, level, kind, category, option }) {
   let id = at
   for (let n = 1; !id; n++) if (!reading.c.slots[`unsupported:${n}`]) id = `unsupported:${n}`
   const slot = build.bySlot.get(id)
-  const value = { name, unsupported: { kind, ...(category ? { category } : {}), level, ...(option ? { option } : {}) } }
+  const pinned = kind === 'ancestry' || (kind === 'class' && !category) ? pinnedOf(reading.build, kind, Boolean(reading.c.variants.pwl)) : []
+  const value = { name, unsupported: { kind, ...(category ? { category } : {}), level, ...(option ? { option } : {}), ...(pinned.length ? { pinned } : {}) } }
   reading.c = withSlot(reading.c, id, { level: slot?.level ?? level, kind: slot?.kind ?? (kind === 'feat' ? 'feat' : 'pick'), ...(slot?.category ? { category: slot.category } : {}), value })
 }
 
