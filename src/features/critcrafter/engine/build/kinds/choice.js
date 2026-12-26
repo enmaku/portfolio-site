@@ -61,5 +61,10 @@ function optionsAt(build, slot) {
 /** Ranks at the slot's own level, without what the entry itself does. */
 function skillsAt(build, slot) {
   const actor = build.atWithout(slot.level, slot.inst, slot.flag)
-  return (term) => { const m = term.match(/^skill:(.+):rank$/); return m ? actor.skills[m[1]] || 0 : term === 'self:level' ? slot.level : null }
+  return (term) => {
+    const save = term.match(/^save:(.+):rank$/)
+    if (save) return actor.data.system.saves[save[1]]?.rank || 0
+    const m = term.match(/^skill:(.+):rank$/)
+    return m ? actor.skills[m[1]] || 0 : term === 'self:level' ? slot.level : null
+  }
 }

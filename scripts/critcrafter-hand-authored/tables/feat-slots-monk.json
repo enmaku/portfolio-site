@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-monk",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Monk archetype, Advanced Kata",
+  "name": "Feat slots: monk",
+  "rows": [
+    {
+      "from": "feat:advanced-kata",
+      "trait": "monk",
+      "label": "Advanced Kata feat",
+      "maxLevel": "half"
+    }
+  ]
+}
