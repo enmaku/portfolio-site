@@ -55,7 +55,7 @@ export default function spellcasting({ build, actor, level, attribute, proficien
   function innate() {
     const rows = innateOf(actor, actor.facts.filter((f) => f.kind === 'innate' && applies(actor, f, []) === true)).filter(isInnate)
     return [...new Set(rows.map((r) => r.tradition).filter(Boolean))].flatMap((tradition) => casting({
-      key: `innate:${tradition}`, name: `Innate ${tradition}`, tradition, ability: INNATE_ATTRIBUTE, rank: innateRank(actor), from: rank >= 1 ? from : 'innate spells',
+      key: `innate:${tradition}`, name: `Innate ${tradition}`, tradition, ability: INNATE_ATTRIBUTE, rank: innateRank(actor), from: rank >= innateRank(actor) ? from : 'innate spells',
     }))
   }
 

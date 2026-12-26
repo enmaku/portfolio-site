@@ -113,10 +113,11 @@ function card({ build, record, key, level }) {
   // An animal, type or specialization this editor doesn't know: the choice is kept, and no numbers are made up.
   const unknown = !row || (advanced.incredible && own.incredible && !incredible) || specs.some((s) => !SPECIALIZATIONS[s])
   const note = own.animal && unknown ? 'Numbers not available' : null
-  if (unknown) return { choices: list, sub, note, stats: null, abilities: [], attacks: [], speeds: [], senses: [], size: '', mods: {}, credit: null }
+  const advances = { mature, incredible: incredible?.name || null, specializations: specs.map((s) => SPECIALIZATIONS[s]?.name).filter(Boolean) }
+  if (unknown) return { choices: list, sub, advances, note, stats: null, abilities: [], attacks: [], speeds: [], senses: [], size: '', mods: {}, credit: null }
   const armor = bardingOf(record)
   const changes = found(build, (id) => CHANGES[id]).filter((e) => e.level <= level).map((e) => ({ ...CHANGES[e.entry.id], name: e.entry.name }))
-  return { choices: list, sub, note, credit: `${row.title} (${row.license})`, ...numbers({ row, key, level, mature, incredible, specs, changes, barding: armor && build.book.get(armor.id), variants: build.character.variants }) }
+  return { choices: list, sub, advances, note, credit: `${row.title} (${row.license})`, ...numbers({ row, key, level, mature, incredible, specs, changes, barding: armor && build.book.get(armor.id), variants: build.character.variants }) }
 }
 
 export default {

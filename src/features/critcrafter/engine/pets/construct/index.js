@@ -59,6 +59,12 @@ function taken(build, own) {
   })
 }
 
+/** The modifications in force at a level, as [{ level, grade, name }]. */
+export function constructModifications(build, record, level) {
+  return taken(build, record?.construct || {}).filter((s) => s.level <= level && s.fits)
+    .map((s) => ({ level: s.level, grade: s.grade, name: MODIFICATIONS[slug(s.pick.id)].name }))
+}
+
 function choices({ own, list }) {
   const out = list.map((s) => ({
     key: `mod:${s.slot}`, level: s.level, label: s.label, kind: 'single', source: s.source, value: s.pick?.name || null,

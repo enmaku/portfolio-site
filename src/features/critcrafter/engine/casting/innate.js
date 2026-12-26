@@ -1,7 +1,7 @@
-// Innate spells as the sheet lists them, and what is left of their uses. They are cast with Charisma, trained, or with the
-// character's own spellcasting proficiency where that is higher (Player Core, "Innate Spells").
+// Innate spells as the sheet lists them, and what is left of their uses. They are cast with Charisma, trained and from 12th
+// level expert, or with the character's own spellcasting proficiency where that is higher (Player Core pg. 298, "Innate Spells").
 export const INNATE_ATTRIBUTE = 'cha'
-export const innateRank = (actor) => Math.max(1, actor.data.system.proficiencies.spellcasting.rank)
+export const innateRank = (actor) => Math.max(actor.level >= 12 ? 2 : 1, actor.data.system.proficiencies.spellcasting.rank)
 
 /** Rows with `casting: 'class'` are no innate spells: they join the class's casting. */
 export const isInnate = (row) => row.casting !== 'class'
