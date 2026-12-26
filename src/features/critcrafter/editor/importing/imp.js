@@ -138,7 +138,7 @@ function enterRows(r, push) {
   }
   for (const [id, names] of bySlot) { const s = slotById(id); push({ id: `left:${id}`, group: 'enter', title: slotTitle(s), pb: names.join(', '), slot: id, fixed: statusOf(s) !== 'todo' }) }
   for (const u of r.unplaced) loose(`${u.name}:${u.level}`, u.name, `${u.type}, level ${u.level}: no place for it here`)
-  for (const s of r.short) if (!engine.value.byKey[`skill:${s.skill}`]) loose(s.skill, s.skill.replace(/^lore:(.*)/, '$1 Lore'), 'Pathbuilder has ranks in it that the rules don\'t give')
+  for (const s of r.short) if (!engine.value.byKey[`skill:${s.skill}`]) loose(s.skill, s.skill.replace(/^lore:(.*)/, '$1 Lore'), 'Ranks the rules don\'t give')
 }
 // The comparison leaves conditions out. `base` is CritCrafter's number without the modifier that matches Pathbuilder.
 function differRows(r, push, missing) {

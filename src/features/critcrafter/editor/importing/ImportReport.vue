@@ -17,7 +17,7 @@ import HitButton from '../a11y/HitButton.vue'
 import { vRoving } from '../a11y/roving.js'
 </script>
 <template>
-  <q-expansion-item v-if="rep && shown && (items.length || importing)" v-model="open" dense header-class="text-info" icon="file_download_done" :label="left ? `From the import (${left})` : 'From the import'">
+  <q-expansion-item v-if="rep && shown && (items.length || importing)" class="im-report" v-model="open" dense header-class="text-info" icon="file_download_done" :label="left ? `From the import (${left})` : 'From the import'">
     <div v-if="rep.pets" class="text-caption text-grey-5 q-px-md">Pet choices copied from the viewer: {{ rep.pets.join(', ') }}</div>
     <template v-for="(g, k) in GROUPS" :key="k"><template v-if="rows(k).length">
       <div class="row items-center no-wrap q-px-md q-pt-sm text-caption text-weight-bold"><q-icon :name="g.icon" :color="rows(k).every((i) => i.done) ? 'positive' : g.color" size="16px" class="q-mr-xs" />{{ g.label }}<q-tooltip anchor="center right" self="center left" max-width="260px">{{ g.note }}</q-tooltip></div>
@@ -37,5 +37,7 @@ import { vRoving } from '../a11y/roving.js'
   </q-expansion-item>
 </template>
 <style scoped>
+/* Long names are cut off, not let widen the planner: its scroll area is as wide as what is in it. */
+.im-report { contain:inline-size }
 .im-lock { width:calc(100% - 32px); margin:4px 16px; padding:6px 8px; text-align:left; font:inherit; font-size:12px; line-height:1.4; color:inherit; cursor:pointer; background:rgba(242,192,55,.1); border:1px solid var(--q-warning); border-radius:6px }
 </style>
