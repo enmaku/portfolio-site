@@ -197,6 +197,7 @@ function label(entry, flag, rule) {
 }
 function shortLabel(entry, flag, rule) {
   const same = flag === camel(entry.id.split(':')[1])
+  if (rule.choices?.ownedItems && flag.endsWith('Item')) return `${entry.name}: your item`
   if (['class', 'classFeature'].includes(entry.category)) return same ? entry.name : words(flag)
   const what = rule.choices?.config === 'skills' || flag === 'skill' ? 'skill' : same ? 'choice' : words(flag).toLowerCase()
   return `${entry.name}: ${what}`

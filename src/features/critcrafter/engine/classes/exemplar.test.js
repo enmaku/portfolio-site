@@ -2,7 +2,7 @@
 // immanence, epithets, ikon feats, the multiclass archetype and prerequisites.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { open, choose, give, value, stat, status } from '../testing.js'
+import { choose, give, value, stat, status } from '../testing.js'
 import { hero } from '../ladders/ladder.js'
 
 const ikon = (which) => `granted:class:divine-spark-and-ikons:${which}Ikon`
