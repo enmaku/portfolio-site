@@ -43,6 +43,11 @@ function copies(build, level) {
 // Foundry leaves maxTakable out for a feat that can be taken once, and gives null for any number of times.
 const limit = (e) => (e.system.maxTakable === null ? Infinity : e.system.maxTakable ?? 1)
 
+// Under Free Archetype a character can't have more of the multiclass Resiliency feats than half their level (GM Core p. 84).
+const isResiliency = (id) => /^feat:.+-resiliency$/.test(id)
+const overLimit = (entry, slot, had, build) => build.character.variants.freeArchetype && slot.kind === 'feat' && isResiliency(entry.id)
+  && 1 + [...had].reduce((t, [id, n]) => t + (isResiliency(id) ? n : 0), 0) > Math.floor(slot.level / 2)
+
 const CLOSED = 'Not open to this character'
 /** What stands against an entry in a slot: { status, why, checks }. */
 function judge({ entry, fits, why, predicate }, slot, had, build) {
@@ -50,6 +55,7 @@ function judge({ entry, fits, why, predicate }, slot, had, build) {
   if (!fits) return { status: 'other', why, checks }
   if (slot.kind === 'feat' && levelOf(entry) > slot.level) return { status: 'high', why: `Level ${levelOf(entry)}, above this slot`, checks }
   if (entry.category === 'feat' && (had.get(entry.id) || 0) >= limit(entry)) return { status: 'taken', why: 'Already taken', checks }
+  if (overLimit(entry, slot, had, build)) return { status: 'unmet', limit: true, why: `More Resiliency feats than half of level ${slot.level}`, checks }
   if (predicate && test(predicate, build.options) === false) return { status: 'unmet', why: CLOSED, checks }
   const against = checks.filter((c) => c.ok === false)
   if (against.length) return { status: 'unmet', why: against.map((c) => `${c.text}: ${c.why}`).join('; '), checks }
@@ -82,6 +88,7 @@ export default {
     if (status === 'other') return [{ code: 'other-category', ok: false, text: why, why: slot.category === 'heritage' ? 'your ancestry is another one' : `doesn't belong in a ${slot.label.toLowerCase()} slot` }, ...checks]
     if (status === 'high') return [{ code: 'level', ok: false, text: `Level ${levelOf(entry)} feat`, why: `in a level ${slot.level} slot` }, ...checks]
     if (status === 'taken') return [{ code: 'taken-twice', ok: false, text: 'Taken twice', why: `${entry.name} is already yours by level ${slot.level}` }, ...checks]
+    if (judged.limit) return [{ code: 'resiliency-limit', ok: false, text: 'Resiliency limit', why }, ...checks]
     if (why === CLOSED) return [{ code: 'not-open', ok: false, text: entry.name, why: 'not open to this character' }, ...checks]
     return checks
   },
