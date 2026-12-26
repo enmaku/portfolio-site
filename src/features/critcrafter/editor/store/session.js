@@ -37,8 +37,9 @@ function publish() {
   state.overrides = character.modifiers.map((m) => ({ stat: m.stat, delta: m.amount, label: m.label || null, note: m.note || '' }))
   Object.assign(state.variants, { freeArchetype: !!character.variants.freeArchetype, ancestryParagon: !!character.variants.ancestryParagon, pwl: !!character.variants.proficiencyWithoutLevel, weightlessCoins: !!character.variants.weightlessCoins, noBulk: !!character.variants.noBulkTracking })
   state.money = { ...character.inventory.money }
+  state.abp = !!character.variants.abp
   state.slots = slotViews(session.view)
-  state.gear = gearRows(session.view.gear, state.gear)
+  state.gear = gearRows(session.view, state.gear)
   state.conds = Object.fromEntries(['self', 'companion', 'eidolon', 'familiar'].map((who) => [who, session.view.conditions(who)]))
   syncCasters(session.view)
   state.history = session.history.map((label) => ({ label }))
