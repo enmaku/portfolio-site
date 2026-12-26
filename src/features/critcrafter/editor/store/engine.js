@@ -4,11 +4,10 @@ import { computed } from 'vue'
 import { state, ABILS, petName } from './state.js'
 import { view } from './session.js'
 import { rowBuilder, line, situational } from './rows.js'
-import { withGear } from './toy/gearLines.js'
+import { withAbp } from './toy/gearLines.js'
 import { strikes } from './strikes.js'
 import { petRows } from './toy/pets.js'
 import { abpAt } from '../gear/gearData.js'
-import { resistances } from '../runes/runeRules.js'
 
 const sg = (n) => (n >= 0 ? `+${n}` : `${n}`)
 export const fmt = sg
@@ -16,12 +15,6 @@ const BASIC_ACTIONS = ['Stride', 'Strike', 'Step', 'Interact', 'Seek', 'Raise a 
 const ACTIONS = { action: (e) => String(e.system.actions?.value || 1), reaction: () => 'R', free: () => 'F' }
 const capital = (s) => s[0].toUpperCase() + s.slice(1)
 
-/** Of one type only the highest resistance counts, from an entry or from an armor rune. */
-function resistancesOf({ defences }, runes) {
-  const best = {}
-  for (const r of [...defences.resistances.map((x) => ({ type: x.label.toLowerCase(), v: x.value, from: x.from })), ...runes.map((r) => ({ ...r, from: `${r.from} rune` }))]) if (!(best[r.type]?.v >= r.v)) best[r.type] = r
-  return Object.values(best)
-}
 const EMPTY = { weaknesses: [], immunities: [], senses: [], conditional: [], mods: Object.fromEntries(ABILS.map((a) => [a, 0])), rows: [], byKey: {}, skills: [], lores: [], weapons: [], basic: BASIC_ACTIONS, featList: [], L: 1, pets: [], resist: [], languages: [], size: '', className: '' }
 
 export const engine = computed(() => {
@@ -36,7 +29,7 @@ export const engine = computed(() => {
     // Attack and damage go together: a weapon's below, a pet's with its card.
     if (/^strike|:strike-damage:/.test(s.key)) continue
     const pet = s.key.match(/^pet:([^:]+):/)?.[1]
-    add(s.key, pet ? `${petName(pet)} ${s.label}` : s.label, pet ? s.lines.map(line) : withGear(s.key, s.lines.map(line), abp), {
+    add(s.key, pet ? `${petName(pet)} ${s.label}` : s.label, pet ? s.lines.map(line) : withAbp(s.key, s.lines.map(line), abp), {
       ...(pet ? { editable: true } : {}),
       situational: s.situational.map(situational),
       ...(s.rank === undefined ? {} : { rank: s.rank * 2 }), abil: s.attribute ? capital(s.attribute) : null, from: s.from || null,
@@ -54,7 +47,7 @@ export const engine = computed(() => {
     featList: state.slots.filter((s) => s.kind === 'feat' && s.level <= L && !s.offBy && s.status !== 'dormant').map((s) => ({ slot: s, name: s.value, cat: s.cat, level: s.level, act: ACTIONS[own(s)?.system.actionType?.value]?.(own(s)) || null })),
     languages: sheet.languages.map((l) => l.name),
     size: { tiny: 'Tiny', sm: 'Small', med: 'Medium', lg: 'Large', huge: 'Huge', grg: 'Gargantuan' }[sheet.size] || '', className: state.slots.find((s) => s.id === 'class')?.value || '',
-    resist: resistancesOf(sheet, resistances(state.gear.find((g) => g.kind === 'armor' && g.on), state)),
+    resist: sheet.defences.resistances.map((x) => ({ type: x.label.toLowerCase(), v: x.value, from: x.from })),
     weaknesses: sheet.defences.weaknesses, immunities: sheet.defences.immunities,
     senses: sheet.senses.map((s) => `${s.label}${s.range ? ` ${s.range} ft` : ''}`), conditional: sheet.situational.map((s) => `${s.label} (${s.from})`),
   }
