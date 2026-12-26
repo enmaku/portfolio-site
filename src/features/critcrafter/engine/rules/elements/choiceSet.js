@@ -11,13 +11,13 @@ import { shownName } from '../../gear/inventory.js'
 
 const camel = (s) => { const w = s.split(/[^A-Za-z0-9]+/).filter(Boolean); return w.map((x, i) => (i ? x[0].toUpperCase() + x.slice(1) : x[0].toLowerCase() + x.slice(1))).join('') }
 const flagLists = new WeakMap()
-/** The name a choice is kept under: its flag, or the entry's slug. A second choice of the entry with the same name goes by its roll option, or a number. */
+/** The name a choice is kept under: its flag, or as in Foundry the rule's or else the entry's slug. A second choice of the entry with the same name goes by its roll option, or a number. */
 function flagOf(rule, entry) {
   if (!flagLists.has(entry)) {
     const flags = new Map()
     const free = (name) => ![...flags.values()].includes(name)
     for (const r of (entry.system.rules || []).filter((x) => x.key === 'ChoiceSet')) {
-      const own = camel(r.flag || entry.id.split(':')[1])
+      const own = camel(r.flag || r.slug || entry.id.split(':')[1])
       let name = free(own) ? own : camel(r.rollOption || own)
       for (let n = 2; !free(name); n++) name = own + n
       flags.set(r, name)
@@ -74,7 +74,8 @@ function listOptions(build, inst, rule, only) {
   const c = rule.choices
   if (typeof c === 'string') {
     if (CONFIG[c]) return CONFIG[c].list(build)
-    const v = getPath(build.at(build.level).data, c)
+    // Kinetic elements are those of the choice's own level: a gate opened later isn't one of them yet.
+    const v = getPath(build.at(c.startsWith('flags.system.kineticist.') ? inst.level : build.level).data, c)
     const list = Array.isArray(v) ? v : v && typeof v === 'object' ? Object.values(v) : null
     return list && listed(build, list)
   }
@@ -127,7 +128,10 @@ export default {
     const { entry, home } = inst
     const flag = flagOf(rule, entry)
     const ctx = injection(build, inst)
-    if (test(injectPredicate(rule.predicate, ctx), build.options.with([], build.elsewhere(inst))) !== true) return
+    // "elsewhere:skill:society:rank" is the rank without this entry: whether it was trained already.
+    // "own:junction:skill" is an answer this entry has had already, not one of another copy's.
+    const own = Object.entries(inst.selected).map(([k, v]) => `own:${k}:${v}`)
+    if (test(injectPredicate(rule.predicate, ctx), build.options.with(own, build.elsewhere(inst))) !== true) return
     if (rule.rollOption) build.options.close(`${rule.rollOption}:`)
     const isGrant = (entry.system.rules || []).some((r) => r.key === 'GrantItem' && mentions(r.uuid, flag))
     let value

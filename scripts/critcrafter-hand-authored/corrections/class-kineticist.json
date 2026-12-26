@@ -1,0 +1,4273 @@
+[
+  {
+    "id": "feat:kineticist-dedication",
+    "license": "OGL",
+    "remaster": true,
+    "title": "Pathfinder Rage of Elements",
+    "source": "Pathfinder Rage of Elements, Kineticist Dedication: \"You become trained in Nature; if you were already trained in Nature, you instead become trained in another skill of your choice\"",
+    "reason": "Foundry has no choice of the other skill.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:tag:kineticist-kinetic-gate"
+              ]
+            },
+            "flag": "elementOne",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Element",
+            "rollOption": "kinetic-gate:first-element"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "uuid": "classFeature:impulses"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "uuid": "action:channel-elements"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "{item|flags.system.rulesSelections.elementOne}"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.elements",
+            "priority": 10,
+            "value": []
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate",
+            "priority": 10,
+            "value": {
+              "one": "none",
+              "two": "none"
+            }
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.nature.rank",
+            "value": 1
+          }
+        ],
+        "to": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:tag:kineticist-kinetic-gate"
+              ]
+            },
+            "flag": "elementOne",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Element",
+            "rollOption": "kinetic-gate:first-element"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "uuid": "classFeature:impulses"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "uuid": "action:channel-elements"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "{item|flags.system.rulesSelections.elementOne}"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.elements",
+            "priority": 10,
+            "value": []
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate",
+            "priority": 10,
+            "value": {
+              "one": "none",
+              "two": "none"
+            }
+          },
+          {
+            "key": "ChoiceSet",
+            "adjustName": false,
+            "flag": "otherSkill",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "predicate": [
+              {
+                "gte": [
+                  "elsewhere:skill:nature:rank",
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.otherSkill}.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.nature.rank",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:air-gate",
+    "license": "OGL",
+    "remaster": true,
+    "title": "Pathfinder Rage of Elements",
+    "source": "Pathfinder Rage of Elements, Kineticist, Gate Junction, Skill junction: \"you become trained in the listed skill and grants you the listed skill feat\"",
+    "reason": "Foundry trains the skill and grants the feat from the gate, which is walked before any junction is chosen: moved to Gate Junction.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                {
+                  "lte": [
+                    "item:level",
+                    "parent:granter:level"
+                  ]
+                },
+                "item:trait:impulse",
+                "item:trait:air",
+                {
+                  "not": "item:trait:composite"
+                }
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseOne",
+            "key": "ChoiceSet",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseOne}"
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:level:1",
+                "item:trait:impulse",
+                "item:trait:air"
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseTwo",
+            "key": "ChoiceSet",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:air-gate"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:air-gate"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseTwo}"
+          },
+          {
+            "key": "RollOption",
+            "option": "kinetic-gate:air",
+            "priority": 10
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.kineticist.elements",
+            "value": {
+              "label": "PF2E.TraitAir",
+              "value": "air"
+            }
+          },
+          {
+            "key": "RollOption",
+            "option": "junction:air:impulse",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:air-gate"
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.one",
+            "predicate": [
+              {
+                "or": [
+                  "kinetic-gate:first-element:air-gate",
+                  "parent:granter:slug:kineticist-dedication"
+                ]
+              }
+            ],
+            "value": "air"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.two",
+            "predicate": [
+              {
+                "or": [
+                  "kinetic-gate:second-element:air-gate",
+                  "parent:slug:through-the-gate"
+                ]
+              }
+            ],
+            "value": "air"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.three",
+            "predicate": [
+              "parent:granter:slug:gates-threshold"
+            ],
+            "value": "air"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.four",
+            "predicate": [
+              "parent:granter:slug:second-gates-threshold"
+            ],
+            "value": "air"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.five",
+            "predicate": [
+              "parent:granter:slug:third-gates-threshold"
+            ],
+            "value": "air"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.six",
+            "predicate": [
+              "parent:granter:slug:fourth-gates-threshold"
+            ],
+            "value": "air"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "junction:air:skill"
+            ],
+            "reevaluateOnUpdate": true,
+            "uuid": "feat:experienced-smuggler"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.stealth.rank",
+            "predicate": [
+              "junction:air:skill"
+            ],
+            "value": 1
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "junction:air:skill",
+              "self:effect:kinetic-aura"
+            ],
+            "selector": "stealth",
+            "type": "status",
+            "value": "ternary(gte(@actor.level,17),3, ternary(gte(@actor.level,10),2,1))"
+          },
+          {
+            "key": "Resistance",
+            "predicate": [
+              "junction:air:resistance",
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "air",
+              "electricity"
+            ],
+            "value": "@actor.level"
+          },
+          {
+            "exceptions": [
+              {
+                "definition": [
+                  "item:type:effect",
+                  "item:origin:signature:{actor|signature}"
+                ],
+                "label": "PF2E.IWR.Custom.OwnEffects"
+              }
+            ],
+            "key": "Immunity",
+            "predicate": [
+              "junction:air:resistance",
+              {
+                "gte": [
+                  "self:level",
+                  17
+                ]
+              },
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "air",
+              "electricity"
+            ]
+          },
+          {
+            "key": "Note",
+            "outcome": [
+              "criticalSuccess"
+            ],
+            "predicate": [
+              "junction:air:critical",
+              "item:trait:air"
+            ],
+            "selector": "elemental-blast-damage",
+            "text": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Air",
+            "title": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Label"
+          },
+          {
+            "key": "Note",
+            "predicate": [
+              {
+                "gte": [
+                  "action:cost",
+                  2
+                ]
+              },
+              "junction:air:impulse",
+              "self:action:trait:impulse",
+              "self:action:trait:air"
+            ],
+            "selector": "impulse-attack-roll",
+            "text": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Air",
+            "title": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Title"
+          },
+          {
+            "itemType": "feat",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              {
+                "gte": [
+                  "item:action:cost",
+                  2
+                ]
+              },
+              "junction:air:impulse",
+              "item:trait:impulse",
+              "item:trait:air"
+            ],
+            "property": "description",
+            "value": [
+              {
+                "text": "Before or after the other effects of the impulse, you can either Stride up to half your Speed or Step. If you have a fly Speed, you can Fly up to half your fly Speed instead.",
+                "title": "Impulse Junction"
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.elementalBlast.air",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              {
+                "not": "battle-form"
+              }
+            ],
+            "priority": 19,
+            "value": {
+              "damageTypes": [
+                "electricity",
+                "slashing"
+              ],
+              "dieFaces": 6,
+              "element": "air",
+              "label": "PF2E.SpecificRule.Kineticist.Impulse.ElementalBlast.Label.Air",
+              "range": 60
+            }
+          },
+          {
+            "effects": [],
+            "key": "Aura",
+            "level": "@actor.level",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              "junction:air:aura"
+            ],
+            "priority": 99,
+            "radius": "@actor.flags.system.kineticist.auraRadius",
+            "slug": "kinetic-aura",
+            "traits": [
+              "primal"
+            ]
+          }
+        ],
+        "to": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                {
+                  "lte": [
+                    "item:level",
+                    "parent:granter:level"
+                  ]
+                },
+                "item:trait:impulse",
+                "item:trait:air",
+                {
+                  "not": "item:trait:composite"
+                }
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseOne",
+            "key": "ChoiceSet",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseOne}"
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:level:1",
+                "item:trait:impulse",
+                "item:trait:air"
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseTwo",
+            "key": "ChoiceSet",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:air-gate"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:air-gate"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseTwo}"
+          },
+          {
+            "key": "RollOption",
+            "option": "kinetic-gate:air",
+            "priority": 10
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.kineticist.elements",
+            "value": {
+              "label": "PF2E.TraitAir",
+              "value": "air"
+            }
+          },
+          {
+            "key": "RollOption",
+            "option": "junction:air:impulse",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:air-gate"
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.one",
+            "predicate": [
+              {
+                "or": [
+                  "kinetic-gate:first-element:air-gate",
+                  "parent:granter:slug:kineticist-dedication"
+                ]
+              }
+            ],
+            "value": "air"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.two",
+            "predicate": [
+              {
+                "or": [
+                  "kinetic-gate:second-element:air-gate",
+                  "parent:slug:through-the-gate"
+                ]
+              }
+            ],
+            "value": "air"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.three",
+            "predicate": [
+              "parent:granter:slug:gates-threshold"
+            ],
+            "value": "air"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.four",
+            "predicate": [
+              "parent:granter:slug:second-gates-threshold"
+            ],
+            "value": "air"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.five",
+            "predicate": [
+              "parent:granter:slug:third-gates-threshold"
+            ],
+            "value": "air"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.six",
+            "predicate": [
+              "parent:granter:slug:fourth-gates-threshold"
+            ],
+            "value": "air"
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "junction:air:skill",
+              "self:effect:kinetic-aura"
+            ],
+            "selector": "stealth",
+            "type": "status",
+            "value": "ternary(gte(@actor.level,17),3, ternary(gte(@actor.level,10),2,1))"
+          },
+          {
+            "key": "Resistance",
+            "predicate": [
+              "junction:air:resistance",
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "air",
+              "electricity"
+            ],
+            "value": "@actor.level"
+          },
+          {
+            "exceptions": [
+              {
+                "definition": [
+                  "item:type:effect",
+                  "item:origin:signature:{actor|signature}"
+                ],
+                "label": "PF2E.IWR.Custom.OwnEffects"
+              }
+            ],
+            "key": "Immunity",
+            "predicate": [
+              "junction:air:resistance",
+              {
+                "gte": [
+                  "self:level",
+                  17
+                ]
+              },
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "air",
+              "electricity"
+            ]
+          },
+          {
+            "key": "Note",
+            "outcome": [
+              "criticalSuccess"
+            ],
+            "predicate": [
+              "junction:air:critical",
+              "item:trait:air"
+            ],
+            "selector": "elemental-blast-damage",
+            "text": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Air",
+            "title": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Label"
+          },
+          {
+            "key": "Note",
+            "predicate": [
+              {
+                "gte": [
+                  "action:cost",
+                  2
+                ]
+              },
+              "junction:air:impulse",
+              "self:action:trait:impulse",
+              "self:action:trait:air"
+            ],
+            "selector": "impulse-attack-roll",
+            "text": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Air",
+            "title": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Title"
+          },
+          {
+            "itemType": "feat",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              {
+                "gte": [
+                  "item:action:cost",
+                  2
+                ]
+              },
+              "junction:air:impulse",
+              "item:trait:impulse",
+              "item:trait:air"
+            ],
+            "property": "description",
+            "value": [
+              {
+                "text": "Before or after the other effects of the impulse, you can either Stride up to half your Speed or Step. If you have a fly Speed, you can Fly up to half your fly Speed instead.",
+                "title": "Impulse Junction"
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.elementalBlast.air",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              {
+                "not": "battle-form"
+              }
+            ],
+            "priority": 19,
+            "value": {
+              "damageTypes": [
+                "electricity",
+                "slashing"
+              ],
+              "dieFaces": 6,
+              "element": "air",
+              "label": "PF2E.SpecificRule.Kineticist.Impulse.ElementalBlast.Label.Air",
+              "range": 60
+            }
+          },
+          {
+            "effects": [],
+            "key": "Aura",
+            "level": "@actor.level",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              "junction:air:aura"
+            ],
+            "priority": 99,
+            "radius": "@actor.flags.system.kineticist.auraRadius",
+            "slug": "kinetic-aura",
+            "traits": [
+              "primal"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:earth-gate",
+    "license": "OGL",
+    "remaster": true,
+    "title": "Pathfinder Rage of Elements",
+    "source": "Pathfinder Rage of Elements, Kineticist, Gate Junction, Skill junction: \"you become trained in the listed skill and grants you the listed skill feat\"",
+    "reason": "Foundry trains the skill and grants the feat from the gate, which is walked before any junction is chosen: moved to Gate Junction.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                {
+                  "lte": [
+                    "item:level",
+                    "parent:granter:level"
+                  ]
+                },
+                "item:trait:impulse",
+                "item:trait:earth",
+                {
+                  "not": "item:trait:composite"
+                }
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseOne",
+            "key": "ChoiceSet",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseOne}"
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:level:1",
+                "item:trait:impulse",
+                "item:trait:earth"
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseTwo",
+            "key": "ChoiceSet",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:earth-gate"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:earth-gate"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseTwo}"
+          },
+          {
+            "key": "RollOption",
+            "option": "kinetic-gate:earth",
+            "priority": 10
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.kineticist.elements",
+            "value": {
+              "label": "PF2E.TraitEarth",
+              "value": "earth"
+            }
+          },
+          {
+            "key": "RollOption",
+            "option": "junction:earth:impulse",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:earth-gate"
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.one",
+            "predicate": [
+              "kinetic-gate:first-element:earth-gate"
+            ],
+            "value": "earth"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.two",
+            "predicate": [
+              "kinetic-gate:second-element:earth-gate"
+            ],
+            "value": "earth"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.three",
+            "predicate": [
+              "parent:granter:slug:gates-threshold"
+            ],
+            "value": "earth"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.four",
+            "predicate": [
+              "parent:granter:slug:second-gates-threshold"
+            ],
+            "value": "earth"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.five",
+            "predicate": [
+              "parent:granter:slug:third-gates-threshold"
+            ],
+            "value": "earth"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.six",
+            "predicate": [
+              "parent:granter:slug:fourth-gates-threshold"
+            ],
+            "value": "earth"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "junction:earth:skill"
+            ],
+            "reevaluateOnUpdate": true,
+            "uuid": "feat:hefty-hauler"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.athletics.rank",
+            "predicate": [
+              "junction:earth:skill"
+            ],
+            "value": 1
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "junction:earth:skill",
+              "self:effect:kinetic-aura"
+            ],
+            "selector": "athletics",
+            "type": "status",
+            "value": "ternary(gte(@actor.level,17), 3, ternary(gte(@actor.level,10), 2, 1))"
+          },
+          {
+            "key": "Resistance",
+            "predicate": [
+              "junction:earth:resistance",
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "earth",
+              "poison"
+            ],
+            "value": "@actor.level"
+          },
+          {
+            "exceptions": [
+              {
+                "definition": [
+                  "item:type:effect",
+                  "item:origin:signature:{actor|signature}"
+                ],
+                "label": "PF2E.IWR.Custom.OwnEffects"
+              }
+            ],
+            "key": "Immunity",
+            "predicate": [
+              "junction:earth:resistance",
+              {
+                "gte": [
+                  "self:level",
+                  17
+                ]
+              },
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "earth",
+              "poison"
+            ]
+          },
+          {
+            "key": "Note",
+            "outcome": [
+              "criticalSuccess"
+            ],
+            "predicate": [
+              "junction:earth:critical",
+              "item:trait:earth"
+            ],
+            "selector": "elemental-blast-damage",
+            "text": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Earth",
+            "title": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Label"
+          },
+          {
+            "key": "Note",
+            "predicate": [
+              {
+                "gte": [
+                  "action:cost",
+                  2
+                ]
+              },
+              "junction:earth:impulse",
+              "self:action:trait:impulse",
+              "self:action:trait:earth"
+            ],
+            "selector": "impulse-attack-roll",
+            "text": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Earth",
+            "title": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Title"
+          },
+          {
+            "itemType": "feat",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              {
+                "gte": [
+                  "item:action:cost",
+                  2
+                ]
+              },
+              "junction:earth:impulse",
+              "item:trait:impulse",
+              "item:trait:earth"
+            ],
+            "property": "description",
+            "value": [
+              {
+                "text": "Fragments of stone float around you, granting you a +1 circumstance bonus to AC until the start of your next turn. <a data-ref=\"Compendium.pf2e.feat-effects.Item.09oP0FBBAhXOS4JW\">Effect: Earth Impulse Junction</a>",
+                "title": "Impulse Junction"
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.elementalBlast.earth",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              {
+                "not": "battle-form"
+              }
+            ],
+            "priority": 19,
+            "value": {
+              "damageTypes": [
+                "bludgeoning",
+                "piercing"
+              ],
+              "dieFaces": 8,
+              "element": "earth",
+              "label": "PF2E.SpecificRule.Kineticist.Impulse.ElementalBlast.Label.Earth",
+              "range": 30
+            }
+          }
+        ],
+        "to": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                {
+                  "lte": [
+                    "item:level",
+                    "parent:granter:level"
+                  ]
+                },
+                "item:trait:impulse",
+                "item:trait:earth",
+                {
+                  "not": "item:trait:composite"
+                }
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseOne",
+            "key": "ChoiceSet",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseOne}"
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:level:1",
+                "item:trait:impulse",
+                "item:trait:earth"
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseTwo",
+            "key": "ChoiceSet",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:earth-gate"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:earth-gate"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseTwo}"
+          },
+          {
+            "key": "RollOption",
+            "option": "kinetic-gate:earth",
+            "priority": 10
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.kineticist.elements",
+            "value": {
+              "label": "PF2E.TraitEarth",
+              "value": "earth"
+            }
+          },
+          {
+            "key": "RollOption",
+            "option": "junction:earth:impulse",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:earth-gate"
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.one",
+            "predicate": [
+              "kinetic-gate:first-element:earth-gate"
+            ],
+            "value": "earth"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.two",
+            "predicate": [
+              "kinetic-gate:second-element:earth-gate"
+            ],
+            "value": "earth"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.three",
+            "predicate": [
+              "parent:granter:slug:gates-threshold"
+            ],
+            "value": "earth"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.four",
+            "predicate": [
+              "parent:granter:slug:second-gates-threshold"
+            ],
+            "value": "earth"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.five",
+            "predicate": [
+              "parent:granter:slug:third-gates-threshold"
+            ],
+            "value": "earth"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.six",
+            "predicate": [
+              "parent:granter:slug:fourth-gates-threshold"
+            ],
+            "value": "earth"
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "junction:earth:skill",
+              "self:effect:kinetic-aura"
+            ],
+            "selector": "athletics",
+            "type": "status",
+            "value": "ternary(gte(@actor.level,17), 3, ternary(gte(@actor.level,10), 2, 1))"
+          },
+          {
+            "key": "Resistance",
+            "predicate": [
+              "junction:earth:resistance",
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "earth",
+              "poison"
+            ],
+            "value": "@actor.level"
+          },
+          {
+            "exceptions": [
+              {
+                "definition": [
+                  "item:type:effect",
+                  "item:origin:signature:{actor|signature}"
+                ],
+                "label": "PF2E.IWR.Custom.OwnEffects"
+              }
+            ],
+            "key": "Immunity",
+            "predicate": [
+              "junction:earth:resistance",
+              {
+                "gte": [
+                  "self:level",
+                  17
+                ]
+              },
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "earth",
+              "poison"
+            ]
+          },
+          {
+            "key": "Note",
+            "outcome": [
+              "criticalSuccess"
+            ],
+            "predicate": [
+              "junction:earth:critical",
+              "item:trait:earth"
+            ],
+            "selector": "elemental-blast-damage",
+            "text": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Earth",
+            "title": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Label"
+          },
+          {
+            "key": "Note",
+            "predicate": [
+              {
+                "gte": [
+                  "action:cost",
+                  2
+                ]
+              },
+              "junction:earth:impulse",
+              "self:action:trait:impulse",
+              "self:action:trait:earth"
+            ],
+            "selector": "impulse-attack-roll",
+            "text": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Earth",
+            "title": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Title"
+          },
+          {
+            "itemType": "feat",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              {
+                "gte": [
+                  "item:action:cost",
+                  2
+                ]
+              },
+              "junction:earth:impulse",
+              "item:trait:impulse",
+              "item:trait:earth"
+            ],
+            "property": "description",
+            "value": [
+              {
+                "text": "Fragments of stone float around you, granting you a +1 circumstance bonus to AC until the start of your next turn. <a data-ref=\"Compendium.pf2e.feat-effects.Item.09oP0FBBAhXOS4JW\">Effect: Earth Impulse Junction</a>",
+                "title": "Impulse Junction"
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.elementalBlast.earth",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              {
+                "not": "battle-form"
+              }
+            ],
+            "priority": 19,
+            "value": {
+              "damageTypes": [
+                "bludgeoning",
+                "piercing"
+              ],
+              "dieFaces": 8,
+              "element": "earth",
+              "label": "PF2E.SpecificRule.Kineticist.Impulse.ElementalBlast.Label.Earth",
+              "range": 30
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:fire-gate",
+    "license": "OGL",
+    "remaster": true,
+    "title": "Pathfinder Rage of Elements",
+    "source": "Pathfinder Rage of Elements, Kineticist, Gate Junction, Skill junction: \"you become trained in the listed skill and grants you the listed skill feat\"",
+    "reason": "Foundry trains the skill and grants the feat from the gate, which is walked before any junction is chosen: moved to Gate Junction.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                {
+                  "lte": [
+                    "item:level",
+                    "parent:granter:level"
+                  ]
+                },
+                "item:trait:impulse",
+                "item:trait:fire",
+                {
+                  "not": "item:trait:composite"
+                }
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseOne",
+            "key": "ChoiceSet",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseOne}"
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:level:1",
+                "item:trait:impulse",
+                "item:trait:fire"
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseTwo",
+            "key": "ChoiceSet",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:fire-gate"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:fire-gate"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseTwo}"
+          },
+          {
+            "key": "RollOption",
+            "option": "kinetic-gate:fire",
+            "priority": 10
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.kineticist.elements",
+            "value": {
+              "label": "PF2E.TraitFire",
+              "value": "fire"
+            }
+          },
+          {
+            "key": "RollOption",
+            "option": "junction:fire:impulse",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:fire-gate"
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.one",
+            "predicate": [
+              "kinetic-gate:first-element:fire-gate"
+            ],
+            "value": "fire"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.two",
+            "predicate": [
+              "kinetic-gate:second-element:fire-gate"
+            ],
+            "value": "fire"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.three",
+            "predicate": [
+              "parent:granter:gates-threshold"
+            ],
+            "value": "fire"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.four",
+            "predicate": [
+              "parent:granter:second-gates-threshold"
+            ],
+            "value": "fire"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.five",
+            "predicate": [
+              "parent:granter:third-gates-threshold"
+            ],
+            "value": "fire"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.six",
+            "predicate": [
+              "parent:granter:fourth-gates-threshold"
+            ],
+            "value": "fire"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "junction:fire:skill"
+            ],
+            "reevaluateOnUpdate": true,
+            "uuid": "feat:intimidating-glare"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.intimidation.rank",
+            "predicate": [
+              "junction:fire:skill"
+            ],
+            "value": 1
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "junction:fire:skill",
+              "self:effect:kinetic-aura"
+            ],
+            "selector": "intimidation",
+            "type": "status",
+            "value": "ternary(gte(@actor.level,17), 3, ternary(gte(@actor.level,10), 2, 1))"
+          },
+          {
+            "key": "Resistance",
+            "predicate": [
+              "junction:fire:resistance",
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "cold",
+              "fire"
+            ],
+            "value": "@actor.level"
+          },
+          {
+            "exceptions": [
+              {
+                "definition": [
+                  "item:type:effect",
+                  "item:origin:signature:{actor|signature}"
+                ],
+                "label": "PF2E.IWR.Custom.OwnEffects"
+              }
+            ],
+            "key": "Immunity",
+            "predicate": [
+              "junction:fire:resistance",
+              {
+                "gte": [
+                  "self:level",
+                  17
+                ]
+              },
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "cold",
+              "fire"
+            ]
+          },
+          {
+            "category": "persistent",
+            "critical": true,
+            "damageType": "fire",
+            "diceNumber": 1,
+            "dieSize": "d6",
+            "key": "DamageDice",
+            "label": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Label",
+            "predicate": [
+              "junction:fire:critical",
+              "item:trait:fire"
+            ],
+            "selector": "elemental-blast-damage"
+          },
+          {
+            "critical": true,
+            "damageCategory": "persistent",
+            "damageType": "fire",
+            "key": "FlatModifier",
+            "label": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Label",
+            "predicate": [
+              "junction:fire:critical",
+              "item:trait:fire"
+            ],
+            "selector": "elemental-blast-damage",
+            "value": "@blast.flags.system.attackItemBonus"
+          },
+          {
+            "key": "DamageAlteration",
+            "label": "PF2E.SpecificRule.Kineticist.KineticGate.Junction.ImpulseJunction",
+            "mode": "upgrade",
+            "predicate": [
+              {
+                "gte": [
+                  "action:cost",
+                  2
+                ]
+              },
+              "item:trait:impulse",
+              "junction:fire:impulse",
+              "damage:type:fire"
+            ],
+            "property": "dice-faces",
+            "selectors": [
+              "impulse-damage",
+              "inline-damage"
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.elementalBlast.fire",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              {
+                "not": "battle-form"
+              }
+            ],
+            "priority": 19,
+            "value": {
+              "damageTypes": [
+                "fire"
+              ],
+              "dieFaces": 6,
+              "element": "fire",
+              "label": "PF2E.SpecificRule.Kineticist.Impulse.ElementalBlast.Label.Fire",
+              "range": 60
+            }
+          },
+          {
+            "effects": [],
+            "key": "Aura",
+            "level": "@actor.level",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              "junction:fire:aura"
+            ],
+            "priority": 99,
+            "radius": "@actor.flags.system.kineticist.auraRadius",
+            "slug": "kinetic-aura",
+            "traits": [
+              "primal"
+            ]
+          }
+        ],
+        "to": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                {
+                  "lte": [
+                    "item:level",
+                    "parent:granter:level"
+                  ]
+                },
+                "item:trait:impulse",
+                "item:trait:fire",
+                {
+                  "not": "item:trait:composite"
+                }
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseOne",
+            "key": "ChoiceSet",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseOne}"
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:level:1",
+                "item:trait:impulse",
+                "item:trait:fire"
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseTwo",
+            "key": "ChoiceSet",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:fire-gate"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:fire-gate"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseTwo}"
+          },
+          {
+            "key": "RollOption",
+            "option": "kinetic-gate:fire",
+            "priority": 10
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.kineticist.elements",
+            "value": {
+              "label": "PF2E.TraitFire",
+              "value": "fire"
+            }
+          },
+          {
+            "key": "RollOption",
+            "option": "junction:fire:impulse",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:fire-gate"
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.one",
+            "predicate": [
+              "kinetic-gate:first-element:fire-gate"
+            ],
+            "value": "fire"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.two",
+            "predicate": [
+              "kinetic-gate:second-element:fire-gate"
+            ],
+            "value": "fire"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.three",
+            "predicate": [
+              "parent:granter:gates-threshold"
+            ],
+            "value": "fire"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.four",
+            "predicate": [
+              "parent:granter:second-gates-threshold"
+            ],
+            "value": "fire"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.five",
+            "predicate": [
+              "parent:granter:third-gates-threshold"
+            ],
+            "value": "fire"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.six",
+            "predicate": [
+              "parent:granter:fourth-gates-threshold"
+            ],
+            "value": "fire"
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "junction:fire:skill",
+              "self:effect:kinetic-aura"
+            ],
+            "selector": "intimidation",
+            "type": "status",
+            "value": "ternary(gte(@actor.level,17), 3, ternary(gte(@actor.level,10), 2, 1))"
+          },
+          {
+            "key": "Resistance",
+            "predicate": [
+              "junction:fire:resistance",
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "cold",
+              "fire"
+            ],
+            "value": "@actor.level"
+          },
+          {
+            "exceptions": [
+              {
+                "definition": [
+                  "item:type:effect",
+                  "item:origin:signature:{actor|signature}"
+                ],
+                "label": "PF2E.IWR.Custom.OwnEffects"
+              }
+            ],
+            "key": "Immunity",
+            "predicate": [
+              "junction:fire:resistance",
+              {
+                "gte": [
+                  "self:level",
+                  17
+                ]
+              },
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "cold",
+              "fire"
+            ]
+          },
+          {
+            "category": "persistent",
+            "critical": true,
+            "damageType": "fire",
+            "diceNumber": 1,
+            "dieSize": "d6",
+            "key": "DamageDice",
+            "label": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Label",
+            "predicate": [
+              "junction:fire:critical",
+              "item:trait:fire"
+            ],
+            "selector": "elemental-blast-damage"
+          },
+          {
+            "critical": true,
+            "damageCategory": "persistent",
+            "damageType": "fire",
+            "key": "FlatModifier",
+            "label": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Label",
+            "predicate": [
+              "junction:fire:critical",
+              "item:trait:fire"
+            ],
+            "selector": "elemental-blast-damage",
+            "value": "@blast.flags.system.attackItemBonus"
+          },
+          {
+            "key": "DamageAlteration",
+            "label": "PF2E.SpecificRule.Kineticist.KineticGate.Junction.ImpulseJunction",
+            "mode": "upgrade",
+            "predicate": [
+              {
+                "gte": [
+                  "action:cost",
+                  2
+                ]
+              },
+              "item:trait:impulse",
+              "junction:fire:impulse",
+              "damage:type:fire"
+            ],
+            "property": "dice-faces",
+            "selectors": [
+              "impulse-damage",
+              "inline-damage"
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.elementalBlast.fire",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              {
+                "not": "battle-form"
+              }
+            ],
+            "priority": 19,
+            "value": {
+              "damageTypes": [
+                "fire"
+              ],
+              "dieFaces": 6,
+              "element": "fire",
+              "label": "PF2E.SpecificRule.Kineticist.Impulse.ElementalBlast.Label.Fire",
+              "range": 60
+            }
+          },
+          {
+            "effects": [],
+            "key": "Aura",
+            "level": "@actor.level",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              "junction:fire:aura"
+            ],
+            "priority": 99,
+            "radius": "@actor.flags.system.kineticist.auraRadius",
+            "slug": "kinetic-aura",
+            "traits": [
+              "primal"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:metal-gate",
+    "license": "OGL",
+    "remaster": true,
+    "title": "Pathfinder Rage of Elements",
+    "source": "Pathfinder Rage of Elements, Kineticist, Gate Junction, Skill junction: \"you become trained in the listed skill and grants you the listed skill feat\"",
+    "reason": "Foundry trains the skill and grants the feat from the gate, which is walked before any junction is chosen: moved to Gate Junction.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                {
+                  "lte": [
+                    "item:level",
+                    "parent:granter:level"
+                  ]
+                },
+                "item:trait:impulse",
+                "item:trait:metal",
+                {
+                  "not": "item:trait:composite"
+                }
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseOne",
+            "key": "ChoiceSet",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseOne}"
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:level:1",
+                "item:trait:impulse",
+                "item:trait:metal"
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseTwo",
+            "key": "ChoiceSet",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:metal-gate"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:metal-gate"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseTwo}"
+          },
+          {
+            "key": "RollOption",
+            "option": "kinetic-gate:metal",
+            "priority": 10
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.kineticist.elements",
+            "value": {
+              "label": "PF2E.TraitMetal",
+              "value": "metal"
+            }
+          },
+          {
+            "key": "RollOption",
+            "option": "junction:metal:impulse",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:metal-gate"
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.one",
+            "predicate": [
+              "kinetic-gate:first-element:metal-gate"
+            ],
+            "value": "metal"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.two",
+            "predicate": [
+              "kinetic-gate:second-element:metal-gate"
+            ],
+            "value": "metal"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.three",
+            "predicate": [
+              "parent:granter:gates-threshold"
+            ],
+            "value": "metal"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.four",
+            "predicate": [
+              "parent:granter:second-gates-threshold"
+            ],
+            "value": "metal"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.five",
+            "predicate": [
+              "parent:granter:third-gates-threshold"
+            ],
+            "value": "metal"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.six",
+            "predicate": [
+              "parent:granter:fourth-gates-threshold"
+            ],
+            "value": "metal"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "junction:metal:skill"
+            ],
+            "reevaluateOnUpdate": true,
+            "uuid": "feat:quick-repair"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.crafting.rank",
+            "predicate": [
+              "junction:metal:skill"
+            ],
+            "value": 1
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "junction:metal:skill",
+              "self:effect:kinetic-aura"
+            ],
+            "selector": "crafting",
+            "type": "status",
+            "value": "ternary(gte(@actor.level,17), 3, ternary(gte(@actor.level,10), 2, 1))"
+          },
+          {
+            "key": "Resistance",
+            "predicate": [
+              "junction:metal:resistance",
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "electricity",
+              "metal"
+            ],
+            "value": "@actor.level"
+          },
+          {
+            "exceptions": [
+              {
+                "definition": [
+                  "item:type:effect",
+                  "item:origin:signature:{actor|signature}"
+                ],
+                "label": "PF2E.IWR.Custom.OwnEffects"
+              }
+            ],
+            "key": "Immunity",
+            "predicate": [
+              "junction:metal:resistance",
+              {
+                "gte": [
+                  "self:level",
+                  17
+                ]
+              },
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "electricity",
+              "metal"
+            ]
+          },
+          {
+            "key": "Note",
+            "outcome": [
+              "criticalSuccess"
+            ],
+            "predicate": [
+              "junction:metal:critical",
+              "item:trait:metal"
+            ],
+            "selector": "elemental-blast-damage",
+            "text": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Metal",
+            "title": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Label"
+          },
+          {
+            "critical": true,
+            "damageType": "bleed",
+            "diceNumber": 1,
+            "dieSize": "d6",
+            "key": "DamageDice",
+            "label": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Label",
+            "predicate": [
+              "junction:metal:critical",
+              "item:trait:metal"
+            ],
+            "selector": "elemental-blast-damage"
+          },
+          {
+            "critical": true,
+            "damageCategory": "persistent",
+            "damageType": "bleed",
+            "key": "FlatModifier",
+            "label": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Label",
+            "predicate": [
+              "junction:metal:critical",
+              "item:trait:metal"
+            ],
+            "selector": "elemental-blast-damage",
+            "value": "@blast.flags.system.attackItemBonus"
+          },
+          {
+            "key": "Note",
+            "predicate": [
+              {
+                "gte": [
+                  "action:cost",
+                  2
+                ]
+              },
+              "junction:metal:impulse",
+              "self:action:trait:impulse",
+              "self:action:trait:metal"
+            ],
+            "selector": "impulse-attack-roll",
+            "text": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Metal",
+            "title": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Title"
+          },
+          {
+            "itemType": "feat",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              {
+                "gte": [
+                  "item:action:cost",
+                  2
+                ]
+              },
+              "junction:metal:impulse",
+              "item:trait:impulse",
+              "item:trait:metal"
+            ],
+            "property": "description",
+            "value": [
+              {
+                "text": "Choose acid, electricity, or piercing. Until the start of your next turn, each time a creature touches you or damages you with an unarmed melee attack or nonreach melee weapon, it takes damage of the chosen type equal to half your level (minimum 1 damage).",
+                "title": "Impulse Junction"
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.elementalBlast.metal",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              {
+                "not": "battle-form"
+              }
+            ],
+            "priority": 19,
+            "value": {
+              "damageTypes": [
+                "piercing",
+                "slashing"
+              ],
+              "dieFaces": 8,
+              "element": "metal",
+              "label": "PF2E.SpecificRule.Kineticist.Impulse.ElementalBlast.Label.Metal",
+              "range": 30
+            }
+          },
+          {
+            "effects": [],
+            "key": "Aura",
+            "level": "@actor.level",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              "junction:metal:aura"
+            ],
+            "priority": 99,
+            "radius": "@actor.flags.system.kineticist.auraRadius",
+            "slug": "kinetic-aura",
+            "traits": [
+              "primal"
+            ]
+          }
+        ],
+        "to": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                {
+                  "lte": [
+                    "item:level",
+                    "parent:granter:level"
+                  ]
+                },
+                "item:trait:impulse",
+                "item:trait:metal",
+                {
+                  "not": "item:trait:composite"
+                }
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseOne",
+            "key": "ChoiceSet",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseOne}"
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:level:1",
+                "item:trait:impulse",
+                "item:trait:metal"
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseTwo",
+            "key": "ChoiceSet",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:metal-gate"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:metal-gate"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseTwo}"
+          },
+          {
+            "key": "RollOption",
+            "option": "kinetic-gate:metal",
+            "priority": 10
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.kineticist.elements",
+            "value": {
+              "label": "PF2E.TraitMetal",
+              "value": "metal"
+            }
+          },
+          {
+            "key": "RollOption",
+            "option": "junction:metal:impulse",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:metal-gate"
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.one",
+            "predicate": [
+              "kinetic-gate:first-element:metal-gate"
+            ],
+            "value": "metal"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.two",
+            "predicate": [
+              "kinetic-gate:second-element:metal-gate"
+            ],
+            "value": "metal"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.three",
+            "predicate": [
+              "parent:granter:gates-threshold"
+            ],
+            "value": "metal"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.four",
+            "predicate": [
+              "parent:granter:second-gates-threshold"
+            ],
+            "value": "metal"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.five",
+            "predicate": [
+              "parent:granter:third-gates-threshold"
+            ],
+            "value": "metal"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.six",
+            "predicate": [
+              "parent:granter:fourth-gates-threshold"
+            ],
+            "value": "metal"
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "junction:metal:skill",
+              "self:effect:kinetic-aura"
+            ],
+            "selector": "crafting",
+            "type": "status",
+            "value": "ternary(gte(@actor.level,17), 3, ternary(gte(@actor.level,10), 2, 1))"
+          },
+          {
+            "key": "Resistance",
+            "predicate": [
+              "junction:metal:resistance",
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "electricity",
+              "metal"
+            ],
+            "value": "@actor.level"
+          },
+          {
+            "exceptions": [
+              {
+                "definition": [
+                  "item:type:effect",
+                  "item:origin:signature:{actor|signature}"
+                ],
+                "label": "PF2E.IWR.Custom.OwnEffects"
+              }
+            ],
+            "key": "Immunity",
+            "predicate": [
+              "junction:metal:resistance",
+              {
+                "gte": [
+                  "self:level",
+                  17
+                ]
+              },
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "electricity",
+              "metal"
+            ]
+          },
+          {
+            "key": "Note",
+            "outcome": [
+              "criticalSuccess"
+            ],
+            "predicate": [
+              "junction:metal:critical",
+              "item:trait:metal"
+            ],
+            "selector": "elemental-blast-damage",
+            "text": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Metal",
+            "title": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Label"
+          },
+          {
+            "critical": true,
+            "damageType": "bleed",
+            "diceNumber": 1,
+            "dieSize": "d6",
+            "key": "DamageDice",
+            "label": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Label",
+            "predicate": [
+              "junction:metal:critical",
+              "item:trait:metal"
+            ],
+            "selector": "elemental-blast-damage"
+          },
+          {
+            "critical": true,
+            "damageCategory": "persistent",
+            "damageType": "bleed",
+            "key": "FlatModifier",
+            "label": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Label",
+            "predicate": [
+              "junction:metal:critical",
+              "item:trait:metal"
+            ],
+            "selector": "elemental-blast-damage",
+            "value": "@blast.flags.system.attackItemBonus"
+          },
+          {
+            "key": "Note",
+            "predicate": [
+              {
+                "gte": [
+                  "action:cost",
+                  2
+                ]
+              },
+              "junction:metal:impulse",
+              "self:action:trait:impulse",
+              "self:action:trait:metal"
+            ],
+            "selector": "impulse-attack-roll",
+            "text": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Metal",
+            "title": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Title"
+          },
+          {
+            "itemType": "feat",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              {
+                "gte": [
+                  "item:action:cost",
+                  2
+                ]
+              },
+              "junction:metal:impulse",
+              "item:trait:impulse",
+              "item:trait:metal"
+            ],
+            "property": "description",
+            "value": [
+              {
+                "text": "Choose acid, electricity, or piercing. Until the start of your next turn, each time a creature touches you or damages you with an unarmed melee attack or nonreach melee weapon, it takes damage of the chosen type equal to half your level (minimum 1 damage).",
+                "title": "Impulse Junction"
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.elementalBlast.metal",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              {
+                "not": "battle-form"
+              }
+            ],
+            "priority": 19,
+            "value": {
+              "damageTypes": [
+                "piercing",
+                "slashing"
+              ],
+              "dieFaces": 8,
+              "element": "metal",
+              "label": "PF2E.SpecificRule.Kineticist.Impulse.ElementalBlast.Label.Metal",
+              "range": 30
+            }
+          },
+          {
+            "effects": [],
+            "key": "Aura",
+            "level": "@actor.level",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              "junction:metal:aura"
+            ],
+            "priority": 99,
+            "radius": "@actor.flags.system.kineticist.auraRadius",
+            "slug": "kinetic-aura",
+            "traits": [
+              "primal"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:water-gate",
+    "license": "OGL",
+    "remaster": true,
+    "title": "Pathfinder Rage of Elements",
+    "source": "Pathfinder Rage of Elements, Kineticist, Gate Junction, Skill junction: \"you become trained in the listed skill and grants you the listed skill feat\"",
+    "reason": "Foundry trains the skill and grants the feat from the gate, which is walked before any junction is chosen: moved to Gate Junction.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                {
+                  "lte": [
+                    "item:level",
+                    "parent:granter:level"
+                  ]
+                },
+                "item:trait:impulse",
+                "item:trait:water",
+                {
+                  "not": "item:trait:composite"
+                }
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseOne",
+            "key": "ChoiceSet",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseOne}"
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:level:1",
+                "item:trait:impulse",
+                "item:trait:water"
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseTwo",
+            "key": "ChoiceSet",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:water-gate"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:water-gate"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseTwo}"
+          },
+          {
+            "key": "RollOption",
+            "option": "kinetic-gate:water",
+            "priority": 10
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.kineticist.elements",
+            "value": {
+              "label": "PF2E.TraitWater",
+              "value": "water"
+            }
+          },
+          {
+            "key": "RollOption",
+            "option": "junction:water:impulse",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:water-gate"
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.one",
+            "predicate": [
+              "kinetic-gate:first-element:water-gate"
+            ],
+            "value": "water"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.two",
+            "predicate": [
+              "kinetic-gate:second-element:water-gate"
+            ],
+            "value": "water"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.three",
+            "predicate": [
+              "parent:granter:gates-threshold"
+            ],
+            "value": "water"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.four",
+            "predicate": [
+              "parent:granter:second-gates-threshold"
+            ],
+            "value": "water"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.five",
+            "predicate": [
+              "parent:granter:third-gates-threshold"
+            ],
+            "value": "water"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.six",
+            "predicate": [
+              "parent:granter:fourth-gates-threshold"
+            ],
+            "value": "water"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "junction:water:skill"
+            ],
+            "reevaluateOnUpdate": true,
+            "uuid": "feat:underwater-marauder"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.athletics.rank",
+            "predicate": [
+              "junction:water:skill"
+            ],
+            "value": 1
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "junction:water:skill",
+              "self:effect:kinetic-aura"
+            ],
+            "selector": "athletics",
+            "type": "status",
+            "value": "ternary(gte(@actor.level,17), 3, ternary(gte(@actor.level,10), 2, 1))"
+          },
+          {
+            "key": "Resistance",
+            "predicate": [
+              "junction:water:resistance",
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "fire",
+              "water"
+            ],
+            "value": "@actor.level"
+          },
+          {
+            "exceptions": [
+              {
+                "definition": [
+                  "item:type:effect",
+                  "item:origin:signature:{actor|signature}"
+                ],
+                "label": "PF2E.IWR.Custom.OwnEffects"
+              }
+            ],
+            "key": "Immunity",
+            "predicate": [
+              "junction:water:resistance",
+              {
+                "gte": [
+                  "self:level",
+                  17
+                ]
+              },
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "fire",
+              "water"
+            ]
+          },
+          {
+            "critical": true,
+            "damageCategory": "splash",
+            "key": "FlatModifier",
+            "label": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Label",
+            "predicate": [
+              "junction:water:critical",
+              "item:trait:water"
+            ],
+            "selector": "elemental-blast-damage",
+            "value": "ternary(gte(@actor.level,17),10,ternary(gte(@actor.level,13),8,ternary(gte(@actor.level,9),6,ternary(gte(@actor.level,5),4,2))))"
+          },
+          {
+            "key": "Note",
+            "predicate": [
+              {
+                "gte": [
+                  "action:cost",
+                  2
+                ]
+              },
+              "junction:water:impulse",
+              "self:action:trait:impulse",
+              "self:action:trait:water"
+            ],
+            "selector": "impulse-attack-roll",
+            "text": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Water",
+            "title": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Title"
+          },
+          {
+            "itemType": "feat",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              {
+                "gte": [
+                  "item:action:cost",
+                  2
+                ]
+              },
+              "junction:water:impulse",
+              "item:trait:impulse",
+              "item:trait:water"
+            ],
+            "property": "description",
+            "value": [
+              {
+                "text": "After the impulse's other effects, you can move one creature targeted by the impulse or in its area 5 feet in any direction, or 10 feet if it's in a body of water. This can't move the creature into the air. You can choose only a creature that's willing to be moved, that failed its save against the impulse, or that you succeeded at an impulse attack roll against.",
+                "title": "Impulse Junction"
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.elementalBlast.water",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              {
+                "not": "battle-form"
+              }
+            ],
+            "priority": 19,
+            "value": {
+              "damageTypes": [
+                "bludgeoning",
+                "cold"
+              ],
+              "dieFaces": 8,
+              "element": "water",
+              "label": "PF2E.SpecificRule.Kineticist.Impulse.ElementalBlast.Label.Water",
+              "range": 30
+            }
+          },
+          {
+            "effects": [],
+            "key": "Aura",
+            "level": "@actor.level",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              "junction:water:aura"
+            ],
+            "priority": 99,
+            "radius": "@actor.flags.system.kineticist.auraRadius",
+            "slug": "kinetic-aura",
+            "traits": [
+              "primal"
+            ]
+          }
+        ],
+        "to": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                {
+                  "lte": [
+                    "item:level",
+                    "parent:granter:level"
+                  ]
+                },
+                "item:trait:impulse",
+                "item:trait:water",
+                {
+                  "not": "item:trait:composite"
+                }
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseOne",
+            "key": "ChoiceSet",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseOne}"
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:level:1",
+                "item:trait:impulse",
+                "item:trait:water"
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseTwo",
+            "key": "ChoiceSet",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:water-gate"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:water-gate"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseTwo}"
+          },
+          {
+            "key": "RollOption",
+            "option": "kinetic-gate:water",
+            "priority": 10
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.kineticist.elements",
+            "value": {
+              "label": "PF2E.TraitWater",
+              "value": "water"
+            }
+          },
+          {
+            "key": "RollOption",
+            "option": "junction:water:impulse",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:water-gate"
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.one",
+            "predicate": [
+              "kinetic-gate:first-element:water-gate"
+            ],
+            "value": "water"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.two",
+            "predicate": [
+              "kinetic-gate:second-element:water-gate"
+            ],
+            "value": "water"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.three",
+            "predicate": [
+              "parent:granter:gates-threshold"
+            ],
+            "value": "water"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.four",
+            "predicate": [
+              "parent:granter:second-gates-threshold"
+            ],
+            "value": "water"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.five",
+            "predicate": [
+              "parent:granter:third-gates-threshold"
+            ],
+            "value": "water"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.six",
+            "predicate": [
+              "parent:granter:fourth-gates-threshold"
+            ],
+            "value": "water"
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "junction:water:skill",
+              "self:effect:kinetic-aura"
+            ],
+            "selector": "athletics",
+            "type": "status",
+            "value": "ternary(gte(@actor.level,17), 3, ternary(gte(@actor.level,10), 2, 1))"
+          },
+          {
+            "key": "Resistance",
+            "predicate": [
+              "junction:water:resistance",
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "fire",
+              "water"
+            ],
+            "value": "@actor.level"
+          },
+          {
+            "exceptions": [
+              {
+                "definition": [
+                  "item:type:effect",
+                  "item:origin:signature:{actor|signature}"
+                ],
+                "label": "PF2E.IWR.Custom.OwnEffects"
+              }
+            ],
+            "key": "Immunity",
+            "predicate": [
+              "junction:water:resistance",
+              {
+                "gte": [
+                  "self:level",
+                  17
+                ]
+              },
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "fire",
+              "water"
+            ]
+          },
+          {
+            "critical": true,
+            "damageCategory": "splash",
+            "key": "FlatModifier",
+            "label": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Label",
+            "predicate": [
+              "junction:water:critical",
+              "item:trait:water"
+            ],
+            "selector": "elemental-blast-damage",
+            "value": "ternary(gte(@actor.level,17),10,ternary(gte(@actor.level,13),8,ternary(gte(@actor.level,9),6,ternary(gte(@actor.level,5),4,2))))"
+          },
+          {
+            "key": "Note",
+            "predicate": [
+              {
+                "gte": [
+                  "action:cost",
+                  2
+                ]
+              },
+              "junction:water:impulse",
+              "self:action:trait:impulse",
+              "self:action:trait:water"
+            ],
+            "selector": "impulse-attack-roll",
+            "text": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Water",
+            "title": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Title"
+          },
+          {
+            "itemType": "feat",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              {
+                "gte": [
+                  "item:action:cost",
+                  2
+                ]
+              },
+              "junction:water:impulse",
+              "item:trait:impulse",
+              "item:trait:water"
+            ],
+            "property": "description",
+            "value": [
+              {
+                "text": "After the impulse's other effects, you can move one creature targeted by the impulse or in its area 5 feet in any direction, or 10 feet if it's in a body of water. This can't move the creature into the air. You can choose only a creature that's willing to be moved, that failed its save against the impulse, or that you succeeded at an impulse attack roll against.",
+                "title": "Impulse Junction"
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.elementalBlast.water",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              {
+                "not": "battle-form"
+              }
+            ],
+            "priority": 19,
+            "value": {
+              "damageTypes": [
+                "bludgeoning",
+                "cold"
+              ],
+              "dieFaces": 8,
+              "element": "water",
+              "label": "PF2E.SpecificRule.Kineticist.Impulse.ElementalBlast.Label.Water",
+              "range": 30
+            }
+          },
+          {
+            "effects": [],
+            "key": "Aura",
+            "level": "@actor.level",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              "junction:water:aura"
+            ],
+            "priority": 99,
+            "radius": "@actor.flags.system.kineticist.auraRadius",
+            "slug": "kinetic-aura",
+            "traits": [
+              "primal"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:wood-gate",
+    "license": "OGL",
+    "remaster": true,
+    "title": "Pathfinder Rage of Elements",
+    "source": "Pathfinder Rage of Elements, Kineticist, Gate Junction, Skill junction: \"you become trained in the listed skill and grants you the listed skill feat\"",
+    "reason": "Foundry trains the skill and grants the feat from the gate, which is walked before any junction is chosen: moved to Gate Junction.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                {
+                  "lte": [
+                    "item:level",
+                    "parent:granter:level"
+                  ]
+                },
+                "item:trait:impulse",
+                "item:trait:wood",
+                {
+                  "not": "item:trait:composite"
+                }
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseOne",
+            "key": "ChoiceSet",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseOne}"
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:level:1",
+                "item:trait:impulse",
+                "item:trait:wood"
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseTwo",
+            "key": "ChoiceSet",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:wood-gate"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:wood-gate"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseTwo}"
+          },
+          {
+            "key": "RollOption",
+            "option": "kinetic-gate:wood",
+            "priority": 10
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.kineticist.elements",
+            "value": {
+              "label": "PF2E.TraitWood",
+              "value": "wood"
+            }
+          },
+          {
+            "key": "RollOption",
+            "option": "junction:wood:impulse",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:wood-gate"
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.one",
+            "predicate": [
+              "kinetic-gate:first-element:wood-gate"
+            ],
+            "value": "wood"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.two",
+            "predicate": [
+              "kinetic-gate:second-element:wood-gate"
+            ],
+            "value": "wood"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.three",
+            "predicate": [
+              "parent:granter:gates-threshold"
+            ],
+            "value": "wood"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.four",
+            "predicate": [
+              "parent:granter:second-gates-threshold"
+            ],
+            "value": "wood"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.five",
+            "predicate": [
+              "parent:granter:third-gates-threshold"
+            ],
+            "value": "wood"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.six",
+            "predicate": [
+              "parent:granter:fourth-gates-threshold"
+            ],
+            "value": "wood"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "junction:wood:skill"
+            ],
+            "preselectChoices": {
+              "terrain": "forest"
+            },
+            "reevaluateOnUpdate": true,
+            "uuid": "feat:terrain-expertise"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.survival.rank",
+            "predicate": [
+              "junction:wood:skill"
+            ],
+            "value": 1
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "junction:wood:skill",
+              "self:effect:kinetic-aura"
+            ],
+            "selector": "survival",
+            "type": "status",
+            "value": "ternary(gte(@actor.level,17), 3, ternary(gte(@actor.level,10), 2, 1))"
+          },
+          {
+            "key": "Resistance",
+            "predicate": [
+              "junction:wood:resistance",
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "poison",
+              "wood"
+            ],
+            "value": "@actor.level"
+          },
+          {
+            "exceptions": [
+              {
+                "definition": [
+                  "item:type:effect",
+                  "item:origin:signature:{actor|signature}"
+                ],
+                "label": "PF2E.IWR.Custom.OwnEffects"
+              }
+            ],
+            "key": "Immunity",
+            "predicate": [
+              "junction:wood:resistance",
+              {
+                "gte": [
+                  "self:level",
+                  17
+                ]
+              },
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "poison",
+              "wood"
+            ]
+          },
+          {
+            "key": "Note",
+            "outcome": [
+              "criticalSuccess"
+            ],
+            "predicate": [
+              "junction:wood:critical",
+              "item:trait:wood"
+            ],
+            "selector": "elemental-blast-damage",
+            "text": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Wood",
+            "title": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Label"
+          },
+          {
+            "key": "Note",
+            "predicate": [
+              {
+                "gte": [
+                  "action:cost",
+                  2
+                ]
+              },
+              "junction:wood:impulse",
+              "self:action:trait:impulse",
+              "self:action:trait:wood"
+            ],
+            "selector": "impulse-attack-roll",
+            "text": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Wood",
+            "title": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Title"
+          },
+          {
+            "itemType": "feat",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              {
+                "gte": [
+                  "item:action:cost",
+                  2
+                ]
+              },
+              "junction:wood:impulse",
+              "item:trait:impulse",
+              "item:trait:wood"
+            ],
+            "property": "description",
+            "value": [
+              {
+                "text": "You gain temporary Hit Points equal to your level that last until the start of your next turn. <a data-ref=\"Compendium.pf2e.feat-effects.Item.rCsmv66TzQhte4Gp\">Effect: Wood Impulse Junction</a>",
+                "title": "Impulse Junction"
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.elementalBlast.wood",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              {
+                "not": "battle-form"
+              }
+            ],
+            "priority": 19,
+            "value": {
+              "damageTypes": [
+                "bludgeoning",
+                "vitality"
+              ],
+              "dieFaces": 8,
+              "element": "wood",
+              "label": "PF2E.SpecificRule.Kineticist.Impulse.ElementalBlast.Label.Wood",
+              "range": 30
+            }
+          },
+          {
+            "effects": [],
+            "key": "Aura",
+            "level": "@actor.level",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              "junction:wood:aura"
+            ],
+            "priority": 99,
+            "radius": "@actor.flags.system.kineticist.auraRadius",
+            "slug": "kinetic-aura",
+            "traits": [
+              "primal"
+            ]
+          }
+        ],
+        "to": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                {
+                  "lte": [
+                    "item:level",
+                    "parent:granter:level"
+                  ]
+                },
+                "item:trait:impulse",
+                "item:trait:wood",
+                {
+                  "not": "item:trait:composite"
+                }
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseOne",
+            "key": "ChoiceSet",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseOne}"
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:level:1",
+                "item:trait:impulse",
+                "item:trait:wood"
+              ],
+              "itemType": "feat"
+            },
+            "flag": "impulseTwo",
+            "key": "ChoiceSet",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:wood-gate"
+            ],
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:wood-gate"
+            ],
+            "uuid": "{item|flags.system.rulesSelections.impulseTwo}"
+          },
+          {
+            "key": "RollOption",
+            "option": "kinetic-gate:wood",
+            "priority": 10
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.kineticist.elements",
+            "value": {
+              "label": "PF2E.TraitWood",
+              "value": "wood"
+            }
+          },
+          {
+            "key": "RollOption",
+            "option": "junction:wood:impulse",
+            "predicate": [
+              "kinetic-gate:initial:single-gate",
+              "kinetic-gate:first-element:wood-gate"
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.one",
+            "predicate": [
+              "kinetic-gate:first-element:wood-gate"
+            ],
+            "value": "wood"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.two",
+            "predicate": [
+              "kinetic-gate:second-element:wood-gate"
+            ],
+            "value": "wood"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.three",
+            "predicate": [
+              "parent:granter:gates-threshold"
+            ],
+            "value": "wood"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.four",
+            "predicate": [
+              "parent:granter:second-gates-threshold"
+            ],
+            "value": "wood"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.five",
+            "predicate": [
+              "parent:granter:third-gates-threshold"
+            ],
+            "value": "wood"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.gate.six",
+            "predicate": [
+              "parent:granter:fourth-gates-threshold"
+            ],
+            "value": "wood"
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "junction:wood:skill",
+              "self:effect:kinetic-aura"
+            ],
+            "selector": "survival",
+            "type": "status",
+            "value": "ternary(gte(@actor.level,17), 3, ternary(gte(@actor.level,10), 2, 1))"
+          },
+          {
+            "key": "Resistance",
+            "predicate": [
+              "junction:wood:resistance",
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "poison",
+              "wood"
+            ],
+            "value": "@actor.level"
+          },
+          {
+            "exceptions": [
+              {
+                "definition": [
+                  "item:type:effect",
+                  "item:origin:signature:{actor|signature}"
+                ],
+                "label": "PF2E.IWR.Custom.OwnEffects"
+              }
+            ],
+            "key": "Immunity",
+            "predicate": [
+              "junction:wood:resistance",
+              {
+                "gte": [
+                  "self:level",
+                  17
+                ]
+              },
+              "self:effect:kinetic-aura"
+            ],
+            "type": [
+              "poison",
+              "wood"
+            ]
+          },
+          {
+            "key": "Note",
+            "outcome": [
+              "criticalSuccess"
+            ],
+            "predicate": [
+              "junction:wood:critical",
+              "item:trait:wood"
+            ],
+            "selector": "elemental-blast-damage",
+            "text": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Wood",
+            "title": "PF2E.SpecificRule.Kineticist.Impulse.CriticalBlast.Label"
+          },
+          {
+            "key": "Note",
+            "predicate": [
+              {
+                "gte": [
+                  "action:cost",
+                  2
+                ]
+              },
+              "junction:wood:impulse",
+              "self:action:trait:impulse",
+              "self:action:trait:wood"
+            ],
+            "selector": "impulse-attack-roll",
+            "text": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Wood",
+            "title": "PF2E.SpecificRule.Kineticist.Impulse.ImpulseJunction.Title"
+          },
+          {
+            "itemType": "feat",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              {
+                "gte": [
+                  "item:action:cost",
+                  2
+                ]
+              },
+              "junction:wood:impulse",
+              "item:trait:impulse",
+              "item:trait:wood"
+            ],
+            "property": "description",
+            "value": [
+              {
+                "text": "You gain temporary Hit Points equal to your level that last until the start of your next turn. <a data-ref=\"Compendium.pf2e.feat-effects.Item.rCsmv66TzQhte4Gp\">Effect: Wood Impulse Junction</a>",
+                "title": "Impulse Junction"
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.kineticist.elementalBlast.wood",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              {
+                "not": "battle-form"
+              }
+            ],
+            "priority": 19,
+            "value": {
+              "damageTypes": [
+                "bludgeoning",
+                "vitality"
+              ],
+              "dieFaces": 8,
+              "element": "wood",
+              "label": "PF2E.SpecificRule.Kineticist.Impulse.ElementalBlast.Label.Wood",
+              "range": 30
+            }
+          },
+          {
+            "effects": [],
+            "key": "Aura",
+            "level": "@actor.level",
+            "predicate": [
+              "self:effect:kinetic-aura",
+              "junction:wood:aura"
+            ],
+            "priority": 99,
+            "radius": "@actor.flags.system.kineticist.auraRadius",
+            "slug": "kinetic-aura",
+            "traits": [
+              "primal"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:gate-junction",
+    "license": "OGL",
+    "remaster": true,
+    "title": "Pathfinder Rage of Elements",
+    "source": "Pathfinder Rage of Elements, Kineticist, Gate Junction: \"A skill junction makes you trained in the listed skill and grants you the listed skill feat. If you were already trained in the listed skill, you instead become trained in a skill of your choice\"",
+    "reason": "Foundry gives the skill and feat from the gates, and has no choice of the other skill.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "adjustName": false,
+            "choices": "flags.system.kineticist.elements",
+            "flag": "element",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.ExpandElement"
+          },
+          {
+            "choices": [
+              {
+                "label": "PF2E.SpecificRule.Kineticist.KineticGate.Junction.Aura",
+                "predicate": [
+                  {
+                    "not": "junction:{item|flags.system.rulesSelections.element}:aura"
+                  }
+                ],
+                "value": "aura"
+              },
+              {
+                "label": "PF2E.SpecificRule.Kineticist.KineticGate.Junction.CriticalBlast",
+                "predicate": [
+                  {
+                    "not": "junction:{item|flags.system.rulesSelections.element}:critical"
+                  }
+                ],
+                "value": "critical"
+              },
+              {
+                "label": "PF2E.SpecificRule.Kineticist.KineticGate.Junction.ElementalResistance",
+                "predicate": [
+                  {
+                    "not": "junction:{item|flags.system.rulesSelections.element}:resistance"
+                  }
+                ],
+                "value": "resistance"
+              },
+              {
+                "label": "PF2E.SpecificRule.Kineticist.KineticGate.Junction.Impulse",
+                "predicate": [
+                  {
+                    "not": "junction:{item|flags.system.rulesSelections.element}:impulse"
+                  }
+                ],
+                "value": "impulse"
+              },
+              {
+                "label": "PF2E.SpecificRule.Kineticist.KineticGate.Junction.Skill",
+                "predicate": [
+                  {
+                    "not": "junction:{item|flags.system.rulesSelections.element}:skill"
+                  }
+                ],
+                "value": "skill"
+              }
+            ],
+            "flag": "junction",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Junction"
+          },
+          {
+            "key": "RollOption",
+            "option": "junction:{item|flags.system.rulesSelections.element}:{item|flags.system.rulesSelections.junction}",
+            "priority": 39
+          }
+        ],
+        "to": [
+          {
+            "adjustName": false,
+            "choices": "flags.system.kineticist.elements",
+            "flag": "element",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.ExpandElement"
+          },
+          {
+            "choices": [
+              {
+                "label": "PF2E.SpecificRule.Kineticist.KineticGate.Junction.Aura",
+                "predicate": [
+                  {
+                    "not": "junction:{item|flags.system.rulesSelections.element}:aura"
+                  }
+                ],
+                "value": "aura"
+              },
+              {
+                "label": "PF2E.SpecificRule.Kineticist.KineticGate.Junction.CriticalBlast",
+                "predicate": [
+                  {
+                    "not": "junction:{item|flags.system.rulesSelections.element}:critical"
+                  }
+                ],
+                "value": "critical"
+              },
+              {
+                "label": "PF2E.SpecificRule.Kineticist.KineticGate.Junction.ElementalResistance",
+                "predicate": [
+                  {
+                    "not": "junction:{item|flags.system.rulesSelections.element}:resistance"
+                  }
+                ],
+                "value": "resistance"
+              },
+              {
+                "label": "PF2E.SpecificRule.Kineticist.KineticGate.Junction.Impulse",
+                "predicate": [
+                  {
+                    "not": "junction:{item|flags.system.rulesSelections.element}:impulse"
+                  }
+                ],
+                "value": "impulse"
+              },
+              {
+                "label": "PF2E.SpecificRule.Kineticist.KineticGate.Junction.Skill",
+                "predicate": [
+                  {
+                    "not": "junction:{item|flags.system.rulesSelections.element}:skill"
+                  }
+                ],
+                "value": "skill"
+              }
+            ],
+            "flag": "junction",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Junction"
+          },
+          {
+            "key": "RollOption",
+            "option": "junction:{item|flags.system.rulesSelections.element}:{item|flags.system.rulesSelections.junction}",
+            "priority": 39
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "junction:air:skill"
+            ],
+            "reevaluateOnUpdate": true,
+            "uuid": "feat:experienced-smuggler"
+          },
+          {
+            "key": "ChoiceSet",
+            "adjustName": false,
+            "flag": "airSkill",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "predicate": [
+              "own:element:air",
+              "own:junction:skill",
+              {
+                "gte": [
+                  "elsewhere:skill:stealth:rank",
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.airSkill}.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.stealth.rank",
+            "predicate": [
+              "junction:air:skill"
+            ],
+            "value": 1
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "junction:earth:skill"
+            ],
+            "reevaluateOnUpdate": true,
+            "uuid": "feat:hefty-hauler"
+          },
+          {
+            "key": "ChoiceSet",
+            "adjustName": false,
+            "flag": "earthSkill",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "predicate": [
+              "own:element:earth",
+              "own:junction:skill",
+              {
+                "gte": [
+                  "elsewhere:skill:athletics:rank",
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.earthSkill}.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.athletics.rank",
+            "predicate": [
+              "junction:earth:skill"
+            ],
+            "value": 1
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "junction:fire:skill"
+            ],
+            "reevaluateOnUpdate": true,
+            "uuid": "feat:intimidating-glare"
+          },
+          {
+            "key": "ChoiceSet",
+            "adjustName": false,
+            "flag": "fireSkill",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "predicate": [
+              "own:element:fire",
+              "own:junction:skill",
+              {
+                "gte": [
+                  "elsewhere:skill:intimidation:rank",
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.fireSkill}.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.intimidation.rank",
+            "predicate": [
+              "junction:fire:skill"
+            ],
+            "value": 1
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "junction:metal:skill"
+            ],
+            "reevaluateOnUpdate": true,
+            "uuid": "feat:quick-repair"
+          },
+          {
+            "key": "ChoiceSet",
+            "adjustName": false,
+            "flag": "metalSkill",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "predicate": [
+              "own:element:metal",
+              "own:junction:skill",
+              {
+                "gte": [
+                  "elsewhere:skill:crafting:rank",
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.metalSkill}.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.crafting.rank",
+            "predicate": [
+              "junction:metal:skill"
+            ],
+            "value": 1
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "junction:water:skill"
+            ],
+            "reevaluateOnUpdate": true,
+            "uuid": "feat:underwater-marauder"
+          },
+          {
+            "key": "ChoiceSet",
+            "adjustName": false,
+            "flag": "waterSkill",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "predicate": [
+              "own:element:water",
+              "own:junction:skill",
+              {
+                "gte": [
+                  "elsewhere:skill:athletics:rank",
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.waterSkill}.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.athletics.rank",
+            "predicate": [
+              "junction:water:skill"
+            ],
+            "value": 1
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "predicate": [
+              "junction:wood:skill"
+            ],
+            "preselectChoices": {
+              "terrain": "forest"
+            },
+            "reevaluateOnUpdate": true,
+            "uuid": "feat:terrain-expertise"
+          },
+          {
+            "key": "ChoiceSet",
+            "adjustName": false,
+            "flag": "woodSkill",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "predicate": [
+              "own:element:wood",
+              "own:junction:skill",
+              {
+                "gte": [
+                  "elsewhere:skill:survival:rank",
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.woodSkill}.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.survival.rank",
+            "predicate": [
+              "junction:wood:skill"
+            ],
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "action:elemental-blast",
+    "license": "OGL",
+    "remaster": true,
+    "title": "Pathfinder Rage of Elements",
+    "source": "Pathfinder Rage of Elements, Elemental Blast: \"If you make a 2-action Elemental Blast, you gain a status bonus to the damage roll equal to your Constitution modifier\"",
+    "reason": "Foundry's label is a localisation key the bundle doesn't have, so the line reads as the action's name.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "alwaysActive": true,
+            "domain": "elemental-blast",
+            "key": "RollOption",
+            "option": "action-cost",
+            "predicate": [
+              "self:effect:kinetic-aura"
+            ],
+            "priority": 49,
+            "suboptions": [
+              {
+                "label": "PF2E.SpecificRule.Kineticist.Impulse.ElementalBlast.OneAction",
+                "value": "1"
+              },
+              {
+                "label": "PF2E.SpecificRule.Kineticist.Impulse.ElementalBlast.TwoActions",
+                "value": "2"
+              }
+            ],
+            "toggleable": true
+          },
+          {
+            "key": "FlatModifier",
+            "label": "PF2E.SpecificRule.Kineticist.Impulse.ElementalBlast.TwoActionBonus",
+            "predicate": [
+              "self:action:slug:elemental-blast",
+              "self:action:cost:2"
+            ],
+            "selector": "elemental-blast-damage",
+            "slug": "two-action-elemental-blast",
+            "type": "status",
+            "value": "@actor.abilities.con.mod"
+          },
+          {
+            "ability": "str",
+            "key": "FlatModifier",
+            "predicate": [
+              "self:action:slug:elemental-blast",
+              "item:melee"
+            ],
+            "selector": "elemental-blast-damage",
+            "slug": "melee-elemental-blast",
+            "type": "ability"
+          },
+          {
+            "key": "DamageAlteration",
+            "mode": "override",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "property": "dice-number",
+            "selectors": [
+              "elemental-blast-damage"
+            ],
+            "slug": "base",
+            "value": "max(1 + floor((@actor.level - 1) / 4), 1)"
+          }
+        ],
+        "to": [
+          {
+            "alwaysActive": true,
+            "domain": "elemental-blast",
+            "key": "RollOption",
+            "option": "action-cost",
+            "predicate": [
+              "self:effect:kinetic-aura"
+            ],
+            "priority": 49,
+            "suboptions": [
+              {
+                "label": "PF2E.SpecificRule.Kineticist.Impulse.ElementalBlast.OneAction",
+                "value": "1"
+              },
+              {
+                "label": "PF2E.SpecificRule.Kineticist.Impulse.ElementalBlast.TwoActions",
+                "value": "2"
+              }
+            ],
+            "toggleable": true
+          },
+          {
+            "key": "FlatModifier",
+            "label": "Two-action Elemental Blast",
+            "predicate": [
+              "self:action:slug:elemental-blast",
+              "self:action:cost:2"
+            ],
+            "selector": "elemental-blast-damage",
+            "slug": "two-action-elemental-blast",
+            "type": "status",
+            "value": "@actor.abilities.con.mod"
+          },
+          {
+            "ability": "str",
+            "key": "FlatModifier",
+            "predicate": [
+              "self:action:slug:elemental-blast",
+              "item:melee"
+            ],
+            "selector": "elemental-blast-damage",
+            "slug": "melee-elemental-blast",
+            "type": "ability"
+          },
+          {
+            "key": "DamageAlteration",
+            "mode": "override",
+            "predicate": [
+              "class:kineticist"
+            ],
+            "property": "dice-number",
+            "selectors": [
+              "elemental-blast-damage"
+            ],
+            "slug": "base",
+            "value": "max(1 + floor((@actor.level - 1) / 4), 1)"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:elemental-overlap",
+    "license": "OGL",
+    "remaster": true,
+    "title": "Pathfinder Rage of Elements",
+    "source": "Pathfinder Rage of Elements, Elemental Overlap: \"Gain a composite impulse feat that includes your kinetic element ... The feat's level must be lower than the level at which you selected Elemental Overlap\"",
+    "reason": "Foundry has no choice of the feat.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [],
+        "to": [
+          {
+            "key": "ChoiceSet",
+            "adjustName": false,
+            "flag": "overlap",
+            "prompt": "PF2E.SpecificRule.Kineticist.KineticGate.Prompt.Impulse",
+            "choices": {
+              "itemType": "feat",
+              "filter": [
+                "item:trait:impulse",
+                "item:trait:composite",
+                {
+                  "lt": [
+                    "item:level",
+                    "parent:granter:level"
+                  ]
+                },
+                {
+                  "or": [
+                    "item:trait:{actor|flags.system.kineticist.gate.one}",
+                    "item:trait:{actor|flags.system.kineticist.gate.two}"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "key": "GrantItem",
+            "allowDuplicate": false,
+            "uuid": "{item|flags.system.rulesSelections.overlap}"
+          }
+        ]
+      }
+    ]
+  }
+]

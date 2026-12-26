@@ -57,9 +57,9 @@ test('other speeds are stats of their own, from the land Speed where they say so
 })
 
 test('a predicate that depends on play is listed as situational, never applied', async () => {
-  const s = having(await fighter(), ['feat:arcane-propulsion'])
+  const s = having(await fighter(), ['feat:swamp-gas-form'])
   assert.equal(stat(s, 'speed:fly'), undefined)
-  assert.ok(sheet(s).situational.some((x) => x.from === 'Arcane Propulsion'))
+  assert.ok(sheet(s).situational.some((x) => x.from === 'Swamp Gas Form'))
 })
 
 test('resistances keep the highest of a type and follow the level', async () => {

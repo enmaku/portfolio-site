@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-kineticist",
+  "license": "OGL",
+  "remaster": true,
+  "title": "Pathfinder Rage of Elements",
+  "source": "Advanced Element Control: \"You gain one kineticist feat. For the purpose of meeting its prerequisites, your kineticist level is equal to half your level\"",
+  "name": "Feat slots: kineticist",
+  "rows": [
+    {
+      "from": "feat:advanced-element-control",
+      "trait": "kineticist",
+      "label": "Advanced Element Control feat",
+      "maxLevel": "half"
+    }
+  ]
+}

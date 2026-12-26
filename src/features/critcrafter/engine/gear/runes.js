@@ -1,6 +1,7 @@
 // Runes: what an item carries, how many property runes it has room for, which of them work, what they add and what they cost.
 // An item stores `runes: { potency, striking | resilient, reinforcing, property: [ref] }`; a runestone holds one rune as property[0].
 // Levels, prices, rarity and usage are read from the rules bundle. The effects aren't structured there: they are written out below.
+import { abpAt } from '../abp.js'
 import { isSpecific, traitValue, hasTrait } from './items.js'
 import { costOf } from './value.js'
 
@@ -31,6 +32,8 @@ const PROPERTY = {
   'energy-resistant': { resist: 5 }, 'energy-resistant-greater': { resist: 10 },
   shadow: { skill: ['stealth', 1] }, 'shadow-greater': { skill: ['stealth', 2] }, 'shadow-major': { skill: ['stealth', 3] },
   slick: { escape: 1 }, 'slick-greater': { escape: 2 }, 'slick-major': { escape: 3 },
+  // Its own entry (GM Core): takes the place of two property runes. The shield repair and activations are play.
+  'forgefathers-seal': { resist: 40, type: 'fire', noPenalties: true, ac: 1, takes: 2 },
   antimagic: { saves: '+1 status bonus to saves against magical effects (Antimagic rune)' },
   fortification: { heavier: 1 }, 'fortification-greater': { heavier: 1 },
 }
@@ -43,6 +46,8 @@ export function gradeProblem(g, rune) {
   return rune.system.level.value > GRADE_CAP[grade] ? `${sentence(grade)}-grade material holds runes up to level ${GRADE_CAP[grade]}` : ''
 }
 
+/** Worn, but etched and counted like a melee weapon (GM Core, "Handwraps of Mighty Blows"). */
+export const isHandwraps = (entry) => !!entry?.system.traits?.otherTags?.includes('handwraps-of-mighty-blows')
 const slug = (id) => id.slice(id.indexOf(':') + 1)
 /** "flaming" for "equipment:flaming-greater": the rune a copy is of. */
 const baseOf = (id) => slug(id).replace(/-(greater|major)$/, '')
@@ -69,6 +74,7 @@ export function runeRef(book, id, selections) {
 /** 'weapon' | 'armor' | 'shield' | 'stone', what of an item takes runes, or null. */
 export function hostOf(g) {
   if (g.id === RUNESTONE) return 'stone'
+  if (isHandwraps(g.entry)) return 'weapon'
   return g.entry && ['weapon', 'armor', 'shield'].includes(g.kind) ? g.kind : null
 }
 
@@ -82,6 +88,8 @@ export const isFundamental = (id) => Object.values(FUNDAMENTAL).some((slots) => 
 
 // The book's usage line of a rune: why it can't go on this item, or ''.
 export function usageProblem(entry, rune) {
+  // Handwraps take any weapon rune: it works on the attacks it suits.
+  if (isHandwraps(entry)) return ''
   const usage = rune.system.usage?.value || ''
   const { system: s } = entry
   const type = s.damage?.damageType
@@ -96,13 +104,16 @@ export function usageProblem(entry, rune) {
   return ''
 }
 
-// The automatic bonus at a level: the level each step is reached (GM Core p. 83).
-const ABP = { weapon: [2, 10, 16], armor: [5, 11, 18] }
-export const abpPotency = (kind, level) => ABP[kind]?.filter((l) => l <= level).length || 0
+/** What automatic bonus progression gives in place of an item's fundamental runes; a shield's reinforcing rune stays. */
+function automatic(host, level) {
+  const { attack, dice, defense, save } = abpAt(level)
+  const [weapon, armor] = [host === 'weapon', host === 'armor']
+  return { potency: weapon ? attack : armor ? defense : 0, striking: weapon ? dice - 1 : 0, resilient: armor ? save : 0 }
+}
 
 // A specific item's own runes, as the pf2e data names them ("greaterFrost").
 function builtIn(g, book) {
-  const own = (isSpecific(g.entry) && g.entry.system.runes) || {}
+  const own = ((isSpecific(g.entry) || isHandwraps(g.entry)) && g.entry.system.runes) || {}
   const property = (Array.isArray(own.property) ? own.property : []).filter((p) => typeof p === 'string').flatMap((p) => {
     const [, tier, rest] = p.match(/^(greater|major)?(.*)$/)
     const id = `equipment:${rest.replace(/^./, (c) => c.toLowerCase()).replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}${tier ? `-${tier}` : ''}`
@@ -115,8 +126,8 @@ const FIELDS = ['potency', 'striking', 'resilient', 'reinforcing']
 
 /**
  * The runes on an item of `gearOf`, or null for one that takes none.
- * `potency` … `reinforcing` are what is etched, a specific item's own included; `counts` is what of them the numbers read (nothing but
- * reinforcing under automatic bonus progression). `property` is the stored list, then a specific item's own, each with its status:
+ * `potency` … `reinforcing` are what is etched, a specific item's own included; `counts` is what the numbers read of them (under
+ * automatic bonus progression, the rule's own values and the etched reinforcing). `property` is the stored list, then a specific item's own, each with its status:
  * 'active', 'dormant' (past the slots) or 'outranked' (`by` another copy).
  * @param {{ abp: boolean, level: number, capacity?: string|null }} ctx `capacity`: the uid of the item Rune Capacity applies to
  */
@@ -126,18 +137,20 @@ export function runesOn(g, book, ctx) {
   const stored = g.runes || {}
   const own = host === 'stone' ? builtIn({ entry: null }, book) : builtIn(g, book)
   const etched = Object.fromEntries(FIELDS.map((k) => [k, Math.max(stored[k] || 0, own[k])]))
-  const counts = ctx.abp ? { potency: 0, striking: 0, resilient: 0, reinforcing: etched.reinforcing } : etched
+  const counts = ctx.abp ? { ...automatic(host, ctx.level), reinforcing: etched.reinforcing } : etched
   let slots = 0
   if (host === 'weapon' || host === 'armor') {
-    const potency = ctx.abp ? abpPotency(host, ctx.level) : etched.potency
+    const { potency } = counts
     const orichalcum = /orichalcum/.test(g.material?.material?.id || '')
     // GM Core p. 224; #707: orichalcum and Rune Capacity add one each, at every potency, to four at most.
     slots = Math.min(4, potency + (orichalcum ? 1 : 0) + (ctx.capacity === g.uid ? 1 : 0))
   }
   const list = (stored.property || []).map((ref, index) => ({ ref, index }))
-  const property = [...list, ...own.property.map((ref) => ({ ref, index: null }))].map(({ ref, index }) => ({
-    ref, index, name: runeName(ref), entry: (ref.id && book.get(ref.id)) || null, status: index === null || index < slots ? 'active' : 'dormant',
-  }))
+  let taken = 0
+  const property = [...list, ...own.property.map((ref) => ({ ref, index: null }))].map(({ ref, index }) => {
+    if (index !== null) taken += effectOf(ref.id || '').takes || 1
+    return { ref, index, name: runeName(ref), entry: (ref.id && book.get(ref.id)) || null, status: index === null || taken <= slots ? 'active' : 'dormant' }
+  })
   if (host !== 'stone') outrank(property)
   // GM Core p. 224: armor with runes is invested, and gives what is magic about it only when it is.
   return { host, inert: host === 'armor' && !g.invested, ...etched, counts, own, slots: host === 'stone' ? 0 : slots, property }
@@ -171,7 +184,8 @@ export function runeLines(g, book, ctx) {
   const held = runes.host === 'stone'
   const lines = []
   for (const [slot, ids] of Object.entries(FUNDAMENTAL[runes.host] || {})) {
-    const value = runes.counts[slot]
+    // Set aside under automatic bonus progression, so not part of the value.
+    const value = ctx.abp && slot !== 'reinforcing' ? 0 : runes.counts[slot]
     if (!value || value <= runes.own[slot]) continue
     const full = priced(book.get(ids[value]))
     lines.push(runes.own[slot] ? { ...full, cp: full.cp - costOf(book.get(ids[runes.own[slot]])) } : full)

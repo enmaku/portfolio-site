@@ -1,0 +1,10 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The Advanced Element Control slot and the repeat levels of Improved Elemental Blast work in the plan.",
+    "ids": [
+      "table:feat-slots-kineticist",
+      "table:take-levels-kineticist"
+    ]
+  }
+]

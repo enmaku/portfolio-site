@@ -1,7 +1,7 @@
 // Innate spells from heritages and ancestry feats: rank, tradition and uses as each entry prints them (#761).
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { open, choose, having, HUMAN_FIGHTER } from './testing.js'
+import { open, choose, having, HUMAN_FIGHTER, withoutSkill } from './testing.js'
 
 const spells = async (ids, { level = 1, setup } = {}) => {
   const session = await open()
@@ -48,4 +48,56 @@ test('wellspring gnome and makari lizardfolk change the tradition of their ances
   const { view } = having(session, ['feat:first-world-adept'])
   assert.deepEqual(view.sheet.innate.filter((s) => s.spell !== null && s.from === 'First World Adept').map((s) => s.tradition), ['divine', 'divine'])
   assert.deepEqual((await spells(['heritage:makari-lizardfolk', 'feat:ancestral-form'])).map((s) => s.tradition), ['divine'])
+})
+
+test('an innate spell has the attack and DC of Charisma, trained or the better spellcasting proficiency', async () => {
+  const session = await open()
+  choose(session, { ...HUMAN_FIGHTER })
+  const fighter = having(session, ['feat:bark-and-tendril'])
+  assert.deepEqual([fighter.view.sheet.stats['spell-dc:innate:primal'].value, fighter.view.sheet.stats['spell-attack:innate:primal'].value], [13, 3])
+  const wizard = await open()
+  const rest = withoutSkill(HUMAN_FIGHTER)
+  choose(wizard, { ...rest, class: 'Wizard' })
+  assert.equal(having(wizard, ['feat:bark-and-tendril'], { level: 7, setup: (c) => ({ ...c, level: 7 }) }).view.sheet.stats['spell-dc:innate:primal'].rank, 2)
+})
+
+test('uses are table state; a pool is shared, and each fan feat adds its own use to the tengu’s', async () => {
+  const session = await open()
+  choose(session, { ...HUMAN_FIGHTER })
+  const rows = (ids) => having(session, ids).view.sheet.innate
+  assert.deepEqual([...new Set(rows(['feat:trickster-tengu']).map((r) => `${r.key} ${r.max}`))], ['pool:trickster-tengu 1'])
+  assert.deepEqual([...new Set(rows(['feat:tengu-feather-fan', 'feat:wind-gods-fan']).map((r) => `${r.key} ${r.max}`))], ['pool:tengu-fan 2'])
+})
+
+test('a week’s use comes back on an extended rest, a day’s after a night', async () => {
+  const session = await open()
+  choose(session, { ...HUMAN_FIGHTER, ancestry: 'Elf', heritage: 'Ancient Elf', 'ancestry-1': 'Otherworldly Magic' })
+  session.apply({ type: 'choose', slot: 'class-1', value: 'feat:boneyards-call' })
+  const row = () => session.view.sheet.innate.find((r) => r.per === 'week')
+  session.apply({ type: 'useInnate', key: row().key, used: 1 })
+  session.apply({ type: 'rest', kind: '24h' })
+  assert.equal(row().used, 1)
+  session.apply({ type: 'rest', kind: 'extended' })
+  assert.equal(row().used, 0)
+})
+
+test('Arcane Sense is cast at a rank that follows Arcana, and a Blessed background gives Guidance', async () => {
+  assert.deepEqual(await spells(['feat:arcane-sense']), [{ spell: 'detect-magic', rank: 1, tradition: 'arcane', uses: null, per: null }])
+  assert.deepEqual((await spells(['background:blessed'])).map((s) => [s.spell, s.tradition]), [['guidance', 'divine']])
+})
+
+test('Adapted Cantrip’s pick joins the class’s spells, not the innate ones', async () => {
+  const session = await open()
+  const rest = withoutSkill(HUMAN_FIGHTER)
+  choose(session, { ...rest, class: 'Wizard' })
+  session.apply({ type: 'choose', slot: 'class-2', value: 'feat:adapted-cantrip' })
+  session.apply({ type: 'setLevel', level: 2 })
+  choose(session, { 'class-2#adaptedCantripTradition': 'divine' })
+  const step = session.view.plan.find((s) => s.id.startsWith('class-2#') && s.id !== 'class-2#adaptedCantripTradition')
+  choose(session, { [step.id]: 'Guidance' })
+  const [wizard] = session.view.casting
+  assert.ok(wizard.spellbook.some((r) => r.name === 'Guidance'))
+  session.apply({ type: 'setCantrip', source: wizard.key, spell: 'spell:guidance' })
+  assert.ok(!session.view.casting[0].issues.some((t) => t.includes('Guidance')))
+  assert.equal(session.view.sheet.stats['spell-dc:innate:divine'], undefined)
 })

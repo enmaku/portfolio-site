@@ -2,6 +2,7 @@
 // definitions { key, label, base, selectors, options?, moment?, attribute?, rank?, min? }: `base` are the lines the rules always give,
 // `selectors` the names rule elements know it by,
 // `moment` the lines that hold only in some situation, `numbers` and `lookup` what predicates and formulas ask besides the character. To add one: write its file, add it here.
+import blasts, { blastsOf } from './blasts.js'
 import armorClass from './armorClass.js'
 import bulk from './bulk.js'
 import classDc from './classDc.js'
@@ -13,7 +14,7 @@ import speed from './speed.js'
 import spellcasting from './spellcasting.js'
 import speeds from './speeds.js'
 import statistics from './statistics.js'
-import strikes from './strikes.js'
+import strikes, { FIST } from './strikes.js'
 import { adjusted, modifiersFor } from '../modifiers.js'
 import { omit } from '../../omit.js'
 import { altered } from '../alter.js'
@@ -21,17 +22,21 @@ import { stack, total } from '../stack.js'
 import { proficiency } from '../proficiency.js'
 import { armorInUse, shieldInUse } from '../../gear/armor.js'
 import { runesOn } from '../../gear/runes.js'
+import { shareRunes } from '../../gear/sharedRunes.js'
 import { conditionLines } from '../../conditions/index.js'
 
-const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, bulk, spellcasting]
+const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, blasts, bulk, spellcasting]
 
 /** What an alteration may ask about the thing carried: whether it is in use, in how many hands, and for a weapon whether it is a melee one. */
 const carried = (g) => [...(g.held > 0 || g.worn ? ['item:equipped'] : []), ...(g.held > 0 ? [`item:hands-held:${g.held}`] : []), ...(g.entry.foundry?.type === 'weapon' && !g.entry.system.range ? ['item:melee'] : [])]
 
-/** What the Strikes and the armor are worked out from: the items as altered, then the unarmed attacks entries give. */
+/** What the Strikes and the armor are worked out from: the items as altered, then the unarmed attacks entries give and the Elemental Blasts. */
 export const gearAt = (build, actor) => {
   const ctx = runeContext(build, actor.level)
-  return [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry, carried(g)), etched: working(runesOn(g, build.book, ctx)) } : g)), ...[...(actor.strikes?.values() || [])].map((g) => ({ ...g, entry: altered(actor, build.book, g.entry, carried(g)) }))]
+  const read = (g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry, carried(g)) } : g)
+  const granted = actor.strikes || new Map()
+  const unarmed = [...granted.values(), ...(granted.has(FIST.uid) ? [] : [FIST])].map(read)
+  return [...shareRunes(build.gear.map((g) => (g.entry ? { ...read(g), etched: working(runesOn(g, build.book, ctx)) } : g)), unarmed), ...(actor.naturalArmor ? [actor.naturalArmor] : []), ...blastsOf(actor)]
 }
 
 const INNOVATIONS = { 'classFeature:weapon-innovation': 'weaponInnovation', 'classFeature:armor-innovation': 'armorInnovation' }
