@@ -2,7 +2,6 @@ ancestry:yaksha
 feat:abjure-the-false-kin
 feat:adamantine-mantra
 feat:ash-piercing-gaze
-feat:avowed-insight
 feat:bamboo-and-silt-repose
 feat:colugos-traversal
 feat:fiend-trampling-stature
