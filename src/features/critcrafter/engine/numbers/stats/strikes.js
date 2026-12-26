@@ -1,0 +1,91 @@
+// A Strike with every weapon the character carries: the attack is stat "strike:<item uid>", the damage "strike-damage:<item uid>", whose
+// value is the flat part and whose `damage` holds the dice. Numbers from Player Core, "Attack Rolls", "Damage Rolls" and "Weapon Traits".
+// Runes (#735): potency is an item line beside `itemBonus`, striking raises `dice`. Fists and other unarmed attacks aren't items: not here yet.
+import { itemRank } from '../itemRank.js'
+import { shownName } from '../../gear/inventory.js'
+import { hasTrait, isThrown, traitValue } from '../../gear/items.js'
+import { damageText } from '../../text/damage.js'
+
+const attackKey = (uid) => `strike:${uid}`
+const damageKey = (uid) => `strike-damage:${uid}`
+
+export default function strikes({ build, actor, attribute, proficiency }) {
+  return build.gear.filter((g) => g.kind === 'weapon' && g.carried).flatMap((g) => {
+    const w = weaponOf(g, actor, build.book)
+    return [attackOf(w, attribute, proficiency), damageOf(w, attribute)]
+  })
+}
+
+/** The rows of the Strikes list: { uid, name, melee, map, attack, damage, text } with the two stat keys; a weapon that deals no damage has `damage: null`. */
+export function strikesOf(gear, stats) {
+  return gear.filter((g) => stats[attackKey(g.uid)]).map((g) => {
+    const dealt = stats[damageKey(g.uid)]
+    const map = hasTrait(g.entry, 'agile') ? [-4, -8] : [-5, -10]
+    return { uid: g.uid, name: shownName(g), melee: !g.entry.system.range, map, attack: attackKey(g.uid), damage: dealt ? dealt.key : null, text: dealt ? damageText({ ...dealt.damage, bonus: dealt.value }) : '' }
+  })
+}
+
+function weaponOf(g, actor, book) {
+  const { entry } = g
+  const { damage, range, splashDamage, group, baseItem, category, level } = entry.system
+  const melee = !range
+  const { rank, from } = itemRank(actor, book, entry)
+  const inHands = g.held || g.grip
+  const twoHand = inHands === 2 ? traitValue(entry, 'two-hand') : null
+  const faces = Number((twoHand || damage.die || '').slice(1)) || null
+  const numbers = { 'item:proficiency:rank': rank, 'item:hands-held': inHands, 'item:level': level?.value ?? 0 }
+  const words = { slug: entry.id.split(':')[1], group, base: baseItem, side: melee ? 'melee' : 'ranged', kind: category === 'unarmed' ? 'unarmed' : 'weapon' }
+  return {
+    g, entry, melee, rank, from, words, dice: damage.dice, faces, type: damage.damageType, persistent: damage.persistent, splash: splashDamage?.value || 0,
+    itemBonus: entry.system.bonus?.value || 0, dex: actor.attributes.dex.modifier, str: actor.attributes.str.modifier,
+    options: [...book.itemOptions(entry).set, `item:damage:type:${damage.damageType}`, ...(isThrown(entry) ? ['item:thrown'] : []), ...(hasTrait(entry, 'magical') ? ['item:magical'] : []), ...(g.held ? ['item:equipped'] : [])],
+    numbers: (t) => numbers[t] ?? null,
+    lookup: (path) => actor.lookup(path) ?? { 'weapon.system.damage.dice': damage.dice, 'weapon.level': level?.value ?? 0, 'weapon.system.runes.striking': 0, 'weapon.system.runes.potency': 0 }[path] ?? null,
+  }
+}
+const shared = ({ options, numbers, lookup }) => ({ options, numbers, lookup })
+const moment = (label, value, type) => ({ label, value, type })
+
+function attackOf(w, attribute, proficiency) {
+  const { entry, melee, words: { slug, group, side, kind } } = w
+  const key = !melee || (hasTrait(entry, 'finesse') && w.dex >= w.str) ? 'dex' : 'str'
+  const volley = traitValue(entry, 'volley')
+  return {
+    ...shared(w), key: attackKey(w.g.uid), label: `${shownName(w.g)} attack`, rank: w.rank, attribute: key,
+    selectors: ['attack', 'attack-roll', 'strike-attack-roll', `${side}-strike-attack-roll`, `${side}-attack-roll`, `${group}-group-attack-roll`, `${kind}-attack`, `${kind}-attack-roll`, `${key}-based`, `${slug}-attack`, 'all', 'check'],
+    base: [attribute(key), ...proficiency(w.rank, w.from), w.itemBonus && { label: entry.name, value: w.itemBonus, type: 'item' }],
+    moment: [
+      volley && moment(`Volley (target within ${volley} feet)`, -2, 'untyped'),
+      hasTrait(entry, 'sweep') && moment('Sweep (another target than your last attack this turn)', 1, 'circumstance'),
+      hasTrait(entry, 'backswing') && moment('Backswing (after a miss with it this turn)', 1, 'circumstance'),
+    ],
+  }
+}
+
+function damageOf(w, attribute) {
+  const { entry, melee, words: { slug, group, base, side, kind }, dice, faces, type, splash, persistent } = w
+  if (!dice && !splash && !persistent) return null
+  const half = !melee && hasTrait(entry, 'propulsive') && w.str > 0
+  const str = half ? { ...attribute('str'), label: 'Str (half, propulsive)', value: Math.floor(w.str / 2) }
+    : (melee && !hasTrait(entry, 'splash')) || isThrown(entry) || hasTrait(entry, 'propulsive') ? attribute('str') : null
+  return {
+    ...shared(w), key: damageKey(w.g.uid), label: `${shownName(w.g)} damage`, ...(str ? { attribute: 'str' } : {}),
+    selectors: ['damage', 'strike-damage', 'attack-damage', `${side}-strike-damage`, `${side}-damage`, `${kind}-damage`, `${group}-weapon-group-damage`, `${base}-damage`, `${base}-base-type-damage`, `${slug}-damage`, ...(str ? ['str-damage'] : [])],
+    // A weapon without a die deals its number of dice as plain damage (a blowgun's 1).
+    base: [!faces && dice && { label: entry.name, value: dice, type: 'base' }, str?.value && str],
+    damage: {
+      number: faces ? dice : 0, faces, type,
+      extra: [
+        ...(splash ? [{ number: 0, faces: null, bonus: splash, type, category: 'splash' }] : []),
+        ...(persistent ? [persistent.faces ? { number: persistent.number, faces: persistent.faces, bonus: 0, type: persistent.type, category: 'persistent' } : { number: 0, faces: null, bonus: persistent.number, type: persistent.type, category: 'persistent' }] : []),
+      ],
+    },
+    moment: [
+      hasTrait(entry, 'forceful') && moment('Forceful (second attack this turn)', dice, 'circumstance'),
+      hasTrait(entry, 'forceful') && moment('Forceful (third attack or later this turn)', dice * 2, 'circumstance'),
+      hasTrait(entry, 'twin') && moment('Twin (after an attack with the other one this turn)', dice, 'circumstance'),
+      // One more with a +3 potency rune (#735).
+      hasTrait(entry, 'backstabber') && moment('Backstabber (off-guard target, precision)', 1, 'untyped'),
+    ],
+  }
+}

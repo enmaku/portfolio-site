@@ -39,7 +39,7 @@ import { vRoving } from '../a11y/roving.js'
         <div data-edit><q-input :model-value="it.nick || ''" dense outlined clearable debounce="600" label="Nickname" :placeholder="it.name" :hint="it.nick ? `Shown everywhere in place of ${it.name}` : 'Optional. Shown everywhere in place of the item\'s name.'" class="q-mb-md" @update:model-value="setNick(it, $event)" /></div>
         <q-banner v-if="it.unsupported" dense rounded class="bg-grey-9 text-info q-mb-sm"><template #avatar><q-icon name="extension" /></template>{{ it.unsupported }} is outside the rules bundle. It is kept as Pathbuilder sent it and written back on export; the editor has no numbers for it.</q-banner>
         <div v-if="c.traits?.length" class="q-mb-xs"><q-chip v-for="t in c.traits" :key="t" dense outline size="sm">{{ t }}</q-chip></div>
-        <div v-if="c.fx" class="text-grey-4 q-mb-md">{{ c.fx }}</div>
+        <div v-if="c.fx" class="text-grey-4 q-mb-md" style="white-space:pre-line">{{ c.fx }}</div>
         <div class="row items-center q-gutter-sm q-mb-md no-wrap">
           <!-- #673 (owner): quantity only on consumables and other stackables; anything else is one row per item. -->
           <div v-if="showQty" data-edit class="row items-center no-wrap"><q-btn dense flat round icon="remove" aria-label="One fewer" :disable="it.qty <= 1" @click="setQty(it, it.qty - 1)" /><div class="text-h6 q-px-xs" style="min-width:32px;text-align:center" aria-live="polite">{{ it.qty }}</div><q-btn dense flat round icon="add" aria-label="One more" @click="setQty(it, it.qty + 1)" /></div>

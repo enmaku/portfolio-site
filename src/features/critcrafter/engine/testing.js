@@ -22,6 +22,13 @@ export function choose(session, answers) {
   return session
 }
 
+/** Add items under uids of your own: { sword: 'equipment:longsword' }. */
+export function give(session, items) {
+  for (const [uid, id] of Object.entries(items)) session.apply({ type: 'addItem', uid, item: id })
+  return session
+}
+export const item = (session, uid) => session.view.gear.find((g) => g.uid === uid)
+
 export const stat = (session, key) => session.view.sheet.stats[key]
 export const value = (session, key) => stat(session, key)?.value
 export const ids = (session, level = 1) => session.view.plan.filter((s) => s.level === level).map((s) => s.id)

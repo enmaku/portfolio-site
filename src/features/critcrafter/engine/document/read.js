@@ -57,6 +57,7 @@ export function readDocument(document) {
   need(Array.isArray(modifiers) && modifiers.every((m) => isObject(m) && isText(m.stat) && Number.isInteger(m.amount)), 'choices.modifiers')
   need(isObject(spellcasting) && Array.isArray(spellcasting.sources), 'choices.spellcasting')
   need(isObject(inventory) && Array.isArray(inventory.items) && isObject(inventory.money), 'choices.inventory')
+  need(inventory.items.every((it) => isObject(it) && isText(it.uid) && isObject(it.item) && isText(it.item.name)), 'choices.inventory.items')
   need(Array.isArray(pets), 'choices.pets')
   need(Array.isArray(baselines), 'choices.baselines')
   return {

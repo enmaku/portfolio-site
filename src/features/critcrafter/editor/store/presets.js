@@ -1,7 +1,7 @@
 // Opening a character: a blank one, a saved one, or a sample (samples.js: the toy imports and viewer links), with the toy parts that go
 // with it.
 import { state } from './state.js'
-import { openCharacter, apply, view, writeDocument, toySnapshot, toyRestore } from './session.js'
+import { openCharacter, apply, stock, view, writeDocument, toySnapshot, toyRestore } from './session.js'
 import { lv } from './plan.js'
 import { SAMPLES, WITHOUT_BACKGROUND_BOOSTS, GUESSED } from './samples.js'
 import { setMarks, marksNow, restoreMarks } from './toy/importMarks.js'
@@ -17,21 +17,23 @@ import { rules } from '../rules/rules.js'
  */
 export function openPreset(preset, name = null, { reviewing = false } = {}) {
   const imported = preset === 'import'
-  toyParts(preset)
-  const actions = [...SAMPLES[preset], ...(reviewing ? WITHOUT_BACKGROUND_BOOSTS : []), ...(name === null ? [] : [{ type: 'setDetails', name }])]
+  const inventory = toyParts(preset)
+  const actions = [...SAMPLES[preset], stock(inventory.items), ...(reviewing ? WITHOUT_BACKGROUND_BOOSTS : []), ...(name === null ? [] : [{ type: 'setDetails', name }])]
   openCharacter(rules.bundle.value, { actions })
   if (imported) { setMarks(view.value.plan, reviewing ? GUESSED : []); openCharacter(rules.bundle.value, { actions }) }
 }
 
 /**
  * Open a saved character. Throws the engine's DocumentError when it can't be.
- * The toy parts (gear, pets, spells, hit points, conditions) aren't in the document: until their tickets move them into it, or into real
+ * The toy parts (runes, coins, pets, spells, hit points, conditions) aren't in the document: until their tickets move them into it, or into real
  * table state, they are kept as `toy` in the table state, so that a character reopens as it was left.
  */
 export function openSaved({ document, table }) {
   toyParts('new')
   const toy = table?.toy
   if (toy) { toyRestore(toy.state); restoreSpells(toy.spells); restoreMarks(toy.marks); state.variantsFromImport = toy.variantsFromImport }
+  // The document's items are the engine's. A row kept here by uid only adds the toy parts, so without any, no row may be left over.
+  else Object.assign(state, { gear: [], money: { ...document.choices.inventory?.money } })
   openCharacter(rules.bundle.value, { document })
 }
 /** What to store for the open character: { document, table }. `as`: { id, name, now }, see the engine's session.write. */
@@ -52,6 +54,7 @@ function toyParts(preset) {
   Object.assign(lv, { broke: null, fresh: null })
   openSpells(preset)
   setMarks([])
+  return inventory
 }
 
 /** Name the open character (a first save asks for it). */

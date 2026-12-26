@@ -3,9 +3,12 @@
 //   slots: { [slotId]: { level, kind, value, category?, grantedBy?, acknowledged?, imported? } }, only filled ones. `kind` 'granted' holds the
 //   choices inside an entry that came by itself. `acknowledged`: codes of the problems the user accepted (plan.js).
 //   A picked entry's value is a ref { id, name, selections? }; selections holds the choices inside it by flag.
+//   inventory.items: the native format's items { uid, item: { id, name }, qty, in, worn?, held?, invested?, nickname?, … }: see gear/.
+//   inventory.money: { pp, gp, sp, cp }.
+//   table: table state, which no saved character holds: { raised: uid | null, grips: { uid: hands of a weapon put away } }.
 
 export const blankCharacter = () => ({
-  name: '', details: {}, level: 1, variants: {}, slots: {}, modifiers: [],
+  name: '', details: {}, level: 1, variants: {}, slots: {}, modifiers: [], table: { raised: null, grips: {} },
   // As in the format. Tickets that bring rules for one of them change it through actions; until then it only passes through.
   spellcasting: { sources: [] }, inventory: { items: [], money: { pp: 0, gp: 0, sp: 0, cp: 0 } }, pets: [], baselines: [],
 })
