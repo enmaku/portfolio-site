@@ -4,10 +4,10 @@
 // Markers in the components: data-edit changes the character, data-play changes table state, data-playonly only makes sense
 // in play. While a character is read-only the body carries `cc-readonly`, and view.css hides the data-edit ones.
 import { reactive, computed, watch, markRaw } from 'vue'
-import { summaryOf } from '../../engine/index.js'
+import { summaryOf, SCHEMA_VERSION } from '../../engine/index.js'
 import { getPortfolioFirestore } from '../../../account-owner/firebase/firestore.js'
 import { readShare } from '../storage/shareLink.js'
-import { lib, nav, saveAsNew, goOnWith, closeNow, forget } from '../library/library.js'
+import { lib, nav, saveAsNew, goOnWith, closeNow, forget, refresh } from '../library/library.js'
 
 const fromCloud = async (key) => {
   const db = getPortfolioFirestore()
@@ -47,6 +47,8 @@ export async function setLink(key) {
   }
   if (mine !== turn) return
   if (!document) { view.link = 'gone'; return }
+  // Before anything else is read from it: a newer format may have moved what a row is made of.
+  if (document.schemaVersion > SCHEMA_VERSION) { view.link = 'newer'; return }
   try {
     const { name, level, class: cls, ancestry, heritage } = summaryOf(document)
     lib.shared = row(key, { name: name || 'Unnamed character', cls, level, ancestry, heritage, document: markRaw(document) })
@@ -59,13 +61,20 @@ export async function setLink(key) {
 
 /* ---------- save a copy ---------- */
 export function askCopy() {
+  if (view.link !== 'ok') return // nothing to copy yet
   const taken = (n) => lib.chars.some((c) => c.name === n)
   let n = lib.shared.name; for (let k = 2; taken(n); k++) n = `${lib.shared.name} (${k})`
   view.name = n; view.copying = true
 }
 export async function saveCopy(where) {
   view.copying = false
-  if (where === 'cloud' && !nav.cloudGate(() => saveCopy(where), 'Sign in to save your copy to the cloud.')) return
+  if (where === 'cloud') {
+    if (!nav.cloudGate(() => saveCopy(where), 'Sign in to save your copy to the cloud.')) return
+    // Signing in may show that the link is the visitor's own. Its character opens for editing, and no copy of it is made.
+    // This runs as soon as there is a user, before their characters are listed.
+    await refresh()
+    if (isOwn.value || lib.openId !== 'shared') return
+  }
   const c = await saveAsNew({ name: view.name, where, copy: true })
   if (!c || lib.openId !== 'shared') return
   lib.openTabs = lib.openTabs.map((t) => (t === 'shared' ? c.id : t)) // the copy takes the shared character's place

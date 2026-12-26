@@ -364,3 +364,134 @@ test('a cloud character has a link that shows it read-only without an account, u
   await visitor.getByText("This link doesn't work").waitFor()
 })
 
+
+/** Every document the emulator holds under this path, with when it was last written, read past the rules. */
+const stored = async (path) => (await (await fetch(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/${path}`, { headers: { Authorization: 'Bearer owner' } })).json()).documents ?? []
+const everything = async () => JSON.stringify([await stored('critcrafterShares'), await documents('characters'), await documents('characterMeta'), await documents('tables')])
+const slots = (p, used) => p.getByRole('button', { name: new RegExp(`^slots: ${used} of \\d+ used`) }).first()
+
+/** The owner, signed in, with a wizard in the cloud: their page and the character's viewer link. */
+async function sharedWizard() {
+  const owner = await computer()
+  await signIn(owner)
+  await button(owner, 'New character').click()
+  await sheet(owner)
+  await pickClass(owner, 'Wizard')
+  await owner.keyboard.press('Control+s')
+  await owner.getByRole('dialog').getByLabel('Name').fill('Ezren')
+  await owner.getByRole('button', { name: /Save to cloud/ }).click()
+  await owner.waitForURL(ONE)
+  await owner.getByRole('dialog').waitFor({ state: 'detached' })
+  await settled(owner)
+  await button(owner, 'Save options').click()
+  await owner.getByRole('menuitem', { name: 'Viewer link…' }).click()
+  const address = await owner.getByRole('dialog').getByLabel('Viewer link').inputValue()
+  await owner.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+  return { owner, address }
+}
+
+test('a visitor plays with a shared character, changes nothing of the original, and saves a copy', async () => {
+  const { address } = await sharedWizard()
+  const was = await everything()
+
+  const visitor = await computer()
+  await visitor.goto(address)
+  const full = await sheet(visitor)
+  await damage(visitor, 2)
+  await button(visitor, 'Add condition').click()
+  await visitor.getByRole('dialog').getByLabel('Search conditions').fill('frightened 1')
+  await visitor.keyboard.press('Enter')
+  await visitor.getByRole('dialog').waitFor({ state: 'detached' })
+  await visitor.getByRole('button', { name: 'Remove all conditions' }).waitFor()
+  await visitor.getByRole('tab', { name: 'Spells' }).click()
+  await slots(visitor, 0).click()
+  await slots(visitor, 1).waitFor()
+  await button(visitor, '8 h').click()
+  await slots(visitor, 0).waitFor()
+  await slots(visitor, 0).click()
+  assert.equal(await visitor.getByRole('button', { name: 'Edit spells' }).count(), 0)
+  assert.equal(await everything(), was, 'the owner\'s data is as it was')
+
+  // Closing the tab drops it all.
+  await button(visitor, 'Close Ezren').click()
+  await visitor.goto(address)
+  assert.equal(await sheet(visitor), full)
+  await visitor.getByRole('tab', { name: 'Spells' }).click()
+  await slots(visitor, 0).waitFor()
+
+  // A copy in this browser: a new character, with none of the table state, and the visitor's own to change.
+  await damage(visitor, 2)
+  await button(visitor, 'Save a copy').click()
+  await visitor.getByRole('button', { name: /Save in this browser/ }).click()
+  await visitor.waitForURL(ONE)
+  await button(visitor, 'Level up').waitFor()
+  assert.equal(await sheet(visitor), full)
+  await button(visitor, 'Library').click()
+  await row(visitor, 'Ezren').getByText('This browser').waitFor()
+
+  // A copy in the cloud, signing in on the way.
+  const other = await computer()
+  await other.goto(address)
+  await sheet(other)
+  await button(other, 'Save a copy').click()
+  await other.getByRole('dialog').getByLabel('Name').fill('Ezren again')
+  await other.getByRole('button', { name: /Save to cloud/ }).click()
+  // The same account here, so this is its own link: it opens for editing, and no copy is made.
+  await fillSignIn(other)
+  await other.getByRole('alert').filter({ hasText: 'This is your character' }).waitFor()
+  await other.waitForURL(ONE)
+  await settled(other)
+  assert.equal((await documents('characters')).length, 1)
+  assert.equal(await everything(), was)
+})
+
+test('another account saves a copy to its own cloud, signing in on the way', async () => {
+  const { address } = await sharedWizard()
+  const was = await everything()
+  await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts`, {
+    method: 'POST', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'sam@example.com', password: PW, emailVerified: true }),
+  })
+  const visitor = await computer()
+  await visitor.goto(address)
+  await sheet(visitor)
+  await button(visitor, 'Save a copy').click()
+  await visitor.getByRole('dialog').getByLabel('Name').fill('Sam’s Ezren')
+  await visitor.getByRole('button', { name: /Save to cloud/ }).click()
+  const dialog = visitor.getByRole('dialog').last()
+  await dialog.getByLabel('Email').fill('sam@example.com')
+  await dialog.getByLabel('Password', { exact: true }).fill(PW)
+  await dialog.locator('button[type=submit]', { hasText: 'Sign in' }).click()
+  await visitor.waitForURL(ONE)
+  await settled(visitor)
+  assert.equal((await stored('critcrafterShares')).length, 2)
+  assert.equal(await everything().then((now) => JSON.parse(now)[1].length), JSON.parse(was)[1].length)
+})
+
+test('a dead link, a newer format and no connection are full pages with a way to the Library', async () => {
+  const { address } = await sharedWizard()
+  const visitor = await computer()
+  const leave = async () => {
+    await button(visitor, 'Go to my Library').click()
+    await visitor.waitForURL(APP + EDIT)
+    await button(visitor, 'New character').waitFor()
+  }
+  await visitor.goto(`${APP}/projects/critcrafter/view/${'0'.repeat(40)}`)
+  await visitor.getByText("This link doesn't work").waitFor()
+  await leave()
+
+  // No connection to the cloud, with the app itself loaded.
+  await visitor.route((url) => url.host === new URL(FIRESTORE).host, (route) => route.abort('internetdisconnected'))
+  await visitor.goto(address)
+  await visitor.getByText("Couldn't load this character").waitFor({ timeout: 60000 })
+  await button(visitor, 'Try again').waitFor()
+  await leave()
+  await visitor.unrouteAll({ behavior: 'ignoreErrors' })
+
+  const [share] = await stored('critcrafterShares')
+  const json = JSON.stringify({ ...JSON.parse(share.fields.json.stringValue), schemaVersion: 999 })
+  await fetch(`${FIRESTORE}/v1/${share.name}`, { method: 'PATCH', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { json: { stringValue: json } } }) })
+  await visitor.goto(address)
+  await visitor.getByText('Reload to see this character').waitFor()
+  await button(visitor, 'Reload').waitFor()
+  await leave()
+})

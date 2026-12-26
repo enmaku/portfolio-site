@@ -1,9 +1,9 @@
 import test, { beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { lib, nav, viewerUrl, addEntry, useStore } from '../library/library.js'
+import { lib, nav, viewerUrl, addEntry, useStore, keepPlay, markChanged } from '../library/library.js'
 import { characterStore, STORES } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
-import { view, ro, isOwn, problem, setLink, saveCopy, useShareReader } from './view.js'
+import { view, ro, isOwn, problem, setLink, askCopy, saveCopy, useShareReader } from './view.js'
 
 const theirs = 'a'.repeat(40)
 const shared = { id: 's1', meta: { name: 'Wren Ashdown' }, choices: { level: 5, slots: [] } }
@@ -80,4 +80,42 @@ test('a saved copy takes the shared tab, with no link of its own in the browser'
   assert.equal(copy.where, 'browser')
   assert.equal(copy.shareKey, null)
   assert.deepEqual(lib.openTabs, [copy.id])
+})
+
+test('a character in a newer format says so, whatever else in it has changed', async () => {
+  shares.set('d'.repeat(40), { schemaVersion: 999, shape: 'unknown' })
+  await setLink('d'.repeat(40))
+  assert.deepEqual([view.link, problem.value], ['newer', true])
+})
+
+test('play on a shared character is kept nowhere', async () => {
+  const written = []
+  const store = characterStore(memoryDatabase(STORES))
+  useStore({ ...store, setTable: async (...args) => written.push(args), save: async (...args) => written.push(args) })
+  nav.table = () => ({ play: { damage: 4 } })
+  await setLink(theirs)
+  keepPlay()
+  markChanged()
+  assert.deepEqual([written, lib.dirty], [[], false])
+})
+
+test('nothing can be copied before the character is there', async () => {
+  useShareReader(() => new Promise(() => {}))
+  setLink(theirs)
+  askCopy()
+  assert.equal(view.copying, false)
+})
+
+test('signing in for the copy, on your own link, makes none', async () => {
+  const theirCloud = characterStore(memoryDatabase(STORES))
+  const listed = [{ id: 'mine', savedAt: new Date().toISOString(), summary: { name: 'Ysolde', level: 5, class: '', ancestry: '', heritage: '' }, meta: { shareKey: theirs } }]
+  const saved = []
+  useStore(characterStore(memoryDatabase(STORES)), { ...theirCloud, list: async () => listed, save: async (...args) => saved.push(args) })
+  lib.chars = []
+  nav.write = ({ id, name, now }) => ({ document: { id, meta: { name, updatedAt: now }, choices: { level: 5, slots: [] } } })
+  nav.cloudGate = () => true
+  await setLink(theirs)
+  view.name = 'Ysolde (2)'
+  await saveCopy('cloud') // the account's characters aren't listed yet
+  assert.deepEqual([saved, lib.chars.map((c) => c.id), isOwn.value], [[], ['mine'], true])
 })
