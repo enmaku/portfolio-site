@@ -9,6 +9,7 @@ import { statsOf, gearAt } from './numbers/stats/index.js'
 import { strikesOf } from './numbers/stats/strikes.js'
 import { answerOf, withSlot, splitChoice } from './character.js'
 import { handsInUse, MAX_HANDS } from './gear/inventory.js'
+import { weigh, coinTenths } from './gear/bulk.js'
 import { planOf } from './plan.js'
 import { predicatesOf } from './prerequisites/check.js'
 import { optionOf } from './rulebook.js'
@@ -56,6 +57,29 @@ export class View {
   /** Everything the character owns, in its order: see gear/inventory.js. */
   get gear() { return this.build.gear }
   get hands() { return { used: handsInUse(this.gear), max: MAX_HANDS } }
+
+  /**
+   * What the items weigh, in Bulk: { tracked, total, coins, limit, max, encumbered, overMax, of: { uid: Bulk, contents included },
+   * containers: { uid: { capacity, load, ignored, extradimensional } } }. With No bulk tracking nothing is ever too much.
+   */
+  get bulk() {
+    const { stats } = this.sheet
+    const { of, containers } = weigh(this.gear)
+    const [total, limit, max] = ['bulk', 'bulk-encumbered', 'bulk-max'].map((k) => stats[k]?.value ?? 0)
+    const tracked = !!stats.bulk
+    const { variants, inventory } = this.character
+    return {
+      tracked, total, limit, max, coins: tracked && !variants.weightlessCoins ? coinTenths(inventory.money) / 10 : 0,
+      // A leftover fraction rounds down against the limits.
+      encumbered: tracked && Math.floor(total) > limit, overMax: tracked && Math.floor(total) > max,
+      of: Object.fromEntries(Object.entries(of).map(([uid, n]) => [uid, n / 10])),
+      containers: Object.fromEntries(Object.entries(containers).map(([uid, c]) => [uid, { ...c, load: c.load / 10 }])),
+    }
+  }
+  /** Invested items against the day's limit: 10, unless a feat raises it (Player Core, "Investing Magic Items"). */
+  get investment() {
+    return { count: this.gear.filter((g) => g.invested).length, max: this.build.at(this.level).data.system.resources?.investiture?.max || 10 }
+  }
 
   /** The proficiency with a weapon or armor, by its entry id: { rank, from }. Better than its category's where a class or feat says so. */
   rankWith(id) { return itemRank(this.build.at(this.level), this.book, this.book.get(id)) }

@@ -37,12 +37,14 @@ export function etch(it, slot, value, how = 'buy', idx = null) {
   const c = etchCost(it, slot, value, idx)
   const verb = c.upgrade ? 'Upgraded' : how === 'free' ? 'Added' : 'Bought and etched'
   const label = `${verb} ${runeName(k, slot, value)} on ${shown(it)}${how !== 'free' && c.cp ? ` (${money(c.cp)})` : ''}`
-  commit(label)
-  if (how !== 'free' && c.cp) pay(c.cp)
-  const before = k === 'shield' ? shieldStats(it).maxHp : 0
-  if (slot === 'props') { if (idx == null) r.props.push(value); else r.props[idx] = value }
-  else r[slot] = value
-  if (k === 'shield') it.hp += shieldStats(it).maxHp - before
+  // commitGear, not commit: the coins are the character's, so they have to reach the engine with the change.
+  commitGear(label, () => {
+    if (how !== 'free' && c.cp) pay(c.cp)
+    const before = k === 'shield' ? shieldStats(it).maxHp : 0
+    if (slot === 'props') { if (idx == null) r.props.push(value); else r.props[idx] = value }
+    else r[slot] = value
+    if (k === 'shield') it.hp += shieldStats(it).maxHp - before
+  })
   return label
 }
 

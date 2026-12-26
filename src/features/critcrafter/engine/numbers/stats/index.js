@@ -3,6 +3,7 @@
 // `selectors` the names rule elements know it by,
 // `moment` the lines that hold only in some situation, `numbers` and `lookup` what predicates and formulas ask besides the character. To add one: write its file, add it here.
 import armorClass from './armorClass.js'
+import bulk from './bulk.js'
 import classDc from './classDc.js'
 import hitPoints from './hitPoints.js'
 import perception from './perception.js'
@@ -17,7 +18,7 @@ import { stack, total } from '../stack.js'
 import { proficiency } from '../proficiency.js'
 import { armorInUse, shieldInUse } from '../../gear/armor.js'
 
-const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, strikes]
+const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, strikes, bulk]
 
 /** What the Strikes and the armor are worked out from: the items as altered, then the unarmed attacks entries give. */
 export const gearAt = (build, actor) => [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry) } : g)), ...(actor.strikes?.values() || [])]

@@ -16,7 +16,7 @@ export class Loadout {
     const items = this.character.inventory.items.map((it) => {
       if (it.uid !== uid) return it
       const next = { ...it, ...fields }
-      return omit(next, ...['held', 'worn'].filter((k) => !next[k]))
+      return omit(next, ...['held', 'worn', 'invested'].filter((k) => !next[k]))
     })
     this.character = withItems(this.character, items)
   }

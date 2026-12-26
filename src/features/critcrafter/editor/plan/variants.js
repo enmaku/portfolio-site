@@ -3,7 +3,7 @@
 // on the Feats tab. Turning a rule off makes its filled picks dormant (greyed, not counted, not nagged); turning it back on
 // restores them. The slots, their levels and what counts are the engine's (engine/build/sources/variants.js).
 import { computed, reactive } from 'vue'
-import { state, engine, commit, slotById, setVariant, removePicks, VARIANT_CAT, view } from '../store/index.js'
+import { state, engine, slotById, setVariant, removePicks, VARIANT_CAT, view } from '../store/index.js'
 
 // toast: what a toggle changed (RuleToast).
 export const vs = reactive({ toast: null })
@@ -49,11 +49,9 @@ export function setRule(key, on) {
   const BULK = { weightlessCoins: ['Weightless coins', 'Coins count no Bulk', 'Coins count again: 1,000 make 1 Bulk'], noBulk: ['No bulk tracking', "Bulk isn't tracked: no encumbrance, no maximum", 'Bulk is tracked again'] }
   if (BULK[key]) {
     const [name, onText, offText] = BULK[key]
-    commit(`${name} ${on ? 'on' : 'off'}`)
-    state.variants[key] = on
-    // Weightless coins means nothing without Bulk: No bulk tracking turns it off (same undo step), and Settings disables it.
+    // Turning No bulk tracking on turns Weightless coins off (the engine's, same undo step), and Settings disables it.
     const coinsOff = key === 'noBulk' && on && state.variants.weightlessCoins
-    if (coinsOff) state.variants.weightlessCoins = false
+    setVariant(key === 'noBulk' ? 'noBulkTracking' : key, on, name)
     vs.toast = { message: `${name} ${on ? 'on' : 'off'}`, caption: (on ? onText : offText) + (coinsOff ? ' · Weightless coins off' : ''), at: Date.now() }
     return
   }
