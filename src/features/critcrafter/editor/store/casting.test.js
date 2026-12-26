@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { openPreset, writeSaved, openSaved, undo, state, engine, apply } from './index.js'
-import { byKey, issuesOf, togglePrepared, setAdjust, setSpell, removeFromBook, slotCount, stats, removeSpell, toggleSignature, isSignature, isGranted, casterRanks, sp, addSource, updateSource, deleteSource, cycleCharges, cycleWand } from '../spells/spells.js'
+import { byKey, issuesOf, togglePrepared, setAdjust, setSpell, removeFromBook, slotCount, stats, removeSpell, toggleSignature, isSignature, isLocked, isGranted, casterRanks, sp, addSource, updateSource, deleteSource, cycleCharges, cycleWand } from '../spells/spells.js'
 
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
 const wizard = () => byKey('class:wizard')
@@ -89,4 +89,17 @@ test('the sample’s wands make a section, and a source of your own is added, us
   assert.equal(sp.casters.filter((c) => c.key === 'custom:1').length, 1)
   deleteSource(mine)
   assert.equal(byKey('custom:1'), undefined)
+})
+
+test('a spell a feat adds is a signature spell that can’t be unmarked', () => {
+  openPreset('new', 'Bram')
+  apply({ type: 'choose', slot: 'class', value: 'class:bard' })
+  apply({ type: 'choose', slot: 'granted:class:muses', value: 'classFeature:trickster' })
+  apply({ type: 'setLevel', level: 8 })
+  apply({ type: 'choose', slot: 'class-8', value: 'feat:faceless-trickster' })
+  const bard = () => byKey('class:bard')
+  assert.ok(isSignature(bard(), 1, 'Pest Form') && isLocked(bard(), 1, 'Pest Form'))
+  toggleSignature(bard(), 1, 'Pest Form')
+  assert.ok(isSignature(bard(), 1, 'Pest Form'))
+  assert.ok(!isLocked(bard(), 1, 'Biting Words'))
 })

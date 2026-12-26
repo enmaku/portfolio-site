@@ -77,6 +77,7 @@ function syncGranted(view) {
 /** A spontaneous caster's lists by name. `granted`: "<rank>:<name>" of what the class gives, which can't be deleted. */
 function known(c) {
   const name = (rank, id) => (rank ? c.repertoire[rank] : c.cantrips)?.find((r) => r.id === id)?.name
+  const namedByRank = (marks = {}) => Object.fromEntries(Object.entries(marks).map(([r, ids]) => [r, ids.map((id) => name(Number(r), id)).filter(Boolean)]))
   return {
     rep: Object.fromEntries(Object.entries(c.repertoire).map(([r, list]) => [r, list.map((x) => x.name)])), repSize: { ...c.repSize },
     sig: namedByRank(c.signature), locked: namedByRank(c.locked), canSign: !!c.signing,
