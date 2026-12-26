@@ -35,6 +35,14 @@ const PROPERTY = {
   fortification: { heavier: 1 }, 'fortification-greater': { heavier: 1 },
 }
 
+// GM Core p. 253: the highest level of rune a precious material's grade holds; high grade holds any.
+const GRADE_CAP = { low: 8, standard: 15 }
+/** Why an item's material grade can't hold a rune of the bundle, or ''. */
+export function gradeProblem(g, rune) {
+  const grade = g.material?.grade
+  return rune.system.level.value > GRADE_CAP[grade] ? `${sentence(grade)}-grade material holds runes up to level ${GRADE_CAP[grade]}` : ''
+}
+
 const slug = (id) => id.slice(id.indexOf(':') + 1)
 /** "flaming" for "equipment:flaming-greater": the rune a copy is of. */
 const baseOf = (id) => slug(id).replace(/-(greater|major)$/, '')
@@ -131,7 +139,8 @@ export function runesOn(g, book, ctx) {
     ref, index, name: runeName(ref), entry: (ref.id && book.get(ref.id)) || null, status: index === null || index < slots ? 'active' : 'dormant',
   }))
   if (host !== 'stone') outrank(property)
-  return { host, ...etched, counts, own, slots: host === 'stone' ? 0 : slots, property }
+  // GM Core p. 224: armor with runes is invested, and gives what is magic about it only when it is.
+  return { host, inert: host === 'armor' && !g.invested, ...etched, counts, own, slots: host === 'stone' ? 0 : slots, property }
 }
 
 // Of the same rune only the highest etching applies (GM Core p. 225); Energy-resistant once for each damage type.
@@ -143,7 +152,10 @@ function outrank(property) {
   for (const r of property) if (r.status === 'active' && best.get(key(r)) !== r) { r.status = 'outranked'; r.by = best.get(key(r)).name }
 }
 
-export const activeRunes = (runes) => (runes?.property || []).filter((r) => r.status === 'active').map((r) => ({ ...r, ...effectOf(r.ref.id || '') }))
+export const activeRunes = (runes) => ((!runes?.inert && runes?.property) || []).filter((r) => r.status === 'active').map((r) => ({ ...r, ...effectOf(r.ref.id || '') }))
+
+/** Whether an item's stored `runes` hold any. */
+export const hasRunes = (runes) => FIELDS.some((k) => runes?.[k]) || !!runes?.property?.length
 
 const priced = (entry, label = runeName(entry)) => ({ label, cp: costOf(entry), lvl: entry.system.level.value })
 /** The name of a fundamental rune: "+1 weapon potency", "Greater striking". */
