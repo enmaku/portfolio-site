@@ -18,7 +18,8 @@ async function deleteAccountHandler(request) {
   try {
     await deleteAccount({ db: admin.firestore(), auth: admin.auth(), uid })
   } catch (error) {
-    logger.error('deleteAccount failed', { uid, message: error.message })
+    // `message` would be overwritten by the logger's own text.
+    logger.error('deleteAccount failed', { uid, code: error.code, reason: error.message })
     throw new HttpsError('internal', 'The account was not fully deleted.')
   }
   logger.info('account deleted', { uid })
