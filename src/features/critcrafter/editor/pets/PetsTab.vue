@@ -14,12 +14,11 @@ const todo = (id) => choicesFor(id).filter((r) => r.status === 'todo').length
 </script>
 <template>
   <div class="column q-gutter-sm">
-    <div v-if="!pets.length" class="cc-card text-grey-5">No pets. A pet arrives with the feat or class feature that grants it (Animal Companion, Familiar, an eidolon); its choices then appear here and in the plan.</div>
+    <div v-if="!pets.length" class="cc-card text-grey-5">No pets. A pet arrives with the feat or class feature that grants it (Animal Companion, Familiar, an eidolon, a follower); its choices then appear here and in the plan.</div>
     <div v-for="p in pets" :key="p.id" class="cc-card">
       <div class="row items-center no-wrap q-mb-xs">
         <q-icon :name="iconOf(p.id)" size="22px" class="q-mr-sm" :class="iconTint(p.id) || 'text-grey-5'" />
         <div class="col"><div class="text-subtitle1 text-weight-bold">{{ p.name }}</div><div class="text-caption text-grey-5">{{ p.kind }}<template v-if="p.sub"> · {{ p.sub }}</template></div></div>
-        <q-chip v-if="p.unsupported" dense outline color="info" icon="extension" :label="'Unsupported: ' + p.unsupported" />
       </div>
       <PetStatRow :p="p" />
       <PetNumbers v-if="p.st && p.speeds" :p="p" />

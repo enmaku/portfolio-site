@@ -20,7 +20,7 @@ export const state = reactive({
   gear: [], money: { pp: 0, gp: 0, sp: 0, cp: 0 }, abp: false, pets: {},
   conds: { self: [], companion: [], eidolon: [], familiar: [] },
   // What is open on screen: a slot's picker, a pet's choice, a stat's breakdown, a stat's modifier dialog, and so on.
-  picking: null, petChoice: null, inspect: null, reading: null, editing: null, hpDialog: false, hpWho: 'self', condPicker: null, condHover: null, settingsOpen: false,
+  picking: null, petChoice: null, inspect: null, reading: null, editing: null, hpDialog: false, hpWho: 'self', hpVia: null, condPicker: null, condHover: null, settingsOpen: false,
   offer: null, // the 0 HP offer
   refTabReq: null, // a reference tab to switch to
   notice: '', // a toast to show
@@ -38,4 +38,4 @@ export function editMod(key) { state.editing = key }
 
 // A pet's key is its kind of pet, numbered from the second on: "companion", "companion-2".
 export const petKind = (id) => id.replace(/-\d+$/, '')
-export const petName = (id) => state.pets[id]?.name || { companion: 'Animal companion', construct: 'Construct companion', familiar: 'Familiar', eidolon: 'Eidolon', follower: 'Follower' }[petKind(id)] || id
+export const petName = (id) => state.pets[id]?.name || { companion: 'Animal companion', construct: 'Construct companion', familiar: 'Familiar', eidolon: 'Eidolon', follower: 'Follower', swarm: 'Swarm', horde: 'Undead horde' }[petKind(id)] || id

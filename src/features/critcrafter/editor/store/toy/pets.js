@@ -1,5 +1,5 @@
-// The pets as the cards show them. An animal companion's and a familiar's numbers are the engine's (stats `pet:<key>:<stat>`). Toy: the
-// eidolon, from made-up advancement (#663), until its ticket gives it a module in engine/pets.
+// The pets as the cards show them. Their numbers are the engine's (stats `pet:<key>:<stat>`). Toy: the eidolon, from
+// made-up advancement (#663), until its ticket gives it a module in engine/pets.
 import { state, petName } from '../state.js'
 import { view } from '../session.js'
 import { line, situational } from '../rows.js'
@@ -41,7 +41,6 @@ export function petRows({ add, byKey, L }) {
     pets.push({ id: 'eidolon', name: nm, kind: 'Eidolon', sub: `${e.type} · ${e.preset}`, sharedHp: true, hp: byKey.hp, st, attack: t.attack, dmg: `${L >= 7 ? 2 : 1}d8+${m.Str + sapped('eidolon')} P`, speed: '25 ft', size: 'Medium', senses: 'darkvision',
       mods: m, abilities: [[e.type + ' eidolon', t.text], ...e.evolutions.map((n) => [n, 'Evolution feat (toy).'])] })
   }
-  if (P.follower) pets.push({ id: 'follower', name: petName('follower'), kind: 'Follower', sub: P.follower.type ? `${P.follower.tier} ${P.follower.type}` : P.follower.tier, unsupported: P.follower.unsupported, abilities: [] })
   return pets
 }
 
@@ -54,10 +53,12 @@ function companions({ byKey }) {
   const { sheet } = view.value
   return view.value.pets.filter((p) => !p.planned).map((p) => {
     const name = petName(p.key)
-    const card = { id: p.key, name, kind: p.label, repairOnly: p.repairOnly, immune: p.immune, sub: p.sub, note: p.note, credit: p.credit, size: p.size, senses: p.senses?.join(', '), abilities: p.abilities, mods: Object.fromEntries(Object.entries(p.mods || {}).map(([k, v]) => [ATTRIBUTE[k], v])) }
+    const card = { id: p.key, name, kind: p.label, repairOnly: p.repairOnly, sharedHp: p.sharedHp, damageRules: p.damageRules, immune: p.immune, sub: p.sub, note: p.note, credit: p.credit, size: p.size, senses: p.senses?.join(', '), abilities: p.abilities, mods: Object.fromEntries(Object.entries(p.mods || {}).map(([k, v]) => [ATTRIBUTE[k], v])) }
     if (!p.stats) return card
     const row = (id) => byKey[p.stats[id]]
     const attacks = p.attacks.map((a) => {
+      // An action that asks for a save shows its DC: the damage dice have nothing to add up.
+      if (a.dc) return { name: a.name, traits: a.traits, atk: byKey[a.attack], text: `${a.text}, ${a.save}`, dc: true }
       const damage = sheet.stats[a.damage]
       const atk = byKey[a.attack]
       // The damage is part of the attack's Breakdown, as a character's Strike is.
@@ -72,8 +73,8 @@ function companions({ byKey }) {
     // A pet that doesn't strike shows a skill in the Strike's place.
     const head = attacks[0]?.atk || (p.headline && row(p.headline))
     return {
-      ...card, hp: row('hp'), st: { ac: row('ac'), fort: row('save:fortitude'), ref: row('save:reflex'), will: row('save:will'), perc: row('perception'), atk: head },
-      attack: attacks[0]?.name || (p.headline && sheet.stats[p.stats[p.headline]].label), dmg: attacks[0]?.text, attacks,
+      ...card, hp: p.sharedHp ? byKey.hp : row('hp'), headDc: !!attacks[0]?.dc, st: { ac: row('ac'), fort: row('save:fortitude'), ref: row('save:reflex'), will: row('save:will'), perc: row('perception'), atk: head },
+      attack: (attacks[0]?.dc ? `${attacks[0].name} DC` : attacks[0]?.name) || (p.headline && sheet.stats[p.stats[p.headline]].label), dmg: attacks[0]?.text, attacks,
       speeds: p.speeds.map((x) => ({ type: x.type, row: byKey[x.stat] })),
       skills: Object.keys(p.stats).filter((id) => id.startsWith('skill:')).map((id) => ({ name: sheet.stats[p.stats[id]].label, rank: sheet.stats[p.stats[id]].rank, row: row(id) })),
     }

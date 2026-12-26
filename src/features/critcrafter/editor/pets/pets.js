@@ -1,16 +1,16 @@
-// #663: the pets' choices as rows, and the setters. An animal companion's and a familiar's are the engine's. Toy rules for the eidolon
-// and the follower: the granting feats and their levels are illustrative.
+// #663: the pets' choices as rows, and the setters. They are the engine's, but for the eidolon's toy rules: the granting
+// feats and their levels are illustrative.
 import { computed } from 'vue'
 import { state, apply, view, petName, petKind, ABILS } from '../store/index.js'
 import { toRecord, TOY_KINDS } from '../store/toy/petRecords.js'
-import { EIDOLON_TYPES, FOLLOWER_TYPES, EVOLUTION_FEATS } from './petData.js'
+import { EIDOLON_TYPES, EVOLUTION_FEATS } from './petData.js'
 
-export const PET_ORDER = ['eidolon', 'companion', 'construct', 'follower', 'familiar']
+export const PET_ORDER = ['eidolon', 'companion', 'construct', 'follower', 'swarm', 'horde', 'familiar']
 const rank = (id) => PET_ORDER.indexOf(petKind(id))
 export const petIds = () => Object.keys(state.pets).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
-const ICON = { companion: 'pets', construct: 'precision_manufacturing', familiar: 'bolt', eidolon: 'auto_awesome', follower: 'shield' }
-// Kind colours (the familiar's is the prepared-spell bolt's amber); the follower's is deep purple.
-const TINT = { companion: 'text-green-5', construct: 'text-cyan-5', familiar: 'text-amber ep-kind-bolt', eidolon: 'text-blue-5', follower: 'text-deep-purple-4' }
+const ICON = { companion: 'pets', construct: 'precision_manufacturing', familiar: 'bolt', eidolon: 'auto_awesome', follower: 'shield', swarm: 'bug_report', horde: 'groups' }
+// Kind colours (the familiar's is the prepared-spell bolt's amber); the follower's is deep purple, the swarm's lime, the horde's grey-blue.
+const TINT = { companion: 'text-green-5', construct: 'text-cyan-5', familiar: 'text-amber ep-kind-bolt', eidolon: 'text-blue-5', follower: 'text-deep-purple-4', swarm: 'text-lime-5', horde: 'text-blue-grey-4' }
 export const iconOf = (id) => ICON[petKind(id)]
 export const iconTint = (id) => TINT[petKind(id)] || ''
 
@@ -18,7 +18,7 @@ const opt = (name, fx, extra = {}) => ({ name, fx, ...extra })
 const list = (arr) => arr.join(', ')
 
 /**
- * Every choice a pet has, in level order. kind: name | single | multi | boosts | info. `level` is the character level
+ * Every choice a pet has, in level order. kind: name | text | single | multi | boosts | info. `level` is the character level
  * the choice arrives at; `source` is what grants it (in the real editor, a feat or class feature in the plan).
  */
 export function choicesFor(id) {
@@ -35,11 +35,6 @@ export function choicesFor(id) {
     row({ key: 'preset', level: 1, label: 'Attribute spread', kind: 'single', value: p.preset, source: `${p.type} eidolon`, options: Object.entries(t.presets).map(([n, x]) => opt(n, `Str ${'+' + x.str}, Dex +${x.dex}, Con +${x.con}; armor +${x.ac}.`)) })
     for (const lv of [5, 10, 15, 20]) row({ key: 'boosts:' + lv, level: lv, label: `Level ${lv} attribute boosts`, kind: 'boosts', count: 4, value: p.boosts[lv] ? list(p.boosts[lv]) : null, short: !!p.boosts[lv] && p.boosts[lv].length < 4, source: 'Eidolon advancement: four different attributes' })
     row({ key: 'evolutions', level: 2, label: 'Evolution feats', kind: 'info', value: p.evolutions.length ? list(p.evolutions) : 'None', source: 'Class feats in your plan', text: 'Evolution feats are class feats: you take them in the plan\'s class feat slots, and they show here because they change the eidolon. Toy list: ' + list(EVOLUTION_FEATS) + '.' })
-  }
-  if (id === 'follower') {
-    row({ key: 'name', level: 1, label: 'Name', kind: 'name', value: p.name })
-    row({ key: 'type', level: 2, label: 'Follower type', kind: 'single', value: p.type, source: p.unsupported, options: FOLLOWER_TYPES.map((f) => opt(f, 'Toy list. The follower type is outside the content boundary: the editor keeps your answer and exports it, but has no stat block for it.')) })
-    row({ key: 'tier', level: 2, label: 'Tier', kind: 'info', value: p.tier, source: 'Captain feats (imported)', text: 'Novice, then Experienced, Veteran and Exceptional through Captain feats. Read from the imported feats.' })
   }
   for (const r of rows) r.status = statusOf(r)
   return rows
@@ -58,7 +53,7 @@ export function setChoice(id, key, value) {
   const choice = choicesFor(id).find((r) => r.key === key)
   if (!TOY_KINDS.includes(petKind(id))) {
     const idOf = (name) => choice.options.find((o) => o.name === name).id
-    const option = choice.kind === 'name' ? value : value === null ? null : Array.isArray(value) ? value.map(idOf) : idOf(value)
+    const option = choice.kind === 'name' || choice.kind === 'text' ? value : value === null ? null : Array.isArray(value) ? value.map(idOf) : idOf(value)
     apply({ type: 'pet', pet: id, choice: key, value: option })
     return
   }

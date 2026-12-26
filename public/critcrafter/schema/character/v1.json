@@ -549,7 +549,18 @@
             }
           }
         },
-        "follower": {"type": "object", "properties": {"type": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/ref"}, {"type": "string"}]}}},
+        "follower": {
+          "type": "object",
+          "description": "A Captain follower. Its tier comes from the character's feats.",
+          "properties": {
+            "type": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/ref"}, {"type": "string"}], "description": "The follower type, 'followerType:<slug>'."},
+            "ancestry": {"$ref": "#/$defs/ref", "description": "With Leader of All; absent = human."},
+            "lores": {"type": "object", "description": "The Lores a type leaves open, by 'lore:1' and 'lore:2', without the word Lore.", "additionalProperties": {"type": "string"}},
+            "skill": {"$ref": "#/$defs/ref", "description": "An adept's Nature, Occultism or Religion, 'followerSkill:<skill>'."},
+            "damageTypes": {"type": "array", "items": {"type": "string"}, "maxItems": 2, "description": "An adept's two damage types."},
+            "veteranDamage": {"type": "string", "description": "The damage type a veteran adept adds."}
+          }
+        },
         "swarm": {"$ref": "#/$defs/collectivePet", "description": "A Swarmkeeper swarm."},
         "horde": {"$ref": "#/$defs/collectivePet", "description": "A Necrologist undead horde."}
       },
@@ -562,11 +573,11 @@
     },
     "collectivePet": {
       "type": "object",
-      "description": "A swarm or horde: what it is made of, then the abilities taken for it.",
+      "description": "A swarm or horde: what it is made of, then the abilities taken for it. CritCrafter reads the abilities from the character's feats and writes no list here.",
       "properties": {
         "creature": {
           "oneOf": [{"type": "null"}, {"$ref": "#/$defs/ref"}],
-          "description": "The creature type or form the swarm or horde is made of, where the archetype offers a choice."
+          "description": "The creature type or form the swarm or horde is made of, where the archetype offers a choice: a horde is 'hordeForm:skeletons', 'hordeForm:zombies' or 'hordeForm:spirits'."
         },
         "form": {"type": "string", "description": "Appearance only."},
         "abilities": {
