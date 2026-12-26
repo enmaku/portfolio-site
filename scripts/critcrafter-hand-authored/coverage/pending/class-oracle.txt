@@ -21,10 +21,8 @@ classFeature:oracular-clarity
 classFeature:oracular-curse
 classFeature:oracular-senses
 classFeature:premonition-reflexes
-classFeature:revelation-spells
 classFeature:tempest
 classFeature:time
-feat:advanced-revelation
 feat:basic-oracle-spellcasting
 feat:blaze-of-revelation
 feat:conduit-of-void-and-vitality
@@ -35,12 +33,10 @@ feat:divine-effusion
 feat:domain-acumen
 feat:domain-fluency
 feat:epiphany-at-the-crossroads
-feat:first-revelation
 feat:forestall-curse
 feat:foretell-harm
 feat:gifted-power
 feat:glean-lore
-feat:greater-revelation
 feat:knowledge-of-shapes
 feat:lighter-than-air
 feat:magic-sense

@@ -11,6 +11,8 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 export function castingOf(view) {
   const { build, character, level } = view
   const { stats } = view.sheet
+  // Adapted Cantrip and Adaptive Adept: a spell of another tradition that is one of the class's from then on.
+  const adapted = view.sheet.innate.filter((r) => r.casting === 'class').map((r) => ({ id: r.spell, name: r.name }))
   return castersOf(build).map((caster) => {
     const day = perDay(caster, level)
     const record = sourceOf(character, caster.key)
@@ -25,18 +27,21 @@ export function castingOf(view) {
       key: caster.key, kind: caster.kind, type: caster.type, name: caster.name, tradition: caster.tradition, ability: caster.ability,
       table: { name: caster.table.name, cite: `${caster.table.title}, ${caster.table.source}`, slots: day.slots, curriculum: day.curriculum },
       ranks, slots, modifiers, used,
-      cantripSlots: day.cantrips, cantrips: record?.cantrips || [], spellbook: spellbookOf(character, caster.key, level), prepared: record?.prepared || {},
+      cantripSlots: day.cantrips, cantrips: record?.cantrips || [], spellbook: withAdapted(spellbookOf(character, caster.key, level), adapted), prepared: record?.prepared || {},
+      adapted: adapted.map((r) => r.id),
       curriculum: Object.values(caster.curriculum || {}).flat(),
     }
     return { ...source, issues: issuesOf(build.book, source) }
   })
 }
 
+const withAdapted = (book, adapted) => [...book, ...adapted.filter((a) => !book.some((r) => r.id === a.id))]
+
 /** What a prepared source allows and flags: { text } in the order of the list. */
 function issuesOf(book, c) {
   const out = []
   const known = new Set(c.spellbook.map((r) => r.id))
-  const off = (entry) => { if (entry && !traditionsOf(entry).includes(c.tradition) && !c.curriculum.includes(entry.id)) out.push(`${entry.name} is not on the ${c.tradition} list`) }
+  const off = (entry) => { if (entry && !traditionsOf(entry).includes(c.tradition) && !c.curriculum.includes(entry.id) && !c.adapted.includes(entry.id)) out.push(`${entry.name} is not on the ${c.tradition} list`) }
   const over = c.cantrips.length - c.cantripSlots
   if (over < 0) out.push(`${plural(-over, 'cantrip')} not prepared`)
   if (over > 0) out.push(`${plural(over, 'cantrip')} over the limit`)

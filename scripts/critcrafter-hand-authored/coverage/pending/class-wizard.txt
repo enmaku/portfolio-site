@@ -28,8 +28,6 @@ classFeature:spell-substitution
 classFeature:staff-nexus
 classFeature:tempest-sun-mages
 classFeature:uzunjati
-feat:advanced-school-spell
-feat:arcane-school-spell
 feat:archwizards-might
 feat:basic-wizard-spellcasting
 feat:bonded-focus

@@ -13,9 +13,17 @@ import { handsInUse, MAX_HANDS } from './gear/inventory.js'
 import { weigh, coinTenths } from './gear/bulk.js'
 import { planOf } from './plan.js'
 import { castingOf } from './casting/view.js'
+import { focusOf } from './casting/focus.js'
+import { withUses } from './casting/innate.js'
 import { poolOf, hpUnder } from './table.js'
 import { predicatesOf } from './prerequisites/check.js'
 import { optionOf } from './rulebook.js'
+
+/** The focus spells with the pool and what is spent of it; `dc` and `attack` of each source are stat keys. */
+function focusSheet({ spells, sources }, stats, table) {
+  const pool = stats['focus-pool']?.value || 0
+  return { spells, sources, pool, used: Math.min(table.casting?.focus?.used || 0, pool) }
+}
 
 const names = (p, option) => p === option || !!(p.or || p.and)?.some((x) => names(x, option))
 
@@ -34,12 +42,15 @@ export class View {
     const actor = build.at(level)
     const { proficiencies } = actor.data.system
     const stats = statsOf(build, actor, character)
+    const facts = factsOf(actor)
     const ranks = (group, names) => Object.fromEntries(names.map((k) => [k, group[k].rank]))
     return (this.#sheet = {
       level, name: character.name,
       attributes: Object.fromEntries(Object.entries(actor.attributes).map(([k, a]) => [k, { label: a.label, modifier: a.modifier, partial: a.partial, from: a.from }])),
       keyAttribute: actor.data.system.keyAttribute || null,
-      stats, strikes: strikesOf(gearAt(build, actor), stats), ...factsOf(actor),
+      stats, strikes: strikesOf(gearAt(build, actor), stats), ...facts,
+      focus: focusSheet(focusOf(actor, build.inPlay(level)), stats, character.table),
+      innate: withUses(facts.innate).map((r) => ({ ...r, used: Math.min(character.table.casting?.innate?.used?.[r.key] || 0, r.max || 0) })),
       size: actor.size || null, traits: [...actor.traits].sort(), languages: knownLanguages(build, level),
       proficiencies: { attacks: ranks(proficiencies.attacks, ATTACKS), defenses: ranks(proficiencies.defenses, DEFENSES), spellcasting: proficiencies.spellcasting.rank },
       entries: build.inPlay(level).map((e) => ({ entry: altered(actor, this.book, e.entry), level: e.level, slot: e.home, from: e.parent?.entry.name || null, choices: Object.values(e.labels) })),

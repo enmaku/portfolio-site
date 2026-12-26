@@ -1,5 +1,6 @@
 {
   "include": [
+    { "id": "spell:vital-luminance", "reason": "The Sun domain's advanced domain spell (Domains). Nothing else in the boundary reaches it (#739)." },
     {
       "id": "feat:magus-dedication",
       "reason": "Magus multiclass archetype. Foundry still tags the dedication as legacy; its follow-up feats are remastered (#706)."
