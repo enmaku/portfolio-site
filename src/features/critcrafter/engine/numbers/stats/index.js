@@ -25,10 +25,13 @@ import { conditionLines } from '../../conditions/index.js'
 
 const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, bulk, spellcasting]
 
+/** What an alteration may ask about the thing carried: whether it is in use, in how many hands, and for a weapon whether it is a melee one. */
+const carried = (g) => [...(g.held > 0 || g.worn ? ['item:equipped'] : []), ...(g.held > 0 ? [`item:hands-held:${g.held}`] : []), ...(g.entry.foundry?.type === 'weapon' && !g.entry.system.range ? ['item:melee'] : [])]
+
 /** What the Strikes and the armor are worked out from: the items as altered, then the unarmed attacks entries give. */
 export const gearAt = (build, actor) => {
   const ctx = runeContext(build, actor.level)
-  return [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry), etched: runesOn(g, build.book, ctx) } : g)), ...(actor.strikes?.values() || [])]
+  return [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry, carried(g)), etched: runesOn(g, build.book, ctx) } : g)), ...(actor.strikes?.values() || [])]
 }
 
 const INNOVATIONS = { 'classFeature:weapon-innovation': 'weaponInnovation', 'classFeature:armor-innovation': 'armorInnovation' }
@@ -73,7 +76,7 @@ function finish({ base, selectors, options = [], numbers = () => null, lookup, m
     numbers: (t) => (t === 'skill:rank' ? def.rank ?? null : numbers(t)),
   })
   const conditions = conditionLines(applied, selectors, actor.level)
-  const stacked = (more) => stack(base.filter(Boolean).map((l) => adjusted(actor, l, selectors, options, numbers)), [...modifiers, ...more])
+  const stacked = (more) => stack(base.filter(Boolean).map((l) => adjusted(actor, l, selectors, options, numbers)), [...modifiers, ...more.map((l) => (l.cond ? adjusted(actor, l, selectors, options, numbers) : l))])
   const counted = (more) => {
     const lines = stacked(more).map((l) => omit(l, 'modifier', 'slug'))
     for (const c of character.modifiers) if (c.stat === def.key) lines.push({ label: c.label || 'Custom modifier', value: c.amount, type: 'untyped', custom: true, ...(c.note ? { note: c.note } : {}) })

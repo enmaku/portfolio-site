@@ -204,5 +204,42 @@
         ]
       }
     ]
+  },
+  {
+    "id": "feat:sure-footed",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Pathfinder Battlecry!, Sure-Footed: \"You don't take a penalty to AC from the clumsy condition if you're wearing medium or heavy armor\"",
+    "reason": "Foundry suppresses the penalty in any armor.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "AdjustModifier",
+            "selector": "ac",
+            "slug": "clumsy",
+            "suppress": true
+          }
+        ],
+        "to": [
+          {
+            "key": "AdjustModifier",
+            "selector": "ac",
+            "slug": "clumsy",
+            "suppress": true,
+            "predicate": [
+              {
+                "or": [
+                  "armor:category:medium",
+                  "armor:category:heavy"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]
