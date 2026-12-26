@@ -11,7 +11,10 @@ export function itemRank(actor, book, entry) {
   const options = actor.options.with(book.itemOptions(entry).set)
   let best = of(entry.system.category)
   for (const [slug, p] of Object.entries(ranks)) {
-    if (!p.definition || test(p.definition, options) !== true) continue
+    // "weapon-base-dagger" and "weapon-group-bomb" say what they are by their names.
+    const named = slug.match(/^weapon-(base|group)-(.+)$/)
+    const definition = p.definition || (named && [`item:${named[1]}:${named[2]}`])
+    if (!definition || test(definition, options) !== true) continue
     const mine = p.sameAs ? of(p.sameAs) : of(slug)
     const rank = Math.min(mine.rank, MOST[p.maxRank] ?? 4)
     if (rank > best.rank) best = { ...mine, rank }

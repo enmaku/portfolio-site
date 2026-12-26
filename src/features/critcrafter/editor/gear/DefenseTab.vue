@@ -1,5 +1,5 @@
 <script setup>
-// The Defense tab: armor, shields, other worn items (#668) and resistances from runes.
+// The Defense tab: armor, shields, other worn items (#668) and resistances, weaknesses and immunities.
 import { computed } from 'vue'
 import { EQUIP_ICON, RAISE_ICON } from '../shell/gearIcons.js'
 import { engine as e, fmt, MAX_HANDS, handsInUse, toggleEquip, toggleRaise } from '../store/index.js'
@@ -17,7 +17,7 @@ const otherWorn = computed(() => carriedGear().filter(isWearable))
     <EquipToggle :on="!!g.on" :icon="EQUIP_ICON.armor" :label="`${fullName(g)}: worn`" :tip="g.on ? 'Worn' : 'Tap to wear'" @toggle="toggleEquip(g)" /></div>
   <div class="cc-label q-mt-md">Shields · Hands {{ handsInUse() }}/{{ MAX_HANDS }}</div>
   <div v-for="g in carriedGear().filter((x) => x.kind === 'shield')" :key="g.uid" :data-gear-uid="g.uid" class="cc-card ep-hitcard q-mb-sm cursor-pointer" :class="flash(g.uid)" :style="g.on ? '' : 'opacity:.6'" @click="gs.detail = g.uid">
-    <div class="row no-wrap items-center"><div class="col"><HitButton><b>{{ fullName(g) }}</b></HitButton><div class="text-caption text-grey-5">{{ g.raised ? 'Raised, +' + g.ac + ' AC' : g.on ? 'Lowered' : 'Not equipped' }} · Hardness {{ shieldStats(g).hardness }} · HP {{ g.hp }}/{{ shieldStats(g).maxHp }} · BT {{ shieldStats(g).bt }}</div></div>
+    <div class="row no-wrap items-center"><div class="col"><HitButton><b>{{ fullName(g) }}</b></HitButton><div class="text-caption text-grey-5">{{ g.raised ? 'Raised, +' + g.ac + ' AC' : g.on ? 'Lowered' : 'Not equipped' }} · Hardness {{ shieldStats(g).hardness }} · HP {{ Math.max(0, shieldStats(g).maxHp - (g.shieldDamage || 0)) }}/{{ shieldStats(g).maxHp }} · BT {{ shieldStats(g).bt }}</div></div>
       <span role="img" aria-label="1 hand" class="cc-hands row no-wrap items-center" :class="{ 'cc-hands--dim': g.buckler && !g.raised }"><q-icon name="pan_tool" size="20px" /></span>
       <EquipToggle :on="!!g.raised" :locked="!g.on" :icon="RAISE_ICON" :label="`${fullName(g)}: raised`" :tip="g.raised ? 'Raised: tap to lower' : 'Tap to raise'" @toggle="toggleRaise(g)" />
       <EquipToggle :on="!!g.on" :icon="EQUIP_ICON.shield" :label="`${fullName(g)}: equipped`" :tip="g.on ? 'Equipped: tap to remove' : 'Tap to equip'" @toggle="toggleEquip(g)" /></div></div>
@@ -27,6 +27,7 @@ const otherWorn = computed(() => carriedGear().filter(isWearable))
       <q-item-section side><EquipToggle :on="!!g.worn" :icon="cat(g).container ? 'backpack' : 'checkroom'" size="26px" :label="`${fullName(g)}: worn`" :tip="g.worn ? 'Worn: tap to take off' : 'Tap to wear'" @toggle="toggleWorn(g)" /></q-item-section>
     </q-item></q-list>
   </q-expansion-item>
-  <div v-if="e.resist.length" class="cc-card q-mt-sm"><div class="cc-label">Resistances</div><span v-for="r in e.resist" :key="r.type" class="q-mr-md">{{ r.type }} {{ r.v }} <span class="text-caption text-grey-5">({{ r.from }} rune)</span></span></div>
+  <div v-if="e.resist.length" class="cc-card q-mt-sm"><div class="cc-label">Resistances</div><span v-for="r in e.resist" :key="r.type" class="q-mr-md">{{ r.type }} {{ r.v }} <span class="text-caption text-grey-5">({{ r.from }})</span></span></div>
+  <div v-for="[title, list] in [['Weaknesses', e.weaknesses], ['Immunities', e.immunities]].filter(([, l]) => l.length)" :key="title" class="cc-card q-mt-sm"><div class="cc-label">{{ title }}</div><span v-for="w in list" :key="w.type" class="q-mr-md">{{ w.label.toLowerCase() }} {{ w.value }} <span class="text-caption text-grey-5">({{ w.from }})</span></span></div>
   <div class="cc-card q-mt-sm text-caption text-grey-5">AC {{ e.byKey.ac.value }}: tap the AC tile for the breakdown.</div>
 </template>

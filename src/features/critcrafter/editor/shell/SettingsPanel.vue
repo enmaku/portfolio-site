@@ -52,7 +52,7 @@ import { ro } from '../viewerLink/view.js' // #709
                 <q-item-label v-if="fromImport(r.key)" caption class="text-info">Turned on by the import: the Pathbuilder export has {{ VR[r.key].name }} slots.</q-item-label>
                 <q-item-label v-if="!on(r) && VR[r.key] && kept(r.key)" caption class="text-grey-4">{{ kept(r.key) }} pick{{ kept(r.key) > 1 ? 's' : '' }} dormant: turn it back on to use them again</q-item-label>
                 <div v-if="r.key === 'pwl' && on(r)" class="row items-center no-wrap q-mt-xs" role="presentation" @click.stop.prevent @keyup.stop>
-                  <span class="text-caption text-grey-5 q-mr-sm">Untrained</span>
+                  <span class="text-caption text-grey-5 q-mr-sm">Untrained<NoPbPill v-if="untrained === -2" tip="Pathbuilder has no −2 for untrained. Its Pathbuilder-compatible exports can't include it." /></span>
                   <q-btn-toggle v-model="untrained" role="group" aria-label="Untrained" :disable="ro" dense no-caps unelevated size="sm" toggle-color="teal" color="grey-9" :options="[{ label: '−2 (GM Core)', value: -2 }, { label: '+0 (as Pathbuilder)', value: 0 }]" />
                 </div>
               </q-item-section>

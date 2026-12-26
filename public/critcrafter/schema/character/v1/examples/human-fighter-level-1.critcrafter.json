@@ -177,6 +177,7 @@
         "human",
         "humanoid"
       ],
+      "senses": [],
       "languages": [
         "Common",
         "Aklo"
@@ -764,6 +765,49 @@
               "label": "Human",
               "amount": 25,
               "type": "base"
+            }
+          ]
+        },
+        "bulk": {
+          "label": "Bulk carried",
+          "value": 0,
+          "breakdown": [
+            {
+              "label": "Items",
+              "amount": 0,
+              "type": "base"
+            }
+          ]
+        },
+        "bulk-encumbered": {
+          "label": "Encumbered over",
+          "value": 9,
+          "breakdown": [
+            {
+              "label": "Base",
+              "amount": 5,
+              "type": "base"
+            },
+            {
+              "label": "Str",
+              "amount": 4,
+              "type": "ability"
+            }
+          ]
+        },
+        "bulk-max": {
+          "label": "Maximum Bulk",
+          "value": 14,
+          "breakdown": [
+            {
+              "label": "Base",
+              "amount": 10,
+              "type": "base"
+            },
+            {
+              "label": "Str",
+              "amount": 4,
+              "type": "ability"
             }
           ]
         }

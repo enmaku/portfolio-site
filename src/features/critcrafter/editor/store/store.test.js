@@ -44,16 +44,15 @@ test('undo, redo and revert walk the same stack', () => {
 
 test('a change to the toy parts shares the undo stack with the picks', () => {
   setPick(slotById('ancestry-5'), 'Clever Improviser')
-  commit('Gold +10')
-  state.money.gp += 10
-  const gp = state.money.gp
+  commit('Bonus progression')
+  state.abp = true
   setModifier('ac', 1, 'Armor Class', 'Test')
-  assert.deepEqual(state.history.map((h) => h.label).slice(1), ['Gold +10', state.history[2].label])
+  assert.deepEqual(state.history.map((h) => h.label).slice(1), ['Bonus progression', state.history[2].label])
   undo(); undo()
-  assert.equal(state.money.gp, gp - 10)
+  assert.equal(state.abp, false)
   assert.equal(slotById('ancestry-5').value, 'Clever Improviser')
   redo()
-  assert.equal(state.money.gp, gp)
+  assert.equal(state.abp, true)
 })
 
 test('a walk through the steps is one history entry, and its last step can be dropped', () => {
@@ -104,17 +103,16 @@ test('undo, redo and revert wait until a walk is finished', () => {
   setPick(slotById('ancestry-5'), 'Clever Improviser')
   const walk = startWalk()
   clearSlot(slotById('general-3'))
-  commit('Gold +10')
-  state.money.gp += 10
-  const gp = state.money.gp
+  commit('Bonus progression')
+  state.abp = true
   undo(); redo(); revertTo(0)
   assert.ok(!slotById('general-3').value)
-  assert.equal(state.money.gp, gp)
+  assert.equal(state.abp, true)
   walk.finish()
   assert.equal(state.history.length, 2)
   undo()
   assert.equal(slotById('general-3').value, 'Toughness')
-  assert.equal(state.money.gp, gp - 10)
+  assert.equal(state.abp, false)
   assert.equal(slotById('ancestry-5').value, 'Clever Improviser')
 })
 
@@ -176,6 +174,13 @@ test('a feat that trains a skill shows a typed Lore before it is applied', () =>
   assert.equal(c.filled, true)
   assert.ok(c.options.some((o) => o.name === 'Clockwork Lore' && !o.why))
   assert.equal(state.history.length, 2)
+})
+
+test('senses and other numbers the rules give reach the screens', () => {
+  openPreset('new', '')
+  setPick(slotById('ancestry'), 'Dwarf')
+  assert.deepEqual(engine.value.senses, ['Darkvision'])
+  assert.deepEqual([engine.value.weaknesses, engine.value.immunities, engine.value.conditional], [[], [], []])
 })
 
 test('an unarmed attack a feature gives is listed with the Strikes, and goes with it', () => {

@@ -1,7 +1,7 @@
 // #666: play actions for conditions over the toy store. Every change goes
 // through the store's undo stack (one stack for edits and play actions, #661). Toasts go through state.notice.
 import { reactive, watchEffect } from 'vue'
-import { state, engine, commit, curHp, maxHp, hpDamage, hpHeal, hpSetTemp, doRest, PETS, petName } from '../store/index.js'
+import { state, engine, commit, play, curHp, playHp, changeHp, fillsUp, doRest, PETS, petName } from '../store/index.js'
 import { BY_ID, condLabel, setCondition, removeCondition, restConditions, hpOffer, resolveActive, linesFor } from './conditions.js'
 
 export const whoName = (who) => (who === 'self' ? (state.ch?.details.name || 'Character').split(' ')[0] : petName(who))
@@ -13,77 +13,90 @@ watchEffect(() => { WHO.splice(0, WHO.length, { id: 'self', name: whoName('self'
 const OWN_HP = ['companion', 'familiar']
 const petMax = (who) => engine.value.byKey[`pet:${who}:hp`].value
 export function hpOf(who) {
-  if (OWN_HP.includes(who)) { const m = petMax(who); return { cur: state.petHp[who] == null ? m : Math.min(state.petHp[who], m), max: m, temp: 0 } }
-  return { cur: curHp(), max: maxHp(), temp: state.hpTemp }
+  const hp = playHp(OWN_HP.includes(who) ? { who, max: petMax(who) } : {})
+  return { cur: hp.current, max: hp.max, temp: hp.temp }
 }
-function setCur(who, n) { if (OWN_HP.includes(who)) state.petHp[who] = Math.max(0, n); else state.hpCur = Math.max(0, n) }
+const poolKey = (who) => (OWN_HP.includes(who) ? who : undefined)
 
-/** Add, change (value 0 removes) a condition. Drained's HP loss happens here, on the increase only. */
+/**
+ * A creature's new conditions, as one history entry. Where they lower its maximum HP it loses that much (drained, Player Core); where
+ * they raise it, current HP stays.
+ */
+function changeConds(who, label, list) {
+  if (who === 'eidolon') { commit(label, { playing: true }); state.conds[who] = list; return }
+  const before = hpOf(who)
+  const old = state.conds[who]
+  // Only the list tells the new maximum, so it is put in place to read it, and taken back so the entry's snapshot has the old one.
+  state.conds[who] = list
+  const max = hpOf(who).max
+  state.conds[who] = old
+  if (max === before.max) { commit(label, { playing: true }); state.conds[who] = list; return }
+  play(() => {
+    state.conds[who] = list
+    return { type: 'hp', mode: 'set', amount: before.cur - Math.max(0, before.max - max), who: poolKey(who), max, label }
+  })
+}
+
+/** Add, change (value 0 removes) a condition. */
 export function setCond(who, id, value, detail) {
   const before = state.conds[who]
   const old = before.find((c) => c.id === id && c.detail === (BY_ID[id].detail ? detail : undefined))
   const next = setCondition(before, id, value, detail)
   const now = next.find((c) => c.id === id && c.detail === (BY_ID[id].detail ? detail : undefined))
-  commit(now ? `${condLabel(now)} on ${whoName(who)}` : `${BY_ID[id].name} removed from ${whoName(who)}`)
   const hpBefore = who === 'eidolon' ? null : hpOf(who)
-  state.conds[who] = next
+  changeConds(who, now ? `${condLabel(now)} on ${whoName(who)}` : `${BY_ID[id].name} removed from ${whoName(who)}`, next)
   if (id === 'drained' && who !== 'eidolon') {
     const up = (now?.value || 0) - (old?.value || 0)
-    if (up > 0) {
-      const loss = up * engine.value.L
-      setCur(who, hpBefore.cur - loss)
-      state.notice = `Drained ${now.value}: ${whoName(who)} loses ${loss} HP; max HP ${hpBefore.max} → ${hpOf(who).max}`
-    } else if (!now || up < 0) state.notice = `Max HP back to ${hpOf(who).max}; current HP stays ${hpOf(who).cur}`
+    if (up > 0) state.notice = `Drained ${now.value}: ${whoName(who)} loses ${hpBefore.max - hpOf(who).max} HP; max HP ${hpBefore.max} → ${hpOf(who).max}`
+    else if (!now || up < 0) state.notice = `Max HP back to ${hpOf(who).max}; current HP stays ${hpOf(who).cur}`
   }
   if (id === 'drained' && who === 'eidolon' && now) state.notice = `The eidolon shares ${whoName('self')}'s HP: its drained lowers its Fortitude only.`
 }
 export const stepCond = (who, c, d) => setCond(who, c.id, (c.value || 0) + d, c.detail)
 export function removeCond(who, c) {
-  commit(`${condLabel(c)} removed from ${whoName(who)}`)
-  state.conds[who] = removeCondition(state.conds[who], c)
+  changeConds(who, `${condLabel(c)} removed from ${whoName(who)}`, removeCondition(state.conds[who], c))
 }
 
 /** HP change from the keypad, then the 0 HP offer (dying is offered, never applied by itself). */
 export function applyHp(who, mode, n) {
-  const before = hpOf(who).cur
-  commit(`${whoName(who)}: ${mode} ${n}`)
-  if (OWN_HP.includes(who)) {
-    const { cur, max } = hpOf(who)
-    state.petHp[who] = mode === 'damage' ? Math.max(0, cur - n) : mode === 'heal' ? Math.min(max, cur + n) : cur
-  } else if (mode === 'damage') hpDamage(n)
-  else if (mode === 'heal') hpHeal(n)
-  else hpSetTemp(n)
+  const { cur: before, max } = hpOf(who)
+  changeHp(mode, n, { who: poolKey(who), max, label: `${whoName(who)}: ${mode} ${n}` })
   const offer = hpOffer(state.conds[who], before, hpOf(who).cur)
   state.offer = offer ? { ...offer, who } : null
 }
 export function takeOffer(opt) {
   const who = state.offer.who
-  commit(`${whoName(who)}: ${opt.label}`)
-  state.conds[who] = opt.apply(state.conds[who])
+  changeConds(who, `${whoName(who)}: ${opt.label}`, opt.apply(state.conds[who]))
   state.offer = null
 }
 
-/** A rest, one undo entry: HP, slots, focus, and what the rules say a rest does to conditions, all in one toast. */
+/** A rest, one undo entry: HP, temp HP, slots, focus, and what the rules say a rest does to conditions, all in one toast. */
 export function restAll(r) {
-  commit(`${r.label} rest`)
-  const hp0 = hpOf('self').cur
-  doRest(r.kind)
-  const healed = hpOf('self').cur - hp0
-  const parts = []
-  for (const w of WHO) {
-    if (OWN_HP.includes(w.id) && r.kind !== 'refocus') {
-      const { cur, max } = hpOf(w.id)
-      state.petHp[w.id] = r.kind === 'extended' ? max : Math.min(max, cur + (r.kind === '24h' ? 2 : 1) * engine.value.L * (w.id === 'familiar' ? 1 : 2))
-    }
-    const full = r.kind === 'extended' || (w.id === 'eidolon' ? hpOf('self').cur === hpOf('self').max : hpOf(w.id).cur === hpOf(w.id).max)
-    const { list, changes, kept } = restConditions(state.conds[w.id], r.kind, { fullHpAfter: full })
-    state.conds[w.id] = list
-    if (r.kind === 'extended') { if (w.id === 'self') state.hpCur = maxHp(); if (OWN_HP.includes(w.id)) state.petHp[w.id] = petMax(w.id) }
-    if (changes.length || kept.length) parts.push(`${w.name}: ${[...changes, ...(kept.length ? [`kept ${kept.join(', ')}`] : [])].join('; ')}`)
-  }
-  const offer = hpOffer(state.conds.self, hp0, hpOf('self').cur)
+  const hp0 = curHp()
+  const pets = WHO.filter((w) => OWN_HP.includes(w.id)).map((w) => ({ who: w.id, max: petMax(w.id), con: engine.value.pets.find((p) => p.id === w.id)?.mods?.Con ?? 0 }))
+  const full = Object.fromEntries(WHO.map((w) => {
+    const id = w.id === 'eidolon' ? 'self' : w.id
+    return [w.id, fillsUp(r.kind, hpOf(id), id === 'self' ? engine.value.mods.Con : pets.find((p) => p.who === id).con)]
+  }))
+  const conds = {}
+  const done = doRest(r.kind, {
+    pets,
+    alongside() {
+      for (const w of WHO) {
+        const { list, changes, kept } = restConditions(state.conds[w.id], r.kind, { fullHpAfter: full[w.id] })
+        state.conds[w.id] = list
+        conds[w.id] = [...changes, ...(kept.length ? [`kept ${kept.join(', ')}`] : [])]
+      }
+      return { max: hpOf('self').max, pets: Object.fromEntries(pets.map((p) => [p.who, petMax(p.who)])) }
+    },
+  })
+  const offer = hpOffer(state.conds.self, hp0, curHp())
   state.offer = offer ? { ...offer, who: 'self' } : null
-  return { message: `${r.label}: ${r.text}${healed > 0 ? ` (+${healed} HP)` : ''}`, caption: parts.join(' · ') || 'No conditions to change.' }
+  const parts = WHO.flatMap((w) => {
+    const all = [...(done.pets[w.id] || []), ...conds[w.id]]
+    return all.length ? [`${w.name}: ${all.join('; ')}`] : []
+  })
+  return { message: `${r.label}: ${done.changes.join(', ') || (parts.length ? 'see below' : 'nothing to change')}`, caption: parts.join(' · ') }
 }
 
 /** Numbers a hypothetical condition list would change for `who`, versus now. For picker previews. */

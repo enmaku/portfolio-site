@@ -6,7 +6,7 @@ import Ajv2020 from 'ajv/dist/2020.js'
 import addFormats from 'ajv-formats'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, view, engine, openPreset, openSaved, writeSaved, keepOpen, reopenKept, undo, redo, documentSaved, renameCharacter, setPick, setModifier, commit, slotById } from '../store/index.js'
+import { state, view, engine, openPreset, openSaved, writeSaved, keepOpen, reopenKept, undo, redo, documentSaved, renameCharacter, setPick, setModifier, commit, slotById, curHp } from '../store/index.js'
 import { applyHp } from '../conditions/condActions.js'
 import { characterStore, STORES } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
@@ -61,7 +61,7 @@ test('a new character asks for a name and a place, is listed, and reopens as it 
   commit('Gold +5'); state.money.gp += 5
   applyHp('self', 'damage', 4)
   assert.equal(await save(), true)
-  const was = [numbers(), JSON.stringify(state.slots), JSON.stringify(state.money), state.hpCur, JSON.stringify(state.gear)]
+  const was = [numbers(), JSON.stringify(state.slots), JSON.stringify(state.money), curHp(), JSON.stringify(state.gear)]
   // Another page: nothing but the store is left.
   Object.assign(lib, { chars: [], openId: null })
   openPreset('import', 'Someone else')
@@ -69,7 +69,7 @@ test('a new character asks for a name and a place, is listed, and reopens as it 
   await refresh()
   assert.deepEqual(lib.chars.map((c) => [c.id, c.name, c.cls]), [[id, 'Brakka', 'Fighter']])
   await reopen(id)
-  assert.deepEqual([numbers(), JSON.stringify(state.slots), JSON.stringify(state.money), state.hpCur, JSON.stringify(state.gear)], was)
+  assert.deepEqual([numbers(), JSON.stringify(state.slots), JSON.stringify(state.money), curHp(), JSON.stringify(state.gear)], was)
   assert.equal(state.history.length, 0)
 })
 
@@ -115,6 +115,7 @@ test('hit points and other table state are kept beside the document, not in it',
   await save()
   const { document, table } = await store.load(id)
   assert.ok(table.toy)
+  assert.equal(table.play.hp.damage, 4)
   assert.doesNotMatch(JSON.stringify(document), /hpCur|"toy"|folder|autosave|shareKey/)
 })
 

@@ -2,7 +2,7 @@
 // #668: bulk against the limits, coins (an input per denomination) and invested count. No automatic bonus progression chip
 // here (owner, #673: it forced the Gear tab wider than its column); the switch is in Settings.
 import { state } from '../store/index.js'
-import { bulk, encumbered, overMax, investedCount, INVEST_LIMIT, setCoins } from './gear.js'
+import { bulk, encumbered, overMax, investment, setCoins } from './gear.js'
 // Coins: one small input per denomination, each after a coin-coloured dot. An edit is one undo step (debounced). Focusing an input
 // selects its number, so typing replaces it; the arrow keys still move the caret to add a digit. Enter sets the value at once (no debounce wait) and leaves the box (owner, #673).
 const COINS = [
@@ -31,7 +31,7 @@ import { ro } from '../viewerLink/view.js' // #709
           <div class="text-weight-bold">{{ Math.round(bulk.total * 10) / 10 }} bulk carried</div>
           <div>Encumbered over {{ bulk.enc }} · maximum {{ bulk.max }}</div>
           <div v-if="encumbered" class="q-mt-xs text-weight-bold" :class="overMax ? 'text-red-3' : 'text-amber-3'">{{ overMax ? "Over your maximum: you can't carry this much." : 'Encumbered: clumsy 1 and −10 ft Speed (on your condition strip).' }}</div>
-          <div class="q-mt-xs text-grey-4">Limits are 5 and 10 plus your Strength modifier ({{ bulk.str >= 0 ? '+' : '' }}{{ bulk.str }}). A light item is 0.1 Bulk, and a leftover fraction rounds down against the limits; {{ state.variants.weightlessCoins ? 'Coins count no Bulk (Weightless coins, in Settings)' : `1,000 coins make 1 Bulk${bulk.coins ? ` (yours: ${bulk.coins})` : ''}` }}. A worn backpack ignores its first 2 Bulk; an extradimensional container's contents don't count. Items not carried don't count.</div>
+          <div class="q-mt-xs text-grey-4">Limits are 5 and 10 plus your Strength modifier ({{ bulk.str >= 0 ? '+' : '' }}{{ bulk.str }}), raised by some feats and items. A light item is 0.1 Bulk, and a leftover fraction rounds down against the limits; {{ state.variants.weightlessCoins ? 'Coins count no Bulk (Weightless coins, in Settings)' : `1,000 coins make 1 Bulk${bulk.coins ? ` (yours: ${bulk.coins})` : ''}` }}. A worn backpack ignores its first 2 Bulk; an extradimensional container's contents don't count. Items not carried don't count.</div>
         </q-tooltip>
       </div>
     </div>
@@ -43,7 +43,7 @@ import { ro } from '../viewerLink/view.js' // #709
         </label>
       </div>
       <q-space />
-      <q-chip icon="diamond" :color="investedCount() > INVEST_LIMIT ? 'warning' : 'grey-9'" :text-color="investedCount() > INVEST_LIMIT ? 'black' : 'white'">{{ investedCount() }}/{{ INVEST_LIMIT }} invested<q-tooltip>You can invest up to 10 items a day.</q-tooltip></q-chip>
+      <q-chip icon="diamond" :color="investment.count > investment.max ? 'warning' : 'grey-9'" :text-color="investment.count > investment.max ? 'black' : 'white'">{{ investment.count }}/{{ investment.max }} invested<q-tooltip>You can invest up to {{ investment.max }} items a day.</q-tooltip></q-chip>
     </div>
   </div>
 </template>

@@ -1,4 +1,4 @@
-// { type: 'equip', uid, on }: hold a weapon or other held item, wear armor, take up a shield, or stop. Saved as the character's loadout.
+// { type: 'equip', uid, on }: hold a weapon or other held item, wear armor or a worn item, take up a shield, or stop. Saved as the character's loadout.
 import { handle } from '../gear/loadout.js'
 
 export default function equip(character, { uid, on }, view) {
@@ -18,6 +18,11 @@ export default function equip(character, { uid, on }, view) {
     load.set(uid, { ...(item.buckler ? { worn: on } : { held: on ? 1 : 0 }), ...(on ? { in: null } : {}) })
     if (on) load.fit(uid)
     return load.done(`${on ? 'Equipped' : 'Put away'} ${name}`)
+  }
+  if (item.wearable) {
+    if (on === item.worn) return { character }
+    load.set(uid, on ? { worn: true, in: null } : { worn: false, invested: false })
+    return load.done(`${on ? 'Put on' : 'Took off'} ${name}`)
   }
   if (kind !== 'weapon' && kind !== 'held') return { character }
   if (!on) { load.release(item); return load.done(`Put away ${name}`) }

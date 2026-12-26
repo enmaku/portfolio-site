@@ -20,14 +20,14 @@ test('an added item is carried, and kept in the shape of the native format', asy
   assert.throws(() => s.apply({ type: 'addItem', item: 'equipment:no-such-thing' }), /no-such-thing/)
 })
 
-test('taking an item in hand is saved as its loadout, and can be undone', async () => {
+test('taking an item in hand is table state, and can be undone', async () => {
   const s = give(await open(), { axe: 'equipment:greataxe', knife: 'equipment:dagger' })
   assert.deepEqual(s.view.hands, { used: 0, max: 2 })
   assert.equal(equip(s, 'axe').label, 'Held Greataxe')
-  assert.equal(s.view.character.inventory.items[0].held, 2)
+  assert.deepEqual(s.table.use, { axe: { held: 2 } })
   assert.deepEqual(s.view.hands, { used: 2, max: 2 })
   equip(s, 'axe', false)
-  assert.equal('held' in s.view.character.inventory.items[0], false)
+  assert.deepEqual(s.table.use, {})
   s.undo()
   assert.equal(item(s, 'axe').held, 2)
 })
