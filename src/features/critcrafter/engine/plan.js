@@ -1,13 +1,14 @@
 // The plan: every slot with its answer and its status, in the order the choices are made.
 import { KINDS } from './build/kinds/index.js'
 import { answerOf } from './character.js'
+import { isInside } from './homes.js'
 import { omit } from './omit.js'
 
 /**
  * status: 'todo' nothing (or not enough) chosen · 'ok' · 'unmet' something is against the rules · 'unchecked' a prerequisite the
  * engine can't check · 'acked' the user accepted either · 'dormant' its variant rule is off · 'orphan-empty' · 'unsupported'
  * @typedef {{ id: string, level: number, kind: string, category?: string, label: string, value: any, text: string, status: string,
- *   problems: { ok: false|null, text: string, why: string }[], grantedBy?: string, variant?: string, dormant?: boolean, orphan?: boolean, imported?: any }} PlanSlot
+ *   owner: string|null, problems: { ok: false|null, text: string, why: string }[], grantedBy?: string, variant?: string, dormant?: boolean, orphan?: boolean, imported?: any }} PlanSlot
  */
 export function planOf(build) {
   const { character } = build
@@ -15,6 +16,13 @@ export function planOf(build) {
   // A filled feat slot nothing grants any more stays, flagged, until the user removes it.
   for (const [id, stored] of Object.entries(character.slots)) {
     if (!isOrphan(build, id, stored)) continue
+    if (isAsleep(build, id)) {
+      out.splice(out.findIndex((s) => s.id === stored.grantedBy) + 1 || out.length, 0, {
+        id, level: stored.level, kind: stored.kind, category: stored.category || null, label: stored.label || 'Feat', grantedBy: stored.grantedBy, imported: stored.imported,
+        value: stored.value, text: KINDS.feat.text({ build, value: stored.value }), dormant: true, problems: [], status: 'dormant',
+      })
+      continue
+    }
     const at = out.findIndex((s) => s.level > stored.level)
     const by = stored.grantedBy
     const problem = { ok: false, text: 'Slot no longer granted', why: by ? `what granted it (${KINDS.pick.text({ build, value: answerOf(character, by) }) || by}) doesn't give it now` : "the character's class or level plan doesn't have it now", remove: true }
@@ -26,15 +34,23 @@ export function planOf(build) {
   return out
 }
 
+/** Whether a slot belongs to a pick whose variant rule is off: what that pick grants waits with it. */
+export const isAsleep = (build, id) => build.slots.some((s) => s.dormant && isInside(id, s.id))
 export const isOrphan = (build, id, stored) => stored.kind === 'feat' && !!stored.value && !build.bySlot.has(id)
 export const keyOf = (problems) => problems.map((p) => `${p.text}: ${p.why}`).join('|')
+
+/** The slot a step belongs under: the one whose pick carries it, also through what that pick grants. */
+function ownerOf(build, slot) {
+  for (let inst = slot.inst; inst; inst = inst.parent) if (build.bySlot.has(inst.home)) return inst.home
+  return null
+}
 
 function view(build, slot) {
   const value = answerOf(build.character, slot.id)
   const stored = build.character.slots[slot.id]
   const kind = KINDS[slot.kind]
   const ctx = { build, slot, value }
-  const out = { ...omit(slot, 'options', 'inst', 'phase'), value, text: kind.text(ctx), problems: [], imported: stored?.imported, status: 'ok' }
+  const out = { ...omit(slot, 'options', 'inst', 'phase'), owner: ownerOf(build, slot), value, text: kind.text(ctx), problems: [], imported: stored?.imported, status: 'ok' }
   if (value?.unsupported) out.status = 'unsupported'
   else if (slot.dormant) out.status = 'dormant'
   else if (!kind.filled(ctx)) out.status = 'todo'

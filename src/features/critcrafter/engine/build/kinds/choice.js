@@ -2,39 +2,50 @@
 // anything the rules data uses; the interface names each option by a string id.
 import { test } from '../../rules/predicate.js'
 import { rolled } from '../../rules/elements/choiceSet.js'
-import { loreId, isLore, skillName } from '../../text/labels.js'
+import { isLore, skillName, RANKS } from '../../text/labels.js'
+import { loreNamed } from '../lores.js'
 
 export const optionId = (value) => (typeof value === 'string' ? value : value?.slug || value?.value || JSON.stringify(value))
 const find = (slot, id) => slot.options().find((o) => optionId(o.value) === optionId(id))
 
 export default {
-  store(value, { slot }) {
+  store(value, { build, slot }) {
     if (value === null || value === undefined || value === '') return undefined
     const o = find(slot, value)
     if (o) return o.value
+    // A Lore is a skill too: what trains any skill trains one of any name.
+    if (slot.custom === 'lore' || (slot.trains && /^lore:| lore$/i.test(value))) return loreNamed(build, slot.level, value)
     if (!slot.custom) throw new Error(`${slot.id}: "${value}" is not one of its options`)
-    return slot.custom === 'lore' ? loreId(value) : value
+    return value
   },
   text: ({ slot, value }) => (value === undefined || value === null ? '' : typeof value === 'string' && isLore(value) ? skillName(value) : find(slot, value)?.label || optionId(value)),
   filled: ({ value }) => value !== undefined && value !== null,
   problems({ build, slot, value }) {
-    const o = find(slot, value)
+    const o = find(slot, slot.inst.selected[slot.flag] ?? value)
     if (!o) return slot.custom ? [] : [{ ok: false, text: optionId(value), why: 'no longer one of the options' }]
     return o.predicate && test(o.predicate, optionsAt(build, slot)) === false ? [{ ok: false, text: o.label, why: 'not open to this character' }] : []
   },
   choice({ build, slot }) {
     const have = optionsAt(build, slot)
-    const { skills } = build.atWithout(slot.level, slot.inst)
+    const { skills } = build.atWithout(slot.level, slot.inst, slot.flag)
+    const shown = slot.options().map((o) => {
+      const id = optionId(o.value)
+      const fits = test(o.predicate, have) !== false
+      const rank = slot.ranks ? skills[id] || 0 : undefined
+      return { id, name: o.label, rank, why: fits ? '' : slot.ranks ? lack(o, id, rank, have) : 'Not open to this character' }
+    })
     return {
-      count: 1, custom: slot.custom,
-      options: slot.options().map((o) => {
-        const id = optionId(o.value)
-        const fits = test(o.predicate, have) !== false
-        const rank = slot.ranks ? skills[id] || 0 : undefined
-        return { id, name: o.label, rank, why: fits ? '' : slot.ranks ? (rank ? 'Already trained' : 'Not trained') : 'Not open to this character' }
-      }),
+      count: 1, custom: slot.custom, ...(slot.trains ? { lores: build.book.lores.map(skillName) } : {}),
+      // Of two that read the same, the one that fits (see `fitting` in choiceSet.js).
+      options: shown.filter((o) => o === (shown.find((x) => x.name === o.name && !x.why) || shown.find((x) => x.name === o.name))),
     }
   },
+}
+/** Why a skill of this rank isn't an option: it has to be better first, or it is already past it. */
+function lack({ predicate }, id, rank, have) {
+  const better = RANKS.findIndex((_, r) => r > rank && test(predicate, have.with([], (term) => (term === `skill:${id}:rank` ? r : null))) !== false)
+  if (better < 0) return `Already ${RANKS[rank].toLowerCase()}`
+  return rank ? `Not ${RANKS[better].toLowerCase()}` : 'Not trained'
 }
 /** What an option is tested against: the character without this choice's own answer, unless the same entry taken again says it too. */
 function optionsAt(build, slot) {
@@ -47,6 +58,6 @@ function optionsAt(build, slot) {
 }
 /** Ranks at the slot's own level, without what the entry itself does. */
 function skillsAt(build, slot) {
-  const actor = build.atWithout(slot.level, slot.inst)
+  const actor = build.atWithout(slot.level, slot.inst, slot.flag)
   return (term) => { const m = term.match(/^skill:(.+):rank$/); return m ? actor.skills[m[1]] || 0 : term === 'self:level' ? slot.level : null }
 }

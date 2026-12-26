@@ -38,7 +38,7 @@ class Actor {
     const s = this.data = {
       level,
       system: {
-        details: { level: { value: level }, class: { trait: null } }, abilities: {}, attributes: {}, perception: rank(),
+        details: { level: { value: level }, class: { trait: null }, ancestry: { trait: null } }, abilities: {}, attributes: {}, perception: rank(),
         saves: Object.fromEntries(SAVES.map((k) => [k, rank()])), skills: Object.fromEntries(Object.keys(SKILLS).map((k) => [k, rank()])),
         proficiencies: { attacks: Object.fromEntries(ATTACKS.map((k) => [k, rank()])), defenses: Object.fromEntries(DEFENSES.map((k) => [k, rank()])), classDCs: {}, spellcasting: rank() },
         build: { languages: { granted: [], max: 0 } },
@@ -78,11 +78,12 @@ export function computeActor(build, level, before, skip = null) {
   const { character } = build
   const actor = new Actor(build, level)
   const sys = actor.data.system
-  const entries = build.inPlay(level).filter((e) => e !== skip)
+  const entries = build.inPlay(level)
   const cls = entries.find((e) => e.entry.category === 'class')?.entry
   const ancestry = entries.find((e) => e.entry.category === 'ancestry')?.entry
   const classSlug = cls?.id.split(':')[1] || null
   sys.details.class.trait = classSlug
+  sys.details.ancestry.trait = ancestry?.id.split(':')[1] || null
 
   actor.attributes = attributesAt(build, level)
   for (const [k, v] of Object.entries(actor.attributes)) sys.abilities[k] = { mod: v.modifier }
@@ -118,12 +119,14 @@ export function computeActor(build, level, before, skip = null) {
     }
   }
 
-  const work = entries.flatMap((inst) => (inst.entry.system.rules || []).map((rule) => ({ inst, rule })))
+  const work = entries.flatMap((inst) => (inst.entry.system.rules || []).filter((rule) => inst !== skip?.inst || !skip.rules.has(rule)).map((rule) => ({ inst, rule })))
   for (const { inst, rule } of work) if (!isModelled(rule.key)) actor.skip(inst, rule.key)
   const todo = work.filter(({ rule }) => APPLY[rule.key]).map((w) => ({ ...w, handler: APPLY[w.rule.key] })).map((w) => ({ ...w, at: w.handler.priority?.(w.rule) ?? 0 }))
   const run = (list) => { for (const { inst, rule, handler } of list) handler.apply({ actor, inst, rule, injection: { inst, actor: actor.data } }) }
   todo.sort((a, b) => a.at - b.at)
-  run(todo.filter((w) => w.at < 100))
+  // The number of languages may follow a skill's rank (Multilingual), so it waits for the increases.
+  const late = (w) => w.at >= 100 || (w.rule.key === 'ActiveEffectLike' && w.rule.path.startsWith('system.build.languages.'))
+  run(todo.filter((w) => !late(w)))
   if (before) for (const [id, r] of Object.entries(before.skills)) if ((sys.skills[id]?.rank || 0) < r) (sys.skills[id] ??= rank()).rank = r
 
   // The player's own trainings, then this level's skill increases on top of everything trained by now.
@@ -135,7 +138,7 @@ export function computeActor(build, level, before, skip = null) {
     if (slot.kind === 'skills') for (const id of v || []) actor.raise(`system.skills.${id}.rank`, 1, { entry: { name: slot.label, category: 'choice' }, level: slot.level })
     if (slot.kind === 'skill' && v && slot.level === level) actor.raise(`system.skills.${v}.rank`, Math.min(4, (sys.skills[v]?.rank || 0) + 1), { entry: { name: `${slot.label} (level ${level})` }, level })
   }
-  run(todo.filter((w) => w.at >= 100))
+  run(todo.filter(late))
   return actor
 }
 

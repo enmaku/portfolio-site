@@ -30,7 +30,7 @@ function targetOf({ key, attribute }) {
   return target('check', attribute, key)
 }
 
-const EMPTY = { mods: Object.fromEntries(ABILS.map((a) => [a, 0])), rows: [], byKey: {}, skills: [], lores: [], weapons: [], basic: BASIC_ACTIONS, featList: [], L: 1, pets: [], activeBy: {}, resist: [], size: '', className: '' }
+const EMPTY = { mods: Object.fromEntries(ABILS.map((a) => [a, 0])), rows: [], byKey: {}, skills: [], lores: [], weapons: [], basic: BASIC_ACTIONS, featList: [], L: 1, pets: [], activeBy: {}, resist: [], languages: [], size: '', className: '' }
 
 export const engine = computed(() => {
   if (!view.value) return EMPTY
@@ -58,6 +58,7 @@ export const engine = computed(() => {
     mods, rows, byKey, L, activeBy, weapons, pets, basic: BASIC_ACTIONS,
     skills: skills.filter((r) => !r.key.startsWith('skill:lore:')), lores: skills.filter((r) => r.key.startsWith('skill:lore:')),
     featList: state.slots.filter((s) => s.kind === 'feat' && s.level <= L && !s.offBy && s.status !== 'dormant').map((s) => ({ slot: s, name: s.value, cat: s.cat, level: s.level, act: ACTIONS[own(s)?.system.actionType?.value]?.(own(s)) || null })),
+    languages: sheet.languages.map((l) => l.name),
     size: { tiny: 'Tiny', sm: 'Small', med: 'Medium', lg: 'Large', huge: 'Huge', grg: 'Gargantuan' }[sheet.size] || '', className: state.slots.find((s) => s.id === 'class')?.value || '',
     resist: resistances(state.gear.find((g) => g.kind === 'armor' && g.on), state),
   }
