@@ -99,7 +99,7 @@ function critical(w, actor, book) {
   const text = book.criticalSpecializations.get(w.words.group)
   if (!text) return null
   const found = actor.facts.filter((f) => f.kind === 'critical').map((f) => [f, applies(actor, f, w.options, w.numbers)])
-  if (found.some(([, holds]) => holds === true)) return moment(`Critical specialization (${w.words.group}): ${text}`, 0, 'untyped')
+  if (w.g.etched?.armament?.critical || found.some(([, holds]) => holds === true)) return moment(`Critical specialization (${w.words.group}): ${text}`, 0, 'untyped')
   // One that depends on play says when: a rogue's against an off-guard target, the barbarian's Brutality while raging.
   const [maybe] = found.find(([, holds]) => holds === null) || []
   if (!maybe) return null
@@ -134,6 +134,7 @@ function damageOf(w, actor, attribute, book) {
     },
     moment: [
       critical(w, actor, book),
+      w.g.etched?.armament?.rune && moment(`Blessed armament: ${w.g.etched.armament.rune.replace(' (blessed)', '')} rune, beside its property runes`, 0, 'untyped'),
       ...ruled.situational,
       ...w.runes.flatMap((r) => (r.situational || []).map((text) => moment(`${r.name} rune: ${text}`, 0, 'untyped'))),
       hasTrait(entry, 'forceful') && moment('Forceful (second attack this turn)', dice, 'circumstance'),

@@ -43,6 +43,7 @@ export function deityOptions(entry, book) {
     ...d.sanctification.what.map((x) => `deity:primary:sanctification:${d.sanctification.modal}:${x}`),
     ...d.weapons.map((x) => `deity:primary:favored-weapon:${x}`),
     ...d.domains.primary.map((x) => `deity:primary:domain:${x}`),
+    ...d.domains.alternate.map((x) => `deity:alternate:domain:${x}`),
     ...categories.map((x) => `deity:favored-category:${x}`),
   ]
 }

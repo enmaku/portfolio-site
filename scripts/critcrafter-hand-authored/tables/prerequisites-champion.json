@@ -1,0 +1,103 @@
+{
+  "id": "table:prerequisites-champion",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Champion class (Champion's Reaction, Devotion Spells) and champion feats' prerequisites",
+  "name": "Prerequisites: champion",
+  "rows": [
+    {
+      "text": "champion's reaction",
+      "predicate": {
+        "or": [
+          "class:champion",
+          "feat:champions-reaction"
+        ]
+      }
+    },
+    {
+      "text": "champion's reaction that grants an ally resistance to an enemy's damage (including the grandeur, justice, liberation, and redemption causes)",
+      "predicate": {
+        "and": [
+          {
+            "or": [
+              "class:champion",
+              "feat:champions-reaction"
+            ]
+          },
+          {
+            "or": [
+              "feature:grandeur",
+              "feature:justice",
+              "feature:liberation",
+              "feature:redemption"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "champion's reaction that grants extra damage with your strikes (including the desecration, iniquity, and obedience causes)",
+      "predicate": {
+        "and": [
+          {
+            "or": [
+              "class:champion",
+              "feat:champions-reaction"
+            ]
+          },
+          {
+            "or": [
+              "feature:desecration",
+              "feature:iniquity",
+              "feature:obedience"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "blessed counterstrike feat or retributive strike reaction, champion's reaction that grants an ally resistance to an enemy's damage (including the grandeur, justice, liberation, and redemption causes)",
+      "predicate": {
+        "and": [
+          {
+            "or": [
+              "feat:blessed-counterstrike",
+              "feature:justice"
+            ]
+          },
+          {
+            "and": [
+              {
+                "or": [
+                  "class:champion",
+                  "feat:champions-reaction"
+                ]
+              },
+              {
+                "or": [
+                  "feature:grandeur",
+                  "feature:justice",
+                  "feature:liberation",
+                  "feature:redemption"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "lay on hands",
+      "predicate": "focus-spell:lay-on-hands"
+    },
+    {
+      "text": "shields of the spirit",
+      "predicate": "focus-spell:shields-of-the-spirit"
+    },
+    {
+      "text": "touch of the void",
+      "predicate": "focus-spell:touch-of-the-void"
+    }
+  ]
+}

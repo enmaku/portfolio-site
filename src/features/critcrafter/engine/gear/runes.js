@@ -156,6 +156,13 @@ export function runesOn(g, book, ctx) {
   return { host, inert: host === 'armor' && !g.invested, ...etched, counts, own, slots: host === 'stone' ? 0 : slots, property }
 }
 
+/** A list of property runes with each active one marked again as working or outranked. */
+export function activeOnce(property) {
+  const list = property.map((r) => (r.status === 'outranked' ? { ...r, status: 'active', by: undefined } : { ...r }))
+  outrank(list)
+  return list
+}
+
 // Of the same rune only the highest etching applies (GM Core p. 225); Energy-resistant once for each damage type.
 function outrank(property) {
   const key = (r) => (r.ref.id ? `${baseOf(r.ref.id)}|${r.ref.selections?.damageType || ''}` : r.name)

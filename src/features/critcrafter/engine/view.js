@@ -14,6 +14,7 @@ import { strikesOf } from './numbers/stats/strikes.js'
 import { answerOf, withSlot, splitChoice } from './character.js'
 import { handsInUse, MAX_HANDS, wornArmor } from './gear/inventory.js'
 import { activeRunes, runeLines, runesOn, shieldNumbers } from './gear/runes.js'
+import { blessedShield } from './gear/blessings.js'
 import { runeTargets, transferPlan } from './gear/transfer.js'
 import { runeChoices } from './gear/etching.js'
 import { itemValue } from './gear/value.js'
@@ -168,7 +169,16 @@ export class View {
   /** One of an item with its runes and material: { cp, level, lines } (gear/value.js). */
   valueOf(uid) { return this.#onItem(uid, (g) => g.entry && itemValue(g.entry, { material: g.material, runes: this.runeLines(uid) })) }
   /** A shield's { hardness, maxHp, bt } with its reinforcing rune. */
-  shield(uid) { return this.#onItem(uid, (g) => g.kind === 'shield' && shieldNumbers(g.entry, runesOn(g, this.book, { abp: false, level: this.level }).reinforcing)) }
+  shield(uid) {
+    return this.#onItem(uid, (g) => {
+      if (g.kind !== 'shield') return false
+      const { reinforcing } = runesOn(g, this.book, { abp: false, level: this.level })
+      if (!this.build.inPlay(this.level).some((e) => e.entry.id === 'classFeature:blessed-shield')) return shieldNumbers(g.entry, reinforcing)
+      const blessing = blessedShield(this.level, g.entry, reinforcing)
+      const numbers = shieldNumbers(g.entry, blessing.reinforcing)
+      return { ...numbers, hardness: numbers.hardness + blessing.hardness }
+    })
+  }
   #onItem(uid, read) {
     const g = this.gear.find((x) => x.uid === uid)
     return g ? read(g, runeContext(this.build, this.level)) || null : null

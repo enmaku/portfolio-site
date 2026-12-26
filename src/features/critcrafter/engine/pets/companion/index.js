@@ -116,6 +116,7 @@ function card({ build, record, key, level }) {
   if (unknown) return { choices: list, sub, note, stats: null, abilities: [], attacks: [], speeds: [], senses: [], size: '', mods: {}, credit: null }
   const armor = bardingOf(record)
   const changes = found(build, (id) => CHANGES[id]).filter((e) => e.level <= level).map((e) => ({ ...CHANGES[e.entry.id], name: e.entry.name }))
+  if (changes.some((c) => c.sanctified)) changes.push({ traits: [...build.at(level).traits].filter((t) => t === 'holy' || t === 'unholy') })
   return { choices: list, sub, note, credit: `${row.title} (${row.license})`, ...numbers({ row, key, level, mature, incredible, specs, changes, barding: armor && build.book.get(armor.id), variants: build.character.variants }) }
 }
 
