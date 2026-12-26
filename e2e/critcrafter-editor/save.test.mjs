@@ -202,3 +202,74 @@ test('ticked characters are duplicated, filed and deleted together', async () =>
   await page.getByText('No characters yet').waitFor()
   assert.deepEqual(await stored(page), [])
 })
+
+const tables = (p) => p.evaluate(() => new Promise((resolve, reject) => {
+  const opening = indexedDB.open('critcrafter-characters', 1)
+  opening.onerror = () => reject(opening.error)
+  opening.onsuccess = () => {
+    const s = opening.result.transaction('tables').objectStore('tables'); const keys = s.getAllKeys()
+    keys.onsuccess = () => { const all = s.getAll(); all.onsuccess = () => { opening.result.close(); resolve(Object.fromEntries(keys.result.map((k, i) => [k, all.result[i]]))) } }
+  }
+}))
+/** Whether closing the page now would ask first. */
+const leaveAsks = (p) => p.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })))
+async function saveMenu(p, item) {
+  await p.getByRole('button', { name: 'Save options' }).click()
+  await p.getByRole(item === 'Autosave' ? 'menuitemcheckbox' : 'menuitem', { name: new RegExp(`^${item}`) }).click()
+}
+
+test('Autosave waits for the first save, can be switched off, and closing with unsaved changes asks', async () => {
+  await button(page, 'New character').click()
+  await sheet(page)
+  await pickClass(page, 'Fighter')
+  await button(page, /^Save\. Not saved yet/).waitFor()
+  assert.deepEqual(await stored(page), [])
+  assert.equal(await leaveAsks(page), true)
+  await page.keyboard.press('Control+s')
+  await page.getByRole('dialog').getByLabel('Name').fill('Brakka')
+  await page.getByRole('button', { name: /Save in this browser/ }).click()
+  await settledSave(page)
+  assert.equal(await leaveAsks(page), false)
+  await saveMenu(page, 'Autosave')
+  await page.keyboard.press('Escape')
+  await button(page, /^Save\. Saved in this browser\. Autosave is off/).waitFor()
+  await pickClass(page, 'Wizard')
+  await button(page, /^Save\. Unsaved changes \(Autosave is off\)/).waitFor()
+  assert.equal(await leaveAsks(page), true)
+  await button(page, 'Close Brakka').click()
+  await page.getByText('Save changes to “Brakka”?').waitFor()
+  await button(page, 'Cancel').click()
+  await button(page, 'Library').click()
+  await page.getByText(/deleted if you clear this browser's site data/).waitFor()
+})
+
+test('a copy, duplicated or saved over a conflict, has none of the table state', async () => {
+  await create('Brakka')
+  await pickClass(page, 'Fighter')
+  await damage(page, 4)
+  await settledSave(page)
+  await button(page, 'Library').click()
+  await button(page, 'Brakka: more actions').click()
+  await page.getByRole('menuitem', { name: 'Duplicate' }).click()
+  await row(page, 'Brakka (copy)').click()
+  assert.match(await sheet(page), / 10 \/ 10/)
+  await button(page, /^Brakka$/).click()
+  assert.match(await sheet(page), / 6 \/ 10/)
+  await page.evaluate(() => new Promise((resolve) => {
+    const opening = indexedDB.open('critcrafter-characters', 1)
+    opening.onsuccess = () => {
+      const tx = opening.result.transaction('entries', 'readwrite'); const s = tx.objectStore('entries')
+      s.getAll().onsuccess = (e) => { for (const x of e.target.result) s.put({ ...x, revision: 'other' }, x.id) }
+      tx.oncomplete = () => { opening.result.close(); resolve() }
+    }
+  }))
+  const original = page.url()
+  await page.keyboard.press('Control+s')
+  await page.getByText('“Brakka” changed somewhere else').waitFor()
+  await button(page, 'Save as copy').click()
+  await page.waitForURL((url) => ONE.test(url.pathname) && url.href !== original)
+  await settledSave(page)
+  assert.match(await sheet(page), / 10 \/ 10/)
+  const id = page.url().split('/').pop()
+  assert.equal((await tables(page))[id].play, undefined)
+})
