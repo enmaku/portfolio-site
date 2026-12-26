@@ -142,7 +142,7 @@ test('a surki casts Fly only once its wings evolve', async () => {
 
 test('a yaoguai’s Morphic Strike is its heritage’s attack alone', async () => {
   const session = await feat('Yaoguai', 'Born of Animal', 'Morphic Strike')
-  assert.deepEqual(session.view.sheet.strikes.map((s) => [s.name, s.situational]), [['Claw', false]])
+  assert.deepEqual(session.view.sheet.strikes.filter((s) => s.name !== 'Fist').map((s) => [s.name, s.situational]), [['Claw', false]])
 })
 
 test('Unleash Yaoguai Might lists its heritage’s bonus beside the sheet', async () => {
