@@ -35,8 +35,8 @@ export default {
     if (!path || value === undefined || !MODES[rule.mode]) return
     if (!holds(ctx, `${path.split('.').slice(1).join(' ')}: ${typeof value === 'object' ? 'changed' : value}`)) return
     // A Lore an entry names itself ("system.skills.bardic-lore") is that Lore skill.
-    const lore = path.match(/^system\.skills\.([^.:]+)-lore$/)?.[1]
-    if (lore) path = `system.skills.${loreId(words(lore))}`
+    const [, lore, field = ''] = path.match(/^system\.skills\.([^.:]+)-lore(\.rank)?$/) || []
+    if (lore) path = `system.skills.${loreId(words(lore))}${field}`
     // A skill named without its field means its rank (Officer's Education).
     if (typeof value === 'number' && /^system\.skills\.[^.]+$/.test(path)) path += '.rank'
     const before = getPath(actor.data, path)

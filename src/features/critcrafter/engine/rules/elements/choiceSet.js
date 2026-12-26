@@ -97,7 +97,7 @@ function listOptions(build, inst, rule, only) {
     if (!pool) return null
     const filter = injectPredicate(c.filter, injection(build, inst))
     const number = (t) => (t === 'parent:granter:level' ? inst.level : null)
-    return pool.filter((e) => { const o = build.book.itemOptions(e); return test(filter, build.options.with(o.set, (t) => number(t) ?? o.lookup(t))) === true })
+    return pool.filter((e) => { const o = build.book.itemOptions(e); return test(filter, build.options.with([...o.set, ...(inst.counted || [])], (t) => number(t) ?? o.lookup(t))) === true })
       .map((entry) => ({ value: c.slugsAsValues ? entry.id.split(':')[1] : entry.id, label: entry.name, entry }))
   }
   return null

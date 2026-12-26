@@ -1,0 +1,12 @@
+[
+  {
+    "as": "modelled",
+    "reason": "Read by the engine: daily tactic slots, the Advanced Field Training slot, Tactical Excellence's levels, and prerequisites.",
+    "ids": [
+      "table:feat-slots-commander",
+      "table:prerequisites-commander",
+      "table:tactics-commander",
+      "table:take-levels-commander"
+    ]
+  }
+]

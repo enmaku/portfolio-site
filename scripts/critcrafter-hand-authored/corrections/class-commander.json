@@ -1,0 +1,507 @@
+[
+  {
+    "id": "classFeature:commanders-banner",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Battlecry!, Commander's Banner: \"+1 status bonus to Will saves and DCs against fear effects\"",
+    "reason": "Foundry leaves the banner's own bonus out.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "RollOption",
+            "option": "commanders-banner",
+            "toggleable": true,
+            "value": true
+          },
+          {
+            "effects": [],
+            "key": "Aura",
+            "predicate": [
+              "commanders-banner",
+              {
+                "not": "feat:glorious-banner"
+              }
+            ],
+            "radius": 30,
+            "slug": "commanders-banner",
+            "traits": [
+              "emotion",
+              "mental",
+              "visual",
+              "aura"
+            ]
+          }
+        ],
+        "to": [
+          {
+            "key": "RollOption",
+            "option": "commanders-banner",
+            "toggleable": true,
+            "value": true
+          },
+          {
+            "effects": [],
+            "key": "Aura",
+            "predicate": [
+              "commanders-banner",
+              {
+                "not": "feat:glorious-banner"
+              }
+            ],
+            "radius": 30,
+            "slug": "commanders-banner",
+            "traits": [
+              "emotion",
+              "mental",
+              "visual",
+              "aura"
+            ]
+          },
+          {
+            "key": "FlatModifier",
+            "selector": "will",
+            "type": "status",
+            "value": 1,
+            "label": "Commander's Banner, against fear",
+            "predicate": [
+              "commanders-banner",
+              "against:fear",
+              {
+                "not": "feat:glorious-banner"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:glorious-banner",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Battlecry!, Glorious Banner: \"+2\" against fear; \"+1 status bonus to AC, Fortitude saves, and Reflex saves\"",
+    "reason": "Foundry leaves the banner's bonuses out.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "effects": [],
+            "key": "Aura",
+            "predicate": [
+              "commanders-banner"
+            ],
+            "radius": 60,
+            "slug": "commanders-banner",
+            "traits": [
+              "emotion",
+              "mental",
+              "visual",
+              "aura"
+            ]
+          }
+        ],
+        "to": [
+          {
+            "effects": [],
+            "key": "Aura",
+            "predicate": [
+              "commanders-banner"
+            ],
+            "radius": 60,
+            "slug": "commanders-banner",
+            "traits": [
+              "emotion",
+              "mental",
+              "visual",
+              "aura"
+            ]
+          },
+          {
+            "key": "FlatModifier",
+            "selector": "will",
+            "type": "status",
+            "value": 2,
+            "label": "Glorious Banner, against fear",
+            "predicate": [
+              "commanders-banner",
+              "against:fear"
+            ]
+          },
+          {
+            "key": "FlatModifier",
+            "selector": "ac",
+            "type": "status",
+            "value": 1,
+            "label": "Glorious Banner",
+            "predicate": [
+              "commanders-banner"
+            ]
+          },
+          {
+            "key": "FlatModifier",
+            "selector": "fortitude",
+            "type": "status",
+            "value": 1,
+            "label": "Glorious Banner",
+            "predicate": [
+              "commanders-banner"
+            ]
+          },
+          {
+            "key": "FlatModifier",
+            "selector": "reflex",
+            "type": "status",
+            "value": 1,
+            "label": "Glorious Banner",
+            "predicate": [
+              "commanders-banner"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:officers-medical-training",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Battlecry!, Requirements: \"You can prepare at least three tactics\"",
+    "reason": "Foundry drops the Requirements line, which decides who can use the feat at all.",
+    "changes": [
+      {
+        "path": "/system/prerequisites/value/-",
+        "to": {
+          "value": "can prepare at least three tactics"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:deceptive-tactics",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Battlecry!, Requirements: \"You can prepare at least three tactics\"",
+    "reason": "Foundry drops the Requirements line, which decides who can use the feat at all.",
+    "changes": [
+      {
+        "path": "/system/prerequisites/value/-",
+        "to": {
+          "value": "can prepare at least three tactics"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:commander-dedication",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Battlecry!, Commander Dedication: \"You become trained in commander class DC and Warfare Lore\"",
+    "reason": "Foundry doesn't train Warfare Lore. The other Lore for one already trained is build/overlap.js.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "RollOption",
+            "label": "PF2E.SpecificRule.Commander.Banner.Label",
+            "option": "commanders-banner",
+            "toggleable": true,
+            "value": true
+          },
+          {
+            "key": "Aura",
+            "predicate": [
+              "commanders-banner"
+            ],
+            "radius": 30,
+            "slug": "commanders-banner",
+            "traits": []
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "classFeature:tactics"
+          }
+        ],
+        "to": [
+          {
+            "key": "RollOption",
+            "label": "PF2E.SpecificRule.Commander.Banner.Label",
+            "option": "commanders-banner",
+            "toggleable": true,
+            "value": true
+          },
+          {
+            "key": "Aura",
+            "predicate": [
+              "commanders-banner"
+            ],
+            "radius": 30,
+            "slug": "commanders-banner",
+            "traits": []
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "classFeature:tactics"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.warfare-lore.rank",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:officers-expertise",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Battlecry!, Officer's Expertise: Warfare Lore to expert, or another Lore when Warfare Lore already is",
+    "reason": "Foundry changes no Lore.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.warfare-lore.rank",
+            "value": 2
+          },
+          {
+            "key": "ChoiceSet",
+            "flag": "otherLore",
+            "adjustName": false,
+            "allowCustom": true,
+            "choices": {
+              "config": "specificLore",
+              "predicate": [
+                {
+                  "lt": [
+                    "skill:{choice|value}:rank",
+                    2
+                  ]
+                }
+              ]
+            },
+            "predicate": [
+              {
+                "gte": [
+                  "elsewhere:skill:lore:Warfare:rank",
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "key": "RollOption",
+            "option": "feat:officers-expertise:other-lore-2",
+            "predicate": [
+              {
+                "gte": [
+                  "elsewhere:skill:lore:Warfare:rank",
+                  2
+                ]
+              },
+              {
+                "gte": [
+                  "elsewhere:skill:{item|flags.system.rulesSelections.otherLore}:rank",
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "key": "RollOption",
+            "option": "feat:officers-expertise:other-lore-1",
+            "predicate": [
+              {
+                "gte": [
+                  "elsewhere:skill:lore:Warfare:rank",
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.otherLore}.rank",
+            "value": 1,
+            "predicate": [
+              "feat:officers-expertise:other-lore-1"
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.otherLore}.rank",
+            "value": 2,
+            "predicate": [
+              "feat:officers-expertise:other-lore-2"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:officers-mastery",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Battlecry!, Officer's Mastery: Warfare Lore to master, or another Lore when Warfare Lore already is",
+    "reason": "Foundry changes no Lore.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.warfare-lore.rank",
+            "value": 3
+          },
+          {
+            "key": "ChoiceSet",
+            "flag": "otherLore",
+            "adjustName": false,
+            "allowCustom": true,
+            "choices": {
+              "config": "specificLore",
+              "predicate": [
+                {
+                  "lt": [
+                    "skill:{choice|value}:rank",
+                    3
+                  ]
+                }
+              ]
+            },
+            "predicate": [
+              {
+                "gte": [
+                  "elsewhere:skill:lore:Warfare:rank",
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "key": "RollOption",
+            "option": "feat:officers-mastery:other-lore-2",
+            "predicate": [
+              {
+                "gte": [
+                  "elsewhere:skill:lore:Warfare:rank",
+                  3
+                ]
+              },
+              {
+                "gte": [
+                  "elsewhere:skill:{item|flags.system.rulesSelections.otherLore}:rank",
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "key": "RollOption",
+            "option": "feat:officers-mastery:other-lore-3",
+            "predicate": [
+              {
+                "gte": [
+                  "elsewhere:skill:lore:Warfare:rank",
+                  3
+                ]
+              },
+              {
+                "gte": [
+                  "elsewhere:skill:{item|flags.system.rulesSelections.otherLore}:rank",
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "key": "RollOption",
+            "option": "feat:officers-mastery:other-lore-1",
+            "predicate": [
+              {
+                "gte": [
+                  "elsewhere:skill:lore:Warfare:rank",
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.otherLore}.rank",
+            "value": 1,
+            "predicate": [
+              "feat:officers-mastery:other-lore-1"
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.otherLore}.rank",
+            "value": 2,
+            "predicate": [
+              "feat:officers-mastery:other-lore-2"
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.otherLore}.rank",
+            "value": 3,
+            "predicate": [
+              "feat:officers-mastery:other-lore-3"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:armored-regiment-training",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Battlecry!, Armored Regiment Training: \"You treat heavy armor as being 1 Bulk lighter than it actually is\"",
+    "reason": "Foundry has no rule for the Bulk.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [],
+        "to": [
+          {
+            "key": "ItemAlteration",
+            "itemType": "armor",
+            "mode": "add",
+            "property": "bulk",
+            "value": -1,
+            "predicate": [
+              "item:category:heavy"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

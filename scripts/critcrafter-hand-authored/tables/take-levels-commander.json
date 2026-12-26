@@ -1,0 +1,17 @@
+{
+  "id": "table:take-levels-commander",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Battlecry!",
+  "source": "Commander archetype, Tactical Excellence, Special: a second time at 8th level",
+  "name": "Repeat levels: commander",
+  "rows": [
+    {
+      "from": "feat:tactical-excellence",
+      "levels": [
+        4,
+        8
+      ]
+    }
+  ]
+}
