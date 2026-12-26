@@ -2,7 +2,7 @@
 // eidolon, the multiclass archetype and the class feats.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { open, choose, stat, value } from '../testing.js'
+import { choose, stat, value } from '../testing.js'
 import { hero } from '../ladders/ladder.js'
 
 const summoner = async (type = 'Beast', level = 1, choices = {}) => {
