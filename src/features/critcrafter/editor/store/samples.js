@@ -52,5 +52,3 @@ export const SAMPLES = {
   ],
 }
 /** The import whose background boosts Pathbuilder got wrong: left empty, to enter again. */
-export const WITHOUT_BACKGROUND_BOOSTS = [choose('boosts-1', { ...WIZARD['boosts-1'], background: [], backgroundFree: [] })]
-export const GUESSED = ['skill-increase-3', 'skill-increase-5']

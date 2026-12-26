@@ -3,8 +3,7 @@
 import { state } from './state.js'
 import { openCharacter, apply, stock, view, writeDocument, toySnapshot, toyRestore, tableState, keepSession, resumeSession } from './session.js'
 import { lv } from './plan.js'
-import { SAMPLES, WITHOUT_BACKGROUND_BOOSTS, GUESSED } from './samples.js'
-import { setMarks, marksNow, restoreMarks } from './toy/importMarks.js'
+import { SAMPLES } from './samples.js'
 import { starterInventory, spellsAction } from '../gear/gear.js'
 import { openSpells, spellsNow, restoreSpells } from '../spells/spells.js'
 import { rules } from '../rules/rules.js'
@@ -14,14 +13,11 @@ import { affects } from '../release/summary.js'
  * Open a character with an empty undo stack. Needs the rules (rules.ready).
  * @param {'new'|'levelup'|'import'} preset a blank character or a sample
  * @param {string|null} name replaces the sample's name
- * @param {{ reviewing?: boolean }} [options] reviewing: a Pathbuilder import whose report is still open (importing/imp.js)
  */
-export function openPreset(preset, name = null, { reviewing = false } = {}) {
-  const imported = preset === 'import'
+export function openPreset(preset, name = null) {
   const inventory = toyParts(preset)
-  const actions = [...SAMPLES[preset], ...petPreset(preset), stock(inventory.items, inventory.money), ...inventory.items.filter((it) => it.magic).map((it) => spellsAction(it.uid, it.magic)), ...(reviewing ? WITHOUT_BACKGROUND_BOOSTS : []), ...(name === null ? [] : [{ type: 'setDetails', name }])]
+  const actions = [...SAMPLES[preset], ...petPreset(preset), stock(inventory.items, inventory.money), ...inventory.items.filter((it) => it.magic).map((it) => spellsAction(it.uid, it.magic)), ...(name === null ? [] : [{ type: 'setDetails', name }])]
   openCharacter(rules.bundle.value, { actions })
-  if (imported) { setMarks(view.value.plan, reviewing ? GUESSED : []); openCharacter(rules.bundle.value, { actions }) }
 }
 
 /**
@@ -32,7 +28,7 @@ export function openPreset(preset, name = null, { reviewing = false } = {}) {
 export function openSaved({ document, table }) {
   toyParts('new')
   const toy = table?.toy
-  if (toy) { toyRestore(toy.state); restoreSpells(toy.spells); restoreMarks(toy.marks); state.variantsFromImport = toy.variantsFromImport }
+  if (toy) { toyRestore(toy.state); restoreSpells(toy.spells); state.variantsFromImport = toy.variantsFromImport }
   // The document's items are the engine's. A row kept here by uid only adds the toy parts, so without any, no row may be left over.
   else Object.assign(state, { gear: [], money: { ...document.choices.inventory?.money } })
   const { upgrade } = openCharacter(rules.bundle.value, { document, table: table?.play })
@@ -42,14 +38,14 @@ export function openSaved({ document, table }) {
 /** What to store for the open character: { document, table }. `as`: { id, name, now }, see the engine's session.write. */
 export const writeSaved = (as) => ({ document: writeDocument(as), table: tableNow() })
 /** The table state of the open character, to store beside its document. */
-export const tableNow = () => ({ play: tableState(), toy: { state: toySnapshot(), spells: spellsNow(), marks: marksNow(), variantsFromImport: [...state.variantsFromImport] } })
+export const tableNow = () => ({ play: tableState(), toy: { state: toySnapshot(), spells: spellsNow(), variantsFromImport: [...state.variantsFromImport] } })
 
 /** The open character with its undo history, to put away while another is on screen. */
-export const keepOpen = () => ({ session: keepSession(), toy: toySnapshot(), spells: spellsNow(), marks: marksNow(), variantsFromImport: [...state.variantsFromImport], upgrade: state.upgrade })
+export const keepOpen = () => ({ session: keepSession(), toy: toySnapshot(), spells: spellsNow(), variantsFromImport: [...state.variantsFromImport], upgrade: state.upgrade })
 /** Put a character from keepOpen back on screen. */
 export function reopenKept(kept) {
   toyParts('new')
-  toyRestore(kept.toy); restoreSpells(kept.spells); restoreMarks(kept.marks); state.variantsFromImport = kept.variantsFromImport
+  toyRestore(kept.toy); restoreSpells(kept.spells); state.variantsFromImport = kept.variantsFromImport
   state.upgrade = kept.upgrade
   resumeSession(kept.session)
 }
@@ -64,7 +60,6 @@ function toyParts(preset) {
   })
   Object.assign(lv, { broke: null, fresh: null })
   openSpells(preset)
-  setMarks([])
   return inventory
 }
 
