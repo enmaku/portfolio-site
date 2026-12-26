@@ -1,14 +1,11 @@
-// (#673 rune editing). UI state and actions for the rune dialogs. Each action is one undo entry.
-// Costs follow the rune research (#672): etching or buying costs the rune's price, upgrading the price difference,
-// transferring or swapping 10% of the rune's price (the higher of a swapped pair), free out of a runestone. Days are shown,
-// not tracked. Buying, removing and swapping on one item are engine actions; moving a rune to another item is #736's.
+// (#673 rune editing). UI state and actions for the rune dialogs. Each action is one undo entry, and an engine action:
+// what it costs and what refuses it are the engine's (engine/gear/etching.js, transfer.js).
 import { reactive } from 'vue'
-import { state, apply, commitGear, shown } from '../store/index.js'
+import { state, apply } from '../store/index.js'
 import { view } from '../store/session.js'
 import { money } from '../gear/gearData.js'
 import { RUNES, engineSlot } from './runeData.js'
-import { itemNamed } from '../gear/catalog.js'
-import { makeItem, pay, coinsCp } from '../gear/gear.js'
+import { coinsCp } from '../gear/gear.js'
 import { kindOf, runeDef, baseName, energyOf, slotCount } from './runeRules.js'
 
 // pick: the slot picker ({ uid, slot, idx }). transfer: the transfer dialog ({ uid, slot, idx }).
@@ -20,8 +17,6 @@ export const rs = reactive({ pick: null, transfer: null })
 export const find = (uid) => state.gear.find((g) => g.uid === uid)
 export const priceOf = (k, slot, v) => (slot === 'props' ? runeDef(k, v)?.price || 0 : RUNES[k]?.[slot]?.[v]?.price || 0)
 export const runeName = (k, slot, v) => (slot === 'props' ? v : RUNES[k]?.[slot]?.[v]?.name || '')
-export const fee = (k, slot, v) => Math.round(priceOf(k, slot, v) / 10)
-const ensure = (it) => { it.runes = it.runes || { pot: 0, str: 0, props: [] }; if (it.runes.reinf == null) it.runes.reinf = 0; return it.runes }
 
 /** What the engine calls a slot's value: a number, or a property rune's entry id and damage type. */
 function asValue(it, slot, value) {
@@ -46,51 +41,22 @@ export function swapProps(it, a, b) {
   apply({ type: 'swapRunes', uid: it.uid, a, b })
 }
 
-/** Items a rune can move to: same kind, carried or not, plus runestones holding nothing of the other kind. */
-export function targetsFor(it) {
-  const k = kindOf(it) === 'stone' ? it.stone?.k : kindOf(it)
-  return state.gear.filter((g) => g !== it && !g.unsupported && kindOf(g) === k)
-}
+/** The engine's action for the rune in one place of an item (`idx`: of a property rune). */
+const transferOf = (from, slot, idx) => ({ uid: from.uid, slot: engineSlot(kindOf(from), slot), ...indexOf(idx) })
 
-/** Transfer (or swap) a rune from one item to another. Like for like: a fundamental onto the same fundamental slot, a property
- * rune into the property list. A rune coming out of a runestone is free and the stone is gone. */
-export function transfer(from, slot, idx, to, { swapIdx = null, free = false } = {}) {
-  const stone = kindOf(from) === 'stone'
-  const k = stone ? from.stone.k : kindOf(from)
-  const rf = stone ? null : ensure(from); const rt = ensure(to)
-  const value = stone ? from.stone.value : slot === 'props' ? rf.props[idx] : rf[slot]
-  const back = slot === 'props' ? (swapIdx != null ? rt.props[swapIdx] : null) : rt[slot] || null
-  const cost = stone || free ? 0 : Math.max(fee(k, slot, value), back ? fee(k, slot, back) : 0)
-  if (cost > coinsCp()) return ''
-  const label = back && !stone ? `Swapped ${runeName(k, slot, value)} (${shown(from)}) with ${runeName(k, slot, back)} (${shown(to)})${cost ? ` (${money(cost)})` : ''}`
-    : `Moved ${runeName(k, slot, value)} from ${shown(from)} to ${shown(to)}${cost ? ` (${money(cost)})` : ''}`
-  commitGear(label, () => {
-    if (cost) pay(cost)
-    if (slot === 'props') { if (swapIdx != null) rt.props[swapIdx] = value; else rt.props.push(value) }
-    else rt[slot] = value
-    if (stone) { state.gear.splice(state.gear.indexOf(from), 1); return }
-    if (slot === 'props') { if (back && swapIdx != null) rf.props[idx] = back; else rf.props.splice(idx, 1) }
-    else rf[slot] = back || 0
-  })
-  return label
-}
+/** What moving it into a new runestone would cost: { cp, fee } in copper. */
+export const stonePlan = (from, slot, idx, { free = false } = {}) => view.value?.transferPlan({ ...transferOf(from, slot, idx), free })
+/** Every item it could move to, with its cost and why not. `swaps`: by item uid, the property rune asked for in return. */
+export const targets = (from, slot, idx, options) => view.value?.runeTargets(from.uid, engineSlot(kindOf(from), slot), idx ?? undefined, options) || []
 
-/** Move a rune off an item into a new runestone (3 gp stone plus the transfer fee unless free). */
-export function toStone(it, slot, idx, { free = false } = {}) {
-  const k = kindOf(it); const r = ensure(it)
-  const value = slot === 'props' ? r.props[idx] : r[slot]
-  const cost = free ? 0 : 300 + fee(k, slot, value)
-  if (cost > coinsCp()) return ''
-  const label = `Moved ${runeName(k, slot, value)} from ${shown(it)} into a runestone${cost ? ` (${money(cost)})` : ''}`
-  commitGear(label, () => {
-    if (cost) pay(cost)
-    if (slot === 'props') r.props.splice(idx, 1); else r[slot] = 0
-    const s = makeItem(itemNamed('Runestone').id, { in: it.in === 'stash' ? 'stash' : null })
-    s.name = `Runestone (${runeName(k, slot, value)})`; s.stone = { k, slot, value }
-    state.gear.push(s)
-  })
-  return label
+function move(action) {
+  const done = apply({ type: 'transferRune', ...action })
+  return done.changed ? done.label : ''
 }
+/** Transfer (or swap) a rune from an item or a runestone to another item. */
+export const transfer = (from, slot, idx, to, { swapIdx = null, free = false } = {}) => move({ ...transferOf(from, slot, idx), to: to.uid, swap: swapIdx, free })
+/** Move a rune off an item into a new runestone. */
+export const toStone = (from, slot, idx, { free = false } = {}) => move({ ...transferOf(from, slot, idx), to: null, free })
 
 /** Pick list for one slot, with every reason a rune would be refused (the engine's), each with the part of the row it strikes;
  * `why` joins them for the caption. "On it now" is not a refusal: `current` marks the rune already in the slot. */

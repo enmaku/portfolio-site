@@ -6,9 +6,9 @@ import { gs, fullName, investable, toggleInvest, investment, isCaster, itemMagic
 import { ro } from '../viewerLink/view.js'
 const props = defineProps({ it: { type: Object, required: true } })
 const why = computed(() => noSourceWhy(props.it))
-const canEdit = computed(() => !ro.value && state.options.attachSpells)
+const canEdit = computed(() => !ro.value && (state.options.attachSpells || !!itemMagic(props.it)?.choose))
 const gemTip = computed(() => (props.it.invested ? `Invested (${investment.value.count}/${investment.value.max}): tap to uninvest` : `Tap to invest (${investment.value.count}/${investment.value.max} invested)`))
-const boltTip = computed(() => (why.value ? `${why.value}: not on the Spells tab.${state.options.attachSpells ? ' Click to edit its spells.' : ''}` : `Spellcasting source (${itemMagic(props.it).kind === 'wand' ? 'under Wands' : 'its own section'}). Click for the Spells tab.`))
+const boltTip = computed(() => (why.value ? `${why.value}: not on the Spells tab.${canEdit.value ? ' Click to edit its spells.' : ''}` : `Spellcasting source (${itemMagic(props.it).kind === 'wand' ? 'under Wands' : 'its own section'}). Click for the Spells tab.`))
 function openSpells() { if (!why.value) state.refTabReq = 'Spells'; else if (canEdit.value) gs.attach = props.it.uid }
 </script>
 <template>

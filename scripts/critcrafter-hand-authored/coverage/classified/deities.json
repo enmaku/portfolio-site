@@ -1,0 +1,4 @@
+[
+  { "as": "modelled", "reason": "The deity table and the prerequisites about a deity: the engine reads both.", "ids": ["table:deities", "table:prerequisites-deity"] },
+  { "as": "prose", "reason": "Granted cleric spells without rules elements.", "ids": ["spell:animus-mine", "spell:endure"] }
+]

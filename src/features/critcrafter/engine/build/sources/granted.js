@@ -2,7 +2,8 @@
 //   { from, trait, maxLevel: n | 'half', label?, daily? }: whoever has `from` gets a slot for a class feat with `trait`, of at most
 // `maxLevel` ('half': half the character's level, rounded down). A `daily` one is chosen at daily preparations: it is there at the
 // character's level only, and each of its rows of a class is one more slot, in the table's order.
-// A row with `levels` gives no slot: it limits the class's own slots of its `category` at those levels (see feats.js).
+// A row with `levels` gives no feat slot here: it limits the class's own slots of its `category` at those levels (see feats.js),
+// or, with the category `skill-increase`, gives one more increase (see skills.js).
 import { PHASE } from '../levels.js'
 import { featSlot } from './feats.js'
 

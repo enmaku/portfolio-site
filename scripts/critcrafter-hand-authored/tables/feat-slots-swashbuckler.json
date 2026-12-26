@@ -1,0 +1,55 @@
+{
+  "id": "table:feat-slots-swashbuckler",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "pg. 158-159 (Stylish Tricks) and pg. 182 (Advanced Flair)",
+  "name": "Feat slots: swashbuckler",
+  "rows": [
+    {
+      "from": "classFeature:stylish-tricks",
+      "category": "skill",
+      "levels": [
+        3,
+        7,
+        15
+      ],
+      "skills": [
+        {
+          "skill": "acrobatics"
+        },
+        {
+          "skill": "performance",
+          "with": "classFeature:battledancer"
+        },
+        {
+          "skill": "intimidation",
+          "with": "classFeature:braggart"
+        },
+        {
+          "skill": "deception",
+          "with": "classFeature:fencer"
+        },
+        {
+          "skill": "athletics",
+          "with": "classFeature:gymnast"
+        },
+        {
+          "skill": "thievery",
+          "with": "classFeature:rascal"
+        },
+        {
+          "skill": "diplomacy",
+          "with": "classFeature:wit"
+        }
+      ],
+      "label": "Stylish Tricks feat"
+    },
+    {
+      "from": "feat:advanced-flair",
+      "trait": "swashbuckler",
+      "label": "Advanced Flair feat",
+      "maxLevel": "half"
+    }
+  ]
+}
