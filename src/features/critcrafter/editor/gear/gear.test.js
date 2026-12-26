@@ -2,7 +2,7 @@ import test, { before, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, engine, view, openPreset, undo, redo, toggleEquip, toggleGrip, toggleRaise, handsInUse, isHeldItem } from '../store/index.js'
+import { state, engine, view, openPreset, apply, proficiencyText, undo, redo, toggleEquip, toggleGrip, toggleRaise, handsInUse, isHeldItem } from '../store/index.js'
 import { addItem, removeItem, sellItem, moveItem, toggleWorn, setNick, contents, homeOf } from './gear.js'
 import { catalog, itemNamed } from './catalog.js'
 import { etch, toStone, transfer } from '../runes/runes.js'
@@ -110,4 +110,15 @@ test('an imported item outside the rules is kept', () => {
   openPreset('import', 'Pip')
   const horn = state.gear.find((g) => g.unsupported)
   assert.deepEqual(saved(horn.uid).item, { name: 'Gunpowder horn (Guns & Gears)', unsupported: { kind: 'item' } })
+})
+
+test('the Weapons tab says the proficiency by category, and names a carried weapon that is better', () => {
+  openPreset('new')
+  apply({ type: 'choose', slot: 'class', value: 'class:fighter' })
+  add('Longsword')
+  add('Dagger')
+  assert.equal(proficiencyText(), 'Simple weapons, martial weapons, unarmed attacks: expert. Advanced weapons: trained.')
+  apply({ type: 'setLevel', level: 5 })
+  apply({ type: 'choose', slot: 'class:fighter-weapon-mastery#fighterWeaponMastery', value: 'sword' })
+  assert.equal(proficiencyText(), 'Simple weapons, martial weapons, unarmed attacks: expert. Advanced weapons: trained. Longsword: master.')
 })

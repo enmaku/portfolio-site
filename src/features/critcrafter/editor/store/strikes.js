@@ -1,6 +1,7 @@
 // The Weapons tab's Strikes: the engine's `strike:<uid>` and `strike-damage:<uid>` stats as one row each, damage under the attack.
 // Toy on top: weapon runes and automatic bonus progression (#735), and enfeebled on the damage (the condition ticket).
 import { state, shown } from './state.js'
+import { view } from './session.js'
 import { itemInfo } from '../gear/catalog.js'
 import { damageText } from '../../engine/index.js'
 import { propStatus, statusNote, fundName } from '../runes/runeRules.js'
@@ -8,6 +9,22 @@ import { target, line, situational } from './rows.js'
 
 const signed = (n) => (n >= 0 ? `+${n}` : `${n}`)
 const RANK = ['untrained', 'trained', 'expert', 'master', 'legendary']
+
+const CATEGORY = { simple: 'simple weapons', martial: 'martial weapons', advanced: 'advanced weapons', unarmed: 'unarmed attacks' }
+
+/** "Simple weapons, unarmed attacks: trained. Longsword: expert.": the ranks by category, then each carried weapon that is better than its category's. */
+export function proficiencyText() {
+  if (!view.value) return ''
+  const { sheet, gear, book } = view.value
+  const ranks = sheet.proficiencies.attacks
+  const groups = [4, 3, 2, 1, 0].map((r) => [Object.keys(CATEGORY).filter((k) => ranks[k] === r).map((k) => CATEGORY[k]).join(', '), RANK[r]])
+  const better = sheet.strikes.flatMap(({ uid }) => {
+    const { id } = gear.find((g) => g.uid === uid)
+    const { rank } = view.value.rankWith(id)
+    return rank > ranks[book.get(id).system.category] ? [`${book.get(id).name}: ${RANK[rank]}.`] : []
+  })
+  return [...groups.filter(([names]) => names).map(([names, rank]) => `${names[0].toUpperCase()}${names.slice(1)}: ${rank}.`), ...new Set(better)].join(' ')
+}
 
 /** `abp`: the automatic bonuses at this level, or null. `active`: the character's conditions in effect. */
 export function strikes({ add, sheet, abp, active }) {

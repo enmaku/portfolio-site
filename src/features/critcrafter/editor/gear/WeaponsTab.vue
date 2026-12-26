@@ -3,7 +3,7 @@
 import { computed } from 'vue'
 import CondNum from '../conditions/CondNum.vue'
 import { EQUIP_ICON } from '../shell/gearIcons.js'
-import { inspect, engine, view, fmt, MAX_HANDS, handsInUse, toggleEquip, isHeldItem } from '../store/index.js'
+import { inspect, engine, fmt, MAX_HANDS, handsInUse, toggleEquip, isHeldItem, proficiencyText } from '../store/index.js'
 import { gs, fullName, bulkOf, carriedGear, flashOf as flash } from './gear.js'
 import BulkVal from './BulkVal.vue'
 import RuneChips from '../runes/RuneChips.vue'
@@ -13,15 +13,7 @@ import HitButton from '../a11y/HitButton.vue'
 import ChipBtn from '../a11y/ChipBtn.vue'
 import { vRoving } from '../a11y/roving.js'
 const e = engine
-// "Simple and martial weapons, unarmed attacks: expert. Advanced weapons: trained." What one weapon is better at is on its card.
-const NAMES = { simple: 'simple weapons', martial: 'martial weapons', advanced: 'advanced weapons', unarmed: 'unarmed attacks' }
-const RANK = ['untrained', 'trained', 'expert', 'master', 'legendary']
-const proficiencies = computed(() => {
-  const ranks = view.value?.sheet.proficiencies.attacks
-  if (!ranks) return ''
-  const groups = [4, 3, 2, 1, 0].map((r) => [Object.keys(NAMES).filter((k) => ranks[k] === r).map((k) => NAMES[k]).join(', '), RANK[r]]).filter(([names]) => names)
-  return groups.map(([names, rank]) => `${names[0].toUpperCase()}${names.slice(1)}: ${rank}.`).join(' ')
-})
+const proficiencies = computed(proficiencyText)
 const otherHeld = computed(() => carriedGear().filter(isHeldItem))
 </script>
 <template>
