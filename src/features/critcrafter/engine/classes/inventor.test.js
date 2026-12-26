@@ -2,7 +2,7 @@
 // Offensive Boost, the multiclass archetype and the class feats' prerequisites.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { open, choose, give, stat, status, having, HUMAN_FIGHTER } from '../testing.js'
+import { open, choose, give, stat, HUMAN_FIGHTER } from '../testing.js'
 import { hero } from '../ladders/ladder.js'
 
 const INNOVATION = 'granted:class:innovation'
@@ -109,7 +109,7 @@ test('the feats naming an innovation or a modification check it', async () => {
   assert.equal(option(s, 'class-20', 'Full Automation').status, 'ok')
   assert.equal(option(s, 'class-14', 'No! No! I Created You!').status, 'ok')
   assert.equal(option(s, 'class-20', 'Devastating Weaponry').status, 'unmet')
-  assert.equal(option(s, 'class-10', 'Negate Damage').status, 'unmet')
+  assert.equal(option(s, 'class-20', 'Negate Damage').status, 'unmet')
   assert.equal(option(s, 'class-14', 'Manifold Modifications').status, 'ok')
   assert.equal(option(s, 'class-16', 'Paragon Companion').status, 'unmet')
 })
@@ -148,4 +148,15 @@ test('Advanced Breakthrough brings an inventor feat of up to half the level', as
   const slot = s.view.plan.find((x) => x.label === 'Advanced Breakthrough feat')
   assert.ok(names(s, slot.id).includes('Collapse Armor') || names(s, slot.id).includes('Haphazard Repair'))
   assert.ok(!names(s, slot.id).includes('Megavolt'))
+})
+
+test('Dual-Form Weapon asks for the second weapon', async () => {
+  const s = await inventor('Weapon', 4, { [WEAPON]: 'Longsword', 'class-4': 'Dual-Form Weapon' })
+  const slot = s.view.plan.find((x) => x.id.startsWith('class-4') && x.id !== 'class-4')
+  assert.ok(option(s, slot.id, 'Shortbow'))
+})
+
+test('Visual Fidelity gives darkvision and sight of the invisible', async () => {
+  const s = await inventor('Armor', 6, { 'class-6': 'Visual Fidelity' })
+  assert.deepEqual(s.view.sheet.senses.map((x) => x.type).sort(), ['darkvision', 'see-invisibility'])
 })

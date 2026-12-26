@@ -1,6 +1,5 @@
 feat:acquired-tolerance
 feat:additional-companion
-feat:advanced-breakthrough
 feat:advanced-death-dealing
 feat:advanced-devotion
 feat:advanced-dogma

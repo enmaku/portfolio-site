@@ -377,5 +377,40 @@
         "to": "Incredible Construct Companion"
       }
     ]
+  },
+  {
+    "id": "feat:dual-form-weapon",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Guns & Gears (Remastered), Dual-Form Weapon: \"choose a level 0 weapon. It must be either a common weapon or another to which you have access\"",
+    "reason": "Foundry asks nothing.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "adjustName": false,
+          "flag": "secondConfiguration",
+          "prompt": "PF2E.SpecificRule.Inventor.Innovation.Weapon.Prompt",
+          "choices": {
+            "itemType": "weapon",
+            "filter": [
+              "item:level:0",
+              {
+                "or": [
+                  "item:category:advanced",
+                  "item:category:martial",
+                  "item:category:simple"
+                ]
+              },
+              {
+                "not": "item:trait:consumable"
+              }
+            ]
+          }
+        }
+      }
+    ]
   }
 ]
