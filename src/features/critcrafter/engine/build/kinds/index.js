@@ -13,5 +13,6 @@ import languages from './languages.js'
 import pick from './pick.js'
 import skill from './skill.js'
 import skills from './skills.js'
+import spells from './spells.js'
 
-export const KINDS = { details, pick, feat: pick, choice, boosts, skills, skill, languages }
+export const KINDS = { details, pick, feat: pick, choice, boosts, skills, skill, languages, spells }
