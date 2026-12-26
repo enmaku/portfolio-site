@@ -1,11 +1,12 @@
 // Putting things in hand and on: two hands, one body armor, one shield. Whatever no longer fits is put away: weapons and other held items first,
 // earliest first, then the shield (a buckler is only lowered).
 import { omit } from '../omit.js'
-import { gearOf, handsInUse, withItems, equippedShield, shownName, MAX_HANDS } from './inventory.js'
+import { gearOf, handsInUse, withItems, inPlay, playOf, equippedShield, shownName, MAX_HANDS } from './inventory.js'
 
 /**
  * A change to what is in use, made step by step.
- * `set(uid, { held, worn, in })` changes an item's stored fields: a falsy `held` or `worn` leaves the field out.
+ * `set(uid, { held, worn, in })` changes how an item is used: table state, but for armor, whose wearing is saved with the character.
+ * A falsy `held` or `worn` leaves the field out.
  */
 export class Loadout {
   constructor(character, book) { this.character = character; this.book = book; this.putAway = [] }
@@ -13,6 +14,17 @@ export class Loadout {
   find(uid) { return this.gear.find((g) => g.uid === uid) }
 
   set(uid, fields) {
+    const stored = this.character.inventory.items.find((it) => it.uid === uid)
+    if (this.find(uid).kind !== 'armor') {
+      const use = { ...this.character.table.use }
+      const play = playOf(stored, { ...inPlay(stored, this.character.table), ...fields })
+      if (play) use[uid] = play
+      else delete use[uid]
+      this.table({ use })
+      // A shield no longer in use isn't raised.
+      this.character = withItems(this.character, this.character.inventory.items)
+      return
+    }
     const items = this.character.inventory.items.map((it) => {
       if (it.uid !== uid) return it
       const next = { ...it, ...fields }

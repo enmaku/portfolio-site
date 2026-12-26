@@ -7,7 +7,7 @@ import { state, commit, commitGear, shown } from '../store/index.js'
 import { RUNES, money } from '../gear/gearData.js'
 import { itemNamed } from '../gear/catalog.js'
 import { makeItem, pay, coinsCp } from '../gear/gear.js'
-import { kindOf, runeDef, baseName, slotCount, usageWhy, shieldStats } from './runeRules.js'
+import { kindOf, runeDef, baseName, slotCount, usageWhy } from './runeRules.js'
 
 // pick: the slot picker ({ uid, slot, idx }). transfer: the transfer dialog ({ uid, slot, idx }).
 export const rs = reactive({ pick: null, transfer: null })
@@ -39,10 +39,8 @@ export function etch(it, slot, value, how = 'buy', idx = null) {
   const label = `${verb} ${runeName(k, slot, value)} on ${shown(it)}${how !== 'free' && c.cp ? ` (${money(c.cp)})` : ''}`
   commit(label)
   if (how !== 'free' && c.cp) pay(c.cp)
-  const before = k === 'shield' ? shieldStats(it).maxHp : 0
   if (slot === 'props') { if (idx == null) r.props.push(value); else r.props[idx] = value }
   else r[slot] = value
-  if (k === 'shield') it.hp += shieldStats(it).maxHp - before
   return label
 }
 
@@ -50,10 +48,8 @@ export function removeRune(it, slot, idx = null) {
   const k = kindOf(it); const r = ensure(it)
   const name = slot === 'props' ? r.props[idx] : runeName(k, slot, r[slot])
   commit(`Removed ${name} from ${shown(it)}`)
-  const before = k === 'shield' ? shieldStats(it).maxHp : 0
   if (slot === 'props') r.props.splice(idx, 1)
   else r[slot] = 0
-  if (k === 'shield') it.hp = Math.max(1, it.hp - (before - shieldStats(it).maxHp))
 }
 
 /** Make a dormant rune active by swapping it with an active one. */

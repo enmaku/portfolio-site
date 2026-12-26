@@ -3,6 +3,7 @@ import { rulebookOf } from './rulebook.js'
 import { blankCharacter } from './character.js'
 import { Session } from './session.js'
 import { readDocument } from './document/read.js'
+import { readTable } from './table.js'
 
 export { DocumentError, isFresh, copyOf, summaryOf } from './document/index.js'
 export { STAT_KEY, isStatKey, parseStatKey, petStat } from './statKeys.js'
@@ -13,11 +14,13 @@ export { skillName, skillId, ATTRIBUTES, ATTRIBUTE_LABEL } from './text/labels.j
 
 /**
  * Open a character on a loaded rules bundle, with an empty history: a blank one, a saved `document`, or what `actions` make of either.
+ * `table` is the table state kept beside the document (`session.table`).
  * Throws a DocumentError (its `reason` says why) for a document that can't be opened. `session.write` gives the document to save.
  */
-export function openSession({ bundle, document, actions = [] }) {
+export function openSession({ bundle, document, table, actions = [] }) {
   const book = rulebookOf(bundle)
   const { character, envelope } = document === undefined ? { character: blankCharacter(), envelope: {} } : readDocument(document)
+  if (table) character.table = readTable(table)
   if (!actions.length) return new Session(book, character, envelope)
   return new Session(book, new Session(book, character).draft(...actions).character, envelope)
 }

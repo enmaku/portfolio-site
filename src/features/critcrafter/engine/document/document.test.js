@@ -262,7 +262,7 @@ test('an accepted language that is already known stays accepted', async () => {
   assert.equal(status(await open({ document }), 'languages:start'), 'acked')
 })
 
-test('held and worn items survive save and reopen; a raised shield and the grip of a stowed weapon are table state', async () => {
+test('held and worn items survive save and reopen: armor in the document, what is in hand and raised beside it', async () => {
   const s = await open()
   choose(s, HUMAN_FIGHTER)
   const add = (uid, item, more) => s.apply({ type: 'addItem', item, uid, ...more })
@@ -278,12 +278,17 @@ test('held and worn items survive save and reopen; a raised shield and the grip 
   const document = save(s)
   assertValid(document)
   assert.equal(document.choices.table, undefined)
-  const again = await open({ document })
+  assert.deepEqual(document.choices.inventory.items.map((it) => [it.held, it.worn]).slice(0, 3), [[undefined, undefined], [undefined, undefined], [undefined, true]])
+  const again = await open({ document, table: s.table })
   const loadout = (x) => x.view.gear.map((g) => [g.uid, g.name, g.nickname, g.held, g.worn])
   assert.deepEqual(loadout(again), loadout(s))
-  assert.deepEqual(again.view.gear.map((g) => [g.held, g.worn, g.raised]).slice(0, 3), [[1, false, false], [1, false, false], [0, true, false]])
+  assert.deepEqual(again.view.gear.map((g) => [g.held, g.worn, g.raised]).slice(0, 3), [[1, false, false], [1, false, true], [0, true, false]])
   for (const key of ['strike:i1', 'strike-damage:i1']) assert.equal(value(again, key), value(s, key), key)
-  assert.equal(value(again, 'ac'), value(s, 'ac') - 2, 'the shield is no longer raised')
+  assert.equal(value(again, 'ac'), value(s, 'ac'))
+  // A saved loadout (from an import) is in hand when the character is opened without table state.
+  const loaded = structuredClone(document)
+  loaded.choices.inventory.items[0].held = 1
+  assert.equal((await open({ document: loaded })).view.gear[0].held, 1)
   assert.deepEqual(save(again).choices, document.choices)
 })
 

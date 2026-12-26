@@ -4,14 +4,17 @@ import acknowledge from './acknowledge.js'
 import addItem from './addItem.js'
 import choose from './choose.js'
 import equip from './equip.js'
+import hp from './hp.js'
 import mark from './mark.js'
 import raise from './raise.js'
 import remove from './remove.js'
 import removeItem from './removeItem.js'
+import rest from './rest.js'
 import setDetails from './setDetails.js'
 import setGrip from './setGrip.js'
 import setLevel from './setLevel.js'
 import setModifier from './setModifier.js'
 import setVariant from './setVariant.js'
+import shieldHp from './shieldHp.js'
 
-export const ACTIONS = { choose, remove, acknowledge, setLevel, setDetails, setModifier, setVariant, addItem, removeItem, equip, setGrip, raise, mark }
+export const ACTIONS = { choose, remove, acknowledge, setLevel, setDetails, setModifier, setVariant, addItem, removeItem, equip, setGrip, raise, hp, rest, shieldHp, mark }

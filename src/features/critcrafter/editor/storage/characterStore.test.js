@@ -44,6 +44,16 @@ test('the owner\'s own data is merged, kept through a save, and does not count a
   assert.equal(await s.setMeta('gone', { folder: 'x' }), null)
 })
 
+test('table state is kept on its own, merged, without a new revision', async () => {
+  const s = fresh()
+  const { revision } = await s.save({ document: doc('a'), table: { toy: 1 } })
+  await s.setTable('a', { play: 2 })
+  const now = await s.load('a')
+  assert.deepEqual([now.table, now.entry.revision], [{ toy: 1, play: 2 }, revision])
+  await s.setTable('gone', { play: 1 })
+  assert.equal(await s.load('gone'), null)
+})
+
 test('removing a character takes everything of it', async () => {
   const s = fresh()
   await s.save({ document: doc('a'), table: {} })

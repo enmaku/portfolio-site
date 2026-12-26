@@ -2,6 +2,7 @@
 import { ACTIONS } from './actions/index.js'
 import { View } from './view.js'
 import { writeDocument } from './document/write.js'
+import { blankTable } from './table.js'
 
 const BAD = new Set(['unmet', 'unchecked', 'orphan-empty'])
 const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b)
@@ -19,12 +20,17 @@ export class Session {
    */
   write({ id = this.#envelope.id, name, now }) {
     if (!id || !now) throw new Error('A document needs an id and the time')
+    // The document is the character without its table state, numbers included.
     const { character } = this.view
-    const view = name === undefined || name === character.name ? this.view : new View({ ...character, name }, this.#book)
+    const saved = { ...character, name: name ?? character.name, table: blankTable() }
+    const view = same(saved, character) ? this.view : new View(saved, this.#book)
     return writeDocument(view, id === this.#envelope.id ? this.#envelope : { ...this.#envelope, id, createdAt: now }, now)
   }
   /** This session is now the character of that document: `write` keeps its id and creation date. */
   saved({ id, meta }) { this.#envelope = { ...this.#envelope, id, createdAt: meta.createdAt } }
+
+  /** The table state to store beside the document, for `openSession({ document, table })`. */
+  get table() { return structuredClone(this.#present.table) }
 
   /** The character as it is: { level, sheet, plan, slot(id), choice(id) }. */
   get view() { return this.#viewOf(this.#present) }

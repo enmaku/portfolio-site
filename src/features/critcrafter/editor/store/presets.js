@@ -1,7 +1,7 @@
 // Opening a character: a blank one, a saved one, or a sample (samples.js: the toy imports and viewer links), with the toy parts that go
 // with it.
 import { state } from './state.js'
-import { openCharacter, apply, stock, view, writeDocument, toySnapshot, toyRestore } from './session.js'
+import { openCharacter, apply, stock, view, writeDocument, toySnapshot, toyRestore, tableState } from './session.js'
 import { lv } from './plan.js'
 import { SAMPLES, WITHOUT_BACKGROUND_BOOSTS, GUESSED } from './samples.js'
 import { setMarks, marksNow, restoreMarks } from './toy/importMarks.js'
@@ -25,8 +25,8 @@ export function openPreset(preset, name = null, { reviewing = false } = {}) {
 
 /**
  * Open a saved character. Throws the engine's DocumentError when it can't be.
- * The toy parts (runes, coins, pets, spells, hit points, conditions) aren't in the document: until their tickets move them into it, or into real
- * table state, they are kept as `toy` in the table state, so that a character reopens as it was left.
+ * Table state is the engine's, kept as `play`. The toy parts (runes, coins, pets, spells, conditions) aren't in the document either: until their
+ * tickets move them into it, or into `play`, they are kept as `toy` beside it, so that a character reopens as it was left.
  */
 export function openSaved({ document, table }) {
   toyParts('new')
@@ -34,20 +34,19 @@ export function openSaved({ document, table }) {
   if (toy) { toyRestore(toy.state); restoreSpells(toy.spells); restoreMarks(toy.marks); state.variantsFromImport = toy.variantsFromImport }
   // The document's items are the engine's. A row kept here by uid only adds the toy parts, so without any, no row may be left over.
   else Object.assign(state, { gear: [], money: { ...document.choices.inventory?.money } })
-  openCharacter(rules.bundle.value, { document })
+  openCharacter(rules.bundle.value, { document, table: table?.play })
 }
 /** What to store for the open character: { document, table }. `as`: { id, name, now }, see the engine's session.write. */
-export const writeSaved = (as) => ({
-  document: writeDocument(as),
-  table: { toy: { state: toySnapshot(), spells: spellsNow(), marks: marksNow(), variantsFromImport: [...state.variantsFromImport] } },
-})
+export const writeSaved = (as) => ({ document: writeDocument(as), table: tableNow() })
+/** The table state of the open character, to store beside its document. */
+export const tableNow = () => ({ play: tableState(), toy: { state: toySnapshot(), spells: spellsNow(), marks: marksNow(), variantsFromImport: [...state.variantsFromImport] } })
 
 function toyParts(preset) {
   const imported = preset === 'import'
   const inventory = starterInventory(preset)
   Object.assign(state, {
     gear: inventory.items, money: inventory.money, abp: false, pets: petPreset(preset), ch: { ...learnedPreset(preset), details: {} },
-    variantsFromImport: imported ? ['freeArchetype', 'ancestryParagon'] : [], conds: { self: [], companion: [], eidolon: [], familiar: [] }, petHp: { companion: null, familiar: null }, hpCur: null, hpTemp: 0,
+    variantsFromImport: imported ? ['freeArchetype', 'ancestryParagon'] : [], conds: { self: [], companion: [], eidolon: [], familiar: [] },
     picking: null, petChoice: null, inspect: null, offer: null,
   })
   Object.assign(state.variants, { weightlessCoins: false, noBulk: false })
