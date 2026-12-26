@@ -78,6 +78,7 @@ class Actor {
 export function computeActor(build, level, before, skip = null, out = new Set()) {
   const { character } = build
   const actor = new Actor(build, level)
+  actor.levelless = !!character.variants.proficiencyWithoutLevel
   const sys = actor.data.system
   const entries = build.inPlay(level).filter((e) => !out.has(e))
   const cls = entries.find((e) => e.entry.category === 'class')?.entry
