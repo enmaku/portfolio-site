@@ -7,7 +7,8 @@ import addFormats from 'ajv-formats'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { state, view, engine, openPreset, openSaved, writeSaved, keepOpen, reopenKept, undo, redo, documentSaved, renameCharacter, setPick, setModifier, commit, slotById, curHp } from '../store/index.js'
-import { applyHp } from '../conditions/condActions.js'
+import { applyHp, setCond } from '../conditions/condActions.js'
+import { sp } from '../spells/spells.js'
 import { characterStore, STORES } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
 import { lib, nav, useStore, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, openedToy, addEntry, openChar, goHome, closeTab, shelve, hold, unshelve, isDraft } from './library.js'
@@ -271,4 +272,65 @@ test('several characters are duplicated, moved to a folder and deleted at once, 
   await del([a, b])
   assert.deepEqual([await store.load(a), lib.openTabs, lib.picked], [null, [], []])
   assert.equal((await store.list()).length, 2)
+})
+
+/** A played character: hurt, frightened and with a slot spent, all saved. */
+async function played() {
+  const id = await fighter()
+  applyHp('self', 'damage', 4)
+  setCond('self', 'frightened', 1)
+  sp.used['wiz:1:0'] = true
+  await save()
+  return id
+}
+const unplayed = async (id) => {
+  const { table } = await store.load(id)
+  assert.equal(table.play, undefined)
+  assert.deepEqual(JSON.parse(table.toy.state).c, { self: [], companion: [], eidolon: [], familiar: [] })
+  assert.deepEqual(JSON.parse(table.toy.spells).used, {})
+}
+
+test('a duplicate has no table state, and the original keeps its own', async () => {
+  const id = await played()
+  await saveAsCopy(id)
+  await unplayed(lib.chars[1].id)
+  assert.equal((await store.load(id)).table.play.hp.damage, 4)
+})
+
+test('Save as copy goes on with a copy that has no table state, on screen as well', async () => {
+  const id = await played()
+  const full = curHp() + 4
+  setAutosave(lib.chars[0], false)
+  setModifier('ac', 2, 'AC'); markChanged()
+  await saveAsCopy()
+  const copy = lib.openId
+  assert.notEqual(copy, id)
+  await unplayed(copy)
+  await show(copy)
+  assert.deepEqual([curHp(), state.conds.self, sp.used], [full, [], {}])
+  assert.deepEqual([lib.dirty, lib.unsaved], [false, []])
+  assert.deepEqual((await store.load(copy)).document.choices.modifiers.map((m) => m.amount), [2])
+  assert.equal((await store.load(id)).table.play.hp.damage, 4)
+  assert.deepEqual((await store.load(id)).document.choices.modifiers.map((m) => m.amount), [1])
+})
+
+test('edits made while Save as copy runs end up in the copy', async () => {
+  const id = await fighter()
+  setAutosave(lib.chars[0], false)
+  const copying = saveAsCopy()
+  setModifier('ac', 3, 'AC'); markChanged()
+  await copying
+  assert.notEqual(lib.openId, id)
+  assert.deepEqual((await store.load(lib.openId)).document.choices.modifiers.map((m) => m.amount), [3])
+  assert.equal(lib.dirty, false)
+})
+
+test('the first browser save asks for persistent storage, once', async (t) => {
+  let asked = 0
+  const was = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { storage: { persist: async () => { asked++ } } } })
+  t.after(() => Object.defineProperty(globalThis, 'navigator', was))
+  await fighter()
+  await fighter()
+  assert.equal(asked, 1)
 })
