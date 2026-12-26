@@ -23,7 +23,7 @@ function apply() {
 }
 const filled = computed(() => {
   if (kind.value === 'sub') return !!staged.value
-  if (kind.value === 'details') return !!staged.value.name
+  if (kind.value === 'details') return !!staged.value.name?.trim()
   const w = spellsWanted(sl.value.level); if (!w) return true
   return staged.value.length >= w.cantrips + w.spells
 })
@@ -40,7 +40,7 @@ defineExpose({ apply, filled, clear, canClear })
       </div>
     </template>
     <q-scroll-area v-else-if="kind === 'details'" class="col"><div class="q-pa-md q-mx-auto" style="max-width:720px">
-      <div class="text-grey-5 q-mb-md">Only the name is needed; everything else is optional and can be changed any time on the Details tab.</div>
+      <div class="text-grey-5 q-mb-md">Only the name is needed; everything else is optional and can be changed here at any time. The Details tab shows it.</div>
       <DetailsForm v-model="staged" />
     </div></q-scroll-area>
     <template v-else>

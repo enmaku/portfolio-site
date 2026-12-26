@@ -1,9 +1,12 @@
 // The character as the engine holds it: the choices of the native format, nothing derived. Never changed in place: every
 // helper returns a new character, so an undo step is just the one before.
 //   slots: { [slotId]: { level, kind, value, acknowledged?, imported?, grantedBy? } }, only filled ones.
+//   inventory.items: the native format's items { uid, item: { id, name }, qty, in, worn?, held?, invested?, nickname?, … }: see gear/.
+//   inventory.money: { pp, gp, sp, cp }.
+//   table: table state, which no saved character holds: { raised: uid | null, grips: { uid: hands of a weapon put away } }.
 //   A picked entry's value is a ref { id, name, selections? }; selections holds the choices inside it by flag.
 
-export const blankCharacter = () => ({ name: '', details: {}, level: 1, variants: {}, slots: {}, modifiers: [] })
+export const blankCharacter = () => ({ name: '', details: {}, level: 1, variants: {}, slots: {}, modifiers: [], inventory: { items: [], money: { pp: 0, gp: 0, sp: 0, cp: 0 } }, table: { raised: null, grips: {} } })
 
 export const valueOf = (character, slotId) => character.slots[slotId]?.value
 export const refOf = (character, slotId) => {

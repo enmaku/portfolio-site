@@ -1,11 +1,13 @@
-// #668: the inventory model on the toy store: items, containers, coins, Bulk, investment, runes, automatic bonus
-// progression, and staves and wands as spellcasting sources. Toy rules, in memory.
-// The inventory is build data (it is in the export); held / worn / raised and charges spent are table state (#661), but for
-// now they are kept on the item.
+// #668: what the gear screens do with the character's items. The items, and what is held, worn, raised and invested, are the engine's
+// (store/gearRows.js, store/hands.js); containers, Bulk, investment, buying and selling are worked out here until #733 and #734, runes
+// until #735, and staves and wands as spellcasting sources.
 import { reactive, computed, watch } from 'vue'
-import { state, commit, engine, isWeapon, isHeldItem, notCarried, shown } from '../store/index.js'
+import { state, commit, commitGear, engine, isWeapon, isHeldItem, notCarried, shown } from '../store/index.js'
 import { sp } from '../spells/spells.js'
-import { ITEM, ITEM_BY_NAME, RUNES, L } from './gearData.js'
+import { RUNES, L } from './gearData.js'
+import { itemInfo, itemNamed } from './catalog.js'
+import { toyPart } from '../store/gearRows.js'
+import { newUid } from '../../engine/index.js'
 import { kindOf, activeProps, itemValue } from '../runes/runeRules.js'
 
 // What is open on the gear screens.
@@ -14,55 +16,43 @@ export const gs = reactive({
   // flash and otherOpen: jumping from the Gear tab to an item's tab; attach: the item whose spells are being edited (#668)
   flash: null, otherOpen: { Weapons: false, Defense: false }, drag: null, over: null, attach: null, picker: null, detail: null, runes: null })
 
-let seq = 0
-const uid = () => 'g' + ++seq
-export const cat = (it) => ITEM[it.id] || {}
+export const cat = (it) => itemInfo(it.id) || {}
 
-// Build one inventory entry from a catalogue entry. Fields the Weapons and Defense tabs already read (on, grip, ac, ...)
-// are filled in here so they keep working.
-export function makeItem(id, extra = {}) {
-  const c = ITEM[id]
-  const it = { uid: uid(), id, name: c.name, kind: c.kind || 'item', qty: 1, in: null, on: false, invested: false, worn: false, runes: { pot: 0, str: 0, props: [] }, ...extra }
-  if (c.weapon) { it.grip = extra.grip ?? c.weapon.hands; it.versatile = !!c.weapon.versatileGrip }
-  if (c.armor) { it.ac = c.armor.ac; it.trained = c.armor.cat === 'unarmored' }
-  if (c.shield) Object.assign(it, { ac: c.shield.ac, hardness: c.shield.hardness, hp: c.shield.hp, maxHp: c.shield.hp, bt: c.shield.bt, buckler: !!c.shield.buckler, raised: false })
-  return it
+/** A row for one more of a catalogue entry, under a uid none of `rows` has. */
+export function makeItem(id, extra = {}, rows = state.gear) {
+  const c = itemInfo(id)
+  const kind = c.kind || ['weapon', 'armor', 'shield'].find((k) => c[k]) || 'item'
+  return { uid: newUid(rows), id, name: c.name, kind, qty: 1, in: null, on: false, invested: false, worn: false, grip: c.weapon?.hands || 1, buckler: !!c.shield?.buckler, ...toyPart(id), ...extra }
 }
-const byName = (n, extra) => makeItem(ITEM_BY_NAME[n].id, extra)
 
-// The toy wizard's starting inventory. Imported: marked imported, plus an out-of-boundary item kept as an Unsupported entry.
+// Toy: what the sample characters carry (store/samples.js). Imported: marked imported, plus an item outside the content boundary, kept as an Unsupported entry.
 export function starterInventory(preset) {
-  if (preset === 'new') return { items: [byName("Explorer's clothing", { on: true })], money: { pp: 0, gp: 15, sp: 0, cp: 0 } }
+  const items = []
+  const put = (name, extra) => { const it = makeItem(itemNamed(name).id, extra, items); items.push(it); return it }
+  if (preset === 'new') { put("Explorer's Clothing", { on: true }); return { items, money: { pp: 0, gp: 15, sp: 0, cp: 0 } } }
   const imp = preset === 'import'
-  const bp = byName('Backpack', { worn: true, imported: imp })
-  const pouch = byName('Belt pouch', { worn: true, imported: imp })
-  const items = [
-    byName('Staff', { on: true, grip: 2, imported: imp, runes: { pot: 1, str: 0, props: [] } }),
-    // #668: the imported character's dagger arrives with spells attached (as a save made with "Attach spells" would), so
-    // the option being off can be checked: it still works as a wand.
-    byName('Dagger', { imported: imp, ...(imp ? { magic: { kind: 'wand', tradition: 'arcane', spells: [{ n: 'Sure Strike', r: 1 }] } } : {}) }),
-    byName('Light crossbow', { imported: imp }),
-    byName("Explorer's clothing", { on: true, imported: imp }),
-    byName('Leather armor', { imported: imp, in: bp.uid }),
-    byName('Steel shield', { imported: imp }),
-    byName('Buckler', { imported: imp }),
-    bp, pouch,
-    byName('Spellbook (blank)', { imported: imp, in: bp.uid }),
-    byName('Bedroll', { imported: imp, in: bp.uid }),
-    byName('Rations (1 week)', { imported: imp, in: bp.uid }),
-    byName('Rope (50 ft)', { imported: imp, in: bp.uid }),
-    byName('Torch', { qty: 5, imported: imp, in: bp.uid }),
-    byName('Writing set', { imported: imp, in: bp.uid }),
-    byName('Minor healing potion', { qty: 2, imported: imp, in: pouch.uid }),
-    byName('Scroll of Mirror Image', { imported: imp, in: pouch.uid }),
-    byName('Hat of the magi', { worn: true, invested: true, imported: imp }),
-    byName('Wand of Magic Missile (rank 1)', { imported: imp }),
-    byName('Tent (pup)', { in: 'stash', imported: imp }),
-  ]
-  // #673: Pathbuilder's export can say "2 × Dagger" on one row; it arrives as two daggers (light, so Bulk stays put).
-  if (imp) items.push(byName('Dagger', { qty: 2, imported: true }))
-  if (imp) items.push({ uid: uid(), id: null, name: 'Gunpowder horn (Guns & Gears)', kind: 'item', qty: 1, in: bp.uid, unsupported: 'Gunpowder horn (Guns & Gears)', imported: true, bulkRaw: L, runes: { pot: 0, str: 0, props: [] } })
-  return { items: splitStacks(items), money: imp ? { pp: 0, gp: 84, sp: 9, cp: 7 } : { pp: 0, gp: 31, sp: 4, cp: 0 } }
+  const own = (name, extra) => put(name, { imported: imp, ...extra })
+  const wand = (n) => ({ kind: 'wand', tradition: 'arcane', spells: [{ n, r: 1 }] })
+  own('Staff', { on: true, grip: 2, runes: { pot: 1, str: 0, props: [] } })
+  // #668: the imported character's dagger arrives with spells attached (as a save made with "Attach spells" would), so
+  // the option being off can be checked: it still works as a wand.
+  own('Dagger', imp ? { magic: wand('Sure Strike') } : {})
+  own('Crossbow')
+  own("Explorer's Clothing", { on: true })
+  const pack = own('Backpack', { worn: true }).uid
+  own('Leather Armor', { in: pack })
+  own('Steel Shield')
+  own('Buckler')
+  for (const name of ['Spellbook (Blank)', 'Bedroll', 'Rope', 'Writing Set']) own(name, { in: pack })
+  own('Rations', { qty: 7, in: pack })
+  own('Torch', { qty: 5, in: pack })
+  own('Healing Potion (Minor)', { qty: 2, in: pack })
+  own('Scroll of 2nd-rank Spell', { in: pack })
+  own('Bracers of Missile Deflection', { worn: true, invested: true })
+  own('Magic Wand (1st-Rank Spell)', { magic: wand('Magic Missile') })
+  own('Tent (Pup)', { in: 'stash' })
+  if (imp) items.push({ uid: newUid(items), id: null, name: 'Gunpowder horn (Guns & Gears)', kind: 'item', qty: 1, in: pack, unsupported: 'Gunpowder horn (Guns & Gears)', imported: true, bulkRaw: L, runes: { pot: 0, str: 0, props: [] } })
+  return { items, money: imp ? { pp: 0, gp: 84, sp: 9, cp: 7 } : { pp: 0, gp: 31, sp: 4, cp: 0 } }
 }
 
 /* ---------- coins ---------- */
@@ -133,28 +123,21 @@ export const fullName = (it) => it.nick || (runeLabel(it) ? `${runeLabel(it).rep
  * nickname and place. */
 export const stacks = (c) => !!(c.stack || c.cat === 'Consumables')
 function put(id, qty, into) {
-  const c = ITEM[id]
+  const c = itemInfo(id)
   if (stacks(c)) { const same = state.gear.find((g) => g.id === id && g.in === into); if (same) same.qty += qty; else state.gear.push(makeItem(id, { qty, in: into })); return }
   for (let i = 0; i < qty; i++) state.gear.push(makeItem(id, { in: into }))
 }
-/** Import: a non-stackable row with a quantity above 1 becomes that many rows (each a copy, runes included). */
-export function splitStacks(items) {
-  return items.flatMap((g) => (g.id && g.qty > 1 && !stacks(ITEM[g.id]) ? Array.from({ length: g.qty }, (_, i) => ({ ...JSON.parse(JSON.stringify(g)), uid: i ? uid() : g.uid, qty: 1 })) : [g]))
-}
 
 /* ---------- actions (each one undo entry) ---------- */
+const drop = (it) => state.gear.splice(state.gear.indexOf(it), 1)
 export function addItem(id, { qty = 1, buy = false, into = null } = {}) {
-  const c = ITEM[id]
+  const c = itemInfo(id)
   const label = `${buy ? 'Bought' : 'Added'} ${qty > 1 ? qty + ' × ' : ''}${c.name}`
-  commit(label)
-  put(id, qty, into)
-  if (buy) pay(c.price * qty)
+  commitGear(label, () => { put(id, qty, into); if (buy) pay(c.price * qty) })
   state.notice = label
 }
 export function removeItem(it) {
-  commit(`Removed ${shown(it)}`)
-  for (const x of contents(it)) x.in = it.in && it.in !== it.uid ? it.in : null
-  state.gear.splice(state.gear.indexOf(it), 1)
+  commitGear(`Removed ${shown(it)}`, () => { for (const x of contents(it)) x.in = it.in && it.in !== it.uid ? it.in : null; drop(it) })
   if (gs.detail === it.uid) gs.detail = null
 }
 // #673: an item is worth its base price plus its runes (runeRules.itemValue); it sells for half of that.
@@ -162,30 +145,32 @@ export const valueOf = (it) => itemValue(it, state)
 export const sellPrice = (it) => Math.floor(valueOf(it).cp / 2)
 export function sellItem(it, n = it.qty) {
   const price = sellPrice(it) * n
-  commit(`Sold ${n > 1 ? n + ' × ' : ''}${shown(it)}`)
-  earn(price)
-  if (n >= it.qty) { for (const x of contents(it)) x.in = null; state.gear.splice(state.gear.indexOf(it), 1); if (gs.detail === it.uid) gs.detail = null } else it.qty -= n
+  const all = n >= it.qty
+  commitGear(`Sold ${n > 1 ? n + ' × ' : ''}${shown(it)}`, () => {
+    earn(price)
+    if (all) { for (const x of contents(it)) x.in = null; drop(it) } else it.qty -= n
+  })
+  if (all && gs.detail === it.uid) gs.detail = null
 }
 // A nickname is a label on the item, nothing more: blank (or the real name) clears it.
-export function setNick(it, v) { v = (v || '').trim(); if (v === it.name) v = ''; if (v === (it.nick || '')) return; commit(v ? `Nicknamed ${it.name} "${v}"` : `Cleared the nickname on ${it.name}`); if (v) it.nick = v; else delete it.nick }
-export function setQty(it, q) { q = Math.max(1, q | 0); if (q === it.qty) return; commit(`${shown(it)} × ${q}`); it.qty = q }
+export function setNick(it, v) { v = (v || '').trim(); if (v === it.name) v = ''; if (v === (it.nick || '')) return; commitGear(v ? `Nicknamed ${it.name} "${v}"` : `Cleared the nickname on ${it.name}`, () => { if (v) it.nick = v; else delete it.nick }) }
+export function setQty(it, q) { q = Math.max(1, q | 0); if (q !== it.qty) commitGear(`${shown(it)} × ${q}`, () => { it.qty = q }) }
+/** Put away in a container or left behind, an item isn't in use any more. */
 export function moveItem(it, dest) {
   if (dest === it.uid) return
-  commit(`Moved ${shown(it)} to ${destName(dest)}`)
-  it.in = dest
-  if (dest === 'stash') { it.on = false; it.raised = false; it.worn = false; it.invested = false }
+  commitGear(`Moved ${shown(it)} to ${destName(dest)}`, () => { it.in = dest; if (dest) Object.assign(it, { on: false, worn: false, invested: false }) })
 }
 export const destName = (d) => (d == null ? 'carried' : d === 'stash' ? 'Not carried' : (shown(state.gear.find((g) => g.uid === d) || {}) || '?'))
-export function toggleInvest(it) { commit(`${it.invested ? 'Uninvested' : 'Invested'} ${shown(it)}`); it.invested = !it.invested; if (it.invested) { it.worn = true; if (it.in === 'stash') it.in = null } }
-export function toggleWorn(it) { commit(`${it.worn ? 'Took off' : 'Put on'} ${shown(it)}`); it.worn = !it.worn; if (!it.worn) it.invested = false; if (it.worn && it.in) it.in = null }
+export function toggleInvest(it) { commitGear(`${it.invested ? 'Uninvested' : 'Invested'} ${shown(it)}`, () => { it.invested = !it.invested; if (it.invested) { if (isWearable(it)) it.worn = true; it.in = null } }) }
+export function toggleWorn(it) { commitGear(`${it.worn ? 'Took off' : 'Put on'} ${shown(it)}`, () => { it.worn = !it.worn; if (it.worn) it.in = null; else it.invested = false }) }
 export function setAbp(v) { commit(v ? 'Automatic bonus progression on' : 'Automatic bonus progression off'); state.abp = v }
 
 /* ---------- staves and wands as spellcasting sources (#668 decision: automatic, with two limits) ---------- */
 // A carried staff or wand makes its own source on the Spells tab, and the source goes when the item goes (sold, deleted,
 // Not carried). Limit 1: only if the character casts from the item's tradition (a class, archetype, imported or custom
 // caster has it). Limit 2: all usable wands share one "Wands" section. Any item can hold spells: "Attach spells" in the
-// Gear row's ... menu sets it.magic, which overrides the catalogue entry's own staff or wand data.
-export const itemMagic = (it) => it.magic || (cat(it).staff ? { kind: 'staff', charges: 3, ...cat(it).staff } : cat(it).wand ? { kind: 'wand', ...cat(it).wand } : null)
+// Gear row's ... menu sets it.magic. Toy: a published staff doesn't bring its spells yet.
+export const itemMagic = (it) => it.magic || null
 export const isCaster = (it) => !!itemMagic(it)?.spells?.length
 export const castTraditions = () => new Set(sp.casters.filter((c) => !c.fromItem && !c.fromWands && c.type !== 'item').map((c) => c.tradition))
 // Why an item with spells has no source on the Spells tab ('' when it has one).
@@ -224,7 +209,6 @@ const sourcesKey = () => JSON.stringify([state.gear.map((g) => [g.uid, g.name, g
 export function setMagic(it, magic) {
   commit(magic ? `Attached spells to ${shown(it)}` : `Removed spells from ${shown(it)}`)
   if (magic) it.magic = magic
-  else if (cat(it).staff || cat(it).wand) it.magic = { kind: cat(it).staff ? 'staff' : 'wand', tradition: (cat(it).staff || cat(it).wand).tradition, spells: [] }
   else delete it.magic
 }
 

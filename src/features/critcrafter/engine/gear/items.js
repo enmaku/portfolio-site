@@ -1,0 +1,29 @@
+// What a piece of equipment is, read from its bundle entry.
+const traits = (entry) => entry.system.traits?.value || []
+export const hasTrait = (entry, trait) => traits(entry).includes(trait)
+/** The part after a trait's name: "two-hand-d8" gives "d8", "volley-30" gives "30"; null without the trait. */
+export const traitValue = (entry, trait) => traits(entry).find((t) => t.startsWith(`${trait}-`))?.slice(trait.length + 1) ?? null
+
+/**
+ * How it is used: 'weapon' | 'armor' | 'shield' | 'held' (a wand, a tool: it takes hands but has no Strike) | 'item'.
+ * Handwraps are worn and a companion's barding isn't the character's armor. Consumables other than wands are used up, not kept in hand.
+ */
+export function kindOf(entry) {
+  if (!entry) return 'item'
+  const { type } = entry.foundry
+  const { usage, category } = entry.system
+  if (type === 'weapon') return /^worn/.test(usage?.value) ? 'item' : 'weapon'
+  if (type === 'armor') return /barding/.test(category) || hasTrait(entry, 'barding') ? 'item' : 'armor'
+  if (type === 'shield') return 'shield'
+  return /^held/.test(usage?.value) && (type === 'equipment' || category === 'wand') ? 'held' : 'item'
+}
+
+/** Bombs and splash weapons aren't thrown weapons with the thrown trait: Strength doesn't add to them (Player Core, "Splash"). */
+export const isThrown = (entry) => !hasTrait(entry, 'splash') && (hasTrait(entry, 'thrown') || traitValue(entry, 'thrown') !== null)
+
+/** Hands to use it. A bow is held in one hand but takes the other to shoot ("1+", Player Core, "Hands"). */
+export const handsFor = (entry) => (/two-hands|one-plus-hands/.test(entry?.system.usage?.value) ? 2 : 1)
+/** A weapon with the two-hand trait works in one hand, and in two with a bigger die. */
+export const canRegrip = (entry) => !!entry && kindOf(entry) === 'weapon' && handsFor(entry) === 1 && traitValue(entry, 'two-hand') !== null
+/** Strapped to the forearm: it takes a hand only while raised (Player Core, "Buckler"). */
+export const isBuckler = (entry) => entry?.system.baseItem === 'buckler'

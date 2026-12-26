@@ -5,15 +5,18 @@ import ChipBtn from '../a11y/ChipBtn.vue'
 import { computed, ref } from 'vue'
 import { slotById, choiceFor } from '../store/index.js'
 import RankDot from './RankDot.vue'
+import LoreAdd from './LoreAdd.vue'
+import { loreName } from './lores.js'
 const props = defineProps({ slotId: { type: String, required: true }, modelValue: { type: String, default: null } })
 const emit = defineEmits(['update:modelValue'])
 const info = computed(() => choiceFor(slotById(props.slotId), props.modelValue))
 const opts = computed(() => info.value.options)
 const showBad = ref(false)
 const rows = computed(() => opts.value.filter((o) => showBad.value || !o.why || o.name === props.modelValue))
-const loreOpts = ref(opts.value.map((o) => o.name))
-function filterLore(val, update) { update(() => { const n = val.toLowerCase(); loreOpts.value = opts.value.map((o) => o.name).filter((x) => x.toLowerCase().includes(n)) }) }
-function addLore(val, done) { const v = val.trim(); if (!v) return; done(/ lore$/i.test(v) ? v : `${v} Lore`, 'add-unique') }
+const loreNames = () => opts.value.filter((o) => !o.why || o.name === props.modelValue).map((o) => o.name) // one that can't be chosen can still be typed
+const loreOpts = ref(loreNames())
+function filterLore(val, update) { update(() => { const n = val.toLowerCase(); loreOpts.value = loreNames().filter((x) => x.toLowerCase().includes(n)) }) }
+function addLore(val, done) { const name = loreName(val, opts.value.map((o) => o.name)); if (name) done(name, 'add-unique') }
 </script>
 <template>
   <div>
@@ -25,6 +28,7 @@ function addLore(val, done) { const v = val.trim(); if (!v) return; done(/ lore$
         <ChipBtn v-for="o in rows" :key="o.name" dense :aria-pressed="modelValue === o.name" :outline="modelValue !== o.name" :color="modelValue === o.name ? 'primary' : o.why ? 'grey-8' : undefined" :text-color="modelValue === o.name ? 'white' : o.why ? 'grey-5' : undefined" @click="emit('update:modelValue', o.name)">
           <RankDot v-if="o.rank !== undefined" :rank="o.rank" class="q-mr-xs" />{{ o.name }}<q-tooltip v-if="o.why || o.note">{{ o.why || o.note }}</q-tooltip></ChipBtn>
       </div>
+      <LoreAdd v-if="info.lores" class="q-mt-sm" style="max-width:320px" :lores="info.lores" :options="opts" @add="emit('update:modelValue', $event)" />
       <q-toggle v-if="opts.some((o) => o.why)" v-model="showBad" dense size="sm" label="Show ineligible" class="q-mt-xs text-caption" />
     </template>
   </div>

@@ -3,8 +3,10 @@
 import { KNOWN, Options } from '../rules/predicate.js'
 import { addEntry } from './entries.js'
 import { computeActor } from '../numbers/actor.js'
+import { gearOf } from '../gear/inventory.js'
 import { SOURCES } from './sources/index.js'
 import { MAX_LEVEL } from './levels.js'
+import { dueTo } from '../rules/elements/choiceSet.js'
 
 export class Build {
   constructor(character, book) {
@@ -14,6 +16,7 @@ export class Build {
     this.entries = [] // what the character has: { entry, home, level, selected, parent, options }
     this.gained = [] // roll options and the entry that set each: see gain()
     this.flags = {} // choices other rules read as actor flags
+    this.gear = gearOf(character, book) // the same at every level
     this.unmodelled = [] // rule elements the engine doesn't apply: { entry, key }
     this.level = 1
     this.actors = new Map()
@@ -29,8 +32,8 @@ export class Build {
     if (!this.actors.has(level)) this.actors.set(level, computeActor(this, level, level > 1 ? this.at(level - 1) : null))
     return this.actors.get(level)
   }
-  /** The numbers at a level as they are without one entry's own rule elements: what its choice is measured against. */
-  atWithout(level, inst) { return computeActor(this, level, level > 1 ? this.at(level - 1) : null, new Set([inst])) }
+  /** The numbers at a level as they are without one choice of an entry: what its options are measured against. */
+  atWithout(level, inst, flag) { return computeActor(this, level, level > 1 ? this.at(level - 1) : null, { inst, rules: dueTo(inst.entry, flag) }) }
   /** Something the numbers from this level on read has been added. */
   changed(level = this.level) { for (const l of [...this.actors.keys()]) if (l >= level) this.actors.delete(l) }
 

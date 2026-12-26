@@ -1,0 +1,124 @@
+import test, { before, beforeEach } from 'node:test'
+import assert from 'node:assert/strict'
+import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
+import { rules } from '../rules/rules.js'
+import { state, engine, view, openPreset, apply, proficiencyText, undo, redo, toggleEquip, toggleGrip, toggleRaise, handsInUse, isHeldItem } from '../store/index.js'
+import { addItem, removeItem, sellItem, moveItem, toggleWorn, setNick, contents, homeOf } from './gear.js'
+import { catalog, itemNamed } from './catalog.js'
+import { etch, toStone, transfer } from '../runes/runes.js'
+
+before(async () => { rules.bundle.value = await loadBundleFromDisk() })
+beforeEach(() => { openPreset('levelup', 'Pip'); state.notice = '' })
+
+const row = (name) => state.gear.find((g) => g.name === name)
+const strike = (name) => engine.value.weapons.find((w) => w.item.name === name)
+const saved = (uid) => view.value.character.inventory.items.find((it) => it.uid === uid)
+const add = (name, o) => { addItem(itemNamed(name).id, o); return state.gear.filter((g) => g.name === name).pop() }
+
+test('the item list is the published one, without rune entries and kits', () => {
+  assert.ok(catalog().length > 1000)
+  assert.deepEqual([itemNamed('Longsword').price, itemNamed('Longsword').weapon.text, itemNamed('Breastplate').armor], [100, '1d8 slashing', { ac: 4, dexCap: 1, cat: 'medium' }])
+  assert.equal(itemNamed('Longsword').cat, 'Weapons')
+  assert.equal(catalog().some((x) => /etched/.test(x.usage) || x.name.startsWith('Flaming (')), false)
+})
+
+test('taking a weapon in hand puts away what no longer fits, says so, and is saved with the character', () => {
+  assert.equal(handsInUse(), 2) // the staff, in both hands
+  const [staff, dagger] = [row('Staff'), row('Dagger')]
+  toggleEquip(dagger)
+  assert.deepEqual([staff.on, dagger.on, handsInUse(), state.notice], [false, true, 1, 'Hands full: put away Staff'])
+  assert.deepEqual([saved(dagger.uid).held, saved(staff.uid).held], [1, undefined])
+  undo()
+  assert.deepEqual([row('Staff').on, row('Staff').grip, row('Dagger').on], [true, 2, false])
+  redo()
+  assert.equal(row('Dagger').on, true)
+})
+
+test('AC and the Breakdown follow the armor worn and the shield raised', () => {
+  const before = engine.value.byKey.ac.value
+  toggleEquip(row('Leather Armor'))
+  assert.deepEqual([row("Explorer's Clothing").on, row('Leather Armor').in], [false, null])
+  assert.ok(engine.value.byKey.ac.lines.some((l) => l.label === 'Leather Armor' && l.v === 1))
+  toggleEquip(row("Explorer's Clothing"))
+  toggleEquip(row('Steel Shield'))
+  toggleRaise(row('Steel Shield'))
+  assert.equal(engine.value.byKey.ac.value, before + 2)
+})
+
+test('a two-hand weapon changes grip', () => {
+  assert.match(strike('Staff').dmg, /d8/)
+  toggleGrip(row('Staff'))
+  assert.match(strike('Staff').dmg, /d4/)
+})
+
+test('buying, selling and removing change the character and share its undo stack', () => {
+  const coins = state.money.gp
+  const sword = add('Longsword', { buy: true })
+  assert.equal(state.money.gp, coins - 1)
+  assert.equal(strike('Longsword').key, `strike:${sword.uid}`)
+  assert.equal(engine.value.byKey[`strike:${sword.uid}`].value, strike('Longsword').atk)
+  undo()
+  assert.deepEqual([strike('Longsword'), state.money.gp], [undefined, coins])
+  redo()
+  sellItem(row('Longsword'))
+  assert.equal(saved(sword.uid), undefined)
+  removeItem(row('Backpack'))
+  assert.equal(row('Bedroll').in, null)
+})
+
+test('putting an item away takes it out of hand, and wearing a container takes it out of the stash', () => {
+  const pack = row('Backpack')
+  moveItem(row('Staff'), pack.uid)
+  assert.deepEqual([row('Staff').on, row('Staff').in, saved(row('Staff').uid).in], [false, pack.uid, pack.uid])
+  moveItem(pack, 'stash')
+  assert.deepEqual([saved(pack.uid).in, saved(pack.uid).worn, strike('Staff')], ['not-carried', undefined, undefined])
+  toggleWorn(pack)
+  assert.deepEqual([pack.in, pack.worn, contents(pack).length > 0], [null, true, true])
+})
+
+test('a wand is held from the Weapons tab', () => {
+  const wand = row('Magic Wand (1st-Rank Spell)')
+  assert.ok(isHeldItem(wand))
+  assert.deepEqual(homeOf(wand), { tab: 'Weapons', other: true })
+  toggleEquip(wand)
+  assert.equal(wand.on, true)
+})
+
+test('runes still count on top of the engine numbers', () => {
+  const sword = add('Longsword')
+  const plain = strike('Longsword').atk
+  etch(sword, 'pot', 1, 'free')
+  etch(sword, 'str', 1, 'free')
+  etch(sword, 'props', 'Flaming', 'free')
+  assert.equal(strike('Longsword').atk, plain + 1)
+  assert.match(strike('Longsword').dmg, /^2d8.* slashing \+ 1d6 fire$/)
+  toStone(sword, 'pot', null, { free: true })
+  const stone = state.gear.find((g) => g.stone)
+  assert.equal(stone.name, 'Runestone (+1 weapon potency)')
+  transfer(stone, 'pot', null, row('Dagger'))
+  assert.equal(state.gear.some((g) => g.stone), false)
+  assert.equal(row('Dagger').runes.pot, 1)
+})
+
+test('a nickname names the Strike and its Breakdown', () => {
+  setNick(row('Dagger'), 'Needle')
+  assert.equal(engine.value.byKey[`strike:${row('Dagger').uid}`].label, 'Needle Strike')
+  assert.equal(saved(row('Dagger').uid).nickname, 'Needle')
+})
+
+test('an imported item outside the rules is kept', () => {
+  openPreset('import', 'Pip')
+  const horn = state.gear.find((g) => g.unsupported)
+  assert.deepEqual(saved(horn.uid).item, { name: 'Gunpowder horn (Guns & Gears)', unsupported: { kind: 'item' } })
+})
+
+test('the Weapons tab says the proficiency by category, and names a carried weapon that is better', () => {
+  openPreset('new')
+  apply({ type: 'choose', slot: 'class', value: 'class:fighter' })
+  add('Longsword')
+  add('Dagger')
+  assert.equal(proficiencyText(), 'Simple weapons, martial weapons, unarmed attacks: expert. Advanced weapons: trained.')
+  apply({ type: 'setLevel', level: 5 })
+  apply({ type: 'choose', slot: 'class:fighter-weapon-mastery#fighterWeaponMastery', value: 'sword' })
+  assert.equal(proficiencyText(), 'Simple weapons, martial weapons, unarmed attacks: expert. Advanced weapons: trained. Longsword: master.')
+})

@@ -152,3 +152,27 @@ test('an unmet prerequisite offers its repairs on the pick and on a staged entry
   assert.equal(checksOf(slot, staged)[0].fixes[0].open, 'boosts-1')
   assert.deepEqual(neededBy(slotById('class'), 'class:fighter'), [])
 })
+
+test('a choice inside what a feat grants sits under the feat, and takes a Lore by any name', () => {
+  openPreset('new', '')
+  setPick(slotById('class'), 'Fighter')
+  setPick(slotById('skill-4'), 'Settlement Scholastics')
+  const rows = state.slots.filter((s) => s.grantedBy === 'skill-4')
+  assert.deepEqual(rows.map((s) => s.kind), ['sub', 'langs'])
+  setPick(rows[0], 'Clockwork Lore')
+  setPick(rows[1], ['Thieves\' Cant'])
+  assert.deepEqual(rows.map((s) => slotText(slotById(s.id))), ['Clockwork Lore', 'Thieves\' Cant'])
+  setPick(slotById('ancestry'), 'Dwarf')
+  setLevel(4)
+  assert.deepEqual(engine.value.languages, ['Common', 'Dwarven', 'Thieves\' Cant'])
+})
+
+test('a feat that trains a skill shows a typed Lore before it is applied', () => {
+  openPreset('new', '')
+  setPick(slotById('class'), 'Fighter')
+  setPick(slotById('general-3'), 'Skill Training')
+  const c = choiceFor(slotById('general-3#skill'), 'Clockwork Lore')
+  assert.equal(c.filled, true)
+  assert.ok(c.options.some((o) => o.name === 'Clockwork Lore' && !o.why))
+  assert.equal(state.history.length, 2)
+})

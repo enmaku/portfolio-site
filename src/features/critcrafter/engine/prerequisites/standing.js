@@ -79,7 +79,7 @@ function compute(build, level, without) {
 function actorWithout(build, level, out) {
   const first = Math.min(...[...out].map((e) => e.level))
   let actor = first > 1 ? build.at(first - 1) : null
-  for (let l = first; l <= level; l++) actor = computeActor(build, l, actor, out)
+  for (let l = first; l <= level; l++) actor = computeActor(build, l, actor, null, out)
   return actor
 }
 

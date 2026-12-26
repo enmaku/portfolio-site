@@ -6,19 +6,20 @@
 //   N are active. The user changes which ones by reordering (or "Make active", which swaps).
 // - Only the highest-level copy of the same rune applies; Energy-resistant once per damage type.
 // - Shields take only a reinforcing rune. Specific magic items take no property runes (warn and allow).
-import { ITEM, RUNES, abpAt } from '../gear/gearData.js'
+import { RUNES, abpAt } from '../gear/gearData.js'
+import { itemInfo } from '../gear/catalog.js'
 
 export const kindOf = (it) => {
   if (!it) return null
   if (it.kind === 'runestone') return 'stone'
-  const c = ITEM[it.id] || {}
+  const c = itemInfo(it.id) || {}
   return c.weapon ? 'weapon' : c.armor ? 'armor' : c.shield ? 'shield' : null
 }
 export const takesRunes = (it) => ['weapon', 'armor', 'shield'].includes(kindOf(it)) && !it.unsupported
 export const baseName = (p) => p.replace(/ \((\w+)\)$/, '')
 export const energyOf = (p) => (p.match(/ \((\w+)\)$/) || [])[1] || null
 export const runeDef = (k, p) => (RUNES[k]?.props || []).find((r) => r.name === baseName(p))
-export const isSpecific = (it) => !!ITEM[it.id]?.specific
+export const isSpecific = (it) => !!itemInfo(it.id)?.specific
 export const fundName = (k, slot, v) => (v ? RUNES[k]?.[slot]?.[v]?.name : '')
 export const FUND = { weapon: [['pot', 'Potency'], ['str', 'Striking']], armor: [['pot', 'Potency'], ['str', 'Resilient']], shield: [['reinf', 'Reinforcing']] }
 
@@ -49,7 +50,7 @@ export const statusNote = (x) => (x.status === 'dormant' ? 'Dormant: no property
 
 /** Why a property rune can't go on this item ('' when it can). Usage lines are toy versions of Foundry's usage values. */
 export function usageWhy(it, r) {
-  const c = ITEM[it.id] || {}
+  const c = itemInfo(it.id) || {}
   if (!r.usage) return ''
   if (r.usage === 'thrown' && !(c.weapon?.traits || []).some((t) => t.startsWith('thrown'))) return 'Thrown weapons only'
   if (r.usage === 'melee' && !c.weapon?.melee) return 'Melee weapons only'
@@ -61,7 +62,7 @@ export function usageWhy(it, r) {
 /** Shield numbers with the reinforcing rune (adds, up to the rune's caps). */
 export function shieldStats(g) {
   const r = RUNES.shield.reinf[g.runes?.reinf || 0]
-  const c = ITEM[g.id]?.shield || { hardness: g.hardness, hp: g.maxHp, bt: g.bt }
+  const c = itemInfo(g.id)?.shield || { hardness: g.hardness, hp: g.maxHp, bt: g.bt }
   if (!r) return { hardness: c.hardness, maxHp: c.hp, bt: c.bt, rune: null }
   const maxHp = Math.min(c.hp + r.hp, r.maxHp)
   return { hardness: Math.min(c.hardness + r.hard, r.maxHard), maxHp, bt: Math.floor(maxHp / 2), rune: r }
@@ -84,7 +85,7 @@ export function resistances(armor, st) {
  * runes set aside by automatic bonus progression don't (owner). A runestone counts the rune it holds.
  * Returns { cp, level, lines: [{ label, cp, lvl }] } for one item (quantity not included). */
 export function itemValue(it, st) {
-  const c = ITEM[it.id] || {}
+  const c = itemInfo(it.id) || {}
   const lines = [{ label: c.name || it.name, cp: c.price || 0, lvl: c.lvl || 0, base: true }]
   const k = kindOf(it)
   const add = (label, r) => { if (r) lines.push({ label, cp: r.price, lvl: r.lvl }) }
