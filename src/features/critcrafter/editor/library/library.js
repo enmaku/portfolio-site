@@ -1,17 +1,37 @@
-// #695: the character library and the save model from the lifecycle decision (#694). Characters are kept in this browser
-// (storage/characterStore.js). The cloud is still a toy (#752): a character "in the cloud" is one of this browser's that says so until
-// the page is reloaded, so nothing is lost with it.
+// #695: the character library and the save model from the lifecycle decision (#694). A character is kept in this browser or in the
+// cloud: two stores with one interface (storage/characterStore.js, storage/cloudStore.js), picked by the row's `where`.
 import { reactive, computed } from 'vue'
 import { copyOf } from '../../engine/index.js'
-import { browserStore } from '../storage/characterStore.js'
+import { browserStore, characterStore, StorageError } from '../storage/characterStore.js'
 import { copyTable } from '../storage/copyTable.js'
 import { viewPath } from './paths.js'
 import { storedFolders, storeFolders, devSamples } from './local.js'
 
 const uid = () => crypto.randomUUID()
-let store = browserStore
-/** For tests: another place to keep characters. */
-export function useStore(s) { store = s; open = null; running = null; held = null; asked = false; away.clear() }
+let browser = browserStore
+let cloud = null // the signed-in user's, once their email is confirmed (account.js)
+let owner = '' // whose cloud characters are listed; kept after a sign-out, when they stay greyed
+const noCloud = characterStore(async () => { throw new StorageError('cloud') })
+const storeFor = (where) => (where === 'cloud' ? cloud || noCloud : browser)
+const storeOf = (id) => storeFor(lib.chars.find((c) => c.id === id)?.where)
+/** For tests: other places to keep characters. */
+export function useStore(forBrowser, forCloud = null) { browser = forBrowser; cloud = forCloud; owner = ''; open = null; running = null; held = null; asked = false; away.clear() }
+
+/** The cloud that can be read now (null: signed out, or not confirmed), and whose it is. Lists what is in it. */
+export async function useCloud(store, uid) {
+  cloud = store
+  if (!store) { lib.cloudReady = true; return }
+  if (uid !== owner) {
+    // Another account's: they go, except those that are open with something to lose.
+    const gone = owner ? lib.chars.filter((c) => c.where === 'cloud' && !c.preset && !lib.unsaved.includes(c.id) && !(c.id === lib.openId && lib.dirty)) : []
+    for (const c of gone) closeNow(c.id)
+    if (gone.some((c) => c.id === lib.openId)) { lib.openId = null; nav.home({ deleted: true }) }
+    lib.chars = lib.chars.filter((c) => !gone.includes(c))
+    owner = uid
+    lib.cloudReady = false
+  }
+  try { await refreshCloud() } finally { if (store === cloud) lib.cloudReady = true }
+}
 export const newShareKey = () => Math.random().toString(16).slice(2, 10)
 
 // A row of the Library. `preset`: a toy character (an import, a viewer link) that opens from a sample; its first save makes it a real one.
@@ -25,7 +45,8 @@ function told({ id, savedAt, summary, meta }) {
 
 export const lib = reactive({
   signedIn: false, // set by account.js from the site's sign-in
-  ready: false, // the stored characters are listed
+  ready: false, // the characters in this browser are listed
+  cloudReady: false, // and the cloud ones, or it is known that they can't be
   chars: [],
   extraFolders: [], // folders made with "New folder" that have no characters yet
   // The open character: an entry id, or a draft id ('new', 'new-2', …) for one never saved (it lives only in its tab until the first Save).
@@ -38,6 +59,7 @@ export const lib = reactive({
   saveFailed: '', // why the last save failed: 'cloud' (#697: offline, or no answer), 'full' or 'unavailable' (this browser); dirty stays on
   openTabs: [], // characters open as in-app tabs, in order (ids, draft ids or 'shared')
   unsaved: [], // tabs that aren't on screen and have unsaved changes
+  locks: {}, // #759: tabs of characters saved by newer rules: 'reload' (not opened until then) or 'readonly' (nothing is kept)
   picked: [], // rows ticked in the Library
   dlg: null, // { kind, ...args } shared dialogs: firstSave, del, conflict, unsaved, folder, share, rename
   view: { sort: 'edited', search: '', folder: '*', where: '*' },
@@ -49,6 +71,8 @@ export const entryOf = (id) => (id === 'shared' ? lib.shared : isDraft(id) ? lib
 export const current = computed(() => entryOf(lib.openId))
 // Signed out, cloud characters stay listed but greyed, with "Sign in to open" (owner, #695).
 export const visible = computed(() => lib.chars)
+/** The open character can't be changed: it was saved by newer rules (release/release.js). */
+const frozen = () => !!lib.locks[lib.openId]
 export const locked = (c) => c.where === 'cloud' && !lib.signedIn
 export const folders = computed(() => [...new Set([...visible.value.map((c) => c.folder).filter(Boolean), ...lib.extraFolders])].sort())
 export const whereLabel = (w) => (w === 'cloud' ? 'Cloud' : 'This browser')
@@ -77,7 +101,7 @@ export const listed = computed(() => {
 })
 
 /* ---------- hooks set by the editor root, account.js, imp.js and exp.js: open a character in the editor, or leave it ---------- */
-export const nav = { open: () => {}, home: () => {}, notify: () => {}, write: () => null, table: () => null, saved: () => {}, cloudGate: () => true, cloudDown: () => false, importStart: () => {}, keep: () => null, resume: () => {}, importFile: () => {}, share: () => {}, unfinished: () => 0, importing: () => false }
+export const nav = { checkRelease: () => {}, newerRules: () => false, open: () => {}, home: () => {}, notify: () => {}, write: () => null, table: () => null, saved: () => {}, cloudGate: () => true, cloudDown: () => false, importStart: () => {}, keep: () => null, resume: () => {}, importFile: () => {}, share: () => {}, unfinished: () => 0, importing: () => false }
 // #698: an import can't be saved until everything in its report is settled and nothing is flagged. The number of items left, or 0.
 export const unfinished = computed(() => nav.unfinished())
 // Until the first save after an import, Autosave waits: only the user's own save (Finish import or the save button) stores it.
@@ -89,8 +113,11 @@ const refuse = () => nav.notify(`Finish the import to save this character. ${unf
 let open = null
 const revision = (id) => (open?.id === id ? open.revision : undefined)
 
-/** What to tell the user when this browser can't keep a character. */
+/** What to tell the user when a character can't be kept. */
 export const STORAGE_TEXT = {
+  cloud: "The cloud didn't answer.",
+  limit: 'Your account holds 100 characters in the cloud, and it is full. Delete one, or save in this browser.',
+  'too-large': 'This character is over 256 KB, too big for the cloud. Save it in this browser.',
   full: "This browser's storage is full. Free some space, or delete characters you don't need.",
   unavailable: "This browser doesn't let CritCrafter store anything here. A private window can do that.",
 }
@@ -98,22 +125,35 @@ const storageText = (error) => STORAGE_TEXT[error?.code] || STORAGE_TEXT.unavail
 
 /** Bring the list up to date with what is stored: when the editor opens, and when the tab comes back into view. */
 export async function refresh() {
-  let stored
-  try { stored = await store.list() } catch (error) {
+  const had = rowIds()
+  try { takeList('browser', await browser.list(), had) } catch (error) {
     if (!lib.ready) nav.notify(storageText(error), 'info')
-    lib.ready = true
-    return
   }
+  lib.ready = true
+  await refreshCloud()
+}
+async function refreshCloud() {
+  const from = cloud
+  if (!from) return
+  const had = rowIds()
+  let stored
+  try { stored = await from.list() } catch (error) { console.error(error); nav.notify(`Couldn't list your cloud characters. ${storageText(error)}`, 'info'); return }
+  if (from === cloud) takeList('cloud', stored, had)
+}
+const rowIds = () => new Set(lib.chars.map((c) => c.id))
+/** One store's list, into the rows. `had`: the rows there were when it was asked for; a newer one isn't in it. */
+function takeList(where, stored, had) {
   const ids = new Set(stored.map((e) => e.id))
   // Another tab may have deleted some. Toys, and the character that is open here, stay.
-  const kept = lib.chars.filter((c) => ids.has(c.id) || c.preset || c.id === lib.openId || lib.unsaved.includes(c.id))
-  for (const c of lib.chars) if (!kept.includes(c)) closeNow(c.id)
+  const gone = lib.chars.filter((c) => c.where === where && had.has(c.id) && !ids.has(c.id) && !c.preset && c.id !== lib.openId && !lib.unsaved.includes(c.id))
+  for (const c of gone) closeNow(c.id)
+  lib.chars = lib.chars.filter((c) => !gone.includes(c))
   for (const e of stored) {
-    const c = kept.find((x) => x.id === e.id)
-    if (c) Object.assign(c, told(e)); else kept.push(entry(told(e)))
+    const c = lib.chars.find((x) => x.id === e.id)
+    if (c) Object.assign(c, told(e), { where })
+    // The viewer link is still a toy (#754).
+    else lib.chars.push(entry({ ...told(e), where, shareKey: where === 'cloud' ? newShareKey() : null }))
   }
-  lib.chars = kept
-  lib.ready = true
 }
 /** Started by the editor root. */
 export function startLibrary() {
@@ -152,7 +192,8 @@ export async function unshelve(id) {
   await running
   const was = away.get(id)
   if (!was) return null
-  if (!was.dirty && was.revision && (await store.load(id))?.entry.revision !== was.revision) { forget(id); return null }
+  // A store that can't be asked (the cloud, offline) leaves the tab as it was.
+  if (!was.dirty && was.revision && (await storeOf(id).load(id).then((found) => found?.entry.revision, () => was.revision)) !== was.revision) { forget(id); return null }
   return () => {
     forget(id)
     nav.resume(was.memo)
@@ -171,6 +212,7 @@ export function forget(id) {
 /** Take a tab off the strip, without asking. */
 export function closeNow(id) {
   forget(id)
+  delete lib.locks[id]
   // A file that replaced it and was never saved is given up with the tab.
   const row = lib.chars.find((c) => c.id === id)
   if (row) row.file = null
@@ -181,21 +223,21 @@ export function closeNow(id) {
 /** The stored { document, table } of a character that is being opened, or null when it is gone. */
 export async function read(id) {
   await running
-  const found = await store.load(id)
+  const found = await storeOf(id).load(id)
   open = found && { id, revision: found.entry.revision }
   return found
 }
 /** The stored { document, table, entry } of a character, or null; what is open stays as it is. */
 export async function peek(id) {
   await running
-  return store.load(id)
+  return storeOf(id).load(id)
 }
 /** The store holds a character that isn't a stored one (yet). */
 export function openedToy() { open = null }
 
 function setMeta(c, meta) {
   Object.assign(c, meta)
-  if (!c.preset) store.setMeta(c.id, meta).catch((error) => nav.notify(storageText(error), 'info'))
+  if (!c.preset) storeFor(c.where).setMeta(c.id, meta).catch((error) => nav.notify(storageText(error), 'info'))
 }
 export function setAutosave(c, on) { setMeta(c, { autosave: on }); if (on && lib.dirty && c === current.value) save() }
 
@@ -246,7 +288,7 @@ export function closeChar() { closeTab(lib.openId) }
 let changes = 0 // counts edits, so a save knows whether there were more while it ran
 export function markChanged() {
   const c = current.value
-  if (!c || lib.openId === 'shared') return
+  if (!c || lib.openId === 'shared' || frozen()) return
   changes++
   lib.dirty = true
   if (!isDraft(lib.openId) && c.autosave && !importing.value && lib.dlg?.kind !== 'conflict') save()
@@ -258,10 +300,10 @@ export function markChanged() {
  */
 export function keepPlay() {
   const c = current.value
-  if (!c || c.preset || isDraft(lib.openId) || lib.openId === 'shared') return
+  if (!c || c.preset || isDraft(lib.openId) || lib.openId === 'shared' || frozen()) return
   const table = nav.table()
   if (!table) return
-  store.setTable(c.id, lib.dirty ? { play: table.play } : table).catch((error) => nav.notify(storageText(error), 'info'))
+  storeFor(c.where).setTable(c.id, lib.dirty ? { play: table.play } : table).catch((error) => nav.notify(storageText(error), 'info'))
 }
 
 let running = null // the save that is going on, with what was changed while it ran: a promise that never fails
@@ -271,7 +313,7 @@ let running = null // the save that is going on, with what was changed while it 
  */
 export async function save({ force = false } = {}) {
   const c = current.value
-  if (!c || lib.openId === 'shared') return false
+  if (!c || lib.openId === 'shared' || frozen()) return false
   if (running) { await running; return current.value === c && lib.dirty && !lib.dlg ? save({ force }) : !lib.dirty }
   if (unfinished.value) { refuse(); return false }
   if (isDraft(lib.openId)) { lib.dlg = { kind: 'firstSave' }; return false }
@@ -283,13 +325,19 @@ export async function save({ force = false } = {}) {
   })
 }
 async function saveOnce(c, force) {
+  nav.checkRelease()
   const at = changes
   const written = nav.write({ id: c.id, now: new Date().toISOString() })
   if (!written) return false
   try {
+    // #759: "Overwrite" never puts older rules over a character that newer ones have saved since.
+    if (force && nav.newerRules((await storeFor(c.where).load(c.id))?.document)) {
+      nav.notify(`Not saved. “${c.name}” was saved with newer rules. Reload to open it.`, 'info')
+      return false
+    }
     // #697: a cloud save with no connection spins, then fails; the changes stay unsaved in the tab.
     if (c.where === 'cloud' && nav.cloudDown()) { await new Promise((r) => setTimeout(r, 900)); throw Object.assign(new Error('The cloud is out of reach'), { code: 'cloud' }) }
-    const e = await store.save({ ...written, meta: { folder: c.folder, autosave: c.autosave } }, { expected: force ? undefined : revision(c.id) })
+    const e = await storeFor(c.where).save({ ...written, meta: { folder: c.folder, autosave: c.autosave } }, { expected: force ? undefined : revision(c.id) })
     Object.assign(c, told(e), { preset: null, file: null })
     if (current.value !== c) return true
     open = { id: c.id, revision: e.revision }
@@ -317,6 +365,7 @@ async function during(work) {
  */
 export async function saveAsNew({ name, where = 'browser', folder = '', autosave = true, rep = null, copy = false }) {
   await running
+  nav.checkRelease()
   const from = lib.openId
   const id = uid()
   const write = () => nav.write({ id, name: name.trim(), now: new Date().toISOString() })
@@ -330,7 +379,7 @@ export async function saveAsNew({ name, where = 'browser', folder = '', autosave
       do {
         at = changes
         if (e) written = write()
-        e = await store.save({ ...written, ...(copy && { table: copyTable(written.table) }), meta: { folder, autosave } }, { expected: e?.revision ?? null })
+        e = await storeFor(where).save({ ...written, ...(copy && { table: copyTable(written.table) }), meta: { folder, autosave } }, { expected: e?.revision ?? null })
       } while (copy && changes !== at && lib.openId === from)
       return e
     } catch (error) { console.error(error); nav.notify(`Not saved. ${storageText(error)}`, 'info'); return null }
@@ -341,7 +390,7 @@ export async function saveAsNew({ name, where = 'browser', folder = '', autosave
   if (src) src.file = null
   const c = entry({ ...told(e), where, rep, shareKey: where === 'cloud' ? newShareKey() : null })
   lib.chars.push(c)
-  askStorage()
+  if (where === 'browser') askStorage()
   if (lib.openId !== from) return lib.chars.at(-1) // the user went elsewhere meanwhile
   open = { id: c.id, revision: e.revision }
   nav.saved(written.document)
@@ -409,8 +458,9 @@ async function duplicate(src) {
   else {
     await running
     try {
-      const { document, table } = await store.load(src.id)
-      const e = await store.save({ document: copyOf(document, { id: uid(), name, now: new Date().toISOString() }), table: copyTable(table), meta: { folder: src.folder, autosave: src.autosave } }, { expected: null })
+      const at = storeFor(src.where)
+      const { document, table } = await at.load(src.id)
+      const e = await at.save({ document: copyOf(document, { id: uid(), name, now: new Date().toISOString() }), table: copyTable(table), meta: { folder: src.folder, autosave: src.autosave } }, { expected: null })
       c = addEntry({ ...told(e), where: src.where, shareKey: src.where === 'cloud' ? newShareKey() : null })
     } catch (error) { nav.notify(`Not duplicated. ${storageText(error)}`, 'info'); return }
   }
@@ -419,13 +469,15 @@ async function duplicate(src) {
 
 export function move(id, where, o = {}) {
   const c = lib.chars.find((x) => x.id === id)
-  if (!c) return
-  if (!nav.cloudGate(() => move(id, where), `Sign in to move “${c.name}” to the cloud.`)) return
+  if (!c) return false
+  if (!nav.cloudGate(() => move(id, where), `Sign in to move “${c.name}” to the cloud.`)) return false
+  // #753 moves a stored character. Only a toy one can change places until then.
+  if (!c.preset) { nav.notify("Moving a character between this browser and the cloud isn't available yet. Nothing was changed.", 'info'); return false }
   c.where = where
   c.shareKey = where === 'cloud' ? newShareKey() : null
   if (where === 'browser') askStorage()
-  if (o.quiet) return
-  nav.notify(where === 'cloud' ? `Moved “${c.name}” to the cloud` : `Moved “${c.name}” to this browser. Its viewer link no longer works.`)
+  if (!o.quiet) nav.notify(where === 'cloud' ? `Moved “${c.name}” to the cloud` : `Moved “${c.name}” to this browser. Its viewer link no longer works.`)
+  return true
 }
 
 /** `id`: one tab or row id, or several. */
@@ -474,12 +526,14 @@ export async function del(id) {
   if (drafts.length) drop(drafts)
   nav.notify(`Deleted ${what}`)
 }
-/** Delete characters for good. False when the browser refused; then they are still there. */
+/** Delete characters for good. False when any couldn't be; those are still there. */
 export async function erase(ids) {
   await running
-  try { await Promise.all(ids.map((id) => store.remove(id))) } catch (error) { nav.notify(`Not deleted. ${storageText(error)}`, 'info'); return false }
-  drop(ids)
-  return true
+  const done = await Promise.allSettled(ids.map((id) => storeOf(id).remove(id)))
+  drop(ids.filter((_, i) => done[i].status === 'fulfilled'))
+  const failed = done.find((r) => r.status === 'rejected')
+  if (failed) nav.notify(`Not deleted. ${storageText(failed.reason)}`, 'info')
+  return !failed
 }
 function drop(ids) {
   const wasOpen = ids.includes(lib.openId)

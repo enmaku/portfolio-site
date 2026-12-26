@@ -15,6 +15,13 @@ async function sha256(bytes) {
   return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
+/** The published manifest as it is now, unchecked: a newer release may be in a shape this code can't read. */
+export async function fetchManifest(base, fetch) {
+  const response = await fetch(`${base}manifest.json`, { cache: 'no-cache' })
+  if (!response.ok) throw new Error(`Rules manifest: HTTP ${response.status}`)
+  return response.json()
+}
+
 async function readBody(response, onBytes) {
   const chunks = []
   const reader = response.body.getReader()
@@ -48,11 +55,7 @@ function parseListed(file, text) {
 export function createRulesLoader({ base, fetch, cache }) {
   const held = new Map() // path -> parsed content, until a load succeeds
 
-  async function getManifest() {
-    const response = await fetch(`${base}manifest.json`, { cache: 'no-cache' })
-    if (!response.ok) throw new Error(`Rules manifest: HTTP ${response.status}`)
-    return checkManifest(await response.json())
-  }
+  const getManifest = async () => checkManifest(await fetchManifest(base, fetch))
 
   async function takeFromCache(files) {
     const texts = await cache.read(files.map((f) => f.path)).catch(() => new Map())

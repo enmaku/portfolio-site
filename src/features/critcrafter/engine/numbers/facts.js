@@ -5,10 +5,13 @@ import { evaluate } from '../rules/formula.js'
 import { words } from '../text/labels.js'
 
 const ACUITY = { precise: 2, imprecise: 1, vague: 0 }
+const HALF_LAND = /^floor\(@actor\.system\.movement\.speeds\.land\.value\/2\)$/
 const reach = (f) => f.range ?? Infinity
 
 function text(f) {
   if (f.kind === 'sense') return `${words(f.type)}${f.range ? ` ${f.range} ft` : ''}`
+  // Half the land Speed of that moment, bonuses and all, which only play knows (panache raises it): said, not worked out.
+  if (f.kind === 'speed' && HALF_LAND.test(f.value)) return `${words(f.type)} Speed half your land Speed`
   if (f.kind === 'speed') return `${words(f.type)} Speed ${evaluate(f.value, f.lookup) ?? ''}`.trim()
   if (['resistance', 'weakness', 'immunity'].includes(f.kind)) return `${words(f.kind)} ${words(f.type)}${f.value ? ` ${f.value}` : ''}`
   if (f.kind === 'change') return f.what
@@ -31,7 +34,7 @@ function traditionOf(actor, fact, entry) {
 }
 
 /** Spells from heritages and feats: { entry, from, spell, name, rank, tradition, uses, per, casting, pool }. */
-const innateOf = (actor, facts) => facts.map((f) => {
+export const innateOf = (actor, facts) => facts.map((f) => {
   const spell = actor.book.get(f.spell)
   if (!spell) return null
   const cantrip = spell.system.traits?.value?.includes('cantrip')
@@ -47,6 +50,7 @@ export function factsOf(actor) {
   for (const f of actor.facts) {
     if (f.kind === 'map') continue // shown on the Strikes it fits
     if (f.kind === 'innateTradition') continue // read with the spells it changes
+    if (f.kind === 'focus') continue // casting/focus.js
     const answer = applies(actor, f, [])
     if (answer === true) on.push(f)
     else if (answer === null) situational.push({ kind: f.kind, label: text(f), from: f.from, entry: f.entry })
@@ -71,7 +75,11 @@ export function factsOf(actor) {
   }
 
   const resources = Object.fromEntries(Object.entries(sys.resources).map(([k, v]) => [k, { max: v.max }]))
-  for (const f of of('resource')) resources[f.slug] = { max: Math.max(f.max, sys.resources.versatileVials && f.slug === 'versatile-vials' ? f.max + sys.resources.versatileVials.max : f.max), level: f.level, from: f.from }
+  // Of two pools of one kind (an alchemist investigator's vials) the larger counts.
+  for (const f of of('resource')) {
+    const max = Math.max(f.max, sys.resources.versatileVials && f.slug === 'versatile-vials' ? f.max + sys.resources.versatileVials.max : f.max)
+    if (!(resources[f.slug]?.max >= max)) resources[f.slug] = { max, level: f.level, from: f.from }
+  }
   delete resources.versatileVials
 
   const crafting = {}
@@ -80,7 +88,7 @@ export function factsOf(actor) {
   return {
     innate: innateOf(actor, of('innate')),
     senses: Object.values(senses), defences: { resistances: highest('resistance'), weaknesses: highest('weakness'), immunities: highest('immunity') },
-    situational, reach: sys.attributes.reach.base, dying: { ...sys.attributes.dying }, familiarAbilities: sys.attributes.familiarAbilities.value,
+    situational, reach: sys.attributes.reach.base, restBonus: sys.attributes.restBonus || 0, dying: { ...sys.attributes.dying }, familiarAbilities: sys.attributes.familiarAbilities.value,
     bulk: { ...actor.data.inventory.bulk }, resources, crafting: Object.values(crafting),
     tempHp: of('tempHp').map((f) => ({ value: f.value, from: f.from })), fastHealing: of('fastHealing').map((f) => ({ value: f.value, type: f.type, from: f.from })),
   }

@@ -1,0 +1,9 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The plan adds a swashbuckler feat slot capped at half the level (tables/feat-slots-swashbuckler.json).",
+    "ids": [
+      "feat:advanced-flair"
+    ]
+  }
+]

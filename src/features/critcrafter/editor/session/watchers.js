@@ -7,6 +7,7 @@ import { startAccount, startSaveRetry } from '../account/account.js'
 import { startLibrary } from '../library/library.js'
 import { startFocusReturn } from '../a11y/focusReturn.js'
 import { startReadOnly } from '../viewerLink/view.js'
+import { startReleaseWatch } from '../release/release.js'
 
 /** The body class that keeps the editor's text colours and focus ring (editor.css) in the editor, dialogs and menus included. */
 function startEditorLook() {
@@ -16,6 +17,6 @@ function startEditorLook() {
 
 /** Start them all, before the first character loads. Returns the function that stops them. */
 export function startWatchers() {
-  const stops = [startLibrary(), startGearSync(), startDormWatch(), startCycleClock(), startSaveRetry(), startAccount(), startReadOnly(), startFocusReturn(), startEditorLook()]
+  const stops = [startLibrary(), startGearSync(), startDormWatch(), startCycleClock(), startSaveRetry(), startAccount(), startReadOnly(), startReleaseWatch(), startFocusReturn(), startEditorLook()]
   return () => { for (const stop of stops) stop() }
 }

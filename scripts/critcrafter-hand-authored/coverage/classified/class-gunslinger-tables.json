@@ -1,0 +1,12 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The engine reads them: the Advanced Shooting slot, the Munitions Crafter formula count, the firearm critical specialization and Hair Trigger's prerequisite.",
+    "ids": [
+      "table:critical-specializations-guns-and-gears",
+      "table:feat-slots-gunslinger",
+      "table:formulas-gunslinger",
+      "table:prerequisites-gunslinger"
+    ]
+  }
+]

@@ -1,0 +1,802 @@
+[
+  {
+    "id": "action:rage",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 pg. 72, Rage: \"You gain a number of temporary Hit Points equal to your level plus your Constitution modifier\"",
+    "reason": "Foundry gives them through the Rage effect, which isn't a rules entry.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "hideIfDisabled": true,
+            "key": "FlatModifier",
+            "predicate": [
+              "self:effect:rage",
+              {
+                "or": [
+                  {
+                    "not": "item:ranged"
+                  },
+                  {
+                    "and": [
+                      "feat:raging-thrower",
+                      "item:thrown"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "selector": "strike-damage",
+            "slug": "rage",
+            "value": 2
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "multiply",
+            "predicate": [
+              "item:trait:agile"
+            ],
+            "priority": 95,
+            "selector": "strike-damage",
+            "slug": "rage",
+            "value": 0.5
+          }
+        ],
+        "to": [
+          {
+            "hideIfDisabled": true,
+            "key": "FlatModifier",
+            "predicate": [
+              "self:effect:rage",
+              {
+                "or": [
+                  {
+                    "not": "item:ranged"
+                  },
+                  {
+                    "and": [
+                      "feat:raging-thrower",
+                      "item:thrown"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "selector": "strike-damage",
+            "slug": "rage",
+            "value": 2
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "multiply",
+            "predicate": [
+              "item:trait:agile"
+            ],
+            "priority": 95,
+            "selector": "strike-damage",
+            "slug": "rage",
+            "value": 0.5
+          },
+          {
+            "key": "TempHP",
+            "predicate": [
+              "self:effect:rage"
+            ],
+            "value": "@actor.level + @actor.abilities.con.mod"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:giant-instinct",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 pg. 75, Giant Instinct: \"When wielding a larger weapon in combat, increase your additional damage from Rage from 2 to 6\"",
+    "reason": "Foundry reads the size off the weapon; the sheet has no larger weapons, so it is something play says.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.TraitCold",
+                "value": "cold"
+              },
+              {
+                "label": "PF2E.TraitElectricity",
+                "value": "electricity"
+              },
+              {
+                "label": "PF2E.TraitFire",
+                "value": "fire"
+              }
+            ],
+            "flag": "energy",
+            "key": "ChoiceSet",
+            "predicate": [
+              "feature:giant-instinct",
+              "class:barbarian"
+            ],
+            "prompt": "PF2E.SpecificRule.Barbarian.Giant.Prompt"
+          },
+          {
+            "key": "Resistance",
+            "predicate": [
+              "self:effect:rage",
+              "feature:raging-resistance"
+            ],
+            "type": [
+              "{item|flags.system.rulesSelections.energy}",
+              "bludgeoning"
+            ],
+            "value": "@actor.flags.system.ragingResistance"
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              {
+                "or": [
+                  "class:barbarian",
+                  "feat:instinct-ability"
+                ]
+              },
+              "item:oversized"
+            ],
+            "selector": "strike-damage",
+            "slug": "rage",
+            "value": 6
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "class:barbarian",
+              {
+                "gte": [
+                  "self:level",
+                  7
+                ]
+              },
+              "item:oversized"
+            ],
+            "selector": "strike-damage",
+            "slug": "rage",
+            "value": 10
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "class:barbarian",
+              "feature:greater-weapon-specialization",
+              "item:oversized"
+            ],
+            "selector": "strike-damage",
+            "slug": "rage",
+            "value": 18
+          }
+        ],
+        "to": [
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.TraitCold",
+                "value": "cold"
+              },
+              {
+                "label": "PF2E.TraitElectricity",
+                "value": "electricity"
+              },
+              {
+                "label": "PF2E.TraitFire",
+                "value": "fire"
+              }
+            ],
+            "flag": "energy",
+            "key": "ChoiceSet",
+            "predicate": [
+              "feature:giant-instinct",
+              "class:barbarian"
+            ],
+            "prompt": "PF2E.SpecificRule.Barbarian.Giant.Prompt"
+          },
+          {
+            "key": "Resistance",
+            "predicate": [
+              "self:effect:rage",
+              "feature:raging-resistance"
+            ],
+            "type": [
+              "{item|flags.system.rulesSelections.energy}",
+              "bludgeoning"
+            ],
+            "value": "@actor.flags.system.ragingResistance"
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              {
+                "or": [
+                  "class:barbarian",
+                  "feat:instinct-ability"
+                ]
+              },
+              "larger-weapon"
+            ],
+            "selector": "strike-damage",
+            "slug": "rage",
+            "value": 6
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "class:barbarian",
+              {
+                "gte": [
+                  "self:level",
+                  7
+                ]
+              },
+              "larger-weapon"
+            ],
+            "selector": "strike-damage",
+            "slug": "rage",
+            "value": 10
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "class:barbarian",
+              "feature:greater-weapon-specialization",
+              "larger-weapon"
+            ],
+            "selector": "strike-damage",
+            "slug": "rage",
+            "value": 18
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:superstition-instinct",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 pg. 75, Superstition: \"If you have greater weapon specialization, instead increase the damage to Rage to 13, or 16 against creatures you have witnessed Casting a Spell\"",
+    "reason": "Foundry's 13 asks that the target isn't a caster, which a sheet can't know; the 16 is higher and still beats it.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "magical",
+              "self:effect:rage",
+              {
+                "or": [
+                  "class:barbarian",
+                  "feat:instinct-ability"
+                ]
+              }
+            ],
+            "selector": "saving-throw",
+            "slug": "superstition-saves",
+            "type": "status",
+            "value": 2
+          },
+          {
+            "key": "RollOption",
+            "label": "PF2E.SpecificRule.Barbarian.Superstition.TargetingCaster",
+            "option": "target:caster",
+            "toggleable": true
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "self:effect:rage",
+              {
+                "or": [
+                  "class:barbarian",
+                  "feat:instinct-ability"
+                ]
+              }
+            ],
+            "selectors": [
+              "strike-damage"
+            ],
+            "slug": "rage",
+            "value": 3
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "self:effect:rage",
+              "target:caster",
+              {
+                "or": [
+                  "class:barbarian",
+                  "feat:instinct-ability"
+                ]
+              }
+            ],
+            "selectors": [
+              "strike-damage"
+            ],
+            "slug": "rage",
+            "value": 4
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "self:effect:rage",
+              "class:barbarian",
+              {
+                "gte": [
+                  "self:level",
+                  7
+                ]
+              }
+            ],
+            "selectors": [
+              "strike-damage"
+            ],
+            "slug": "rage",
+            "value": 7
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "self:effect:rage",
+              "target:caster",
+              "class:barbarian",
+              {
+                "gte": [
+                  "self:level",
+                  7
+                ]
+              }
+            ],
+            "selectors": [
+              "strike-damage"
+            ],
+            "slug": "rage",
+            "value": 8
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "self:effect:rage",
+              {
+                "not": "target:caster"
+              },
+              "class:barbarian",
+              "feature:greater-weapon-specialization"
+            ],
+            "selectors": [
+              "strike-damage"
+            ],
+            "slug": "rage",
+            "value": 13
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "self:effect:rage",
+              "target:caster",
+              "class:barbarian",
+              "feature:greater-weapon-specialization"
+            ],
+            "selectors": [
+              "strike-damage"
+            ],
+            "slug": "rage",
+            "value": 16
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "self:effect:rage",
+              {
+                "not": "target:caster"
+              },
+              "class:barbarian",
+              "feature:greater-weapon-specialization"
+            ],
+            "selectors": [
+              "strike-damage"
+            ],
+            "slug": "agile-rage",
+            "value": 4
+          },
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.SpecificRule.Barbarian.Superstition.RagingResistance.Traditions.ArcaneAndOccult",
+                "value": {
+                  "label": "PF2E.SpecificRule.Barbarian.Superstition.RagingResistance.ResistanceLabels.ArcaneAndOccult",
+                  "resistanceOne": "arcane",
+                  "resistanceTwo": "occult"
+                }
+              },
+              {
+                "label": "PF2E.SpecificRule.Barbarian.Superstition.RagingResistance.Traditions.ArcaneAndPrimal",
+                "value": {
+                  "label": "PF2E.SpecificRule.Barbarian.Superstition.RagingResistance.ResistanceLabels.ArcaneAndPrimal",
+                  "resistanceOne": "arcane",
+                  "resistanceTwo": "primal"
+                }
+              },
+              {
+                "label": "PF2E.SpecificRule.Barbarian.Superstition.RagingResistance.Traditions.DivineAndOccult",
+                "value": {
+                  "label": "PF2E.SpecificRule.Barbarian.Superstition.RagingResistance.ResistanceLabels.DivineAndOccult",
+                  "resistanceOne": "divine",
+                  "resistanceTwo": "occult"
+                }
+              },
+              {
+                "label": "PF2E.SpecificRule.Barbarian.Superstition.RagingResistance.Traditions.DivineAndPrimal",
+                "value": {
+                  "label": "PF2E.SpecificRule.Barbarian.Superstition.RagingResistance.ResistanceLabels.DivineAndPrimal",
+                  "resistanceOne": "divine",
+                  "resistanceTwo": "primal"
+                }
+              }
+            ],
+            "flag": "ragingResistance",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Barbarian.Superstition.RagingResistance.Prompt"
+          },
+          {
+            "definition": [
+              "item:type:spell",
+              {
+                "or": [
+                  "item:trait:{item|flags.system.rulesSelections.ragingResistance.resistanceOne}",
+                  "item:trait:{item|flags.system.rulesSelections.ragingResistance.resistanceTwo}"
+                ]
+              }
+            ],
+            "key": "Resistance",
+            "label": "{item|flags.system.rulesSelections.ragingResistance.label}",
+            "predicate": [
+              "self:effect:rage",
+              "feature:raging-resistance"
+            ],
+            "type": "custom",
+            "value": "@actor.flags.system.ragingResistance"
+          }
+        ],
+        "to": [
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "magical",
+              "self:effect:rage",
+              {
+                "or": [
+                  "class:barbarian",
+                  "feat:instinct-ability"
+                ]
+              }
+            ],
+            "selector": "saving-throw",
+            "slug": "superstition-saves",
+            "type": "status",
+            "value": 2
+          },
+          {
+            "key": "RollOption",
+            "label": "PF2E.SpecificRule.Barbarian.Superstition.TargetingCaster",
+            "option": "target:caster",
+            "toggleable": true
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "self:effect:rage",
+              {
+                "or": [
+                  "class:barbarian",
+                  "feat:instinct-ability"
+                ]
+              }
+            ],
+            "selectors": [
+              "strike-damage"
+            ],
+            "slug": "rage",
+            "value": 3
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "self:effect:rage",
+              "target:caster",
+              {
+                "or": [
+                  "class:barbarian",
+                  "feat:instinct-ability"
+                ]
+              }
+            ],
+            "selectors": [
+              "strike-damage"
+            ],
+            "slug": "rage",
+            "value": 4
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "self:effect:rage",
+              "class:barbarian",
+              {
+                "gte": [
+                  "self:level",
+                  7
+                ]
+              }
+            ],
+            "selectors": [
+              "strike-damage"
+            ],
+            "slug": "rage",
+            "value": 7
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "self:effect:rage",
+              "target:caster",
+              "class:barbarian",
+              {
+                "gte": [
+                  "self:level",
+                  7
+                ]
+              }
+            ],
+            "selectors": [
+              "strike-damage"
+            ],
+            "slug": "rage",
+            "value": 8
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "self:effect:rage",
+              "class:barbarian",
+              "feature:greater-weapon-specialization"
+            ],
+            "selectors": [
+              "strike-damage"
+            ],
+            "slug": "rage",
+            "value": 13
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "self:effect:rage",
+              "target:caster",
+              "class:barbarian",
+              "feature:greater-weapon-specialization"
+            ],
+            "selectors": [
+              "strike-damage"
+            ],
+            "slug": "rage",
+            "value": 16
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "self:effect:rage",
+              {
+                "not": "target:caster"
+              },
+              "class:barbarian",
+              "feature:greater-weapon-specialization"
+            ],
+            "selectors": [
+              "strike-damage"
+            ],
+            "slug": "agile-rage",
+            "value": 4
+          },
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.SpecificRule.Barbarian.Superstition.RagingResistance.Traditions.ArcaneAndOccult",
+                "value": {
+                  "label": "PF2E.SpecificRule.Barbarian.Superstition.RagingResistance.ResistanceLabels.ArcaneAndOccult",
+                  "resistanceOne": "arcane",
+                  "resistanceTwo": "occult"
+                }
+              },
+              {
+                "label": "PF2E.SpecificRule.Barbarian.Superstition.RagingResistance.Traditions.ArcaneAndPrimal",
+                "value": {
+                  "label": "PF2E.SpecificRule.Barbarian.Superstition.RagingResistance.ResistanceLabels.ArcaneAndPrimal",
+                  "resistanceOne": "arcane",
+                  "resistanceTwo": "primal"
+                }
+              },
+              {
+                "label": "PF2E.SpecificRule.Barbarian.Superstition.RagingResistance.Traditions.DivineAndOccult",
+                "value": {
+                  "label": "PF2E.SpecificRule.Barbarian.Superstition.RagingResistance.ResistanceLabels.DivineAndOccult",
+                  "resistanceOne": "divine",
+                  "resistanceTwo": "occult"
+                }
+              },
+              {
+                "label": "PF2E.SpecificRule.Barbarian.Superstition.RagingResistance.Traditions.DivineAndPrimal",
+                "value": {
+                  "label": "PF2E.SpecificRule.Barbarian.Superstition.RagingResistance.ResistanceLabels.DivineAndPrimal",
+                  "resistanceOne": "divine",
+                  "resistanceTwo": "primal"
+                }
+              }
+            ],
+            "flag": "ragingResistance",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Barbarian.Superstition.RagingResistance.Prompt"
+          },
+          {
+            "definition": [
+              "item:type:spell",
+              {
+                "or": [
+                  "item:trait:{item|flags.system.rulesSelections.ragingResistance.resistanceOne}",
+                  "item:trait:{item|flags.system.rulesSelections.ragingResistance.resistanceTwo}"
+                ]
+              }
+            ],
+            "key": "Resistance",
+            "label": "{item|flags.system.rulesSelections.ragingResistance.label}",
+            "predicate": [
+              "self:effect:rage",
+              "feature:raging-resistance"
+            ],
+            "type": "custom",
+            "value": "@actor.flags.system.ragingResistance"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:barbarian-dedication",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 pg. 176, Barbarian Dedication: \"if you were already trained in Athletics, you instead become trained in a skill of your choice\"",
+    "reason": "Foundry has no choice of another skill.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.barbarian.archetypeFeatCount",
+            "value": 1
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:tag:barbarian-instinct",
+                {
+                  "not": "item:tag:class-archetype"
+                }
+              ]
+            },
+            "flag": "instinct",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Barbarian.Instinct.Prompt"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "{item|flags.system.rulesSelections.instinct}"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "classFeature:rage"
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "self:effect:rage"
+            ],
+            "selector": "ac",
+            "value": -1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.athletics.rank",
+            "value": 1
+          }
+        ],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.barbarian.archetypeFeatCount",
+            "value": 1
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:tag:barbarian-instinct",
+                {
+                  "not": "item:tag:class-archetype"
+                }
+              ]
+            },
+            "flag": "instinct",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Barbarian.Instinct.Prompt"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "{item|flags.system.rulesSelections.instinct}"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "classFeature:rage"
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "self:effect:rage"
+            ],
+            "selector": "ac",
+            "value": -1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.athletics.rank",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -24,6 +24,7 @@ export const state = reactive({
   offer: null, // the 0 HP offer
   refTabReq: null, // a reference tab to switch to
   notice: '', // a toast to show
+  upgrade: null, // what a rules update changed in the open character (release/RulesUpdated.vue)
   // Editor preferences, not game rules and not per character (attachSpells: "Attach spells" on any Gear item).
   options: { attachSpells: false },
 })

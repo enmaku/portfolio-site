@@ -1,0 +1,7 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The engine reads them: Stylish Tricks' extra skill increase and restricted skill feat, the Advanced Flair feat slot, and the Lethal Finisher prerequisite.",
+    "ids": ["table:feat-slots-swashbuckler", "table:prerequisites-swashbuckler"]
+  }
+]

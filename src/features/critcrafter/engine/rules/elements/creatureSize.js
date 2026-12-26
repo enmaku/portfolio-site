@@ -17,5 +17,7 @@ export default {
     if (reach?.override !== undefined) at.base = reach.override
     if (reach?.add !== undefined) at.base += reach.add
     if (reach?.upgrade !== undefined) at.base = Math.max(at.base, reach.upgrade)
+    // Only a Tiny creature has no reach: a heritage that makes it bigger gives the usual 5 feet.
+    if (size !== 'tiny' && at.base === 0) at.base = 5
   },
 }
