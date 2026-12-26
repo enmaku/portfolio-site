@@ -4,13 +4,14 @@
 import { reactive, computed } from 'vue'
 import { copyOf } from '../../engine/index.js'
 import { browserStore } from '../storage/characterStore.js'
+import { copyTable } from '../storage/copyTable.js'
 import { viewPath } from './paths.js'
 import { storedFolders, storeFolders, devSamples } from './local.js'
 
 const uid = () => crypto.randomUUID()
 let store = browserStore
 /** For tests: another place to keep characters. */
-export function useStore(s) { store = s; open = null; running = null; held = null; away.clear() }
+export function useStore(s) { store = s; open = null; running = null; held = null; asked = false; away.clear() }
 export const newShareKey = () => Math.random().toString(16).slice(2, 10)
 
 // A row of the Library. `preset`: a toy character (an import, a viewer link) that opens from a sample; its first save makes it a real one.
@@ -170,6 +171,9 @@ export function forget(id) {
 /** Take a tab off the strip, without asking. */
 export function closeNow(id) {
   forget(id)
+  // A file that replaced it and was never saved is given up with the tab.
+  const row = lib.chars.find((c) => c.id === id)
+  if (row) row.file = null
   delete lib.drafts[id]
   lib.openTabs = lib.openTabs.filter((t) => t !== id)
 }
@@ -180,6 +184,11 @@ export async function read(id) {
   const found = await store.load(id)
   open = found && { id, revision: found.entry.revision }
   return found
+}
+/** The stored { document, table, entry } of a character, or null; what is open stays as it is. */
+export async function peek(id) {
+  await running
+  return store.load(id)
 }
 /** The store holds a character that isn't a stored one (yet). */
 export function openedToy() { open = null }
@@ -281,7 +290,7 @@ async function saveOnce(c, force) {
     // #697: a cloud save with no connection spins, then fails; the changes stay unsaved in the tab.
     if (c.where === 'cloud' && nav.cloudDown()) { await new Promise((r) => setTimeout(r, 900)); throw Object.assign(new Error('The cloud is out of reach'), { code: 'cloud' }) }
     const e = await store.save({ ...written, meta: { folder: c.folder, autosave: c.autosave } }, { expected: force ? undefined : revision(c.id) })
-    Object.assign(c, told(e), { preset: null })
+    Object.assign(c, told(e), { preset: null, file: null })
     if (current.value !== c) return true
     open = { id: c.id, revision: e.revision }
     nav.saved(written.document)
@@ -304,16 +313,32 @@ async function during(work) {
 
 /**
  * Save what is open as a new character, and go on editing that one. Resolves to its row, or null when it couldn't be stored: then the
- * user has been told and nothing has changed.
+ * user has been told and nothing has changed. `copy`: a copy of a character, stored with no table state; follow with `goOnWith`.
  */
-export async function saveAsNew({ name, where = 'browser', folder = '', autosave = true, rep = null }) {
+export async function saveAsNew({ name, where = 'browser', folder = '', autosave = true, rep = null, copy = false }) {
   await running
   const from = lib.openId
-  const written = nav.write({ id: uid(), name: name.trim(), now: new Date().toISOString() })
+  const id = uid()
+  const write = () => nav.write({ id, name: name.trim(), now: new Date().toISOString() })
+  let written = write()
   if (!written) return null
-  const at = changes
-  const e = await during(() => store.save({ ...written, meta: { folder, autosave } }, { expected: null }).catch((error) => { console.error(error); nav.notify(`Not saved. ${storageText(error)}`, 'info'); return null }))
+  let at
+  const e = await during(async () => {
+    try {
+      let e = null
+      // A copy is read back from what is stored, so edits made while it was being stored go in too.
+      do {
+        at = changes
+        if (e) written = write()
+        e = await store.save({ ...written, ...(copy && { table: copyTable(written.table) }), meta: { folder, autosave } }, { expected: e?.revision ?? null })
+      } while (copy && changes !== at && lib.openId === from)
+      return e
+    } catch (error) { console.error(error); nav.notify(`Not saved. ${storageText(error)}`, 'info'); return null }
+  })
   if (!e) return null
+  // What was on screen is the new character now: the one it came from is as stored again.
+  const src = entryOf(from)
+  if (src) src.file = null
   const c = entry({ ...told(e), where, rep, shareKey: where === 'cloud' ? newShareKey() : null })
   lib.chars.push(c)
   askStorage()
@@ -363,12 +388,19 @@ export function saveCopyInBrowser() {
   return keepCopy(src, 'browser', (c) => `Saved “${c.name}” in this browser; you are now editing the copy`)
 }
 async function keepCopy(src, where, say) {
-  const c = await saveAsNew({ name: `${src.name} (copy)`, where, folder: src.folder, autosave: src.autosave, rep: src.rep && { ...src.rep, finished: true } })
+  const c = await saveAsNew({ name: `${src.name} (copy)`, where, folder: src.folder, autosave: src.autosave, rep: src.rep && { ...src.rep, finished: true }, copy: true })
   if (!c) return
   lib.dlg = null
-  if (current.value === src) nav.open(c.id, { keep: true })
-  if (lib.dirty) save()
+  if (current.value === src) goOnWith(c.id)
   nav.notify(say(c))
+}
+/**
+ * Put a copy just stored where its original is on screen. It is loaded as stored, so none of the original's table state comes with it;
+ * the original's tab is loaded again when it is next shown.
+ */
+export function goOnWith(id, o) {
+  forget(lib.openId)
+  nav.open(id, o)
 }
 async function duplicate(src) {
   const name = `${src.name} (copy)`
@@ -378,7 +410,7 @@ async function duplicate(src) {
     await running
     try {
       const { document, table } = await store.load(src.id)
-      const e = await store.save({ document: copyOf(document, { id: uid(), name, now: new Date().toISOString() }), table, meta: { folder: src.folder, autosave: src.autosave } }, { expected: null })
+      const e = await store.save({ document: copyOf(document, { id: uid(), name, now: new Date().toISOString() }), table: copyTable(table), meta: { folder: src.folder, autosave: src.autosave } }, { expected: null })
       c = addEntry({ ...told(e), where: src.where, shareKey: src.where === 'cloud' ? newShareKey() : null })
     } catch (error) { nav.notify(`Not duplicated. ${storageText(error)}`, 'info'); return }
   }

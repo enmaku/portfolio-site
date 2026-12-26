@@ -1,12 +1,14 @@
 // A Strike with every weapon the character carries: the attack is stat "strike:<item uid>", the damage "strike-damage:<item uid>", whose
 // value is the flat part and whose `damage` holds the dice. Numbers from Player Core, "Attack Rolls", "Damage Rolls" and "Weapon Traits".
-// Runes (#735): potency is an item line beside `itemBonus`, striking raises `dice`. Fists and other unarmed attacks aren't items: not here yet.
+// Runes (gear/runes.js): potency is an item bonus to the attack, striking raises the dice, property runes add their damage.
+// Fists and other unarmed attacks aren't items: not here yet.
 import { itemRank } from '../itemRank.js'
 import { applies } from '../actor.js'
 import { shownName } from '../../gear/inventory.js'
 import { hasTrait, isThrown, traitValue } from '../../gear/items.js'
 import { damageRules } from '../damageRules.js'
 import { damageText } from '../../text/damage.js'
+import { activeRunes, fundamentalName } from '../../gear/runes.js'
 
 const attackKey = (uid) => `strike:${uid}`
 const damageKey = (uid) => `strike-damage:${uid}`
@@ -49,13 +51,18 @@ function weaponOf(g, actor, book) {
   const twoHand = inHands === 2 ? traitValue(entry, 'two-hand') : null
   const faces = Number((twoHand || damage.die || '').slice(1)) || null
   const numbers = { 'item:proficiency:rank': rank, 'item:hands-held': inHands, 'item:level': level?.value ?? 0 }
+  const potency = g.etched?.counts.potency || 0
+  const striking = g.etched?.counts.striking || 0
+  // Striking replaces the weapon's number of dice (GM Core p. 225): 2, 3 or 4.
+  const number = faces && striking ? Math.max(damage.dice, striking + 1) : damage.dice
+  const runes = activeRunes(g.etched)
   const words = { slug: entry.id.split(':')[1], group, base: baseItem, side: melee ? 'melee' : 'ranged', kind: category === 'unarmed' ? 'unarmed' : 'weapon' }
   return {
-    g, entry, melee, rank, from, words, ownSelector: g.granted && `${g.granted.split(':')[1]}-damage`, dice: damage.dice, faces, type: damage.damageType, persistent: damage.persistent, splash: splashDamage?.value || 0,
+    g, entry, melee, rank, from, words, ownSelector: g.granted && `${g.granted.split(':')[1]}-damage`, dice: number, faces, potency, runes, potencyName: fundamentalName(book, 'weapon', 'potency', potency), type: damage.damageType, persistent: damage.persistent, splash: splashDamage?.value || 0,
     itemBonus: entry.system.bonus?.value || 0, dex: actor.attributes.dex.modifier, str: actor.attributes.str.modifier,
     options: [...book.itemOptions(entry).set, `item:id:${entry.id.split(':')[1]}`, `item:id:${g.uid}`, `item:damage:type:${damage.damageType}`, ...(entry.system.traits?.value || []), ...(isThrown(entry) ? ['item:thrown'] : []), ...(hasTrait(entry, 'magical') ? ['item:magical'] : []), ...(g.held ? ['item:equipped'] : [])],
     numbers: (t) => numbers[t] ?? null,
-    lookup: (path) => actor.lookup(path) ?? { 'weapon.system.damage.dice': damage.dice, 'weapon.level': level?.value ?? 0, 'weapon.system.runes.striking': 0, 'weapon.system.runes.potency': 0 }[path] ?? null,
+    lookup: (path) => actor.lookup(path) ?? { 'weapon.system.damage.dice': number, 'weapon.level': level?.value ?? 0, 'weapon.system.runes.striking': striking, 'weapon.system.runes.potency': potency }[path] ?? null,
   }
 }
 const shared = ({ options, numbers, lookup }) => ({ options, numbers, lookup })
@@ -68,7 +75,7 @@ function attackOf(w, attribute, proficiency) {
   return {
     ...shared(w), key: attackKey(w.g.uid), label: `${shownName(w.g)} attack`, rank: w.rank, attribute: key,
     selectors: ['attack', 'attack-roll', 'strike-attack-roll', `${side}-strike-attack-roll`, `${side}-attack-roll`, `${group}-group-attack-roll`, `${kind}-attack`, `${kind}-attack-roll`, `${key}-based`, `${slug}-attack`, `${w.g.uid}-attack`, 'all', 'check'],
-    base: [attribute(key), ...proficiency(w.rank, w.from), w.itemBonus && { label: shownName(w.g), value: w.itemBonus, type: 'item' }],
+    base: [attribute(key), ...proficiency(w.rank, w.from), w.itemBonus && { label: shownName(w.g), value: w.itemBonus, type: 'item' }, w.potency && { label: `${w.potencyName} rune`, value: w.potency, type: 'item' }],
     moment: [
       volley && moment(`Volley (target within ${volley} feet)`, -2, 'untyped'),
       hasTrait(entry, 'sweep') && moment('Sweep (another target than your last attack this turn)', 1, 'circumstance'),
@@ -101,6 +108,8 @@ function damageOf(w, actor, attribute, book) {
       number: ruled.number, faces: ruled.faces, type: ruled.type,
       extra: [
         ...ruled.extra,
+        ...w.runes.filter((r) => r.damage).map((r) => ({ ...r.damage, bonus: 0, from: `${r.name} rune` })),
+        ...w.runes.filter((r) => r.splash).map((r) => ({ number: 0, faces: null, bonus: ruled.number, type: r.splash, category: 'splash', from: `${r.name} rune` })),
         ...(splash ? [{ number: 0, faces: null, bonus: splash, type, category: 'splash' }] : []),
         ...(persistent ? [persistent.faces ? { number: persistent.number, faces: persistent.faces, bonus: 0, type: persistent.type, category: 'persistent' } : { number: 0, faces: null, bonus: persistent.number, type: persistent.type, category: 'persistent' }] : []),
       ],
@@ -108,11 +117,11 @@ function damageOf(w, actor, attribute, book) {
     moment: [
       critical(w, actor, book),
       ...ruled.situational,
+      ...w.runes.flatMap((r) => (r.situational || []).map((text) => moment(`${r.name} rune: ${text}`, 0, 'untyped'))),
       hasTrait(entry, 'forceful') && moment('Forceful (second attack this turn)', dice, 'circumstance'),
       hasTrait(entry, 'forceful') && moment('Forceful (third attack or later this turn)', dice * 2, 'circumstance'),
       hasTrait(entry, 'twin') && moment('Twin (after an attack with the other one this turn)', dice, 'circumstance'),
-      // One more with a +3 potency rune (#735).
-      hasTrait(entry, 'backstabber') && moment('Backstabber (off-guard target, precision)', 1, 'untyped'),
+      hasTrait(entry, 'backstabber') && moment('Backstabber (off-guard target, precision)', w.potency >= 3 ? 2 : 1, 'untyped'),
     ],
   }
 }

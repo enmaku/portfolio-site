@@ -1,27 +1,37 @@
 # CritCrafter editor browser tests
 
-Playwright (headless Chromium) against the running app and the Firebase emulators. Not part of `npm test`, and never against
-production Firebase. Start the two servers from the repo root, each in its own terminal, then run the tests in a third.
+Playwright (headless Chromium, the full build) against the running app and the Firebase emulators.
 
 ```bash
-# 1. Auth emulator, port 9099. A demo- project id can't reach a real project.
-firebase emulators:start --only auth --project demo-critcrafter
-
-# 2. The app, pointed at the emulator. These variables win over .env, so your real project isn't used.
-VITE_FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 \
-VITE_FIREBASE_API_KEY=demo-key \
-VITE_FIREBASE_AUTH_DOMAIN=demo-critcrafter.firebaseapp.com \
-VITE_FIREBASE_DATABASE_URL=https://demo-critcrafter-default-rtdb.firebaseio.com \
-VITE_FIREBASE_PROJECT_ID=demo-critcrafter \
-VITE_FIREBASE_APP_ID=1:1:web:demo \
-npx quasar dev --port 9051
-
-# 3. The tests
-npm run test:critcrafter-editor
+npm run test:critcrafter-editor                                           # the whole suite
+npm run test:critcrafter-editor -- e2e/critcrafter-editor/save.test.mjs   # one file
 ```
 
-- `E2E_APP_URL` (default `http://localhost:9051`) and `E2E_AUTH_EMULATOR_HOST` (default `127.0.0.1:9099`) point the tests elsewhere.
-- The tests delete every account in the emulator before each test.
-- Emails aren't sent. Their links are listed at `http://127.0.0.1:9099/emulator/v1/projects/demo-critcrafter/oobCodes`.
+Needs the Firebase CLI (`npm install -g firebase-tools`), a Java runtime, and Playwright's Chromium
+(`npx playwright install chromium`).
+
+## When it is required
+
+Before a CritCrafter editor release, and after a change to what it covers: the editor's screens, saving, sign-in, or
+the site's Firebase sign-in (also used by Game Manager and Time Tracker). It is not part of `npm test`, `npm run lint`
+or the deploy workflow.
+
+## What the command does
+
+- Starts the emulators (Auth) and its own `quasar dev` on free ports, runs the tests one file at a time, and stops
+  both. Servers you already have running are neither used nor stopped.
+- Runs the app as the `demo-critcrafter` project with every `VITE_*` setting from `.env` blanked, and gives the
+  browser no way to resolve production hosts.
+
+## Adding a test
+
+- Any `*.test.mjs` here is picked up. Get the addresses with `await servers()` and the browser with `launchBrowser()`,
+  both from `harness.mjs`, so the test fails clearly without its servers and can't reach production.
+- A new emulator goes in `run.mjs` (port and `--only`), with the app's variable for it in `appEnv`.
+
+## Auth emulator notes
+
+- The sign-in tests delete every account in the emulator before each test.
+- Emails aren't sent. Their links are listed at `/emulator/v1/projects/demo-critcrafter/oobCodes` on the emulator.
 - The emulator hides whether an account exists only if told to, as production does; the tests turn that on.
 - Google's window is the emulator's own page: "Add new account", then any address.

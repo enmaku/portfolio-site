@@ -11,8 +11,8 @@ import AbpBand from './AbpBand.vue'
 import DormSockets from './DormSockets.vue'
 const props = defineProps({ it: { type: Object, required: true } })
 const k = computed(() => kindOf(props.it))
-const n = computed(() => slotCount(props.it, state))
-const ps = computed(() => propStatus(props.it, state))
+const n = computed(() => slotCount(props.it))
+const ps = computed(() => propStatus(props.it))
 const pick = (slot, idx = null) => { rs.pick = { uid: props.it.uid, slot, idx } }
 const move = (slot, idx = null) => { rs.transfer = { uid: props.it.uid, slot, idx } }
 const sh = computed(() => (k.value === 'shield' ? shieldStats(props.it) : null))

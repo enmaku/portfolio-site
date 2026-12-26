@@ -1,11 +1,13 @@
 // #698: starting an import, what the import tells you, re-importing, and restoring a backup. It starts from a popover on the
 // Library's Import button, and the report is a section of the planner (ImportReport).
-// Nothing is fetched or parsed: ids and files resolve to canned results, and every import is the toy wizard.
-import { reactive, computed } from 'vue'
+// A CritCrafter file is read and opened. Pathbuilder and backups are still toy: nothing is fetched, ids and files resolve to canned
+// results, and every Pathbuilder import is the toy wizard.
+import { reactive, computed, markRaw, toRaw } from 'vue'
 import { state, engine, slotText, slotById, petName, statusOf, setModifier, todos as openSlots, issues as flagged } from '../store/index.js'
 import { GUESSED } from '../store/samples.js'
 import { choicesFor, openChoice, petTodos } from '../pets/pets.js'
 import { lib, nav, current, guard, openDraft, forget, isDraft, addEntry, freeName, move, save } from '../library/library.js'
+import { openedFile } from '../library/files.js'
 import { parsePathbuilderId } from '../../viewer/pathbuilderId.js'
 
 export const imp = reactive({
@@ -43,34 +45,36 @@ export function submitId(text = imp.text) {
 }
 // Something to ask? Only when you already have this character, or the mobile viewer holds pet choices for it.
 function ask(src) {
-  const dup = byName(src.name)
+  const dup = lib.chars.find((c) => c.id === src.document?.id) || byName(src.name)
   if (dup || src.pets) { imp.start = false; imp.confirm = { src, dup: dup?.id || null, pets: !!src.pets } } else finish(src)
 }
-const SCHEMA = 1 // the newest file version this page reads
-// A real file from the picker or dropped on the page: only its kind and name are read.
+// A file from the picker or dropped on the page.
 export function readFile(file) {
   file.text().then((t) => {
-    let j = null; try { j = JSON.parse(t) } catch { /* not JSON */ }
+    const { document, json, problem } = openedFile(t)
     imp.start = false
-    if (['critcrafter-backup', 'critcrafter-character'].includes(j?.format) && j.schemaVersion > SCHEMA) { nav.notify('This file is from a newer version of CritCrafter. Reload the page, then try again.', 'info'); return }
-    if (j?.format === 'critcrafter-backup') { startRestore(); return }
-    if (j?.build) { ask({ from: 'pathbuilder', name: j.build.name || 'Unnamed character' }); return }
-    if (j?.format === 'critcrafter-character') { ask({ from: 'native', name: j.details?.name || 'Unnamed character' }); return }
-    nav.notify("That file isn't a CritCrafter or Pathbuilder character.", 'info')
-  })
+    if (problem) { nav.notify(problem, 'info'); return }
+    if (document) { ask({ from: 'native', name: document.meta.name || 'Unnamed character', document: markRaw(document) }); return } // raw: the engine clones it
+    if (json.format === 'critcrafter-backup') { startRestore(); return }
+    ask({ from: 'pathbuilder', name: json.build.name || 'Unnamed character' })
+  }, () => nav.notify("That file couldn't be read.", 'info'))
 }
 const newRep = (src, pets) => (src.from === 'pathbuilder' ? { ok: {}, was: null, pets: pets ? src.pets : null, date: Date.now() } : null)
 export function finish(src, { replace = null, pets = false } = {}) {
   imp.confirm = null; imp.start = false; imp.text = ''
   const rep = newRep(src, pets)
-  // A CritCrafter file has nothing to settle, so it asks where to save as soon as it opens.
-  const after = () => { if (!rep) setTimeout(finishSave, 600) }
-  if (!replace) { imp.nonce++; openDraft({ name: byName(src.name) ? freeName(src.name) : src.name, preset: 'import', rep }); after(); return }
+  // What the new tab holds: the document of a CritCrafter file, or the toy import.
+  const holds = (id, name) => (src.document
+    ? { preset: null, file: markRaw({ ...toRaw(src.document), id: id || src.document.id, meta: { ...src.document.meta, name: name || src.document.meta.name } }) }
+    : { preset: 'import', file: null })
+  if (!replace) {
+    const name = byName(src.name) ? freeName(src.name) : src.name
+    imp.nonce++; openDraft({ name, rep, ...holds(null, name) }); return
+  }
   const into = () => {
     forget(replace)
     nav.open(replace) // puts another character on screen away first
-    const c = lib.chars.find((x) => x.id === replace); c.rep = rep; c.preset = 'import'; lib.dirty = true; imp.nonce++
-    after()
+    const c = lib.chars.find((x) => x.id === replace); Object.assign(c, { rep, ...holds(replace) }); lib.dirty = true; imp.nonce++
   }
   // Replacing throws away what is unsaved in that character's tab: ask first.
   if (replace === lib.openId) guard(into); else into()
@@ -78,7 +82,7 @@ export function finish(src, { replace = null, pets = false } = {}) {
 
 // The Finish import button: the same as the save button, which works too once nothing is left.
 export async function finishImport() { const old = !isDraft(lib.openId); if (await save() && old) nav.notify(`Replaced “${current.value.name}”`) }
-// A CritCrafter file: a new character asks where to save; one that replaced yours already has a place, so with Autosave on it just saves there.
+// A CritCrafter file has nothing to settle, so this runs as soon as it is on screen (useOpenCharacter.js): a new character asks where to save; one that replaced yours already has a place, so with Autosave on it just saves there.
 export function finishSave() {
   if (!lib.dirty) return
   if (isDraft(lib.openId)) lib.dlg = { kind: 'firstSave', imported: true }

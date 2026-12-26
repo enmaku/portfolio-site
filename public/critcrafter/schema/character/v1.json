@@ -79,7 +79,7 @@
     },
     "slotId": {
       "type": "string",
-      "description": "Where a choice belongs. The same choice always has the same id: ancestry, heritage, background, class, deity; boosts-<level>; skills:class, skills:int-<level>; skill-increase-<level>; languages:start, languages:int-<level>, and languages:<home>:<slug> for the languages an entry at <home> gives; feat slots <group>-<level> with the groups ancestry, class, skill, general, archetype (Free Archetype) and ancestry-paragon. granted:<home> is the slot opened by the entry at <home>, with :<flag> or :<slug> after it when that entry opens several or gives the entry itself (granted:heritage, granted:class:arcane-school). class:<feature> is a class feature that holds answers. '#' never appears: a choice inside an entry is in that entry's `selections`.",
+      "description": "Where a choice belongs. The same choice always has the same id: ancestry, heritage, background, class, deity; boosts-<level>; skills:class, skills:int-<level>; skill-increase-<level>; spells:<source key>:<level> (spells:class:wizard:3); languages:start, languages:int-<level>, and languages:<home>:<slug> for the languages an entry at <home> gives; feat slots <group>-<level> with the groups ancestry, class, skill, general, archetype (Free Archetype) and ancestry-paragon. granted:<home> is the slot opened by the entry at <home>, with :<flag> or :<slug> after it when that entry opens several or gives the entry itself (granted:heritage, granted:class:arcane-school). class:<feature> is a class feature that holds answers. '#' never appears: a choice inside an entry is in that entry's `selections`.",
       "pattern": "^[a-z][a-z0-9-]*(:[A-Za-z0-9_-]+)*$"
     },
     "contentId": {
@@ -240,11 +240,11 @@
         "id": {"$ref": "#/$defs/slotId"},
         "level": {"type": "integer", "minimum": 1, "maximum": 20},
         "kind": {
-          "enum": ["pick", "feat", "boosts", "skills", "skill", "languages", "granted"],
+          "enum": ["pick", "feat", "boosts", "skills", "skill", "languages", "spells", "granted"],
           "description": "What `value` holds. 'granted': nothing was picked, the entry (a class feature, say) came by itself, and the slot holds the choices made inside it."
         },
         "value": {
-          "description": "By kind: an entry; boosts by where they come from; skills; one skill; languages; or a granted entry with its `selections`."
+          "description": "By kind: an entry; boosts by where they come from; skills; one skill; languages; the spells a level adds to a spellcasting source; or a granted entry with its `selections`."
         },
         "imported": {"$ref": "#/$defs/importMark"},
         "acknowledged": {
@@ -271,6 +271,7 @@
           "if": {"properties": {"kind": {"const": "skills"}}},
           "then": {"properties": {"value": {"type": "array", "items": {"$ref": "#/$defs/skillId"}}}}
         },
+        {"if": {"properties": {"kind": {"const": "spells"}}}, "then": {"properties": {"value": {"type": "array", "items": {"$ref": "#/$defs/ref"}}}}},
         {"if": {"properties": {"kind": {"const": "skill"}}}, "then": {"properties": {"value": {"$ref": "#/$defs/skillId"}}}},
         {
           "if": {"properties": {"kind": {"const": "languages"}}},
@@ -327,7 +328,7 @@
         "tradition": {"$ref": "#/$defs/tradition"},
         "ability": {"$ref": "#/$defs/attribute"},
         "cantrips": {"type": "array", "items": {"$ref": "#/$defs/ref"}},
-        "spellbook": {"type": "array", "description": "Prepared casters: every spell known (the whole book).", "items": {"$ref": "#/$defs/ref"}},
+        "spellbook": {"type": "array", "description": "Spells known that no level step holds (copied from a scroll, say). The whole spellbook is these and the `value` of every slot spells:<this key>:<level>.", "items": {"$ref": "#/$defs/ref"}},
         "prepared": {
           "type": "object",
           "description": "Prepared casters: per slot rank, the spells prepared today (build data). A spell whose base rank is lower than the key is heightened; a repeated entry is prepared again.",

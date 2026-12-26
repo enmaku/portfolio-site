@@ -6,7 +6,8 @@ import { copyToClipboard } from 'quasar'
 import { state } from '../store/index.js'
 import { isDormant } from '../plan/variants.js'
 import { nativeItem } from '../runes/runeFiles.js'
-import { lib, nav, locked, move, viewerUrl, save, newShareKey, entryOf } from '../library/library.js'
+import { lib, nav, locked, move, viewerUrl, save, newShareKey, entryOf, STORAGE_TEXT } from '../library/library.js'
+import { savedFile, fileNameFor } from '../library/files.js'
 
 export const exp = reactive({
   dlg: null, // { id } the export dialog
@@ -40,19 +41,22 @@ export function losses(c) {
 }
 
 /* ---------- files ---------- */
-const slim = (s) => s.replace(/[^\p{L}\p{N}_\- ]+/gu, '').trim() || 'character'
 const STUB = 'Not the real format yet'
 const nativeDoc = (c) => ({ format: 'critcrafter-character', schemaVersion: 1, id: c.id, stub: STUB, details: { name: c.name }, choices: { class: c.cls, level: c.level, ancestry: c.ancestry, heritage: c.heritage, ...(c.id === lib.openId ? { inventory: { items: state.gear.map(nativeItem) } } : {}) } })
 const pbDoc = (c) => ({ success: true, stub: STUB, build: { name: c.name, class: c.cls, level: c.level, ancestry: c.ancestry, heritage: c.heritage } })
-export const fileName = (c, fmt) => slim(c.name) + (fmt === 'pb' ? '.pathbuilder.json' : '.critcrafter.json')
-function download(name, doc) {
+export const fileName = (c, fmt) => fileNameFor(c.name, fmt === 'pb' ? 'pathbuilder' : 'critcrafter')
+function download(name, text) {
   const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' }))
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
   a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
-export function exportFile(id, fmt) {
+// The CritCrafter file is the last saved version, read from the store.
+export async function exportFile(id, fmt) {
   const c = charOf(id); if (!c) return
-  download(fileName(c, fmt), fmt === 'pb' ? pbDoc(c) : nativeDoc(c))
+  let file
+  try { file = fmt === 'pb' ? { name: fileName(c, fmt), text: JSON.stringify(pbDoc(c), null, 2) } : await savedFile(id) } catch (error) { nav.notify(`Not exported. ${STORAGE_TEXT[error.code] || STORAGE_TEXT.unavailable}`, 'info'); return }
+  if (!file) { nav.notify(`Save “${c.name}” first, then export it.`, 'info'); return }
+  download(file.name, file.text)
   nav.notify(`Exported “${c.name}”`)
 }
 
@@ -63,7 +67,7 @@ export const lockedCount = computed(() => lib.chars.filter(locked).length)
 export const backupName = () => `CritCrafter backup ${new Date().toLocaleDateString('en-CA')}.json`
 export function backUp(ids) {
   const cs = canBackUp.value.filter((c) => ids.includes(c.id)); if (!cs.length) return
-  download(backupName(), { format: 'critcrafter-backup', schemaVersion: 1, stub: STUB, made: new Date().toISOString(), folders: [...new Set(cs.map((c) => c.folder).filter(Boolean))], characters: cs.map((c) => ({ folder: c.folder, character: nativeDoc(c) })) })
+  download(backupName(), JSON.stringify({ format: 'critcrafter-backup', schemaVersion: 1, stub: STUB, made: new Date().toISOString(), folders: [...new Set(cs.map((c) => c.folder).filter(Boolean))], characters: cs.map((c) => ({ folder: c.folder, character: nativeDoc(c) })) }, null, 2))
   nav.notify(`Backed up ${cs.length} character${cs.length === 1 ? '' : 's'}`)
 }
 
