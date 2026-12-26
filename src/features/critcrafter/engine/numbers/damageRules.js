@@ -56,7 +56,8 @@ export function damageRules(actor, w, selectors) {
     const asks = JSON.stringify(rule.predicate || []).includes('dice:slug:')
     const targets = rule.slug && rule.slug !== 'base' ? extra.filter((x) => x.slug === rule.slug) : asks && !rule.slug ? [own, ...extra] : [own]
     const answers = asks ? targets.map((dice) => [dice, read(each, dice === own ? 'base' : dice.slug)]) : targets.map((dice) => [dice, read(each)])
-    const unsure = answers.find(([, found]) => found && found.holds === null)
+    // A change to dice that only come in some moment is named even when no die is here to take it.
+    const unsure = (asks ? answers : [[null, read(each)]]).find(([, found]) => found && found.holds === null)
     if (unsure) {
       // Dice of another element that become more or fewer in some moment (a second or third hit) are named with their size.
       const value = unsure[1].read(rule.value)
