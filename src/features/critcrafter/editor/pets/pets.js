@@ -1,9 +1,6 @@
-// #663: the pets' choices as rows, and the setters. They are the engine's, but for the eidolon's toy rules: the granting
-// feats and their levels are illustrative.
+// #663: the pets' choices as rows, and the setter. They are the engine's.
 import { computed } from 'vue'
-import { state, apply, view, petName, petKind, ABILS } from '../store/index.js'
-import { toRecord, TOY_KINDS } from '../store/toy/petRecords.js'
-import { EIDOLON_TYPES, EVOLUTION_FEATS } from './petData.js'
+import { state, apply, view, petKind } from '../store/index.js'
 
 export const PET_ORDER = ['eidolon', 'companion', 'construct', 'follower', 'swarm', 'horde', 'familiar']
 const rank = (id) => PET_ORDER.indexOf(petKind(id))
@@ -14,56 +11,19 @@ const TINT = { companion: 'text-green-5', construct: 'text-cyan-5', familiar: 't
 export const iconOf = (id) => ICON[petKind(id)]
 export const iconTint = (id) => TINT[petKind(id)] || ''
 
-const opt = (name, fx, extra = {}) => ({ name, fx, ...extra })
-const list = (arr) => arr.join(', ')
-
 /**
- * Every choice a pet has, in level order. kind: name | text | single | multi | boosts | info. `level` is the character level
- * the choice arrives at; `source` is what grants it (in the real editor, a feat or class feature in the plan).
+ * Every choice a pet has, in level order: see engine/pets. kind: name | text | single | multi | boosts | info. `level` is the
+ * character level the choice arrives at; `source` is what grants it.
  */
-export function choicesFor(id) {
-  const own = view.value?.pets.find((p) => p.key === id)
-  if (own) return own.choices
-  const p = state.pets[id]
-  if (!p) return []
-  const rows = []
-  const row = (r) => rows.push({ pet: id, imported: !!p.imported, ...r })
-  if (id === 'eidolon') {
-    const t = EIDOLON_TYPES[p.type]
-    row({ key: 'name', level: 1, label: 'Name', kind: 'name', value: p.name })
-    row({ key: 'type', level: 1, label: 'Eidolon type', kind: 'single', value: p.type, source: 'Eidolon (Summoner Dedication, level 2; toy)', options: Object.entries(EIDOLON_TYPES).map(([n, x]) => opt(n, `${x.text} Tradition: ${x.tradition}. Attacks: ${x.attack}, ${x.alt}.`)) })
-    row({ key: 'preset', level: 1, label: 'Attribute spread', kind: 'single', value: p.preset, source: `${p.type} eidolon`, options: Object.entries(t.presets).map(([n, x]) => opt(n, `Str ${'+' + x.str}, Dex +${x.dex}, Con +${x.con}; armor +${x.ac}.`)) })
-    for (const lv of [5, 10, 15, 20]) row({ key: 'boosts:' + lv, level: lv, label: `Level ${lv} attribute boosts`, kind: 'boosts', count: 4, value: p.boosts[lv] ? list(p.boosts[lv]) : null, short: !!p.boosts[lv] && p.boosts[lv].length < 4, source: 'Eidolon advancement: four different attributes' })
-    row({ key: 'evolutions', level: 2, label: 'Evolution feats', kind: 'info', value: p.evolutions.length ? list(p.evolutions) : 'None', source: 'Class feats in your plan', text: 'Evolution feats are class feats: you take them in the plan\'s class feat slots, and they show here because they change the eidolon. Toy list: ' + list(EVOLUTION_FEATS) + '.' })
-  }
-  for (const r of rows) r.status = statusOf(r)
-  return rows
-}
-function statusOf(r) {
-  if (r.level > state.level) return 'planned'
-  if (r.kind === 'info' || r.kind === 'name') return 'ok'
-  if (!r.value || r.short) return 'todo'
-  return 'ok'
-}
+export const choicesFor = (id) => view.value?.pets.find((p) => p.key === id)?.choices || []
 export const petTodos = computed(() => petIds().flatMap((id) => choicesFor(id).filter((r) => r.status === 'todo')))
 export const STATUS_ICON = { ok: 'check', todo: 'radio_button_unchecked', planned: 'schedule' }
 
-/** Set one choice: one undo entry, named after the pet and the choice. An option is named as the screens show it. */
+/** Set one choice. An option is named as the screens show it. */
 export function setChoice(id, key, value) {
   const choice = choicesFor(id).find((r) => r.key === key)
-  if (!TOY_KINDS.includes(petKind(id))) {
-    const idOf = (name) => choice.options.find((o) => o.name === name).id
-    const option = choice.kind === 'name' || choice.kind === 'text' ? value : value === null ? null : Array.isArray(value) ? value.map(idOf) : idOf(value)
-    apply({ type: 'pet', pet: id, choice: key, value: option })
-    return
-  }
-  const p = JSON.parse(JSON.stringify(state.pets[id]))
-  const label = choice?.label.replace(/ \(.*\)$/, '') || key
-  if (key.startsWith('boosts:')) p.boosts[key.slice(7)] = value && value.length ? [...value] : null
-  else if (key === 'type' && id === 'eidolon') { p.type = value; if (!EIDOLON_TYPES[value].presets[p.preset]) p.preset = Object.keys(EIDOLON_TYPES[value].presets)[0] }
-  else p[key] = Array.isArray(value) ? [...value] : value
-  p.imported = false
-  apply({ type: 'petRecord', key: id, record: toRecord(id, p), label: `${petName(id)}: ${label} ${Array.isArray(value) ? value.join(', ') || 'cleared' : value || 'cleared'}` })
+  const idOf = (name) => choice.options.find((o) => o.name === name).id
+  const option = choice.kind === 'name' || choice.kind === 'text' ? value : value === null ? null : Array.isArray(value) ? value.map(idOf) : idOf(value)
+  apply({ type: 'pet', pet: id, choice: key, value: option })
 }
 export const openChoice = (id, key) => { state.petChoice = { pet: id, key } }
-export { ABILS }

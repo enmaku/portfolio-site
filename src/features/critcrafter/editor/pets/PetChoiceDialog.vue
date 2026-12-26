@@ -3,10 +3,10 @@
 // Familiar abilities are a checklist with a count; eidolon boosts are the mobile flow's tap-to-highlight, exactly four.
 // Used by layouts A and B; layout C edits in place in its builder instead.
 import { computed, ref, watch } from 'vue'
-import { state, petName } from '../store/index.js'
+import { petName } from '../store/index.js'
 import { usePickerKeys } from '../a11y/usePickerKeys.js'
 import { vRoving } from '../a11y/roving.js'
-import { choicesFor, setChoice, ABILS } from './pets.js'
+import { choicesFor, setChoice } from './pets.js'
 const row = computed(() => choicesFor(props.pet).find((r) => r.key === props.choice))
 const props = defineProps({ pet: { type: String, required: true }, choice: { type: String, required: true } })
 const emit = defineEmits(['next'])
@@ -19,10 +19,8 @@ usePickerKeys({ search, list })
 const showBad = ref(false)
 watch(row, (r) => {
   if (!r) return
-  const p = state.pets[r.pet]
   q.value = ''
-  if (r.kind === 'multi') staged.value = [...(r.selected || [])]
-  else if (r.kind === 'boosts') staged.value = [...(p.boosts[r.key.slice(7)] || [])]
+  if (r.kind === 'multi' || r.kind === 'boosts') staged.value = [...(r.selected || [])]
   else staged.value = r.value ?? (r.kind === 'name' || r.kind === 'text' ? '' : null)
   focus.value = r.kind === 'single' ? staged.value : null
   initial = JSON.stringify(staged.value)
@@ -59,8 +57,8 @@ defineExpose({ filled, apply, clear, canClear: computed(() => !!row.value && !['
       <q-card-section v-else-if="row.kind === 'text'"><q-input v-model="staged" dense outlined autofocus :aria-label="row.label" :placeholder="row.label" @keyup.enter="emit('next')" /></q-card-section>
       <q-card-section v-else-if="row.kind === 'info'"><div>{{ row.value }}</div><div class="text-grey-5 q-mt-sm">{{ row.text }}</div></q-card-section>
       <q-card-section v-else-if="row.kind === 'boosts'">
-        <div class="text-grey-5 q-mb-sm">Choose four different attributes. Each is +1 to the modifier (toy; the half-boost rule above +4 is the engine's job).</div>
-        <div class="row q-gutter-sm"><q-btn v-for="a in ABILS" :key="a" no-caps :outline="!staged.includes(a)" :color="staged.includes(a) ? 'primary' : 'grey-6'" :label="a" :aria-pressed="staged.includes(a)" @click="toggle(a)" /></div>
+        <div class="text-grey-5 q-mb-sm">Choose four different attributes. Each is +1 to the modifier; a modifier of +4 or more takes two boosts to rise.</div>
+        <div class="row q-gutter-sm"><q-btn v-for="{ name: a } in row.options" :key="a" no-caps :outline="!staged.includes(a)" :color="staged.includes(a) ? 'primary' : 'grey-6'" :label="a" :aria-pressed="staged.includes(a)" @click="toggle(a)" /></div>
         <div class="q-mt-sm text-caption" :class="staged.length === 4 ? 'text-positive' : 'text-grey-5'">{{ staged.length }} of 4</div>
       </q-card-section>
       <template v-else>

@@ -15,7 +15,7 @@ export const state = reactive({
   // ch.details is the engine's; the learned spells are toy.
   ch: null,
   // gear: a row for each of the engine's items, see gearRows.js. Change it with commitGear or the engine's actions.
-  // pets: by key, { name, planned } for those the engine has rules for, and the toy data of the others (toy/petRecords.js).
+  // pets: by key, { name, planned }.
   // Toy build data: automatic bonus progression. conds: conditions per creature.
   gear: [], money: { pp: 0, gp: 0, sp: 0, cp: 0 }, abp: false, pets: {},
   conds: { self: [], companion: [], eidolon: [], familiar: [] },
