@@ -27,7 +27,7 @@ export function proficiencyText() {
 }
 
 /** `abp`: the automatic bonuses at this level, or null. `active`: the character's conditions in effect. */
-export function strikes({ add, sheet, abp, active }) {
+export function strikes({ add, byKey, sheet, abp, active }) {
   const enfeebled = active.find((c) => c.id === 'enfeebled' && !c.suppressedBy)?.value || 0
   return sheet.strikes.map((s) => {
     // An unarmed attack an entry gives isn't an item: no runes, nothing to hold.
@@ -41,7 +41,12 @@ export function strikes({ add, sheet, abp, active }) {
       target('check', attack.attribute, 'attack', s.melee ? 'melee' : 'ranged'))
     const runes = s.granted ? [] : propStatus(item, state)
     row.dmg = '—'
-    if (damage) Object.assign(row, damageOf({ item, name, damage, runes, abp, enfeebled: damage.attribute === 'str' ? enfeebled : 0 }))
+    if (damage) {
+      const off = damage.attribute === 'str' ? enfeebled : 0
+      Object.assign(row, damageOf({ item, name, damage, runes, abp, enfeebled: off }), { dmgKey: s.damage })
+      // Its flat damage as a number of its own, for the custom modifier dialog. Not in `rows`: it shows inside the Strike's row.
+      byKey[s.damage] = { key: s.damage, label: `${name} damage`, value: damage.value - off, who: 'self' }
+    }
     return { item, name, granted: !!s.granted, situational: !!s.situational, key: s.attack, atk: row.value, dmg: row.dmg, rank: RANK[attack.rank], traits: s.granted ? s.traits : itemInfo(item.id).weapon.traits }
   })
 }
@@ -57,7 +62,7 @@ function damageOf({ item, name, damage, runes, abp, enfeebled }) {
     dmg: damageText({ number, faces, bonus: damage.value - enfeebled, type, extra }),
     dmgLines: [
       ...(number ? [{ text: `${number}d${faces}`, label: from }] : []),
-      ...damage.lines.map((l) => ({ text: signed(l.value), label: l.label, struck: l.struck, note: l.note })),
+      ...damage.lines.map((l) => ({ text: signed(l.value), label: l.label, struck: l.struck, note: l.note, ...(l.custom ? { override: true } : {}) })),
       ...(enfeebled ? [{ text: `-${enfeebled}`, label: `Enfeebled ${enfeebled}` }] : []),
       ...damage.damage.extra.map((x) => ({ text: `+${damageText(x)}`, label: x.from || name })),
       ...runes.filter((x) => x.def?.dmg || x.status !== 'active').map((x) => ({ text: x.def?.dmg ? '+' + x.def.dmg : '—', label: `${x.name} rune`, struck: x.status !== 'active', note: statusNote(x) })),

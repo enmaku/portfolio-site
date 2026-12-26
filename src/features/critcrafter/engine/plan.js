@@ -3,13 +3,15 @@ import { KINDS } from './build/kinds/index.js'
 import { answerOf, splitChoice } from './character.js'
 import { isInside } from './homes.js'
 import { omit } from './omit.js'
+import { leansOn } from './prerequisites/check.js'
 import { words } from './text/labels.js'
 
 /**
  * status: 'todo' nothing (or not enough) chosen · 'ok' · 'unmet' something is against the rules · 'unchecked' a prerequisite the
- * engine can't check · 'acked' the user accepted either · 'unresolved' the rules bundle doesn't have the entry · 'dormant' its variant rule is off · 'orphan-empty' · 'unsupported'
+ * engine can't check · 'shaky' fine by itself, but its prerequisite is a flagged pick (`leansOn`) · 'acked' the user accepted either ·
+ * 'unresolved' the rules bundle doesn't have the entry · 'dormant' its variant rule is off · 'orphan-empty' · 'unsupported'
  * @typedef {{ id: string, level: number, kind: string, category?: string, label: string, value: any, text: string, status: string,
- *   owner: string|null, problems: { code: string, ok: false|null, text: string, why: string }[], grantedBy?: string, variant?: string, dormant?: boolean, orphan?: boolean, imported?: any }} PlanSlot
+ *   owner: string|null, problems: { code: string, ok: false|null, text: string, why: string }[], grantedBy?: string, variant?: string, dormant?: boolean, orphan?: boolean, leansOn?: string, imported?: any }} PlanSlot
  */
 export function planOf(build) {
   const { character } = build
@@ -32,7 +34,27 @@ export function planOf(build) {
       value: stored.value, text: KINDS.feat.text({ build, value: stored.value }), orphan: true, problems: [problem], status: accepted(build.character, id, [problem]) ? 'acked' : 'unmet',
     })
   }
+  chain(build, out)
   return out
+}
+
+const FLAGGED = new Set(['unmet', 'unchecked', 'shaky'])
+/** Picks whose prerequisites hold only through a flagged pick, or through one that leans on another in turn. */
+function chain(build, plan) {
+  const homes = new Set(build.entries.map((e) => e.home))
+  const picks = plan.filter((s) => s.value?.id && s.status === 'ok' && build.book.get(s.value.id)?.system.prerequisites?.value?.length)
+  for (let changed = true; changed;) {
+    changed = false
+    const flagged = plan.filter((s) => FLAGGED.has(s.status) && s.value?.id && homes.has(s.id))
+    for (const s of picks) {
+      const others = s.status === 'ok' ? flagged.filter((f) => f.level <= s.level).map((f) => f.id) : []
+      const entry = build.book.get(s.value.id)
+      if (!others.length || !leansOn(build, entry, s, others)) continue
+      s.leansOn = others.find((id) => leansOn(build, entry, s, [id])) || others[0]
+      s.status = 'shaky'
+      changed = true
+    }
+  }
 }
 
 /** Whether a slot belongs to a pick whose variant rule is off: what that pick grants waits with it. */

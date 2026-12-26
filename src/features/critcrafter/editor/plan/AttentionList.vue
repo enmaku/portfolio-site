@@ -4,8 +4,8 @@
 // opens that choice's dialog directly, like the import report's rows (#698; it used to scroll to the row and flash it).
 import { computed } from 'vue'
 import { state, statusOf } from '../store/index.js'
-const ICON = { unmet: 'warning', unchecked: 'help' }
-const items = computed(() => state.slots.filter((s) => ['unmet', 'unchecked'].includes(statusOf(s))))
+const ICON = { unmet: 'warning', unchecked: 'help', shaky: 'link' }
+const items = computed(() => state.slots.filter((s) => ['unmet', 'unchecked', 'shaky'].includes(statusOf(s))))
 // One name fits on the line; a step with several answers goes by its own name.
 const nameOf = (s) => (['pick', 'feat', 'sub', 'skill'].includes(s.kind) && s.text) || s.label
 import { vRoving } from '../a11y/roving.js'

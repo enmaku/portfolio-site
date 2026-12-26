@@ -74,11 +74,12 @@ class Actor {
   skip(inst, key) { this.skipped.push({ entry: inst.entry, key }) }
 }
 
-export function computeActor(build, level, before, skip = null) {
+/** @param {{inst, rules}|null} skip rules of one entry to leave out. @param {Set} out entries to leave out. */
+export function computeActor(build, level, before, skip = null, out = new Set()) {
   const { character } = build
   const actor = new Actor(build, level)
   const sys = actor.data.system
-  const entries = build.inPlay(level)
+  const entries = build.inPlay(level).filter((e) => !out.has(e))
   const cls = entries.find((e) => e.entry.category === 'class')?.entry
   const ancestry = entries.find((e) => e.entry.category === 'ancestry')?.entry
   const classSlug = cls?.id.split(':')[1] || null

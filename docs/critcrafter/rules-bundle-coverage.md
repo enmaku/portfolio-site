@@ -43,3 +43,22 @@ By licence, the other books' entries are 2,543 ORC and 298 OGL. Of the OGL ones,
 - **The effect compendiums** (feat, spell, equipment and other effects). They hold temporary modifiers for Foundry's play automation. The editor tracks conditions and custom modifiers, not effects, and activated effects stay as text (#764). 228 references to them are removed.
 - **Equipment that is only mentioned**, such as the weapons an ancestry's weapon familiarity lists.
 - **643 legacy entries** attached to remastered classes and ancestries (#671), except the ones a boundary entry reaches.
+
+## Prerequisites (#723)
+
+The editor reads the published prerequisite texts by pattern (`engine/prerequisites/`). Of 1,854 prerequisites in the bundle:
+
+| Category | Count |
+| --- | --- |
+| Feat, class feature or heritage by name | 1,169 |
+| Proficiency rank | 391 |
+| List of the above | 61 |
+| Attribute | 47 |
+| Trait, size, sense or Speed | 40 |
+| Other | 19 |
+| Hand-authored (`critcrafter-hand-authored/tables/`) | 13 |
+| How many of something | 12 |
+| Companion or familiar | 6 |
+| **Read in full** | **1,758 (94.8%)** |
+| Partly read: the unread part is never passed | 14 |
+| Not read: shown as published, marked not checked | 82 |

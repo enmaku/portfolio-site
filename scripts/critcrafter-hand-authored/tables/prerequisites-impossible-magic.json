@@ -1,0 +1,112 @@
+{
+  "id": "table:prerequisites-impossible-magic",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Impossible Magic",
+  "source": "Summoner class: each eidolon's tradition; Expert and Master Summoner Spellcasting feats",
+  "name": "Prerequisites: summoner",
+  "rows": [
+    {
+      "text": "master in the skill associated with your eidolon's tradition",
+      "predicate": {
+        "or": [
+          {
+            "and": [
+              "eidolon:tradition:arcane",
+              {
+                "gte": [
+                  "skill:arcana:rank",
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "and": [
+              "eidolon:tradition:divine",
+              {
+                "gte": [
+                  "skill:religion:rank",
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "and": [
+              "eidolon:tradition:occult",
+              {
+                "gte": [
+                  "skill:occultism:rank",
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "and": [
+              "eidolon:tradition:primal",
+              {
+                "gte": [
+                  "skill:nature:rank",
+                  3
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "legendary in the skill associated with your eidolon's tradition",
+      "predicate": {
+        "or": [
+          {
+            "and": [
+              "eidolon:tradition:arcane",
+              {
+                "gte": [
+                  "skill:arcana:rank",
+                  4
+                ]
+              }
+            ]
+          },
+          {
+            "and": [
+              "eidolon:tradition:divine",
+              {
+                "gte": [
+                  "skill:religion:rank",
+                  4
+                ]
+              }
+            ]
+          },
+          {
+            "and": [
+              "eidolon:tradition:occult",
+              {
+                "gte": [
+                  "skill:occultism:rank",
+                  4
+                ]
+              }
+            ]
+          },
+          {
+            "and": [
+              "eidolon:tradition:primal",
+              {
+                "gte": [
+                  "skill:nature:rank",
+                  4
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
