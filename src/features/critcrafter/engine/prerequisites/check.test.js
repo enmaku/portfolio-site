@@ -63,3 +63,15 @@ test('attributes, senses and heritage', async () => {
   assert.equal(option(s, 'class-2', 'Wizard Dedication').why, 'Intelligence +2: Int +0 at level 2')
   assert.equal(option(s, 'class-2', 'Barbarian Dedication').status, 'ok')
 })
+
+test('the hand-written prerequisites: a patron\'s, a bloodline\'s and an eidolon\'s tradition, and kinetic elements', async () => {
+  const check = async (answers, slot, name) => option(choose(await open(), { ancestry: 'Human', ...answers }), slot, name).checks.at(-1)
+  // Player Core: the Resentment grants occult spells, Silence in Snow primal ones.
+  const witch = { class: 'Witch', 'granted:class:patron': 'The Resentment' }
+  assert.equal((await check(witch, 'class-2', 'Spirit Familiar (Witch)')).ok, true)
+  assert.equal((await check(witch, 'class-2', 'Stitched Familiar')).ok, false)
+  // Player Core 2: an imperial sorcerer is arcane, and Arcana is only trained at 12.
+  assert.equal((await check({ class: 'Sorcerer', 'granted:class:bloodline': 'classFeature:bloodline-imperial' }, 'class-12', 'Expert Sorcerer Spellcasting')).ok, false)
+  const gates = await check({ class: 'Fighter' }, 'class-12', 'Elemental Transformation')
+  assert.equal(gates?.ok, false)
+})

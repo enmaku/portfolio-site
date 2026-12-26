@@ -1,0 +1,112 @@
+{
+  "id": "table:prerequisites-player-core-2",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Sorcerer class: each bloodline's spell list tradition; Expert and Master Sorcerer Spellcasting feats",
+  "name": "Prerequisites: sorcerer",
+  "rows": [
+    {
+      "text": "master in Arcana, Nature, Occultism, or Religion, depending on bloodline",
+      "predicate": {
+        "or": [
+          {
+            "and": [
+              "feature:bloodline:tradition:arcane",
+              {
+                "gte": [
+                  "skill:arcana:rank",
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "and": [
+              "feature:bloodline:tradition:divine",
+              {
+                "gte": [
+                  "skill:religion:rank",
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "and": [
+              "feature:bloodline:tradition:occult",
+              {
+                "gte": [
+                  "skill:occultism:rank",
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "and": [
+              "feature:bloodline:tradition:primal",
+              {
+                "gte": [
+                  "skill:nature:rank",
+                  3
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "legendary in Arcana, Nature, Occultism, or Religion depending on bloodline",
+      "predicate": {
+        "or": [
+          {
+            "and": [
+              "feature:bloodline:tradition:arcane",
+              {
+                "gte": [
+                  "skill:arcana:rank",
+                  4
+                ]
+              }
+            ]
+          },
+          {
+            "and": [
+              "feature:bloodline:tradition:divine",
+              {
+                "gte": [
+                  "skill:religion:rank",
+                  4
+                ]
+              }
+            ]
+          },
+          {
+            "and": [
+              "feature:bloodline:tradition:occult",
+              {
+                "gte": [
+                  "skill:occultism:rank",
+                  4
+                ]
+              }
+            ]
+          },
+          {
+            "and": [
+              "feature:bloodline:tradition:primal",
+              {
+                "gte": [
+                  "skill:nature:rank",
+                  4
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

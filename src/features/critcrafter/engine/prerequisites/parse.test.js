@@ -63,7 +63,7 @@ test('an unreadable part leaves the readable one working and the whole never pas
   assert.deepEqual(p.predicate.or.slice(0, 3), ['feat:angelkin', 'feat:lawbringer', 'feat:musetouched'])
   assert.match(p.predicate.or[3], /^unread:/)
   assert.deepEqual(read('member of the Red Mantis assassins'), { text: 'member of the Red Mantis assassins', category: 'unparsed', predicate: 'unread:member of the Red Mantis assassins' })
-  assert.equal(read('master in Arcana, Nature, Occultism, or Religion, depending on bloodline').category, 'unparsed')
+  assert.equal(read('master in Arcana, Nature, Occultism, or Religion, depending on deity').category, 'unparsed')
 })
 
 test('a bracket names the class the feat belongs to, or the choice made inside it', () => {
