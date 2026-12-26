@@ -153,6 +153,9 @@ function optionRows(build, level, st) {
   return rows
 }
 
+const FIXED_FORMS = { 'feat:corgi-mount': 'Corgi', 'feat:rat-familiar': 'Rat', 'feat:crocodiles-twin': 'Crocodile', 'feat:hyena-familiar': 'Hyena' }
+const fixedFormOf = (about) => Object.entries(FIXED_FORMS).find(([id]) => about.by.includes(id))?.[1] || null
+
 function choices(build, record, level, grant, st) {
   const from = grant?.level ?? 1
   const source = grant && `${grant.entry.name} (level ${grant.level})`
@@ -170,7 +173,7 @@ function choices(build, record, level, grant, st) {
       })),
     ], own.specific?.name || 'None', { optional: true, source }))
   }
-  const fixedForm = about.by.includes('feat:corgi-mount') ? 'Corgi' : about.by.includes('feat:rat-familiar') ? 'Rat' : about.by.includes('feat:crocodiles-twin') ? 'Crocodile' : about.by.includes('feat:hyena-familiar') ? 'Hyena' : null
+  const fixedForm = fixedFormOf(about)
   if (fixedForm) out.push({ key: 'form', level: from, label: 'Form', kind: 'info', value: fixedForm, source, text: 'The feat names the animal.' })
   else if (!spec && !own.specific) out.push(single('form', from, 'Form', FORMS.map((f) => ({ id: `form:${f.toLowerCase()}`, name: f, fx: 'Appearance only: its numbers don\'t depend on its form.' })), own.form || null, { optional: true, source }))
   const aquatic = about.by.some((id) => id === 'feat:friend-of-the-sea' || id === 'feat:elver-pet')
@@ -266,8 +269,14 @@ function card({ build, record, level, grant, master }) {
     ...st.all.map((a) => described(build, a, st, level)),
     ...(spec?.unique || []),
   ]
+  const picked = st.all.flatMap(({ slug, option }) => {
+    const name = build.book.get(full(slug))?.name
+    const said = [option].flat().filter(Boolean).map(capital).join(', ')
+    return name ? [{ name, option: said || null, fixed: st.fixedOptions[slug] !== undefined }] : []
+  })
   return {
     label: about.pet ? 'Pet' : 'Familiar',
+    picked, shape: fixedFormOf(about) || spec ? null : own.form || null, aquatic: !!own.aquatic && !about.pet,
     choices: choices(build, record, at, grant, st),
     sub: own.specific?.name || form || '',
     note: unknown ? `${own.specific.name}: its own abilities aren't included` : null,

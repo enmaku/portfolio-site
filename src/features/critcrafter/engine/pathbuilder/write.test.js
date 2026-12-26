@@ -174,12 +174,11 @@ test('handwraps stay an item, and their runes are on the unarmed rows', async ()
     [['Fist', 'unarmed', 2, 'greaterStriking', ['Ghost Touch'], '+2 Striking (Greater) Ghost Touch Fist']])
 })
 
-test('nothing is lost on a plain character; house rules, dormant picks, spells and pets are listed as left out', async () => {
+test('nothing is lost on a plain character; house rules, dormant picks, eidolons are listed as left out', async () => {
   assert.deepEqual((await fighter()).pathbuilder().losses, [])
   const s = await fighter(2)
   apply(s, { type: 'setVariant', key: 'noBulkTracking', on: true }, { type: 'setVariant', key: 'weightlessCoins', on: true }, { type: 'setVariant', key: 'freeArchetype', on: true })
   choose(s, { 'archetype-2': 'Wizard Dedication' })
-  assert.ok(names(s.pathbuilder().losses, 'out').some((l) => l.startsWith('Spells:')))
   apply(s, { type: 'setVariant', key: 'freeArchetype', on: false })
   assert.deepEqual(names(s.pathbuilder().losses, 'out'), ['No bulk tracking: House rule', 'Weightless coins: House rule', 'Wizard Dedication: Dormant pick'])
   const anya = await open({ pathbuilder: real('anya') })

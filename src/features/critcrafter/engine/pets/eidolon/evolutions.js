@@ -133,10 +133,16 @@ export function chooseEvolution(own, key, option) {
   return next
 }
 
+/** The innate spells chosen under the evolution feats had, as [{ name, rank }], 0 a cantrip. */
+export function eidolonSpells(build, level, own) {
+  return Object.entries(SPELLS).filter(([id]) => build.entries.some((e) => e.entry.id === id && e.level <= level))
+    .flatMap(([, list]) => list).map(([key, rank]) => ({ name: own.spells?.[key]?.name, rank })).filter((s) => s.name)
+}
+
 /** The abilities the answers add to the card: [[name, text]]. */
 export function chosenAbilities(build, level, own) {
   const has = (id) => build.entries.some((e) => e.entry.id === id && e.level <= level)
-  const spells = Object.entries(SPELLS).filter(([id]) => has(id)).flatMap(([, list]) => list).map(([key, rank]) => [own.spells?.[key]?.name, rank]).filter(([name]) => name)
+  const spells = eidolonSpells(build, level, own).map((s) => [s.name, s.rank])
   const out = []
   if (spells.length) {
     out.push(['Innate spells', `${spells.map(([name, rank]) => `${name} (${rank ? `rank ${rank}, once a day` : 'cantrip'})`).join(', ')}.${has('feat:share-eidolon-magic') ? ' You can cast them too, from the same daily uses.' : ''}`])

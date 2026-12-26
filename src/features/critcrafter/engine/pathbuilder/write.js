@@ -1,7 +1,8 @@
 // A character written as a Pathbuilder export, `{ success, build }`, with only the fields Pathbuilder writes, and what that
 // format leaves out (`out`) or simplifies (`alt`). Shapes from real exports (research/pathbuilder-probe-captures and
 // docs/critcrafter/fixtures/pathbuilder-exports); Pathbuilder's own faults (stale armor names and ABP bonuses, "Invested" on
-// everything, rune resistances of unworn armor) are not repeated. Spells and pets are not written yet: they are listed as left out.
+// everything, rune resistances of unworn armor) are not repeated. Spellcasting is in spells.js, pets
+// in pets.js.
 import { View } from '../view.js'
 import { gearAt } from '../numbers/stats/index.js'
 import { boostGroups, taken } from '../build/boostGroups.js'
@@ -11,6 +12,8 @@ import { isHandwraps, RUNESTONE } from '../gear/runes.js'
 import { traitValue } from '../gear/items.js'
 import { abpAt } from '../abp.js'
 import { parseStatKey } from '../statKeys.js'
+import { writeSpells } from './spells.js'
+import { writePets } from './pets.js'
 
 const SIZES = { tiny: [0, 'Tiny'], sm: [1, 'Small'], med: [2, 'Medium'], lg: [3, 'Large'] }
 const STRIKING = ['', 'striking', 'greaterStriking', 'majorStriking']
@@ -307,8 +310,7 @@ function resistances(view) {
 // --- what is lost --------------------------------------------------------------
 
 // The stats a custom modifier has a place for. Speed is the land Speed only.
-const PLACED = ['hp', 'ac', 'perception', 'speed', 'save', 'skill', 'strike', 'strike-damage', 'resistance']
-const SPELL_STATS = ['spell-attack', 'spell-dc', 'spell-slots', 'charges', 'uses', 'focus-pool']
+const PLACED = ['hp', 'ac', 'perception', 'speed', 'save', 'skill', 'strike', 'strike-damage', 'resistance', 'spell-slots', 'focus-pool']
 
 function lost(view, weapons, written, stats) {
   const { character } = view
@@ -318,10 +320,6 @@ function lost(view, weapons, written, stats) {
   if (variants.weightlessCoins) found.push(out('Weightless coins', 'House rule'))
   if (variants.proficiencyWithoutLevel && (variants.untrainedPenalty ?? -2) === -2) found.push(out('Untrained −2', 'Proficiency without level'))
   for (const s of view.plan) if (s.dormant && s.value !== undefined && s.text) found.push(out(s.text, 'Dormant pick'))
-
-  const spells = view.casting.length || view.sheet.focus.spells.length || view.sheet.innate.length || view.gear.some((g) => view.itemMagic(g.uid))
-  if (spells) found.push(out('Spells', 'Spellcasting, focus, innate and item spells'))
-  for (const p of view.pets) found.push(out(p.name || p.label, 'Pet'))
 
   const byUid = new Map(view.gear.map((g) => [g.uid, g]))
   for (const g of view.gear) {
@@ -345,7 +343,6 @@ function lost(view, weapons, written, stats) {
     const key = parseStatKey(m.stat)
     const name = `${stats[m.stat]?.label || words(m.stat.replace(/^pet:[^:]+:/, '').replaceAll(':', ' '))} ${signed(m.amount)}`
     if (key?.pet) { found.push(out(name, 'Pet modifier')); continue }
-    if (SPELL_STATS.includes(key?.stat)) { if (!spells) found.push(out(name, 'Custom modifier')); continue }
     const attack = key?.stat === 'strike' || key?.stat === 'strike-damage'
     const placed = PLACED.includes(key?.stat) && !(key.stat === 'speed' && key.of) && (!attack || written.has(key.of))
     if (!placed) found.push(out(name, 'Custom modifier'))
@@ -373,7 +370,8 @@ export function writePathbuilder(view) {
   const written = new Set() // uids of the attacks listed
   const weapons = weaponRows(view, numbers, view.build.inPlay(level).map((e) => e.selections?.weaponInnovation ?? e.selected?.weaponInnovation).find(Boolean), written)
   const languages = sheet.languages.map((l) => l.name || l.custom).filter(Boolean)
-  const casting = { castingArcane: 0, castingDivine: 0, castingOccult: 0, castingPrimal: 0 }
+  const spells = writeSpells(view)
+  const animals = writePets(view)
   const skills = Object.fromEntries(Object.keys(SKILLS).map((id) => [id, rankOf(actor.skills[id])]))
   const { attacks, defenses } = sheet.proficiencies
   const classSlug = character.slots.class?.value?.id?.split(':')[1]
@@ -382,27 +380,27 @@ export function writePathbuilder(view) {
     ancestry: named('ancestry'), heritage: named('heritage'), background: named('background'),
     alignment: 'N', gender: details.gender || 'Not set', age: details.age ? String(details.age) : 'Not set', deity: deity || 'Not set',
     size, sizeName, keyability: sheet.keyAttribute, languages: languages.length ? languages : ['None selected'], rituals: [],
-    resistances: resistances(view), inventorMods: inventorMods(view), abilities: abilities(view, actor),
+    resistances: resistances(view), inventorMods: [...inventorMods(view), ...animals.inventorMods], abilities: abilities(view, actor),
     attributes: { ...hitPoints(view, actor, stats), ...speeds(view, stats) },
     proficiencies: {
       classDC: rankOf(actor.data.system.proficiencies.classDCs[classSlug]?.rank ?? stats['class-dc']?.rank), perception: rankOf(stats.perception?.rank),
       ...Object.fromEntries(['fortitude', 'reflex', 'will'].map((s) => [s, rankOf(stats[`save:${s}`]?.rank)])),
       ...Object.fromEntries(['heavy', 'medium', 'light', 'unarmored'].map((k) => [k, rankOf(defenses[k])])),
       ...Object.fromEntries(['advanced', 'martial', 'simple', 'unarmed'].map((k) => [k, rankOf(attacks[k])])),
-      ...casting, ...skills, piloting: 0, computers: 0,
+      ...spells.casting, ...skills, piloting: 0, computers: 0,
     },
     mods: bonuses(view, stats),
     feats: featRows(view),
-    specials: specialNames(view, deity),
+    specials: [...new Set([...specialNames(view, deity), ...animals.specials])],
     lores: Object.entries(actor.skills).filter(([id]) => isLore(id)).map(([id, rank]) => [id.slice(5), rankOf(rank)]),
     ...(({ equipment, equipmentContainers }) => ({ equipmentContainers, equipment }))(equipmentRows(view.gear)),
     specificProficiencies: specificProficiencies(view, weapons),
     weapons,
     money: (({ cp = 0, sp = 0, gp = 0, pp = 0 }) => ({ cp, sp, gp, pp }))(character.inventory.money),
     armor: armorRows(view),
-    spellCasters: [], focusPoints: 0, focus: {}, formula: [],
+    spellCasters: spells.spellCasters, focusPoints: spells.focusPoints, focus: spells.focus, formula: [],
     acTotal: armorClass(view, stats),
-    pets: [], familiars: [],
+    pets: animals.pets, familiars: animals.familiars,
   }
-  return { file: JSON.parse(JSON.stringify({ success: true, build })), losses: lost(view, weapons, written, stats) }
+  return { file: JSON.parse(JSON.stringify({ success: true, build })), losses: [...lost(view, weapons, written, stats), ...spells.losses, ...animals.losses] }
 }
