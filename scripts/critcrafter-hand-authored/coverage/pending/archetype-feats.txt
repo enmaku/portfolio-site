@@ -94,7 +94,6 @@ feat:flexible-ritualist
 feat:follow-up-strike
 feat:frightening-appearance
 feat:giant-snare
-feat:gladiator-dedication
 feat:gossip-lore
 feat:greater-magical-scholastics
 feat:hammer-quake
@@ -193,6 +192,5 @@ feat:tumbling-strike
 feat:unobstructed-shot
 feat:unseat
 feat:vigilante-dedication
-feat:viking-dedication
 feat:walk-the-plank
 feat:wrestler-dedication

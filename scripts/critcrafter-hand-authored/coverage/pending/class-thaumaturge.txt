@@ -25,8 +25,6 @@ classFeature:paragon-benefit-weapon
 classFeature:perfected-mind
 classFeature:second-adept
 classFeature:shield
-classFeature:thaumaturgic-expertise
-classFeature:thaumaturgic-mastery
 classFeature:unlimited-esoterica
 feat:ammunition-thaumaturgy
 feat:breached-defenses

@@ -17,9 +17,10 @@ import itemAlteration from './itemAlteration.js'
 import martialProficiency from './martialProficiency.js'
 import { NUMERIC } from './numeric.js'
 import rollOption from './rollOption.js'
+import skillIncrease from './skillIncrease.js'
 import strike from './strike.js'
 
-const HANDLERS = { ...NUMERIC, ActiveEffectLike: activeEffectLike, ActorTraits: actorTraits, AdjustModifier: adjustModifier, ChoiceSet: choiceSet, DexterityModifierCap: dexterityModifierCap, FlatModifier: flatModifier, GrantItem: grantItem, MartialProficiency: martialProficiency, RollOption: rollOption,
+const HANDLERS = { ...NUMERIC, ActiveEffectLike: activeEffectLike, ActorTraits: actorTraits, AdjustModifier: adjustModifier, ChoiceSet: choiceSet, DexterityModifierCap: dexterityModifierCap, FlatModifier: flatModifier, GrantItem: grantItem, MartialProficiency: martialProficiency, RollOption: rollOption, SkillIncrease: skillIncrease,
   AdjustStrike: adjustStrike, CriticalSpecialization: criticalSpecialization, DamageAlteration: damageAlteration, DamageDice: damageDice, ItemAlteration: itemAlteration, Strike: strike }
 
 export const isModelled = (key) => key in HANDLERS
