@@ -31,7 +31,7 @@ function traditionOf(actor, fact, entry) {
 }
 
 /** Spells from heritages and feats: { entry, from, spell, name, rank, tradition, uses, per, casting, pool }. */
-const innateOf = (actor, facts) => facts.map((f) => {
+export const innateOf = (actor, facts) => facts.map((f) => {
   const spell = actor.book.get(f.spell)
   if (!spell) return null
   const cantrip = spell.system.traits?.value?.includes('cantrip')
@@ -47,6 +47,7 @@ export function factsOf(actor) {
   for (const f of actor.facts) {
     if (f.kind === 'map') continue // shown on the Strikes it fits
     if (f.kind === 'innateTradition') continue // read with the spells it changes
+    if (f.kind === 'focus') continue // casting/focus.js
     const answer = applies(actor, f, [])
     if (answer === true) on.push(f)
     else if (answer === null) situational.push({ kind: f.kind, label: text(f), from: f.from, entry: f.entry })

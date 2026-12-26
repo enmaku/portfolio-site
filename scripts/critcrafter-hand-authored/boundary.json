@@ -1,5 +1,6 @@
 {
   "include": [
+    { "id": "spell:vital-luminance", "reason": "The Sun domain's advanced domain spell (Domains). Nothing else in the boundary reaches it (#739)." },
     {"id": "spell:animus-mine", "reason": "Arazni's granted cleric spell (table:deities). Arazni is one of Player Core's twenty deities, and Divine Mysteries prints the spell."},
     {"id": "spell:endure", "reason": "Arazni's granted cleric spell (table:deities). Arazni is one of Player Core's twenty deities, and Divine Mysteries prints the spell."},
     {

@@ -33,7 +33,6 @@ feat:defensive-advance
 feat:deitys-domain
 feat:desperate-prayer
 feat:devoted-focus
-feat:devout-magic
 feat:divine-reflexes
 feat:divine-wall
 feat:enforce-oath
