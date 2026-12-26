@@ -34,7 +34,7 @@ export function deleteDormant(rows) {
   vs.toast = { message: named.length === 1 ? `Deleted ${named[0].value}` : `Deleted ${named.length} dormant picks`, caption: named.length > 1 ? named.map((s) => s.value).join(', ') : '', at: Date.now() }
 }
 
-const WATCH = ['hp', 'ac', 'save:fortitude', 'save:reflex', 'save:will', 'perception', 'spell-dc', 'class-dc']
+const WATCH = ['hp', 'ac', 'save:fortitude', 'save:reflex', 'save:will', 'perception', 'spell-dc:class:wizard', 'class-dc']
 const numbers = () => WATCH.map((k) => engine.value.byKey[k]).filter(Boolean).map((r) => ({ key: r.key, label: r.label, v: r.value }))
 // Turn a rule on or off. One undo step.
 export function setRule(key, on) {

@@ -14,14 +14,17 @@ export class Session {
   constructor(book, character, envelope = {}) { this.#book = book; this.#present = character; this.#envelope = envelope }
 
   /**
-   * The character as a document to save. `now` is the time (ISO 8601). The first write needs an `id` (a UUID); a later one without it
-   * keeps it. Writing under another id makes this session that new character, created now. The history stays.
+   * The character as a document to save. `now` is the time (ISO 8601). `id` is a UUID: without it, the one it was opened or last saved with;
+   * another one makes the document a new character, created now, with `name` if given. Writing changes nothing here: say `saved` once it is.
    */
-  write({ id = this.#envelope.id, now }) {
+  write({ id = this.#envelope.id, name, now }) {
     if (!id || !now) throw new Error('A document needs an id and the time')
-    if (id !== this.#envelope.id || !this.#envelope.createdAt) this.#envelope = { ...this.#envelope, id, createdAt: now }
-    return writeDocument(this.view, this.#envelope, now)
+    const { character } = this.view
+    const view = name === undefined || name === character.name ? this.view : new View({ ...character, name }, this.#book)
+    return writeDocument(view, id === this.#envelope.id ? this.#envelope : { ...this.#envelope, id, createdAt: now }, now)
   }
+  /** This session is now the character of that document: `write` keeps its id and creation date. */
+  saved({ id, meta }) { this.#envelope = { ...this.#envelope, id, createdAt: meta.createdAt } }
 
   /** The character as it is: { level, sheet, plan, slot(id), choice(id) }. */
   get view() { return this.#viewOf(this.#present) }

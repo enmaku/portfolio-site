@@ -229,3 +229,12 @@ test('a modifier on something that is not a stat key is refused', async () => {
   const s = await open()
   assert.throws(() => s.apply({ type: 'setModifier', stat: 'Armor Class', amount: 1 }), /not a stat key/)
 })
+test('saving under another id makes a new character, and only what was saved counts', async () => {
+  const s = await open({ document: save(await fighter()) })
+  const id = '0c3f9a71-3b84-4c0e-b1f5-0e8a7c3d2b44'
+  const copy = s.write({ id, name: 'Copy', now: LATER })
+  assert.deepEqual([copy.id, copy.meta.name, copy.meta.createdAt], [id, 'Copy', LATER])
+  assert.deepEqual([s.write({ now: LATER }).id, s.write({ now: LATER }).meta.createdAt], [ID, NOW])
+  s.saved(copy)
+  assert.deepEqual([s.write({ now: NOW }).id, s.write({ now: NOW }).meta.createdAt], [id, LATER])
+})

@@ -14,8 +14,7 @@ export const gs = reactive({
   // flash and otherOpen: jumping from the Gear tab to an item's tab; attach: the item whose spells are being edited (#668)
   flash: null, otherOpen: { Weapons: false, Defense: false }, drag: null, over: null, attach: null, picker: null, detail: null, runes: null })
 
-let seq = 0
-const uid = () => 'g' + ++seq
+const uid = () => 'g' + crypto.randomUUID().slice(0, 8) // still its own after the character is reopened
 export const cat = (it) => ITEM[it.id] || {}
 
 // Build one inventory entry from a catalogue entry. Fields the Weapons and Defense tabs already read (on, grip, ac, ...)

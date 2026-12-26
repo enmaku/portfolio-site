@@ -7,7 +7,7 @@ import {
 } from '../../../account-owner/firebase/auth.js'
 import { signInMessage } from '../../../account-owner/signInMessages.js'
 import { state } from '../store/index.js'
-import { lib, nav, save, current, newShareKey } from '../library/library.js'
+import { lib, nav, save, current, move, erase } from '../library/library.js'
 
 export const CAP = 100 // cloud characters per account (#694)
 export const acct = reactive({
@@ -82,18 +82,17 @@ export async function signOut() {
   const { dirty } = lib
   lib.dirty = false // first: an open cloud character closes as soon as the session ends, unless it has unsaved changes
   try { await signOutAccountOwner() } catch { lib.dirty = dirty; nav.notify("Couldn't sign out. Try again.", 'info'); return }
-  lib.saveFailed = false; setUser(null)
+  lib.saveFailed = ''; setUser(null)
 }
-export function deleteCloudChars() {
-  const gone = cloudChars.value.map((c) => c.id); const n = gone.length
-  if (gone.includes(lib.openId)) { lib.dirty = false; lib.saveFailed = false; nav.home() }
-  lib.openTabs = lib.openTabs.filter((t) => !gone.includes(t))
-  lib.chars = lib.chars.filter((c) => c.where !== 'cloud'); acct.dlg = null
-  return n
+/** How many were deleted; 0 when they couldn't be. */
+export async function deleteCloudChars() {
+  const gone = cloudChars.value.map((c) => c.id)
+  acct.dlg = null
+  return await erase(gone) ? gone.length : 0
 }
 export function moveMany(ids) {
   const go = () => {
-    for (const c of lib.chars) if (ids.includes(c.id)) { c.where = 'cloud'; c.shareKey = newShareKey() }
+    for (const id of ids) move(id, 'cloud', { quiet: true })
     acct.dlg = null; nav.notify(`Moved ${ids.length} character${ids.length === 1 ? '' : 's'} to the cloud`)
   }
   if (nav.cloudGate(go)) go()

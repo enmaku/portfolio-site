@@ -5,6 +5,7 @@ import { ANIMALS, INCREDIBLE, EIDOLON_TYPES, FA_BY } from '../../pets/petData.js
 import { levelLines } from './levelLines.js'
 import { target as tg } from '../rows.js'
 
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 const sg = (n) => (n >= 0 ? `+${n}` : `${n}`)
 
 /** `add` and `byKey` are the rows being built (store/engine.js); `mods` the character's attribute modifiers. */
@@ -20,11 +21,11 @@ export function petRows({ add, byKey, mods, L }) {
     const hp = stat('companion', nm, 'hp', 'max HP', [{ label: `${c.animal} (ancestry HP)`, v: a.hp }, { label: `(6 + Con ${sg(m('con'))}) × level ${L}`, v: (6 + m('con')) * L }], tg('maxhp', null))
     const st = {
       ac: stat('companion', nm, 'ac', 'AC', [{ label: 'Base', v: 10 }, { label: 'Dex', v: m('dex') }, ...levelLines(L, 2), { label: 'Trained', v: 2 }, ...lineIf(inc, c.incredible, inc?.ac), ...lineIf(c.barding, 'Barding', 1)], tg('ac', 'dex')),
-      fort: stat('companion', nm, 'fort', 'Fortitude', [{ label: 'Con', v: m('con') }, ...levelLines(L, 2), { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'con', 'save', 'fortitude')),
-      ref: stat('companion', nm, 'ref', 'Reflex', [{ label: 'Dex', v: m('dex') }, ...levelLines(L, 2), { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'dex', 'save', 'reflex')),
-      will: stat('companion', nm, 'will', 'Will', [{ label: 'Wis', v: m('wis') }, ...levelLines(L, 2), { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'wis', 'save', 'will')),
-      perc: stat('companion', nm, 'perc', 'Perception', [{ label: 'Wis', v: m('wis') }, ...levelLines(L, 2), { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'wis', 'perception')),
-      atk: stat('companion', nm, 'atk', a.attack, [{ label: 'Str', v: m('str') }, ...levelLines(L, 2), { label: 'Trained', v: 2 }], tg('check', 'str', 'attack', 'melee')),
+      fort: stat('companion', nm, 'save:fortitude', 'Fortitude', [{ label: 'Con', v: m('con') }, ...levelLines(L, 2), { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'con', 'save', 'fortitude')),
+      ref: stat('companion', nm, 'save:reflex', 'Reflex', [{ label: 'Dex', v: m('dex') }, ...levelLines(L, 2), { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'dex', 'save', 'reflex')),
+      will: stat('companion', nm, 'save:will', 'Will', [{ label: 'Wis', v: m('wis') }, ...levelLines(L, 2), { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'wis', 'save', 'will')),
+      perc: stat('companion', nm, 'perception', 'Perception', [{ label: 'Wis', v: m('wis') }, ...levelLines(L, 2), { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('check', 'wis', 'perception')),
+      atk: stat('companion', nm, `strike:unarmed:${slug(a.attack)}`, a.attack, [{ label: 'Str', v: m('str') }, ...levelLines(L, 2), { label: 'Trained', v: 2 }], tg('check', 'str', 'attack', 'melee')),
     }
     const dice = (mature ? 2 : 1) + (L >= 14 ? 1 : 0)
     const die = a.die + (inc?.dmg || 0)
@@ -40,11 +41,11 @@ export function petRows({ add, byKey, mods, L }) {
     const hp = stat('familiar', nm, 'hp', 'max HP', [{ label: `5 × level ${L}`, v: 5 * L }, ...lineIf(has('Tough'), 'Tough (2 × level)', 2 * L)], tg('maxhp', null))
     const st = {
       ac: stat('familiar', nm, 'ac', 'AC', [{ label: `${me}'s AC`, v: byKey.ac.value }], tg('ac', 'dex')),
-      fort: stat('familiar', nm, 'fort', 'Fortitude', [{ label: `${me}'s Fortitude`, v: byKey['save:fortitude'].value }], tg('check', 'con', 'save', 'fortitude')),
-      ref: stat('familiar', nm, 'ref', 'Reflex', [{ label: `${me}'s Reflex`, v: byKey['save:reflex'].value }], tg('check', 'dex', 'save', 'reflex')),
-      will: stat('familiar', nm, 'will', 'Will', [{ label: `${me}'s Will`, v: byKey['save:will'].value }], tg('check', 'wis', 'save', 'will')),
-      perc: stat('familiar', nm, 'perc', 'Perception', [...levelLines(L, 2), { label: 'Int (casting attribute)', v: castMod }], tg('check', 'wis', 'perception')),
-      atk: stat('familiar', nm, 'atk', 'Stealth', [...levelLines(L, 2), { label: 'Int (casting attribute)', v: castMod }], tg('check', 'dex', 'skill', 'stealth')),
+      fort: stat('familiar', nm, 'save:fortitude', 'Fortitude', [{ label: `${me}'s Fortitude`, v: byKey['save:fortitude'].value }], tg('check', 'con', 'save', 'fortitude')),
+      ref: stat('familiar', nm, 'save:reflex', 'Reflex', [{ label: `${me}'s Reflex`, v: byKey['save:reflex'].value }], tg('check', 'dex', 'save', 'reflex')),
+      will: stat('familiar', nm, 'save:will', 'Will', [{ label: `${me}'s Will`, v: byKey['save:will'].value }], tg('check', 'wis', 'save', 'will')),
+      perc: stat('familiar', nm, 'perception', 'Perception', [...levelLines(L, 2), { label: 'Int (casting attribute)', v: castMod }], tg('check', 'wis', 'perception')),
+      atk: stat('familiar', nm, 'skill:stealth', 'Stealth', [...levelLines(L, 2), { label: 'Int (casting attribute)', v: castMod }], tg('check', 'dex', 'skill', 'stealth')),
     }
     const speeds = [['land', 25], ...(has('Flier') ? [['fly', 25]] : []), ...(has('Climber') ? [['climb', 25]] : []), ...(has('Amphibious') ? [['swim', 25]] : [])]
     const fast = has('Fast Movement') ? (f.fastSpeed || (speeds.length === 1 ? 'land' : null)) : null
@@ -58,11 +59,11 @@ export function petRows({ add, byKey, mods, L }) {
     const boostLine = (k) => (bump(k) ? [{ label: `Boosts (${[5, 10, 15, 20].filter((lv) => lv <= L && (e.boosts[lv] || []).includes(k)).join(', ')})`, v: bump(k) }] : [])
     const st = {
       ac: stat('eidolon', nm, 'ac', 'AC', [{ label: 'Base', v: 10 }, { label: `Dex (${e.preset})`, v: pr.dex }, ...boostLine('Dex'), ...levelLines(L, 2), { label: 'Trained', v: 2 }, { label: `${e.preset} armor`, v: pr.ac }], tg('ac', 'dex')),
-      fort: stat('eidolon', nm, 'fort', 'Fortitude', [{ label: 'Con', v: m.Con }, ...levelLines(L, 2), { label: 'Expert', v: 4 }], tg('check', 'con', 'save', 'fortitude')),
-      ref: stat('eidolon', nm, 'ref', 'Reflex', [{ label: 'Dex', v: m.Dex }, ...levelLines(L, 2), { label: 'Trained', v: 2 }], tg('check', 'dex', 'save', 'reflex')),
-      will: stat('eidolon', nm, 'will', 'Will', [{ label: 'Wis', v: m.Wis }, ...levelLines(L, 2), { label: 'Expert', v: 4 }], tg('check', 'wis', 'save', 'will')),
-      perc: stat('eidolon', nm, 'perc', 'Perception', [{ label: 'Wis', v: m.Wis }, ...levelLines(L, 2), { label: 'Trained', v: 2 }], tg('check', 'wis', 'perception')),
-      atk: stat('eidolon', nm, 'atk', t.attack, [{ label: `Str (${e.preset})`, v: pr.str }, ...boostLine('Str'), ...levelLines(L, 2), { label: L >= 5 ? 'Expert' : 'Trained', v: L >= 5 ? 4 : 2 }], tg('check', 'str', 'attack', 'melee')),
+      fort: stat('eidolon', nm, 'save:fortitude', 'Fortitude', [{ label: 'Con', v: m.Con }, ...levelLines(L, 2), { label: 'Expert', v: 4 }], tg('check', 'con', 'save', 'fortitude')),
+      ref: stat('eidolon', nm, 'save:reflex', 'Reflex', [{ label: 'Dex', v: m.Dex }, ...levelLines(L, 2), { label: 'Trained', v: 2 }], tg('check', 'dex', 'save', 'reflex')),
+      will: stat('eidolon', nm, 'save:will', 'Will', [{ label: 'Wis', v: m.Wis }, ...levelLines(L, 2), { label: 'Expert', v: 4 }], tg('check', 'wis', 'save', 'will')),
+      perc: stat('eidolon', nm, 'perception', 'Perception', [{ label: 'Wis', v: m.Wis }, ...levelLines(L, 2), { label: 'Trained', v: 2 }], tg('check', 'wis', 'perception')),
+      atk: stat('eidolon', nm, `strike:unarmed:${slug(t.attack)}`, t.attack, [{ label: `Str (${e.preset})`, v: pr.str }, ...boostLine('Str'), ...levelLines(L, 2), { label: L >= 5 ? 'Expert' : 'Trained', v: L >= 5 ? 4 : 2 }], tg('check', 'str', 'attack', 'melee')),
     }
     pets.push({ id: 'eidolon', name: nm, kind: 'Eidolon', sub: `${e.type} · ${e.preset}`, sharedHp: true, hp: byKey.hp, st, attack: t.attack, dmg: `${L >= 7 ? 2 : 1}d8+${m.Str} P`, speed: '25 ft', size: 'Medium', senses: 'darkvision',
       mods: m, abilities: [[e.type + ' eidolon', t.text], ...e.evolutions.map((n) => [n, 'Evolution feat (toy).'])] })

@@ -12,6 +12,7 @@ import TabStrip from './library/TabStrip.vue'
 import LibraryPage from './library/LibraryPage.vue'
 import ViewProblem from './viewerLink/ViewProblem.vue'
 import EditorLayout from './shell/EditorLayout.vue'
+import { rules } from './rules/rules.js'
 import RulesLoading from './rules/RulesLoading.vue'
 import EditorDialogs from './EditorDialogs.vue'
 
@@ -25,7 +26,8 @@ useEditorKeys(showEditor)
     <div class="col relative-position">
       <ViewProblem v-if="problem" />
       <EditorLayout v-else-if="showEditor" :key="loads" />
-      <RulesLoading v-else-if="waiting" />
+      <RulesLoading v-else-if="waiting && !rules.ready.value" />
+      <div v-else-if="waiting" class="absolute-full" />
       <LibraryPage v-else />
     </div>
     <EditorDialogs />
