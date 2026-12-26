@@ -4,6 +4,10 @@
     {"id": "spell:animus-mine", "reason": "Arazni's granted cleric spell (table:deities). Arazni is one of Player Core's twenty deities, and Divine Mysteries prints the spell."},
     {"id": "spell:endure", "reason": "Arazni's granted cleric spell (table:deities). Arazni is one of Player Core's twenty deities, and Divine Mysteries prints the spell."},
     {
+      "id": "classFeature:second-implement",
+      "reason": "The remastered thaumaturge gains a second implement at 5th level (Dark Archive (Remastered), Thaumaturge: Class Features), but Foundry has only the legacy OGL entry, with the same rule. Carried with its tags as shipped (#671, #706)."
+    },
+    {
       "id": "classFeature:stubborn",
       "reason": "The remastered gunslinger gains Stubborn at 3rd level (Guns & Gears (Remastered) pg. 105), but Foundry has only the legacy OGL entry, with the same text and Will rank. Carried with its tags as shipped (#671, #706)."
     },

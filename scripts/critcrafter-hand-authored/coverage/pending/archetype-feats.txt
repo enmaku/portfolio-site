@@ -15,7 +15,6 @@ feat:advanced-muses-whispers
 feat:advanced-mysteries
 feat:advanced-rune-magic
 feat:advanced-synergy
-feat:advanced-thaumaturgy
 feat:advanced-thoughtform
 feat:advanced-trickery
 feat:advanced-wilding

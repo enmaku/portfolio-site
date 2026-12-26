@@ -80,8 +80,8 @@ function listOptions(build, inst, rule, only) {
   const c = rule.choices
   if (typeof c === 'string') {
     if (CONFIG[c]) return CONFIG[c].list(build)
-    // Kinetic elements are those of the choice's own level: a gate opened later isn't one of them yet.
-    const v = getPath(build.at(c.startsWith('flags.system.kineticist.') ? inst.level : build.level).data, c)
+    // Kinetic elements and implements are those of the choice's own level: one gained later isn't one of them yet.
+    const v = getPath(build.at(/^flags\.system\.(kineticist|thaumaturge)\./.test(c) ? inst.level : build.level).data, c)
     const list = Array.isArray(v) ? v : v && typeof v === 'object' ? Object.values(v) : null
     if (!list) return null
     const parent = (inst.entry.system.traits?.otherTags || []).map((t) => `parent:tag:${t}`)

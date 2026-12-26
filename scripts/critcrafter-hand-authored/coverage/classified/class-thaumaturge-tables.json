@@ -1,0 +1,11 @@
+[
+ {
+  "as": "modelled",
+  "reason": "Read by the engine: feat slots, repeat levels and prerequisites.",
+  "ids": [
+   "table:feat-slots-thaumaturge",
+   "table:take-levels-thaumaturge",
+   "table:prerequisites-thaumaturge"
+  ]
+ }
+]

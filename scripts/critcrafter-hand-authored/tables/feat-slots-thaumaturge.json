@@ -1,0 +1,11 @@
+{
+  "id": "table:feat-slots-thaumaturge",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Dark Archive (Remastered), Advanced Thaumaturgy: \"You gain one thaumaturge feat. For the purpose of meeting its prerequisites, your thaumaturge level is equal to half your character level.\"",
+  "name": "Thaumaturge archetype feat slots",
+  "rows": [
+    { "from": "feat:advanced-thaumaturgy", "trait": "thaumaturge", "maxLevel": "half", "label": "Advanced Thaumaturgy feat" }
+  ]
+}

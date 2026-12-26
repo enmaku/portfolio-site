@@ -1,0 +1,89 @@
+[
+ {
+  "as": "modelled",
+  "reason": "The ladder, the plan and the numbers do what it says (engine/ladders/thaumaturge.test.js, engine/classes/thaumaturge.test.js).",
+  "ids": [
+   "class:thaumaturge",
+   "classFeature:disciplined-mind",
+   "classFeature:earned-resilience",
+   "classFeature:perfected-mind",
+   "classFeature:implement-adept",
+   "classFeature:implement-paragon",
+   "classFeature:second-adept",
+   "classFeature:shield",
+   "classFeature:adept-benefit-shield",
+   "feat:intense-implement"
+  ]
+ },
+ {
+  "as": "prose",
+  "reason": "An activity: its text is what is needed at the table.",
+  "ids": [
+   "action:fling-magic",
+   "action:implements-interruption",
+   "feat:call-implement",
+   "feat:cursed-effigy",
+   "feat:implements-assault",
+   "feat:intensify-investiture",
+   "feat:root-to-life",
+   "feat:sever-magic",
+   "feat:share-weakness",
+   "feat:trespass-teleportation",
+   "feat:turn-away-misfortune",
+   "feat:twin-weakness"
+  ]
+ },
+ {
+  "as": "no-numeric-effect",
+  "reason": "Acts at the table, on others or on items made for a day: no number or choice on the sheet changes.",
+  "ids": [
+   "classFeature:adept-benefit-bell",
+   "classFeature:adept-benefit-censer",
+   "classFeature:adept-benefit-lantern",
+   "classFeature:adept-benefit-mirror",
+   "classFeature:adept-benefit-weapon",
+   "classFeature:paragon-benefit-amulet",
+   "classFeature:paragon-benefit-bell",
+   "classFeature:paragon-benefit-censer",
+   "classFeature:paragon-benefit-chalice",
+   "classFeature:paragon-benefit-lantern",
+   "classFeature:paragon-benefit-mirror",
+   "classFeature:paragon-benefit-regalia",
+   "classFeature:paragon-benefit-shield",
+   "classFeature:paragon-benefit-weapon",
+   "classFeature:unlimited-esoterica",
+   "feat:ammunition-thaumaturgy",
+   "feat:breached-defenses",
+   "feat:elaborate-scroll-esoterica",
+   "feat:esoteric-reflexes",
+   "feat:grand-scroll-esoterica",
+   "feat:grand-talisman-esoterica",
+   "feat:haunt-ingenuity",
+   "feat:one-more-activation",
+   "feat:paired-link",
+   "feat:scroll-esoterica",
+   "feat:seven-part-link",
+   "feat:shared-warding",
+   "feat:sympathetic-vulnerabilities",
+   "feat:thaumaturges-demesne",
+   "feat:ubiquitous-weakness",
+   "feat:unlimited-demesne",
+   "feat:wonder-worker"
+  ]
+ },
+ {
+  "as": "no-numeric-effect",
+  "reason": "The implement itself: what it gives while held is its initiate benefit, shown as situational.",
+  "ids": [
+   "classFeature:censer-implement",
+   "equipment:amulet-implement",
+   "equipment:bell-implement",
+   "equipment:chalice-implement",
+   "equipment:lantern-implement",
+   "equipment:mirror-implement",
+   "equipment:regalia-implement",
+   "equipment:tome-implement",
+   "equipment:wand-implement"
+  ]
+ }
+]
