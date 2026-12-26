@@ -5,8 +5,11 @@ import { equippedShield, handsInUse, wornArmor, MAX_HANDS } from './inventory.js
 /** `known`: the prefixes that are false when not set (see rules/predicate.js). */
 export function gearOptions(gear) {
   const set = []
-  const armor = wornArmor(gear)?.entry
+  const suit = wornArmor(gear)
+  const armor = suit?.entry
   if (armor) {
+    // "armor:id:…", how an inventor's modifications name the suit that is their innovation.
+    if (suit.uid) set.push(`armor:id:${suit.uid}`)
     const { category, group, baseItem, traits } = armor.system
     // Clothing worn as armor leaves the character unarmored (Player Core, "Explorer's Clothing").
     if (category !== 'unarmored') set.push('self:armored')

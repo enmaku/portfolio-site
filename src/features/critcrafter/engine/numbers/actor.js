@@ -13,6 +13,7 @@ import { applyApex, itemChoices, itemInstances, itemOptions } from '../gear/item
 import { originFacts } from './origins.js'
 import { abpAt } from '../abp.js'
 import { curseboundOf, curseOptions } from '../conditions/curse.js'
+import { innovationItem } from '../gear/innovation.js'
 
 const rank = (n = 0) => ({ rank: n })
 export const ATTACKS = ['unarmed', 'simple', 'martial', 'advanced']
@@ -72,6 +73,8 @@ class Actor {
     this.options = new Options([...[...build.options.set].filter((o) => !(by.get(o) > level)), ...worn.set], (term) => {
       if (term === 'self:level') return level
       if (term in worn.numbers) return worn.numbers[term]
+      const attribute = term.match(/^attribute:(\w+):mod$/)
+      if (attribute) return this.attributes?.[attribute[1]]?.modifier ?? null
       const skill = term.match(/^skill:(.+):rank$/)
       return skill ? this.skills[skill[1]] || 0 : null
     }, [...build.options.known, ...worn.known])
@@ -162,9 +165,12 @@ export function computeActor(build, level, before, skip = null, out = new Set())
   }
 
   originFacts(actor, entries, ancestry)
+  // The item that is the innovation stands for it, so that another of its kind gains nothing.
+  const innovation = innovationItem(entries, build.gear)
+  if (innovation) Object.assign(actor.data.flags.system, { trackedItems: { [innovation.flag]: innovation.uid }, innovationId: innovation.uid })
   // Worn and held items give their numbers too; their choices and grants aren't walked.
   const items = itemInstances(build.gear)
-  const work = [...entries, ...items].flatMap((inst) => (inst.entry.system.rules || []).filter((rule) => inst !== skip?.inst || !skip.rules.has(rule)).map((rule) => ({ inst, rule })))
+  const work = [...entries, ...items].flatMap((inst) => (inst.entry.system.rules || []).filter((rule) => (inst !== skip?.inst || !skip.rules.has(rule)) && !(innovation && rule.path === 'flags.system.innovationId')).map((rule) => ({ inst, rule })))
   for (const { inst, rule } of work) if (!isModelled(rule.key)) actor.skip(inst, rule.key)
   for (const { inst, rule } of work) if (APPLY[rule.key] && !supported(rule.predicate)) actor.skip(inst, `${rule.key} predicate`)
   for (const { inst, rule } of work) if (inst.uid && ((rule.key === 'ChoiceSet' && !itemChoices(inst).length) || rule.key === 'GrantItem')) actor.skip(inst, rule.key)

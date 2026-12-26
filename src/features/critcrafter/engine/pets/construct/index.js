@@ -30,7 +30,8 @@ function slots(build) {
     return e && { slot, label, grade, level: e.level, source: `${e.entry.name} (level ${e.level})` }
   }
   return [
-    from('initial', 'Initial modification', 1, INNOVATION),
+    // The archetype's innovation comes without one: Basic Modification gives it.
+    from('initial', 'Initial modification', 1, held(build, 'class:inventor') ? INNOVATION : 'feat:basic-modification'),
     from('manifold', 'Manifold modification', 1, 'feat:manifold-modifications'),
     from('breakthrough', 'Breakthrough modification', 2, 'classFeature:breakthrough-innovation'),
     from('revolutionary', 'Revolutionary modification', 3, 'classFeature:revolutionary-innovation'),

@@ -9,7 +9,7 @@ export function itemRank(actor, book, entry) {
   const kind = entry.foundry.type === 'armor' ? 'defenses' : 'attacks'
   const ranks = actor.data.system.proficiencies[kind]
   const of = (slug) => ({ rank: ranks[slug]?.rank || 0, from: actor.rankFrom[`system.proficiencies.${kind}.${slug}.rank`] || null })
-  const options = actor.options.with([...book.itemOptions(entry).set, ...favoredOptions(actor, entry)])
+  const options = actor.options.with([...book.itemOptions(entry).set, ...favoredOptions(actor, entry), ...(entry.innovation ? [`item:id:${entry.innovation}`, `item:id:${entry.id.split(':')[1]}`] : [])])
   let best = of(entry.system.category)
   for (const [slug, p] of Object.entries(ranks)) {
     // "weapon-base-dagger" and "weapon-group-bomb" say what they are by their names.
