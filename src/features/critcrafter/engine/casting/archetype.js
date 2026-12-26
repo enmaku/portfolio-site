@@ -1,0 +1,57 @@
+// The casters that spellcasting archetypes give (table:spellcasting-archetype): a dedication is a source of its own, with its
+// own slots, proficiency and spells, which grow with the Basic, Expert and Master Spellcasting and Breadth feats. Its rows are
+// worked out from the levels those feats are had at, so everything else reads it like a class's table.
+import { bloodlineOf } from './bloodline.js'
+import { MAX_LEVEL, LEVELS } from '../build/levels.js'
+
+export function archetypeCasters(build, level) {
+  const table = build.book.get('table:spellcasting-archetype')
+  const out = []
+  if (!table) return out
+  const inPlay = build.inPlay(level)
+  for (const archetype of table.archetypes) {
+    const given = inPlay.find((e) => e.entry.id === archetype.dedication)
+    if (!given) continue
+    const slug = archetype.slug
+    // The level each feat is had from.
+    const had = new Map()
+    for (const e of build.inPlay(MAX_LEVEL)) had.set(e.entry.id, Math.min(e.level, had.get(e.entry.id) ?? e.level))
+    const at = (id, l) => had.get(id) <= l
+    const rows = LEVELS.map((l) => ({ level: l, cantrips: archetype.cantrips, slots: slotsAt(table, archetype, at, l) }))
+    if (archetype.casting === 'spontaneous') for (const row of rows) row.repertoire = row.slots
+    const benefits = table.rows.filter((b) => at(archetype.benefits[b.benefit], level))
+    const top = benefits.at(-1)
+    const signatures = benefits.filter((b) => level >= b.signatureAt).length
+    const caster = {
+      key: `archetype:${slug}`, kind: 'archetype', home: given.home, since: given.level, type: archetype.casting,
+      tradition: archetype.tradition ?? null, ability: archetype.ability, name: given.entry.name,
+      // "You're trained in the spell attack modifier and spell DC statistics"; Expert and Master Spellcasting raise it.
+      rank: top?.rank || 1, rankFrom: top && top.rank > 1 ? build.book.get(archetype.benefits[top.benefit])?.name : given.entry.name,
+      table: { name: `${given.entry.name} spells per day`, title: table.title, source: table.source, rows, book: archetype.book, cantrips: archetype.cantrips },
+    }
+    if (archetype.bloodline) {
+      const own = inPlay.find((e) => e.parent === given && e.entry.system.traits?.otherTags?.includes(archetype.bloodline))
+      const { tradition, gifts } = own ? bloodlineOf(build.book, own.entry, own.selected) : { tradition: null, gifts: {} }
+      // The bloodline's spells are not added by themselves here: they are open to be chosen.
+      Object.assign(caster, { bloodline: own?.entry || null, tradition, gifts: {}, also: Object.values(gifts) })
+    }
+    if (caster.type === 'spontaneous') caster.signature = signatures ? { extra: 0, maxRank: 0, total: signatures } : null
+    out.push(caster)
+  }
+  return out
+}
+
+/** Slots by rank from 1st at a level: one for each rank the benefits have reached, and one more from the Breadth feat for
+ * each but the two highest. */
+function slotsAt(table, archetype, at, level) {
+  const slots = []
+  for (const b of table.rows) {
+    if (!at(archetype.benefits[b.benefit], level)) continue
+    for (const [rank, from] of Object.entries(b.slots)) if (level >= from) slots[rank - 1] = 1
+  }
+  if (at(archetype.breadth, level)) {
+    const ranks = Object.keys(slots).map(Number)
+    for (const r of ranks.slice(0, -2)) slots[r] += 1
+  }
+  return Array.from(slots, (n) => n || 0)
+}

@@ -23,7 +23,7 @@ function restedCasting(casting, kind, view) {
   return Object.fromEntries(Object.entries(casting).map(([key, source]) => {
     if (key === 'focus') return [key, { used: 0 }]
     if (key === 'innate') return [key, { used: Object.fromEntries(Object.entries(source.used || {}).filter(([k]) => weekly.includes(k))) }]
-    return [key, omit(source, 'slots')]
+    return [key, omit(source, 'slots', 'charges')]
   }))
 }
 
