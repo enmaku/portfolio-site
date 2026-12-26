@@ -18,7 +18,7 @@ const todo = (id) => choicesFor(id).filter((r) => r.status === 'todo').length
     <div v-for="p in pets" :key="p.id" class="cc-card">
       <div class="row items-center no-wrap q-mb-xs">
         <q-icon :name="iconOf(p.id)" size="22px" class="q-mr-sm" :class="iconTint(p.id) || 'text-grey-5'" />
-        <div class="col"><div class="text-subtitle1 text-weight-bold">{{ p.name }}</div><div class="text-caption text-grey-5">{{ p.kind }} · {{ p.sub }}</div></div>
+        <div class="col"><div class="text-subtitle1 text-weight-bold">{{ p.name }}</div><div class="text-caption text-grey-5">{{ p.kind }}<template v-if="p.sub"> · {{ p.sub }}</template></div></div>
         <q-chip v-if="p.unsupported" dense outline color="info" icon="extension" :label="'Unsupported: ' + p.unsupported" />
       </div>
       <PetStatRow :p="p" />

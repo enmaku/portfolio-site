@@ -104,14 +104,30 @@ test('an ability says what it lacks', async () => {
   assert.equal(row(s, 'abilities').status, 'todo')
 })
 
+test('a witch without a patron keeps its place; the Witch Dedication\'s familiar has two abilities and no patron ability', async () => {
+  const s = await at(1, { class: 'Witch' })
+  assert.equal(row(s, 'abilities').count, 3)
+  const d = await at(2, { class: 'Fighter', 'class-2': 'feat:witch-dedication' })
+  assert.equal(row(d, 'abilities').count, 2)
+  assert.deepEqual(pet(d).abilities, [])
+})
+
 test('the Pet feat\'s pet has two pet abilities and 3 + level, whatever the casting attribute', async () => {
   const s = await at(5, { class: 'Wizard', ...SCHOLAR, 'general-3': 'feat:pet' })
-  assert.deepEqual(s.view.pets.map((p) => [p.key, p.label, p.sub]), [['familiar', 'Pet', 'Pet']])
+  assert.deepEqual(s.view.pets.map((p) => [p.key, p.label, p.sub]), [['familiar', 'Pet', '']])
   assert.equal(value(s, k('perception')), 8)
   assert.ok(!row(s, 'abilities').options.some((o) => o.id === 'familiarAbility:speech'))
   assert.equal(row(s, 'specific'), undefined)
   set(s, 'movement', 'movement:aquatic')
   assert.deepEqual(pet(s).speeds.map((x) => x.type), ['swim'])
+})
+
+test('a familiar picked ahead has its choices as at its level', async () => {
+  const s = await at(2, { class: 'Fighter', 'class-2': 'feat:witch-dedication' })
+  s.apply({ type: 'setLevel', level: 1 })
+  assert.equal(pet(s).planned, true)
+  assert.equal(row(s, 'abilities').count, 2)
+  assert.equal(row(s, 'abilities').status, 'planned')
 })
 
 test('a familiar and a Pet feat are two creatures', async () => {

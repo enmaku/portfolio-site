@@ -60,7 +60,9 @@ function abilityState(build, record, level, grant) {
   const own = record?.familiar || {}
   const spec = !about.pet && own.specific ? SPECIFIC[short(own.specific.id)] : null
   const count = dailyCount(build, level, about)
-  const patron = !about.pet && about.by.includes('classFeature:familiar-witch') ? patronAbility(build, level) : null
+  // A witch's familiar has its patron's ability among its number; the Witch Dedication's has not.
+  const patrons = !about.pet && about.by.includes('classFeature:familiar-witch') && build.at(level).data.class.slug === 'witch' ? 1 : 0
+  const patron = patrons ? patronAbility(build, level) : null
   const free = about.by.flatMap((id) => FREE[id] || [])
   const choiceOf = about.by.map((id) => FREE_CHOICE[id]).find(Boolean) || spec?.choice || null
   const bonus = choiceOf && choiceOf.of.includes(short(own.bonus?.id || ':')) ? short(own.bonus.id) : null
@@ -71,13 +73,13 @@ function abilityState(build, record, level, grant) {
   const fixedOptions = { 'damage-avoidance': about.by.includes('feat:elver-pet') ? 'reflex' : undefined, ...spec?.options }
   // Picks the grants don't already give; Skilled can be had again, for another skill.
   const picks = (own.abilities || []).filter((a) => { const s = short(a.ability.id); return s === 'skilled' || (!given.includes(s) && build.book.get(a.ability.id)?.name !== patron?.name) })
-  const open = Math.max(0, count - granted.length - (patron ? 1 : 0))
+  const open = Math.max(0, count - granted.length - patrons)
   const applied = picks.slice(0, open)
   const all = [
     ...given.map((s) => ({ slug: s, option: fixedOptions[s] ?? (s === 'skilled' ? own.grantedSkill : (own.abilities || []).find((a) => short(a.ability.id) === s)?.option), granted: true })),
     ...applied.map((a) => ({ slug: short(a.ability.id), option: a.option, pick: a })),
   ]
-  return { about, own, spec, count, patron, free, choiceOf, bonus, granted, given, picks, open, applied, all, fixedOptions }
+  return { about, own, spec, count, patron, patrons, free, choiceOf, bonus, granted, given, picks, open, applied, all, fixedOptions }
 }
 
 /** Why an ability can't be taken, apart from the abilities it needs beside it. */
@@ -164,7 +166,7 @@ function choices(build, record, level, grant, st) {
       ...Object.entries(SPECIFIC).map(([key, s]) => ({
         id: specificId(key), name: s.name,
         fx: `${s.required} abilities: ${s.granted.map((a) => build.book.get(full(a))?.name || a).join(', ')}. ${s.unique.map(([n, t]) => `${n}: ${t}`).join(' ')} (${s.title}, ${s.source})`,
-        why: s.required - two > count ? `Needs ${s.required - two} abilities a day` : s.granted.length + (st.patron ? 1 : 0) > count ? 'Its abilities don\'t fit beside your patron\'s' : s.slots && !slots ? 'Needs spell slots' : '',
+        why: s.required - two > count ? `Needs ${s.required - two} abilities a day` : s.granted.length + st.patrons > count ? 'Its abilities don\'t fit beside your patron\'s' : s.slots && !slots ? 'Needs spell slots' : '',
       })),
     ], own.specific?.name || 'None', { optional: true, source }))
   }
@@ -176,13 +178,13 @@ function choices(build, record, level, grant, st) {
   if (st.choiceOf) out.push(single('bonus', from, st.choiceOf.label, st.choiceOf.of.map((s) => ({ id: full(s), name: build.book.get(full(s)).name, fx: plain(build.book.get(full(s)).description) })), st.bonus ? build.book.get(full(st.bonus)).name : null, { source: 'Free, beside the daily abilities' }))
   const names = pickNames(build, st.picks)
   const fixed = [st.patron?.name, ...st.given.map((s) => build.book.get(full(s))?.name)].filter(Boolean)
-  const note = fixed.length ? ` Always: ${fixed.join(', ')}.` : ''
+  const note = fixed.length ? `; always ${fixed.join(', ')}` : ''
   if (st.open > 0 || names.length) {
     const lost = st.applied.map((a) => short(a.ability.id)).filter((s) => barred(build, level, s, st) || (NEEDS[s] || []).some((n) => !st.all.some((a) => a.slug === n)))
     out.push({
       key: 'abilities', level: from, label: `Abilities today (${st.picks.length} of ${st.open})`, kind: 'multi', count: st.open, daily: true,
       value: names.join(', ') || null, selected: names, short: names.length !== st.open || lost.length > 0,
-      source: `${count} a day.${note}`, options: abilityOptions(build, level, st),
+      source: `${count} a day${note}`, options: abilityOptions(build, level, st),
     })
   } else out.push({ key: 'abilities', level: from, label: 'Abilities', kind: 'info', value: fixed.join(', ') || 'None', source, text: 'Nothing to choose.' })
   return [...out, ...optionRows(build, from, st)]
@@ -253,7 +255,9 @@ function described(build, { slug, option }, st, level) {
 }
 
 function card({ build, record, level, grant, master }) {
-  const st = abilityState(build, record, level, grant)
+  // A pet that is still planned is chosen ahead, as it will be at the level that gives it.
+  const at = Math.max(level, grant?.level ?? 1)
+  const st = abilityState(build, record, at, grant)
   const { about, own, spec } = st
   const unknown = !!own.specific && !spec
   const form = about.by.includes('feat:corgi-mount') ? 'Corgi' : own.form
@@ -264,8 +268,8 @@ function card({ build, record, level, grant, master }) {
   ]
   return {
     label: about.pet ? 'Pet' : 'Familiar',
-    choices: choices(build, record, level, grant, st),
-    sub: own.specific?.name || form || (about.pet ? 'Pet' : 'Familiar'),
+    choices: choices(build, record, at, grant, st),
+    sub: own.specific?.name || form || '',
     note: unknown ? `${own.specific.name}: its own abilities aren't included` : null,
     credit: spec ? `${spec.title}, ${spec.source} (${spec.license})` : null,
     abilities, mods: {}, headline: 'skill:stealth', repairOnly: st.all.some((a) => a.slug === 'construct'),
