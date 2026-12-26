@@ -3,6 +3,7 @@
 // `selectors` the names rule elements know it by,
 // `moment` the lines that hold only in some situation, `numbers` and `lookup` what predicates and formulas ask besides the character. To add one: write its file, add it here.
 import armorClass from './armorClass.js'
+import bulk from './bulk.js'
 import classDc from './classDc.js'
 import hitPoints from './hitPoints.js'
 import perception from './perception.js'
@@ -16,7 +17,7 @@ import { stack, total } from '../stack.js'
 import { proficiency } from '../proficiency.js'
 import { armorInUse, shieldInUse } from '../../gear/armor.js'
 
-const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, strikes]
+const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, strikes, bulk]
 
 /** @returns {Record<string, Stat>} { key, label, value, lines: [{ label, value, type, struck?, note? }], situational, rank?, attribute? } */
 export function statsOf(build, actor, character) {

@@ -1,5 +1,5 @@
 // The character's items: how they are stored, and how they are read.
-import { canRegrip, handsFor, isBuckler, kindOf } from './items.js'
+import { canRegrip, containerOf, handsFor, isBuckler, isInvestable, isStackable, isWearable, kindOf } from './items.js'
 
 export const MAX_HANDS = 2
 export const NOT_CARRIED = 'not-carried'
@@ -7,7 +7,8 @@ export const NOT_CARRIED = 'not-carried'
 /**
  * Every item with its entry, in the stored order.
  * @returns {{ uid: string, id: string|null, entry: object|null, name: string, nickname: string|null, kind: string, qty: number, in: string|null, carried: boolean,
- *   held: number, worn: boolean, invested: boolean, raised: boolean, grip: number, canRegrip: boolean, buckler: boolean, unsupported?: object }[]}
+ *   held: number, worn: boolean, invested: boolean, raised: boolean, grip: number, canRegrip: boolean, buckler: boolean,
+ *   stackable: boolean, investable: boolean, wearable: boolean, container: ?{ capacity: number, ignored: number, extradimensional: boolean }, unsupported?: object }[]}
  *   `held`: hands it is in, 0 when it isn't; `grip`: hands it takes when held; `entry` is null for one the bundle doesn't have.
  */
 export function gearOf({ inventory: { items }, table }, book) {
@@ -18,7 +19,8 @@ export function gearOf({ inventory: { items }, table }, book) {
     return {
       uid: it.uid, id: it.item.id || null, entry, name: entry?.name || it.item.name, nickname: it.nickname || null, kind: kindOf(entry), qty: it.qty, in: it.in, carried: carried(it),
       held: it.held || 0, worn: !!it.worn, invested: !!it.invested, raised: table.raised === it.uid,
-      grip: it.held || table.grips[it.uid] || handsFor(entry), canRegrip: canRegrip(entry), buckler: isBuckler(entry), ...(it.item.unsupported ? { unsupported: it.item.unsupported } : {}),
+      grip: it.held || table.grips[it.uid] || handsFor(entry), canRegrip: canRegrip(entry), buckler: isBuckler(entry),
+      stackable: isStackable(entry), investable: isInvestable(entry), wearable: isWearable(entry), container: containerOf(entry), ...(it.item.unsupported ? { unsupported: it.item.unsupported } : {}),
     }
   })
 }
