@@ -1,5 +1,5 @@
 // (#663, "What do pets look like in the desktop editor"). Toy pet catalogue: names are Player Core
-// flavoured, every number and rules line is made up or paraphrased and unverified. Animal companions and familiars aren't here: theirs are
+// flavoured, every number and rules line is made up or paraphrased and unverified. The other kinds aren't here: theirs are
 // the engine's (../../engine/pets). Imports nothing, so the toy store's
 // engine can read it without an import cycle.
 
@@ -12,5 +12,3 @@ export const EIDOLON_TYPES = {
   Undead: { presets: { Brazen: { str: 4, dex: 2, con: 3, ac: 2 }, Slinking: { str: 2, dex: 4, con: 3, ac: 1 } }, attack: 'Jaws', alt: 'Claw', tradition: 'divine', text: 'Undead eidolon: void healing (toy).' },
 }
 export const EVOLUTION_FEATS = ['Glider Form', 'Ranged Combatant', 'Advanced Weaponry', 'Amphibious Form', 'Expanded Senses', 'Alacritous Action', 'Hulking Size']
-
-export const FOLLOWER_TYPES = ['Soldier', 'Archer', 'Scout', 'Medic', 'Spellcaster']

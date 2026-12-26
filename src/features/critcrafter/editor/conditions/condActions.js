@@ -1,31 +1,33 @@
 // #666: play actions for conditions. The engine keeps them as table state and applies their rules; every change is one history entry
 // (one stack for edits and play actions, #661). Toasts go through state.notice.
 import { reactive, watchEffect } from 'vue'
-import { state, engine, apply, curHp, playHp, changeHp, doRest, draft, view, petName, petKind } from '../store/index.js'
+import { state, engine, apply, curHp, playHp, changeHp, doRest, draft, view, petName } from '../store/index.js'
 import { BY_ID, condLabel, setCondition, removeCondition } from './conditions.js'
 import { hpOffer } from '../../engine/index.js'
 import { withConditions } from '../store/rows.js'
 
 export const whoName = (who) => (who === 'self' ? (state.ch?.details.name || 'Character').split(' ')[0] : petName(who))
-// #663: the creatures with their own stats follow the character's pets (a follower has none) and their live names.
+// #663: the creatures with their own stats follow the character's pets (one without numbers yet has none) and their live names.
 export const WHO = reactive([])
-watchEffect(() => { WHO.splice(0, WHO.length, { id: 'self', name: whoName('self') }, ...Object.entries(state.pets).filter(([id, p]) => petKind(id) !== 'follower' && !p.planned).map(([id]) => ({ id, name: petName(id) }))) })
+watchEffect(() => { WHO.splice(0, WHO.length, { id: 'self', name: whoName('self') }, ...Object.entries(state.pets).filter(([id, p]) => !p.planned && engine.value.pets.find((x) => x.id === id)?.st).map(([id]) => ({ id, name: petName(id) }))) })
 
-// ---- HP per creature (eidolon shares the character's) ----
+// ---- HP per creature (an eidolon, swarm and horde share the character's) ----
 const ownHp = (who) => who !== 'self' && !!engine.value.byKey[`pet:${who}:hp`]
 const petMax = (who) => engine.value.byKey[`pet:${who}:hp`].value
 export function hpOf(who) {
   const hp = playHp(ownHp(who) ? { who, max: petMax(who) } : {})
   return { cur: hp.current, max: hp.max, temp: hp.temp }
 }
-/** What a creature is immune to (a construct companion), and whether a night's rest heals it. */
+/** A creature's card: what it is immune to, whether it shares HP, whether a night's rest heals it. */
 export const cardOf = (who) => engine.value.pets.find((p) => p.id === who)
 const poolKey = (who) => (ownHp(who) ? who : undefined)
 
 /** A creature's new conditions, as one history entry. */
 const changeConds = (who, label, list) => apply({ type: 'conditions', who, list, label })
 /** Offer dying, or waking, where a change took HP to 0 or back from it. */
-function offerFor(who, before) {
+function offerFor(creature, before) {
+  // One that shares the character's HP drops the character.
+  const who = cardOf(creature)?.sharedHp ? 'self' : creature
   const offer = hpOffer(state.conds[who], before, hpOf(who).cur, cardOf(who)?.immune)
   if (offer) state.offer = { ...offer, who }
 }
@@ -38,14 +40,15 @@ export function setCond(who, id, value, detail) {
   const old = before.find(same)
   const next = setCondition(before, id, value, detail)
   const now = next.find(same)
-  const hpBefore = who === 'eidolon' ? null : hpOf(who)
+  const shared = !!cardOf(who)?.sharedHp
+  const hpBefore = shared ? null : hpOf(who)
   changeConds(who, now ? `${condLabel(now)} on ${whoName(who)}` : `${BY_ID[id].name} removed from ${whoName(who)}`, next)
-  if (id === 'drained' && who !== 'eidolon') {
+  if (id === 'drained' && !shared) {
     const up = (now?.value || 0) - (old?.value || 0)
     if (up > 0) state.notice = `Drained ${now.value}: ${whoName(who)} loses ${hpBefore.max - hpOf(who).max} HP; max HP ${hpBefore.max} → ${hpOf(who).max}`
     else if (!now || up < 0) state.notice = `Max HP back to ${hpOf(who).max}; current HP stays ${hpOf(who).cur}`
   }
-  if (id === 'drained' && who === 'eidolon' && now) state.notice = `The eidolon shares ${whoName('self')}'s HP: its drained lowers its Fortitude only.`
+  if (id === 'drained' && shared && now) state.notice = `${whoName(who)} shares ${whoName('self')}'s HP: its drained lowers its Fortitude only.`
   if (hpBefore) offerFor(who, hpBefore.cur)
 }
 export const stepCond = (who, c, d) => setCond(who, c.id, (c.value || 0) + d, c.detail)
@@ -54,11 +57,11 @@ export function removeCond(who, c) {
 }
 
 /** HP change from the keypad, then the 0 HP offer (dying is offered, never applied by itself). */
-export function applyHp(who, mode, n) {
+export function applyHp(who, mode, n, { via = null, kinds = [] } = {}) {
   const { cur: before, max } = hpOf(who)
   // A construct is Repaired, not healed: the same arithmetic.
   const word = mode === 'heal' && cardOf(who)?.repairOnly ? 'repair' : mode
-  changeHp(mode, n, { who: poolKey(who), max, label: `${whoName(who)}: ${word} ${n}` })
+  changeHp(mode, n, { who: poolKey(who), max, label: `${whoName(via || who)}: ${word} ${n}`, via, kinds })
   state.offer = null
   offerFor(who, before)
 }

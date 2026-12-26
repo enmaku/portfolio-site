@@ -23,7 +23,7 @@ watch(row, (r) => {
   q.value = ''
   if (r.kind === 'multi') staged.value = [...(r.selected || [])]
   else if (r.kind === 'boosts') staged.value = [...(p.boosts[r.key.slice(7)] || [])]
-  else staged.value = r.value ?? (r.kind === 'name' ? '' : null)
+  else staged.value = r.value ?? (r.kind === 'name' || r.kind === 'text' ? '' : null)
   focus.value = r.kind === 'single' ? staged.value : null
   initial = JSON.stringify(staged.value)
 }, { immediate: true })
@@ -56,6 +56,7 @@ defineExpose({ filled, apply, clear, canClear: computed(() => !!row.value && !['
   <div v-if="row" class="column no-wrap" style="height:100%">
       <q-card-section v-if="row.source" class="q-py-xs text-caption text-grey-5">From {{ row.source }}<template v-if="row.daily"> · chosen again at each day's preparations, like prepared spells</template></q-card-section>
       <q-card-section v-if="row.kind === 'name'"><q-input v-model="staged" dense outlined autofocus aria-label="Name" :placeholder="petName(row.pet)" @keyup.enter="emit('next')" /><div class="text-caption text-grey-5 q-mt-xs">Pathbuilder glues a companion's name to its kind; the editor keeps the name on its own and exports it the way Pathbuilder does.</div></q-card-section>
+      <q-card-section v-else-if="row.kind === 'text'"><q-input v-model="staged" dense outlined autofocus :aria-label="row.label" :placeholder="row.label" @keyup.enter="emit('next')" /></q-card-section>
       <q-card-section v-else-if="row.kind === 'info'"><div>{{ row.value }}</div><div class="text-grey-5 q-mt-sm">{{ row.text }}</div></q-card-section>
       <q-card-section v-else-if="row.kind === 'boosts'">
         <div class="text-grey-5 q-mb-sm">Choose four different attributes. Each is +1 to the modifier (toy; the half-boost rule above +4 is the engine's job).</div>
