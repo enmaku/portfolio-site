@@ -47,7 +47,7 @@ function toyParts(preset) {
   Object.assign(state, {
     gear: inventory.items, money: inventory.money, abp: false, pets: petPreset(preset), ch: { ...learnedPreset(preset), details: {} },
     variantsFromImport: imported ? ['freeArchetype', 'ancestryParagon'] : [], conds: { self: [], companion: [], eidolon: [], familiar: [] },
-    picking: null, petChoice: null, inspect: null, offer: null,
+    picking: null, petChoice: null, inspect: null, reading: null, offer: null,
   })
   Object.assign(lv, { broke: null, fresh: null })
   openSpells(preset)

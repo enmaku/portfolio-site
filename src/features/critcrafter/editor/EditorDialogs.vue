@@ -22,6 +22,7 @@ import RunesDialog from './runes/RunesDialog.vue'
 import RuneSlotPicker from './runes/RuneSlotPicker.vue'
 import TransferDialog from './runes/TransferDialog.vue'
 import InspectorPanel from './shell/InspectorPanel.vue'
+import RulesDialog from './shell/RulesDialog.vue'
 import EditModDialog from './shell/EditModDialog.vue'
 import HpDialog from './shell/HpDialog.vue'
 import SpellPicker from './spells/SpellPicker.vue'
@@ -47,6 +48,7 @@ import OfferDialog from './conditions/OfferDialog.vue'
   <RuneSlotPicker v-if="rs.pick" :key="JSON.stringify(rs.pick)" />
   <TransferDialog v-if="rs.transfer" :key="JSON.stringify(rs.transfer)" />
   <InspectorPanel />
+  <RulesDialog />
   <EditModDialog />
   <SpellPicker v-if="sp.pickFor" :key="JSON.stringify(sp.pickFor)" />
   <SlotTableDialog />
