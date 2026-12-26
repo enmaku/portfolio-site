@@ -1,7 +1,6 @@
 // The engine's plan slots as the screens know them: { id, level, kind, cat, label, value, text, status, problems, grantedBy, … }.
 // `value` holds names, never ids: an entry's name, skill and language names, an option's name; boosts by group.
 import { skillName } from '../../engine/index.js'
-import { spellSteps } from './toy/spellSteps.js'
 import { markOf } from './toy/importMarks.js'
 
 const KIND = { boosts: 'boost', languages: 'langs', choice: 'sub' }
@@ -21,7 +20,7 @@ export function slotViews(view) {
       unsupported: s.status === 'unsupported' ? s.text : null, imported: !!mark, guessed: mark === 'guessed',
     }
   })
-  return spellSteps(slots)
+  return slots
 }
 
 // A pick that is fine by itself, but only because of a flagged one.
