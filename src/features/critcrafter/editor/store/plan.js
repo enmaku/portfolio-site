@@ -25,6 +25,13 @@ export function firstStep(level) {
   const steps = state.slots.filter((s) => s.level === level)
   return steps.find((s) => statusOf(s) === 'todo') || steps[0] || null
 }
+/** For the details' deity field: the listed names, and the class's deity when it has one (that one is the character's). */
+export const deity = computed(() => ({
+  names: view.value?.book.list('deity').map((e) => e.name) || [],
+  fromClass: view.value?.deity?.from === 'class' ? view.value.deity.name : null,
+}))
+/** The details as the sheet shows them. */
+export const shownDetails = computed(() => ({ ...state.ch.details, ...(deity.value.fromClass ? { deity: deity.value.fromClass } : {}) }))
 export const STATUS_TEXT = { unmet: 'Prerequisite not met', unchecked: 'Prerequisite not checked', shaky: 'Leans on a flagged pick', unsupported: 'Unsupported (kept as imported)', todo: 'Choose' }
 export const explain = (s) => s.problems.map((p) => `${p.text}: ${p.why}`).join('; ')
 /* ---------- repairs ---------- */

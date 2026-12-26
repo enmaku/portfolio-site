@@ -1,0 +1,9 @@
+[
+  {
+    "as": "modelled",
+    "reason": "Read by the plan: Advanced Defender's feat slot.",
+    "ids": [
+      "table:feat-slots-guardian"
+    ]
+  }
+]

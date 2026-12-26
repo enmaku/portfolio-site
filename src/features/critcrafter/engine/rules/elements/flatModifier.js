@@ -21,6 +21,13 @@ export default {
     // A formula about the weapon is worked out for each Strike.
     const perWeapon = value === null && /@weapon\./.test(formula ?? '')
     if (value === null && !perWeapon) { cannot(ctx); return }
+    let type = rule.type || 'untyped'
+    if (actor.abp && type === 'item' && value >= 0) {
+      // Automatic bonus progression (GM Core p. 83): a rune turned into an item bonus is a potency bonus, and items give no item
+      // bonuses of their own.
+      if (/\.runes\./.test(rule.value)) type = 'potency'
+      else if (inst.uid) return
+    }
     const { name } = inst.entry
     const keyed = /^PF2E\./.test(rule.label)
     const label = rule.label && !keyed ? inject(rule.label, injection) || name : name
@@ -28,8 +35,8 @@ export default {
     if (!selectors.length) { cannot(ctx); return }
     actor.modifiers.push({
       selectors,
-      slug: rule.slug || slugOf(label), type: rule.type || 'untyped', value, predicate: injectPredicate(rule.predicate, injection),
-      ...(perWeapon ? { formula } : {}), ...(levelless ? { keepZero: true } : {}), ...(rule.ability ? { ability: rule.ability } : {}),
+      slug: rule.slug || slugOf(label), type, value, predicate: injectPredicate(rule.predicate, injection),
+      ...(rule.tags ? { tags: rule.tags } : {}), ...(perWeapon ? { formula } : {}), ...(levelless ? { keepZero: true } : {}), ...(rule.ability ? { ability: rule.ability } : {}),
       ...(rule.damageType ? { damageType: inject(rule.damageType, injection) } : {}), ...(['persistent', 'splash'].includes(rule.damageCategory) ? { category: rule.damageCategory } : {}), ...(rule.critical ? { critical: true } : {}),
       label, note: keyed ? optionLabel(rule.label) : undefined, entry: inst.entry.id,
     })

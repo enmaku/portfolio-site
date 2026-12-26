@@ -1,0 +1,12 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The engine reads them: the Advanced Trickery slot, the trickster key attribute and two prerequisites.",
+    "ids": [
+      "table:feat-slots-rogue",
+      "table:key-attributes-eldritch-trickster",
+      "table:prerequisites-rogue",
+      "table:prerequisites-rogue-high-seas"
+    ]
+  }
+]

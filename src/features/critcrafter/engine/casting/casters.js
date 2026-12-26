@@ -1,38 +1,86 @@
 // Who casts from spellcasting sources. A caster is found through a hand-authored table (scripts/critcrafter-hand-authored/tables,
 // `casting` set) that names the class or feat giving it; to add one (another class, an archetype), write its table.
-//   { key, kind: 'class', home, type: 'prepared', tradition, ability, name, table, school, curriculum }
+//   { key, kind: 'class' | 'archetype', home, type: 'prepared' | 'spontaneous', tradition, ability, name, table,
+//     school, curriculum,               prepared, with an arcane school
+//     bloodline, gifts, signature }     spontaneous: `gifts` is { rank: spell id }, `signature` { extra, maxRank } or null
+//     since, rank, rankFrom, also        archetype: the dedication's level, the proficiency its feats give and from which,
+//                                       and the bloodline's spells, which are open to it though off the list
 // `key` names the source everywhere: choices.spellcasting.sources, stat keys, table state and its plan steps.
-import { curriculumOf } from './spells.js'
+import { curriculumOf, spellRank } from './spells.js'
+import { bloodlineOf } from './bloodline.js'
+import { archetypeCasters } from './archetype.js'
+import { LEVELS } from '../build/levels.js'
 
-export function castersOf(build) {
+export function castersOf(build, level = build.level) {
   const out = []
-  for (const table of build.book.list('table').filter((t) => t.casting)) {
-    const given = build.entries.find((e) => e.entry.id === table.class)
+  const inPlay = build.inPlay(level)
+  const find = (id) => inPlay.find((e) => e.entry.id === id)
+  for (const table of build.book.list('table').filter((t) => t.casting && t.casting !== 'archetype')) {
+    const given = find(table.class)
     if (!given) continue
-    const school = table.school && build.entries.find((e) => e.entry.system.traits?.otherTags?.includes(table.school.tag))?.entry
-    out.push({
-      key: table.class, kind: 'class', home: given.home, type: table.casting, tradition: table.tradition, ability: table.ability, name: given.entry.name,
-      table, school: school || null, curriculum: school ? curriculumOf(build.book, school) : null,
-    })
+    const caster = { key: table.class, kind: 'class', home: given.home, type: table.casting, tradition: table.tradition ?? null, ability: table.ability, name: given.entry.name, table }
+    const school = table.school && inPlay.find((e) => e.entry.system.traits?.otherTags?.includes(table.school.tag))?.entry
+    if (table.school) Object.assign(caster, { school: school || null, curriculum: school ? curriculumOf(build.book, school) : null })
+    if (table.bloodline) {
+      // Another bloodline a feat brings (Crossblooded Evolution) gives its blood magic only.
+      const own = inPlay.find((e) => e.entry.system.traits?.otherTags?.includes(table.bloodline) && e.parent?.entry.category !== 'feat')
+      const { tradition, gifts } = own ? bloodlineOf(build.book, own.entry, own.selected) : { tradition: null, gifts: {} }
+      Object.assign(caster, { bloodline: own?.entry || null, tradition, gifts })
+    }
+    if (table.signature) {
+      const { from, more } = table.signature
+      const extra = find(more.feat) ? more.count : 0
+      caster.signature = find(from) ? { extra, maxRank: more.maxRank } : null
+    }
+    out.push(caster)
   }
-  return out
+  return [...out, ...archetypeCasters(build, level), ...customCasters(build)]
 }
 
-/** The table's row at a level, as { cantrips, slots: { rank: n }, curriculum: { rank: n }, maxRank }. */
+/** The casters of the player's own: no table but the slots set on them, no steps, and trained at least. */
+function customCasters(build) {
+  return build.character.spellcasting.sources.filter((s) => s.kind === 'custom' && (s.type === 'prepared' || s.type === 'spontaneous')).map((s) => {
+    const ranks = Math.max(0, ...Object.entries(s.slots || {}).filter(([, n]) => n > 0).map(([r]) => Number(r)))
+    const slots = Array.from({ length: ranks }, (_, i) => s.slots[i + 1] || 0)
+    return {
+      key: s.key, kind: 'custom', home: null, type: s.type, tradition: s.tradition, ability: s.ability, name: s.name, rank: 1, rankFrom: s.name,
+      table: { name: 'Added by you', title: 'added by you', source: 'not from the rules or an import', rows: LEVELS.map(() => ({ cantrips: 0, slots })) },
+      ...(s.type === 'spontaneous' && { signature: { extra: 0, maxRank: 0 } }),
+    }
+  })
+}
+
+/**
+ * The table's row at a level, as { cantrips, slots: { rank: n }, curriculum: { rank: n }, repertoire: { rank: n }, maxRank }.
+ * `repertoire` and a spontaneous caster's `cantrips` count what is known, the granted spells among them.
+ */
 export function perDay(caster, level) {
   const row = caster.table.rows[level - 1]
-  const slots = Object.fromEntries(row.slots.map((n, i) => [i + 1, n]).filter(([, n]) => n))
+  const byRank = (list = []) => Object.fromEntries(list.map((n, i) => [i + 1, n]).filter(([, n]) => n))
+  const slots = byRank(row.slots)
   const rule = caster.curriculum && caster.table.school
   return {
-    cantrips: row.cantrips + (rule ? rule.cantrips : 0), slots,
+    cantrips: row.cantrips + (rule ? rule.cantrips : 0), slots, repertoire: byRank(row.repertoire),
     curriculum: rule ? Object.fromEntries(Object.keys(slots).filter((r) => Number(r) <= rule.maxRank).map((r) => [r, rule.slots])) : {},
     maxRank: row.slots.length,
   }
 }
 
-/** How many spells a level's step adds to the spellbook: { cantrips, spells, curriculum, cap }. `curriculum` of them are on top
- * of `spells`, from the school's curriculum. `cap` is the highest rank that level has slots for. */
+/** What a spontaneous caster's level adds by choice: the growth of the repertoire less what is granted. All new spells of a
+ * level are of one rank, `cap`. */
+function repertoireAt(caster, level) {
+  const now = perDay(caster, level)
+  const before = level > 1 ? perDay(caster, level - 1) : { cantrips: 0, repertoire: {}, maxRank: 0 }
+  const granted = (rank) => (rank > before.maxRank && rank <= caster.table.gifts.maxRank ? 1 : 0)
+  const spells = Object.entries(now.repertoire).reduce((sum, [r, n]) => sum + n - (before.repertoire[r] || 0) - granted(Number(r)), 0)
+  return { cantrips: now.cantrips - before.cantrips - (level === 1 ? 1 : 0), spells, curriculum: 0, cap: now.maxRank }
+}
+
+/** How many spells a level's step adds: { cantrips, spells, curriculum, cap }. `curriculum` of them are on top of `spells`,
+ * from the school's curriculum. `cap` is the highest rank that level has slots for. */
 export function wantedAt(caster, level) {
+  if (caster.kind === 'archetype') return archetypeAt(caster, level)
+  if (caster.type === 'spontaneous') return repertoireAt(caster, level)
   const { book, school } = caster.table
   const cap = perDay(caster, level).maxRank
   const first = level === 1
@@ -42,16 +90,65 @@ export function wantedAt(caster, level) {
   return { cantrips: first ? book.start.cantrips : 0, spells: first ? book.start.spells + plain : book.perLevel, curriculum, cap }
 }
 
+/** An archetype's step: the dedication's cantrips, and for each slot rank gained its spells for the book, or one for the
+ * repertoire. When a repertoire gains spells of several ranks at once (`mixed`), none is learned heightened. */
+function archetypeAt(caster, level) {
+  if (level < caster.since) return { cantrips: 0, spells: 0, curriculum: 0, cap: 0 }
+  const now = perDay(caster, level)
+  const before = level > caster.since ? perDay(caster, level - 1) : { repertoire: {}, slots: {} }
+  const first = level === caster.since
+  if (caster.type === 'prepared') {
+    const gained = Object.keys(now.slots).filter((r) => !before.slots[r]).length
+    return { cantrips: first ? caster.table.book.cantrips : 0, spells: gained * caster.table.book.perRank, curriculum: 0, cap: now.maxRank }
+  }
+  const gained = Object.entries(now.repertoire).flatMap(([r, n]) => Array(Math.max(0, n - (before.repertoire[r] || 0))).fill(Number(r)))
+  const mixed = new Set(gained).size > 1
+  return { cantrips: first ? caster.table.cantrips : 0, spells: gained.length, curriculum: 0, cap: gained.length ? Math.max(...gained) : now.maxRank, ...(mixed && { mixed }) }
+}
+
 export const spellsSlotId = (key, level) => `spells:${key}:${level}`
 
-/** What the character added to a source outside level-up, or prepared: its record in choices.spellcasting. */
+/** What the character added to a source outside level-up, prepared or starred: its record in choices.spellcasting. */
 export const sourceOf = (character, key) => character.spellcasting.sources.find((s) => s.key === key) || null
+
+/** The levels' steps of a source up to a level, in order: [[slot id, stored]]. */
+export const stepsOf = (character, key, level) => Object.entries(character.slots)
+  .filter(([id, s]) => id.startsWith(`spells:${key}:`) && s.level <= level)
+  .sort((a, b) => a[1].level - b[1].level)
 
 /** Every spell a source knows at a level, as refs, each once: the levels' steps and what was added besides. */
 export function spellbookOf(character, key, level) {
-  const learned = Object.entries(character.slots)
-    .filter(([id, s]) => id.startsWith(`spells:${key}:`) && s.level <= level)
-    .sort((a, b) => a[1].level - b[1].level)
-    .flatMap(([, s]) => s.value)
+  const learned = stepsOf(character, key, level).flatMap(([, s]) => s.value)
   return [...new Map([...learned, ...(sourceOf(character, key)?.spellbook || [])].map((r) => [r.id, r])).values()]
+}
+
+/** The rank a ref of a repertoire is known at: 0 for a cantrip, else the rank it was learned at. */
+export const knownRank = (book, ref, fallback = 1) => {
+  const entry = book.get(ref.id)
+  const base = entry ? spellRank(entry) : fallback
+  return base === 0 ? 0 : ref.rank ?? base
+}
+
+/**
+ * A spontaneous caster's repertoire at a level, each spell once per rank it is known at: [{ id, name, rank, from, level? }].
+ * `from` is 'granted' (the bloodline), 'step' (with the level that learned it) or 'added'.
+ */
+export function repertoireOf(book, character, caster, level) {
+  const out = new Map()
+  const put = (ref, rank, from, at) => {
+    const key = `${ref.id}@${rank}`
+    if (!out.has(key)) out.set(key, { id: ref.id, name: ref.name, rank, from, ...(at && { level: at }) })
+  }
+  const cap = perDay(caster, level).maxRank
+  for (const [r, id] of Object.entries(caster.gifts || {})) {
+    const entry = book.get(id)
+    if (entry && Number(r) <= cap) put({ id, name: entry.name }, Number(r), 'granted')
+  }
+  for (const [, step] of stepsOf(character, caster.key, level)) {
+    for (const ref of step.value) put(ref, knownRank(book, ref, perDay(caster, step.level).maxRank), 'step', step.level)
+  }
+  const record = sourceOf(character, caster.key)
+  for (const ref of record?.cantrips || []) put(ref, 0, 'added')
+  for (const [r, refs] of Object.entries(record?.repertoire || {})) for (const ref of refs) put(ref, Number(r), 'added')
+  return [...out.values()]
 }

@@ -1,0 +1,479 @@
+[
+  {
+    "id": "action:devise-a-stratagem",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 pg. 103, Devise a Stratagem: \"You gain a +1 circumstance bonus to your next Intelligence-, Wisdom-, or Charisma-based skill check or Perception check involving the target\"",
+    "reason": "Foundry gives the skill stratagem as an effect, which isn't a rules entry.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "RollOption",
+            "option": "target:mark:devise-a-stratagem",
+            "toggleable": "totm"
+          },
+          {
+            "ability": "int",
+            "key": "FlatModifier",
+            "predicate": [
+              "class:investigator",
+              "target:mark:devise-a-stratagem",
+              {
+                "or": [
+                  "item:trait:agile",
+                  "item:trait:finesse",
+                  {
+                    "nor": [
+                      "item:melee",
+                      "item:thrown"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "selector": "strike-attack-roll",
+            "type": "ability"
+          }
+        ],
+        "to": [
+          {
+            "key": "RollOption",
+            "option": "target:mark:devise-a-stratagem",
+            "toggleable": "totm"
+          },
+          {
+            "ability": "int",
+            "key": "FlatModifier",
+            "predicate": [
+              "class:investigator",
+              "target:mark:devise-a-stratagem",
+              {
+                "or": [
+                  "item:trait:agile",
+                  "item:trait:finesse",
+                  {
+                    "nor": [
+                      "item:melee",
+                      "item:thrown"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "selector": "strike-attack-roll",
+            "type": "ability"
+          },
+          {
+            "key": "FlatModifier",
+            "type": "circumstance",
+            "value": 1,
+            "slug": "skill-stratagem",
+            "label": "Skill Stratagem (a lead’s bonus goes up by 1 instead)",
+            "selector": [
+              "perception",
+              "int-skill-check",
+              "wis-skill-check",
+              "cha-skill-check"
+            ],
+            "predicate": [
+              "target:mark:devise-a-stratagem"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:strategic-strike",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 Investigator class features, Strategic Strike: \"When making a Strike that adds your Intelligence modifier on your attack roll due to Devise a Stratagem, you deal an additional 1d6 precision damage\"",
+    "reason": "Foundry asks only for the substitution, which its roll knows the weapon of; the sheet asks the weapon.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "category": "precision",
+            "diceNumber": "floor((@actor.level+3)/4)",
+            "dieSize": "d6",
+            "key": "DamageDice",
+            "predicate": [
+              "check:substitution:devise-a-stratagem"
+            ],
+            "selector": "strike-damage"
+          }
+        ],
+        "to": [
+          {
+            "category": "precision",
+            "diceNumber": "floor((@actor.level+3)/4)",
+            "dieSize": "d6",
+            "key": "DamageDice",
+            "predicate": [
+              "check:substitution:devise-a-stratagem",
+              {
+                "or": [
+                  "item:trait:agile",
+                  "item:trait:finesse",
+                  {
+                    "nor": [
+                      "item:melee",
+                      "item:thrown"
+                    ]
+                  },
+                  {
+                    "and": [
+                      "feat:takedown-expert",
+                      "item:group:club",
+                      "item:hands-held:1"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "selector": "strike-damage"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:ongoing-strategy",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 Investigator class feats, Ongoing Strategy: \"so long as the weapon or unarmed attack you used is one that would have let you use your Intelligence modifier had you Devised a Stratagem\"",
+    "reason": "Foundry lets a thrown weapon without agile or finesse through.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "damageCategory": "precision",
+            "key": "FlatModifier",
+            "predicate": [
+              "class:investigator",
+              {
+                "not": "check:substitution:devise-a-stratagem"
+              },
+              {
+                "or": [
+                  "item:trait:agile",
+                  "item:trait:finesse",
+                  {
+                    "and": [
+                      "item:ranged",
+                      {
+                        "not": "item:thrown-melee"
+                      }
+                    ]
+                  },
+                  "item:base:sap",
+                  {
+                    "and": [
+                      "feat:takedown-expert",
+                      "item:group:club",
+                      "item:hands-held:1"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "selector": "strike-damage",
+            "value": "floor((@actor.level + 3)/4)"
+          }
+        ],
+        "to": [
+          {
+            "damageCategory": "precision",
+            "key": "FlatModifier",
+            "predicate": [
+              "class:investigator",
+              {
+                "not": "check:substitution:devise-a-stratagem"
+              },
+              {
+                "or": [
+                  "item:trait:agile",
+                  "item:trait:finesse",
+                  {
+                    "nor": [
+                      "item:melee",
+                      "item:thrown"
+                    ]
+                  },
+                  {
+                    "and": [
+                      "feat:takedown-expert",
+                      "item:group:club",
+                      "item:hands-held:1"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "selector": "strike-damage",
+            "value": "floor((@actor.level + 3)/4)"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:known-weaknesses",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 Investigator class feats, Known Weaknesses: \"If you choose an attack stratagem, this bonus applies to that attack roll too\"",
+    "reason": "Foundry gives the bonus as an effect, which isn't a rules entry.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "itemType": "action",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              "item:slug:devise-a-stratagem"
+            ],
+            "property": "description",
+            "value": [
+              {
+                "text": "{item|description}"
+              }
+            ]
+          }
+        ],
+        "to": [
+          {
+            "itemType": "action",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              "item:slug:devise-a-stratagem"
+            ],
+            "property": "description",
+            "value": [
+              {
+                "text": "{item|description}"
+              }
+            ]
+          },
+          {
+            "key": "FlatModifier",
+            "type": "circumstance",
+            "value": 1,
+            "slug": "known-weaknesses",
+            "label": "Known Weaknesses (after a critical Recall Knowledge)",
+            "selector": "strike-attack-roll",
+            "predicate": [
+              "target:mark:devise-a-stratagem"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:defensive-stratagem",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 Investigator class feats, Defensive Stratagem: \"You gain a +1 circumstance bonus to all your defenses against effects caused by the target\"",
+    "reason": "Foundry has no rule for it.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [],
+        "to": [
+          {
+            "key": "FlatModifier",
+            "type": "circumstance",
+            "value": 1,
+            "label": "Defensive Stratagem (against the target)",
+            "selector": [
+              "ac",
+              "saving-throw"
+            ],
+            "predicate": [
+              "origin:mark:devise-a-stratagem"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:flexible-studies",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 Investigator class feats, Flexible Studies: \"you can cram on a certain subject to become temporarily trained in one skill of your choice\"",
+    "reason": "The skill is picked at daily preparations and isn't a prerequisite: the sheet shows what training would add to each untrained skill.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "alwaysActive": true,
+            "key": "RollOption",
+            "option": "flexible-studies",
+            "phase": "beforeDerived",
+            "suboptions": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "toggleable": true
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.flexibleStudies}.rank",
+            "phase": "beforeDerived",
+            "priority": 60,
+            "value": 1
+          }
+        ],
+        "to": [
+          {
+            "key": "FlatModifier",
+            "type": "proficiency",
+            "value": "@actor.level + 2",
+            "label": "Flexible Studies",
+            "selector": "skill-check",
+            "predicate": [
+              "flexible-studies:studied",
+              "proficiency:untrained"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:underworld-investigator",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 Investigator class feats, Underworld Investigator: \"You become trained in Underworld Lore\"",
+    "reason": "Foundry doesn't train the Lore.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.underworld-lore",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:master-spotter-investigator",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 pg. 178, Investigator archetype, Master Spotter: \"Your proficiency rank in Perception increases to master\"",
+    "reason": "Foundry has no rule for it.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.perception.rank",
+            "value": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:deadly-casework",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens High Seas",
+    "source": "Pathfinder Lost Omens High Seas Deadly Casework: \"Your Skill Stratagem bonus increases by 1 when investigating details about your assassination target\"",
+    "reason": "Foundry has no rule for it.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [],
+        "to": [
+          {
+            "key": "AdjustModifier",
+            "mode": "add",
+            "value": 1,
+            "slug": "skill-stratagem",
+            "selectors": [
+              "perception",
+              "int-skill-check",
+              "wis-skill-check",
+              "cha-skill-check"
+            ],
+            "predicate": [
+              "target:assassination"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:investigator-dedication",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 pg. 178, Investigator Dedication: \"You become trained in Society and another skill of your choice. If you were already trained in Society, you instead become trained in an additional skill of your choice\"",
+    "reason": "Foundry has no choice of either skill.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.society.rank",
+            "value": 1
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "classFeature:on-the-case"
+          }
+        ],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.society.rank",
+            "value": 1
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "classFeature:on-the-case"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.proficiencies.classDCs.investigator.rank",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  }
+]

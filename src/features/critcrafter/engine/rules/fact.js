@@ -20,8 +20,6 @@ export const lookupFor = (actor, inst) => (path) => {
   if (path === 'item.level') return inst.entry.system.level?.value ?? inst.entry.system.level ?? inst.level
   if (path === 'item.timesTaken') return Math.max(1, actor.copies(inst.entry))
   if (path === 'item.flags.system.rulesSelections.rank') return inst.selected?.rank ?? null
-  // Runes aren't in the engine yet (#735).
-  if (/^armor\.system\.runes\./.test(path)) return 0
   // A rank or flag nothing has set is none, as in Foundry.
   return actor.lookup(path) ?? (/^actor\.(system\.proficiencies\..+\.rank|flags\.system\..+)$/.test(path) ? 0 : null)
 }
