@@ -64,7 +64,8 @@ export function conditionLines(applied, selectors, level) {
     const d = BY_ID[c.id]
     if (!d.fx || c.suppressedBy) continue
     for (const { situational: when, ...l } of d.fx(has, c.value ?? 0, level)) {
-      const tag = { cond: c.id, roots: [c.root, c.id] }
+      // `slug`: what an AdjustModifier names a condition's penalty by.
+      const tag = { cond: c.id, slug: c.id, roots: [c.root, c.id] }
       const label = l.label || conditionLabel(c) + (c.from ? ` (from ${c.from})` : '')
       if (when) situational.push({ ...l, label: `${conditionLabel(c)}: ${when}`, text: true, ...tag })
       else lines.push({ label, value: l.value, type: l.type, ...tag })

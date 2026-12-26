@@ -129,10 +129,9 @@ export default {
     const flag = flagOf(rule, entry)
     const ctx = injection(build, inst)
     // "elsewhere:skill:society:rank" is the rank without this entry: whether it was trained already.
-    const elsewhere = (term) => (term.startsWith('elsewhere:skill:') ? build.rankElsewhere(inst, term.split(':')[2]) : null)
     // "own:junction:skill" is an answer this entry has had already, not one of another copy's.
     const own = Object.entries(inst.selected).map(([k, v]) => `own:${k}:${v}`)
-    if (test(injectPredicate(rule.predicate, ctx), build.options.with(own, elsewhere)) !== true) return
+    if (test(injectPredicate(rule.predicate, ctx), build.options.with(own, build.elsewhere(inst))) !== true) return
     if (rule.rollOption) build.options.close(`${rule.rollOption}:`)
     const isGrant = (entry.system.rules || []).some((r) => r.key === 'GrantItem' && mentions(r.uuid, flag))
     let value

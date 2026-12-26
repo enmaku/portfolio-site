@@ -4,7 +4,6 @@ feat:advanced-arcana
 feat:advanced-blood-potency
 feat:advanced-breakthrough
 feat:advanced-death-dealing
-feat:advanced-defender
 feat:advanced-devotion
 feat:advanced-dogma
 feat:advanced-element-control

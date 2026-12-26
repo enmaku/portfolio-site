@@ -31,19 +31,22 @@ export function modifiersFor(actor, { selectors, options, numbers, lookup = () =
     if (answer === false) continue
     // A line that depends on the moment is worked out as in that moment: what an instinct makes of Rage, while raging.
     const then = answer === null ? [...options, ...[m.predicate || []].flat().filter((p) => typeof p === 'string')] : options
-    const its = adjustments.filter((a) => a.slug === m.slug).map((a) => ({ a, holds: applies(actor, a, then, numbers) }))
+    const tagged = (m.tags || []).map((t) => `modifier:tag:${t}`)
+    const its = adjustments.filter((a) => a.slug === m.slug).map((a) => ({ a, holds: applies(actor, a, [...then, ...tagged], numbers) }))
     /** The value with every adjustment that holds, and those of one `source` that might. */
     const worked = (source) => its.reduce((v, { a, holds }) => (holds === true || (holds === null && a.source === source) ? a.change(v) : v), given)
     const value = worked(null)
     const label = its.reduce((l, { a, holds }) => (holds === true && a.label) || l, m.label)
     const maybe = [...new Set(its.filter((x) => x.holds === null).map((x) => x.a.source))]
     if (!value && m.type !== 'ability' && !m.keepZero) continue
-    const line = { label, value, type: m.type, entry: m.entry, modifier: true, ...(m.note && m.note !== label ? { note: m.note } : {}) }
+    const line = { label, value, type: m.type, entry: m.entry, slug: m.slug, modifier: true, ...(m.note && m.note !== label ? { note: m.note } : {}) }
     const apart = m.category || (m.damageType && damageType && m.damageType !== damageType)
     const what = [m.category === 'persistent' && 'persistent', m.damageType, m.category === 'splash' && 'splash', m.critical && 'on a critical hit'].filter(Boolean).join(' ')
-    const depends = () => { for (const source of maybe) if (worked(source) !== value) out.situational.push({ ...line, label: source, value: worked(source) - value }) }
+    const depends = () => { for (const source of maybe) if (worked(source) !== value) out.situational.push({ ...line, label: source, value: worked(source) - value, dependsOn: its.find((x) => x.a.source === source).a.entry }) }
     if (answer === null || m.critical) {
-      out.situational.push({ ...line, label: [label, m.ability && m.type === 'ability' ? `(${ATTRIBUTE_LABEL[m.ability]} instead)` : what && `(${what})`].filter(Boolean).join(' ') })
+      // What the same entry takes away in that moment: a bonus that is "instead of" another line.
+      const replaces = answer === null ? adjustments.filter((a) => a.entry === m.entry && a.slug !== m.slug && applies(actor, a, options, numbers) !== true && applies(actor, a, then, numbers) === true) : []
+      out.situational.push({ ...line, ...(replaces.length ? { replaces } : {}), label: [label, m.ability && m.type === 'ability' ? `(${ATTRIBUTE_LABEL[m.ability]} instead)` : what && `(${what})`].filter(Boolean).join(' ') })
       depends()
       continue
     }
