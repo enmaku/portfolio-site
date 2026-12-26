@@ -135,9 +135,9 @@ test('Divine Access adds a deity\'s spells to the repertoire', async () => {
   assert.notEqual(s.view.choice(slot.id).options.find((o) => o.name === 'Abadar').status, 'ok') // no domain of the mystery
   choose(s, { [slot.id]: option.id })
   const added = () => Object.values(casting(s).repSize).reduce((a, b) => a + b, 0) - Object.values(before).reduce((a, b) => a + b, 0)
-  assert.equal(added(), 2) // the deity's rank 7 spell waits for its slot
+  assert.equal(added(), 3)
   s.apply({ type: 'setLevel', level: 13 })
-  assert.equal(added(), 2 + 4 + 1) // with the table's four new spells and the rank 7 one
+  assert.equal(added(), 3 + 4) // and the table's four new spells
 })
 
 test('Oracular Clarity and Providence give 10th-rank slots, Gifted Power one for granted spells', async () => {
