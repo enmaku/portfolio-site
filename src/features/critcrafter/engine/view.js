@@ -55,7 +55,7 @@ function withRuneResistances(facts, gear) {
 }
 
 export class View {
-  #sheet; #plan; #build; #pets; #items
+  #sheet; #plan; #build; #pets; #own; #items
   constructor(character, book) { this.character = character; this.book = book }
 
   /** @internal The actions read it; the interface and tests use the getters below. */
@@ -74,7 +74,7 @@ export class View {
     const { build, level, character } = this
     const actor = build.at(level)
     const { proficiencies } = actor.data.system
-    const stats = { ...statsOf(build, actor, character), ...this.petSheet.stats }
+    const stats = { ...this.#ownStats, ...this.petSheet.stats }
     const facts = factsOf(actor)
     const ranks = (group, names) => Object.fromEntries(names.map((k) => [k, group[k].rank]))
     return (this.#sheet = {
@@ -102,8 +102,10 @@ export class View {
       ...book.missingIn([c.spellcasting, c.inventory, c.pets])]
   }
 
+  get #ownStats() { return (this.#own ??= statsOf(this.build, this.build.at(this.level), this.character)) }
+
   /** @internal Pets and their numbers, which `sheet.stats` holds too. */
-  get petSheet() { return (this.#pets ??= petsOf(this.build, this.level)) }
+  get petSheet() { return (this.#pets ??= petsOf(this.build, this.level, () => this.#ownStats)) }
   /** The character's pets, with their choices and what their cards show: see pets/index.js. */
   get pets() { return this.petSheet.pets }
 

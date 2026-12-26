@@ -97,7 +97,7 @@ export function applyReport() {
   const e = engine.value.byKey
   const was = { ac: e.ac.value + 1, 'save:fortitude': e['save:fortitude'].value - 1 }
   // Copied from the viewer: the answers Pathbuilder doesn't record, here the skill of Whiskers' Skilled ability.
-  if (rep.value.pets && state.pets.familiar) setChoice('familiar', 'skilled', 'Stealth')
+  if (rep.value.pets && state.pets.familiar) setChoice('familiar', 'skill:0', 'Society')
   rep.value.was = was
   rep.value.level = state.level
   rep.value.blank = blanks()

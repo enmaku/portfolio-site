@@ -44,7 +44,7 @@ export const engine = computed(() => {
     }, null, pet || 'self')
   }
   const weapons = strikes({ add, byKey, sheet })
-  const pets = petRows({ add, byKey, mods, L })
+  const pets = petRows({ add, byKey, L })
 
   const skills = rows.filter((r) => r.key.startsWith('skill:'))
   const own = (s) => view.value.book.get(s.ref)

@@ -491,6 +491,9 @@
           "type": "object",
           "properties": {
             "specific": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/ref"}]},
+            "aquatic": {"type": "boolean", "description": "An aquatic pet: a swim Speed instead of a land Speed."},
+            "bonus": {"$ref": "#/$defs/ref", "description": "The ability a grant gives free where it offers a pick (a leshy's trait, a homunculus's Porter)."},
+            "grantedSkill": {"type": "string", "description": "The skill of a Skilled ability that a grant gives (Pipefox)."},
             "form": {"type": "string", "description": "Appearance only (Cat, Raven)."},
             "abilities": {
               "type": "array",

@@ -67,7 +67,8 @@ export function takeOffer(opt) {
 /** A rest, one undo entry: HP, temp HP, slots, focus, and what the rules say a rest does to conditions, all in one toast. */
 export function restAll(r) {
   const hp0 = curHp()
-  const pets = WHO.filter((w) => ownHp(w.id)).map((w) => ({ who: w.id, max: petMax(w.id), con: engine.value.pets.find((p) => p.id === w.id)?.mods?.Con ?? 0 }))
+  // A construct isn't healed by rest.
+  const pets = WHO.filter((w) => ownHp(w.id) && !engine.value.pets.find((p) => p.id === w.id)?.repairOnly).map((w) => ({ who: w.id, max: petMax(w.id), con: engine.value.pets.find((p) => p.id === w.id)?.mods?.Con ?? 0 }))
   const done = doRest(r.kind, { pets })
   state.offer = null
   offerFor('self', hp0)

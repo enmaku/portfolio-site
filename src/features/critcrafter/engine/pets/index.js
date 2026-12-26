@@ -7,14 +7,16 @@
 //   label       the kind in words
 //   refs        ids its choices use that aren't bundle entries
 //   grants(build)                      one per pet the rules give: { level, entry, home }
-//   card({ build, record, key, level }) { choices, sub, stats (defs for finish.js) | null, ...what the card shows }
-//   choose(block, choice, option, ctx)  the block with a choice made, `option` null to clear it
-// Familiars, constructs, followers, eidolons, swarms and hordes each add their module to KINDS.
+//   card({ build, record, key, level, grant, master }) { choices, sub, stats (defs for finish.js) | null, ...what the card shows };
+//                                      `master()` is the character's own stats, `label` overrides the kind's
+//   choose(block, choice, option, ctx)  the block with a choice made, `option` null to clear it, a list for a `multi` choice
+// Constructs, followers, eidolons, swarms and hordes each add their module to KINDS.
 import animalCompanion from './companion/index.js'
+import familiar from './familiar/index.js'
 import { finishStats } from './finish.js'
 import { damageText } from '../text/damage.js'
 
-export const KINDS = [animalCompanion]
+export const KINDS = [animalCompanion, familiar]
 const byKind = Object.fromEntries(KINDS.map((k) => [k.kind, k]))
 export const PET_REFS = new Set(KINDS.flatMap((k) => k.refs))
 
@@ -54,12 +56,12 @@ const statusOf = (c, level) => {
  *   each pet's `stats` maps a stat id to its stat key, and `stats` holds them all by key. A pet the character doesn't have yet
  *   at this level is `planned`: only its choices are there.
  */
-export function petsOf(build, level) {
+export function petsOf(build, level, master) {
   const pets = []
   const stats = {}
   for (const kind of KINDS) {
     for (const { key, record, grant, planned } of matched(kind, build, level)) {
-      const card = kind.card({ build, record, key, level })
+      const card = kind.card({ build, record, key, level, grant, master })
       const from = grant?.level ?? 1
       const choices = [{ key: 'name', level: from, label: 'Name', kind: 'name', value: record?.name || null }, ...card.choices]
         .map((c) => ({ pet: key, imported: !!record?.imported && !!c.value, ...c, status: statusOf(c, level) }))
@@ -75,7 +77,7 @@ export function petsOf(build, level) {
           speeds: card.speeds.map((x) => ({ type: x.type, stat: full(x.stat) })),
         }
       }
-      pets.push({ ...card, key, kind: kind.kind, label: kind.label, name: record?.name || '', grantedBy: record?.grantedBy || grant?.home || null, imported: !!record?.imported, planned, choices, attacks: [], speeds: [], ...more, stats: ids })
+      pets.push({ ...card, key, kind: kind.kind, label: card.label || kind.label, name: record?.name || '', grantedBy: record?.grantedBy || grant?.home || null, imported: !!record?.imported, planned, choices, attacks: [], speeds: [], ...more, stats: ids })
     }
   }
   return { pets, stats }
@@ -95,9 +97,13 @@ export function chooseFor(build, pet, choiceKey, value, level) {
     if (text) record.name = text
     else delete record.name
   } else {
-    const option = value === null ? null : choice.options.find((o) => o.id === value)
-    if (option === undefined) throw new Error(`${pet.key} ${choiceKey}: no option "${value}"`)
-    text = option?.name || ''
+    const find = (id) => {
+      const found = choice.options.find((o) => o.id === id)
+      if (!found) throw new Error(`${pet.key} ${choiceKey}: no option "${id}"`)
+      return found
+    }
+    const option = value === null ? null : Array.isArray(value) ? value.map(find) : find(value)
+    text = Array.isArray(option) ? option.map((o) => o.name).join(', ') : option?.name || ''
     Object.assign(record, kind.choose(record, choiceKey, option, { build, level }))
   }
   delete record.imported
