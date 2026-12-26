@@ -32,7 +32,7 @@ test('a kit arrives as what is in it, at the price of the kit', async () => {
   assert.equal(s.apply({ type: 'buyItem', item: 'equipment:adventurers-pack' }).label, "Bought Adventurer's Pack")
   assert.deepEqual([coins(s).gp, coins(s).sp], [0, 5])
   const [pack] = named(s, 'Backpack')
-  assert.deepEqual([named(s, "Adventurer's Pack").length, named(s, 'Torch')[0].qty, named(s, 'Rope')[0].in], [0, 5, pack.uid])
+  assert.deepEqual([named(s, "Adventurer's Pack").length, named(s, 'Torch')[0].qty, named(s, 'Chalk').map((g) => g.qty), named(s, 'Rope')[0].in], [0, 5, [10], pack.uid])
 })
 
 test('selling pays half the value and takes the item', async () => {
