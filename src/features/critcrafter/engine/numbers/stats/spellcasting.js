@@ -47,12 +47,14 @@ export default function spellcasting({ build, actor, level, attribute, proficien
   }
 
   function casters() { return castersOf(build, level).flatMap((caster) => {
+    // An archetype's feats raise the proficiency of its own spells only; a higher rank from elsewhere counts for them too.
+    const raised = (caster.rank || 0) > rank
     const day = perDay(caster, level)
     // A rank the table doesn't give can still be given by a custom modifier.
     const prefix = `spell-slots:${caster.key}:`
     const ranks = [...new Set([...Object.keys(day.slots), ...build.character.modifiers.filter((m) => m.stat.startsWith(prefix)).map((m) => m.stat.slice(prefix.length))].map(Number))].sort((a, b) => a - b)
     return [
-      ...casting({ key: caster.key, name: caster.name, tradition: caster.tradition, ability: caster.ability, rank, from }),
+      ...casting({ key: caster.key, name: caster.name, tradition: caster.tradition, ability: caster.ability, rank: raised ? caster.rank : rank, from: raised ? caster.rankFrom : from }),
       ...ranks.map((r) => ({
         key: `${prefix}${r}`, label: `${caster.name} rank ${r} slots`, selectors: [], min: 0,
         base: [

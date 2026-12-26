@@ -29,7 +29,6 @@ classFeature:staff-nexus
 classFeature:tempest-sun-mages
 classFeature:uzunjati
 feat:archwizards-might
-feat:basic-wizard-spellcasting
 feat:bonded-focus
 feat:call-wizardly-tools
 feat:clever-counterspell

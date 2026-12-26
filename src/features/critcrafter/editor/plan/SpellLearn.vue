@@ -35,12 +35,16 @@ function toggle(c) {
   emit('update:modelValue', on ? props.modelValue.filter((r) => r.id !== c.id) : [...props.modelValue, { id: c.id, name: c.name }])
 }
 const repertoire = computed(() => w.value.type === 'spontaneous')
+// A new source (a class at level 1, an archetype at its dedication) starts with cantrips.
+const starting = computed(() => w.value.cantrips > 0)
 const intro = computed(() => {
-  if (!repertoire.value) return `${level.value === 1 ? 'A new spellbook starts with cantrips and rank 1 spells.' : `This level adds spells to your spellbook, of rank ${w.value.cap} or lower.`} Prepare them on the Spells tab.`
-  return level.value === 1 ? 'A new repertoire starts with cantrips and rank 1 spells, besides those your bloodline grants.' : `This level adds rank ${w.value.cap} spells to your repertoire. A lower-rank spell is learned heightened to rank ${w.value.cap}.`
+  if (!repertoire.value) return `${starting.value ? `A new spellbook starts with cantrips${w.value.spells ? ' and rank 1 spells' : ''}.` : `This level adds spells to your spellbook, of rank ${w.value.cap} or lower.`} Prepare them on the Spells tab.`
+  if (starting.value && !w.value.spells) return 'A new repertoire starts with cantrips.'
+  if (w.value.mixed) return 'This level adds spells of several ranks to your repertoire, one for each new slot. Each is known at its own rank.'
+  return starting.value ? 'A new repertoire starts with cantrips and rank 1 spells, besides those your bloodline grants.' : `This level adds rank ${w.value.cap} spells to your repertoire. A lower-rank spell is learned heightened to rank ${w.value.cap}.`
 })
 const knownAt = (c) => (c.known === 'granted' ? 'from your bloodline' : c.known === 'added' ? `already in your ${repertoire.value ? 'repertoire' : 'spellbook'}` : `learned at level ${c.known}`)
-const caption = (c) => [c.curriculum ? 'curriculum' : '', repertoire.value && c.rank > 0 && c.rank < w.value.cap ? `heightened to rank ${w.value.cap}` : '',
+const caption = (c) => [c.curriculum ? 'curriculum' : '', repertoire.value && !w.value.mixed && c.rank > 0 && c.rank < w.value.cap ? `heightened to rank ${w.value.cap}` : '',
   c.entry.system.traits.rarity !== 'common' ? c.entry.system.traits.rarity : '', (c.entry.system.traits.traditions || []).join(', ')].filter(Boolean).join(' · ')
 const counts = computed(() => [['Cantrips', 'cantrips'], ['Spells', 'spells'], ['Curriculum spells', 'curriculum']].filter(([, k]) => w.value[k]))
 </script>

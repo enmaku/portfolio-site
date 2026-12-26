@@ -4,6 +4,7 @@
 // Expert and Master Spellcasting feats give). Player Core, "Focus Spells".
 import { applies } from '../numbers/actor.js'
 import { isCantrip } from './spells.js'
+import { fromDedication } from '../prerequisites/dedication.js'
 
 export const CANTRIP_RANK = (level) => Math.ceil(level / 2)
 
@@ -54,7 +55,8 @@ function proficiencyOf(actor, entries, as) {
   return { rank, rankFrom: from }
 }
 
-export function focusOf(actor, entries) {
+export function focusOf(actor, inPlay) {
+  const entries = inPlay.filter((e) => !fromDedication(e))
   const spells = new Map()
   const sources = {}
   for (const f of actor.facts) {
