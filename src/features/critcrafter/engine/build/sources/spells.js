@@ -1,6 +1,6 @@
 // The spells learned at each level, one step a level before its feats (casting/casters.js).
 import { PHASE } from '../levels.js'
-import { castersOf, wantedAt, spellsSlotId } from '../../casting/casters.js'
+import { castersOf, spellsSlotId } from '../../casting/casters.js'
 
 export default function spells(build) {
   const { level } = build

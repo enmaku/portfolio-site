@@ -28,7 +28,7 @@ export const fillsUp = (kind, { current, max }, con) => kind === 'extended' || c
  */
 export function doRest(kind, { pets = [], alongside }) {
   const used = JSON.stringify(sp.used)
-  const slots = Object.keys(sp.used).filter((k) => k !== 'focus' && sp.used[k])
+  const slots = [...Object.keys(sp.used).filter((k) => k !== 'focus' && sp.used[k]), ...(view.value?.casting || []).filter((c) => Object.keys(c.used).length)]
   const focus = sp.used.focus || 0
   const max = maxHp()
   const done = play(() => {

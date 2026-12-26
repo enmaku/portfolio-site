@@ -5,6 +5,7 @@
 // `pets`: [{ who, max, con }] for those with their own HP, which rest by the same rule with their own Constitution.
 // The result's `changes` says what happened to the character's HP and `pets` to each pet's: ['+6 HP', '4 temp HP cleared'].
 import { poolOf, withPool } from '../table.js'
+import { omit } from '../omit.js'
 
 export const REST_LABEL = { refocus: 'Refocus', '8h': '8 h rest', '24h': '24 h rest', extended: 'Extended rest' }
 const NIGHTS = { '8h': 1, '24h': 2, extended: Infinity }
@@ -24,6 +25,6 @@ export default function rest(character, { kind, max, maxAfter, pets = [] }, view
   const changes = heal(undefined, max ?? view.sheet.stats.hp.value, view.sheet.attributes.con.modifier, maxAfter)
   const healed = Object.fromEntries(pets.map((p) => [p.who, heal(p.who, p.max, p.con, p.maxAfter)]))
   // A night, or longer, gives every spell slot back.
-  if (kind !== 'refocus') table = { ...table, casting: Object.fromEntries(Object.entries(table.casting || {}).map(([key, { slots, ...rest }]) => [key, rest])) }
+  if (kind !== 'refocus') table = { ...table, casting: Object.fromEntries(Object.entries(table.casting || {}).map(([key, source]) => [key, omit(source, 'slots')])) }
   return { character: { ...character, table, marks: (character.marks || 0) + 1 }, label: REST_LABEL[kind], changes, pets: healed }
 }

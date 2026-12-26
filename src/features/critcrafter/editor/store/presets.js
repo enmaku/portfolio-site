@@ -45,7 +45,7 @@ function toyParts(preset) {
   const imported = preset === 'import'
   const inventory = starterInventory(preset)
   Object.assign(state, {
-    gear: inventory.items, money: inventory.money, abp: false, pets: petPreset(preset), ch: { ...learnedPreset(preset), details: {} },
+    gear: inventory.items, money: inventory.money, abp: false, pets: petPreset(preset), ch: { details: {} },
     variantsFromImport: imported ? ['freeArchetype', 'ancestryParagon'] : [], conds: { self: [], companion: [], eidolon: [], familiar: [] },
     picking: null, petChoice: null, inspect: null, offer: null,
   })
@@ -57,14 +57,6 @@ function toyParts(preset) {
 
 /** Name the open character (a first save asks for it). */
 export function renameCharacter(name) { if (view.value) apply({ type: 'setDetails', name }) }
-
-// Toy: the spells each sample learned, by level (toy/learned.js).
-function learnedPreset(preset) {
-  if (preset === 'new') return { learned: {}, extraBook: [] }
-  const learned = { 1: ['Shield', 'Electric Arc', 'Detect Magic', 'Prestidigitation', 'Telekinetic Projectile', 'Magic Missile', 'Grease', 'Sure Strike', 'Fear', 'Mage Armor'], 2: ['Feather', 'Burning Hands'], 3: ['Mirror Image', 'Invisibility'], 4: ['Web', 'Dispel Magic'] }
-  if (preset === 'import') learned[5] = ['Fireball', 'Haste']
-  return { learned, extraBook: ['Slow'] } // copied from a scroll, outside level-up (Learn a Spell)
-}
 
 // #663: the pets this toy character owns, by preset. Who grants each pet is fixed toy text (in the real editor: the feat or
 // class feature that grants it). The imported character's companion and familiar arrive marked imported.
