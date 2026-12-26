@@ -58,7 +58,7 @@ const slugOf = (entry) => entry.id.split(':')[1]
 
 function optionsFor(actor, book, entry) {
   const die = entry.system.damage?.die
-  return actor.options.with([...book.itemOptions(entry).set, ...favoredOptions(actor, entry), `item:id:${slugOf(entry)}`, ...(die ? [`item:damage:die:faces:${die.slice(1)}`] : []), ...(entry.system.damage?.damageType ? [`item:damage:type:${entry.system.damage.damageType}`] : [])],
+  return actor.options.with([...book.itemOptions(entry).set, ...favoredOptions(actor, entry), `item:id:${slugOf(entry)}`, ...(entry.givenBy ? [`item:id:${entry.givenBy}`] : []), ...(die ? [`item:damage:die:faces:${die.slice(1)}`] : []), ...(entry.system.damage?.damageType ? [`item:damage:type:${entry.system.damage.damageType}`] : [])],
     (t) => (t === 'item:level' || t === 'item:rank' ? entry.system.level?.value ?? 0 : null))
 }
 

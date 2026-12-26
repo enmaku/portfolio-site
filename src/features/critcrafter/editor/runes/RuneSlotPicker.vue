@@ -6,13 +6,14 @@
 // An upgrade costs the difference. Energy-resistant asks for its damage type.
 import { ref, computed } from 'vue'
 import { state } from '../store/index.js'
-import { money, ENERGY } from '../gear/gearData.js'
+import { money } from '../gear/gearData.js'
+import { ENERGY } from '../../engine/index.js'
 import { fullName, coinsCp } from '../gear/gear.js'
 import { kindOf, isSpecific } from './runeRules.js'
 import { usePickerKeys } from '../a11y/usePickerKeys.js'
 import { vRoving } from '../a11y/roving.js'
 import RuneTags from './RuneTags.vue'
-import { rs, find, choices, etch, transfer, runeName } from './runes.js'
+import { rs, find, choices, etch, transfer, targets, runeName } from './runes.js'
 const p = rs.pick
 const search = ref(null); const listEl = ref(null)
 usePickerKeys({ search, list: listEl })
@@ -31,8 +32,13 @@ const list = computed(() => all.value.filter((r) => (showBad.value || !r.why) &&
 const unaffordable = computed(() => how.value !== 'free' && !list.value.length && all.value.some((r) => r.struck.cost))
 const pick = computed(() => all.value.find((r) => r.value === staged.value))
 const value = computed(() => (pick.value?.energy ? (energy.value ? `${pick.value.name} (${energy.value})` : null) : staged.value))
-// Runes waiting in runestones: moving one out is free (the stone is destroyed).
+// Runes waiting in runestones: moving one out is free and destroys the stone, unless the rune in the slot goes back into it.
 const stones = computed(() => (p.idx != null ? [] : state.gear.filter((g) => g.kind === 'runestone' && g.stone?.k === k && g.stone.slot === p.slot)))
+function stoneNote(g) {
+  const plan = targets(g, p.slot, null).find((r) => r.uid === p.uid)
+  if (!plan?.back) return 'In a runestone you carry: moving it out is free, and the stone is destroyed.'
+  return `In a runestone you carry: swaps with ${plan.back}, which goes into the stone (${money(plan.cp)}).`
+}
 function fromStone(g) { transfer(g, p.slot, null, it.value); rs.pick = null }
 const specificWarn = p.slot === 'props' && isSpecific(it.value)
 function accept() {
@@ -56,7 +62,7 @@ function accept() {
       <q-list ref="listEl" v-roving role="group" aria-label="Runes" separator class="q-mt-sm" style="max-height:340px;overflow:auto">
         <q-item v-for="g in stones" :key="g.uid" clickable role="button" @click="fromStone(g)">
           <q-item-section avatar><span class="ep-rune text-deep-purple-3" aria-hidden="true">ᚱ</span></q-item-section>
-          <q-item-section><q-item-label>{{ runeName(k, p.slot, g.stone.value) }}</q-item-label><q-item-label caption>In a runestone you carry: moving it out is free, and the stone is destroyed.</q-item-label></q-item-section>
+          <q-item-section><q-item-label>{{ runeName(k, p.slot, g.stone.value) }}</q-item-label><q-item-label caption>{{ stoneNote(g) }}</q-item-label></q-item-section>
           <q-item-section side>free</q-item-section>
         </q-item>
         <q-item v-for="r in list" :key="r.value" :clickable="!r.current" :role="r.current ? 'note' : 'button'" :aria-pressed="r.current ? undefined : staged === r.value" :active="staged === r.value" active-class="bg-primary text-white" @click="!r.current && (staged = r.value, energy = null)" @dblclick="!r.current && (staged = r.value, !r.energy && accept())">

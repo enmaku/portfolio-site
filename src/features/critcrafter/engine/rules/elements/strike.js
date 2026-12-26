@@ -23,7 +23,9 @@ export default {
       // Null: the build can't say when it is there (while raging, while transformed).
       situational: holds === null,
       entry: {
-        id: `equipment:${slug}`, name, category: 'equipment', foundry: { type: 'weapon' },
+        id: `equipment:${slug}`, name, category: 'equipment',
+        foundry: { type: 'weapon' },
+        givenBy: inst.entry.id.split(':')[1], // Foundry names such an attack by its giver ("item:id:…")
         system: {
           category: rule.category || 'unarmed', group: rule.group, baseItem: rule.baseType ?? null, level: { value: 0 }, range: rule.range?.increment ?? null,
           damage: { dice: base.dice || 0, die: base.die, damageType: base.damageType }, traits: { value: rule.traits || [] },

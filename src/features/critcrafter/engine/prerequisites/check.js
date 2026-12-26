@@ -10,11 +10,14 @@ const NONE = []
 const textsOf = (entry) => entry.system.prerequisites?.value || NONE
 export const predicatesOf = (book, entry) => textsOf(entry).map((p) => prerequisiteOf(book, p.value).predicate)
 
+// Daily picks can't meet a permanent pick's prerequisites, and a later one can't meet an earlier one's (Player Core, "Improved Flexibility").
+const tooLate = (build, slot) => build.slots.filter((s) => s.daily && s.id !== slot.id && !(s.daily < slot.daily)).map((s) => s.id)
+
 /** @returns {{ code?: string, ok: true|false|null, text: string, why: string }[]} */
 export function checkPrerequisites(build, entry, slot) {
   const texts = textsOf(entry)
   if (!texts.length) return NONE
-  const standing = standingAt(build, slot.level, [slot.id])
+  const standing = standingAt(build, slot.level, [slot.id, ...tooLate(build, slot)])
   return texts.map(({ value: text }, i) => {
     const { predicate } = prerequisiteOf(build.book, text)
     const ok = test(predicate, standing)
@@ -27,7 +30,8 @@ export function checkPrerequisites(build, entry, slot) {
 
 /** Would a prerequisite that holds now stop holding without these slots' picks? */
 export function leansOn(build, entry, slot, slots) {
-  const [now, then] = [standingAt(build, slot.level, [slot.id]), standingAt(build, slot.level, [slot.id, ...slots])]
+  const own = [slot.id, ...tooLate(build, slot)]
+  const [now, then] = [standingAt(build, slot.level, own), standingAt(build, slot.level, [...own, ...slots])]
   return predicatesOf(build.book, entry).some((p) => test(p, now) === true && test(p, then) !== true)
 }
 
