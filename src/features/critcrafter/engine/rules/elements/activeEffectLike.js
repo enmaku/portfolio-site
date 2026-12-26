@@ -16,24 +16,27 @@ const MODES = {
   remove: (now, v) => (Array.isArray(now) ? now.filter((x) => x !== v) : now),
 }
 
-/** Formulas inside a value (an object's fields too) worked out. */
-function resolve(value, actor) {
-  if (typeof value === 'string' && isFormula(value)) return evaluate(value, actor.lookup) ?? undefined
-  if (value && typeof value === 'object' && !Array.isArray(value)) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, resolve(v, actor)]))
+const ANSWER = 'item.flags.system.rulesSelections.'
+/** Formulas inside a value (an object's fields too) worked out. They may name the entry's own answers ("@item.flags.system.rulesSelections.rank"). */
+function resolve(value, actor, inst) {
+  if (typeof value === 'string' && isFormula(value)) return evaluate(value, (path) => (path.startsWith(ANSWER) ? getPath(inst.selected, path.slice(ANSWER.length)) : actor.lookup(path))) ?? undefined
+  if (value && typeof value === 'object' && !Array.isArray(value)) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, resolve(v, actor, inst)]))
   return value
 }
 
 export default {
   priority: (rule) => rule.priority ?? PRIORITY[rule.mode] ?? 50,
   apply({ actor, rule, inst, injection }) {
-    const path = inject(rule.path, injection)
-    const value = resolve(inject(rule.value, injection), actor)
+    let path = inject(rule.path, injection)
+    const value = resolve(inject(rule.value, injection), actor, inst)
     if (!path || value === undefined || !MODES[rule.mode]) return
     if (test(injectPredicate(rule.predicate, injection), actor.options) !== true) return
+    // A skill named without its field means its rank (Officer's Education).
+    if (typeof value === 'number' && /^system\.skills\.[^.]+$/.test(path)) path += '.rank'
     const before = getPath(actor.data, path)
     const next = MODES[rule.mode](before, value)
     setPath(actor.data, path, next)
     // A path the entry spells out is a fixed training; one it asks the player for isn't.
-    actor.noteRank(path, next, before, { inst, fixed: path === rule.path || ['ancestry', 'heritage', 'background', 'class'].includes(inst.entry.category) })
+    actor.noteRank(path, next, before, { inst, fixed: !rule.path.includes('{') || ['ancestry', 'heritage', 'background', 'class'].includes(inst.entry.category) })
   },
 }
