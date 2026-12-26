@@ -1,6 +1,6 @@
 // Player Core's conditions ("Conditions" appendix), checked against the rules bundle's `condition:*` entries (Foundry pf2e, ORC, titled
 // Pathfinder Player Core), whose text the screens show; conditions.test.js holds the two together. Left out: Broken, which only objects
-// have, and Cursebound, which is Player Core 2's.
+// have. Cursebound is Player Core 2's.
 // `fx(has, value, level)` returns the lines the condition puts on a number: `has(...selectors)` asks what the number is known by.
 // A line with `situational` is listed and never summed. `text` stands in where the bundle has none.
 
@@ -21,6 +21,8 @@ export const CONDITIONS = [
   { id: 'concealed', name: 'Concealed' },
   { id: 'confused', name: 'Confused', implies: ['off-guard'] },
   { id: 'controlled', name: 'Controlled' },
+  // Player Core 2. What it does is the oracle's curse: see curse.js. Its most is 2, 3 or 4 by the character's features.
+  { id: 'cursebound', name: 'Cursebound', valued: true, max: 4, oracle: true },
   { id: 'dazzled', name: 'Dazzled' },
   { id: 'deafened', name: 'Deafened', fx: (has) => {
     if (has('initiative')) return [status(-2)]

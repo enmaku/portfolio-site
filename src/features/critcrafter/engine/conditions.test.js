@@ -23,8 +23,8 @@ const hp = (s) => { const { current, max } = s.view.hp(); return [current, max] 
 test('every Player Core condition is there, and its data agrees with the rules bundle', async () => {
   const { entries } = await loadBundleFromDisk()
   const bundled = Object.values(entries).filter((e) => e.id.startsWith('condition:'))
-  // Broken is for objects only; cursebound is Player Core 2's.
-  const expected = bundled.map((e) => e.id.slice(10)).filter((id) => !['broken', 'cursebound'].includes(id)).sort()
+  // Broken is for objects only.
+  const expected = bundled.map((e) => e.id.slice(10)).filter((id) => id !== 'broken').sort()
   assert.deepEqual(CONDITIONS.map((c) => c.entry.slice(10)).sort(), expected)
   for (const e of bundled.filter((x) => BY_CONDITION[x.id.slice(10)])) {
     const c = BY_CONDITION[e.id.slice(10)]

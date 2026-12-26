@@ -4,7 +4,7 @@
   "license": "ORC",
   "remaster": true,
   "title": "Pathfinder Player Core",
-  "source": "Archetypes, Spellcasting Archetypes, from pg. 215: Basic, Expert and Master Spellcasting Benefits; Wizard Dedication, Basic, Expert and Master Wizard Spellcasting and Arcane Breadth; Cleric Dedication, Basic, Expert and Master Cleric Spellcasting and Divine Breadth; Bard Dedication, Basic, Expert and Master Bard Spellcasting and Occult Breadth; Pathfinder Player Core 2: Sorcerer Dedication, Basic, Expert and Master Sorcerer Spellcasting and Bloodline Breadth",
+  "source": "Archetypes, Spellcasting Archetypes, from pg. 215: Basic, Expert and Master Spellcasting Benefits; Wizard Dedication, Basic, Expert and Master Wizard Spellcasting and Arcane Breadth; Cleric Dedication, Basic, Expert and Master Cleric Spellcasting and Divine Breadth; Bard Dedication, Basic, Expert and Master Bard Spellcasting and Occult Breadth; Pathfinder Player Core 2: Sorcerer Dedication, Basic, Expert and Master Sorcerer Spellcasting and Bloodline Breadth; Oracle Dedication, Basic, Expert and Master Oracle Spellcasting and Mysterious Breadth",
   "casting": "archetype",
   "rows": [
     { "benefit": "basic", "rank": 1, "slots": { "1": 1, "2": 6, "3": 8 }, "signatureAt": 6 },
@@ -24,6 +24,7 @@
       "cantrips": 2,
       "book": { "cantrips": 4, "perRank": 2 }
     },
+    { "slug": "oracle", "dedication": "feat:oracle-dedication", "benefits": { "basic": "feat:basic-oracle-spellcasting", "expert": "feat:expert-oracle-spellcasting", "master": "feat:master-oracle-spellcasting" }, "breadth": "feat:mysterious-breadth", "casting": "spontaneous", "tradition": "divine", "ability": "cha", "cantrips": 2, "bloodline": "oracle-mystery" },
     {
       "slug": "sorcerer",
       "dedication": "feat:sorcerer-dedication",

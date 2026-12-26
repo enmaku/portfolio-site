@@ -15,7 +15,7 @@ export function condText(id) {
 
 /** One-line summary of what a condition changes, for picker previews. */
 export const SUMMARY = {
-  clumsy: 'Dex checks and DCs, AC, Reflex, ranged attacks', drained: 'Con checks (Fortitude), max HP', enfeebled: 'Str checks, melee attacks and damage, Athletics',
+  cursebound: 'What your oracular curse does',   clumsy: 'Dex checks and DCs, AC, Reflex, ranged attacks', drained: 'Con checks (Fortitude), max HP', enfeebled: 'Str checks, melee attacks and damage, Athletics',
   frightened: 'All checks and DCs', sickened: 'All checks and DCs', stupefied: 'Int, Wis, Cha checks and DCs, Will, spells',
   'off-guard': '−2 AC', prone: 'Off-guard, −2 attacks', fatigued: '−1 AC and saves', fascinated: '−2 Perception and skills', blinded: '−4 Perception',
   deafened: '−2 initiative', unconscious: '−4 AC, Perception, Reflex; blinded, off-guard', encumbered: 'Clumsy 1, −10 ft Speed',

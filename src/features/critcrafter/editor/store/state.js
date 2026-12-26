@@ -19,6 +19,7 @@ export const state = reactive({
   // Toy build data: automatic bonus progression. conds: conditions per creature.
   gear: [], money: { pp: 0, gp: 0, sp: 0, cp: 0 }, abp: false, pets: {},
   conds: { self: [], companion: [], eidolon: [], familiar: [] },
+  curseboundMax: 0, // 0: no oracular curse
   // What is open on screen: a slot's picker, a pet's choice, a stat's breakdown, a stat's modifier dialog, and so on.
   picking: null, petChoice: null, inspect: null, reading: null, editing: null, hpDialog: false, hpWho: 'self', hpVia: null, condPicker: null, condHover: null, settingsOpen: false,
   offer: null, // the 0 HP offer

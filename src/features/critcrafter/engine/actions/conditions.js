@@ -6,10 +6,12 @@ import { poolOf, withPool } from '../table.js'
 
 export default function conditions(character, { who = 'self', list, label }, view) {
   const now = view.conditions(who)
-  // A creature takes no condition it is immune to (a construct companion).
+  // A creature takes no condition it is immune to (a construct companion). What a curse brings is worked out, never stored,
+  // and Cursebound goes no higher than the character's curse does.
   const pet = who === 'self' ? null : view.pets.find((p) => p.key === who)
   const immune = pet?.immune
-  const kept = list.filter((c) => !c.auto && !immuneTo(immune, c))
+  const most = view.curseboundMax || 4
+  const kept = list.filter((c) => !c.auto && !immuneTo(immune, c)).map((c) => (c.id === 'cursebound' ? { id: c.id, value: Math.min(c.value, most) } : c))
   let table = { ...character.table, conditions: { ...character.table.conditions, [who]: kept } }
   // Encumbered from Bulk isn't stored. Taking it away by hand is.
   if (who === 'self') {

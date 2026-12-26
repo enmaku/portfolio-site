@@ -12,7 +12,7 @@
 //     since, rank, rankFrom, also        archetype: the dedication's level, the proficiency its feats give and from which,
 //                                       and the bloodline's spells, which are open to it though off the list
 // `key` names the source everywhere: choices.spellcasting.sources, stat keys, table state and its plan steps.
-import { curriculumOf, spellRank } from './spells.js'
+import { curriculumOf, spellRank, isCantrip } from './spells.js'
 import { bloodlineOf } from './bloodline.js'
 import { archetypeCasters } from './archetype.js'
 import { deityOf } from '../deities.js'
@@ -34,7 +34,7 @@ export function castersOf(build, level = build.level) {
       // Another bloodline a feat brings (Crossblooded Evolution) gives its blood magic only.
       const own = inPlay.find((e) => e.entry.system.traits?.otherTags?.includes(table.bloodline) && e.parent?.entry.category !== 'feat')
       const { tradition, gifts } = own ? bloodlineOf(build.book, own.entry, own.selected) : { tradition: null, gifts: {} }
-      Object.assign(caster, { bloodline: own?.entry || null, tradition, gifts })
+      Object.assign(caster, { bloodline: own?.entry || null, tradition: tradition ?? table.tradition ?? null, gifts })
     }
     if (table.muses) {
       // The muse's spell; a muse taken by another feat or a dedication gives none.
@@ -51,6 +51,8 @@ export function castersOf(build, level = build.level) {
     if (table.deity) Object.assign(caster, deitySpells(build, level))
     if (table.font) caster.font = fontOf(table.font, inPlay, level)
     if (table.extra && find(table.extra.feat)) caster.extra = table.extra
+    // Spells known on top of the table's counts (`gifts.extra`, the oracle's): the mystery's, and Divine Access's.
+    if (table.gifts?.extra) Object.assign(caster, grantedOnTop(build, find, caster, table))
     // What feats add to the source.
     caster.extras = (table.extras || []).filter((x) => find(x.feat)).map((x) => ({ ...x, name: find(x.feat).entry.name }))
     const second = caster.extras.find((x) => x.kind === 'crossblooded')
@@ -58,6 +60,9 @@ export function castersOf(build, level = build.level) {
       const other = inPlay.find((e) => e.entry.system.traits?.otherTags?.includes(table.bloodline) && e.parent?.entry.id === second.from)
       second.gifts = other ? bloodlineOf(build.book, other.entry, other.selected).gifts : {}
     }
+    // Gifted Power's extra slot takes only what the source was given.
+    const given_ = [...Object.values(caster.gifts || {}), ...(caster.onTop || []).map((x) => x.id)]
+    caster.extras = caster.extras.map((x) => (x.spells === 'granted' ? { ...x, spells: given_.filter((id) => (spellRank(build.book.get(id) || { system: { level: {} } }) || 0) > 0 && !isCantrip(build.book.get(id))) } : x))
     out.push(caster)
   }
   const archetypes = archetypeCasters(build, level).map((c) => Object.assign(c, extrasOf(build, c, c.table, find, level)))
@@ -113,6 +118,19 @@ function extrasOf(build, caster, table, find, level) {
 
 export const pickSlotId = (pick, key) => `${pick.id}:${key}`
 
+/**
+ * { onTop: [{ rank, id }], also: [ids] }. A deity grants three spells; of one that grants more, the player takes three, so
+ * they are only opened.
+ */
+function grantedOnTop(build, find, caster, { access }) {
+  const onTop = Object.entries(caster.gifts || {}).map(([rank, id]) => ({ rank: Number(rank), id }))
+  const chosen = access && find(access.from)?.selected?.[access.flag]
+  const deity = chosen && build.book.get(`deity:${chosen}`)
+  const spells = (deity?.system.deity.spells || []).map(({ rank, id }) => ({ rank, id }))
+  if (spells.length > (access?.count ?? 0)) return { onTop, also: spells.map((s) => s.id) }
+  return { onTop: [...onTop, ...spells] }
+}
+
 /** The casters of the player's own: no table but the slots set on them, no steps, and trained at least. */
 function customCasters(build) {
   return build.character.spellcasting.sources.filter((s) => s.kind === 'custom' && (s.type === 'prepared' || s.type === 'spontaneous')).map((s) => {
@@ -137,6 +155,12 @@ export function perDay(caster, level) {
   const { extra, font } = caster
   if (extra && slots[extra.rank]) slots[extra.rank] += extra.slots
   for (const [rank, n] of Object.entries(caster.more?.slots || {})) slots[rank] = (slots[rank] || 0) + n
+  const repertoire = byRank(row.repertoire)
+  let cantripsOnTop = 0
+  for (const { rank } of caster.onTop || []) {
+    if (!rank) cantripsOnTop += 1
+    else if (slots[rank]) repertoire[rank] = (repertoire[rank] || 0) + 1
+  }
   // Slots a feat adds to a rank the table has (Bloodline Perfection).
   const more = Object.fromEntries((caster.extras || []).filter((x) => x.kind === 'slots' && slots[x.rank]).map((x) => [x.rank, { count: x.count, name: x.name }]))
   for (const [rank, { count }] of Object.entries(more)) slots[rank] += count
@@ -144,7 +168,7 @@ export function perDay(caster, level) {
   // The restricted slots on top of the table's: one a rank from a curriculum, or the divine font's at the highest rank.
   const top = font && Math.min(row.slots.length, font.maxRank)
   return {
-    cantrips: row.cantrips + (rule ? rule.cantrips : 0) + (caster.more?.cantrips || 0), slots, more, repertoire: byRank(row.repertoire),
+    cantrips: row.cantrips + cantripsOnTop + (rule ? rule.cantrips : 0) + (caster.more?.cantrips || 0), slots, more, repertoire,
     curriculum: rule ? Object.fromEntries(Object.keys(slots).filter((r) => Number(r) <= rule.maxRank).map((r) => [r, rule.slots])) : font ? { [top]: font.count } : {},
     maxRank: row.slots.length,
   }
@@ -155,6 +179,12 @@ export function perDay(caster, level) {
 function repertoireAt(source, level) {
   // Cantrips that feats add (Cantrip Expansion) aren't a level's: they are added in the Spells tab.
   const caster = { ...source, more: { ...source.more, cantrips: 0 } }
+  // Where what is granted comes on top, the table's own counts are the player's choices.
+  if (caster.table.gifts?.extra) {
+    const [now, before] = [caster.table.rows[level - 1], caster.table.rows[level - 2]]
+    const sum = (row) => (row?.repertoire || []).reduce((a, b) => a + b, 0)
+    return { cantrips: now.cantrips - (before?.cantrips || 0), spells: sum(now) - sum(before), curriculum: 0, cap: now.slots.length }
+  }
   const now = perDay(caster, level)
   const before = level > 1 ? perDay(caster, level - 1) : { cantrips: 0, repertoire: {}, maxRank: 0 }
   const { maxRank, cantrips: gifted = 1 } = caster.table.gifts
@@ -233,6 +263,10 @@ export function repertoireOf(book, character, caster, level) {
   for (const [r, id] of Object.entries(caster.gifts || {})) {
     const entry = book.get(id)
     if (entry && Number(r) <= cap) put({ id, name: entry.name }, Number(r), 'granted')
+  }
+  for (const { rank, id } of caster.onTop || []) {
+    const entry = book.get(id)
+    if (entry && rank <= cap) put({ id, name: entry.name }, rank, 'granted')
   }
   for (const [, step] of stepsOf(character, caster.key, level)) {
     for (const ref of step.value) put(ref, knownRank(book, ref, perDay(caster, step.level).maxRank), 'step', step.level)

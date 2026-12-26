@@ -12,6 +12,7 @@ import { equippedShield, wornArmor } from '../gear/inventory.js'
 import { applyApex, itemChoices, itemInstances, itemOptions } from '../gear/itemRules.js'
 import { originFacts } from './origins.js'
 import { abpAt } from '../abp.js'
+import { curseboundOf, curseOptions } from '../conditions/curse.js'
 
 const rank = (n = 0) => ({ rank: n })
 export const ATTACKS = ['unarmed', 'simple', 'martial', 'advanced']
@@ -74,6 +75,11 @@ class Actor {
       const skill = term.match(/^skill:(.+):rank$/)
       return skill ? this.skills[skill[1]] || 0 : null
     }, [...build.options.known, ...worn.known])
+    // Cursebound is the one condition the curse's own rule elements ask about.
+    const cursed = curseOptions(curseboundOf(build.character))
+    this.options = this.options.with([...cursed.set], (t) => cursed.lookup(t))
+    this.options.close('self:condition:cursebound')
+    s.conditions = { cursebound: { value: curseboundOf(build.character) } }
   }
   get skills() { return Object.fromEntries(Object.entries(this.data.system.skills).map(([k, v]) => [k, v?.rank || 0])) }
   /** Remember what gave a rank, and which skills an origin trains by itself. */

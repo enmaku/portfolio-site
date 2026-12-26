@@ -27,14 +27,18 @@ const match = (c) => (showBad.value || !isImmune(c)) && (!parsed.value.text || c
 const groups = computed(() => {
   // Name matches first, then matches on the summary only.
   const named = (c) => c.name.toLowerCase().includes(parsed.value.text)
-  const all = [...CONDITIONS].sort((a, b) => (parsed.value.text ? named(b) - named(a) : 0) || a.name.localeCompare(b.name)).filter(match)
+  // Cursebound is only an oracle's ("pickers hide ineligible": no other creature can have it).
+  const can = (c) => !c.oracle || (who.value === 'self' && state.curseboundMax > 0)
+  const all = CONDITIONS.filter(can).sort((a, b) => (parsed.value.text ? named(b) - named(a) : 0) || a.name.localeCompare(b.name)).filter(match)
   const byName = (a, b) => a.name.localeCompare(b.name)
   return parsed.value.text ? [{ label: 'Matches', items: all }] : [{ label: 'Common', items: COMMON.filter(match).sort(byName) }, { label: 'All conditions', items: all }]
 })
 const first = computed(() => groups.value[0]?.items[0] || null)
 watch(first, (f) => { if (parsed.value.text) pick.value = f?.id || null })
 watch(() => parsed.value.n, (n) => { if (n) value.value = n })
+const maxOf = (c) => (c.oracle ? state.curseboundMax : c.max || 9)
 const d = computed(() => (pick.value ? BY_ID[pick.value] : null))
+watch([value, d], () => { if (d.value?.oracle) value.value = Math.min(value.value, maxOf(d.value)) })
 const current = (id) => state.conds[who.value].find((c) => c.id === id)
 watch(pick, (id) => { const c = id && current(id); value.value = parsed.value.n || (c?.value ? c.value : 1) })
 const detail = computed(() => `${dmg.value} ${dtype.value}`)
@@ -76,7 +80,7 @@ watch(() => state.condPicker, (o, prev) => { if (o && !prev) { q.value = ''; pic
             <div class="text-h6">{{ d.name }}</div>
             <div v-if="d.valued" class="row items-center q-gutter-sm q-my-sm">
               <span class="text-grey-5">Value</span>
-              <q-btn-group unelevated><q-btn class="cc-step" icon="remove" aria-label="Lower the value" :disable="value <= 1" @click="value--" /><div class="cc-step row flex-center text-weight-medium" style="min-width:56px" aria-live="polite">{{ value }}</div><q-btn class="cc-step" icon="add" aria-label="Raise the value" :disable="value >= (d.max || 9)" @click="value++" /></q-btn-group>
+              <q-btn-group unelevated><q-btn class="cc-step" icon="remove" aria-label="Lower the value" :disable="value <= 1" @click="value--" /><div class="cc-step row flex-center text-weight-medium" style="min-width:56px" aria-live="polite">{{ value }}</div><q-btn class="cc-step" icon="add" aria-label="Raise the value" :disable="value >= maxOf(d)" @click="value++" /></q-btn-group>
               <span v-if="current(d.id)" class="text-caption text-grey-5">now {{ current(d.id).value }}: applying replaces it</span>
             </div>
             <div v-if="d.detail" class="row q-gutter-sm q-my-sm"><q-input v-model="dmg" dense outlined label="Damage" style="width:110px" /><q-select v-model="dtype" dense outlined :options="DTYPES" label="Type" style="width:160px" /></div>

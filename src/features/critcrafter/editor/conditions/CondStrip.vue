@@ -31,7 +31,7 @@ const list = computed(() => shown(props.who))
           </q-card>
         </q-menu>
       </button>
-      <button v-if="BY_ID[s.c.id].valued" type="button" data-play class="ep-pill__step" :disabled="s.c.value >= BY_ID[s.c.id].max" :aria-label="`Raise ${s.label}`" @click="stepCond(who, s.c, 1)">+</button>
+      <button v-if="BY_ID[s.c.id].valued" type="button" data-play class="ep-pill__step" :disabled="s.c.value >= (BY_ID[s.c.id].oracle ? state.curseboundMax : BY_ID[s.c.id].max)" :aria-label="`Raise ${s.label}`" @click="stepCond(who, s.c, 1)">+</button>
     </div>
     <q-btn v-if="add" data-playonly flat dense round size="sm" icon="add" aria-label="Add condition" @click="state.condPicker = { who }"><q-tooltip>Add condition</q-tooltip></q-btn>
   </div>

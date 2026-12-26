@@ -1,4 +1,4 @@
-// What a sorcerer's bloodline entry says of its magic: the tradition and the spells it adds by itself ("Sorcerous Gifts", or
+// What a sorcerer's bloodline or an oracle's mystery says of its magic: the tradition and the spells it adds by itself ("Sorcerous Gifts", or
 // "Granted Spells" in the older books). The packs give both only in the entry's text: one line of links by rank, and a list
 // for an entry's own choice (the element, the genie, the dragon's tradition).
 const parsed = new WeakMap()
@@ -17,7 +17,7 @@ function read(book, entry) {
   const text = entry.description || ''
   const byName = new Map(book.list('spell').map((s) => [s.name, s.id]))
   const ids = (lines) => Object.fromEntries(Object.entries(byRank(lines)).map(([r, n]) => [r, byName.get(n)]).filter(([, id]) => id))
-  const paragraph = text.match(/<strong>(?:Sorcerous Gifts|Granted Spells)<\/strong>.*?<\/p>/s)?.[0] || ''
+  const paragraph = text.match(/<strong>(?:Sorcerous Gifts|Granted Spells)<\/strong>(?:\s*<\/p>\s*<ul>.*?<\/ul>|.*?<\/p>)/s)?.[0] || ''
   const variants = {}
   for (const [, item] of text.matchAll(/<li>(.*?)<\/li>/gs)) {
     const name = item.match(/<strong>([A-Za-z]+)/)?.[1].toLowerCase()

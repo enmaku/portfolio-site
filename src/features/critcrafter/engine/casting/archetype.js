@@ -34,7 +34,7 @@ export function archetypeCasters(build, level) {
       const own = inPlay.find((e) => e.parent === given && e.entry.system.traits?.otherTags?.includes(archetype.bloodline))
       const { tradition, gifts } = own ? bloodlineOf(build.book, own.entry, own.selected) : { tradition: null, gifts: {} }
       // The bloodline's spells are not added by themselves here: they are open to be chosen.
-      Object.assign(caster, { bloodline: own?.entry || null, tradition, gifts: {}, also: Object.values(gifts) })
+      Object.assign(caster, { bloodline: own?.entry || null, tradition: tradition ?? archetype.tradition ?? null, gifts: {}, also: Object.values(gifts) })
     }
     if (caster.type === 'prepared' && !archetype.book) caster.fromList = true
     // The deity's spells can be prepared once there are slots of the archetype's to hold them (Basic Cleric Spellcasting).

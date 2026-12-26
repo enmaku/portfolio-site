@@ -24,6 +24,7 @@ import { armorInUse, shieldInUse } from '../../gear/armor.js'
 import { runesOn } from '../../gear/runes.js'
 import { shareRunes } from '../../gear/sharedRunes.js'
 import { conditionLines } from '../../conditions/index.js'
+import { withCurse } from '../../conditions/curse.js'
 
 const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, blasts, bulk, spellcasting]
 
@@ -68,7 +69,7 @@ export function statsOf(build, actor, character) {
     proficiency: (rank, from) => proficiency(rank, actor.level, character.variants, from),
   }
   const { out } = ctx
-  const applied = [...(character.table.conditions?.self || [])]
+  const applied = withCurse(character.table.conditions?.self || [], build.inPlay(actor.level))
   const add = (group) => { for (const def of [group(ctx)].flat()) if (def) out[def.key] = finish(def, actor, character, applied) }
   // Bulk first: over the limit, the character is encumbered, and that changes other numbers (see View.conditions).
   add(bulk)
@@ -84,9 +85,9 @@ function finish({ base, selectors, options = [], numbers = () => null, lookup, m
     numbers: (t) => (t === 'skill:rank' ? def.rank ?? null : numbers(t)),
   })
   const conditions = conditionLines(applied, selectors, actor.level)
-  const stacked = (more) => stack(base.filter(Boolean).map((l) => adjusted(actor, l, selectors, options, numbers)), [...modifiers, ...more.map((l) => (l.cond ? adjusted(actor, l, selectors, options, numbers) : l))])
-  const counted = (more) => {
-    const lines = stacked(more).map((l) => omit(l, 'modifier', 'slug'))
+  const stacked = (more, mine = modifiers) => stack(base.filter(Boolean).map((l) => adjusted(actor, l, selectors, options, numbers)), [...mine, ...more.map((l) => (l.cond ? adjusted(actor, l, selectors, options, numbers) : l))])
+  const counted = (more, mine) => {
+    const lines = stacked(more, mine).map((l) => omit(l, 'modifier', 'slug'))
     for (const c of character.modifiers) if (c.stat === def.key) lines.push({ label: c.label || 'Custom modifier', value: c.amount, type: 'untyped', custom: true, ...(c.note ? { note: c.note } : {}) })
     const value = total(lines)
     if (min !== null && value < min) lines.push({ label: `Never below ${min}`, value: min - value, type: 'untyped' })
@@ -94,7 +95,9 @@ function finish({ base, selectors, options = [], numbers = () => null, lookup, m
   }
   const lines = counted(conditions.lines)
   // What the conditions change the number by, where any touch it.
-  const condDelta = conditions.lines.length ? { condDelta: total(lines) - total(counted([])) } : {}
+  // A curse's modifiers are the Cursebound condition's too.
+  const uncursed = modifiers.filter((m) => !m.cond)
+  const condDelta = conditions.lines.length || uncursed.length < modifiers.length ? { condDelta: total(lines) - total(counted([], uncursed)) } : {}
   // A line that stands in for others is worth what it adds over them, and is left out when that is nothing.
   const net = ({ replaces, ...line }) => {
     if (!replaces) return line

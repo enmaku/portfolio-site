@@ -50,6 +50,7 @@
     "classFeature:emerald-boughs": {"recommend":"reword","why":"Keep the name: it is the option a character chooses. The text about the academy is story."},
     "classFeature:enigma": {"recommend":"reword","why":"The deities are only examples."},
     "classFeature:fey-eidolon": {"recommend":"reword","why":"Keep the Home Plane line, which is part of its statistics. The other mentions are story."},
+    "classFeature:divine-access": {"recommend":"keep","why":"The names are the deities the player chooses among, which the feature needs."},
     "classFeature:flames": {"recommend":"reword","why":"The deities are only examples of who such an oracle might follow."},
     "classFeature:lamentation-of-sinister-deals": {"recommend":"reword","why":"Story about where such characters come from. The rule does not use it."},
     "classFeature:lesson-of-memory": {"recommend":"reword","why":"Story about where such characters come from. The rule does not use it."},

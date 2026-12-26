@@ -43,6 +43,7 @@ function publish() {
   state.abp = !!character.variants.abp
   state.slots = slotViews(session.view)
   state.gear = gearRows(session.view, state.gear)
+  state.curseboundMax = session.view.curseboundMax
   state.pets = petsOf(session.view)
   state.conds = Object.fromEntries(['self', 'companion', 'eidolon', 'familiar', ...Object.keys(state.pets)].map((who) => [who, session.view.conditions(who)]))
   syncCasters(session.view)
