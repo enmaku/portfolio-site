@@ -4,11 +4,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import Ajv2020 from 'ajv/dist/2020.js'
+import addFormats from 'ajv-formats'
 import { open, choose, value, stat } from './testing.js'
 import { hpOffer } from './conditions/index.js'
 
 const schema = JSON.parse(readFileSync(new URL('../../../../public/critcrafter/schema/character/v1.json', import.meta.url), 'utf8'))
-const validate = new Ajv2020({ strict: true, allowUnionTypes: true, strictRequired: false, strictTypes: false, allErrors: true }).compile(schema)
+const ajv = new Ajv2020({ strict: true, allowUnionTypes: true, strictRequired: false, strictTypes: false, allErrors: true })
+addFormats(ajv)
+const validate = ajv.compile(schema)
 
 const inventor = async (level, feats = {}) => {
   const s = await open()
