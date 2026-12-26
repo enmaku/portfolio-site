@@ -65,7 +65,7 @@ function tags(s) {
   if (s.guessed) t.push('guessed') // #698
   else if (s.imported) t.push('imported')
   if (s.unsupported) t.push('unsupported')
-  if (s.grantedBy && s.kind !== 'sub') t.push(s.orphan ? 'orphaned' : 'granted')
+  if (s.grantedBy && !['sub', 'langs'].includes(s.kind)) t.push(s.orphan ? 'orphaned' : 'granted')
   return t
 }
 import HitButton from '../a11y/HitButton.vue'

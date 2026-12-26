@@ -151,6 +151,9 @@ test('a choice inside what a feat grants sits under the feat, and takes a Lore b
   setPick(rows[0], 'Clockwork Lore')
   setPick(rows[1], ['Thieves\' Cant'])
   assert.deepEqual(rows.map((s) => slotText(slotById(s.id))), ['Clockwork Lore', 'Thieves\' Cant'])
+  setPick(slotById('ancestry'), 'Dwarf')
+  setLevel(4)
+  assert.deepEqual(engine.value.languages, ['Common', 'Dwarven', 'Thieves\' Cant'])
 })
 
 test('a feat that trains a skill shows a typed Lore before it is applied', () => {
