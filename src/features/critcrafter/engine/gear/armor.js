@@ -8,7 +8,7 @@ export const heavier = (g) => Math.max(0, ...activeRunes(g.etched).map((r) => r.
 
 /** @returns {{ item, category, bonus, dexCap, strongEnough, checkPenalty, speedPenalty } | null} the penalties as the character feels them */
 export function armorInUse(gear, attributes) {
-  const item = wornArmor(gear)
+  const item = gear.find((g) => g.natural) || wornArmor(gear)
   if (!item) return null
   const { category, acBonus, dexCap, strength, checkPenalty, speedPenalty } = item.entry.system
   // Enough Strength cancels the check penalty and takes 5 feet off the Speed penalty.

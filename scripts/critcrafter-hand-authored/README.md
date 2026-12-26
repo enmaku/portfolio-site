@@ -23,7 +23,10 @@ One rule element is not Foundry's: `{ "key": "SkillIncrease", "skills": [...], "
 
 Each file is one table: the common fields plus `id` (`table:<slug>`), `name` and the data itself, usually `rows`. It becomes an entry of the `table` category, in the file set of its licence. One table has one licence: split a table that draws on both ORC and OGL books.
 
-A table with `casting` is a spellcasting source the engine builds (`engine/casting/casters.js`): `class` (the entry that gives it), `casting` (`prepared`), `tradition`, `ability`, `rows` (one per level: `cantrips`, `slots` from rank 1 up), `book` (spells learned as plan steps: `start`, `perLevel`) and, for a school with a curriculum, `school` (see `spellcasting-wizard.json`).
+A table with `casting` is a spellcasting source the engine builds (`engine/casting/casters.js`): `class` (the entry that gives it), `casting` (`prepared` or `spontaneous`), `ability`, `rows` (one per level: `cantrips`, `slots` from rank 1 up). See the two files for the rest:
+
+- `prepared`: `tradition`, `book` (spells learned as plan steps: `start`, `perLevel`) and, for a school with a curriculum, `school` (`spellcasting-wizard.json`).
+- `spontaneous`: `rows[].repertoire` (spells per rank, the granted ones among them), `tradition` or `bloodline` (the tag of the entry whose text names tradition and granted spells), `gifts` (the highest rank granted), `signature` and `repertoireFeat` (`spellcasting-sorcerer.json`).
 
 A reference in a correction or table (`uuid`, a choice's `value`) is a bundle entry id, and must be in the bundle.
 

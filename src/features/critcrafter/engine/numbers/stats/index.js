@@ -14,7 +14,7 @@ import speed from './speed.js'
 import spellcasting from './spellcasting.js'
 import speeds from './speeds.js'
 import statistics from './statistics.js'
-import strikes from './strikes.js'
+import strikes, { FIST } from './strikes.js'
 import { adjusted, modifiersFor } from '../modifiers.js'
 import { omit } from '../../omit.js'
 import { altered } from '../alter.js'
@@ -29,7 +29,9 @@ const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed
 /** What the Strikes and the armor are worked out from: the items as altered, then the unarmed attacks entries give and the Elemental Blasts. */
 export const gearAt = (build, actor) => {
   const ctx = runeContext(build, actor.level)
-  return [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry), etched: working(runesOn(g, build.book, ctx)) } : g)), ...[...(actor.strikes?.values() || [])].map((g) => ({ ...g, entry: altered(actor, build.book, g.entry) })), ...blastsOf(actor)]
+  const granted = actor.strikes || new Map()
+  const unarmed = [...granted.values(), ...(granted.has(FIST.uid) ? [] : [FIST])].map((g) => ({ ...g, entry: altered(actor, build.book, g.entry) }))
+  return [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry), etched: working(runesOn(g, build.book, ctx)) } : g)), ...unarmed, ...(actor.naturalArmor ? [actor.naturalArmor] : []), ...blastsOf(actor)]
 }
 
 const INNOVATIONS = { 'classFeature:weapon-innovation': 'weaponInnovation', 'classFeature:armor-innovation': 'armorInnovation' }
