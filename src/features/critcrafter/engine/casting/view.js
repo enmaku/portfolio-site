@@ -39,7 +39,7 @@ export function castingOf(view) {
     if (caster.type === 'spontaneous') {
       Object.assign(source, repertoire(view, caster, record, day, mine))
       evolve(view, caster, record, source)
-      return { ...source, issues: repertoireIssues(build.book, source) }
+      return { ...source, issues: forgiven(caster, repertoireIssues(build.book, source)) }
     }
     Object.assign(source, {
       also: caster.also || [], cantrips: record?.cantrips || [], prepared: record?.prepared || {},
@@ -84,7 +84,7 @@ function evolve(view, caster, record, source) {
   const extras = caster.extras || []
   const top = Math.min(EXTRA_RANK, Math.max(0, ...source.ranks))
   const spent = character.table.casting?.[caster.key]?.extra || {}
-  source.uses = extras.filter((x) => x.kind === 'slot' || x.kind === 'uses').map((x) => {
+  source.uses = extras.filter((x) => (x.kind === 'slot' && (!x.spells || x.spells.length)) || x.kind === 'uses').map((x) => {
     const max = x.uses || 1
     const slot = x.kind === 'slot'
     const spells = (x.spells || []).map((id) => ({ id, name: book.get(id)?.name })).filter((s) => s.name)
@@ -124,6 +124,12 @@ function evolve(view, caster, record, source) {
       source.signing &&= { ...source.signing, ...(source.signing.total ? { total: source.signing.total + 1 } : { extra: source.signing.extra + 1, any: true }) }
     }
   }
+}
+
+/** Mysterious Repertoire (table `extras`, kind "offlist"): that many spells off the tradition's list are allowed. */
+function forgiven(caster, issues) {
+  let spare = (caster.extras || []).find((x) => x.kind === 'offlist')?.count || 0
+  return issues.filter((i) => !(spare && / is not on the \w+ list$/.test(i) && spare--))
 }
 
 /** Off the tradition's list, unless the bloodline grants it. */

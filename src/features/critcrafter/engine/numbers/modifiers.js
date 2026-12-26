@@ -38,7 +38,7 @@ export function modifiersFor(actor, { selectors, options, numbers, lookup = () =
     const label = its.reduce((l, { a, holds }) => (holds === true && a.label) || l, m.label)
     const maybe = [...new Set(its.filter((x) => x.holds === null).map((x) => x.a.source))]
     if (!value && m.type !== 'ability' && !m.keepZero) continue
-    const line = { label, value, type: m.type, entry: m.entry, modifier: true, ...(m.note && m.note !== label ? { note: m.note } : {}) }
+    const line = { label, value, type: m.type, entry: m.entry, modifier: true, ...(m.cursed ? { cond: 'cursebound', roots: ['cursebound'] } : {}), ...(m.note && m.note !== label ? { note: m.note } : {}) }
     const apart = m.category || (m.damageType && damageType && m.damageType !== damageType)
     const what = [m.category === 'persistent' && 'persistent', m.damageType, m.category === 'splash' && 'splash', m.critical && 'on a critical hit'].filter(Boolean).join(' ')
     const depends = () => { for (const source of maybe) if (worked(source) !== value) out.situational.push({ ...line, label: source, value: worked(source) - value }) }

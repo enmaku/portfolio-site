@@ -23,6 +23,7 @@ import { armorInUse, shieldInUse } from '../../gear/armor.js'
 import { runesOn } from '../../gear/runes.js'
 import { shareRunes } from '../../gear/sharedRunes.js'
 import { conditionLines } from '../../conditions/index.js'
+import { withCurse } from '../../conditions/curse.js'
 
 const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, bulk, spellcasting]
 
@@ -64,7 +65,7 @@ export function statsOf(build, actor, character) {
     proficiency: (rank, from) => proficiency(rank, actor.level, character.variants, from),
   }
   const { out } = ctx
-  const applied = [...(character.table.conditions?.self || [])]
+  const applied = withCurse(character.table.conditions?.self || [], build.inPlay(actor.level))
   const add = (group) => { for (const def of [group(ctx)].flat()) if (def) out[def.key] = finish(def, actor, character, applied) }
   // Bulk first: over the limit, the character is encumbered, and that changes other numbers (see View.conditions).
   add(bulk)
@@ -80,8 +81,8 @@ function finish({ base, selectors, options = [], numbers = () => null, lookup, m
     numbers: (t) => (t === 'skill:rank' ? def.rank ?? null : numbers(t)),
   })
   const conditions = conditionLines(applied, selectors, actor.level)
-  const counted = (more) => {
-    const lines = stack(base.filter(Boolean).map((l) => adjusted(actor, l, selectors, options, numbers)), [...modifiers, ...more]).map((l) => omit(l, 'modifier', 'slug'))
+  const counted = (more, mine = modifiers) => {
+    const lines = stack(base.filter(Boolean).map((l) => adjusted(actor, l, selectors, options, numbers)), [...mine, ...more]).map((l) => omit(l, 'modifier', 'slug'))
     for (const c of character.modifiers) if (c.stat === def.key) lines.push({ label: c.label || 'Custom modifier', value: c.amount, type: 'untyped', custom: true, ...(c.note ? { note: c.note } : {}) })
     const value = total(lines)
     if (min !== null && value < min) lines.push({ label: `Never below ${min}`, value: min - value, type: 'untyped' })
@@ -89,7 +90,8 @@ function finish({ base, selectors, options = [], numbers = () => null, lookup, m
   }
   const lines = counted(conditions.lines)
   // What the conditions change the number by, where any touch it.
-  const condDelta = conditions.lines.length ? { condDelta: total(lines) - total(counted([])) } : {}
+  const uncursed = modifiers.filter((m) => !m.cond)
+  const condDelta = conditions.lines.length || uncursed.length < modifiers.length ? { condDelta: total(lines) - total(counted([], uncursed)) } : {}
   const damage = def.damage && { damage: { ...def.damage, extra: [...def.damage.extra, ...extra] } }
   return { ...def, ...damage, ...condDelta, ...(def.dc ? { dc: 10 + total(lines) } : {}), value: total(lines), lines, situational: [...moment.filter(Boolean), ...situational.map((l) => omit(l, 'modifier')), ...conditions.situational] }
 }

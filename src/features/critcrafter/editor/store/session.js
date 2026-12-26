@@ -40,6 +40,7 @@ function publish() {
   state.abp = !!character.variants.abp
   state.slots = slotViews(session.view)
   state.gear = gearRows(session.view, state.gear)
+  state.curseboundMax = session.view.curseboundMax
   state.conds = Object.fromEntries(['self', 'companion', 'eidolon', 'familiar'].map((who) => [who, session.view.conditions(who)]))
   syncCasters(session.view)
   state.history = session.history.map((label) => ({ label }))

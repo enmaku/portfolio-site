@@ -3,7 +3,7 @@
 // fire orange-red ...). Persistent damage takes its damage type's colour. Placeholder palette, not a design system.
 export const COND_COLOR = {
   // reds and pinks, spread by lightness and hue
-  dying: '#ff5252', wounded: '#ffa726', drained: '#f06292', stupefied: '#ea80fc', confused: '#f8bbd0', fleeing: '#ffcc80',
+  cursebound: '#b39ddb', dying: '#ff5252', wounded: '#ffa726', drained: '#f06292', stupefied: '#ea80fc', confused: '#f8bbd0', fleeing: '#ffcc80',
   // oranges and yellows
   'off-guard': '#f4511e', clumsy: '#ffd54f', dazzled: '#fff59d', sickened: '#c6d03a',
   // browns and stones

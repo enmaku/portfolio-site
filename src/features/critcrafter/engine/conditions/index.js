@@ -33,11 +33,13 @@ export const removeCondition = (applied, c) => applied.filter((x) => !(x.id === 
  */
 export function resolveConditions(applied) {
   const out = []
+  // Of one condition the highest value counts, however it was come by; one applied itself is named for itself.
   const put = (c) => {
     const prev = out.find((x) => x.key === c.key)
-    if (!prev) out.push(c)
-    else if (!c.from && prev.from) Object.assign(prev, c)
-    else if ((c.value ?? 0) > (prev.value ?? 0) && !(!prev.from && c.from)) prev.value = c.value
+    if (!prev) return out.push(c)
+    const value = Math.max(c.value ?? 0, prev.value ?? 0)
+    if (!c.from && prev.from) Object.assign(prev, c)
+    if (value) prev.value = value
   }
   const walk = (c, from, root) => {
     put({ ...c, key: keyOf(c), from, root })
@@ -45,6 +47,8 @@ export function resolveConditions(applied) {
       const [id, value] = implied.split(':')
       walk({ id, ...(BY_ID[id].valued ? { value: Number(value || 1) } : {}) }, from || BY_ID[c.id].name, root)
     }
+    // What the character's own features make a condition bring along (an oracle's curse).
+    for (const brought of c.brings || []) walk(brought, from || BY_ID[c.id].name, root)
   }
   // A list stored by an older version may name a condition that isn't one.
   for (const c of applied) if (BY_ID[c.id]) walk(c, null, c.id)
@@ -95,8 +99,10 @@ export function restConditions(applied, kind, { fullHp }) {
   const touched = new Set()
   const list = applied.flatMap((c) => {
     const lowered = (night || week) && (c.id === 'drained' || c.id === 'doomed')
-    const ends = ((night || week) && c.id === 'fatigued') || (fullHp && c.id === 'wounded') || (lowered && (week || c.value <= 1))
-    if (!ends && !lowered) return [c]
+    // Refocus lowers Cursebound by 1, and nothing else removes it (Player Core 2, "Oracular Curse").
+    const refocused = kind === 'refocus' && c.id === 'cursebound'
+    const ends = (refocused && c.value <= 1) || ((night || week) && c.id === 'fatigued') || (fullHp && c.id === 'wounded') || (lowered && (week || c.value <= 1))
+    if (!ends && !lowered && !refocused) return [c]
     touched.add(c)
     changes.push(ends ? `${conditionLabel(c)} ended${c.id === 'wounded' ? ' (full HP and rested)' : ''}` : `${BY_ID[c.id].name} ${c.value} → ${c.value - 1}`)
     return ends ? [] : [{ ...c, value: c.value - 1 }]

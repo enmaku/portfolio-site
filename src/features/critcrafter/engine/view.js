@@ -1,4 +1,5 @@
 // Reading a character: the sheet, the plan and what a picker shows. Worked out when asked for, and once per character.
+import { withCurse, curseboundMax } from './conditions/curse.js'
 import { Build } from './build/build.js'
 import { KINDS } from './build/kinds/index.js'
 import { knownLanguages } from './build/kinds/languages.js'
@@ -123,9 +124,13 @@ export class View {
   /** { current, max, temp } HP in play, of the character, or of the pet `who` under its `max`. */
   hp({ who, max } = {}) { return hpUnder(poolOf(this.character.table, who), max ?? this.sheet.stats.hp.value) }
 
+  /** The most Cursebound can be here; 0 without an oracular curse. */
+  get curseboundMax() { return curseboundMax(this.build.inPlay(this.level)) }
+
   /** The conditions on the character, or on the pet `who`: what was applied, and Encumbered while the Bulk says so. */
   conditions(who = 'self') {
-    const applied = this.character.table.conditions?.[who] || []
+    const own = this.character.table.conditions?.[who] || []
+    const applied = who === 'self' ? withCurse(own, this.build.inPlay(this.level)) : own
     if (who !== 'self' || this.character.table.unburdened || !this.bulk.encumbered || applied.some((c) => c.id === 'encumbered')) return applied
     return [...applied, { id: 'encumbered', auto: 'Bulk' }]
   }
