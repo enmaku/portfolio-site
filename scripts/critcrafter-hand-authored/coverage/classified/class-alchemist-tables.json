@@ -1,0 +1,11 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The engine reads them: the Advanced Concoction feat slot, when Voluminous Vials can be taken again, and the formula count on the sheet.",
+    "ids": [
+      "table:feat-slots-alchemist",
+      "table:take-levels-alchemist",
+      "table:formulas-alchemist"
+    ]
+  }
+]

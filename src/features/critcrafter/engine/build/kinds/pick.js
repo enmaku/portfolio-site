@@ -1,7 +1,8 @@
 // One entry of the bundle: an ancestry, a heritage, a feat, an option of a class feature. The value is a ref
 // { id, name, selections? }.
 import { test } from '../../rules/predicate.js'
-import { checkPrerequisites } from '../../prerequisites/check.js'
+import { checkPrerequisites, predicatesOf, UNREAD } from '../../prerequisites/check.js'
+import { skillAttribute, ATTRIBUTE_LABEL } from '../../text/labels.js'
 import { dedicationBar } from './dedication.js'
 
 const FEATS = {
@@ -50,15 +51,48 @@ const isResiliency = (id) => /^feat:.+-resiliency$/.test(id)
 const overLimit = (entry, slot, had, build) => build.character.variants.freeArchetype && slot.kind === 'feat' && isResiliency(entry.id)
   && 1 + [...had].reduce((t, [id, n]) => t + (isResiliency(id) ? n : 0), 0) > Math.floor(slot.level / 2)
 
+/** A slot for skill feats of certain attributes' skills: true, false, or null when the feat names no skill. */
+function ofAttributes(entry, slot, book) {
+  if (slot.allow?.includes(entry.id)) return true
+  const skills = [...JSON.stringify(predicatesOf(book, entry)).matchAll(/"skill:(.+?):rank"/g)].map((m) => m[1])
+  const suited = skills.filter((id) => slot.attributes.includes(skillAttribute(id))).length
+  // One that names skills of both kinds and asks which is chosen (Assurance) is only known once chosen.
+  if (suited && suited < skills.length && entry.system.rules?.some((r) => r.key === 'ChoiceSet' && r.choices?.config === 'skills')) return null
+  return skills.length ? suited > 0 : null
+}
+
+const ELEMENTS = ['air', 'earth', 'fire', 'metal', 'water', 'wood']
+/**
+ * An impulse needs each element it names among the kinetic elements (Rage of Elements, "Impulses"); Elemental Overlap's composite
+ * is the exception. A gate to an element already channeled can't be opened again. Returns a bar, or null.
+ */
+function elementBar(build, entry, slot) {
+  const { traits } = entry.system
+  if (traits?.otherTags?.includes('kineticist-kinetic-gate')) {
+    const had = build.entries.some((e) => e.entry.id === entry.id && e.home !== slot.id && e.level <= slot.level)
+    return had ? { code: 'element-taken', text: 'Element already open', why: 'Already one of your kinetic elements' } : null
+  }
+  if (!traits?.value?.includes('impulse') || slot.from === 'Elemental Overlap') return null
+  const mine = build.at(slot.level).data.flags.system.kineticist?.elements?.map((e) => e.value)
+  const missing = mine?.length ? ELEMENTS.filter((e) => traits.value.includes(e) && !mine.includes(e)) : []
+  return missing.length ? { code: 'kinetic-element', text: 'Not your element', why: `${missing.map(capital).join(' and ')} isn't one of your kinetic elements` } : null
+}
+
 const CLOSED = 'Not open to this character'
 /** What stands against an entry in a slot: { status, why, checks }. */
 function judge({ entry, fits, why, predicate }, slot, had, build) {
-  const checks = checkPrerequisites(build, entry, slot)
+  const checks = [...checkPrerequisites(build, entry, slot)]
+  const suited = fits && slot.attributes ? ofAttributes(entry, slot, build.book) : true
+  const needs = slot.attributes && `${slot.attributes.map((a) => ATTRIBUTE_LABEL[a]).join(', ')} skill`
+  if (suited === false) return { status: 'other', why: `Not an ${needs} feat`, checks }
+  if (suited === null) checks.push({ code: 'skill-unchecked', ok: null, text: needs, why: UNREAD })
   if (!fits) return { status: 'other', why, checks }
   if (slot.kind === 'feat' && levelOf(entry) > (slot.maxLevel ?? slot.level)) return { status: 'high', why: `Level ${levelOf(entry)}, above this slot`, checks }
   if (entry.category === 'feat' && (had.get(entry.id) || 0) >= limit(entry)) return { status: 'taken', why: 'Already taken', checks }
+  const from = entry.category === 'feat' && build.book.takeLevels.get(entry.id)?.[had.get(entry.id) || 0]
+  if (from > slot.level) return { status: 'unmet', bar: { code: 'take-level', text: `Level ${from}` }, why: `Taking it this time needs level ${from}`, checks }
   if (overLimit(entry, slot, had, build)) return { status: 'unmet', bar: { code: 'resiliency-limit', text: 'Resiliency limit' }, why: `More Resiliency feats than half of level ${slot.level}`, checks }
-  const barred = dedicationBar(build, entry, slot)
+  const barred = dedicationBar(build, entry, slot) || elementBar(build, entry, slot)
   if (barred) return { status: 'unmet', bar: barred, why: barred.why, checks }
   if (predicate && test(predicate, build.options) === false) return { status: 'unmet', why: CLOSED, checks }
   const against = checks.filter((c) => c.ok === false)

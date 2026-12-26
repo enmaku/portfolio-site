@@ -3,16 +3,13 @@ feat:additional-companion
 feat:advanced-arcana
 feat:advanced-blood-potency
 feat:advanced-breakthrough
-feat:advanced-concoction
 feat:advanced-death-dealing
-feat:advanced-deduction
 feat:advanced-defender
 feat:advanced-devotion
 feat:advanced-dogma
 feat:advanced-element-control
 feat:advanced-field-training
 feat:advanced-flair
-feat:advanced-fury
 feat:advanced-glory
 feat:advanced-hunters-trick
 feat:advanced-kata
@@ -20,7 +17,6 @@ feat:advanced-martial-magic
 feat:advanced-muses-whispers
 feat:advanced-mysteries
 feat:advanced-rune-magic
-feat:advanced-shooting
 feat:advanced-synergy
 feat:advanced-thaumaturgy
 feat:advanced-thoughtform

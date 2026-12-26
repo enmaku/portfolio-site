@@ -1,0 +1,72 @@
+[
+  {
+    "as": "modelled",
+    "reason": "Ranks, skills and feat slots are on the sheet and in the plan; Devise a Stratagem, Pursue a Lead and Quick Tincture show their numbers, vials and crafting.",
+    "ids": [
+      "class:investigator",
+      "action:devise-a-stratagem",
+      "action:pursue-a-lead",
+      "action:quick-tincture",
+      "classFeature:skillful-lessons",
+      "classFeature:light-armor-mastery",
+      "classFeature:master-detective",
+      "feat:investigators-stratagem",
+      "feat:known-weaknesses",
+      "feat:just-the-facts"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The proficiency rank is applied; what a result on the save becomes is applied at the table.",
+    "ids": [
+      "classFeature:dogged-will",
+      "classFeature:greater-dogged-will",
+      "classFeature:savvy-reflexes"
+    ]
+  },
+  {
+    "as": "prose",
+    "reason": "An action, reaction or free action the player uses at the table; its text is shown.",
+    "ids": [
+      "feat:exploit-blunder",
+      "feat:foresee-danger",
+      "feat:just-as-planned",
+      "feat:person-of-interest",
+      "feat:reason-rapidly",
+      "feat:sense-the-unseen",
+      "feat:share-tincture",
+      "feat:surgical-shock",
+      "feat:suspect-of-opportunity",
+      "feat:tricksters-ace"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Changes what happens in a moment of play or in the story; no number, choice or slot of the sheet.",
+    "ids": [
+      "classFeature:deductive-improvisation",
+      "feat:certain-stratagem",
+      "feat:clue-them-all-in",
+      "feat:deduce-habits",
+      "feat:didactic-strike",
+      "feat:eliminate-red-herrings",
+      "feat:empiricists-eye",
+      "feat:everyones-a-suspect",
+      "feat:forensic-countermeasures",
+      "feat:implausible-purchase-investigator",
+      "feat:lead-investigator",
+      "feat:make-em-sweat",
+      "feat:ongoing-investigation",
+      "feat:personalized-poisoning",
+      "feat:plot-the-future",
+      "feat:reconstruct-the-scene",
+      "feat:shared-stratagem",
+      "feat:solid-lead",
+      "feat:strategic-assessment",
+      "feat:strategic-bypass",
+      "feat:thats-odd",
+      "feat:thorough-research",
+      "feat:whodunnit"
+    ]
+  }
+]

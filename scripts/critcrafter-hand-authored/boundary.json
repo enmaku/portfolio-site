@@ -1,6 +1,10 @@
 {
   "include": [
     {
+      "id": "classFeature:stubborn",
+      "reason": "The remastered gunslinger gains Stubborn at 3rd level (Guns & Gears (Remastered) pg. 105), but Foundry has only the legacy OGL entry, with the same text and Will rank. Carried with its tags as shipped (#671, #706)."
+    },
+    {
       "id": "feat:magus-dedication",
       "reason": "Magus multiclass archetype. Foundry still tags the dedication as legacy; its follow-up feats are remastered (#706)."
     },

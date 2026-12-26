@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-gunslinger",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Guns & Gears",
+  "source": "Guns & Gears (Remastered) pg. 127, Advanced Shooting: a gunslinger feat of up to half your level, more than once",
+  "name": "Gunslinger archetype feat slots",
+  "rows": [
+    {
+      "from": "feat:advanced-shooting",
+      "trait": "gunslinger",
+      "maxLevel": "half",
+      "label": "Advanced Shooting feat"
+    }
+  ]
+}

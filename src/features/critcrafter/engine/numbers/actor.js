@@ -61,7 +61,10 @@ class Actor {
     s.heldShield = { system: { level: { value: shield?.level?.value || 0 } } }
     s.system.attributes.shield = { ac: shield?.acBonus || 0 }
     const worn = gearOptions(build.gear)
-    this.options = new Options([...build.options.set, ...worn.set], (term) => {
+    // What an entry of a later level sets isn't so yet (a gate opened at 9, a junction taken at 5).
+    const by = new Map()
+    for (const g of build.gained) by.set(g.option, Math.min(g.inst.level, by.get(g.option) ?? Infinity))
+    this.options = new Options([...[...build.options.set].filter((o) => !(by.get(o) > level)), ...worn.set], (term) => {
       if (term === 'self:level') return level
       if (term in worn.numbers) return worn.numbers[term]
       const skill = term.match(/^skill:(.+):rank$/)

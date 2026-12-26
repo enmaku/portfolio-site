@@ -1,0 +1,56 @@
+{
+  "id": "table:formulas-alchemist",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Alchemist class (Formula Book, research fields, Craft Philosopher's Stone, Improbable Elixirs, Alchemist Dedication), Investigator (Alchemical Sciences, Alchemical Discoveries); Alchemical Crafting is Pathfinder Player Core",
+  "name": "Formulas given: alchemists and investigators",
+  "rows": [
+    {
+      "from": "feat:alchemical-crafting",
+      "count": 4
+    },
+    {
+      "from": "classFeature:formula-book",
+      "count": 2,
+      "perLevel": 2
+    },
+    {
+      "from": "classFeature:bomber",
+      "count": 2
+    },
+    {
+      "from": "classFeature:chirurgeon",
+      "count": 2
+    },
+    {
+      "from": "classFeature:mutagenist",
+      "count": 2
+    },
+    {
+      "from": "classFeature:toxicologist",
+      "count": 2
+    },
+    {
+      "from": "feat:alchemist-dedication",
+      "count": 4
+    },
+    {
+      "from": "feat:craft-philosophers-stone",
+      "count": 1
+    },
+    {
+      "from": "feat:improbable-elixirs",
+      "attribute": "int"
+    },
+    {
+      "from": "classFeature:alchemical-sciences-methodology",
+      "count": 2,
+      "perLevel": 1
+    },
+    {
+      "from": "feat:alchemical-discoveries",
+      "perLevel": 1
+    }
+  ]
+}

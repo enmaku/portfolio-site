@@ -1,0 +1,70 @@
+[
+  {
+    "id": "feat:skill-mastery",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Pathfinder Player Core, Skill Mastery: \"Increase your proficiency rank in one of your skills from expert to master and in another of your skills from trained to expert.\"",
+    "reason": "Foundry also offers skills of a higher rank, where the increase does nothing.",
+    "changes": [
+      {
+        "path": "/system/rules/0/choices/predicate",
+        "from": [
+          {
+            "gte": [
+              "skill:{choice|value}:rank",
+              2
+            ]
+          }
+        ],
+        "to": [
+          {
+            "and": [
+              {
+                "gte": [
+                  "skill:{choice|value}:rank",
+                  2
+                ]
+              },
+              {
+                "lte": [
+                  "skill:{choice|value}:rank",
+                  2
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "path": "/system/rules/1/choices/predicate",
+        "from": [
+          {
+            "gte": [
+              "skill:{choice|value}:rank",
+              1
+            ]
+          }
+        ],
+        "to": [
+          {
+            "and": [
+              {
+                "gte": [
+                  "skill:{choice|value}:rank",
+                  1
+                ]
+              },
+              {
+                "lte": [
+                  "skill:{choice|value}:rank",
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
