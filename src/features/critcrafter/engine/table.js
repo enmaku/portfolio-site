@@ -6,7 +6,8 @@
 //   shields  { uid: damage to the shield }
 //   hp       { damage, temp }: what was lost, so that the maximum can change under it
 //   pets     { pet key: { damage, temp } }, for pets with their own HP
-export const blankTable = () => ({ raised: null, grips: {}, use: {}, shields: {}, hp: { damage: 0, temp: 0 }, pets: {} })
+//   casting  { spellcasting source key: { slots: { rank: how many are spent } } }
+export const blankTable = () => ({ raised: null, grips: {}, use: {}, shields: {}, hp: { damage: 0, temp: 0 }, pets: {}, casting: {} })
 
 /** Stored table state (`session.table`), or what an older one had of it. */
 export const readTable = (stored) => ({ ...blankTable(), ...structuredClone(stored ?? {}) })

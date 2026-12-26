@@ -23,5 +23,7 @@ export default function rest(character, { kind, max, maxAfter, pets = [] }, view
   }
   const changes = heal(undefined, max ?? view.sheet.stats.hp.value, view.sheet.attributes.con.modifier, maxAfter)
   const healed = Object.fromEntries(pets.map((p) => [p.who, heal(p.who, p.max, p.con, p.maxAfter)]))
+  // A night, or longer, gives every spell slot back.
+  if (kind !== 'refocus') table = { ...table, casting: Object.fromEntries(Object.entries(table.casting || {}).map(([key, { slots, ...rest }]) => [key, rest])) }
   return { character: { ...character, table, marks: (character.marks || 0) + 1 }, label: REST_LABEL[kind], changes, pets: healed }
 }

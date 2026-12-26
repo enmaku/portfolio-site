@@ -1,0 +1,26 @@
+// Each spellcasting source's DC, attack and slots per day. Slots are stats so that they take a custom modifier.
+import { castersOf, perDay } from '../../casting/casters.js'
+
+export default function spellcasting({ build, actor, level, attribute, proficiency }) {
+  const { rank } = actor.data.system.proficiencies.spellcasting
+  const from = actor.rankFrom['system.proficiencies.spellcasting.rank']
+  return castersOf(build).flatMap((caster) => {
+    const own = [attribute(caster.ability), ...proficiency(rank, from)]
+    const shared = [`${caster.ability}-based`, 'all']
+    const day = perDay(caster, level)
+    // A rank the table doesn't give can still be given by a custom modifier.
+    const prefix = `spell-slots:${caster.key}:`
+    const ranks = [...new Set([...Object.keys(day.slots), ...build.character.modifiers.filter((m) => m.stat.startsWith(prefix)).map((m) => m.stat.slice(prefix.length))].map(Number))].sort((a, b) => a - b)
+    return [
+      { key: `spell-dc:${caster.key}`, label: `${caster.name} spell DC`, rank, attribute: caster.ability, selectors: ['spell-dc', `${caster.tradition}-spell-dc`, ...shared], base: [{ label: 'Base', value: 10, type: 'base' }, ...own] },
+      { key: `spell-attack:${caster.key}`, label: `${caster.name} spell attack`, rank, attribute: caster.ability, selectors: ['spell-attack', 'spell-attack-roll', `${caster.tradition}-spell-attack`, 'attack-roll', ...shared], base: own },
+      ...ranks.map((r) => ({
+        key: `${prefix}${r}`, label: `${caster.name} rank ${r} slots`, selectors: [], min: 0,
+        base: [
+          day.slots[r] && { label: `${caster.table.name}, level ${level}`, value: day.slots[r], type: 'base' },
+          day.curriculum[r] && { label: `${caster.school.name} curriculum slot`, value: day.curriculum[r], type: 'untyped' },
+        ],
+      })),
+    ]
+  })
+}

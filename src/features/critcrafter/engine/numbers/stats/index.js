@@ -10,6 +10,7 @@ import perception from './perception.js'
 import saves from './saves.js'
 import skills from './skills.js'
 import speed from './speed.js'
+import spellcasting from './spellcasting.js'
 import strikes from './strikes.js'
 import { modifiersFor } from '../modifiers.js'
 import { omit } from '../../omit.js'
@@ -18,7 +19,7 @@ import { stack, total } from '../stack.js'
 import { proficiency } from '../proficiency.js'
 import { armorInUse, shieldInUse } from '../../gear/armor.js'
 
-const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, strikes, bulk]
+const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, strikes, bulk, spellcasting]
 
 /** What the Strikes and the armor are worked out from: the items as altered, then the unarmed attacks entries give. */
 export const gearAt = (build, actor) => [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry) } : g)), ...(actor.strikes?.values() || [])]
