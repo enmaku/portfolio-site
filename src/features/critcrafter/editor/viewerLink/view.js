@@ -3,7 +3,7 @@
 // state can be played with and nothing is kept. Your own link opens your character for editing instead.
 // Markers in the components: data-edit changes the character, data-play changes table state, data-playonly only makes sense
 // in play. While a character is read-only the body carries `cc-readonly`, and view.css hides the data-edit ones.
-import { reactive, computed, watch } from 'vue'
+import { reactive, computed, watch, markRaw } from 'vue'
 import { summaryOf } from '../../engine/index.js'
 import { getPortfolioFirestore } from '../../../account-owner/firebase/firestore.js'
 import { readShare } from '../storage/shareLink.js'
@@ -49,7 +49,7 @@ export async function setLink(key) {
   if (!document) { view.link = 'gone'; return }
   try {
     const { name, level, class: cls, ancestry, heritage } = summaryOf(document)
-    lib.shared = row(key, { name: name || 'Unnamed character', cls, level, ancestry, heritage, document })
+    lib.shared = row(key, { name: name || 'Unnamed character', cls, level, ancestry, heritage, document: markRaw(document) })
     view.link = 'ok'
   } catch (error) {
     console.error(error)
