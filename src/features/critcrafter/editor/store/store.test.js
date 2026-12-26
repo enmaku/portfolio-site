@@ -1,8 +1,9 @@
 import test, { before, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS } from './index.js'
+import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS, openSaved, writeSaved, commitGear, problemsOf, checksOf, neededBy } from './index.js'
 
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
 beforeEach(() => openPreset('levelup', 'Pip'))
@@ -71,7 +72,7 @@ test('a walk through the steps is one history entry, and its last step can be dr
 
 test('a pick can be accepted as it is, and is then no longer an issue', () => {
   clearSlot(slotById('skill-4'))
-  setPick(slotById('skill-4'), 'Battle Medicine')
+  setPick(slotById('skill-4'), 'Quick Climb') // master in Athletics
   assert.deepEqual(issues.value.map((s) => s.id), ['skill-4'])
   assert.ok(explain(slotById('skill-4')))
   ackSlot(slotById('skill-4'))
@@ -142,6 +143,17 @@ test('going down a level keeps what was picked above it, no longer counted as op
   assert.ok(todos.value.every((s) => s.level === 1))
 })
 
+test('an unmet prerequisite offers its repairs on the pick and on a staged entry', () => {
+  openPreset('new', '')
+  for (const [slot, name] of [['ancestry', 'Human'], ['class', 'Fighter']]) setPick(slotById(slot), name)
+  setPick(slotById('class-2'), 'Wizard Dedication')
+  const slot = slotById('class-2')
+  assert.deepEqual(problemsOf(slot).flatMap((p) => p.fixes.map((f) => [f.label, f.open])), [['Edit level 1 boosts', 'boosts-1']])
+  const staged = optionsFor(slot).find((o) => o.name === 'Wizard Dedication')
+  assert.equal(checksOf(slot, staged)[0].fixes[0].open, 'boosts-1')
+  assert.deepEqual(neededBy(slotById('class'), 'class:fighter'), [])
+})
+
 test('a choice inside what a feat grants sits under the feat, and takes a Lore by any name', () => {
   openPreset('new', '')
   setPick(slotById('class'), 'Fighter')
@@ -165,3 +177,28 @@ test('a feat that trains a skill shows a typed Lore before it is applied', () =>
   assert.ok(c.options.some((o) => o.name === 'Clockwork Lore' && !o.why))
   assert.equal(state.history.length, 2)
 })
+
+test('a saved character reopens with its gear, held and worn, with runes and coins; what it writes fits the schema', async () => {
+  const validate = await documentValidator()
+  for (const preset of ['levelup', 'import']) {
+    openPreset(preset, 'Pip')
+    commitGear('Runes', () => { state.gear[0].runes.pot = 2; state.money.gp = 7 })
+    const saved = JSON.parse(JSON.stringify(writeSaved({ id: '6d2f9a71-3b84-4c0e-b1f5-0e8a7c3d2b44', now: '2026-12-25T18:00:00.000Z' })))
+    assert.ok(validate(saved.document), JSON.stringify(validate.errors?.slice(0, 3)))
+    const gearNow = () => JSON.parse(JSON.stringify({ gear: state.gear, money: state.money }))
+    const was = gearNow()
+    openPreset('new', '')
+    openSaved(saved)
+    assert.deepEqual(gearNow(), was, preset)
+    openSaved({ document: saved.document })
+    assert.deepEqual(state.gear.map((g) => [g.uid, g.on, g.runes.pot]), was.gear.map((g) => [g.uid, g.on, 0]), `${preset}, without this browser's extras`)
+  }
+})
+
+async function documentValidator() {
+  const { default: Ajv2020 } = await import('ajv/dist/2020.js')
+  const { default: addFormats } = await import('ajv-formats')
+  const ajv = new Ajv2020({ strict: false })
+  addFormats(ajv)
+  return ajv.compile(JSON.parse(readFileSync(new URL('../../../../../public/critcrafter/schema/character/v1.json', import.meta.url), 'utf8')))
+}

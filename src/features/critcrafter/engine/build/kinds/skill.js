@@ -9,7 +9,7 @@ export default {
   filled: ({ value }) => !!value,
   problems({ build, slot, value }) {
     const rank = build.at(slot.level).already[slot.id] || 0
-    return rank >= cap(slot.level) ? [{ ok: false, text: skillName(value), why: `already ${RANKS[rank].toLowerCase()}, the highest rank at level ${slot.level}` }] : []
+    return rank >= cap(slot.level) ? [{ code: 'highest-rank', ok: false, text: skillName(value), why: `already ${RANKS[rank].toLowerCase()}, the highest rank at level ${slot.level}` }] : []
   },
   choice({ slot, without }) {
     const { skills } = without.at(slot.level)

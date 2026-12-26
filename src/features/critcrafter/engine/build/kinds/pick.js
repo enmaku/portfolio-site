@@ -1,6 +1,7 @@
 // One entry of the bundle: an ancestry, a heritage, a feat, an option of a class feature. The value is a ref
 // { id, name, selections? }.
 import { test } from '../../rules/predicate.js'
+import { checkPrerequisites } from '../../prerequisites/check.js'
 
 const FEATS = {
   // A class feat slot also takes archetype feats; a general feat slot also takes skill feats (Player Core, "Feats").
@@ -42,17 +43,17 @@ function copies(build, level) {
 // Foundry leaves maxTakable out for a feat that can be taken once, and gives null for any number of times.
 const limit = (e) => (e.system.maxTakable === null ? Infinity : e.system.maxTakable ?? 1)
 
-// The published prerequisites as they read. Checking them is the prerequisite ticket's (#723): until then, "not checked".
-const prerequisites = (e) => (e.system.prerequisites?.value || []).map((p) => ({ ok: null, text: p.value, why: "the editor can't check this yet; confirm it yourself" }))
-
+const CLOSED = 'Not open to this character'
 /** What stands against an entry in a slot: { status, why, checks }. */
-function judge({ entry, fits, why, predicate }, slot, had, options) {
-  const checks = prerequisites(entry)
+function judge({ entry, fits, why, predicate }, slot, had, build) {
+  const checks = checkPrerequisites(build, entry, slot)
   if (!fits) return { status: 'other', why, checks }
   if (slot.kind === 'feat' && levelOf(entry) > slot.level) return { status: 'high', why: `Level ${levelOf(entry)}, above this slot`, checks }
   if (entry.category === 'feat' && (had.get(entry.id) || 0) >= limit(entry)) return { status: 'taken', why: 'Already taken', checks }
-  if (predicate && test(predicate, options) === false) return { status: 'unmet', why: 'Not open to this character', checks }
-  if (checks.length) return { status: 'unchecked', why: 'Prerequisite not checked', checks }
+  if (predicate && test(predicate, build.options) === false) return { status: 'unmet', why: CLOSED, checks }
+  const against = checks.filter((c) => c.ok === false)
+  if (against.length) return { status: 'unmet', why: against.map((c) => `${c.text}: ${c.why}`).join('; '), checks }
+  if (checks.some((c) => c.ok === null)) return { status: 'unchecked', why: 'Prerequisite not checked', checks }
   return { status: 'ok', why: '', checks }
 }
 
@@ -71,19 +72,21 @@ export default {
   problems({ build, slot, value }) {
     if (!value || value.unsupported) return []
     const entry = build.book.get(value.id)
-    if (!entry) return [{ ok: false, text: value.name, why: 'not in the rules data any more' }]
+    if (!entry) return [{ code: 'unresolved', ok: false, text: value.name, why: 'not in the rules data any more' }]
     const found = pool(build, slot, entry).find((o) => o.entry === entry) || { entry, fits: false, why: 'Not one of the options' }
     const had = copies(build, slot.level)
     had.set(entry.id, had.get(entry.id) - 1)
-    const { status, why, checks } = judge(found, slot, had, build.options)
-    if (status === 'other') return [{ ok: false, text: why, why: slot.category === 'heritage' ? 'your ancestry is another one' : `doesn't belong in a ${slot.label.toLowerCase()} slot` }, ...checks]
-    if (status === 'high') return [{ ok: false, text: `Level ${levelOf(entry)} feat`, why: `in a level ${slot.level} slot` }, ...checks]
-    if (status === 'taken') return [{ ok: false, text: 'Taken twice', why: `${entry.name} is already yours by level ${slot.level}` }, ...checks]
-    if (status === 'unmet') return [{ ok: false, text: entry.name, why: 'not open to this character' }, ...checks]
+    const judged = judge(found, slot, had, build)
+    const { status, why } = judged
+    const checks = judged.checks.filter((c) => c.ok !== true)
+    if (status === 'other') return [{ code: 'other-category', ok: false, text: why, why: slot.category === 'heritage' ? 'your ancestry is another one' : `doesn't belong in a ${slot.label.toLowerCase()} slot` }, ...checks]
+    if (status === 'high') return [{ code: 'level', ok: false, text: `Level ${levelOf(entry)} feat`, why: `in a level ${slot.level} slot` }, ...checks]
+    if (status === 'taken') return [{ code: 'taken-twice', ok: false, text: 'Taken twice', why: `${entry.name} is already yours by level ${slot.level}` }, ...checks]
+    if (why === CLOSED) return [{ code: 'not-open', ok: false, text: entry.name, why: 'not open to this character' }, ...checks]
     return checks
   },
   choice({ slot, without }) {
     const had = copies(without, slot.level)
-    return { count: 1, options: pool(without, slot).map((o) => ({ id: o.entry.id, name: o.entry.name, entry: o.entry, ...judge(o, slot, had, without.options) })) }
+    return { count: 1, options: pool(without, slot).map((o) => ({ id: o.entry.id, name: o.entry.name, entry: o.entry, ...judge(o, slot, had, without) })) }
   },
 }

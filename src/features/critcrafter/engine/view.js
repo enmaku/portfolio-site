@@ -9,6 +9,10 @@ import { strikesOf } from './numbers/stats/strikes.js'
 import { answerOf, withSlot, splitChoice } from './character.js'
 import { handsInUse, MAX_HANDS } from './gear/inventory.js'
 import { planOf } from './plan.js'
+import { predicatesOf } from './prerequisites/check.js'
+import { optionOf } from './rulebook.js'
+
+const names = (p, option) => p === option || !!(p.or || p.and)?.some((x) => names(x, option))
 
 export class View {
   #sheet; #plan; #build
@@ -38,6 +42,13 @@ export class View {
     })
   }
 
+  /** Refs whose id the rules bundle doesn't have, kept as they are: [{ id, name, slot? }], `slot` for a choice of the plan. */
+  get unresolved() {
+    const { character: c, book } = this
+    return [...this.plan.map((s) => s.id).concat(Object.keys(c.slots)).filter((id, i, all) => c.slots[id] && all.indexOf(id) === i).flatMap((slot) => book.missingIn(c.slots[slot].value).map((x) => ({ ...x, slot }))),
+      ...book.missingIn([c.spellcasting, c.inventory, c.pets])]
+  }
+
   /** Everything the character owns, in its order: see gear/inventory.js. */
   get gear() { return this.build.gear }
   get hands() { return { used: handsInUse(this.gear), max: MAX_HANDS } }
@@ -48,6 +59,13 @@ export class View {
   /** @returns {import('./plan.js').PlanSlot[]} */
   get plan() { return (this.#plan ??= planOf(this.build)) }
   slot(id) { return this.plan.find((s) => s.id === id) || null }
+
+  /** The picks from this slot's level on whose prerequisites name an entry. */
+  neededBy(id, entryId) {
+    const [slot, entry] = [this.slot(id), this.book.get(entryId)]
+    if (!slot || !entry) return []
+    return this.plan.filter((s) => s.id !== id && s.level >= slot.level && s.kind === 'feat' && !s.dormant && this.book.get(s.value?.id) && predicatesOf(this.book, this.book.get(s.value.id)).some((p) => names(p, optionOf(entry))))
+  }
 
   /** What a slot offers, with the reason beside each option that doesn't fit. The shape depends on the kind: see build/kinds. */
   choice(id) {

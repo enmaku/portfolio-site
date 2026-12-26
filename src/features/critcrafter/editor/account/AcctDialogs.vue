@@ -9,8 +9,8 @@ const kind = computed(() => acct.dlg?.kind)
 const close = () => { acct.dlg = null; acct.then = null }
 const pw = ref(''); const reauthed = ref(false)
 watch(kind, () => { pw.value = ''; reauthed.value = false })
-function saveAndOut() { acct.dlg = null; if (nav.cloudDown()) { save(); return } save(); setTimeout(signOut, 1300) }
-function delChars() { const n = deleteCloudChars(); nav.notify(`Deleted ${n} cloud character${n === 1 ? '' : 's'}`) }
+async function saveAndOut() { acct.dlg = null; if (await save()) signOut() }
+async function delChars() { const n = await deleteCloudChars(); if (n) nav.notify(`Deleted ${n} cloud character${n === 1 ? '' : 's'}`) }
 function delAccount() { acct.dlg = null; nav.notify("Deleting your account isn't available yet. Nothing was deleted.", 'info') } // #756
 </script>
 <template>

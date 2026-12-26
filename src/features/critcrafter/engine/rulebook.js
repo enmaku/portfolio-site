@@ -16,6 +16,7 @@ const TYPES = {
 class Rulebook {
   constructor(bundle) {
     this.version = bundle.version
+    this.bundle = bundle.bundle // its id
     this.byId = new Map(bundle.entries.map((e) => [e.id, e]))
     this.lists = new Map()
     for (const e of bundle.entries) {
@@ -24,6 +25,8 @@ class Rulebook {
     }
     for (const list of this.lists.values()) list.sort((a, b) => a.name.localeCompare(b.name))
     this.options = new WeakMap()
+    /** Prerequisites written by hand, by their published text in lower case. */
+    this.prerequisites = new Map(this.list('table').filter((t) => t.id.startsWith('table:prerequisites')).flatMap((t) => t.rows.map((r) => [r.text.toLowerCase(), r.predicate])))
   }
   get(id) { return this.byId.get(id) || null }
   list(category) { return this.lists.get(category) || [] }
@@ -45,6 +48,18 @@ class Rulebook {
     return this.options.get(entry)
   }
 
+  /** Every ref { id, name } inside a value whose id the bundle doesn't have, as { id, name }. */
+  missingIn(value) {
+    if (!value || typeof value !== 'object') return []
+    const { id, name } = value
+    const own = typeof id === 'string' && typeof name === 'string' && !this.has(id) ? [{ id, name }] : []
+    const inside = Object.values(value.selections || {}).filter((v) => typeof v === 'string' && this.isId(v) && !this.has(v)).map((v) => ({ id: v, name: v.split(':')[1] }))
+    return [...own, ...inside, ...Object.values(value).flatMap((v) => this.missingIn(v))]
+  }
+  /** Whether a text looks like an entry's id: "feat:…", not "lore:…". */
+  isId(text) { return text.includes(':') && this.lists.has(text.split(':')[0]) }
+  has(id) { return this.byId.has(id) || this.languages.some((l) => l.id === id) }
+
   /** Languages named by the ancestries: the bundle has no list of its own. */
   get languages() {
     if (!this.languageList) {
@@ -64,6 +79,10 @@ class Rulebook {
     return this.loreList
   }
 }
+
+const OPTION = { classFeature: 'feature', ancestryFeature: 'feature' }
+/** The roll option that says a character has an entry: "feature:maestro". */
+export const optionOf = (entry) => `${OPTION[entry.category] || entry.category}:${entry.id.split(':')[1]}`
 
 /** What a proficiency's definition asks about a weapon or armor. */
 function gearOptions({ foundry, system: s }) {

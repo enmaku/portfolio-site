@@ -14,6 +14,7 @@ export class Build {
     this.book = book
     this.slots = [] // { id, level, kind, phase, label, ... }: see build/kinds
     this.entries = [] // what the character has: { entry, home, level, selected, parent, options }
+    this.gained = [] // roll options and the entry that set each: see gain()
     this.flags = {} // choices other rules read as actor flags
     this.gear = gearOf(character, book) // the same at every level
     this.unmodelled = [] // rule elements the engine doesn't apply: { entry, key }
@@ -43,6 +44,8 @@ export class Build {
     return skill ? this.at(this.level).skills[skill[1]] || 0 : null
   }
 
+  /** An entry sets a roll option for good. `gained` keeps which one did: a prerequisite asks about a level, or without a pick. */
+  gain(option, inst) { this.options.add(option); this.gained.push({ option, inst }) }
   addSlot(slot) { this.slots.push({ level: this.level, ...slot }) }
   add(entry, spec) { return addEntry(this, entry, spec) }
   inPlay(level) { return this.entries.filter((e) => e.level <= level) }

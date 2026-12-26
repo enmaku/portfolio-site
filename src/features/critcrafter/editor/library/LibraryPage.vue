@@ -2,7 +2,7 @@
 // #695: the Library tab, a full-page character list (Pathbuilder's Load Character, grown into a page). Folders on the left,
 // one table of browser and cloud characters, New / Import on top.
 import { computed } from 'vue'
-import { lib, visible, listed, locked, folders, openChar, newChar, importChar, importFromDisk, rel, whereLabel, whereIcon } from './library.js'
+import { lib, visible, listed, locked, folders, openChar, newChar, importChar, importFromDisk, rel, classLine, whereLabel, whereIcon } from './library.js'
 import { LICENCES_PATH } from '../../licences/notices.js' // #804
 import RowActions from './RowActions.vue'
 import EmptyState from './EmptyState.vue'
@@ -58,8 +58,8 @@ import { vRoving } from '../a11y/roving.js'
     <q-page-container>
       <!-- The action row stays pinned; the character table scrolls under it (owner, #695). -->
       <q-page class="column no-wrap" :style-fn="(off, h) => ({ height: h - off + 'px', overflow: 'hidden' })">
-        <EmptyState v-if="!lib.chars.length" />
-        <template v-else>
+        <EmptyState v-if="lib.ready && !lib.chars.length" />
+        <template v-else-if="lib.ready">
           <div class="col-auto q-px-lg q-pt-lg q-pb-md" style="max-width:1200px">
             <div class="row items-center q-gutter-sm  no-wrap">
             <q-btn unelevated no-caps color="primary" icon="note_add" label="New character" @click="newChar()" />
@@ -78,8 +78,8 @@ import { vRoving } from '../a11y/roving.js'
                 <tbody v-roving>
                   <tr v-for="c in listed" :key="c.id" data-row class="cursor-pointer ep-hitcard" :class="{ 'lp-locked': locked(c) }" @click="openChar(c.id)">
                     <td class="text-weight-medium"><HitButton>{{ c.name }}</HitButton><q-badge v-if="lib.openTabs.includes(c.id)" color="grey-7" label="open" class="q-ml-sm" /></td>
-                    <td>{{ c.cls }} {{ c.level }}</td>
-                    <td>{{ c.ancestry }} <span class="text-grey-5">· {{ c.heritage }}</span></td>
+                    <td>{{ classLine(c) }}</td>
+                    <td>{{ c.ancestry || '—' }} <span v-if="c.heritage" class="text-grey-5">· {{ c.heritage }}</span></td>
                     <td v-if="lib.view.folder === '*'" class="text-grey-5"><div class="ellipsis" style="max-width:200px">{{ c.folder || '—' }}<q-tooltip v-if="c.folder.length > 24">{{ c.folder }}</q-tooltip></div></td>
                     <td><q-icon :name="whereIcon(c.where)" size="18px" class="q-mr-xs" />{{ whereLabel(c.where) }}</td>
                     <td class="text-grey-5">{{ rel(c.edited) }}</td>

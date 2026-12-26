@@ -4,7 +4,7 @@
 // Markers in the components: data-edit changes the character, data-play changes table state, data-playonly only makes sense
 // in play. While a character is read-only the body carries `cc-readonly`, and view.css hides the data-edit ones.
 import { reactive, computed, watch } from 'vue'
-import { lib, nav, addEntry, askStorage, newShareKey } from '../library/library.js'
+import { lib, nav, saveAsNew } from '../library/library.js'
 
 // What the toy keys lead to: ok (someone else's character), newer (a newer format), offline (no connection). A key of one of
 // your own characters is yours; any other key is gone.
@@ -30,13 +30,13 @@ export function askCopy() {
   let n = lib.shared.name; for (let k = 2; taken(n); k++) n = `${lib.shared.name} (${k})`
   view.name = n; view.copying = true
 }
-export function saveCopy(where) {
+export async function saveCopy(where) {
   view.copying = false
   if (where === 'cloud' && !nav.cloudGate(() => saveCopy(where), 'Sign in to save your copy to the cloud.')) return
-  const c = addEntry({ ...lib.shared, name: view.name.trim() || 'Unnamed character', where, shareKey: where === 'cloud' ? newShareKey() : null, autosave: true, edited: Date.now() })
-  if (where === 'browser') askStorage()
+  const c = await saveAsNew({ name: view.name, where })
+  if (!c || lib.openId !== 'shared') return
   lib.openTabs = lib.openTabs.map((t) => (t === 'shared' ? c.id : t)) // the copy takes the shared character's place
-  nav.open(c.id, { replace: true, keep: true }); nav.rename(c.name)
+  nav.open(c.id, { replace: true, keep: true })
   nav.notify(`Saved “${c.name}” ${where === 'cloud' ? 'to the cloud' : 'in this browser'}. You are now editing your copy.`)
 }
 export function editOwn(o = {}) { const c = ownEntry(); lib.openTabs = lib.openTabs.filter((t) => t !== 'shared'); nav.open(c.id, o) }

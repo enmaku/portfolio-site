@@ -1,0 +1,133 @@
+/**
+ * Characters kept in this browser: saved, listed, reopened. In a real IndexedDB, which the unit tests have only in memory.
+ * Needs the app only (e2e/critcrafter-editor/README.md, step 2); nobody signs in.
+ */
+import test, { after, before, beforeEach, afterEach } from 'node:test'
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+
+const APP = process.env.E2E_APP_URL || 'http://localhost:9051'
+const EDIT = '/projects/critcrafter/edit'
+const ONE = /\/edit\/[0-9a-f-]{36}$/
+
+let browser, context, page, errors
+before(async () => { browser = await chromium.launch() })
+after(() => browser.close())
+beforeEach(async () => {
+  context = await browser.newContext({ viewport: { width: 1500, height: 950 } })
+  errors = []
+  page = await newPage()
+  await page.goto(APP + EDIT)
+})
+afterEach(async () => { await context.close(); assert.deepEqual(errors, []) })
+async function newPage() {
+  const p = await context.newPage()
+  p.setDefaultTimeout(20000)
+  p.on('pageerror', (e) => errors.push(String(e)))
+  return p
+}
+
+const button = (p, name) => p.getByRole('button', { name, exact: typeof name === 'string' }).first()
+const row = (p, name) => p.locator('tr[data-row]', { hasText: name })
+/** What the sheet says, once it is there. */
+const sheet = async (p) => { await button(p, /Armor class/i).waitFor(); return (await p.locator('.ep-hero').first().innerText()).replace(/\s+/g, ' ') }
+async function create(name) {
+  await button(page, 'New character').click()
+  await sheet(page)
+  await page.keyboard.press('Control+s')
+  await page.getByRole('dialog').getByLabel('Name').fill(name)
+  await page.getByRole('button', { name: /Save in this browser/ }).click()
+  await page.waitForURL(ONE)
+  await page.getByRole('dialog').waitFor({ state: 'detached' })
+}
+/** Take damage: a change that shows on the sheet, and that Autosave keeps. */
+async function damage(p, n) {
+  await button(p, /Hit points/i).click()
+  await p.getByRole('dialog').getByText('Hit points').first().waitFor()
+  await p.keyboard.type(String(n)); await p.keyboard.press('Enter')
+  await p.getByRole('dialog').waitFor({ state: 'detached' })
+}
+async function pickClass(p, name) {
+  await button(p, /^Class/).click()
+  await p.getByRole('dialog').getByRole('option', { name: new RegExp(`^${name}`) }).first().click()
+  await p.getByRole('dialog').getByRole('button', { name: 'Accept' }).click()
+  await p.getByRole('dialog').waitFor({ state: 'detached' })
+}
+const stored = (p) => p.evaluate(() => new Promise((resolve, reject) => {
+  const opening = indexedDB.open('critcrafter-characters', 1)
+  opening.onerror = () => reject(opening.error)
+  opening.onsuccess = () => { const r = opening.result.transaction('documents').objectStore('documents').getAll(); r.onsuccess = () => { opening.result.close(); resolve(r.result) } }
+}))
+const settledSave = (p) => p.getByRole('button', { name: /^Save\. Autosave is on\. Saved/ }).waitFor()
+
+test('a character is saved under a name and reopens the same, from its own address and from the Library', async () => {
+  await page.getByText('No characters yet').waitFor()
+  await create('Brakka')
+  await pickClass(page, 'Fighter')
+  await damage(page, 4)
+  await settledSave(page)
+  const was = await sheet(page)
+  assert.match(was, / 6 \/ 10/)
+  const [document] = await stored(page)
+  assert.deepEqual([document.format, document.meta.name, page.url().endsWith(document.id)], ['critcrafter-character', 'Brakka', true])
+
+  await page.reload()
+  assert.equal(await sheet(page), was)
+  assert.match(page.url(), ONE)
+  await button(page, 'Library').click()
+  await row(page, 'Brakka').getByText('Fighter 1').waitFor()
+  await page.reload()
+  await row(page, 'Brakka').click()
+  assert.equal(await sheet(page), was)
+  assert.equal((await stored(page))[0].computed.choicesHash, document.computed.choicesHash)
+})
+
+test('two tabs: the second one to save is asked first', async () => {
+  await create('Brakka')
+  await settledSave(page)
+  const other = await newPage()
+  await other.goto(page.url())
+  await sheet(other)
+  await page.evaluate(() => new Promise((resolve) => {
+    // Another tab's save: the same entry under another revision.
+    const opening = indexedDB.open('critcrafter-characters', 1)
+    opening.onsuccess = () => {
+      const tx = opening.result.transaction('entries', 'readwrite'); const s = tx.objectStore('entries')
+      s.getAll().onsuccess = (e) => { const [x] = e.target.result; s.put({ ...x, revision: 'other' }, x.id) }
+      tx.oncomplete = () => { opening.result.close(); resolve() }
+    }
+  }))
+  await other.keyboard.press('Control+s')
+  await other.getByText('“Brakka” changed somewhere else').waitFor()
+  await button(other, 'Overwrite').click()
+  await settledSave(other)
+})
+
+test('an address of a character that is not here leads to the Library', async () => {
+  await page.goto(`${APP}${EDIT}/0c3f9a71-3b84-4c0e-b1f5-0e8a7c3d2b44`)
+  await page.getByText('No characters yet').waitFor()
+  assert.equal(new URL(page.url()).pathname, EDIT)
+})
+
+test('a deleted character is gone after a reload', async () => {
+  await create('Brakka')
+  await button(page, 'Library').click()
+  await button(page, 'Delete Brakka').click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+  await page.getByText('No characters yet').waitFor()
+  await page.reload()
+  await page.getByText('No characters yet').waitFor()
+  assert.deepEqual(await stored(page), [])
+})
+
+test('the Back button asks about unsaved changes first', async () => {
+  await button(page, 'New character').click()
+  await sheet(page)
+  await page.goBack()
+  await page.getByText('Save changes to “Unnamed character”?').waitFor()
+  await button(page, 'Cancel').click()
+  assert.match(page.url(), /\/edit\/new$/)
+  await page.goBack()
+  await button(page, "Don't save").click()
+  await page.getByText('No characters yet').waitFor()
+})

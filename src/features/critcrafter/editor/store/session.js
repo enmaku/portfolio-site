@@ -16,8 +16,8 @@ let session = null
 let walk = null
 const toy = { past: [], future: [] } // the toy state before each history entry, and after each undone one
 
-const toySnapshot = () => JSON.stringify({ c: state.conds, h: [state.hpCur, state.hpTemp, state.petHp], p: state.pets, g: [state.gear, state.money, state.abp], l: state.ch?.learned, b: state.ch?.extraBook, w: [state.variants.weightlessCoins, state.variants.noBulk] })
-function toyRestore(json) {
+export const toySnapshot = () => JSON.stringify({ c: state.conds, h: [state.hpCur, state.hpTemp, state.petHp], p: state.pets, g: [state.gear, state.money, state.abp], l: state.ch?.learned, b: state.ch?.extraBook, w: [state.variants.weightlessCoins, state.variants.noBulk] })
+export function toyRestore(json) {
   const { c, h, p, g, l, b, w } = JSON.parse(json)
   state.conds = c; [state.hpCur, state.hpTemp, state.petHp] = h; state.pets = p; [state.gear, state.money, state.abp] = g
   state.ch.learned = l; state.ch.extraBook = b;
@@ -37,13 +37,20 @@ function publish() {
   state.future = session.future.map((label) => ({ label }))
 }
 
-/** Open a character: `actions` are what makes it (see the engine's openSession). The toy state is set by the caller first. */
-export function openCharacter(bundle, actions) {
-  session = openSession({ bundle, actions })
+/**
+ * Open a character: `from` is a saved { document }, or the { actions } that make one (see the engine's openSession, whose DocumentError
+ * comes through). The toy state is set by the caller first.
+ */
+export function openCharacter(bundle, from) {
+  session = openSession({ bundle, ...from })
   walk = null
   toy.past = []; toy.future = []
   publish()
 }
+
+/** The open character as a document to save, and the note that it was saved: see the engine's session. */
+export const writeDocument = (as) => session.write(as)
+export const documentSaved = (document) => session.saved(document)
 
 /** Do an engine action. Returns what the engine says it did: { changed, label, flagged, removed }. */
 export function apply(action) { return run(action, toySnapshot()) }
@@ -71,6 +78,8 @@ export function commitGear(label, change) {
 
 /** The character as an action would leave it, for what a picker shows of an answer not applied yet. */
 export const draft = (action) => session.draft(action)
+/** What would put right the prerequisites of a slot's pick, or of an entry not picked yet. */
+export const repairs = (slot, entry) => session.repairs(slot, entry)
 
 // Counts undo and redo, so a watcher can tell a restore from a change (runes/dorm.js).
 export const restores = { n: 0 }
