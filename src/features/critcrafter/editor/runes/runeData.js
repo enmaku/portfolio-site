@@ -13,11 +13,17 @@ const USAGE = {
   'bludgeoning-weapon': 'bludgeoning', 'light-armor': 'light armor', 'med-heavy-armor': 'medium or heavy armor', 'lm-nonmetal-armor': 'light or medium non-metal armor',
 }
 
+// One line on what a rune does: its damage where it has some, else the first sentence of its text.
+function shortText(entry) {
+  const { damage } = effectOf(entry.id)
+  return damage ? `+${damage.number}d${damage.faces} ${damage.type} damage.` : plainText(entry).replace(/\s+/g, ' ').match(/^.*?[.!?](?= |$)/)?.[0] || ''
+}
+
 function read(entry) {
   const usage = USAGE[entry.system.usage.value.replace('etched-onto-', '')]
   return {
     id: entry.id, entry, name: runeName(entry), lvl: entry.system.level.value, price: costOf(entry), rarity: entry.system.traits.rarity || 'common',
-    ...(usage ? { usage } : {}), get fx() { return plainText(entry).replace(/\s+/g, ' ').match(/^.*?[.!?](?= |$)/)?.[0] || '' },
+    ...(usage ? { usage } : {}), get fx() { return shortText(entry) },
   }
 }
 

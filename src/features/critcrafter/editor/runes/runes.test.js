@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, apply, view, openPreset } from '../store/index.js'
+import { state, apply, view, openPreset, engine } from '../store/index.js'
 import { etch, choices, swapProps, transfer, toStone, find, removeRune } from './runes.js'
 import { propStatus } from './runeRules.js'
 import { RUNES } from './runeData.js'
@@ -46,4 +46,16 @@ test('a rune moves to another item and into a runestone, and stays saved', () =>
   assert.equal(stored(stone.uid).property[0].id, 'equipment:weapon-potency-1')
   transfer(stone, 'pot', null, find('b'))
   assert.deepEqual([stored('b').potency, state.gear.some((g) => g.stone)], [1, false])
+})
+
+test('a weapon’s damage block explains its dice and each rune’s damage', () => {
+  apply({ type: 'addItem', uid: 'c', item: 'equipment:longsword' })
+  etch(find('c'), 'pot', 1, 'free')
+  etch(find('c'), 'str', 1, 'free')
+  etch(find('c'), 'props', 'Flaming', 'free')
+  etch(find('c'), 'props', 'Frost', 'free')
+  const lines = engine.value.weapons.find((w) => w.item.uid === 'c').dmg
+  const block = engine.value.byKey['strike:c'].dmgLines
+  assert.equal(lines, '2d8 slashing + 1d6 fire')
+  assert.deepEqual(block.map((l) => [l.text, l.label, !!l.struck]), [['2d8', 'Striking rune', false], ['+1d6 fire', 'Flaming rune', false], ['—', 'Frost rune', true]])
 })
