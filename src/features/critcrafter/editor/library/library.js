@@ -636,6 +636,18 @@ export async function erase(ids) {
   if (failed) nav.notify(`Not deleted. ${storageText(failed.reason)}`, 'info')
   return !failed
 }
+/** #756: delete every cloud character, also one made elsewhere since the list was read. Resolves to how many, or null. */
+export async function eraseCloud() {
+  await running
+  const had = rowIds()
+  try { takeList('cloud', await storeFor('cloud').list(), had) } catch (error) { nav.notify(`Not deleted. ${storageText(error)}`, 'info'); return null }
+  const ids = lib.chars.filter((c) => c.where === 'cloud' && !c.preset).map((c) => c.id)
+  return await erase(ids) ? ids.length : null
+}
+/** #756: the account is gone, and its cloud rows with it, open or not. */
+export function dropCloud() { drop(lib.chars.filter((c) => c.where === 'cloud' && !c.preset).map((c) => c.id)) }
+/** Wait for the save that is going on, if any. */
+export async function settle() { while (running) await running }
 function drop(ids) {
   const wasOpen = ids.includes(lib.openId)
   lib.chars = lib.chars.filter((x) => !ids.includes(x.id))

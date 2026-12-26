@@ -18,7 +18,7 @@ or the deploy workflow.
 
 ## What the command does
 
-- Starts the emulators (Auth, and Firestore with the repo's `firestore.rules`) and its own `quasar dev` on free ports, runs the tests one file at a time, and stops
+- Starts the emulators (Auth, Functions, and Firestore with the repo's `firestore.rules`; `functions/node_modules` must be installed) and its own `quasar dev` on free ports, runs the tests one file at a time, and stops
   both. Servers you already have running are neither used nor stopped.
 - Runs the app as the `demo-critcrafter` project with every `VITE_*` setting from `.env` blanked, and gives the
   browser no way to resolve production hosts.
@@ -36,4 +36,5 @@ or the deploy workflow.
 - The emulator hides whether an account exists only if told to, as production does; the tests turn that on.
 - Google's window is the emulator's own page: "Add new account", then any address.
 
-The security rules themselves, and the cloud store against them, are tested by `npm run test:firestore-rules`.
+The security rules themselves, and the cloud store against them, are tested by `npm run test:firestore-rules`. What
+`deleteAccount` deletes is tested by `npm run test:account-deletion`.

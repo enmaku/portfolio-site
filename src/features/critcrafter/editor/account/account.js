@@ -2,14 +2,15 @@
 // signing in or out here does the same in Time Tracker and Game Manager.
 import { reactive, computed, watch } from 'vue'
 import {
-  createAccountWithEmailPassword, getPortfolioAuth, isAccountOwnerUser, isPortfolioFirebaseConfigured, refreshAccountOwner, sendConfirmationEmail,
-  sendPasswordReset, signInWithEmailPassword, signInWithGooglePopup, signOutAccountOwner, subscribeAccountOwnerAuthState,
+  createAccountWithEmailPassword, getPortfolioAuth, isAccountOwnerUser, isPortfolioFirebaseConfigured, reauthenticateAccountOwner,
+  refreshAccountOwner, sendConfirmationEmail, sendPasswordReset, signInWithEmailPassword, signInWithGooglePopup, signOutAccountOwner, subscribeAccountOwnerAuthState,
 } from '../../../account-owner/firebase/auth.js'
+import { deleteAccountAndData } from '../../../account-owner/firebase/deleteAccount.js'
 import { getPortfolioFirestore } from '../../../account-owner/firebase/firestore.js'
 import { cloudStore, CAP } from '../storage/cloudStore.js'
 import { signInMessage } from '../../../account-owner/signInMessages.js'
 import { state } from '../store/index.js'
-import { lib, nav, save, current, move, erase, useCloud, saveAway, canSaveAway, closeNow, entryOf, unfinished, retryFailed } from '../library/library.js'
+import { lib, nav, save, current, move, eraseCloud, dropCloud, settle, useCloud, saveAway, canSaveAway, closeNow, entryOf, unfinished, retryFailed } from '../library/library.js'
 
 export { CAP }
 export const acct = reactive({
@@ -107,7 +108,8 @@ export async function saveAllAndSignOut() {
 export async function signOut() {
   acct.settings = false; acct.open = false; acct.dlg = null; acct.then = null
   const { dirty } = lib
-  lib.dirty = false // first: an open cloud character closes as soon as the session ends, unless it has unsaved changes
+  // first: an open cloud character closes as soon as the session ends, unless it has unsaved changes
+  if (current.value?.where !== 'browser') lib.dirty = false
   try { await signOutAccountOwner() } catch { lib.dirty = dirty; nav.notify("Couldn't sign out. Try again.", 'info'); return }
   lib.saveFailed = ''
   // What wasn't saved in another tab is given up. (The one on screen: useOpenCharacter.js closes it.)
@@ -116,9 +118,40 @@ export async function signOut() {
 }
 /** How many were deleted; 0 when they couldn't be. */
 export async function deleteCloudChars() {
-  const gone = cloudChars.value.map((c) => c.id)
+  if (!nav.cloudGate(deleteCloudChars, 'Sign in to delete your cloud characters.')) return 0
   acct.dlg = null
-  return await erase(gone) ? gone.length : 0
+  return await eraseCloud() || 0
+}
+/**
+ * #756: deleting the account takes a recent sign-in: the password, or Google's window. `error` is empty when the user closed
+ * that window, so `ok` says whether it went through.
+ */
+export async function confirmIdentity(password) {
+  let ok = false
+  const error = await attempt('reauth', async () => { await reauthenticateAccountOwner(password); ok = true })
+  return { ok, error }
+}
+/**
+ * Delete the account and everything the site keeps under it (functions/account), after confirmIdentity. Characters saved in
+ * this browser stay. Resolves to why not, or ''.
+ */
+export async function deleteAccount() {
+  const { uid, verified } = acct.user
+  await settle()
+  // Nothing more is written to the cloud while it is being emptied.
+  cloudOf = null
+  useCloud(null, uid)
+  try { await deleteAccountAndData() } catch (error) {
+    console.error(error)
+    openCloud(uid, verified)
+    return error?.code === 'functions/failed-precondition'
+      ? 'Confirm it\'s you again, then delete.'
+      : 'Your account wasn\'t fully deleted. Try again to finish.'
+  }
+  dropCloud()
+  await signOut()
+  nav.notify('Account deleted')
+  return ''
 }
 /** Move several characters, one at a time. What doesn't move says why. */
 export async function moveMany(ids, where = 'cloud') {

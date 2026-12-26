@@ -1,4 +1,4 @@
-const { onRequest } = require('firebase-functions/v2/https')
+const { onCall, onRequest } = require('firebase-functions/v2/https')
 const { defineSecret } = require('firebase-functions/params')
 const { bggSearchHandler } = require('./bgg/bggSearch')
 const { bggThingHandler } = require('./bgg/bggThing')
@@ -64,4 +64,9 @@ exports.critcrafterSheet = onRequest(
     timeoutSeconds: 30,
   },
   (req, res) => getCritcrafterHandler()(req, res),
+)
+
+// The site's "Delete my account": callable, so the caller's sign-in is verified for us (functions/account).
+exports.deleteAccount = onCall({ region, timeoutSeconds: 540, maxInstances: 5 }, (request) =>
+  require('./account').deleteAccountHandler(request),
 )
