@@ -139,7 +139,7 @@ function optionOf(entry, names) {
 }
 
 function featRows(view) {
-  const { build, book, level } = view
+  const { build, level } = view
   const entries = build.inPlay(level)
   const names = new Set(entries.map((e) => e.entry.name))
   const byHome = new Map(entries.map((e) => [e.home, e]))
@@ -311,7 +311,7 @@ const PLACED = ['hp', 'ac', 'perception', 'speed', 'save', 'skill', 'strike', 's
 const SPELL_STATS = ['spell-attack', 'spell-dc', 'spell-slots', 'charges', 'uses', 'focus-pool']
 
 function lost(view, weapons, written, stats) {
-  const { character, level } = view
+  const { character } = view
   const found = []
   const { variants } = character
   if (variants.noBulkTracking) found.push(out('No bulk tracking', 'House rule'))

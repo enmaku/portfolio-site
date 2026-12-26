@@ -104,6 +104,6 @@ test('the Pathbuilder file is of the last saved version too, with what it loses'
   assert.equal(file.name, 'Brakka the Bold.pathbuilder.json')
   const { success, build } = JSON.parse(file.text)
   assert.deepEqual([success, build.class, build.mods.Unarmored], [true, 'Fighter', { 'Untyped Bonus': 1 }])
-  assert.deepEqual(file.losses, [)
+  assert.deepEqual(file.losses, [])
   assert.equal(await savedPathbuilder('new-9', rules.bundle.value), null)
 })
