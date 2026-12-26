@@ -18,7 +18,7 @@ const isHigher = (s) => s.why.some((w) => w.includes('above your highest slot ra
 const meta = (r) => [r.s, r.t.join(', ')].filter(Boolean).join(' · ')
 const wrongKind = (s) => s.why.some((w) => w === 'A cantrip' || w === 'Not a cantrip')
 // Spontaneous casters learn a spell at a chosen rank (its base or higher); a non-signature spell casts only at the ranks it is known at.
-const askRank = computed(() => pick.value.list === 'rep' && pick.value.rank == null)
+const askRank = computed(() => pick.value.rank == null && (pick.value.list === 'rep' || (pick.value.list === 'daily' && cur.value?.r > 0)))
 const learnRank = ref(null)
 const rankOptions = computed(() => { if (!cur.value) return []; const top = Math.max(cur.value.r, ...Object.keys(c.value.slots).map(Number), ...Object.keys(c.value.adj).map(Number)); return Array.from({ length: top - cur.value.r + 1 }, (_, k) => cur.value.r + k) })
 watch(staged, () => { learnRank.value = cur.value?.r ?? null })
@@ -27,11 +27,11 @@ const fromBook = computed(() => ['heighten', 'again'].includes(pick.value.list))
 const bookRows = computed(() => c.value.book.map(spellInfo).filter(Boolean).filter((s) => (pick.value.list === 'heighten' ? s.r > 0 && s.r < pick.value.rank : s.r === pick.value.rank) && s.n.toLowerCase().includes(q.value.toLowerCase())).map((s) => ({ ...s, why: [] })).sort((a, b) => b.r - a.r || a.n.localeCompare(b.n)))
 const full = computed(() => fromBook.value && preparedCount(c.value, pick.value.rank) >= slotCount(c.value, pick.value.rank))
 const rows = computed(() => fromBook.value ? bookRows.value : catalog().filter((s) => s.s !== 'focus' && s.n.toLowerCase().includes(q.value.toLowerCase())).map((s) => ({ ...s, why: eligible(c.value, pick.value.list, pick.value.rank, s.n) }))
-  .filter((s) => !wrongKind(s) && (offList.value || !offTradition(s)) && (showHigher.value || !isHigher(s)) && (showBad.value || !s.why.some((w) => !w.startsWith('Not on the') && !w.includes('above your highest slot rank')))).sort((a, b) => a.r - b.r || a.n.localeCompare(b.n)))
+  .filter((s) => (pick.value.list === 'daily' || !wrongKind(s)) && (offList.value || !offTradition(s)) && (showHigher.value || !isHigher(s)) && (showBad.value || !s.why.some((w) => !w.startsWith('Not on the') && !w.includes('above your highest slot rank')))).sort((a, b) => a.r - b.r || a.n.localeCompare(b.n)))
 const cur = computed(() => rows.value.find((r) => r.n === staged.value) || catalog().find((r) => r.n === staged.value))
 // A repertoire holds a spell once at each rank.
-const known = computed(() => !!cur.value && isKnown(c.value, pick.value.list === 'cantrips' ? 0 : askRank.value ? learnRank.value : pick.value.rank, cur.value.n))
-const title = computed(() => ({ cantrips: 'Cantrip', book: c.value.fromList ? 'Add a spell to prepare from' : 'Add to spellbook', prep: `Prepare in a rank ${pick.value.rank} slot`, rep: pick.value.rank == null ? 'Add to repertoire' : `Repertoire, rank ${pick.value.rank}`, item: 'Add a spell', heighten: `Heighten into a rank ${pick.value.rank} slot`, again: `Prepare again in a rank ${pick.value.rank} slot` })[pick.value.list])
+const known = computed(() => !!cur.value && pick.value.list !== 'daily' && isKnown(c.value, pick.value.list === 'cantrips' ? 0 : askRank.value ? learnRank.value : pick.value.rank, cur.value.n))
+const title = computed(() => ({ cantrips: 'Cantrip', book: c.value.fromList ? 'Add a spell to prepare from' : 'Add to spellbook', prep: `Prepare in a rank ${pick.value.rank} slot`, daily: 'Spell for today', rep: pick.value.rank == null ? 'Add to repertoire' : `Repertoire, rank ${pick.value.rank}`, item: 'Add a spell', heighten: `Heighten into a rank ${pick.value.rank} slot`, again: `Prepare again in a rank ${pick.value.rank} slot` })[pick.value.list])
 function accept() { if (staged.value && pick.value.draft) { pick.value.draft.onPick(staged.value, pick.value.idx); sp.pickFor = null; return } if (staged.value) setSpell(askRank.value ? { ...pick.value, rank: learnRank.value } : pick.value, staged.value); sp.pickFor = null }
 </script>
 <template>

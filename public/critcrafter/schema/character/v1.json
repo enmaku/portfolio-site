@@ -348,6 +348,14 @@
           "propertyNames": {"pattern": "^([1-9]|10)$"},
           "additionalProperties": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/contentId"}}
         },
+        "crossblooded": {
+          "type": "array",
+          "description": "Spontaneous casters: the second bloodline's gift spells taken into the repertoire (Greater Crossblooded Evolution), by content id.",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/contentId"
+          }
+        },
         "slots": {
           "type": "object",
           "description": "Custom and unsupported sources, which have no table: slots per rank. A change to a class's or archetype's slots is a custom modifier on spell-slots:<key>:<rank>.",

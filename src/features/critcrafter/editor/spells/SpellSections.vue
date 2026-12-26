@@ -3,7 +3,7 @@
 import CritcrafterUsageBoxes from '../../components/CritcrafterUsageBoxes.vue'
 import CasterHead from './CasterHead.vue'
 import GrantedHead from './GrantedHead.vue'
-import { sp, slotCount, usedAt, casterRanks, castSlot, cycleFocus, cycleInnate, removeSpell, toggleSignature, rl, isPrepared, cycleCharges, cycleWand, setCharges, setExtra, togglePrepared, removeFromBook, preparedCount, extraPrepared, heightenOptions, unprepareAt, spellbookByRank, isGranted, isSignature } from './spells.js'
+import { sp, slotCount, usedAt, casterRanks, castSlot, cycleFocus, cycleInnate, removeSpell, toggleSignature, rl, isPrepared, cycleCharges, cycleWand, setCharges, setExtra, togglePrepared, removeFromBook, preparedCount, extraPrepared, heightenOptions, unprepareAt, spellbookByRank, isGranted, isSignature, isForToday, cycleExtra, pickDaily, clearDaily, toggleCrossblooded } from './spells.js'
 defineProps({ edit: Boolean })
 const open = (key, list, rank, idx) => (sp.pickFor = { key, list, rank, idx })
 import HitButton from '../a11y/HitButton.vue'
@@ -41,8 +41,9 @@ import { vRoving } from '../a11y/roving.js'
         <q-expansion-item default-opened dark expand-separator dense header-class="text-weight-medium ep-hitcard">
           <template #header="{ expanded }"><q-item-section><HitButton :aria-expanded="expanded">Cantrips · {{ c.custom ? c.cantrips.length : c.cantrips.length + '/' + c.cantripSlots }}</HitButton></q-item-section><q-item-section v-if="edit" side @click.stop @keyup.stop><q-btn dense flat round icon="add" aria-label="Add a cantrip" @click="open(c.key, 'cantrips', 0)"><q-tooltip>Add a cantrip</q-tooltip></q-btn></q-item-section></template>
           <q-list dense><q-item v-for="(n, i) in c.cantrips" :key="n + i" :data-row="edit ? '' : null"><q-item-section>{{ n }}</q-item-section><q-item-section side><ReadButton :of="spell(n)" :name="n" /></q-item-section><q-item-section v-if="!edit" side class="text-grey-6">at will</q-item-section>
+            <q-item-section v-if="isForToday(c, 0, n)" side><q-chip dense outline>today</q-chip></q-item-section>
             <q-item-section v-if="isGranted(c, 0, n)" side><q-chip dense outline>granted</q-chip></q-item-section>
-            <q-item-section v-if="edit && !isGranted(c, 0, n)" side><q-btn dense flat round icon="swap_horiz" :aria-label="`Swap ${n}`" @click="open(c.key, 'cantrips', 0, i)"><q-tooltip>Swap</q-tooltip></q-btn></q-item-section><q-item-section v-if="edit && !isGranted(c, 0, n)" side><q-btn dense flat round icon="delete" color="negative" :aria-label="`Delete ${n}`" @click="removeSpell(c, 'cantrips', 0, i)"><q-tooltip>Delete</q-tooltip></q-btn></q-item-section></q-item></q-list>
+            <q-item-section v-if="edit && !isGranted(c, 0, n) && !isForToday(c, 0, n)" side><q-btn dense flat round icon="swap_horiz" :aria-label="`Swap ${n}`" @click="open(c.key, 'cantrips', 0, i)"><q-tooltip>Swap</q-tooltip></q-btn></q-item-section><q-item-section v-if="edit && !isGranted(c, 0, n) && !isForToday(c, 0, n)" side><q-btn dense flat round icon="delete" color="negative" :aria-label="`Delete ${n}`" @click="removeSpell(c, 'cantrips', 0, i)"><q-tooltip>Delete</q-tooltip></q-btn></q-item-section></q-item></q-list>
         </q-expansion-item>
         <q-expansion-item v-for="r in casterRanks(c)" :key="r" default-opened dark expand-separator dense header-class="text-weight-medium cc-rank-head ep-hitcard">
           <template #header="{ expanded }"><q-item-section><HitButton :aria-expanded="expanded">{{ rl(r) }}</HitButton><q-item-label caption>{{ c.type === 'prepared' ? preparedCount(c, r) + '/' + slotCount(c, r) + ' prepared' : (c.rep[r] || []).length + (c.custom ? '' : '/' + (c.repSize[r] ?? 0)) + ' known' }}</q-item-label></q-item-section>
@@ -65,10 +66,29 @@ import { vRoving } from '../a11y/roving.js'
           <q-list v-else dense><q-item v-for="(n, i) in c.rep[r] || []" :key="n" :data-row="edit ? '' : null"><q-item-section>{{ n }}</q-item-section><q-item-section side><ReadButton :of="spell(n)" :name="n" /></q-item-section>
             <q-item-section side><q-chip v-if="isSignature(c, r, n)" dense color="primary" text-color="white" icon="star">Signature<q-tooltip>Castable heightened at any rank</q-tooltip></q-chip></q-item-section>
             <q-item-section v-if="isGranted(c, r, n)" side><q-chip dense outline>granted</q-chip></q-item-section>
+            <q-item-section v-if="isForToday(c, r, n)" side><q-chip dense outline>today</q-chip></q-item-section>
             <q-item-section v-if="edit && c.canSign !== false" side><q-btn dense flat round :icon="isSignature(c, r, n) ? 'star' : 'star_border'" :aria-label="`${n}: signature spell`" :aria-pressed="isSignature(c, r, n)" @click="toggleSignature(c, r, n)"><q-tooltip>Signature spell</q-tooltip></q-btn></q-item-section>
-            <q-item-section v-if="edit && !isGranted(c, r, n)" side><q-btn dense flat round icon="delete" color="negative" :aria-label="`Delete ${n}`" @click="removeSpell(c, 'rep', r, i)"><q-tooltip>Delete</q-tooltip></q-btn></q-item-section></q-item>
+            <q-item-section v-if="edit && !isGranted(c, r, n) && !isForToday(c, r, n)" side><q-btn dense flat round icon="delete" color="negative" :aria-label="`Delete ${n}`" @click="removeSpell(c, 'rep', r, i)"><q-tooltip>Delete</q-tooltip></q-btn></q-item-section></q-item>
             </q-list>
         </q-expansion-item>
+        <q-list v-if="c.uses?.length || c.daily?.length" dense separator>
+          <q-item v-for="x in c.uses" :key="x.key">
+            <q-item-section><q-item-label>{{ x.name }}</q-item-label><q-item-label caption class="text-grey-5">{{ x.hint }}</q-item-label></q-item-section>
+            <q-item-section v-for="s in x.spells" :key="s.id" side><ReadButton :of="spell(s.name)" :name="s.name" /></q-item-section>
+            <q-item-section side><CritcrafterUsageBoxes data-play :style="edit ? 'visibility:hidden' : ''" :used="x.used" :max="x.max" :label="`${x.name}, per day`" @cycle="cycleExtra(c, x)" /></q-item-section>
+          </q-item>
+          <q-item v-for="d in c.daily" :key="d.key">
+            <q-item-section><q-item-label>{{ d.name }}: {{ d.spell ? d.spell.name + (d.spell.rank ? `, rank ${d.spell.rank}` : '') : 'no spell chosen' }}</q-item-label><q-item-label caption class="text-grey-5">{{ d.hint }}</q-item-label></q-item-section>
+            <q-item-section v-if="d.spell" side><ReadButton :of="spell(d.spell.name)" :name="d.spell.name" /></q-item-section>
+            <q-item-section side :style="edit ? 'visibility:hidden' : ''"><q-btn data-play dense flat no-caps label="Choose" :aria-label="`${d.name}: choose today's spell`" @click="pickDaily(c, d)" /></q-item-section>
+            <q-item-section v-if="d.spell" side :style="edit ? 'visibility:hidden' : ''"><q-btn data-play dense flat round icon="delete" color="negative" :aria-label="`${d.name}: delete today's spell`" @click="clearDaily(c, d)"><q-tooltip>Delete</q-tooltip></q-btn></q-item-section>
+          </q-item>
+        </q-list>
+        <div v-if="edit && c.crossblooded" role="group" :aria-label="c.crossblooded.name" class="q-px-md q-pb-sm">
+          <div class="cc-label">{{ c.crossblooded.name }} · {{ c.crossblooded.chosen }}/{{ c.crossblooded.max }}</div>
+          <div class="row q-col-gutter-x-md"><q-checkbox v-for="o in c.crossblooded.options" :key="o.id" dense class="col-6" :model-value="o.on" :label="o.name" :disable="!o.on && c.crossblooded.chosen >= c.crossblooded.max" @update:model-value="toggleCrossblooded(c, o)" /></div>
+          <div v-if="!c.crossblooded.options.length" class="text-grey-6">Choose the second bloodline first.</div>
+        </div>
       </template>
     </q-expansion-item>
     <div class="cc-card"><div class="cc-label row items-center"><span class="col">Focus · pool {{ sp.focus.pool }}</span><CritcrafterUsageBoxes v-if="sp.focus.pool" data-play :style="edit ? 'visibility:hidden' : ''" :used="sp.focus.used" :max="sp.focus.pool" label="focus points" @cycle="cycleFocus()" /></div>

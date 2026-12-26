@@ -2,6 +2,9 @@
 // trained skills grow by it (sources/skills.js, `doubled`); later an entry that says so in its text gets a choice of its own.
 import { PHASE } from './levels.js'
 import { isLore, loreId, words } from '../text/labels.js'
+import { inject, injectPredicate, injection } from '../rules/inject.js'
+import { test } from '../rules/predicate.js'
+import { isDedication } from '../prerequisites/dedication.js'
 
 const SAYS_SO = /already (be )?trained|would (automatically )?become trained/i
 
@@ -16,6 +19,25 @@ export function literalSkills(entry) {
     ...rules.filter((r) => r.value === 1 && !r.predicate).map(namedSkill).filter(Boolean),
     ...rules.filter((r) => r.key === 'GrantItem').map((r) => r.preselectChoices?.lore).filter((l) => l?.startsWith('lore:')),
   ]
+}
+
+/**
+ * What a dedication's choice trains (a sorcerer's bloodline): the dedication's text gives another skill for each one the
+ * character has already. Call once the entry is in play, its own choices answered.
+ */
+export function grantedOverlapSlot(build, inst) {
+  const by = inst.parent
+  if (!by || !isDedication(by.entry) || !SAYS_SO.test(by.entry.description || '') || inst.entry.category !== 'classFeature') return
+  const ctx = injection(build, inst)
+  const trained = (inst.entry.system.rules || []).flatMap((r) => {
+    if (r.key !== 'ActiveEffectLike' || r.value !== 1) return []
+    const id = inject(r.path, ctx)?.match(/^system\.skills\.([^.]+)\.rank$/)?.[1]
+    return id && test(injectPredicate(r.predicate, ctx), build.options) === true ? [id] : []
+  })
+  const count = trained.filter((id) => build.rankElsewhere(inst, id)).length
+  if (!count) return
+  build.addSlot({ id: `granted:${inst.home}:trained`, kind: 'skills', phase: Math.max(inst.phase ?? 0, PHASE.feats), label: `Trained instead: ${by.entry.name}`, grantedBy: inst.home, source: 'overlap', count })
+  build.changed()
 }
 
 /** Call before the entry is brought into play. */

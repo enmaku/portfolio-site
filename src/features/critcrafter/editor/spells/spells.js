@@ -16,7 +16,7 @@ function spells() {
   if (listed?.bundle !== bundle) {
     const list = (bundle?.entries || []).filter((e) => e.category === 'spell').map((e) => {
       const rarity = e.system.traits?.rarity
-      return { id: e.id, n: e.name, r: spellRank(e), t: traditionsOf(e), s: isFocus(e) ? 'focus' : rarity && rarity !== 'common' ? rarity : '' }
+      return { id: e.id, n: e.name, r: spellRank(e), t: traditionsOf(e), traits: e.system.traits?.value || [], s: isFocus(e) ? 'focus' : rarity && rarity !== 'common' ? rarity : '' }
     }).sort((a, b) => a.n.localeCompare(b.n))
     listed = { bundle, list, byName: new Map(list.map((x) => [x.n, x])) }
   }
@@ -81,9 +81,14 @@ function known(c) {
     rep: Object.fromEntries(Object.entries(c.repertoire).map(([r, list]) => [r, list.map((x) => x.name)])), repSize: { ...c.repSize },
     sig: Object.fromEntries(Object.entries(c.signature).map(([r, ids]) => [r, ids.map((id) => name(Number(r), id)).filter(Boolean)])), canSign: !!c.signing,
     granted: [...c.cantrips, ...Object.values(c.repertoire).flat()].filter((r) => r.from === 'granted').map((r) => `${r.rank}:${r.name}`),
+    today: [...c.cantrips, ...Object.values(c.repertoire).flat()].filter((r) => r.from === 'daily').map((r) => `${r.rank}:${r.name}`),
+    // What feats add: see casting/view.js.
+    uses: c.uses, daily: c.daily, crossblooded: c.crossblooded || null,
   }
 }
 export const isGranted = (c, rank, name) => !!c.granted?.includes(`${rank}:${name}`)
+/** Added for the day by a feat: gone after the next daily preparations. */
+export const isForToday = (c, rank, name) => !!c.today?.includes(`${rank}:${name}`)
 export const isSignature = (c, rank, name) => c.canSign !== false && !!c.sig?.[rank]?.includes(name)
 /** Whether an engine repertoire already has a spell at a rank (0: among the cantrips). */
 export const isKnown = (c, rank, name) => c.engine && c.type === 'spontaneous' && !!(rank ? c.rep[rank] : c.cantrips)?.includes(name)
@@ -175,7 +180,8 @@ export function spellsRest(kind) {
 export function setSpell(pick, name) {
   const c = byKey(pick.key)
   const spell = idOf(name)
-  if (c.type === 'item') engine.apply({ type: 'addSourceSpell', source: c.key, spell })
+  if (pick.list === 'daily') engine.apply({ type: 'setDaily', source: c.key, key: pick.daily, spell, rank: pick.rank ?? 0 })
+  else if (c.type === 'item') engine.apply({ type: 'addSourceSpell', source: c.key, spell })
   else if (pick.list === 'heighten' || pick.list === 'again') prepareAt(c, pick.rank, name)
   else if (c.type === 'spontaneous') {
     if (pick.list === 'cantrips' && pick.idx != null) engine.apply({ type: 'swapSpell', source: c.key, spell: idOf(c.cantrips[pick.idx]), rank: 0, to: spell })
@@ -190,6 +196,10 @@ export function removeSpell(c, list, rank, idx) {
   const at = list === 'cantrips' ? 0 : rank
   return engine.apply({ type: 'forgetSpell', source: c.key, spell: idOf((at ? c.rep[at] : c.cantrips)[idx]), rank: at })
 }
+export const cycleExtra = (c, x) => engine.apply({ type: 'useExtra', source: c.key, key: x.key, used: next(x.used, x.max) })
+export const pickDaily = (c, d) => { sp.pickFor = { key: c.key, list: 'daily', daily: d.key, rank: null } }
+export const clearDaily = (c, d) => engine.apply({ type: 'setDaily', source: c.key, key: d.key, spell: null })
+export const toggleCrossblooded = (c, o) => engine.apply({ type: 'setCrossblooded', source: c.key, spell: o.id, on: !o.on })
 export function toggleSignature(c, r, n) { engine.apply({ type: 'setSignature', source: c.key, spell: idOf(n), rank: r, on: !isSignature(c, r, n) }) }
 /** Staff Nexus: the charges from the spells expended at today's preparations. */
 export function setExtra(c, extra) { engine.apply({ type: 'setStaffExtra', source: c.key, extra: Number(extra) || 0 }) }
@@ -213,6 +223,16 @@ export const eligible = (c, list, rank, name) => {
     // A wand holds one spell of its rank, never a cantrip.
     if (rank != null && s.r === 0) why.push('A cantrip')
     else if (rank != null && s.r > rank) why.push(`Rank ${s.r}, above rank ${rank}`)
+    return why
+  }
+  if (list === 'daily') {
+    const row = c.daily.find((d) => d.key === sp.pickFor?.daily)
+    if (!row) return why
+    const has = isKnown(c, s.r, name) || Object.values(c.rep).some((l) => l.includes(name)) || c.cantrips.includes(name)
+    if (!s.t.includes(row.tradition) && !(has && !row.unknown)) why.push(`Not on the ${row.tradition} list`)
+    if (row.trait && !s.traits.includes(row.trait)) why.push(`Not a ${row.trait} spell`)
+    if (row.unknown && has) why.push('Already known')
+    if (s.r > topRank(c)) why.push(`Rank ${s.r}, above your highest slot rank (${topRank(c)})`)
     return why
   }
   const curriculum = c.school?.includes(s.id)

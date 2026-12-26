@@ -41,6 +41,7 @@ export function castingOf(view) {
     }
     if (caster.type === 'spontaneous') {
       Object.assign(source, repertoire(view, caster, record, day, mine))
+      evolve(view, caster, record, source)
       return { ...source, issues: repertoireIssues(build.book, source) }
     }
     const { font, fromList } = caster
@@ -84,6 +85,63 @@ function repertoire({ build, character, level }, caster, record, day, adapted) {
   }
 }
 
+/** The highest rank a feat's extra slot or spell may be of: Bloodline Paragon's 10th-rank slot gives no others. */
+const EXTRA_RANK = 9
+
+/**
+ * What feats add to a spontaneous source (table `extras`):
+ *   uses         [{ key, name, hint, max, used, rank?, spells? }] counted a day; an extra slot names its rank and spells
+ *   daily        [{ key, name, hint, tradition, trait, unknown, spell: { id, name, rank } | null }] chosen each day
+ *   crossblooded { name, max, chosen, options: [{ id, name, on }] } the second bloodline's gifts, in the repertoire when chosen
+ */
+function evolve(view, caster, record, source) {
+  const { build, character } = view
+  const book = build.book
+  const extras = caster.extras || []
+  const top = Math.min(EXTRA_RANK, Math.max(0, ...source.ranks))
+  const spent = character.table.casting?.[caster.key]?.extra || {}
+  source.uses = extras.filter((x) => x.kind === 'slot' || x.kind === 'uses').map((x) => {
+    const max = x.uses || 1
+    const slot = x.kind === 'slot'
+    const spells = (x.spells || []).map((id) => ({ id, name: book.get(id)?.name })).filter((s) => s.name)
+    return { key: x.feat, name: x.name, hint: slot ? `An extra rank ${top} slot for ${spells.map((s) => s.name).join(' or ')} only` : x.hint, max, used: Math.min(spent[x.feat] || 0, max), ...(slot && { rank: top, spells }) }
+  })
+
+  const second = extras.find((x) => x.kind === 'crossblooded')
+  if (second) {
+    const picked = record?.crossblooded || []
+    const options = Object.values(second.gifts || {}).map((id) => ({ id, name: book.get(id)?.name, on: picked.includes(id) })).filter((o) => o.name)
+    const chosen = options.filter((o) => o.on)
+    source.crossblooded = { name: second.name, max: second.count, chosen: chosen.length, options }
+    for (const { id, name } of chosen) {
+      // Heightened to the highest rank the character casts.
+      const rank = isCantrip(book.get(id)) ? 0 : top
+      const list = rank ? (source.repertoire[rank] ||= []) : source.cantrips
+      if (list.some((r) => r.id === id)) continue
+      list.push({ id, name, rank, from: 'granted' })
+      if (rank) source.repSize[rank] = (source.repSize[rank] ?? 0) + 1
+      else source.cantripSlots += 1
+      source.also = [...source.also, id]
+    }
+  }
+
+  const today = character.table.casting?.[caster.key]?.daily || {}
+  source.daily = extras.filter((x) => x.kind === 'daily').map((x) => ({ key: x.feat, name: x.name, hint: x.hint, tradition: x.tradition, trait: x.trait || null, unknown: !!x.unknown, spell: today[x.feat] || null }))
+  for (const { key, spell } of source.daily) {
+    if (!spell || !book.get(spell.id)) continue
+    const list = spell.rank ? (source.repertoire[spell.rank] ||= []) : source.cantrips
+    if (!list.some((r) => r.id === spell.id)) {
+      list.push({ id: spell.id, name: spell.name, rank: spell.rank, from: 'daily' })
+      if (spell.rank) source.repSize[spell.rank] = (source.repSize[spell.rank] ?? 0) + 1
+      else source.cantripSlots += 1
+    } else if (spell.rank && key === 'feat:arcane-evolution') {
+      // Known already: a signature spell for the day, which takes none of the class's own marks.
+      source.signature = { ...source.signature, [spell.rank]: [...new Set([...(source.signature[spell.rank] || []), spell.id])] }
+      source.signing &&= { ...source.signing, ...(source.signing.total ? { total: source.signing.total + 1 } : { extra: source.signing.extra + 1, any: true }) }
+    }
+  }
+}
+
 /** Off the tradition's list, unless the bloodline grants it. */
 function offList(book, c, ref) {
   const entry = book.get(ref.id)
@@ -120,7 +178,7 @@ function repertoireIssues(book, c) {
     if (marked.length < 2) continue
     extra += marked.length - 1
     const high = marked.filter((id) => spellRank(book.get(id) || { system: {} }) > c.signing.maxRank)
-    if (c.signing.extra && high.length > 1) out.push(`Rank ${rank}: an extra signature spell is of rank ${c.signing.maxRank} or lower`)
+    if (!c.signing.any && c.signing.extra && high.length > 1) out.push(`Rank ${rank}: an extra signature spell is of rank ${c.signing.maxRank} or lower`)
   }
   if (extra > c.signing.extra) out.push(c.signing.extra ? `${plural(extra, 'extra signature spell')}, only ${c.signing.extra} allowed` : 'Only one signature spell a rank')
   return [...new Set(out)]

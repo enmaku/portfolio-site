@@ -7,7 +7,10 @@
 //   forgetSpell { spell, rank? } out of the spellbook, wherever it was learned or prepared; out of the repertoire at `rank`
 //   swapSpell { spell, rank?, to }         one known spell for another, in the place (and level step) of the first
 //   setSignature { spell, rank, on }       star a spell of the repertoire at a rank, or take the star off
+//   setCrossblooded { spell, on }          take one of the second bloodline's gift spells into the repertoire, or drop it
 //   useSlots { rank, used }      table state: how many of a rank's slots are spent
+//   useExtra { key, used }       table state: uses spent of what a feat adds (view.casting[].uses)
+//   setDaily { key, spell, rank? }         table state: the spell chosen for the day (view.casting[].daily); `spell: null` clears
 import { sourceOf, spellbookOf, repertoireOf, stepsOf, knownRank, wantedAt, castersOf } from '../casting/casters.js'
 import { spellRef, spellRank } from '../casting/spells.js'
 import { MAX_LEVEL } from '../build/levels.js'
@@ -30,6 +33,7 @@ function withSource(character, { key, kind, name }, change) {
   const next = change({ key, kind, name, ...had })
   if (next.cantrips && !next.cantrips.length) delete next.cantrips
   if (next.spellbook && !next.spellbook.length) delete next.spellbook
+  if (next.crossblooded && !next.crossblooded.length) delete next.crossblooded
   if (next.prepared) {
     const prepared = Object.fromEntries(Object.entries(next.prepared).filter(([, list]) => list.length))
     if (Object.keys(prepared).length) next.prepared = prepared
@@ -198,4 +202,42 @@ export function useSlots(character, { source, rank, used }, view) {
     character: { ...character, table: { ...character.table, casting: { ...character.table.casting, [source]: { ...had, slots } } } },
     label: `${from.name} rank ${rank} slots: ${n} used`,
   }
+}
+
+export function setCrossblooded(character, { source, spell: id, on }, view) {
+  const from = caster(view, source)
+  const had = sourceOf(character, source)?.crossblooded || []
+  const option = from.crossblooded?.options.find((o) => o.id === id)
+  if (!option || had.includes(id) === !!on) return { character, label: '' }
+  // Marks of gifts the second bloodline no longer has make room.
+  const kept = had.filter((x) => from.crossblooded.options.some((o) => o.id === x))
+  if (on && kept.length >= from.crossblooded.max) return { character, label: '' }
+  return {
+    character: withSource(character, from, (s) => ({ ...s, crossblooded: on ? [...kept, id] : kept.filter((x) => x !== id) })),
+    label: `${on ? 'Add' : 'Remove'} ${option.name} (${from.crossblooded.name})`,
+  }
+}
+
+/** The character with one field of a source's table state changed; an empty one goes. */
+function withPlay(character, source, field, key, value) {
+  const had = character.table.casting?.[source]
+  const next = { ...had?.[field], [key]: value }
+  if (!value) delete next[key]
+  return { ...character, table: { ...character.table, casting: { ...character.table.casting, [source]: { ...had, [field]: next } } } }
+}
+
+export function useExtra(character, { source, key, used }, view) {
+  const row = caster(view, source).uses?.find((u) => u.key === key)
+  if (!row) throw new Error(`No "${key}" on ${source}`)
+  const n = Math.max(0, Math.min(Math.trunc(used) || 0, row.max))
+  return { character: withPlay(character, source, 'extra', key, n), label: `${row.name}: ${n} used` }
+}
+
+export function setDaily(character, { source, key, spell: id, rank }, view) {
+  const row = caster(view, source).daily?.find((d) => d.key === key)
+  if (!row) throw new Error(`No "${key}" on ${source}`)
+  if (!id) return { character: withPlay(character, source, 'daily', key, null), label: `${row.name}: cleared` }
+  const ref = spell(view, id)
+  const value = { id: ref.id, name: ref.name, rank: rankOf(view, id, rank) }
+  return { character: withPlay(character, source, 'daily', key, value), label: `${row.name}: ${ref.name}` }
 }
