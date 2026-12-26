@@ -7,5 +7,6 @@ import feats from './feats.js'
 import skills from './skills.js'
 import languages from './languages.js'
 import variants from './variants.js'
+import granted from './granted.js'
 
-export const SOURCES = [details, origin, boosts, skills, feats, variants, languages]
+export const SOURCES = [details, origin, boosts, skills, feats, variants, granted, languages]

@@ -2,6 +2,7 @@
 // { id, name, selections? }.
 import { test } from '../../rules/predicate.js'
 import { checkPrerequisites } from '../../prerequisites/check.js'
+import { dedicationBar } from './dedication.js'
 
 const FEATS = {
   // A class feat slot also takes archetype feats; a general feat slot also takes skill feats (Player Core, "Feats").
@@ -28,16 +29,17 @@ function pool(build, slot, only) {
   }
   const me = who(build, slot.level)
   return (only ? [only] : build.book.list('feat')).map((entry) => {
-    const fits = !!FEATS[slot.category]?.(entry, traitsOf(entry), me)
+    // A slot for one class's feats (Advanced Maneuver, daily feats) takes those, whatever the character's own class.
+    const fits = !!FEATS[slot.category]?.(entry, traitsOf(entry), slot.trait ? { ...me, cls: slot.trait } : me) && (!slot.trait || entry.system.category === 'class' && traitsOf(entry).has(slot.trait))
     return { entry, fits, why: fits ? '' : `${traitsOf(entry).has('archetype') ? 'Archetype' : capital(entry.system.category)} feat` }
   })
 }
 const capital = (s) => s[0].toUpperCase() + s.slice(1)
 
-/** Feats already had at a level, and by how many copies. */
-function copies(build, level) {
+/** Feats already had at a level, and by how many copies. A daily pick counts against daily slots only: it is the one to change. */
+function copies(build, slot) {
   const n = new Map()
-  for (const e of build.inPlay(level)) n.set(e.entry.id, (n.get(e.entry.id) || 0) + 1)
+  for (const e of build.inPlay(slot.level)) if (slot.daily || !e.home.startsWith('daily:')) n.set(e.entry.id, (n.get(e.entry.id) || 0) + 1)
   return n
 }
 // Foundry leaves maxTakable out for a feat that can be taken once, and gives null for any number of times.
@@ -53,9 +55,11 @@ const CLOSED = 'Not open to this character'
 function judge({ entry, fits, why, predicate }, slot, had, build) {
   const checks = checkPrerequisites(build, entry, slot)
   if (!fits) return { status: 'other', why, checks }
-  if (slot.kind === 'feat' && levelOf(entry) > slot.level) return { status: 'high', why: `Level ${levelOf(entry)}, above this slot`, checks }
+  if (slot.kind === 'feat' && levelOf(entry) > (slot.maxLevel ?? slot.level)) return { status: 'high', why: `Level ${levelOf(entry)}, above this slot`, checks }
   if (entry.category === 'feat' && (had.get(entry.id) || 0) >= limit(entry)) return { status: 'taken', why: 'Already taken', checks }
-  if (overLimit(entry, slot, had, build)) return { status: 'unmet', limit: true, why: `More Resiliency feats than half of level ${slot.level}`, checks }
+  if (overLimit(entry, slot, had, build)) return { status: 'unmet', bar: { code: 'resiliency-limit', text: 'Resiliency limit' }, why: `More Resiliency feats than half of level ${slot.level}`, checks }
+  const barred = dedicationBar(build, entry, slot)
+  if (barred) return { status: 'unmet', bar: barred, why: barred.why, checks }
   if (predicate && test(predicate, build.options) === false) return { status: 'unmet', why: CLOSED, checks }
   const against = checks.filter((c) => c.ok === false)
   if (against.length) return { status: 'unmet', why: against.map((c) => `${c.text}: ${c.why}`).join('; '), checks }
@@ -80,7 +84,7 @@ export default {
     const entry = build.book.get(value.id)
     if (!entry) return [{ code: 'unresolved', ok: false, text: value.name, why: 'not in the rules data any more' }]
     const found = pool(build, slot, entry).find((o) => o.entry === entry) || { entry, fits: false, why: 'Not one of the options' }
-    const had = copies(build, slot.level)
+    const had = copies(build, slot)
     had.set(entry.id, had.get(entry.id) - 1)
     const judged = judge(found, slot, had, build)
     const { status, why } = judged
@@ -88,12 +92,12 @@ export default {
     if (status === 'other') return [{ code: 'other-category', ok: false, text: why, why: slot.category === 'heritage' ? 'your ancestry is another one' : `doesn't belong in a ${slot.label.toLowerCase()} slot` }, ...checks]
     if (status === 'high') return [{ code: 'level', ok: false, text: `Level ${levelOf(entry)} feat`, why: `in a level ${slot.level} slot` }, ...checks]
     if (status === 'taken') return [{ code: 'taken-twice', ok: false, text: 'Taken twice', why: `${entry.name} is already yours by level ${slot.level}` }, ...checks]
-    if (judged.limit) return [{ code: 'resiliency-limit', ok: false, text: 'Resiliency limit', why }, ...checks]
+    if (judged.bar) return [{ code: judged.bar.code, ok: false, text: judged.bar.text, why }, ...checks]
     if (why === CLOSED) return [{ code: 'not-open', ok: false, text: entry.name, why: 'not open to this character' }, ...checks]
     return checks
   },
   choice({ slot, without }) {
-    const had = copies(without, slot.level)
+    const had = copies(without, slot)
     return { count: 1, options: pool(without, slot).map((o) => ({ id: o.entry.id, name: o.entry.name, entry: o.entry, ...judge(o, slot, had, without) })) }
   },
 }
