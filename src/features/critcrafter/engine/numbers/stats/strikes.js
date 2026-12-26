@@ -1,6 +1,7 @@
 // A Strike with every weapon the character carries: the attack is stat "strike:<item uid>", the damage "strike-damage:<item uid>", whose
 // value is the flat part and whose `damage` holds the dice. Numbers from Player Core, "Attack Rolls", "Damage Rolls" and "Weapon Traits".
 // Runes (gear/runes.js): potency is an item bonus to the attack, striking raises the dice, property runes add their damage.
+import { adjusted } from '../modifiers.js'
 // Under automatic bonus progression every Strike, unarmed ones too, has attack potency and devastating attacks (GM Core p. 83).
 import { abpLine } from '../../abp.js'
 import { itemRank } from '../itemRank.js'
@@ -114,8 +115,10 @@ function damageOf(w, actor, attribute, book) {
     : (melee && !hasTrait(entry, 'splash')) || isThrown(entry) || hasTrait(entry, 'propulsive') ? attribute('str') : null
   const selectors = ['damage', 'strike-damage', 'attack-damage', `${side}-strike-damage`, `${side}-damage`, `${kind}-damage`, `${group}-weapon-group-damage`, `${base}-damage`, `${base}-base-type-damage`, `${slug}-damage`, `${w.g.uid}-damage`, ...(actor.abp && kind === 'unarmed' ? ['weapon-damage'] : []), ...(str ? ['str-damage'] : []), ...(w.ownSelector ? [w.ownSelector] : [])]
   const ruled = damageRules(actor, w, selectors)
+  // An AdjustModifier may raise the splash (a bomber's Field Discovery: Intelligence, at least 1, when that is more).
+  const burst = splash ? adjusted(actor, { slug: 'splash', label: 'Splash', value: splash }, selectors, w.options, w.numbers).value : 0
   return {
-    ...shared(w), key: damageKey(w.g.uid), label: `${shownName(w.g)} damage`, ...(str ? { attribute: 'str' } : {}),
+    ...shared(w), lookup: (path) => (path === 'weapon.system.splashDamage.value' ? burst : w.lookup(path)), key: damageKey(w.g.uid), label: `${shownName(w.g)} damage`, ...(str ? { attribute: 'str' } : {}),
     selectors, diceFrom: w.diceFrom,
     // A weapon without a die deals its number of dice as plain damage (a blowgun's 1).
     base: [!faces && dice && { label: shownName(w.g), value: dice, type: 'base' }, str?.value && str],
@@ -125,7 +128,7 @@ function damageOf(w, actor, attribute, book) {
         ...ruled.extra,
         ...w.runes.filter((r) => r.damage).map((r) => ({ ...r.damage, bonus: 0, from: `${r.name} rune` })),
         ...w.runes.filter((r) => r.splash).map((r) => ({ number: 0, faces: null, bonus: ruled.number, type: r.splash, category: 'splash', from: `${r.name} rune` })),
-        ...(splash ? [{ number: 0, faces: null, bonus: splash, type, category: 'splash' }] : []),
+        ...(burst ? [{ number: 0, faces: null, bonus: burst, type, category: 'splash' }] : []),
         ...(persistent ? [persistent.faces ? { number: persistent.number, faces: persistent.faces, bonus: 0, type: persistent.type, category: 'persistent' } : { number: 0, faces: null, bonus: persistent.number, type: persistent.type, category: 'persistent' }] : []),
       ],
     },

@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-alchemist",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Alchemist archetype, Advanced Concoction",
+  "name": "Feat slots: alchemist",
+  "rows": [
+    {
+      "from": "feat:advanced-concoction",
+      "trait": "alchemist",
+      "label": "Advanced Concoction feat",
+      "maxLevel": "half"
+    }
+  ]
+}
