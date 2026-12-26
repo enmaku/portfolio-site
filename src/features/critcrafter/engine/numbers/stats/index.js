@@ -23,7 +23,7 @@ import { proficiency } from '../proficiency.js'
 import { armorInUse, shieldInUse } from '../../gear/armor.js'
 import { runesOn } from '../../gear/runes.js'
 import { shareRunes } from '../../gear/sharedRunes.js'
-import { innovationItem } from '../../gear/innovation.js'
+import { inForm, innovationItem, isSecondForm } from '../../gear/innovation.js'
 import { conditionLines } from '../../conditions/index.js'
 import { withCurse } from '../../conditions/curse.js'
 
@@ -48,7 +48,7 @@ const working = (runes) => (runes?.inert ? { ...runes, counts: { potency: 0, str
 
 /** What the runes of an item depend on besides the item: see runesOn. */
 export function runeContext(build, level) {
-  const has = build.inPlay(level)
+  const has = build.inPlay(level).filter((e) => inForm(e, isSecondForm(build.gear.find((g) => g.forms))))
   let capacity = null
   // Rune Capacity (Guns & Gears): the inventor's weapon or armor innovation.
   if (has.some((e) => e.entry.id === 'classFeature:rune-capacity')) {

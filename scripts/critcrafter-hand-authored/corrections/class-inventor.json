@@ -383,7 +383,7 @@
     "license": "ORC",
     "remaster": true,
     "title": "Pathfinder Guns & Gears",
-    "source": "Guns & Gears (Remastered), Dual-Form Weapon: \"choose a level 0 weapon. It must be either a common weapon or another to which you have access\"",
+    "source": "Guns & Gears (Remastered) pg. 26, Dual-Form Weapon: \"choose a level 0 weapon. It must be either a common weapon or another to which you have access\"",
     "reason": "Foundry asks nothing.",
     "changes": [
       {

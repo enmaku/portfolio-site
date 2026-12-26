@@ -55,7 +55,7 @@ function lack({ predicate }, id, rank, have) {
 function optionsAt(build, slot) {
   const { inst, flag } = slot
   const mine = inst.selected[flag]
-  const have = build.options.with([], skillsAt(build, slot))
+  const have = ((slot.formOptions || inst.formOptions)?.() || build.options).with([], skillsAt(build, slot))
   const own = mine === undefined ? null : rolled(build, slot.rollOption, mine)
   const again = build.entries.some((e) => e !== inst && e.entry === inst.entry && e.selected[flag] === mine)
   // Nor what a rule element of the entry sets from the answer (a gate junction can be taken once), unless an earlier entry set it too.

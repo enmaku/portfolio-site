@@ -1,5 +1,6 @@
 // The character's items: how they are stored, and how they are read.
 import { hasRunes } from './runes.js'
+import { configured } from './innovation.js'
 import { canRegrip, containerOf, handsFor, isBuckler, isInvestable, isStackable, isWearable, kindOf } from './items.js'
 
 export const MAX_HANDS = 2
@@ -12,21 +13,26 @@ export const NOT_CARRIED = 'not-carried'
  *   stackable: boolean, investable: boolean, wearable: boolean, container: ?{ capacity: number, ignored: number, extradimensional: boolean }, unsupported?: object }[]}
  *   `held`: hands it is in, 0 when it isn't; `grip`: hands it takes when held; `entry` is null for one the bundle doesn't have.
  */
-export function gearOf({ inventory, table, slots }, book) {
+export function gearOf({ inventory, table, slots, level }, book) {
   // A weapon with runes can be invested to share them with an eidolon, though weapons can't otherwise (Impossible Magic p. 63).
   const eidolon = Object.values(slots || {}).some((s) => s.value?.id === 'class:summoner' || s.value?.id === 'feat:summoner-dedication')
   const items = inventory.items.map((it) => inPlay(it, table))
   const byUid = new Map(items.map((it) => [it.uid, it]))
   const carried = (it) => { for (let at = it.in, n = 0; at && n <= items.length; at = byUid.get(at)?.in, n++) if (at === NOT_CARRIED) return false; return true }
-  return items.map((it) => {
+  // What of an item follows its entry.
+  const shape = (entry, it) => ({
+    entry, name: entry?.name || it.item.name, kind: kindOf(entry), grip: it.held || table.grips[it.uid] || handsFor(entry), canRegrip: canRegrip(entry), buckler: isBuckler(entry),
+    stackable: isStackable(entry), investable: isInvestable(entry) || ((kindOf(entry) === 'armor' || (eidolon && kindOf(entry) === 'weapon')) && hasRunes(it.runes)), wearable: isWearable(entry), container: containerOf(entry),
+  })
+  const read = items.map((it) => {
     const entry = it.item.id ? book.get(it.item.id) : null
     return {
-      uid: it.uid, id: it.item.id || null, entry, name: entry?.name || it.item.name, nickname: it.nickname || null, kind: kindOf(entry), qty: it.qty, in: it.in, material: it.material || null, selections: it.selections || {}, runes: it.runes || null, carried: carried(it),
+      uid: it.uid, id: it.item.id || null, ...shape(entry, it), nickname: it.nickname || null, qty: it.qty, in: it.in, material: it.material || null, selections: it.selections || {}, runes: it.runes || null, carried: carried(it),
       held: it.held || 0, worn: !!it.worn, invested: !!it.invested, raised: table.raised === it.uid, shieldDamage: table.shields[it.uid] || 0,
-      grip: it.held || table.grips[it.uid] || handsFor(entry), canRegrip: canRegrip(entry), buckler: isBuckler(entry),
-      stackable: isStackable(entry), investable: isInvestable(entry) || ((kindOf(entry) === 'armor' || (eidolon && kindOf(entry) === 'weapon')) && hasRunes(it.runes)), wearable: isWearable(entry), container: containerOf(entry), ...(it.item.unsupported ? { unsupported: it.item.unsupported } : {}),
+      ...(it.item.unsupported ? { unsupported: it.item.unsupported } : {}),
     }
   })
+  return configured(read, { slots, level }, book, (entry, g) => shape(entry, byUid.get(g.uid)))
 }
 /** The name shown: a nickname replaces the item's own everywhere. */
 export const shownName = (g) => g.nickname || g.name

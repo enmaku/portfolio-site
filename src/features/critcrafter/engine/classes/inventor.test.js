@@ -160,3 +160,73 @@ test('Visual Fidelity gives darkvision and sight of the invisible', async () => 
   const s = await inventor('Armor', 6, { 'class-6': 'Visual Fidelity' })
   assert.deepEqual(s.view.sheet.senses.map((x) => x.type).sort(), ['darkvision', 'see-invisibility'])
 })
+
+// Dual-Form Weapon (Guns & Gears (Remastered) pg. 26).
+const SECOND = 'class-4#secondConfiguration'
+const second = (what) => `class-4#second:${what}Modification`
+const dualForm = async (first, other, level, choices = {}) => {
+  const s = await inventor('Weapon', level, { [WEAPON]: first, 'class-4': 'Dual-Form Weapon' })
+  choose(s, { [SECOND]: other, ...choices })
+  return give(s, { weapon: `equipment:${first.toLowerCase()}` })
+}
+const offered = (s, slot) => s.view.choice(slot).options.filter((o) => !o.why).map((o) => o.name)
+const form = (s, id) => s.apply({ type: 'chooseForItem', uid: 'weapon', flag: 'configuration', value: `equipment:${id}` })
+const gearOf = (s) => s.view.gear.find((g) => g.uid === 'weapon')
+
+test('the second configuration takes its own set of modifications, one for each the innovation has', async () => {
+  const s = await dualForm('Longsword', 'Shortbow', 15)
+  const steps = s.view.plan.filter((x) => x.id.startsWith('class-4#second:')).map((x) => [x.id.split(':')[1], x.level])
+  assert.deepEqual(steps, [['initialModification', 4], ['breakthroughModification', 7], ['revolutionaryModification', 15]])
+  assert.ok(offered(s, second('initial')).includes('Blunt Shot'))
+  assert.ok(!offered(s, second('initial')).includes('Razor Prongs'))
+  assert.ok(offered(s, second('breakthrough')).includes('Rope Shot'))
+  choose(s, { [second('initial')]: 'Blunt Shot' })
+  assert.ok(!offered(s, second('breakthrough')).includes('Blunt Shot'))
+})
+
+test('the one item is whichever configuration is chosen, each with its own modifications and the innovation benefits', async () => {
+  const s = await dualForm('Longsword', 'Club', 9, { [INITIAL]: 'Razor Prongs', [second('initial')]: 'Complex Simplicity', [BOOST]: 'fire' })
+  equip(s, 'weapon')
+  assert.deepEqual(s.view.itemChoices('weapon').map((c) => [c.flag, c.value]), [['configuration', 'equipment:longsword']])
+  assert.match(strike(s, 'weapon').text, /^1d8.* slashing.* \+ 1d6 fire$/)
+  assert.ok(gearOf(s).entry.system.traits.value)
+  assert.ok(s.view.entry('equipment:longsword'))
+  form(s, 'club')
+  assert.equal(gearOf(s).name, 'Club')
+  // Complex Simplicity steps the club's die up, and Offensive Boost stays with the innovation.
+  assert.match(strike(s, 'weapon').text, /^1d8.* bludgeoning.* \+ 1d6 fire$/)
+  form(s, 'longsword')
+  assert.match(strike(s, 'weapon').text, /^1d8.* slashing/)
+})
+
+test('a modification of one configuration does nothing to the other', async () => {
+  const s = await dualForm('Club', 'Longsword', 7, { [INITIAL]: 'Complex Simplicity', [second('initial')]: 'Razor Prongs' })
+  assert.match(strike(s, 'weapon').text, /^1d8/)
+  form(s, 'longsword')
+  assert.match(strike(s, 'weapon').text, /^1d8/)
+  const t = await dualForm('Longsword', 'Club', 7, { [INITIAL]: 'Razor Prongs' })
+  form(t, 'club')
+  assert.match(strike(t, 'weapon').text, /^1d6/)
+})
+
+test('a dual-form weapon weighs as its heavier form, keeps its runes and takes that form\'s hands', async () => {
+  const s = await dualForm('Shortsword', 'Greatsword', 4)
+  s.apply({ type: 'etchRune', uid: 'weapon', slot: 'potency', value: 1, free: true })
+  const bulk = () => gearOf(s).entry.system.bulk.value
+  assert.equal(bulk(), 2)
+  equip(s, 'weapon')
+  form(s, 'greatsword')
+  assert.equal(bulk(), 2)
+  assert.equal(gearOf(s).held, 2)
+  assert.equal(s.view.runesOn('weapon').potency, 1)
+  form(s, 'shortsword')
+  assert.equal(gearOf(s).held, 1)
+})
+
+test('an advanced second weapon is as trained as a martial one only with Advanced Design in its own set', async () => {
+  const s = await dualForm('Longsword', 'Dwarven War Axe', 5)
+  form(s, 'dwarven-war-axe')
+  assert.equal(stat(s, 'strike:weapon').rank, 0)
+  choose(s, { [second('initial')]: 'Advanced Design' })
+  assert.equal(stat(s, 'strike:weapon').rank, 2)
+})

@@ -1,6 +1,13 @@
 [
   {
     "as": "modelled",
+    "reason": "The second weapon and its own modifications are steps of the plan, the configuration in use a choice on the item. The two actions to switch, and being stranded between them, are played at the table.",
+    "ids": [
+      "feat:dual-form-weapon"
+    ]
+  },
+  {
+    "as": "modelled",
     "reason": "Ranks, Hit Points, skills and class DC are on the sheet and in the plan; what a success on a save becomes is applied at the table.",
     "ids": [
       "class:inventor",
@@ -64,13 +71,6 @@
       "feat:just-the-thing",
       "feat:shared-overdrive",
       "feat:ubiquitous-overdrive"
-    ]
-  },
-  {
-    "as": "no-numeric-effect",
-    "reason": "The second weapon is a choice. Its own set of modifications is not modelled: the player notes them and adds any number as a custom modifier.",
-    "ids": [
-      "feat:dual-form-weapon"
     ]
   },
   {

@@ -26,7 +26,7 @@ export default {
     if (test(injectPredicate(rule.predicate, ctx), build.options) !== true) return
     // Foundry gives a second copy (another Additional Lore) unless the rule says not to.
     const once = rule.allowDuplicate === false || (rule.reevaluateOnUpdate && !rule.inMemoryOnly)
-    if (once && build.entries.some((e) => e.entry === entry)) return
+    if (once && build.entries.some((e) => e.entry === entry && !e.form)) return
     for (let by = inst; by; by = by.parent) if (by.entry === entry) return // an entry that grants itself
     const slot = Object.values(inst.grantSlots || {}).find((s) => s.entryId === id)
     const base = `granted:${inst.home}:${id.split(':')[1]}`

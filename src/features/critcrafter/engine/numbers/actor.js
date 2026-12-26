@@ -13,7 +13,7 @@ import { applyApex, itemChoices, itemInstances, itemOptions } from '../gear/item
 import { originFacts } from './origins.js'
 import { abpAt } from '../abp.js'
 import { curseboundOf, curseOptions } from '../conditions/curse.js'
-import { innovationItem } from '../gear/innovation.js'
+import { inForm, innovationItem, isSecondForm, secondFormOptions } from '../gear/innovation.js'
 
 const rank = (n = 0) => ({ rank: n })
 export const ATTACKS = ['unarmed', 'simple', 'martial', 'advanced']
@@ -111,7 +111,14 @@ export function computeActor(build, level, before, skip = null, out = new Set())
   actor.levelless = !!character.variants.proficiencyWithoutLevel
   actor.abp = character.variants.abp ? abpAt(level) : null
   const sys = actor.data.system
-  const entries = build.inPlay(level).filter((e) => !out.has(e))
+  const own = build.gear.find((g) => g.forms)
+  const second = isSecondForm(own)
+  const entries = build.inPlay(level).filter((e) => !out.has(e) && inForm(e, second))
+  if (second) {
+    const gained = build.gained.filter((g) => g.inst.level <= level)
+    const known = actor.options.known
+    actor.options = new Options(secondFormOptions(actor.options.set, gained, build.book, own.entry), actor.options.lookup.bind(actor.options), known)
+  }
   const cls = entries.find((e) => e.entry.category === 'class')?.entry
   const ancestry = entries.find((e) => e.entry.category === 'ancestry')?.entry
   const classSlug = cls?.id.split(':')[1] || null

@@ -63,7 +63,7 @@ export function gearRows(view, rows) {
   const known = new Map(rows.map((r) => [r.uid, r]))
   return view.gear.map((g) => {
     const row = known.get(g.uid) || { uid: g.uid, ...toyPart() }
-    const info = itemInfo(g.id) || {}
+    const info = itemInfo(g.entry?.id || g.id) || {}
     const equipment = ['weapon', 'armor', 'shield', 'held'].includes(g.kind)
     Object.assign(row, {
       id: g.id, name: g.name, kind: info.kind || g.kind, qty: g.qty, in: g.in === NOT_CARRIED ? STASH : g.in,
