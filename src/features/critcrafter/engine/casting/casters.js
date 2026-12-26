@@ -9,6 +9,7 @@
 import { curriculumOf, spellRank } from './spells.js'
 import { bloodlineOf } from './bloodline.js'
 import { archetypeCasters } from './archetype.js'
+import { LEVELS } from '../build/levels.js'
 
 export function castersOf(build, level = build.level) {
   const out = []
@@ -33,7 +34,20 @@ export function castersOf(build, level = build.level) {
     }
     out.push(caster)
   }
-  return [...out, ...archetypeCasters(build, level)]
+  return [...out, ...archetypeCasters(build, level), ...customCasters(build)]
+}
+
+/** The casters of the player's own: no table but the slots set on them, no steps, and trained at least. */
+function customCasters(build) {
+  return build.character.spellcasting.sources.filter((s) => s.kind === 'custom' && (s.type === 'prepared' || s.type === 'spontaneous')).map((s) => {
+    const ranks = Math.max(0, ...Object.entries(s.slots || {}).filter(([, n]) => n > 0).map(([r]) => Number(r)))
+    const slots = Array.from({ length: ranks }, (_, i) => s.slots[i + 1] || 0)
+    return {
+      key: s.key, kind: 'custom', home: null, type: s.type, tradition: s.tradition, ability: s.ability, name: s.name, rank: 1, rankFrom: s.name,
+      table: { name: 'Added by you', title: 'added by you', source: 'not from the rules or an import', rows: LEVELS.map(() => ({ cantrips: 0, slots })) },
+      ...(s.type === 'spontaneous' && { signature: { extra: 0, maxRank: 0 } }),
+    }
+  })
 }
 
 /**

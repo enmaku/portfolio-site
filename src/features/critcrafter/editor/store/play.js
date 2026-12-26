@@ -25,6 +25,7 @@ export function doRest(kind, { pets = [] } = {}) {
   const used = JSON.stringify(sp.used)
   const slots = [...Object.keys(sp.used).filter((k) => sp.used[k]), ...(view.value?.casting || []).filter((c) => Object.keys(c.used).length)]
   const focus = view.value?.sheet.focus.used || 0
+  const charges = (view.value?.itemSources || []).some((s) => (s.kind === 'wands' ? s.spells.some((w) => w.used) : s.used))
   const innate = view.value?.sheet.innate.filter((r) => r.used && (kind === 'extended' || r.per !== 'week')) || []
   const max = maxHp()
   const done = play(() => {
@@ -33,6 +34,6 @@ export function doRest(kind, { pets = [] } = {}) {
   }, { used })
   const refilled = kind === 'refocus'
     ? (focus ? ['1 focus point regained'] : [])
-    : [...(slots.length ? ['spell slots refilled'] : []), ...(focus ? ['focus refilled'] : []), ...(innate.length ? ['innate spells refilled'] : [])]
+    : [...(slots.length ? ['spell slots refilled'] : []), ...(focus ? ['focus refilled'] : []), ...(charges ? ['charges refilled'] : []), ...(innate.length ? ['innate spells refilled'] : [])]
   return { changes: [...done.changes, ...refilled], pets: done.pets, conditions: done.conditions }
 }

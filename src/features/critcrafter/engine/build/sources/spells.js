@@ -7,6 +7,8 @@ const LABELS = { prepared: 'Spellbook', spontaneous: 'Repertoire' }
 export default function spells(build) {
   const { level } = build
   for (const caster of castersOf(build)) {
+    // A source of the player's own has no table of what a level adds.
+    if (caster.kind === 'custom') continue
     const want = wantedAt(caster, level)
     // A level that adds no spells has no step (a sorcerer's 20th).
     if (!want.cantrips && !want.spells && !want.curriculum) continue
