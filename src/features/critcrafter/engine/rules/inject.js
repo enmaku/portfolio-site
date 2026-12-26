@@ -8,8 +8,9 @@ function answer(root, path, { inst, actor, choice }) {
   if (root === 'actor') return getPath(actor, path)
   if (path.startsWith('flags.system.rulesSelections.')) return getPath(inst.selected, path.slice('flags.system.rulesSelections.'.length))
   if (path.startsWith('flags.system.rulesSelectionLabels.')) return inst.labels?.[path.split('.').pop()]
+  if (path.startsWith('flags.system.itemGrants.')) return getPath(inst.itemGrants, path.slice('flags.system.itemGrants.'.length))
   if (path === 'name') return inst.entry.name
-  if (path === 'id' || path === 'slug') return inst.entry.id.split(':')[1]
+  if (path === 'id' || path === '_id' || path === 'slug') return inst.entry.id.split(':')[1]
   return getPath(inst.entry, path)
 }
 

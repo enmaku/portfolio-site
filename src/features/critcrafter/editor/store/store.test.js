@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS, openSaved, writeSaved, commitGear, problemsOf, checksOf, neededBy } from './index.js'
+import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS, openSaved, writeSaved, commitGear, proficiencyText, problemsOf, checksOf, neededBy } from './index.js'
 
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
 beforeEach(() => openPreset('levelup', 'Pip'))
@@ -174,6 +174,37 @@ test('a feat that trains a skill shows a typed Lore before it is applied', () =>
   assert.equal(c.filled, true)
   assert.ok(c.options.some((o) => o.name === 'Clockwork Lore' && !o.why))
   assert.equal(state.history.length, 2)
+})
+
+test('an unarmed attack a feature gives is listed with the Strikes, and goes with it', () => {
+  setPick(slotById('class'), 'Barbarian')
+  setPick(slotById('granted:class:instinct'), 'Animal Instinct')
+  setPick(slotById('granted:class:instinct#animalInstinct'), 'Bear')
+  const jaws = () => engine.value.weapons.find((w) => w.name === 'Jaws')
+  assert.ok(jaws().granted)
+  assert.match(jaws().dmg, /d1[02]/)
+  assert.ok(proficiencyText())
+  undo()
+  assert.equal(jaws(), undefined)
+})
+
+test("a custom modifier on a granted unarmed Strike's attack and damage survives save and reopen", async () => {
+  const validate = await documentValidator()
+  setPick(slotById('class'), 'Barbarian')
+  setPick(slotById('granted:class:instinct'), 'Animal Instinct')
+  setPick(slotById('granted:class:instinct#animalInstinct'), 'Bear')
+  const jaws = () => engine.value.weapons.find((w) => w.name === 'Jaws')
+  const read = () => [jaws().atk, engine.value.byKey['strike-damage:unarmed:instinct-jaws'].value]
+  assert.equal(jaws().key, 'strike:unarmed:instinct-jaws')
+  const [atk, dmg] = read()
+  setModifier('strike:unarmed:instinct-jaws', 2, 'Jaws Strike', 'Blessing')
+  setModifier('strike-damage:unarmed:instinct-jaws', 3, 'Jaws damage', 'Blessing')
+  assert.deepEqual(read(), [atk + 2, dmg + 3])
+  const saved = JSON.parse(JSON.stringify(writeSaved({ id: '6d2f9a71-3b84-4c0e-b1f5-0e8a7c3d2b44', now: '2026-12-25T18:00:00.000Z' })))
+  assert.ok(validate(saved.document), JSON.stringify(validate.errors?.slice(0, 3)))
+  openPreset('new', '')
+  openSaved({ document: saved.document })
+  assert.deepEqual(read(), [atk + 2, dmg + 3])
 })
 
 test('a saved character reopens with its gear, held and worn, with runes and coins; what it writes fits the schema', async () => {

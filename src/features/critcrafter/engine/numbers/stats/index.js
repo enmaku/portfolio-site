@@ -13,16 +13,21 @@ import speed from './speed.js'
 import strikes from './strikes.js'
 import { modifiersFor } from '../modifiers.js'
 import { omit } from '../../omit.js'
+import { altered } from '../alter.js'
 import { stack, total } from '../stack.js'
 import { proficiency } from '../proficiency.js'
 import { armorInUse, shieldInUse } from '../../gear/armor.js'
 
 const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, strikes, bulk]
 
+/** What the Strikes and the armor are worked out from: the items as altered, then the unarmed attacks entries give. */
+export const gearAt = (build, actor) => [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry) } : g)), ...(actor.strikes?.values() || [])]
+
 /** @returns {Record<string, Stat>} { key, label, value, lines: [{ label, value, type, struck?, note? }], situational, rank?, attribute? } */
 export function statsOf(build, actor, character) {
+  const gear = gearAt(build, actor)
   const ctx = {
-    build, actor, level: actor.level, armor: armorInUse(build.gear, actor.attributes), shield: shieldInUse(build.gear),
+    build, gear, actor, level: actor.level, armor: armorInUse(gear, actor.attributes), shield: shieldInUse(gear),
     attribute: (key) => ({ label: actor.attributes[key].label, value: actor.attributes[key].modifier, type: 'ability' }),
     proficiency: (rank, from) => proficiency(rank, actor.level, character.variants, from),
   }

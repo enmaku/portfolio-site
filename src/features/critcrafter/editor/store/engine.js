@@ -49,7 +49,7 @@ export const engine = computed(() => {
     }, targetOf(s))
   }
   spellRows({ add, mods, L })
-  const weapons = strikes({ add, sheet, abp, active: activeBy.self })
+  const weapons = strikes({ add, byKey, sheet, abp, active: activeBy.self })
   const pets = petRows({ add, byKey, mods, L })
 
   const skills = rows.filter((r) => r.key.startsWith('skill:'))

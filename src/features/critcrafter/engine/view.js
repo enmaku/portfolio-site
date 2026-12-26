@@ -3,8 +3,9 @@ import { Build } from './build/build.js'
 import { KINDS } from './build/kinds/index.js'
 import { knownLanguages } from './build/kinds/languages.js'
 import { ATTACKS, DEFENSES } from './numbers/actor.js'
+import { altered } from './numbers/alter.js'
 import { itemRank } from './numbers/itemRank.js'
-import { statsOf } from './numbers/stats/index.js'
+import { statsOf, gearAt } from './numbers/stats/index.js'
 import { strikesOf } from './numbers/stats/strikes.js'
 import { answerOf, withSlot, splitChoice } from './character.js'
 import { handsInUse, MAX_HANDS } from './gear/inventory.js'
@@ -35,13 +36,16 @@ export class View {
       level, name: character.name,
       attributes: Object.fromEntries(Object.entries(actor.attributes).map(([k, a]) => [k, { label: a.label, modifier: a.modifier, partial: a.partial, from: a.from }])),
       keyAttribute: actor.data.system.keyAttribute || null,
-      stats, strikes: strikesOf(build.gear, stats),
+      stats, strikes: strikesOf(gearAt(build, actor), stats),
       size: actor.size || null, traits: [...actor.traits].sort(), languages: knownLanguages(build, level),
       proficiencies: { attacks: ranks(proficiencies.attacks, ATTACKS), defenses: ranks(proficiencies.defenses, DEFENSES), spellcasting: proficiencies.spellcasting.rank },
-      entries: build.inPlay(level).map((e) => ({ entry: e.entry, level: e.level, slot: e.home, from: e.parent?.entry.name || null, choices: Object.values(e.labels) })),
+      entries: build.inPlay(level).map((e) => ({ entry: altered(actor, this.book, e.entry), level: e.level, slot: e.home, from: e.parent?.entry.name || null, choices: Object.values(e.labels) })),
       unmodelled: [...build.unmodelled, ...actor.skipped].map((x) => ({ id: x.entry.id, name: x.entry.name, key: x.key })),
     })
   }
+
+  /** An entry as the character's alterations leave it: `altered` names what changed it. */
+  entry(id) { const found = this.book.get(id); return found && altered(this.build.at(this.level), this.book, found) }
 
   /** Refs whose id the rules bundle doesn't have, kept as they are: [{ id, name, slot? }], `slot` for a choice of the plan. */
   get unresolved() {
