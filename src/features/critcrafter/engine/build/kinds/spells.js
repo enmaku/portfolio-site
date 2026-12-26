@@ -1,6 +1,6 @@
 // The spells one level adds to a source: a list of refs { id, name, rank? }. A spontaneous caster knows a spell at a rank, so
 // `rank` is set when that is above the spell's own, and one spell can be known at several ranks.
-import { wantedAt, sourceOf, repertoireOf } from '../../casting/casters.js'
+import { wantedAt, sourceOf, repertoireOf, spellbookOf } from '../../casting/casters.js'
 import { spellRank, traditionsOf, isFocus, spellRef } from '../../casting/spells.js'
 import { MAX_LEVEL } from '../levels.js'
 
@@ -56,10 +56,37 @@ function against(entry, slot, cap) {
   return null
 }
 
+// A step that picks out of the spellbook (a makeshift staff, Spell Mastery): the table's `pick` says how many cantrips and
+// spells, up to what rank, and whether each spell is of another rank.
+const pickWant = ({ pick }) => ({ cantrips: pick.cantrips || 0, spells: pick.spells || 0, curriculum: 0, cap: pick.maxRank })
+const bookOf = (build, slot) => spellbookOf(build.character, slot.source, MAX_LEVEL).map((r) => build.book.get(r.id)).filter(Boolean)
+const wantOf = (slot) => (slot.pick ? pickWant(slot) : wantedAt(slot.caster, slot.level))
+
+function pickProblems(build, slot, value) {
+  const inBook = new Set(bookOf(build, slot).map((e) => e.id))
+  const ranks = new Set()
+  return (value || []).flatMap((ref) => {
+    const entry = build.book.get(ref.id)
+    const rank = entry ? spellRank(entry) : 0
+    const why = !entry ? 'not in the rules data any more' : !inBook.has(ref.id) ? 'not in your spellbook'
+      : rank > slot.pick.maxRank ? `rank ${rank}, above rank ${slot.pick.maxRank}` : slot.pick.distinct && ranks.has(rank) ? `a second spell of rank ${rank}` : ''
+    ranks.add(rank)
+    return why ? [{ code: `pick:${ref.id}`, ok: false, text: ref.name, why }] : []
+  })
+}
+
+function pickChoice(build, slot) {
+  const want = pickWant(slot)
+  const options = bookOf(build, slot)
+    .filter((e) => spellRank(e) <= want.cap && (spellRank(e) > 0 ? want.spells : want.cantrips))
+    .map((entry) => ({ id: entry.id, name: entry.name, entry, rank: spellRank(entry), curriculum: false, known: null, status: 'ok', why: '' }))
+  return { ...want, type: slot.caster.type, count: want.cantrips + want.spells, options, pick: { distinct: !!slot.pick.distinct, note: slot.pick.note } }
+}
+
 export default {
   store(value, { build, slot }) {
     const ids = [...new Set((value || []).map((v) => (typeof v === 'string' ? v : v.id)))]
-    const cap = heightenTo(wantedAt(slot.caster, slot.level))
+    const cap = heightenTo(wantOf(slot))
     const refs = ids.map((id) => {
       const entry = build.book.get(id)
       const kept = value.find((v) => v.id === id)
@@ -75,11 +102,12 @@ export default {
   },
   text: ({ value }) => (value || []).map((r) => (r.rank ? `${r.name} (rank ${r.rank})` : r.name)).join(', '),
   filled({ build, slot, value }) {
-    const want = wantedAt(slot.caster, slot.level)
+    const want = wantOf(slot)
     const got = counted(build, slot.caster, value)
     return got.cantrips >= want.cantrips && got.ranked >= want.spells + want.curriculum && got.curriculum >= want.curriculum
   },
   problems({ build, slot, value }) {
+    if (slot.pick) return pickProblems(build, slot, value)
     const want = wantedAt(slot.caster, slot.level)
     const { cap } = want
     const known = elsewhere(build, slot)
@@ -94,6 +122,7 @@ export default {
   /** `options`: every spell the step could take: { id, name, entry, rank, curriculum, known, status, why }. `rank` is the
    * spell's own; `cap` is also the rank a repertoire learns it at. */
   choice({ build, slot }) {
+    if (slot.pick) return pickChoice(build, slot)
     const want = wantedAt(slot.caster, slot.level)
     const known = elsewhere(build, slot)
     const { tradition } = slot.caster

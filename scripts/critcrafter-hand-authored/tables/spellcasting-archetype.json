@@ -17,6 +17,7 @@
       "dedication": "feat:wizard-dedication",
       "benefits": { "basic": "feat:basic-wizard-spellcasting", "expert": "feat:expert-wizard-spellcasting", "master": "feat:master-wizard-spellcasting" },
       "breadth": "feat:arcane-breadth",
+      "more": [{ "feat": "feat:cantrip-expansion", "cantrips": 2 }],
       "casting": "prepared",
       "tradition": "arcane",
       "ability": "int",

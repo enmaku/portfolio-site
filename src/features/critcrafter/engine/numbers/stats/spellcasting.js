@@ -26,7 +26,12 @@ export default function spellcasting({ build, actor, level, attribute, proficien
   function charges() {
     return itemCasting(build, level).sources.flatMap((s) => (s.kind === 'wands'
       ? s.spells.map((w) => ({ key: `charges:${w.key}`, label: `${w.item} uses`, selectors: [], min: 0, base: [{ label: 'Once a day', value: 1, type: 'base' }] }))
-      : [{ key: `charges:${s.key}`, label: `${s.name} ${s.type === 'uses' ? 'uses' : 'charges'}`, selectors: [], min: 0, base: [{ ...s.base, type: 'base' }] }]))
+      : [{ key: `charges:${s.key}`, label: `${s.name} ${s.type === 'uses' ? 'uses' : 'charges'}`, selectors: [], min: 0, base: [{ ...s.base, type: 'base' }, ...expended(s)] }]))
+  }
+
+  function expended(s) {
+    const extra = s.expend && build.character.table.casting?.[s.key]?.extra
+    return extra ? [{ label: 'Spells expended today', value: extra, type: 'untyped' }] : []
   }
 
   function focus() {

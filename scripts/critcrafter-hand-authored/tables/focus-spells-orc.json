@@ -48,6 +48,7 @@
     {"from":"wizard-arcane-school","key":"classFeature:red-mantis-magic-school","initial":"spell:debilitating-terror","advanced":"spell:shroud-of-the-mantis"},
     {"from":"wizard-arcane-school","key":"classFeature:school-of-ars-grammatica","initial":"spell:protective-wards","advanced":"spell:rune-of-observation"},
     {"from":"wizard-arcane-school","key":"classFeature:school-of-battle-magic","initial":"spell:force-bolt","advanced":"spell:energy-absorption"},
+    {"from":"wizard-arcane-school","key":"classFeature:school-of-breathtaking-influence","initial":"spell:appeal-to-authority","advanced":"spell:hot-air"},
     {"from":"wizard-arcane-school","key":"classFeature:school-of-civic-wizardry","initial":"spell:earthworks","advanced":"spell:community-restoration"},
     {"from":"wizard-arcane-school","key":"classFeature:school-of-corentyn-armada","initial":"spell:control-currents","advanced":"spell:choking-fog"},
     {"from":"wizard-arcane-school","key":"classFeature:school-of-gates","initial":"spell:friendly-push","advanced":"spell:rapid-retreat"},

@@ -3,8 +3,8 @@
 //
 // GM Core, "Staves" and "Wands": a staff is prepared, and its spells cast, by someone with them on their spell list; it has charges
 // equal to the rank of the highest spell slot, a spell costs its rank in charges and a cantrip none; a wand casts once a day.
-import { castersOf, perDay } from './casters.js'
-import { traditionsOf } from './spells.js'
+import { castersOf, perDay, pickSlotId } from './casters.js'
+import { traditionsOf, spellRank } from './spells.js'
 
 const parsed = new WeakMap()
 const LINE = /<li>\s*(?:<p>)?\s*<strong>(Cantrips?|(\d+)(?:st|nd|rd|th))<\/strong>(.*?)<\/li>/gs
@@ -112,7 +112,22 @@ export function itemCasting(build, level = build.level) {
       base: magic.charges ? { label: 'Set on the item', value: magic.charges } : { label: 'Highest spell slot rank', value: top },
     })
   }
+  // Staff Nexus: the thesis's own staff, and the spells expended at daily preparations as charges of any staff.
   const sources = [...staves]
+  for (const caster of castersOf(build, level)) {
+    for (const pick of (caster.picks || []).filter((p) => p.staff)) {
+      const spells = caster.picked[pick.id].map((r) => ({ id: r.id, name: r.name, rank: book.get(r.id) ? spellRank(book.get(r.id)) : 0 }))
+      sources.unshift({
+        key: pickSlotId(pick, caster.key), kind: 'nexus', name: pick.staff.name, tradition: caster.tradition, ability: caster.ability, spells: byRank(spells), issues: [],
+        base: { label: 'Charges it holds by itself', value: 0 },
+      })
+      const count = pick.staff.expend.filter((x) => level >= x.level).at(-1).spells
+      // As many spells as that, of the highest ranks there are slots for.
+      const day = Object.entries(perDay(caster, level).slots).flatMap(([rank, n]) => Array(n).fill(Number(rank))).sort((a, b) => b - a)
+      const most = day.slice(0, count).reduce((t, r) => t + r, 0)
+      for (const s of sources) if (s.kind === 'staff' || s.kind === 'nexus') s.expend = { spells: count, most }
+    }
+  }
   if (wands.length) {
     sources.push({ key: 'wands', kind: 'wands', name: 'Wands', tradition: [...new Set(wands.flatMap((w) => w.tradition.split(', ')))].join(', '), spells: wands, issues: [...new Set(wands.flatMap((w) => w.issues))] })
   }

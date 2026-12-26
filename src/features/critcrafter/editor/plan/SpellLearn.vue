@@ -27,7 +27,9 @@ const picked = computed(() => {
   const curriculum = Math.min(ranked.filter((o) => o.curriculum).length, w.value.curriculum)
   return { cantrips: mine.length - ranked.length, spells: ranked.length - curriculum, curriculum }
 })
-const full = (c) => (c.rank === 0 ? picked.value.cantrips >= w.value.cantrips : picked.value.spells >= w.value.spells && !(c.curriculum && picked.value.curriculum < w.value.curriculum))
+// Where each pick is of another rank, a rank already picked is closed.
+const rankTaken = (c) => !!w.value.pick?.distinct && c.rank > 0 && w.value.options.some((o) => o.id !== c.id && o.rank === c.rank && chosen.value.has(o.id))
+const full = (c) => rankTaken(c) || (c.rank === 0 ? picked.value.cantrips >= w.value.cantrips : picked.value.spells >= w.value.spells && !(c.curriculum && picked.value.curriculum < w.value.curriculum))
 const taken = (c) => c.known !== null && !chosen.value.has(c.id)
 function toggle(c) {
   const on = chosen.value.has(c.id)
@@ -38,6 +40,7 @@ const repertoire = computed(() => w.value.type === 'spontaneous')
 // A new source (a class at level 1, an archetype at its dedication) starts with cantrips.
 const starting = computed(() => w.value.cantrips > 0)
 const intro = computed(() => {
+  if (w.value.pick) return w.value.pick.note
   if (!repertoire.value) return `${starting.value ? `A new spellbook starts with cantrips${w.value.spells ? ' and rank 1 spells' : ''}.` : `This level adds spells to your spellbook, of rank ${w.value.cap} or lower.`} Prepare them on the Spells tab.`
   if (starting.value && !w.value.spells) return 'A new repertoire starts with cantrips.'
   if (w.value.mixed) return 'This level adds spells of several ranks to your repertoire, one for each new slot. Each is known at its own rank.'

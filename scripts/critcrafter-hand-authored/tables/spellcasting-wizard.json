@@ -4,7 +4,7 @@
   "license": "ORC",
   "remaster": true,
   "title": "Pathfinder Player Core",
-  "source": "Wizard class, pg. 192-200: Wizard Spells per Day table, Wizard Spellcasting, Spellbook, Arcane School; School of Unified Magical Theory, pg. 200",
+  "source": "Wizard class, pg. 192-200: Wizard Spells per Day table, Wizard Spellcasting, Spellbook, Arcane School; School of Unified Magical Theory, pg. 200; Staff Nexus; Cantrip Expansion, Spell Mastery and Archwizard's Might feats",
   "class": "class:wizard",
   "casting": "prepared",
   "tradition": "arcane",
@@ -27,6 +27,32 @@
       "start": 1
     }
   },
+  "more": [
+    { "feat": "feat:cantrip-expansion", "cantrips": 2 },
+    { "feat": "feat:archwizards-might", "slots": { "10": 1 } }
+  ],
+  "picks": [
+    {
+      "id": "staff",
+      "feature": "classFeature:staff-nexus",
+      "label": "Makeshift staff",
+      "note": "Your makeshift staff holds one cantrip and one rank 1 spell from your spellbook.",
+      "cantrips": 1,
+      "spells": 1,
+      "maxRank": 1,
+      "staff": { "name": "Makeshift staff", "expend": [{ "level": 1, "spells": 1 }, { "level": 8, "spells": 2 }, { "level": 16, "spells": 3 }] }
+    },
+    {
+      "id": "mastery",
+      "feature": "feat:spell-mastery",
+      "label": "Spell Mastery",
+      "note": "Choose four spells of rank 9 or lower from your spellbook, each of a different rank. Each adds a slot of its rank.",
+      "spells": 4,
+      "maxRank": 9,
+      "distinct": true,
+      "slots": true
+    }
+  ],
   "rows": [
     { "level": 1, "cantrips": 5, "slots": [2] },
     { "level": 2, "cantrips": 5, "slots": [3] },

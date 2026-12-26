@@ -1,6 +1,6 @@
 // The spells learned at each level, one step a level before its feats (casting/casters.js).
 import { PHASE } from '../levels.js'
-import { castersOf, wantedAt, spellsSlotId } from '../../casting/casters.js'
+import { castersOf, wantedAt, spellsSlotId, pickSlotId } from '../../casting/casters.js'
 
 const LABELS = { prepared: 'Spellbook', spontaneous: 'Repertoire' }
 
@@ -9,6 +9,11 @@ export default function spells(build) {
   for (const caster of castersOf(build)) {
     // A source of the player's own has no table of what a level adds.
     if (caster.kind === 'custom') continue
+    // Spells chosen out of the book are a step where the feature that asks for them is had, after it.
+    for (const pick of caster.picks || []) {
+      if (build.entries.find((e) => e.entry.id === pick.feature).level !== level) continue
+      build.addSlot({ id: pickSlotId(pick, caster.key), kind: 'spells', phase: PHASE.archetypeSpells, source: caster.key, caster, pick, label: pick.label })
+    }
     const want = wantedAt(caster, level)
     // A level that adds no spells has no step (a sorcerer's 20th).
     if (!want.cantrips && !want.spells && !want.curriculum) continue

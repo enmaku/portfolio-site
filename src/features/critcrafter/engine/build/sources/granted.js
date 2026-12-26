@@ -1,7 +1,7 @@
 // Feat slots that an entry gives and Foundry's rules don't (tables/feat-slots-<class>.json). A row is
-//   { from, trait, maxLevel: n | 'half', label?, daily? }: whoever has `from` gets a slot for a class feat with `trait`, of at most
+//   { from, trait, also?, since?, maxLevel: n | 'half', label?, daily? }: whoever has `from` gets a slot for a class feat with `trait`, of at most
 // `maxLevel` ('half': half the character's level, rounded down). A `daily` one is chosen at daily preparations: it is there at the
-// character's level only, and each of its rows of a class is one more slot, in the table's order.
+// character's level only (from level `since`), of a feat that has the `also` trait too, and each of its rows of a class is one more slot, in the table's order.
 // A row with `levels` gives no slot: it limits the class's own slots of its `category` at those levels (see feats.js).
 import { PHASE } from '../levels.js'
 import { featSlot } from './feats.js'
@@ -10,7 +10,8 @@ export default function granted(build) {
   const rows = build.book.featSlots
   if (build.level === build.character.level) {
     rows.filter((r) => r.daily).forEach((row, i) => {
-      if (build.entries.some((e) => e.entry.id === row.from)) slot(build, row, { id: `daily:${row.from.split(':')[1]}`, label: 'Daily feat', daily: i + 1 })
+      if (build.level < (row.since || 1) || !build.entries.some((e) => e.entry.id === row.from)) return
+      slot(build, row, { id: `daily:${row.from.split(':')[1]}`, label: row.label || 'Daily feat', daily: i + 1 })
     })
   }
   // The list grows while it is walked: a feat from one of these slots may give a slot of its own.
@@ -20,6 +21,6 @@ export default function granted(build) {
   }
 }
 
-function slot(build, { trait, maxLevel }, spec) {
-  featSlot(build, { category: 'class', trait, maxLevel: maxLevel === 'half' ? Math.floor(build.level / 2) : maxLevel, phase: PHASE.feats, ...spec })
+function slot(build, { trait, also, maxLevel }, spec) {
+  featSlot(build, { category: 'class', trait, also, maxLevel: maxLevel === 'half' ? Math.floor(build.level / 2) : maxLevel, phase: PHASE.feats, ...spec })
 }

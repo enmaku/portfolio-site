@@ -2,6 +2,9 @@
 // `casting` set) that names the class or feat giving it; to add one (another class, an archetype), write its table.
 //   { key, kind: 'class' | 'archetype', home, type: 'prepared' | 'spontaneous', tradition, ability, name, table,
 //     school, curriculum,               prepared, with an arcane school
+//     more,                             cantrips and slots feats add to the table's: { cantrips, slots: { rank: n } }
+//     picks, picked,                    spells chosen out of the spellbook (the table's `picks`): those the character has,
+//                                       and { id: [refs] } chosen for each
 //     bloodline, gifts, signature }     spontaneous: `gifts` is { rank: spell id }, `signature` { extra, maxRank } or null
 //     since, rank, rankFrom, also        archetype: the dedication's level, the proficiency its feats give and from which,
 //                                       and the bloodline's spells, which are open to it though off the list
@@ -19,8 +22,9 @@ export function castersOf(build, level = build.level) {
     const given = find(table.class)
     if (!given) continue
     const caster = { key: table.class, kind: 'class', home: given.home, type: table.casting, tradition: table.tradition ?? null, ability: table.ability, name: given.entry.name, table }
-    const school = table.school && inPlay.find((e) => e.entry.system.traits?.otherTags?.includes(table.school.tag))?.entry
-    if (table.school) Object.assign(caster, { school: school || null, curriculum: school ? curriculumOf(build.book, school) : null })
+    const school = table.school && inPlay.find((e) => e.entry.system.traits?.otherTags?.includes(table.school.tag))
+    if (table.school) Object.assign(caster, { school: school?.entry || null, curriculum: school ? schoolCurriculum(build.book, school, inPlay) : null })
+    Object.assign(caster, extrasOf(build, caster, table, find, level))
     if (table.bloodline) {
       // Another bloodline a feat brings (Crossblooded Evolution) gives its blood magic only.
       const own = inPlay.find((e) => e.entry.system.traits?.otherTags?.includes(table.bloodline) && e.parent?.entry.category !== 'feat')
@@ -34,8 +38,42 @@ export function castersOf(build, level = build.level) {
     }
     out.push(caster)
   }
-  return [...out, ...archetypeCasters(build, level), ...customCasters(build)]
+  const archetypes = archetypeCasters(build, level).map((c) => Object.assign(c, extrasOf(build, c, c.table, find, level)))
+  return [...out, ...archetypes, ...customCasters(build)]
 }
+
+/** A school's curriculum, with what a branch the school gave adds to it (Rooted Wisdom). */
+function schoolCurriculum(book, school, inPlay) {
+  const lists = [school, ...inPlay.filter((e) => e.parent === school)].map((e) => curriculumOf(book, e.entry)).filter(Boolean)
+  if (!lists.length) return null
+  const out = {}
+  for (const list of lists) for (const [rank, ids] of Object.entries(list)) out[rank] = [...new Set([...(out[rank] || []), ...ids])]
+  return out
+}
+
+/** What feats add to a source's day, and the spells chosen out of its book. */
+function extrasOf(build, caster, table, find, level) {
+  const more = { cantrips: 0, slots: {} }
+  for (const row of table.more || []) {
+    if (!find(row.feat)) continue
+    more.cantrips += row.cantrips || 0
+    for (const [rank, n] of Object.entries(row.slots || {})) more.slots[rank] = (more.slots[rank] || 0) + n
+  }
+  const picks = (table.picks || []).filter((pick) => find(pick.feature))
+  const picked = {}
+  for (const pick of picks) {
+    const stored = build.character.slots[pickSlotId(pick, caster.key)]
+    picked[pick.id] = stored && stored.level <= level ? stored.value : []
+    // A spell mastered brings a slot of its rank.
+    if (pick.slots) for (const ref of picked[pick.id]) {
+      const entry = build.book.get(ref.id)
+      if (entry) more.slots[spellRank(entry)] = (more.slots[spellRank(entry)] || 0) + 1
+    }
+  }
+  return { more, picks, picked }
+}
+
+export const pickSlotId = (pick, key) => `${pick.id}:${key}`
 
 /** The casters of the player's own: no table but the slots set on them, no steps, and trained at least. */
 function customCasters(build) {
@@ -58,9 +96,10 @@ export function perDay(caster, level) {
   const row = caster.table.rows[level - 1]
   const byRank = (list = []) => Object.fromEntries(list.map((n, i) => [i + 1, n]).filter(([, n]) => n))
   const slots = byRank(row.slots)
+  for (const [rank, n] of Object.entries(caster.more?.slots || {})) slots[rank] = (slots[rank] || 0) + n
   const rule = caster.curriculum && caster.table.school
   return {
-    cantrips: row.cantrips + (rule ? rule.cantrips : 0), slots, repertoire: byRank(row.repertoire),
+    cantrips: row.cantrips + (rule ? rule.cantrips : 0) + (caster.more?.cantrips || 0), slots, repertoire: byRank(row.repertoire),
     curriculum: rule ? Object.fromEntries(Object.keys(slots).filter((r) => Number(r) <= rule.maxRank).map((r) => [r, rule.slots])) : {},
     maxRank: row.slots.length,
   }

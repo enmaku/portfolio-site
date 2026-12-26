@@ -16,14 +16,16 @@ import { omit } from '../omit.js'
  */
 function restedCasting(casting, kind, view) {
   if (kind === 'refocus') {
+    // Bonded Focus: a Refocus refills the whole pool.
+    const all = view.sheet.entries.some((e) => e.entry.id === 'feat:bonded-focus')
     const used = casting.focus?.used
-    return used ? { ...casting, focus: { used: used - 1 } } : casting
+    return used ? { ...casting, focus: { used: all ? 0 : used - 1 } } : casting
   }
   const weekly = kind === 'extended' ? [] : view.sheet.innate.filter((r) => r.per === 'week').map((r) => r.key)
   return Object.fromEntries(Object.entries(casting).map(([key, source]) => {
     if (key === 'focus') return [key, { used: 0 }]
     if (key === 'innate') return [key, { used: Object.fromEntries(Object.entries(source.used || {}).filter(([k]) => weekly.includes(k))) }]
-    return [key, omit(source, 'slots', 'charges')]
+    return [key, omit(source, 'slots', 'charges', 'extra')]
   }))
 }
 
