@@ -183,6 +183,11 @@ function readPackDocs(clone) {
   return docs
 }
 
+/** Foundry's English strings, for the text its rule elements add. A sparse checkout needs `static/lang` added. */
+function readLang(clone) {
+  return ['en.json', 're-en.json'].map((name) => path.join(clone, 'static', 'lang', name)).filter(existsSync).map((file) => JSON.parse(readFileSync(file, 'utf8')))
+}
+
 // ---- AoN (server-side only, polite) --------------------------------------------
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -235,11 +240,12 @@ async function fetchAonAliasPairs() {
 
 // ---- Firestore ----------------------------------------------------------------
 
-function writeRulesBundle(docs, args) {
+function writeRulesBundle(docs, args, lang) {
   const { boundary, attributions, oglText, settingNames, ...handAuthored } = readHandAuthored(path.resolve(args.handAuthored ?? HAND_AUTHORED_DIR))
   const bundle = buildRulesBundle({
     docs,
     sha: args.sha,
+    lang,
     handAuthored,
     boundary,
     previous: readManifest(PUBLISHED_BUNDLE_DIR),
@@ -277,7 +283,7 @@ async function main() {
   console.log('Reading pack files…')
   const docs = readPackDocs(clone)
   const { entries, skipped } = buildEntries(docs.filter((d) => PACK_TYPES[d.pack]))
-  writeRulesBundle(docs, args)
+  writeRulesBundle(docs, args, readLang(clone))
   console.log(`Rules corpus: ${entries.length} entries, ${skipped} skipped (no publication data)`)
   if (!args.apply && !args.compare) {
     console.log('\nDry run: bundle files written, Firestore not contacted. --compare diffs the corpus, --apply writes it.')

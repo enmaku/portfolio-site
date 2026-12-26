@@ -3,7 +3,10 @@
 import { ref, computed, watch } from 'vue'
 import { usePickerKeys } from '../a11y/usePickerKeys.js'
 import { vRoving } from '../a11y/roving.js'
+import { view } from '../store/index.js'
+import { rulesText } from '../store/rulesText.js'
 import { sp, byKey, CATALOG, setSpell, eligible, rl, spellInfo, slotCount, preparedCount } from './spells.js'
+const textOf = (name) => (view.value && rulesText(view.value, { category: 'spell', name })?.text) || ''
 const search = ref(null); const list = ref(null)
 usePickerKeys({ search, list })
 const pick = computed(() => sp.pickFor)
@@ -46,7 +49,7 @@ function accept() { if (staged.value && pick.value.draft) { pick.value.draft.onP
             <q-select v-model="learnRank" dense outlined emit-value map-options label="Learn at rank" style="max-width:200px" :options="rankOptions.map((r) => ({ label: r === cur.r ? `Rank ${r} (base)` : `Rank ${r} (heightened)`, value: r }))" />
             <div class="text-caption text-grey-5 q-mt-xs">{{ learnRank > cur.r ? `Known heightened at rank ${learnRank}: cast from rank ${learnRank} slots only, and it takes a rank ${learnRank} repertoire spot.` : `Its base rank. To cast it higher, learn it again at that rank or make it a signature spell.` }}</div></div>
           <q-banner v-if="eligible(c, pick.list, pick.rank, cur.n).length" dense rounded class="bg-warning text-black q-mt-md">{{ eligible(c, pick.list, pick.rank, cur.n).join('. ') }}. Allowed; flagged on the caster until you acknowledge it.</q-banner>
-          <div class="text-caption text-grey-6 q-mt-md">Spell text is not loaded yet.</div></template>
+          <div class="q-mt-md" style="white-space:pre-line">{{ textOf(cur.n) }}</div></template>
           <div v-else class="text-grey-6">Choose a spell.</div></div>
       </div>
       <q-card-actions align="right"><q-btn flat no-caps label="Cancel" v-close-popup /><q-btn color="primary" no-caps label="Accept" :disable="!staged" @click="accept" /></q-card-actions>

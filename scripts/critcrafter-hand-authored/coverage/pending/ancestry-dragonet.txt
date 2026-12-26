@@ -1,0 +1,11 @@
+ancestry:dragonet
+ancestryFeature:wings-dragonet
+feat:covet-hoard
+feat:dazzling-dragonet-disappearance
+feat:ferocious-will
+feat:form-a-flock
+feat:inhale-exhale
+feat:jealous-grip
+feat:luring-chomp
+feat:scales-of-steel
+heritage:homing-drake

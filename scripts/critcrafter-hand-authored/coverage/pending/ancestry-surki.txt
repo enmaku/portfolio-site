@@ -1,0 +1,13 @@
+ancestry:surki
+feat:consume-magic
+feat:grand-metamorphosis
+feat:magitaxis
+feat:nodal-healing
+feat:nodal-regeneration
+feat:sequestered-spell
+feat:small-speak
+feat:tunnel-roll
+feat:unlimited-pluripotency
+feat:vestigial-magicsense
+heritage:breaker-surki
+heritage:elytron-surki

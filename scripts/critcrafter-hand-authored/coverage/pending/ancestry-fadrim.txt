@@ -1,0 +1,9 @@
+feat:answer-the-first-worlds-call
+feat:auf-fadrim
+feat:fey-flicker
+feat:fey-snare
+feat:step-through-the-realm-before
+feat:trickster-fadrim
+feat:veil-of-the-first-world
+feat:warrior-fadrim
+heritage:fadrim

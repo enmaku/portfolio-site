@@ -1,0 +1,14 @@
+ancestry:orc
+feat:athletic-might
+feat:beast-trainer
+feat:bloody-blows
+feat:defy-death
+feat:ferocious-beasts
+feat:orc-ferocity
+feat:pervasive-superstition
+feat:rampaging-ferocity
+feat:scar-thick-skin
+feat:spell-devourer
+feat:spell-survivor
+feat:undying-ferocity
+heritage:badlands-orc

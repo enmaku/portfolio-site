@@ -1,0 +1,8 @@
+feat:blood-must-have-blood
+feat:greater-transformation
+feat:hungry-eyes
+feat:kishin-rage
+feat:oni-form
+feat:oni-rampage
+feat:onis-mask
+feat:tempest-gaze
