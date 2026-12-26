@@ -3,7 +3,7 @@
 // #664: all 20 levels are always listed, unreached ones dimmed; a level header opens that level's choices; each
 // flagged row says why in one line; a row just added by a level-up is marked New.
 import { computed, onMounted, ref } from 'vue'
-import { state, slotText, slotById, petName, lv, statusOf, firstStep, LEVELS } from '../store/index.js'
+import { state, slotText, slotById, petName, lv, statusOf, firstStep, LEVELS, removePicks } from '../store/index.js'
 import { choicesFor, petIds, openChoice, iconOf, iconTint, STATUS_ICON } from '../pets/pets.js'
 import { RULES, ruleOfSlot, rowTint, rowRule, deleteDormant } from './variants.js' // #675
 // #675: the dormant rows of a rule's group at one level (its slots and what they grant).
@@ -95,6 +95,7 @@ import { vRoving } from '../a11y/roving.js'
           <q-item-label v-if="!ro && why(s)" caption :class="['acked', 'dormant'].includes(statusOf(s)) ? 'text-grey-6' : 'text-warning'" lines="2">{{ why(s) }}</q-item-label>
         </q-item-section>
         <q-item-section v-if="statusOf(s) === 'dormant' && s.value" side style="opacity:1"><q-btn flat round dense data-edit size="sm" icon="delete" color="negative" :aria-label="`Delete ${s.value}`" @click.stop="deleteDormant([s])"><q-tooltip>Delete {{ s.value }}</q-tooltip></q-btn></q-item-section>
+        <q-item-section v-else-if="s.unsupported && !ro" side><div class="row items-center no-wrap"><q-icon name="extension" color="info" size="18px" /><q-btn flat round dense data-edit size="sm" icon="delete" color="negative" :aria-label="`Delete ${s.unsupported}`" @click.stop="removePicks([s])"><q-tooltip>Delete {{ s.unsupported }}</q-tooltip></q-btn></div></q-item-section>
         <q-item-section v-else side><q-icon v-if="!ro" :name="ICONS[statusOf(s)]" :color="COLORS[statusOf(s)]" size="18px" /></q-item-section>
       </q-item>
       </template>

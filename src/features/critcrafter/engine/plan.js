@@ -34,6 +34,15 @@ export function planOf(build) {
       value: stored.value, text: KINDS.feat.text({ build, value: stored.value }), orphan: true, problems: [problem], status: accepted(build.character, id, [problem]) ? 'acked' : 'unmet',
     })
   }
+  for (const [id, stored] of Object.entries(character.slots)) {
+    if (!isExtra(build, id, stored)) continue
+    const { name, unsupported: { category } } = stored.value
+    const at = out.findIndex((s) => s.level > stored.level)
+    out.splice(at < 0 ? out.length : at, 0, {
+      id, level: stored.level, kind: 'feat', category: stored.category || null, label: category || 'Entry', imported: stored.imported,
+      value: stored.value, text: name, extra: true, problems: [], status: 'unsupported',
+    })
+  }
   chain(build, out)
   return out
 }
@@ -59,7 +68,9 @@ function chain(build, plan) {
 
 /** Whether a slot belongs to a pick whose variant rule is off: what that pick grants waits with it. */
 export const isAsleep = (build, id) => build.slots.some((s) => s.dormant && isInside(id, s.id))
-export const isOrphan = (build, id, stored) => stored.kind === 'feat' && !!stored.value && !build.bySlot.has(id)
+export const isOrphan = (build, id, stored) => stored.kind === 'feat' && !!stored.value && !stored.value.unsupported && !build.bySlot.has(id)
+/** An Unsupported entry an import brought that no slot of the plan holds (a second class, an awarded feat). It stays until it is deleted. */
+export const isExtra = (build, id, stored) => !!stored.value?.unsupported && !build.bySlot.has(id)
 /** Problems by code, as a slot's record keeps the accepted ones. Those of a choice inside an entry are kept with the entry, by its flag. */
 export const codesOf = (id, problems) => { const inner = splitChoice(id); return problems.map((p) => (inner ? `#${inner.flag}:` : '') + p.code) }
 function accepted(character, id, problems) {

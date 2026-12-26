@@ -42,8 +42,10 @@ function entry(o) {
 }
 /** What a stored entry says, in a row's terms. */
 function told({ id, savedAt, summary, meta }) {
-  return { id, name: summary.name || 'Unnamed character', cls: summary.class, level: summary.level, ancestry: summary.ancestry, heritage: summary.heritage, edited: Date.parse(savedAt), folder: meta.folder || '', autosave: meta.autosave !== false, shareKey: meta.shareKey || null }
+  return { id, name: summary.name || 'Unnamed character', cls: summary.class, level: summary.level, ancestry: summary.ancestry, heritage: summary.heritage, edited: Date.parse(savedAt), folder: meta.folder || '', autosave: meta.autosave !== false, shareKey: meta.shareKey || null, pathbuilderId: meta.pathbuilderId || null }
 }
+/** What is stored beside a character, as a save gives it. The Pathbuilder id never goes into the document. */
+const metaOf = ({ folder, autosave, pathbuilderId }) => ({ folder, autosave, ...(pathbuilderId && { pathbuilderId }) })
 
 export const lib = reactive({
   signedIn: false, // set by account.js from the site's sign-in
@@ -255,7 +257,7 @@ export async function saveAway(id) {
   nav.checkRelease()
   return during(async () => {
     try {
-      const e = await storeFor(c.where).save({ ...was.pending, meta: { folder: c.folder, autosave: c.autosave } }, { expected: was.revision })
+      const e = await storeFor(c.where).save({ ...was.pending, meta: metaOf(c) }, { expected: was.revision })
       Object.assign(c, told(e))
       Object.assign(was, { revision: e.revision, dirty: false, saveFailed: '', saved: was.pending.document, pending: null })
       lib.unsaved = lib.unsaved.filter((t) => t !== id)
@@ -409,7 +411,7 @@ async function saveOnce(c, force) {
     }
     // #697: with no connection, don't wait for Firestore to give up. The changes stay unsaved in the tab.
     if (c.where === 'cloud' && nav.cloudDown()) throw new StorageError('cloud')
-    const e = await storeFor(c.where).save({ ...written, meta: { folder: c.folder, autosave: c.autosave } }, { expected: force ? undefined : revision(c.id) })
+    const e = await storeFor(c.where).save({ ...written, meta: metaOf(c) }, { expected: force ? undefined : revision(c.id) })
     Object.assign(c, told(e), { preset: null, file: null })
     if (current.value !== c) return true
     open = { id: c.id, revision: e.revision }
@@ -435,7 +437,7 @@ async function during(work) {
  * Save what is open as a new character, and go on editing that one. Resolves to its row, or null when it couldn't be stored: then the
  * user has been told and nothing has changed. `copy`: a copy of a character, stored with no table state; follow with `goOnWith`.
  */
-export async function saveAsNew({ name, where = 'browser', folder = '', autosave = true, rep = null, copy = false }) {
+export async function saveAsNew({ name, where = 'browser', folder = '', autosave = true, rep = null, copy = false, pathbuilderId = null }) {
   await running
   nav.checkRelease()
   const from = lib.openId
@@ -451,7 +453,7 @@ export async function saveAsNew({ name, where = 'browser', folder = '', autosave
       do {
         at = changes
         if (e) written = write()
-        e = await storeFor(where).save({ ...written, ...(copy && { table: copyTable(written.table) }), meta: { folder, autosave } }, { expected: e?.revision ?? null })
+        e = await storeFor(where).save({ ...written, ...(copy && { table: copyTable(written.table) }), meta: metaOf({ folder, autosave, pathbuilderId }) }, { expected: e?.revision ?? null })
       } while (copy && changes !== at && lib.openId === from)
       return e
     } catch (error) { console.error(error); nav.notify(`Not saved. ${storageText(error)}`, 'info'); return null }
@@ -477,7 +479,7 @@ export async function firstSave(where, name) {
   if (where === 'cloud' && !nav.cloudGate(() => firstSave(where, name), 'Sign in to save to the cloud.')) return
   const from = lib.openId
   const d = lib.drafts[from]
-  const c = await saveAsNew({ name, where, folder: d.folder, rep: d.rep && { ...d.rep, finished: true } })
+  const c = await saveAsNew({ name, where, folder: d.folder, rep: d.rep && { ...d.rep, finished: true }, pathbuilderId: d.pathbuilderId })
   if (!c) return
   lib.dlg = null
   if (lib.openId === from) { becomes(from, c.id); delete lib.drafts[from]; nav.open(c.id, { replace: true, keep: true }) }
