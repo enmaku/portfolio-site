@@ -39,6 +39,9 @@ mock.module('firebase/auth', {
   },
 })
 
+// The cloud itself is tested with the security rules (firestore.rules.test.mjs).
+mock.module('../storage/cloudStore.js', { namedExports: { CAP: 100, cloudStore: () => ({ list: async () => [] }) } })
+
 const { acct, startAccount, signInGoogle, signInEmail, signUp, sendReset, sendLink, verified, signOut, askSignIn, closeSurface } = await import('./account.js')
 const { lib, nav, addEntry } = await import('../library/library.js')
 

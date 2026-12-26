@@ -75,8 +75,7 @@ export function cloudStore(db, uid, { renew } = {}) {
           if (count >= CAP) throw new StorageError('limit')
           tx.set(counter, { count: count + 1, last: document.id })
         }
-        const { revision: _was, savedAt: _at, summary: _summary, ...kept } = old ?? {}
-        const next = { ...kept, ...meta, revision: crypto.randomUUID(), savedAt: document.meta.updatedAt, summary: summaryOf(document) }
+        const next = { ...old, ...meta, revision: crypto.randomUUID(), savedAt: document.meta.updatedAt, summary: summaryOf(document) }
         tx.set(at.character, { json })
         tx.set(at.meta, next)
         if (packed) tx.set(at.table, packed)

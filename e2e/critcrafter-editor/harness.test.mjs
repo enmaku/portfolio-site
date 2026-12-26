@@ -7,7 +7,7 @@ const RUN = /npm run test:critcrafter-editor/
 
 test('without the app or the emulators, the tests say which and how to start them', async () => {
   await assert.rejects(servers({}), (e) => /E2E_APP_URL/.test(e.message) && RUN.test(e.message))
-  const nobody = { E2E_APP_URL: 'http://127.0.0.1:1', E2E_AUTH_EMULATOR_HOST: '127.0.0.1:1' }
+  const nobody = { E2E_APP_URL: 'http://127.0.0.1:1', E2E_AUTH_EMULATOR_HOST: '127.0.0.1:1', E2E_FIRESTORE_EMULATOR_HOST: '127.0.0.1:1' }
   await assert.rejects(servers(nobody), (e) => /Auth emulator isn't running at 127\.0\.0\.1:1/.test(e.message) && RUN.test(e.message))
 })
 

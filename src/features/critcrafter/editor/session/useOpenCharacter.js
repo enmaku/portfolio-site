@@ -117,14 +117,15 @@ export function useOpenCharacter() {
     nav.notify(`Couldn't open “${e.name}”. ${why || 'Something went wrong.'}`, 'info')
     if (error.reason === 'gone') refresh()
   }
-  watch([routeId, () => lib.ready], ([id, ready]) => {
-    if (!ready && id && id !== 'shared' && !entryOf(id)) return // the list isn't here yet
+  const listed = () => lib.ready && lib.cloudReady
+  watch([routeId, () => lib.ready, () => lib.cloudReady], ([id]) => {
+    if (!listed() && id && id !== 'shared' && !entryOf(id)) return // the lists aren't here yet
     lib.openId = entryOf(id) ? id : null
     if (lib.openId && !lib.openTabs.includes(id)) lib.openTabs.push(id)
     if (id && !lib.openId) go('replace', LIBRARY_PATH) // no such character here
   }, { immediate: true })
-  watch([routeId, () => lib.shared?.name, () => imp.nonce, () => lib.ready], (now, before) => {
-    if (loaded.value && now[3] !== before?.[3]) return // the list arrived after the character
+  watch([routeId, () => lib.shared?.name, () => imp.nonce, () => lib.ready, () => lib.cloudReady], (now, before) => {
+    if (loaded.value && (now[3] !== before?.[3] || now[4] !== before?.[4])) return // a list arrived after the character
     if (keepNext) { keepNext = false; return }
     load()
   }, { immediate: true })
@@ -153,6 +154,6 @@ export function useOpenCharacter() {
 
   const isOpen = computed(() => !problem.value && !!lib.openId && !!current.value)
   const showEditor = computed(() => isOpen.value && loaded.value)
-  const waiting = computed(() => (isOpen.value && !loaded.value) || (!lib.ready && !!routeId.value && !lib.openId))
+  const waiting = computed(() => (isOpen.value && !loaded.value) || (!listed() && !!routeId.value && !lib.openId))
   return { showEditor, waiting, loads }
 }

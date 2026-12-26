@@ -9,8 +9,8 @@ export function storedFolders() {
 export function storeFolders(names) { try { localStorage.setItem(FOLDERS, JSON.stringify(names)) } catch { /* only empty folders are lost */ } }
 
 /**
- * Two toy characters for the browser tests of signing in (e2e/critcrafter-editor), until the cloud is real (#752): on a dev server
- * only, and only when the test asks for them.
+ * Two toy characters for the browser tests of signing in (e2e/critcrafter-editor), until a signed-out browser lists its cloud
+ * characters (#753): on a dev server only, and only when the test asks for them.
  */
 export function devSamples() {
   if (!import.meta.env?.DEV || !globalThis.localStorage?.getItem(SAMPLES)) return []
