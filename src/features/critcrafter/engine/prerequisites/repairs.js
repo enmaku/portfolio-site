@@ -70,7 +70,7 @@ export function repairsFor(view, draft, slotId, entryId) {
     const trained = view.slot('skills:class')
     if (!now && rank === 1 && SKILLS[skill] && trained) add({ label: `Open ${where(trained)} to train ${skillName(skill)}`, open: trained.id })
     if (rank - now !== 1) return
-    const increases = view.plan.filter((s) => s.kind === 'skill' && s.level <= slot.level && s.value !== skill)
+    const increases = view.plan.filter((s) => s.kind === 'skill' && s.level <= slot.level && s.value !== skill && (view.build.bySlot.get(s.id).among?.includes(skill) ?? true))
     for (const s of [...increases.filter((x) => !x.value), ...increases.filter((x) => x.value)]) {
       offer(`Change ${where(s)}${s.value ? ` from ${skillName(s.value)}` : ''} to ${skillName(skill)}`, [{ type: 'choose', slot: s.id, value: skill }])
     }

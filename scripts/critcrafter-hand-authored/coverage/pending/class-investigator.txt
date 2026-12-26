@@ -46,5 +46,4 @@ feat:suspect-of-opportunity
 feat:thats-odd
 feat:thorough-research
 feat:tricksters-ace
-feat:underworld-investigator
 feat:whodunnit
