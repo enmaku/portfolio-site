@@ -1,0 +1,10 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The plan adds a barbarian feat slot capped at half the level (tables/feat-slots-barbarian.json); the Fortitude rank is applied.",
+    "ids": [
+      "feat:advanced-fury",
+      "feat:juggernauts-fortitude"
+    ]
+  }
+]

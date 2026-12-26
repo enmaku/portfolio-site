@@ -6,7 +6,7 @@ import { useQuasar } from 'quasar'
 import { state } from '../store/index.js'
 import { money } from './gearData.js'
 import BulkVal from './BulkVal.vue'
-import { gs, cat, fullName, setQty, moveItem, containers, contents, sellItem, removeItem, isCaster, itemMagic, noSourceWhy, bulkOf, containerLoad, destName, setNick, valueOf, sellPrice, shown } from './gear.js'
+import { gs, cat, fullName, setQty, moveItem, containers, contents, sellItem, removeItem, itemMagic, noSourceWhy, bulkOf, containerLoad, destName, setNick, valueOf, sellPrice, shown, choicesOf, chooseForItem } from './gear.js'
 import EquipControls from './EquipControls.vue'
 import { takesRunes } from '../runes/runeRules.js' // #673
 const $q = useQuasar()
@@ -15,6 +15,7 @@ const c = computed(() => (it.value ? cat(it.value) : {}))
 const showQty = computed(() => !!it.value.stackable)
 const val = computed(() => (it.value ? valueOf(it.value) : { cp: 0, level: 0, lines: [] }))
 const dests = computed(() => [{ label: 'Carried (loose)', value: null }, ...containers().filter((x) => x.uid !== it.value?.uid).map((x) => ({ label: 'In ' + shown(x), value: x.uid })), { label: 'Not carried (stash)', value: 'stash' }])
+const choices = computed(() => (it.value ? choicesOf(it.value) : []))
 const where = computed({ get: () => it.value.in ?? null, set: (v) => moveItem(it.value, v) })
 function sell() { const n = it.value.qty; $q.dialog({ title: 'Sell', message: `Sell ${n > 1 ? n + ' × ' : ''}${shown(it.value)} for ${money(sellPrice(it.value))} (half its value)?`, cancel: true, ok: { label: 'Sell', flat: true }, dark: true }).onOk(() => sellItem(it.value)) }
 function del() { $q.dialog({ title: 'Delete item', message: `Delete ${shown(it.value)}${contents(it.value).length ? '? What is inside stays, loose' : ''}? No coins come back.`, cancel: true, ok: { label: 'Delete', color: 'negative', flat: true }, dark: true }).onOk(() => removeItem(it.value)) }
@@ -40,6 +41,7 @@ import { vRoving } from '../a11y/roving.js'
         <q-banner v-if="it.unsupported" dense rounded class="bg-grey-9 text-info q-mb-sm"><template #avatar><q-icon name="extension" /></template>{{ it.unsupported }} is outside the rules bundle. It is kept as Pathbuilder sent it and written back on export; the editor has no numbers for it.</q-banner>
         <div v-if="c.traits?.length" class="q-mb-xs"><q-chip v-for="t in c.traits" :key="t" dense outline size="sm">{{ t }}</q-chip></div>
         <div v-if="c.fx" class="text-grey-4 q-mb-md" style="white-space:pre-line">{{ c.fx }}</div>
+        <div v-for="ch in choices" :key="ch.flag" data-edit><q-select :model-value="ch.value" :options="ch.options" emit-value map-options dense outlined clearable :label="ch.label" class="q-mb-md" @update:model-value="chooseForItem(it, ch.flag, $event)" /></div>
         <div class="row items-center q-gutter-sm q-mb-md no-wrap">
           <!-- #673 (owner): quantity only on consumables and other stackables; anything else is one row per item. -->
           <div v-if="showQty" data-edit class="row items-center no-wrap"><q-btn dense flat round icon="remove" aria-label="One fewer" :disable="it.qty <= 1" @click="setQty(it, it.qty - 1)" /><div class="text-h6 q-px-xs" style="min-width:32px;text-align:center" aria-live="polite">{{ it.qty }}</div><q-btn dense flat round icon="add" aria-label="One more" @click="setQty(it, it.qty + 1)" /></div>
@@ -54,9 +56,9 @@ import { vRoving } from '../a11y/roving.js'
           <q-list v-roving role="group" dense class="q-mb-md"><q-item v-for="x in contents(it)" :key="x.uid" clickable role="button" @click="gs.detail = x.uid"><q-item-section>{{ fullName(x) }}</q-item-section><q-item-section side>{{ x.qty > 1 ? '×' + x.qty : '' }}</q-item-section></q-item>
             <q-item v-if="!contents(it).length" role="note"><q-item-section class="text-grey-6">Empty.</q-item-section></q-item></q-list>
         </template>
-        <template v-if="isCaster(it)">
-          <div class="cc-label row items-center no-wrap">Spellcasting · {{ itemMagic(it).kind === 'wand' ? 'wand' : 'staff' }}, {{ itemMagic(it).tradition }}<q-btn v-if="state.options.attachSpells" data-edit flat round dense size="xs" icon="edit" class="q-ml-xs" aria-label="Edit spells" @click="gs.attach = it.uid; gs.detail = null"><q-tooltip>Edit spells</q-tooltip></q-btn></div>
-          <div class="text-grey-4 q-mb-xs">{{ itemMagic(it).spells.map((x) => x.n).join(', ') }}</div>
+        <template v-if="itemMagic(it)">
+          <div class="cc-label row items-center no-wrap">Spellcasting · {{ itemMagic(it).kind === 'wand' ? 'wand' : 'staff' }}{{ itemMagic(it).tradition ? `, ${itemMagic(it).tradition}` : '' }}<q-btn v-if="state.options.attachSpells || itemMagic(it).choose" data-edit flat round dense size="xs" icon="edit" class="q-ml-xs" aria-label="Edit spells" @click="gs.attach = it.uid; gs.detail = null"><q-tooltip>Edit spells</q-tooltip></q-btn></div>
+          <div class="text-grey-4 q-mb-xs">{{ itemMagic(it).spells.map((x) => x.name).join(', ') }}</div>
           <div class="row items-center q-mb-md">
             <q-icon :name="noSourceWhy(it) ? 'link_off' : 'bolt'" :color="noSourceWhy(it) ? 'grey-6' : 'amber'" class="q-mr-sm" />
             <div class="col" :class="noSourceWhy(it) ? 'text-grey-5' : ''">{{ noSourceWhy(it) ? noSourceWhy(it) + ': not on the Spells tab.' : itemMagic(it).kind === 'wand' ? 'On the Spells tab, under Wands.' : 'On the Spells tab as its own section.' }}</div>

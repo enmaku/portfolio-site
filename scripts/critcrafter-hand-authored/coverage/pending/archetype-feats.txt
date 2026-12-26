@@ -3,16 +3,11 @@ feat:additional-companion
 feat:advanced-arcana
 feat:advanced-blood-potency
 feat:advanced-breakthrough
-feat:advanced-concoction
 feat:advanced-death-dealing
-feat:advanced-deduction
-feat:advanced-defender
 feat:advanced-devotion
 feat:advanced-dogma
 feat:advanced-element-control
 feat:advanced-field-training
-feat:advanced-flair
-feat:advanced-fury
 feat:advanced-glory
 feat:advanced-hunters-trick
 feat:advanced-kata
@@ -20,7 +15,6 @@ feat:advanced-martial-magic
 feat:advanced-muses-whispers
 feat:advanced-mysteries
 feat:advanced-rune-magic
-feat:advanced-shooting
 feat:advanced-synergy
 feat:advanced-thaumaturgy
 feat:advanced-thoughtform
@@ -29,7 +23,6 @@ feat:advanced-wilding
 feat:advanced-witchcraft
 feat:animists-power
 feat:apparition-magic
-feat:arcane-breadth
 feat:archaeologists-luck
 feat:armored-rebuff
 feat:assassinate
@@ -45,7 +38,6 @@ feat:blessed-denial
 feat:blessed-one-dedication
 feat:blessed-sacrifice
 feat:blessed-spell
-feat:bloodline-breadth
 feat:cadence-call
 feat:call-your-shot
 feat:cavalier-dedication
@@ -82,10 +74,8 @@ feat:expert-necromancer-spellcasting
 feat:expert-oracle-spellcasting
 feat:expert-psychic-spellcasting
 feat:expert-scroll-cache
-feat:expert-sorcerer-spellcasting
 feat:expert-summoner-spellcasting
 feat:expert-witch-spellcasting
-feat:expert-wizard-spellcasting
 feat:familiar-conduit
 feat:familiar-mascot
 feat:fleeting-shadow
@@ -94,7 +84,6 @@ feat:flexible-ritualist
 feat:follow-up-strike
 feat:frightening-appearance
 feat:giant-snare
-feat:gladiator-dedication
 feat:gossip-lore
 feat:greater-magical-scholastics
 feat:hammer-quake
@@ -126,10 +115,8 @@ feat:master-necromancer-spellcasting
 feat:master-oracle-spellcasting
 feat:master-psychic-spellcasting
 feat:master-scroll-cache
-feat:master-sorcerer-spellcasting
 feat:master-summoner-spellcasting
 feat:master-witch-spellcasting
-feat:master-wizard-spellcasting
 feat:mature-beastmaster-companion
 feat:medic-dedication
 feat:mounted-shield
@@ -193,6 +180,5 @@ feat:tumbling-strike
 feat:unobstructed-shot
 feat:unseat
 feat:vigilante-dedication
-feat:viking-dedication
 feat:walk-the-plank
 feat:wrestler-dedication

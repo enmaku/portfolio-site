@@ -1,0 +1,40 @@
+{
+  "id": "table:feat-slots-investigator",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Investigator class features (Skillful Lessons, from pg. 100) and pg. 178 (Advanced Deduction)",
+  "name": "Feat slots: investigator",
+  "rows": [
+    {
+      "from": "classFeature:skillful-lessons",
+      "category": "skill",
+      "levels": [
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19
+      ],
+      "attributes": [
+        "int",
+        "wis",
+        "cha"
+      ],
+      "allow": [
+        "feat:additional-lore"
+      ],
+      "label": "Skillful Lessons feat"
+    },
+    {
+      "from": "feat:advanced-deduction",
+      "trait": "investigator",
+      "label": "Advanced Deduction feat",
+      "maxLevel": "half"
+    }
+  ]
+}

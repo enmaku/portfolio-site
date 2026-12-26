@@ -1,0 +1,195 @@
+[
+  {
+    "id": "feat:alchemist-dedication",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Alchemist Dedication: \"if you were already trained in Crafting, you instead become trained in a skill of your choice\"",
+    "reason": "Foundry has no choice of another skill.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.crafting.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.proficiencies.attacks.weapon-base-alchemical-bomb.rank",
+            "value": 1
+          },
+          {
+            "itemUUID": "equipment:versatile-vial",
+            "key": "SpecialResource",
+            "label": "PF2E.SpecificRule.Alchemist.VersatileVials",
+            "level": "ternary(gte(@actor.level, 18), 18, ternary(gte(@actor.level, 12), 12, ternary(gte(@actor.level, 4), 4, 1)))",
+            "max": 4,
+            "slug": "versatile-vials"
+          },
+          {
+            "craftableItems": [
+              "item:trait:alchemical",
+              "item:trait:consumable"
+            ],
+            "key": "CraftingAbility",
+            "slug": "quick-alchemy"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "feat:alchemical-crafting"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "uuid": "action:quick-alchemy"
+          }
+        ],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.crafting.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.proficiencies.attacks.weapon-base-alchemical-bomb.rank",
+            "value": 1
+          },
+          {
+            "itemUUID": "equipment:versatile-vial",
+            "key": "SpecialResource",
+            "label": "PF2E.SpecificRule.Alchemist.VersatileVials",
+            "level": "ternary(gte(@actor.level, 18), 18, ternary(gte(@actor.level, 12), 12, ternary(gte(@actor.level, 4), 4, 1)))",
+            "max": 4,
+            "slug": "versatile-vials"
+          },
+          {
+            "craftableItems": [
+              "item:trait:alchemical",
+              "item:trait:consumable"
+            ],
+            "key": "CraftingAbility",
+            "slug": "quick-alchemy"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "feat:alchemical-crafting"
+          },
+          {
+            "allowDuplicate": false,
+            "key": "GrantItem",
+            "uuid": "action:quick-alchemy"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:chirurgeon",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Chirurgeon, Field Benefit: \"You can use your proficiency rank in Crafting for anything that requires a proficiency rank in Medicine (such as prerequisites) and use your Crafting modifier in place of your Medicine modifier for all Medicine checks\"",
+    "reason": "Foundry leaves the field benefit to the player, and prints a formula where the field vial's healing dice belong.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.alchemist",
+            "value": {
+              "advancedVials": "classFeature:advanced-vials-chirurgeon",
+              "fieldDiscovery": "classFeature:field-discovery-chirurgeon",
+              "greaterFieldDiscovery": "classFeature:greater-field-discovery-chirurgeon"
+            }
+          },
+          {
+            "itemType": "weapon",
+            "key": "ItemAlteration",
+            "label": "PF2E.SpecificRule.Alchemist.ResearchField.FieldVials",
+            "mode": "add",
+            "predicate": [
+              "item:slug:versatile-vial"
+            ],
+            "property": "description",
+            "value": [
+              {
+                "text": "Your versatile vials can be used to heal a living creature (ternary(gte(@item.level, 18), 4, ternary(gte(@item.level, 12), 3, ternary(gte(@item.level, 4), 2, 1))))d6 healing Hit Points. A creature can drink the vial for this benefit, or you can throw the vial at a willing creature within 20 feet as an Interact action to heal that creature. In either case, a vial used this way loses the acid and splash traits and gains the coagulant and healing traits, plus the elixir trait if a creature drinks it."
+              }
+            ]
+          }
+        ],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.alchemist",
+            "value": {
+              "advancedVials": "classFeature:advanced-vials-chirurgeon",
+              "fieldDiscovery": "classFeature:field-discovery-chirurgeon",
+              "greaterFieldDiscovery": "classFeature:greater-field-discovery-chirurgeon"
+            }
+          },
+          {
+            "itemType": "weapon",
+            "key": "ItemAlteration",
+            "label": "PF2E.SpecificRule.Alchemist.ResearchField.FieldVials",
+            "mode": "add",
+            "predicate": [
+              "item:slug:versatile-vial"
+            ],
+            "property": "description",
+            "value": [
+              {
+                "text": "Your versatile vials can be used to heal a living creature 1d6 (2d6 from item level 4, 3d6 from 12, 4d6 from 18) healing Hit Points. A creature can drink the vial for this benefit, or you can throw the vial at a willing creature within 20 feet as an Interact action to heal that creature. In either case, a vial used this way loses the acid and splash traits and gains the coagulant and healing traits, plus the elixir trait if a creature drinks it."
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.skillSubstitutions.medicine",
+            "value": "crafting"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:voluminous-vials",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Voluminous Vials: \"Your number of versatile vials per day increases to 5\", 6 and 7 with the second and third time",
+    "reason": "Foundry sets a floor for the increase, which the engine would add to the dedication's 4.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.resources.versatileVials.max",
+            "value": "4 + @item.timesTaken"
+          }
+        ],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "system.resources.versatileVials.max",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  }
+]

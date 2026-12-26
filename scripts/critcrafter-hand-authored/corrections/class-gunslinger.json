@@ -1,0 +1,702 @@
+[
+  {
+    "id": "feat:gunslinger-dedication",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Guns & Gears (Remastered) pg. 127, Gunslinger Dedication: \"You become trained in gunslinger class DC.\"",
+    "reason": "Foundry gives the dedication no gunslinger class DC.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:tag:gunslinger-way",
+                {
+                  "not": "item:tag:class-archetype"
+                }
+              ]
+            },
+            "flag": "way",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Gunslinger.Way.Prompt"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "{item|flags.system.rulesSelections.way}"
+          },
+          {
+            "definition": [
+              "item:category:martial",
+              {
+                "or": [
+                  "item:group:firearm",
+                  "item:group:crossbow"
+                ]
+              }
+            ],
+            "key": "MartialProficiency",
+            "label": "PF2E.SpecificRule.MartialProficiency.MartialFirearmsCrossbows",
+            "sameAs": "simple",
+            "slug": "martial-firearms-crossbows"
+          }
+        ],
+        "to": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:tag:gunslinger-way",
+                {
+                  "not": "item:tag:class-archetype"
+                }
+              ]
+            },
+            "flag": "way",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Gunslinger.Way.Prompt"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "{item|flags.system.rulesSelections.way}"
+          },
+          {
+            "definition": [
+              "item:category:martial",
+              {
+                "or": [
+                  "item:group:firearm",
+                  "item:group:crossbow"
+                ]
+              }
+            ],
+            "key": "MartialProficiency",
+            "label": "PF2E.SpecificRule.MartialProficiency.MartialFirearmsCrossbows",
+            "sameAs": "simple",
+            "slug": "martial-firearms-crossbows"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.proficiencies.classDCs.gunslinger.rank",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:way-of-the-drifter",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Guns & Gears (Remastered) pg. 127, Gunslinger Dedication: \"You become trained in your way's associated skill; if you were already trained in this skill, you become trained in a skill of your choice\"",
+    "reason": "Foundry offers no second skill to a dedication whose way trains one the character already has.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:into-the-fray"
+          },
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:reloading-strike"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.acrobatics.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.slingersReload",
+            "value": "action:reloading-strike"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.initialDeed",
+            "value": "action:into-the-fray"
+          }
+        ],
+        "to": [
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:into-the-fray"
+          },
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:reloading-strike"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.acrobatics.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.slingersReload",
+            "value": "action:reloading-strike"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.initialDeed",
+            "value": "action:into-the-fray"
+          },
+          {
+            "key": "ChoiceSet",
+            "adjustName": false,
+            "flag": "extraSkill",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "predicate": [
+              "feat:gunslinger-dedication",
+              {
+                "gte": [
+                  "elsewhere:skill:acrobatics:rank",
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.extraSkill}.rank",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:way-of-the-pistolero",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Guns & Gears (Remastered) pg. 127, Gunslinger Dedication: \"You become trained in your way's associated skill; if you were already trained in this skill, you become trained in a skill of your choice\"",
+    "reason": "Foundry offers no second skill to a dedication whose way trains one the character already has.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:raconteurs-reload"
+          },
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:ten-paces"
+          },
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.Skill.Deception",
+                "value": "deception"
+              },
+              {
+                "label": "PF2E.Skill.Intimidation",
+                "value": "intimidation"
+              }
+            ],
+            "flag": "skill",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.skill}.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.slingersReload",
+            "value": "action:raconteurs-reload"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.initialDeed",
+            "value": "action:ten-paces"
+          }
+        ],
+        "to": [
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:raconteurs-reload"
+          },
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:ten-paces"
+          },
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.Skill.Deception",
+                "value": "deception"
+              },
+              {
+                "label": "PF2E.Skill.Intimidation",
+                "value": "intimidation"
+              }
+            ],
+            "flag": "skill",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.skill}.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.slingersReload",
+            "value": "action:raconteurs-reload"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.initialDeed",
+            "value": "action:ten-paces"
+          },
+          {
+            "key": "ChoiceSet",
+            "adjustName": false,
+            "flag": "extraSkill",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "predicate": [
+              "feat:gunslinger-dedication",
+              {
+                "gte": [
+                  "elsewhere:skill:{item|flags.system.rulesSelections.skill}:rank",
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.extraSkill}.rank",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:way-of-the-sniper",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Guns & Gears (Remastered) pg. 127, Gunslinger Dedication: \"You become trained in your way's associated skill; if you were already trained in this skill, you become trained in a skill of your choice\"",
+    "reason": "Foundry offers no second skill to a dedication whose way trains one the character already has.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:covered-reload"
+          },
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:one-shot-one-kill"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.stealth.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.slingersReload",
+            "value": "action:covered-reload"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.initialDeed",
+            "value": "action:one-shot-one-kill"
+          }
+        ],
+        "to": [
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:covered-reload"
+          },
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:one-shot-one-kill"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.stealth.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.slingersReload",
+            "value": "action:covered-reload"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.initialDeed",
+            "value": "action:one-shot-one-kill"
+          },
+          {
+            "key": "ChoiceSet",
+            "adjustName": false,
+            "flag": "extraSkill",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "predicate": [
+              "feat:gunslinger-dedication",
+              {
+                "gte": [
+                  "elsewhere:skill:stealth:rank",
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.extraSkill}.rank",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:way-of-the-triggerbrand",
+    "license": "OGL",
+    "remaster": false,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Guns & Gears (Remastered) pg. 127, Gunslinger Dedication: \"You become trained in your way's associated skill; if you were already trained in this skill, you become trained in a skill of your choice\"",
+    "reason": "Foundry offers no second skill to a dedication whose way trains one the character already has.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.thievery.rank",
+            "value": 1
+          },
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:spring-the-trap"
+          },
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:touch-and-go"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.slingersReload",
+            "value": "action:touch-and-go"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.initialDeed",
+            "value": "action:spring-the-trap"
+          }
+        ],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.thievery.rank",
+            "value": 1
+          },
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:spring-the-trap"
+          },
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:touch-and-go"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.slingersReload",
+            "value": "action:touch-and-go"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.initialDeed",
+            "value": "action:spring-the-trap"
+          },
+          {
+            "key": "ChoiceSet",
+            "adjustName": false,
+            "flag": "extraSkill",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "predicate": [
+              "feat:gunslinger-dedication",
+              {
+                "gte": [
+                  "elsewhere:skill:thievery:rank",
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.extraSkill}.rank",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:way-of-the-vanguard",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Guns & Gears (Remastered) pg. 127, Gunslinger Dedication: \"You become trained in your way's associated skill; if you were already trained in this skill, you become trained in a skill of your choice\"",
+    "reason": "Foundry offers no second skill to a dedication whose way trains one the character already has.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:clear-a-path"
+          },
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:living-fortification"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.athletics.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.slingersReload",
+            "value": "action:clear-a-path"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.initialDeed",
+            "value": "action:living-fortification"
+          }
+        ],
+        "to": [
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:clear-a-path"
+          },
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:gunslinger"
+            ],
+            "uuid": "action:living-fortification"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.athletics.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.slingersReload",
+            "value": "action:clear-a-path"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.gunslinger.initialDeed",
+            "value": "action:living-fortification"
+          },
+          {
+            "key": "ChoiceSet",
+            "adjustName": false,
+            "flag": "extraSkill",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "predicate": [
+              "feat:gunslinger-dedication",
+              {
+                "gte": [
+                  "elsewhere:skill:athletics:rank",
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.extraSkill}.rank",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:eagle-eye",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Guns & Gears (Remastered) pg. 127, Eagle Eye: \"You become a master in Perception.\"",
+    "reason": "Foundry has no rule element for the rank.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.perception.rank",
+            "value": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:munitions-crafter",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Guns & Gears (Remastered) pg. 111, Munitions Crafter: \"You become trained in Crafting and gain the advanced alchemy benefits … You gain a formula book that includes the formula for black powder and four 1st-level types\"",
+    "reason": "Foundry still grants Alchemical Crafting, which only the legacy feat gave.",
+    "changes": [
+      {
+        "path": "/system/rules/0",
+        "from": {
+          "key": "GrantItem",
+          "uuid": "feat:alchemical-crafting"
+        }
+      }
+    ]
+  }
+]

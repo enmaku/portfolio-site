@@ -4,7 +4,7 @@
   "schemaVersion": 1,
   "id": "6d2f9a71-3b84-4c0e-b1f5-0e8a7c3d2b44",
   "rules": {
-    "bundle": "1-18722a6310e0"
+    "bundle": "13-2b077e0717cc"
   },
   "meta": {
     "name": "Brakka",
@@ -107,8 +107,8 @@
             "lore": "lore:Academia"
           }
         },
-        "grantedBy": "heritage",
-        "category": "general"
+        "category": "general",
+        "grantedBy": "heritage"
       },
       {
         "id": "heritage",
@@ -164,7 +164,7 @@
       "name": "critcrafter-engine",
       "version": "0.1.0"
     },
-    "bundle": "1-18722a6310e0",
+    "bundle": "13-2b077e0717cc",
     "choicesHash": "sha256:1fb0226dd808ab13168176ee2fb6efe5195e1388b8d959d16bc06acd2b00785a",
     "sheet": {
       "level": 1,
@@ -206,6 +206,49 @@
         }
       },
       "stats": {
+        "bulk": {
+          "label": "Bulk carried",
+          "value": 0,
+          "breakdown": [
+            {
+              "label": "Items",
+              "amount": 0,
+              "type": "base"
+            }
+          ]
+        },
+        "bulk-encumbered": {
+          "label": "Encumbered over",
+          "value": 9,
+          "breakdown": [
+            {
+              "label": "Base",
+              "amount": 5,
+              "type": "base"
+            },
+            {
+              "label": "Str",
+              "amount": 4,
+              "type": "ability"
+            }
+          ]
+        },
+        "bulk-max": {
+          "label": "Maximum Bulk",
+          "value": 14,
+          "breakdown": [
+            {
+              "label": "Base",
+              "amount": 10,
+              "type": "base"
+            },
+            {
+              "label": "Str",
+              "amount": 4,
+              "type": "ability"
+            }
+          ]
+        },
         "hp": {
           "label": "Max HP",
           "value": 20,
@@ -768,42 +811,34 @@
             }
           ]
         },
-        "bulk": {
-          "label": "Bulk carried",
-          "value": 0,
-          "breakdown": [
-            {
-              "label": "Items",
-              "amount": 0,
-              "type": "base"
-            }
-          ]
-        },
-        "bulk-encumbered": {
-          "label": "Encumbered over",
+        "strike:unarmed:fist": {
+          "label": "Fist attack",
           "value": 9,
+          "rank": "E",
+          "attribute": "str",
           "breakdown": [
-            {
-              "label": "Base",
-              "amount": 5,
-              "type": "base"
-            },
             {
               "label": "Str",
               "amount": 4,
               "type": "ability"
+            },
+            {
+              "label": "Expert (Fighter)",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 1,
+              "type": "level"
             }
           ]
         },
-        "bulk-max": {
-          "label": "Maximum Bulk",
-          "value": 14,
+        "strike-damage:unarmed:fist": {
+          "label": "Fist damage",
+          "value": 4,
+          "attribute": "str",
           "breakdown": [
-            {
-              "label": "Base",
-              "amount": 10,
-              "type": "base"
-            },
             {
               "label": "Str",
               "amount": 4,

@@ -7,29 +7,43 @@ import { altered } from './numbers/alter.js'
 import { itemRank } from './numbers/itemRank.js'
 import { statsOf, gearAt } from './numbers/stats/index.js'
 import { factsOf } from './numbers/facts.js'
+import { formulasOf } from './numbers/formulas.js'
 import { strikesOf } from './numbers/stats/strikes.js'
 import { answerOf, withSlot, splitChoice } from './character.js'
 import { handsInUse, MAX_HANDS, wornArmor } from './gear/inventory.js'
 import { activeRunes, runeLines, runesOn, shieldNumbers } from './gear/runes.js'
+import { runeTargets, transferPlan } from './gear/transfer.js'
 import { runeChoices } from './gear/etching.js'
 import { itemValue } from './gear/value.js'
 import { runeContext } from './numbers/stats/index.js'
 import { weigh, coinTenths } from './gear/bulk.js'
+import { itemChoices } from './gear/itemRules.js'
 import { planOf } from './plan.js'
 import { castingOf } from './casting/view.js'
+import { itemCasting } from './casting/items.js'
+import { focusOf } from './casting/focus.js'
+import { withUses } from './casting/innate.js'
 import { poolOf, hpUnder } from './table.js'
+import { omit } from './omit.js'
 import { predicatesOf } from './prerequisites/check.js'
 import { optionOf } from './rulebook.js'
+import { deityOf } from './deities.js'
+
+/** The focus spells with the pool and what is spent of it; `dc` and `attack` of each source are stat keys. */
+function focusSheet({ spells, sources }, stats, table) {
+  const pool = stats['focus-pool']?.value || 0
+  return { spells, sources, pool, used: Math.min(table.casting?.focus?.used || 0, pool) }
+}
 
 const names = (p, option) => p === option || !!(p.or || p.and)?.some((x) => names(x, option))
 
-/** Energy-resistant runes on the worn armor: of one type only the highest resistance counts. */
+/** Resistances from runes (Energy-resistant, the Forgefather's seal) on the worn armor: of one type only the highest resistance counts. */
 function withRuneResistances(facts, gear) {
   const runes = activeRunes(wornArmor(gear)?.etched).filter((r) => r.resist)
   if (!runes.length) return facts
   let resistances = facts.defences.resistances
   for (const r of runes) {
-    const type = r.ref.selections?.damageType
+    const type = r.ref.selections?.damageType || r.type
     if (!type) continue
     const label = type[0].toUpperCase() + type.slice(1)
     const same = resistances.find((x) => x.label === label)
@@ -40,12 +54,18 @@ function withRuneResistances(facts, gear) {
 }
 
 export class View {
-  #sheet; #plan; #build
+  #sheet; #plan; #build; #items
   constructor(character, book) { this.character = character; this.book = book }
 
   /** @internal The actions read it; the interface and tests use the getters below. */
   get build() { return (this.#build ??= new Build(this.character, this.book)) }
   get level() { return this.character.level }
+
+  /** The deity and what it grants: the table's row with `id`, `name` and `from` ('class', or 'details' when the class asks for none). */
+  get deity() {
+    const found = deityOf(this.build, this.level)
+    return found && { ...found.entry.system.deity, id: found.entry.id, name: found.entry.name, from: found.from }
+  }
 
   /** Every number and fact of the character at its level. */
   get sheet() {
@@ -54,12 +74,16 @@ export class View {
     const actor = build.at(level)
     const { proficiencies } = actor.data.system
     const stats = statsOf(build, actor, character)
+    const facts = factsOf(actor)
     const ranks = (group, names) => Object.fromEntries(names.map((k) => [k, group[k].rank]))
     return (this.#sheet = {
       level, name: character.name,
       attributes: Object.fromEntries(Object.entries(actor.attributes).map(([k, a]) => [k, { label: a.label, modifier: a.modifier, partial: a.partial, from: a.from }])),
       keyAttribute: actor.data.system.keyAttribute || null,
-      stats, strikes: strikesOf(gearAt(build, actor), stats), ...withRuneResistances(factsOf(actor), gearAt(build, actor)),
+      stats, strikes: strikesOf(gearAt(build, actor), stats), ...withRuneResistances(facts, gearAt(build, actor)),
+      focus: focusSheet(focusOf(actor, build.inPlay(level)), stats, character.table),
+      innate: withUses(facts.innate).map((r) => ({ ...r, used: Math.min(character.table.casting?.innate?.used?.[r.key] || 0, r.max || 0) })),
+      formulas: formulasOf(build, level, actor.attributes),
       size: actor.size || null, traits: [...actor.traits].sort(), languages: knownLanguages(build, level),
       proficiencies: { attacks: ranks(proficiencies.attacks, ATTACKS), defenses: ranks(proficiencies.defenses, DEFENSES), spellcasting: proficiencies.spellcasting.rank },
       entries: build.inPlay(level).map((e) => ({ entry: altered(actor, this.book, e.entry), level: e.level, slot: e.home, from: e.parent?.entry.name || null, choices: Object.values(e.labels) })),
@@ -80,6 +104,22 @@ export class View {
   /** The spellcasting sources: see casting/view.js. */
   get casting() { return castingOf(this) }
 
+  /**
+   * The sources that run on charges (casting/items.js): each staff, `wands` for all wands, and the player's own, with
+   * { max, used }; a wand's are on each of its spells.
+   */
+  get itemSources() {
+    const { stats } = this.sheet
+    const counted = (key) => {
+      const max = stats[`charges:${key}`]?.value ?? 0
+      return { max, used: Math.min(this.character.table.casting?.[key]?.charges || 0, max) }
+    }
+    return this.#itemCasting.sources.map((found) => omit(found, 'base')).map((s) => (s.kind === 'wands' ? { ...s, spells: s.spells.map((w) => ({ ...w, ...counted(w.key) })) } : { ...s, ...counted(s.key) }))
+  }
+  /** What an item casts, with why it is no source ('' when it is one); null for one that casts nothing. */
+  itemMagic(uid) { return this.#itemCasting.items[uid] || null }
+  get #itemCasting() { return (this.#items ??= itemCasting(this.build, this.level)) }
+
   /** { current, max, temp } HP in play, of the character, or of the pet `who` under its `max`. */
   hp({ who, max } = {}) { return hpUnder(poolOf(this.character.table, who), max ?? this.sheet.stats.hp.value) }
 
@@ -92,6 +132,7 @@ export class View {
 
   /** Everything the character owns, in its order, as it is in play: see gear/inventory.js. */
   get gear() { return this.build.gear }
+  itemChoices(uid) { return itemChoices(this.gear.find((g) => g.uid === uid)) }
   get hands() { return { used: handsInUse(this.gear), max: MAX_HANDS } }
 
   /** The runes on an item and what they do there (gear/runes.js), or null for one that takes none. */
@@ -100,6 +141,9 @@ export class View {
   runeLines(uid) { return this.#onItem(uid, (g, ctx) => runeLines(g, this.book, ctx)) || [] }
   /** What could be etched into one place of an item, with why not: see gear/etching.js. */
   runeChoices(uid, slot, index, free) { return runeChoices(this, uid, slot, index, free) }
+  /** Where a rune of an item can move, and what a transferRune action would do: see gear/transfer.js. */
+  runeTargets(uid, slot, index, options) { return runeTargets(this, uid, slot, index, options) }
+  transferPlan(action) { return transferPlan(this, action) }
   /** One of an item with its runes and material: { cp, level, lines } (gear/value.js). */
   valueOf(uid) { return this.#onItem(uid, (g) => g.entry && itemValue(g.entry, { material: g.material, runes: this.runeLines(uid) })) }
   /** A shield's { hardness, maxHp, bt } with its reinforcing rune. */
@@ -124,7 +168,8 @@ export class View {
       // A leftover fraction rounds down against the limits.
       encumbered: tracked && Math.floor(total) > limit, overMax: tracked && Math.floor(total) > max,
       of: Object.fromEntries(Object.entries(of).map(([uid, n]) => [uid, n / 10])),
-      containers: Object.fromEntries(Object.entries(containers).map(([uid, c]) => [uid, { ...c, load: c.load / 10 }])),
+      // Pack Rat fits more into mundane containers.
+      containers: Object.fromEntries(Object.entries(containers).map(([uid, c]) => [uid, { ...c, load: c.load / 10, capacity: c.extradimensional ? c.capacity : c.capacity * (this.sheet.bulk.containerMultiplier ?? 1) }])),
     }
   }
   /** Invested items against the day's limit: 10, unless a feat raises it (Player Core, "Investing Magic Items"). */

@@ -1,0 +1,24 @@
+{
+  "id": "table:prerequisites-swashbuckler",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "pg. 158 (Precise Strike: 6d6 at 17th level); Lethal Finisher",
+  "name": "Prerequisites: swashbuckler",
+  "rows": [
+    {
+      "text": "precise strike 6d6",
+      "predicate": {
+        "and": [
+          "class:swashbuckler",
+          {
+            "gte": [
+              "self:level",
+              17
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The plan adds a guardian feat slot capped at half the level (tables/feat-slots-guardian.json).",
+    "ids": [
+      "feat:advanced-defender"
+    ]
+  }
+]

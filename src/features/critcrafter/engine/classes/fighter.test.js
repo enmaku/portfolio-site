@@ -110,12 +110,12 @@ test('trained in Acrobatics and Athletics already, Fighter Dedication trains a s
 test('no second dedication before two more feats of the first, and none of your own class', async () => {
   const w = await multiclass(8)
   assert.equal(option(w, 'class-4', 'Rogue Dedication').status, 'unmet')
-  assert.match(option(w, 'class-4', 'Rogue Dedication').why, /two other Fighter Dedication feats/)
+  assert.match(option(w, 'class-4', 'Rogue Dedication').why, /Finish Fighter Dedication first/)
   choose(w, { 'class-4': 'Basic Maneuver', 'class-6': 'Advanced Maneuver' })
   assert.equal(option(w, 'class-6', 'Rogue Dedication').status, 'unmet')
   assert.notEqual(option(w, 'class-8', 'Rogue Dedication').why, option(w, 'class-4', 'Rogue Dedication').why)
   assert.equal(option(w, 'class-8', 'Wizard Dedication').status, 'unmet')
-  assert.match(option(w, 'class-8', 'Wizard Dedication').why, /your own class/)
+  assert.match(option(w, 'class-8', 'Wizard Dedication').why, /already a Wizard/)
 })
 
 test('Basic and Advanced Maneuver give fighter feats, Advanced at half your level', async () => {
