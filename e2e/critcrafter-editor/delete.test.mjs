@@ -104,7 +104,6 @@ test('deleting the account takes the password, then removes everything of it and
   await ask.getByLabel('Your password').fill('not the password')
   await go.click()
   await ask.getByRole('alert').filter({ hasText: "That password isn't right." }).waitFor()
-  await page.screenshot({ path: '/private/tmp/claude-501/s/505208809412/scratchpad/t756/dialog.png' })
   assert.equal((await list(`critcrafterOwners/${uid}/characters`)).length, 2)
 
   await ask.getByLabel('Your password').fill(PW)
