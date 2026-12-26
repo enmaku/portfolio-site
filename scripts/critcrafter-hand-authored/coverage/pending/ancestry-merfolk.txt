@@ -9,7 +9,6 @@ feat:ill-tide
 feat:krakens-call
 feat:pummeling-whirlpool
 feat:sea-witch
-feat:shore-gift
 feat:siren-song
 feat:songs-of-the-seas-wrath
 feat:spray-ink

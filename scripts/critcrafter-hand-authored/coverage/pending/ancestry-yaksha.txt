@@ -2,7 +2,6 @@ ancestry:yaksha
 feat:abjure-the-false-kin
 feat:adamantine-mantra
 feat:ash-piercing-gaze
-feat:avowed-insight
 feat:bamboo-and-silt-repose
 feat:colugos-traversal
 feat:fiend-trampling-stature
@@ -16,4 +15,3 @@ feat:strength-of-eight-legions
 feat:transcend-the-azimuth
 feat:witness-of-earth
 feat:world-protectors-hospitality
-heritage:respite-of-loam-and-leaf

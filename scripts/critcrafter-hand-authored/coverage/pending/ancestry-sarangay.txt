@@ -1,6 +1,5 @@
 ancestry:sarangay
 feat:ancestral-healer
-feat:awakened-jewel
 feat:convocation-of-earth-and-moon
 feat:light-bending-jewel
 feat:paralyzing-jewel
@@ -11,4 +10,3 @@ feat:spiritual-echo
 feat:the-moon-weavers-art
 feat:tikling-bird-twirl
 feat:trample-sarangay
-heritage:half-moon-sarangay

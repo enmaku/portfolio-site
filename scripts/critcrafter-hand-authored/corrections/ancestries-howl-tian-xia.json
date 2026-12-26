@@ -1720,6 +1720,119 @@
   ]
  },
  {
+  "id": "feat:natural-ambassador",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Natural Ambassador (feat)",
+  "reason": "Upstream has no rules for the bonus with animals.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "FlatModifier",
+     "selector": "diplomacy",
+     "type": "circumstance",
+     "value": 1,
+     "predicate": [
+      "target:trait:animal"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:growing-eel-friend",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Growing Eel Friend (feat)",
+  "reason": "Upstream does not make room for the two pet abilities the eel gains.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "add",
+     "path": "system.attributes.familiarAbilities.value",
+     "value": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:unleash-yaoguai-might",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Unleash Yaoguai Might (feat)",
+  "reason": "Upstream has no rules for the heritage’s bonus while the might is unleashed.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "FlatModifier",
+     "selector": "ac",
+     "type": "circumstance",
+     "value": 1,
+     "predicate": [
+      "unleash-yaoguai-might",
+      "heritage:born-of-animal"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "FlatModifier",
+     "selector": "attack-roll",
+     "type": "status",
+     "value": 1,
+     "predicate": [
+      "unleash-yaoguai-might",
+      "heritage:born-of-celestial"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Resistance",
+     "type": "bludgeoning",
+     "value": 5,
+     "predicate": [
+      "unleash-yaoguai-might",
+      "heritage:born-of-item"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Resistance",
+     "type": "piercing",
+     "value": 5,
+     "predicate": [
+      "unleash-yaoguai-might",
+      "heritage:born-of-item"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Resistance",
+     "type": "slashing",
+     "value": 5,
+     "predicate": [
+      "unleash-yaoguai-might",
+      "heritage:born-of-item"
+     ]
+    }
+   }
+  ]
+ },
+ {
   "id": "feat:shore-gift",
   "license": "ORC",
   "remaster": true,

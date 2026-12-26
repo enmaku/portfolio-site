@@ -13,6 +13,4 @@ feat:rouse-the-dreaming-relic
 feat:sever-the-dreaming-shadow
 feat:shadow-tempo
 feat:slay-giants-unseen
-heritage:shadow-of-the-hermit
 heritage:shadow-of-the-sailor
-heritage:shadow-of-the-smith

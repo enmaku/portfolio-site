@@ -7,7 +7,6 @@ feat:friendly-nudge
 feat:into-the-labyrinth
 feat:labyrinthine-echoes
 feat:natural-orienteering
-feat:pantheon-magic
 feat:puzzle-solver
 feat:shift-the-little-ones
 feat:siphon-torment

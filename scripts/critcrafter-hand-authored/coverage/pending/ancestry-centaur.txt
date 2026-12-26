@@ -14,5 +14,4 @@ feat:speaker-in-training
 feat:speakers-defense
 feat:starshot-arrow
 feat:trample-centaur
-heritage:budding-speaker-centaur
 heritage:stoutheart-centaur

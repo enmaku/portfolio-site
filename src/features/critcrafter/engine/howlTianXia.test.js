@@ -140,6 +140,24 @@ test('a surki casts Fly only once its wings evolve', async () => {
   assert.deepEqual(innate(session.view.sheet).map((s) => s[0]), ['fly'])
 })
 
+test('a yaoguai’s Morphic Strike is its heritage’s attack alone', async () => {
+  const session = await feat('Yaoguai', 'Born of Animal', 'Morphic Strike')
+  assert.deepEqual(session.view.sheet.strikes.map((s) => [s.name, s.situational]), [['Claw', false]])
+})
+
+test('Unleash Yaoguai Might lists its heritage’s bonus beside the sheet', async () => {
+  const sheet = await with_('Yaoguai', 'Born of Animal', ['feat:unleash-yaoguai-might'])
+  assert.deepEqual(sheet.stats.ac.situational.map((s) => [s.value, s.type]), [[1, 'circumstance']])
+  assert.equal((await with_('Yaoguai', 'Born of Item', ['feat:unleash-yaoguai-might'])).defences.resistances.length, 0)
+})
+
+test('Natural Ambassador’s bonus with animals is listed, and Growing Eel Friend frees two more pet abilities', async () => {
+  const sheet = await with_('Awakened Animal', 'Running Animal', ['feat:natural-ambassador'])
+  assert.equal(sheet.stats['skill:diplomacy'].situational.length, 1)
+  const before = (await with_('Athamaru', 'Coral Athamaru', [])).familiarAbilities
+  assert.equal((await with_('Athamaru', 'Coral Athamaru', ['feat:growing-eel-friend'])).familiarAbilities, before + 2)
+})
+
 test('a ghost bull knows the way', async () => {
   assert.deepEqual(innate((await build('Minotaur', 'Ghost Bull Minotaur', 9)).view.sheet), [['know-the-way', 5, 'occult', null]])
 })

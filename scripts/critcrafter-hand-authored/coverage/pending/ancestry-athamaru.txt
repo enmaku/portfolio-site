@@ -1,5 +1,4 @@
 ancestry:athamaru
-feat:attuned-electroreceptors
 feat:coerce-the-current
 feat:coral-growth
 feat:coral-lifeline
@@ -20,4 +19,3 @@ feat:sea-swarmer
 feat:skilled-swimmer
 feat:swift-eel-mount
 feat:swimming-charge
-heritage:coral-athamaru

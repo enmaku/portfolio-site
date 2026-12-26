@@ -1,6 +1,5 @@
 ancestry:awakened-animal
 feat:animal-summoner
-feat:awakened-magic
 feat:awakened-stride
 feat:fearsome-form
 feat:natural-ambassador
