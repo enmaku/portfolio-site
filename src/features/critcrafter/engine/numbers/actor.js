@@ -11,6 +11,7 @@ import { gearOptions } from '../gear/options.js'
 import { equippedShield, wornArmor } from '../gear/inventory.js'
 import { isEquipmentInUse } from '../gear/inUse.js'
 import { originFacts } from './origins.js'
+import { abpAt } from '../abp.js'
 
 const rank = (n = 0) => ({ rank: n })
 export const ATTACKS = ['unarmed', 'simple', 'martial', 'advanced']
@@ -55,9 +56,12 @@ class Actor {
       inventory: { bulk: { maxAddend: 0, encumberedAfterAddend: 0 } },
     }
     this.lookup = (path) => { const v = getPath(s, path.replace(/^actor\./, '').replace(/^(abilities|attributes)\./, 'system.$1.')); return typeof v === 'number' ? v : null }
-    const armor = wornArmor(build.gear)?.entry.system
+    const suit = wornArmor(build.gear)
+    const armor = suit?.entry.system
     const shield = equippedShield(build.gear)?.entry.system
-    s.wornArmor = { system: { acBonus: armor?.acBonus || 0, runes: { potency: 0 } } }
+    const potency = build.character.variants.abp ? abpAt(level).defense : (suit?.invested && suit.runes?.potency) || 0
+    // Armor specialization names it `armor`, Disarming Intercept `actor.wornArmor`.
+    s.wornArmor = s.armor = { system: { acBonus: armor?.acBonus || 0, runes: { potency } } }
     s.heldShield = { system: { level: { value: shield?.level?.value || 0 } } }
     s.system.attributes.shield = { ac: shield?.acBonus || 0 }
     const worn = gearOptions(build.gear)
@@ -93,6 +97,7 @@ export function computeActor(build, level, before, skip = null, out = new Set())
   const { character } = build
   const actor = new Actor(build, level)
   actor.levelless = !!character.variants.proficiencyWithoutLevel
+  actor.abp = character.variants.abp ? abpAt(level) : null
   const sys = actor.data.system
   const entries = build.inPlay(level).filter((e) => !out.has(e))
   const cls = entries.find((e) => e.entry.category === 'class')?.entry
@@ -110,6 +115,7 @@ export function computeActor(build, level, before, skip = null, out = new Set())
     actor.speed = ancestry.system.speed
     sys.movement.speeds.land.value = ancestry.system.speed
     actor.size = ancestry.system.size
+    sys.attributes.reach.base = ancestry.system.reach ?? 5
     for (const t of [ancestry.id.split(':')[1], ...(ancestry.system.traits?.value || [])]) actor.traits.add(t)
   }
   if (cls) {

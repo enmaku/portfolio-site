@@ -1,5 +1,5 @@
 <script setup>
-// #669: the step dialog's panel for the "Spellbook", "<feat>: <choice>" and "Name and details" steps.
+// #669: the step dialog's panel for the spells, "<feat>: <choice>" and "Name and details" steps.
 // Same contract as the other panels: apply() as the step is left, filled, clear, canClear.
 import { computed, ref } from 'vue'
 import { state, slotById, setPick, clearSlot, setDetails, apply as act, view } from '../store/index.js'
