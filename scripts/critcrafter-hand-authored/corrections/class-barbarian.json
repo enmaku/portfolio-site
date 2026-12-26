@@ -697,5 +697,132 @@
         ]
       }
     ]
+  },
+  {
+    "id": "feat:barbarian-dedication",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 pg. 176, Barbarian Dedication: \"if you were already trained in Athletics, you instead become trained in a skill of your choice\"",
+    "reason": "Foundry has no choice of another skill.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.barbarian.archetypeFeatCount",
+            "value": 1
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:tag:barbarian-instinct",
+                {
+                  "not": "item:tag:class-archetype"
+                }
+              ]
+            },
+            "flag": "instinct",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Barbarian.Instinct.Prompt"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "{item|flags.system.rulesSelections.instinct}"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "classFeature:rage"
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "self:effect:rage"
+            ],
+            "selector": "ac",
+            "value": -1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.athletics.rank",
+            "value": 1
+          }
+        ],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.barbarian.archetypeFeatCount",
+            "value": 1
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:tag:barbarian-instinct",
+                {
+                  "not": "item:tag:class-archetype"
+                }
+              ]
+            },
+            "flag": "instinct",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Barbarian.Instinct.Prompt"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "{item|flags.system.rulesSelections.instinct}"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "classFeature:rage"
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "self:effect:rage"
+            ],
+            "selector": "ac",
+            "value": -1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.athletics.rank",
+            "value": 1
+          },
+          {
+            "key": "ChoiceSet",
+            "adjustName": false,
+            "flag": "otherSkill",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "predicate": [
+              {
+                "gte": [
+                  "skill:athletics:rank",
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.otherSkill}.rank",
+            "value": 1
+          }
+        ]
+      }
+    ]
   }
 ]

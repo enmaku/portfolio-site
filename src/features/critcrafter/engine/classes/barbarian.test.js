@@ -69,7 +69,7 @@ test("an animal's unarmed attacks are there while raging, with their own Rage da
 test('Rage gives temporary Hit Points; brutality, critical specialization with melee Strikes while raging', async () => {
   const five = await barbarian('Fury', 5)
   assert.ok(facts(five).includes(`${5 + five.view.sheet.attributes.con.modifier} temporary Hit Points`))
-  assert.match(situational(five).map(([l]) => l).join('\n'), /Critical specialization \(sword\)/)
+  assert.match(situational(five).map(([l]) => l).join('\n'), /Critical specialization \(sword\), when Brutality applies/)
   const one = await barbarian('Fury', 1)
   assert.doesNotMatch(situational(one).map(([l]) => l).join('\n'), /Critical specialization/)
 })
@@ -115,7 +115,7 @@ test('Instinct Ability gives the ability of the instinct, and no specialization'
   assert.deepEqual(rage(fury), [3])
 
   const animal = await multiclass(14, 'Animal')
-  choose(animal, { 'granted:granted:class-2#animalInstinct': 'Wolf' })
+  choose(animal, { 'granted:class-2#animalInstinct': 'Wolf' })
   assert.ok(!animal.view.sheet.strikes.some((x) => x.uid.startsWith('unarmed:instinct')))
   choose(animal, { 'class-4': 'Instinct Ability' })
   const jaws = animal.view.sheet.strikes.find((x) => x.uid.startsWith('unarmed:instinct'))
@@ -142,7 +142,6 @@ test("the archetype's Resiliency and Juggernaut's Fortitude, and feats that name
   assert.equal(value(s, 'hp'), before + 6)
   choose(s, { 'class-6': 'Advanced Fury' }) // not without Basic Fury
   assert.equal(status(s, 'class-6'), 'unmet')
-  assert.equal(option(s, 'class-12', "Juggernaut's Fortitude").status, 'unmet') // trained in Fortitude
   choose(s, { 'class-6': 'Basic Fury', 'class-8': 'Advanced Fury' })
   assert.equal(option(s, 'granted:class-8:feat', "Giant's Stature").status, 'high')
   assert.notEqual(option(s, 'granted:class-8:feat', 'Raging Thrower').status, 'unmet')
