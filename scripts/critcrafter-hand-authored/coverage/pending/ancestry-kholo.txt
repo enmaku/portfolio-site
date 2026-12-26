@@ -1,0 +1,15 @@
+ancestry:kholo
+feat:absorb-strength
+feat:ambush-hunter
+feat:ancestors-rage
+feat:ask-the-bones
+feat:bonekeepers-bane
+feat:breath-like-honey
+feat:distant-cackle
+feat:first-to-strike-first-to-fall
+feat:grandmothers-wisdom
+feat:impaling-bone
+feat:left-hand-blood
+feat:legendary-laugh
+feat:rabid-sprint
+heritage:witch-kholo

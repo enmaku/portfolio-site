@@ -1,0 +1,17 @@
+ancestry:fetchling
+feat:become-as-shadow
+feat:clever-shadow
+feat:extinguish-light
+feat:lightless-litheness
+feat:pierce-the-light
+feat:sculpt-shadows
+feat:shadow-blending
+feat:shadow-sight
+feat:shadows-assault
+feat:shadowy-disguise
+feat:shrouded-magic
+feat:skirt-the-light
+feat:slink
+feat:umbra-ally
+heritage:bright-fetchling
+heritage:resolute-fetchling
