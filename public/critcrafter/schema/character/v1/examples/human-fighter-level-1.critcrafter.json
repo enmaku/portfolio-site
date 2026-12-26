@@ -768,6 +768,41 @@
             }
           ]
         },
+        "strike:unarmed:fist": {
+          "label": "Fist attack",
+          "value": 9,
+          "rank": "E",
+          "attribute": "str",
+          "breakdown": [
+            {
+              "label": "Str",
+              "amount": 4,
+              "type": "ability"
+            },
+            {
+              "label": "Expert (Fighter)",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 1,
+              "type": "level"
+            }
+          ]
+        },
+        "strike-damage:unarmed:fist": {
+          "label": "Fist damage",
+          "value": 4,
+          "attribute": "str",
+          "breakdown": [
+            {
+              "label": "Str",
+              "amount": 4,
+              "type": "ability"
+            }
+          ]
+        },
         "bulk": {
           "label": "Bulk carried",
           "value": 0,

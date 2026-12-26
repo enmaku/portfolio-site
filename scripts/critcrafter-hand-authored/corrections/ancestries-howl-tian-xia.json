@@ -1,0 +1,1864 @@
+[
+ {
+  "id": "feat:emissary-assistance",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Emissary Assistance (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:feet-to-fins",
+     "tradition": "primal",
+     "rank": 3,
+     "uses": 1
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:water-breathing",
+     "tradition": "primal",
+     "rank": 3,
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:form-of-the-sea",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens High Seas",
+  "source": "Form of The Sea (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:elemental-form",
+     "tradition": "primal",
+     "rank": 7,
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:animal-summoner",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Animal Summoner (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:summon-animal",
+     "tradition": "primal",
+     "rank": "ceil(@actor.level/2)",
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:fearsome-form",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Fearsome Form (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:mask-of-terror",
+     "tradition": "primal",
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:mentor-of-legends",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Mentor of Legends (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:heroism",
+     "tradition": "divine",
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:miraculous-medic",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Miraculous Medic (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:breath-of-life",
+     "tradition": "primal",
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:appraisers-eye",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens High Seas",
+  "source": "Appraiser’s Eye (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:read-aura",
+     "tradition": "primal"
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:apprentice-sea-witch",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Apprentice Sea Witch (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:create-water",
+     "tradition": "primal",
+     "rank": 1,
+     "uses": 1,
+     "pool": "apprentice-sea-witch"
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:hydraulic-push",
+     "tradition": "primal",
+     "rank": 1,
+     "uses": 1,
+     "pool": "apprentice-sea-witch"
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:sea-witch",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Sea Witch (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:aqueous-orb",
+     "tradition": "primal",
+     "rank": 5,
+     "uses": 1
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:control-water",
+     "tradition": "primal",
+     "rank": 5,
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:songs-of-the-seas-wrath",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens High Seas",
+  "source": "Songs of the Sea's Wrath (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:repulsion",
+     "tradition": "occult",
+     "uses": 1
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:spellwrack",
+     "tradition": "occult",
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:into-the-labyrinth",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Into the Labyrinth (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:quandary",
+     "tradition": "occult",
+     "rank": 8,
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:labyrinthine-echoes",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Labyrinthine Echoes (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:ventriloquism",
+     "tradition": "occult",
+     "rank": "ternary(gte(@actor.level,7),2,1)",
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:siphon-torment",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Siphon Torment (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:claim-curse",
+     "tradition": "divine",
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:nodal-regeneration",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Nodal Regeneration (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:regenerate",
+     "tradition": "{actor|flags.system.magiphage.tradition}",
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:secrets-of-the-past",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Secrets of the Past (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:hypercognition",
+     "tradition": "occult",
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:water-to-water",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Water to Water (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:translocate",
+     "tradition": "occult",
+     "uses": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:ancestral-healer",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Ancestral Healer (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:clear-mind",
+     "tradition": "occult",
+     "rank": 4,
+     "uses": 1,
+     "pool": "ancestral-healer"
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:sound-body",
+     "tradition": "occult",
+     "rank": 4,
+     "uses": 1,
+     "pool": "ancestral-healer"
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:light-bending-jewel",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Light-Bending Jewel (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:invisibility",
+     "tradition": "occult",
+     "rank": 4,
+     "uses": 1,
+     "pool": "light-bending-jewel"
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:translocate",
+     "tradition": "occult",
+     "rank": 4,
+     "uses": 1,
+     "pool": "light-bending-jewel"
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:sheltering-jewel",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Sheltering Jewel (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:vital-beacon",
+     "tradition": "occult",
+     "rank": 5,
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:the-moon-weavers-art",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "The Moon Weaver's Art (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:illusory-object",
+     "tradition": "occult",
+     "uses": 1,
+     "pool": "the-moon-weavers-art"
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:invisible-item",
+     "tradition": "occult",
+     "uses": 1,
+     "pool": "the-moon-weavers-art"
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:false-priest-form",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "False Priest Form (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:divine-lance",
+     "tradition": "primal"
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:haunting-hymn",
+     "tradition": "primal"
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:phantom-orchestra",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Phantom Orchestra (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:ventriloquism",
+     "tradition": "primal",
+     "rank": 2,
+     "uses": 1
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:figment",
+     "tradition": "primal"
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:splendid-illusion",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Splendid Illusion (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:illusory-scene",
+     "tradition": "primal",
+     "rank": 6,
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:dissolutions-sovereignty",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Dissolution's Sovereignty (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:duplicate-foe",
+     "tradition": "occult",
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:adamantine-mantra",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Adamantine Mantra (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:blessing-of-defiance",
+     "tradition": "primal",
+     "rank": 5,
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:colugos-traversal",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Colugo's Traversal (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:gentle-landing",
+     "tradition": "primal",
+     "rank": "ternary(gte(@actor.level,9),3,1)",
+     "uses": 1,
+     "pool": "colugos-traversal"
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:jump",
+     "tradition": "primal",
+     "rank": "ternary(gte(@actor.level,9),3,1)",
+     "uses": 1,
+     "pool": "colugos-traversal"
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:horn-and-bone-incantation",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Horn and Bone Incantation (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:animal-form",
+     "tradition": "primal",
+     "rank": 2,
+     "uses": 1
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:humanoid-form",
+     "tradition": "primal",
+     "rank": 2,
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:stem-the-tide",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Stem the Tide (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:protector-tree",
+     "tradition": "primal",
+     "rank": "max(1,floor((@actor.level - 3)/2))",
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:transcend-the-azimuth",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Transcend the Azimuth (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:cosmic-form",
+     "tradition": "primal",
+     "rank": 7,
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:world-protectors-hospitality",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "World-Protector's Hospitality (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:create-food",
+     "tradition": "primal",
+     "rank": 2,
+     "uses": 1
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:cleanse-cuisine",
+     "tradition": "primal",
+     "rank": 2,
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:brilliant-vision",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Brilliant Vision (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:see-the-unseen",
+     "tradition": "occult",
+     "uses": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:awakened-magic",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Awakened Magic (feat)",
+  "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "cantrip",
+     "prompt": "Cantrip",
+     "choices": {
+      "itemType": "spell",
+      "filter": [
+       {
+        "not": "item:trait:focus"
+       },
+       "item:trait:cantrip",
+       "item:tradition:primal"
+      ]
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "{item|flags.system.rulesSelections.cantrip}",
+     "tradition": "primal"
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:pantheon-magic",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Pantheon Magic (feat)",
+  "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "cantrip",
+     "prompt": "Cantrip",
+     "choices": {
+      "itemType": "spell",
+      "filter": [
+       {
+        "not": "item:trait:focus"
+       },
+       "item:trait:cantrip",
+       "item:tradition:divine"
+      ]
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "{item|flags.system.rulesSelections.cantrip}",
+     "tradition": "divine"
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:awakened-jewel",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Awakened Jewel (feat)",
+  "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "cantrip",
+     "prompt": "Cantrip",
+     "choices": {
+      "itemType": "spell",
+      "filter": [
+       {
+        "not": "item:trait:focus"
+       },
+       "item:trait:cantrip",
+       "item:tradition:occult"
+      ]
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "{item|flags.system.rulesSelections.cantrip}",
+     "tradition": "occult"
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage:shadow-of-the-hermit",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Shadow of the Hermit (heritage)",
+  "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "cantrip",
+     "prompt": "Cantrip",
+     "choices": {
+      "itemType": "spell",
+      "filter": [
+       {
+        "not": "item:trait:focus"
+       },
+       "item:trait:cantrip",
+       "item:tradition:occult"
+      ]
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "{item|flags.system.rulesSelections.cantrip}",
+     "tradition": "occult"
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage:respite-of-loam-and-leaf",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Respite of Loam and Leaf (heritage)",
+  "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "cantrip",
+     "prompt": "Cantrip",
+     "choices": {
+      "itemType": "spell",
+      "filter": [
+       {
+        "not": "item:trait:focus"
+       },
+       "item:trait:cantrip",
+       "item:tradition:primal"
+      ]
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "{item|flags.system.rulesSelections.cantrip}",
+     "tradition": "primal"
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage:born-of-celestial",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Born of Celestial (heritage)",
+  "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "cantrip",
+     "prompt": "Cantrip",
+     "choices": {
+      "itemType": "spell",
+      "filter": [
+       {
+        "not": "item:trait:focus"
+       },
+       "item:trait:cantrip",
+       "item:tradition:divine"
+      ]
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "{item|flags.system.rulesSelections.cantrip}",
+     "tradition": "divine"
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateTradition",
+     "trait": "yaoguai",
+     "to": "divine"
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage:born-of-elements",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Born of Elements (heritage)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "{item|flags.system.rulesSelections.cantrip}",
+     "tradition": "primal"
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateTradition",
+     "trait": "yaoguai",
+     "to": "primal"
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:sequestered-spell",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Sequestered Spell (feat)",
+  "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "cantrip",
+     "prompt": "Cantrip",
+     "choices": {
+      "itemType": "spell",
+      "filter": [
+       {
+        "not": "item:trait:focus"
+       },
+       "item:trait:cantrip",
+       "item:tradition:{actor|flags.system.magiphage.tradition}"
+      ]
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "{item|flags.system.rulesSelections.cantrip}",
+     "tradition": "{actor|flags.system.magiphage.tradition}"
+    }
+   }
+  ]
+ },
+ {
+  "id": "ancestryFeature:magiphage",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Magiphage (ancestry feature)",
+  "reason": "Upstream does not change the tradition of surki spells to the magiphage’s.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateTradition",
+     "trait": "surki",
+     "to": "{actor|flags.system.magiphage.tradition}"
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage:oracular-samsaran",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Oracular Samsaran (heritage)",
+  "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "tradition",
+     "prompt": "Tradition",
+     "choices": [
+      {
+       "label": "PF2E.TraitArcane",
+       "value": "arcane"
+      },
+      {
+       "label": "PF2E.TraitDivine",
+       "value": "divine"
+      },
+      {
+       "label": "PF2E.TraitOccult",
+       "value": "occult"
+      }
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "cantrip",
+     "prompt": "Cantrip",
+     "choices": {
+      "itemType": "spell",
+      "filter": [
+       {
+        "not": "item:trait:focus"
+       },
+       "item:trait:cantrip",
+       "item:tradition:{item|flags.system.rulesSelections.tradition}"
+      ]
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "{item|flags.system.rulesSelections.cantrip}",
+     "tradition": "{item|flags.system.rulesSelections.tradition}"
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage:budding-speaker-centaur",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Budding Speaker Centaur (heritage)",
+  "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "cantrip",
+     "prompt": "Cantrip",
+     "choices": {
+      "itemType": "spell",
+      "filter": [
+       {
+        "not": "item:trait:focus"
+       },
+       "item:trait:cantrip",
+       {
+        "or": [
+         {
+          "and": [
+           "centaur-speaker:faithspeaker",
+           "item:tradition:divine"
+          ]
+         },
+         {
+          "and": [
+           "centaur-speaker:greenspeaker",
+           "item:tradition:primal"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "{item|flags.system.rulesSelections.cantrip}",
+     "tradition": "divine",
+     "predicate": [
+      "centaur-speaker:faithspeaker"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "{item|flags.system.rulesSelections.cantrip}",
+     "tradition": "primal",
+     "predicate": [
+      "centaur-speaker:greenspeaker"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:speaker-in-training",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Speaker in Training (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:bless",
+     "tradition": "divine",
+     "uses": 1,
+     "predicate": [
+      "centaur-speaker:faithspeaker"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:fleet-step",
+     "tradition": "primal",
+     "uses": 1,
+     "predicate": [
+      "centaur-speaker:greenspeaker"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:speakers-defense",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Speaker's Defense (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:share-life",
+     "tradition": "divine",
+     "uses": 1,
+     "predicate": [
+      "centaur-speaker:faithspeaker"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:status",
+     "tradition": "divine",
+     "uses": 1,
+     "predicate": [
+      "centaur-speaker:faithspeaker"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:entangling-flora",
+     "tradition": "primal",
+     "uses": 1,
+     "predicate": [
+      "centaur-speaker:greenspeaker"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:environmental-endurance",
+     "tradition": "primal",
+     "uses": 1,
+     "predicate": [
+      "centaur-speaker:greenspeaker"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:merge-with-the-source",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Merge with the Source (feat)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "{item|flags.system.rulesSelections.spell}",
+     "tradition": "divine",
+     "rank": 7,
+     "uses": 1,
+     "predicate": [
+      "centaur-speaker:faithspeaker"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "{item|flags.system.rulesSelections.spell}",
+     "tradition": "primal",
+     "rank": 7,
+     "uses": 1,
+     "predicate": [
+      "centaur-speaker:greenspeaker"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage:half-moon-sarangay",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Half Moon Sarangay (heritage)",
+  "reason": "Upstream has no rules for the two Lores or the bonus to Recall Knowledge with them.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "first",
+     "prompt": "Lore",
+     "allowCustom": true,
+     "choices": {
+      "config": "specificLore"
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.first}.rank",
+     "value": 1
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "second",
+     "prompt": "Lore",
+     "allowCustom": true,
+     "choices": {
+      "config": "specificLore"
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.second}.rank",
+     "value": 1
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "FlatModifier",
+     "selector": "{item|flags.system.rulesSelections.first}",
+     "type": "circumstance",
+     "value": 1,
+     "predicate": [
+      "action:recall-knowledge"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "FlatModifier",
+     "selector": "{item|flags.system.rulesSelections.second}",
+     "type": "circumstance",
+     "value": 1,
+     "predicate": [
+      "action:recall-knowledge"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage:born-of-item",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Born of Item (heritage)",
+  "reason": "Upstream has no rules for the Lore or its bonus.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "prompt": "Lore",
+     "allowCustom": true,
+     "choices": {
+      "config": "specificLore"
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "FlatModifier",
+     "selector": "{item|flags.system.rulesSelections.lore}",
+     "type": "circumstance",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage:respite-of-a-thousand-roofs",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Respite of a Thousand Roofs (heritage)",
+  "reason": "Upstream leaves out Cooking Lore.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.cooking-lore",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:avowed-insight",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Avowed Insight (feat)",
+  "reason": "Upstream has no rules for the Lore.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "prompt": "Lore",
+     "allowCustom": true,
+     "choices": {
+      "config": "specificLore"
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:spiritual-echo",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Spiritual Echo (feat)",
+  "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "prompt": "Lore",
+     "allowCustom": true,
+     "choices": {
+      "config": "specificLore"
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:spirit-sense",
+     "tradition": "occult",
+     "rank": 4,
+     "uses": 1,
+     "predicate": [
+      "heritage:full-moon-sarangay"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:status",
+     "tradition": "occult",
+     "rank": 4,
+     "uses": 1,
+     "predicate": [
+      "heritage:half-moon-sarangay"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:darkness",
+     "tradition": "occult",
+     "rank": 4,
+     "uses": 1,
+     "predicate": [
+      "heritage:new-moon-sarangay"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:creation",
+     "tradition": "occult",
+     "rank": 4,
+     "uses": 1,
+     "predicate": [
+      "heritage:waning-moon-sarangay"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:blood-vendetta",
+     "tradition": "occult",
+     "rank": 4,
+     "uses": 1,
+     "predicate": [
+      "heritage:waxing-moon-sarangay"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage:shadow-of-the-smith",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Shadow of the Smith (heritage)",
+  "reason": "Upstream does not grant the action.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "GrantItem",
+     "uuid": "action:inscribe-shadow-pamor"
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:attuned-electroreceptors",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Attuned Electroreceptors (feat)",
+  "reason": "Upstream has no rules for the sense.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Sense",
+     "selector": "electroreception",
+     "acuity": "imprecise",
+     "range": 20
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:vestigial-magicsense",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Vestigial Magicsense (feat)",
+  "reason": "Upstream has no rules for the sense.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Sense",
+     "selector": "magicsense",
+     "acuity": "vague",
+     "range": 30
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage:coral-athamaru",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Coral Athamaru (heritage)",
+  "reason": "Upstream has no rules for the natural armor.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "NaturalArmor",
+     "label": "Coral plates",
+     "category": "medium",
+     "group": "plate",
+     "acBonus": 4,
+     "dexCap": 1,
+     "checkPenalty": -2,
+     "speedPenalty": -5,
+     "strength": 3,
+     "traits": [
+      "aquadynamic",
+      "comfort"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage:hardshell-surki",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Hardshell Surki (heritage)",
+  "reason": "Upstream has no rules for the natural armor.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "NaturalArmor",
+     "label": "Carapace",
+     "category": "medium",
+     "group": "plate",
+     "acBonus": 4,
+     "dexCap": 1,
+     "checkPenalty": -2,
+     "speedPenalty": -5,
+     "strength": 3,
+     "traits": [
+      "comfort"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage:full-moon-sarangay",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Full Moon Sarangay (heritage)",
+  "reason": "Upstream does not move the ancestry’s boost and flaw.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "AncestryBoostSwap",
+     "boost": {
+      "from": "str",
+      "to": "wis"
+     },
+     "flaw": {
+      "from": "wis",
+      "to": "con"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage:ghost-bull-minotaur",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Ghost Bull Minotaur (heritage)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:know-the-way",
+     "tradition": "occult"
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage:elytron-surki",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Elytron Surki (heritage)",
+  "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "InnateSpell",
+     "uuid": "spell:fly",
+     "tradition": "{actor|flags.system.magiphage.tradition}",
+     "uses": 1,
+     "predicate": [
+      "evolution:glowing-wings"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:natural-ambassador",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Natural Ambassador (feat)",
+  "reason": "Upstream has no rules for the bonus with animals.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "FlatModifier",
+     "selector": "diplomacy",
+     "type": "circumstance",
+     "value": 1,
+     "predicate": [
+      "target:trait:animal"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:growing-eel-friend",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Growing Eel Friend (feat)",
+  "reason": "Upstream does not make room for the two pet abilities the eel gains.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "add",
+     "path": "system.attributes.familiarAbilities.value",
+     "value": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:unleash-yaoguai-might",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Unleash Yaoguai Might (feat)",
+  "reason": "Upstream has no rules for the heritage’s bonus while the might is unleashed.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "FlatModifier",
+     "selector": "ac",
+     "type": "circumstance",
+     "value": 1,
+     "predicate": [
+      "unleash-yaoguai-might",
+      "heritage:born-of-animal"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "FlatModifier",
+     "selector": "attack-roll",
+     "type": "status",
+     "value": 1,
+     "predicate": [
+      "unleash-yaoguai-might",
+      "heritage:born-of-celestial"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Resistance",
+     "type": "bludgeoning",
+     "value": 5,
+     "predicate": [
+      "unleash-yaoguai-might",
+      "heritage:born-of-item"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Resistance",
+     "type": "piercing",
+     "value": 5,
+     "predicate": [
+      "unleash-yaoguai-might",
+      "heritage:born-of-item"
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Resistance",
+     "type": "slashing",
+     "value": 5,
+     "predicate": [
+      "unleash-yaoguai-might",
+      "heritage:born-of-item"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:shore-gift",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Howl of the Wild",
+  "source": "Shore Gift (feat)",
+  "reason": "Upstream has no rules for the change of Speeds.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "RollOption",
+     "option": "shore-gift",
+     "toggleable": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "BaseSpeed",
+     "selector": "land",
+     "value": 25,
+     "predicate": [
+      "shore-gift"
+     ]
+    }
+   }
+  ]
+ }
+]

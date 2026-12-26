@@ -90,9 +90,9 @@ test('a custom modifier can go on the attack or on the damage alone', async () =
 
 test('only carried weapons have Strikes, and a nickname names them', async () => {
   const s = await fighter({ sword: 'equipment:longsword', armor: 'equipment:chain-mail', shield: 'equipment:steel-shield' })
-  assert.deepEqual(s.view.sheet.strikes.map((x) => x.name), ['Longsword'])
+  assert.deepEqual(s.view.sheet.strikes.map((x) => x.name), ['Longsword', 'Fist'])
   s.apply({ type: 'removeItem', uid: 'sword' })
-  assert.deepEqual(s.view.sheet.strikes, [])
+  assert.deepEqual(s.view.sheet.strikes.map((x) => x.name), ['Fist'])
   assert.equal(stat(s, 'strike:sword'), undefined)
 })
 
