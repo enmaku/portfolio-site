@@ -63,7 +63,12 @@ export class Session {
    *   `removed`: slots that are gone; `putAway`: what had to leave the hands.
    */
   apply(action) {
-    const { character, label, ...more } = this.#run(this.#present, action)
+    const ran = this.#run(this.#present, action)
+    const { label, ...more } = ran
+    let { character } = ran
+    delete more.character
+    // Once the Bulk is back under the limit, Encumbered comes again the next time it is crossed.
+    if (character !== this.#present && character.table.unburdened && !this.#viewOf(character).bulk.encumbered) character = { ...character, table: { ...character.table, unburdened: false } }
     if (character === this.#present) return { changed: false, label: '', flagged: [], removed: [] }
     const before = this.view.plan
     if (this.#walk) this.#walk.labels.push(label)

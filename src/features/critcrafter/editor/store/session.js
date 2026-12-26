@@ -23,10 +23,10 @@ const count = (isPlay) => changes[isPlay ? 'play' : 'edit']++
 /** Whether two characters differ in their table state alone. */
 const onlyPlay = (a, b) => JSON.stringify({ ...a, table: 0, marks: 0 }) === JSON.stringify({ ...b, table: 0, marks: 0 })
 
-export const toySnapshot = () => JSON.stringify({ c: state.conds, p: state.pets, g: [state.gear, state.money, state.abp] })
+export const toySnapshot = () => JSON.stringify({ p: state.pets, g: [state.gear, state.money, state.abp] })
 export function toyRestore(json) {
-  const { c, p, g } = JSON.parse(json)
-  state.conds = c; state.pets = p; [state.gear, state.money, state.abp] = g
+  const { p, g } = JSON.parse(json)
+  state.pets = p; [state.gear, state.money, state.abp] = g
 }
 
 function publish() {
@@ -39,6 +39,7 @@ function publish() {
   state.money = { ...character.inventory.money }
   state.slots = slotViews(session.view)
   state.gear = gearRows(session.view.gear, state.gear)
+  state.conds = Object.fromEntries(['self', 'companion', 'eidolon', 'familiar'].map((who) => [who, session.view.conditions(who)]))
   syncCasters(session.view)
   state.history = session.history.map((label) => ({ label }))
   state.future = session.future.map((label) => ({ label }))
