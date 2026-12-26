@@ -4,11 +4,12 @@
 import { reactive, computed, watch } from 'vue'
 import { state, commit, apply, act, view, isWeapon, isHeldItem, notCarried, shown } from '../store/index.js'
 import { sp } from '../spells/spells.js'
-import { RUNES, L } from './gearData.js'
+import { L } from './gearData.js'
+import { RUNES } from '../runes/runeData.js'
 import { itemInfo, itemNamed } from './catalog.js'
 import { toyPart } from '../store/gearRows.js'
 import { newUid, costOf, salePrice, copperOf, spend } from '../../engine/index.js'
-import { kindOf, activeProps, runeLines, valueWithRunes } from '../runes/runeRules.js'
+import { kindOf, activeProps, valueWithRunes } from '../runes/runeRules.js'
 
 // What is open on the gear screens.
 export const gs = reactive({
@@ -88,7 +89,7 @@ export function runeLabel(it) {
   const r = it.runes || {}; const parts = []
   if (k === 'shield') return r.reinf ? RUNES.shield.reinf[r.reinf].name.toLowerCase() : ''
   if (!state.abp) { if (r.pot) parts.push('+' + r.pot); if (r.str) parts.push(RUNES[k].str[r.str].name.toLowerCase()) }
-  parts.push(...activeProps(it, state).map((x) => x.name.toLowerCase()))
+  parts.push(...activeProps(it).map((x) => x.name.toLowerCase()))
   return parts.join(' ')
 }
 export { shown }
@@ -108,11 +109,11 @@ export function removeItem(it) {
   if (gs.detail === it.uid) gs.detail = null
 }
 // An item's value with its runes and material, and what `n` of it sell for.
-export const valueOf = (it) => valueWithRunes(it, state)
-export const sellPrice = (it, n = it.qty) => salePrice(itemInfo(it.id)?.entry, { qty: n, material: it.material, runes: runeLines(it, state) })
+export const valueOf = (it) => valueWithRunes(it)
+export const sellPrice = (it, n = it.qty) => salePrice(itemInfo(it.id)?.entry, { qty: n, material: it.material, runes: view.value?.runeLines(it.uid) || [] })
 export function sellItem(it, n = it.qty) {
   const all = n >= it.qty
-  apply({ type: 'sellItem', uid: it.uid, qty: n, runes: runeLines(it, state) })
+  apply({ type: 'sellItem', uid: it.uid, qty: n })
   if (all && gs.detail === it.uid) gs.detail = null
 }
 export const setNick = (it, nickname) => apply({ type: 'setNickname', uid: it.uid, nickname })
@@ -122,7 +123,7 @@ export const moveItem = (it, dest) => act({ type: 'moveItem', uid: it.uid, to: p
 export const destName = (d) => (d == null ? 'carried' : d === 'stash' ? 'Not carried' : (shown(state.gear.find((g) => g.uid === d) || {}) || '?'))
 export const toggleInvest = (it) => act({ type: 'invest', uid: it.uid, on: !it.invested })
 export const toggleWorn = (it) => act({ type: 'equip', uid: it.uid, on: !it.worn })
-export function setAbp(v) { commit(v ? 'Automatic bonus progression on' : 'Automatic bonus progression off'); state.abp = v }
+export function setAbp(v) { apply({ type: 'setVariant', key: 'abp', on: v, name: 'Automatic bonus progression' }) }
 
 /* ---------- staves and wands as spellcasting sources (#668 decision: automatic, with two limits) ---------- */
 // A carried staff or wand makes its own source on the Spells tab, and the source goes when the item goes (sold, deleted,

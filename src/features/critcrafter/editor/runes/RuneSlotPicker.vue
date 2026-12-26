@@ -6,7 +6,8 @@
 // An upgrade costs the difference. Energy-resistant asks for its damage type.
 import { ref, computed } from 'vue'
 import { state } from '../store/index.js'
-import { money, ENERGY } from '../gear/gearData.js'
+import { money } from '../gear/gearData.js'
+import { ENERGY } from '../../engine/index.js'
 import { fullName, coinsCp } from '../gear/gear.js'
 import { kindOf, isSpecific } from './runeRules.js'
 import { usePickerKeys } from '../a11y/usePickerKeys.js'
