@@ -1,0 +1,12 @@
+feat:malleable-form
+feat:mirror-refuge
+feat:mistaken-identity
+feat:redirect-attention
+feat:reflect-foe
+feat:reflective-pocket
+feat:replicate
+feat:two-truths
+feat:unyielding-disguise
+feat:warp-likeness
+feat:warped-reflection
+heritage:reflection

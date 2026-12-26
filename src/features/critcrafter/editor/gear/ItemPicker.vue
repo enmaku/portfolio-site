@@ -9,7 +9,7 @@ import { money } from './gearData.js'
 import { catalog, itemInfo, CATS } from './catalog.js'
 import BulkVal from './BulkVal.vue'
 import { usePickerKeys } from '../a11y/usePickerKeys.js'
-import { gs, addItem, coinsCp, containers } from './gear.js'
+import { gs, addItem, coinsCp, containers, priceOf, shown } from './gear.js'
 
 const CATALOG = catalog()
 const tab = ref(gs.picker?.cat || 'All')
@@ -44,17 +44,18 @@ const rows = computed(() => {
   return out.sort(S[sort.value])
 })
 const cur = computed(() => rows.value.find((r) => r.id === staged.value) || (staged.value && itemInfo(staged.value)))
-const cost = computed(() => (cur.value ? cur.value.price * qty.value : 0))
+const cost = computed(() => (cur.value ? priceOf(cur.value.id, qty.value) : 0))
+const short = computed(() => mode.value === 'buy' && cost.value > left())
 const BADGE = { high: ['grey-8', 'white', 'higher level'], access: ['deep-purple-4', 'white', 'access'], poor: ['warning', 'black', "can't afford"] }
-const destOptions = computed(() => [{ label: 'Carried (loose)', value: null }, ...containers().map((c) => ({ label: 'In ' + c.name, value: c.uid })), { label: 'Not carried (stash)', value: 'stash' }])
+const destOptions = computed(() => [{ label: 'Carried (loose)', value: null }, ...containers().map((c) => ({ label: 'In ' + shown(c), value: c.uid })), { label: 'Not carried (stash)', value: 'stash' }])
 const vs = ref(null); const search = ref(null)
 function move(d) {
   const i = Math.max(0, Math.min(rows.value.length - 1, rows.value.findIndex((r) => r.id === staged.value) + d))
   if (rows.value[i]) { staged.value = rows.value[i].id; vs.value?.scrollTo(i) }
 }
 function accept(keepOpen) {
-  if (!cur.value) return
-  addItem(cur.value.id, { qty: qty.value, buy: mode.value === 'buy', into: into.value })
+  if (!cur.value || short.value) return
+  if (!addItem(cur.value.id, { qty: qty.value, buy: mode.value === 'buy', into: into.value })) return
   if (!keepOpen) gs.picker = null
   qty.value = 1
 }
@@ -102,9 +103,9 @@ onMounted(() => nextTick(() => search.value?.focus()))
           <template v-if="cur">
             <div class="row items-baseline"><div class="text-h6 col">{{ cur.name }}</div><div class="text-grey-5">Item {{ cur.lvl }} · {{ cur.src }}</div></div>
             <div class="q-my-xs"><q-chip v-if="cur.rarity !== 'common'" dense size="sm" color="deep-purple-4" text-color="white">{{ cur.rarity }}</q-chip><q-chip v-for="t in cur.traits" :key="t" dense outline size="sm">{{ t }}</q-chip></div>
-            <div class="row q-gutter-md text-grey-4 q-mb-sm"><span>Price {{ money(cur.price) }}</span><span><BulkVal :v="cur.bulk" /></span><span v-if="cur.usage">Usage: {{ cur.usage }}</span><span v-if="cur.weapon">{{ cur.weapon.hands }} hand{{ cur.weapon.hands > 1 ? 's' : '' }} <template v-if="cur.weapon.text"> · {{ cur.weapon.text }}</template></span><span v-if="cur.armor">AC +{{ cur.armor.ac }} · Dex cap {{ cur.armor.dexCap }}</span><span v-if="cur.shield">AC +{{ cur.shield.ac }} raised · Hardness {{ cur.shield.hardness }}</span></div>
+            <div class="row q-gutter-md text-grey-4 q-mb-sm"><span>Price {{ money(cur.price) }}</span><span v-if="!cur.kit"><BulkVal :v="cur.bulk" /></span><span v-if="cur.usage">Usage: {{ cur.usage }}</span><span v-if="cur.weapon">{{ cur.weapon.hands }} hand{{ cur.weapon.hands > 1 ? 's' : '' }} <template v-if="cur.weapon.text"> · {{ cur.weapon.text }}</template></span><span v-if="cur.armor">AC +{{ cur.armor.ac }} · Dex cap {{ cur.armor.dexCap }}</span><span v-if="cur.shield">AC +{{ cur.shield.ac }} raised · Hardness {{ cur.shield.hardness }}</span></div>
             <div class="text-grey-4 q-mb-md" style="white-space:pre-line">{{ cur.fx }}</div>
-            <q-banner v-if="cur.st && cur.st.s !== 'ok'" dense rounded class="bg-grey-9 q-mb-sm"><template #avatar><q-icon name="info" /></template>{{ cur.st.why }}. You can still add it; it will be flagged.</q-banner>
+            <q-banner v-if="cur.st && cur.st.s !== 'ok'" dense rounded class="bg-grey-9 q-mb-sm"><template #avatar><q-icon name="info" /></template>{{ cur.st.why }}.<template v-if="cur.st.s !== 'poor'"> You can still add it; it will be flagged.</template></q-banner>
           </template>
           <div v-else class="text-grey-6">Select an item to see its details.</div>
         </div></q-scroll-area>
@@ -115,9 +116,9 @@ onMounted(() => nextTick(() => search.value?.focus()))
         <q-input v-model.number="qty" type="number" min="1" dense outlined style="width:80px" label="Qty" />
         <q-select v-model="into" :options="destOptions" emit-value map-options dense outlined style="width:230px" label="Goes" />
         <q-space />
-        <span v-if="cur && mode === 'buy'" :class="cost > left() ? 'text-warning' : 'text-grey-4'">{{ money(cost) }}{{ cost > left() ? ' (more than you have)' : '' }}</span>
+        <span v-if="cur && mode === 'buy'" :class="short ? 'text-warning' : 'text-grey-4'">{{ money(cost) }}{{ short ? ' (more than you have)' : '' }}</span>
         <q-btn flat no-caps label="Cancel" @click="gs.picker = null" />
-        <q-btn unelevated no-caps color="primary" :disable="!cur" :label="mode === 'buy' ? 'Buy' : 'Add'" @click="accept(false)"><q-tooltip>Shift+Enter adds and keeps the picker open</q-tooltip></q-btn>
+        <q-btn unelevated no-caps color="primary" :disable="!cur || short" :label="mode === 'buy' ? 'Buy' : 'Add'" @click="accept(false)"><q-tooltip>Shift+Enter adds and keeps the picker open</q-tooltip></q-btn>
       </q-card-actions>
     </q-card>
   </q-dialog>

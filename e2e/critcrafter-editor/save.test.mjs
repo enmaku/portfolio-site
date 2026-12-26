@@ -1,18 +1,17 @@
 /**
  * Characters kept in this browser: saved, listed, reopened. In a real IndexedDB, which the unit tests have only in memory.
- * Needs the app only (e2e/critcrafter-editor/README.md, step 2); nobody signs in.
+ * Nobody signs in. Run with `npm run test:critcrafter-editor`.
  */
 import test, { after, before, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright'
+import { launchBrowser, servers } from './harness.mjs'
 
-const APP = process.env.E2E_APP_URL || 'http://localhost:9051'
 const EDIT = '/projects/critcrafter/edit'
 const ONE = /\/edit\/[0-9a-f-]{36}$/
 
-let browser, context, page, errors
-before(async () => { browser = await chromium.launch() })
-after(() => browser.close())
+let APP, browser, context, page, errors
+before(async () => { ({ APP } = await servers()); browser = await launchBrowser() })
+after(() => browser?.close())
 beforeEach(async () => {
   context = await browser.newContext({ viewport: { width: 1500, height: 950 } })
   errors = []
@@ -60,6 +59,12 @@ const stored = (p) => p.evaluate(() => new Promise((resolve, reject) => {
 }))
 const settledSave = (p) => p.getByRole('button', { name: /^Save\. Autosave is on\. Saved/ }).waitFor()
 
+/** Player Core, Fighter at level 1 with no boosts: expert Perception, Fortitude and Reflex (+5); trained Will (+3) and unarmored defense (AC 13). */
+async function assertNumbers() {
+  for (const [stat, value] of [['Armor class', '13'], ['Perception', '+5'], ['Fortitude', '+5'], ['Reflex', '+5'], ['Will', '+3']])
+    assert.match(await button(page, new RegExp(stat, 'i')).innerText(), new RegExp(`${value.replace('+', '\\+')}(?!\\d)`), stat)
+}
+
 test('a character is saved under a name and reopens the same, from its own address and from the Library', async () => {
   await page.getByText('No characters yet').waitFor()
   await create('Brakka')
@@ -68,11 +73,13 @@ test('a character is saved under a name and reopens the same, from its own addre
   await settledSave(page)
   const was = await sheet(page)
   assert.match(was, / 6 \/ 10/)
+  await assertNumbers()
   const [document] = await stored(page)
   assert.deepEqual([document.format, document.meta.name, page.url().endsWith(document.id)], ['critcrafter-character', 'Brakka', true])
 
   await page.reload()
   assert.equal(await sheet(page), was)
+  await assertNumbers()
   assert.match(page.url(), ONE)
   await button(page, 'Library').click()
   await row(page, 'Brakka').getByText('Fighter 1').waitFor()
@@ -194,4 +201,75 @@ test('ticked characters are duplicated, filed and deleted together', async () =>
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
   await page.getByText('No characters yet').waitFor()
   assert.deepEqual(await stored(page), [])
+})
+
+const tables = (p) => p.evaluate(() => new Promise((resolve, reject) => {
+  const opening = indexedDB.open('critcrafter-characters', 1)
+  opening.onerror = () => reject(opening.error)
+  opening.onsuccess = () => {
+    const s = opening.result.transaction('tables').objectStore('tables'); const keys = s.getAllKeys()
+    keys.onsuccess = () => { const all = s.getAll(); all.onsuccess = () => { opening.result.close(); resolve(Object.fromEntries(keys.result.map((k, i) => [k, all.result[i]]))) } }
+  }
+}))
+/** Whether closing the page now would ask first. */
+const leaveAsks = (p) => p.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })))
+async function saveMenu(p, item) {
+  await p.getByRole('button', { name: 'Save options' }).click()
+  await p.getByRole(item === 'Autosave' ? 'menuitemcheckbox' : 'menuitem', { name: new RegExp(`^${item}`) }).click()
+}
+
+test('Autosave waits for the first save, can be switched off, and closing with unsaved changes asks', async () => {
+  await button(page, 'New character').click()
+  await sheet(page)
+  await pickClass(page, 'Fighter')
+  await button(page, /^Save\. Not saved yet/).waitFor()
+  assert.deepEqual(await stored(page), [])
+  assert.equal(await leaveAsks(page), true)
+  await page.keyboard.press('Control+s')
+  await page.getByRole('dialog').getByLabel('Name').fill('Brakka')
+  await page.getByRole('button', { name: /Save in this browser/ }).click()
+  await settledSave(page)
+  assert.equal(await leaveAsks(page), false)
+  await saveMenu(page, 'Autosave')
+  await page.keyboard.press('Escape')
+  await button(page, /^Save\. Saved in this browser\. Autosave is off/).waitFor()
+  await pickClass(page, 'Wizard')
+  await button(page, /^Save\. Unsaved changes \(Autosave is off\)/).waitFor()
+  assert.equal(await leaveAsks(page), true)
+  await button(page, 'Close Brakka').click()
+  await page.getByText('Save changes to “Brakka”?').waitFor()
+  await button(page, 'Cancel').click()
+  await button(page, 'Library').click()
+  await page.getByText(/deleted if you clear this browser's site data/).waitFor()
+})
+
+test('a copy, duplicated or saved over a conflict, has none of the table state', async () => {
+  await create('Brakka')
+  await pickClass(page, 'Fighter')
+  await damage(page, 4)
+  await settledSave(page)
+  await button(page, 'Library').click()
+  await button(page, 'Brakka: more actions').click()
+  await page.getByRole('menuitem', { name: 'Duplicate' }).click()
+  await row(page, 'Brakka (copy)').click()
+  assert.match(await sheet(page), / 10 \/ 10/)
+  await button(page, /^Brakka$/).click()
+  assert.match(await sheet(page), / 6 \/ 10/)
+  await page.evaluate(() => new Promise((resolve) => {
+    const opening = indexedDB.open('critcrafter-characters', 1)
+    opening.onsuccess = () => {
+      const tx = opening.result.transaction('entries', 'readwrite'); const s = tx.objectStore('entries')
+      s.getAll().onsuccess = (e) => { for (const x of e.target.result) s.put({ ...x, revision: 'other' }, x.id) }
+      tx.oncomplete = () => { opening.result.close(); resolve() }
+    }
+  }))
+  const original = page.url()
+  await page.keyboard.press('Control+s')
+  await page.getByText('“Brakka” changed somewhere else').waitFor()
+  await button(page, 'Save as copy').click()
+  await page.waitForURL((url) => ONE.test(url.pathname) && url.href !== original)
+  await settledSave(page)
+  assert.match(await sheet(page), / 10 \/ 10/)
+  const id = page.url().split('/').pop()
+  assert.equal((await tables(page))[id].play, undefined)
 })

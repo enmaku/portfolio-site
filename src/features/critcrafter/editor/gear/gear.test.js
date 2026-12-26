@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { state, engine, view, openPreset, apply, proficiencyText, undo, redo, toggleEquip, toggleGrip, toggleRaise, handsInUse, isHeldItem, tableState } from '../store/index.js'
-import { addItem, removeItem, sellItem, moveItem, toggleWorn, setNick, contents, homeOf } from './gear.js'
+import { addItem, removeItem, sellItem, sellPrice, valueOf, coinsCp, moveItem, toggleWorn, setNick, contents, homeOf } from './gear.js'
 import { catalog, itemNamed } from './catalog.js'
 import { etch, toStone, transfer } from '../runes/runes.js'
 
@@ -122,4 +122,27 @@ test('the Weapons tab says the proficiency by category, and names a carried weap
   apply({ type: 'setLevel', level: 5 })
   apply({ type: 'choose', slot: 'class:fighter-weapon-mastery#fighterWeaponMastery', value: 'sword' })
   assert.equal(proficiencyText(), 'Simple weapons, martial weapons, unarmed attacks: expert. Advanced weapons: trained. Longsword: master.')
+})
+
+test('a purchase the coins do not reach is refused and leaves the history alone', () => {
+  const [coins, steps] = [coinsCp(), state.history.length]
+  assert.equal(addItem(itemNamed('Full Plate').id, { qty: 2, buy: true }), false)
+  assert.deepEqual([row('Full Plate'), coinsCp(), state.history.length, state.notice], [undefined, coins, steps, 'Not enough coins for Full Plate'])
+})
+
+test('a nickname follows the item into the pickers, history and Strikes, and clears', () => {
+  setNick(row('Staff'), 'Old Faithful')
+  assert.deepEqual([row('Staff').nick, strike('Staff').name, state.history.at(-1).label], ['Old Faithful', 'Old Faithful', 'Nicknamed Staff "Old Faithful"'])
+  setNick(row('Staff'), '')
+  assert.equal(row('Staff').nick, undefined)
+})
+
+test('a runed item sells for half its runes, and a kit is bought as what is in it', () => {
+  etch(row('Dagger'), 'pot', 1, 'free')
+  assert.deepEqual([valueOf(row('Dagger')).cp, sellPrice(row('Dagger'))], [3500, 1750])
+  const coins = coinsCp()
+  sellItem(row('Dagger'))
+  assert.equal(coinsCp(), coins + 1750)
+  assert.equal(addItem(itemNamed("Adventurer's Pack").id, { buy: true }), true)
+  assert.deepEqual([coinsCp(), row('Flint and Steel').qty], [coins + 1750 - 150, 1])
 })

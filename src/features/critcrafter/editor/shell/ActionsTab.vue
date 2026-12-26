@@ -1,7 +1,17 @@
 <script setup>
-import { engine as e } from '../store/index.js'
+// The character's activities, each opening to its rules text.
+import { computed } from 'vue'
+import { engine as e, view } from '../store/index.js'
+import { activities } from '../store/rulesText.js'
+const list = computed(() => (view.value ? activities(view.value) : []))
 </script>
 <template>
-  <div class="cc-label">From feats</div><q-list dense><q-item v-for="f in e.featList.filter((x) => x.act)" :key="f.slot.id"><q-item-section>{{ f.name }}</q-item-section><q-item-section side><q-chip dense outline>{{ f.act === 'R' ? 'Reaction' : '1 action' }}</q-chip></q-item-section></q-item></q-list>
+  <div class="cc-label">From your character</div>
+  <q-list dense separator>
+    <q-expansion-item v-for="a in list" :key="a.id" dense header-class="ep-hitcard">
+      <template #header><q-item-section>{{ a.name }}<q-item-label caption>{{ a.from }}</q-item-label></q-item-section><q-item-section side><q-chip dense outline>{{ a.cost }}</q-chip></q-item-section></template>
+      <div class="q-px-md q-pb-sm text-grey-4" style="white-space:pre-line">{{ a.text }}</div>
+    </q-expansion-item>
+  </q-list>
   <div class="cc-label q-mt-sm">Basic</div><div class="text-grey-5">{{ e.basic.join(' · ') }}</div>
 </template>

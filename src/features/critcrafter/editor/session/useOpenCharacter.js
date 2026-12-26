@@ -148,7 +148,7 @@ export function useOpenCharacter() {
   }, { immediate: true })
   // An edit: Autosave saves it, otherwise it is an unsaved change. Play is table state, kept as it happens, whatever Autosave says.
   watch(() => changes.edit, () => { if (!loading && lib.openId) markChanged() })
-  watch(() => [changes.play, JSON.stringify(state.conds), JSON.stringify(sp.used)], () => { if (!loading && lib.openId && loaded.value) keepPlay() })
+  watch(() => [changes.play, JSON.stringify(sp.used)], () => { if (!loading && lib.openId && loaded.value) keepPlay() })
   watch(() => state.notice, (m) => { if (m) { $q.notify({ message: m, icon: 'backpack', timeout: 2200, position: 'top' }); state.notice = '' } })
 
   const isOpen = computed(() => !problem.value && !!lib.openId && !!current.value)

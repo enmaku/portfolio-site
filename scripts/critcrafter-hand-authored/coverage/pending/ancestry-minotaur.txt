@@ -1,0 +1,17 @@
+ancestry:minotaur
+feat:alarming-disappearance
+feat:begin-stampede
+feat:cattle-speech
+feat:friendly-fling
+feat:friendly-nudge
+feat:into-the-labyrinth
+feat:labyrinthine-echoes
+feat:natural-orienteering
+feat:pantheon-magic
+feat:puzzle-solver
+feat:shift-the-little-ones
+feat:siphon-torment
+feat:stone-passage
+feat:stretching-reach
+feat:threatening-pursuit
+heritage:ghost-bull-minotaur

@@ -1,0 +1,8 @@
+feat:boneyards-call
+feat:chance-death
+feat:deliberate-death
+feat:duskwalker-magic
+feat:ghost-hunter
+feat:gravesight
+feat:lifesense
+feat:resist-ruin
