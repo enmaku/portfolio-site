@@ -94,8 +94,9 @@ test('runes, nicknames and labels are written as Pathbuilder writes them, and th
     ['Steel Shield', 'shield', 0, '', false, ''],
   ])
   assert.deepEqual(b.armor.map((a) => a.runes), [['Energy Resistant - Electricity'], ['Energy Resistant - Fire'], ['Reinforcing (Moderate)']])
-  // Only the worn armor resists: Pathbuilder adds the stowed plate's runes too.
-  assert.deepEqual(b.resistances, ['electricity 5'])
+  // Only the worn armor resists (Pathbuilder adds the stowed plate's fire resistance too), and the Fighter's plate armor
+  // specialization is a real resistance: 1 + the potency rune (Player Core, "Armor Specialization").
+  assert.deepEqual(b.resistances, ['slashing 3', 'electricity 5'])
   assert.deepEqual(b.mods.Fortitude, { 'Item Bonus': 2 })
   assert.equal(b.acTotal.acItemBonus, 6)
   assert.equal(b.acTotal.shieldBonus, null)

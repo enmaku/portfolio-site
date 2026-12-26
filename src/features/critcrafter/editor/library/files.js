@@ -1,5 +1,5 @@
 // #757: CritCrafter files. What an export holds, and what a file the user opens turns out to be.
-import { DocumentError, readDocument } from '../../engine/index.js'
+import { DocumentError, openSession, readDocument } from '../../engine/index.js'
 import { peek } from './library.js'
 
 const slim = (name) => name.replace(/[^\p{L}\p{N}_\- ]+/gu, '').replace(/ {2,}/g, ' ').trim() || 'character'
@@ -9,6 +9,17 @@ export const fileNameFor = (name, extension) => `${slim(name)}.${extension}.json
 export async function savedFile(id) {
   const found = await peek(id)
   return found && { name: fileNameFor(found.document.meta.name, 'critcrafter'), text: JSON.stringify(found.document, null, 2) }
+}
+
+/**
+ * The last saved version as a Pathbuilder export, { name, text, losses }, or null when none is stored. `losses` is what that
+ * format leaves out or simplifies (engine/pathbuilder/write.js).
+ */
+export async function savedPathbuilder(id, bundle) {
+  const found = await peek(id)
+  if (!found) return null
+  const { file, losses } = openSession({ bundle, document: found.document }).pathbuilder()
+  return { name: fileNameFor(found.document.meta.name, 'pathbuilder'), text: JSON.stringify(file, null, 2), losses }
 }
 
 export const BACKUP_FORMAT = 'critcrafter-backup'
