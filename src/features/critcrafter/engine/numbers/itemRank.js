@@ -1,5 +1,6 @@
 // The proficiency rank with one weapon or armor: that of its category, or a better one a class or feat gives for it.
 import { test } from '../rules/predicate.js'
+import { favoredOptions } from '../deities.js'
 
 const MOST = { trained: 1, expert: 2, master: 3, legendary: 4 }
 
@@ -8,7 +9,7 @@ export function itemRank(actor, book, entry) {
   const kind = entry.foundry.type === 'armor' ? 'defenses' : 'attacks'
   const ranks = actor.data.system.proficiencies[kind]
   const of = (slug) => ({ rank: ranks[slug]?.rank || 0, from: actor.rankFrom[`system.proficiencies.${kind}.${slug}.rank`] || null })
-  const options = actor.options.with(book.itemOptions(entry).set)
+  const options = actor.options.with([...book.itemOptions(entry).set, ...favoredOptions(actor, entry)])
   let best = of(entry.system.category)
   for (const [slug, p] of Object.entries(ranks)) {
     // "weapon-base-dagger" and "weapon-group-bomb" say what they are by their names.
