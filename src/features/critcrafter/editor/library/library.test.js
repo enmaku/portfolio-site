@@ -84,8 +84,8 @@ test('a sample with everything on it reopens the same, spells and pets included'
 })
 
 test('custom modifiers and their notes are saved in the published format and reopen, a weapon\'s damage included', async () => {
-  lib.draft = null; newChar(); openedToy()
-  openPreset('levelup', 'Pip')
+  newChar(); openedToy()
+  openPreset('levelup', 'Pip'); hold(lib.openId)
   const [{ key }] = engine.value.weapons
   const { dmgKey } = engine.value.byKey[key]
   setModifier(key, 1, 'Strike', undefined, 'blessed')
