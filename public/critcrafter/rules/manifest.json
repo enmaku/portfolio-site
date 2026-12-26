@@ -1,8 +1,8 @@
 {
   "format": "critcrafter-rules-bundle",
   "schemaVersion": 1,
-  "bundle": "11-a621453f58d2",
-  "version": 11,
+  "bundle": "10-a95412b981f4",
+  "version": 10,
   "foundry": {
     "repo": "foundryvtt/pf2e",
     "sha": "909e0d084efa09a58c66da24c75f85d2fcc7ced1"
@@ -177,36 +177,36 @@
       "sha256": "f201f47677282d3ab324d6e9e13daaecc32780301b4a5d969c2c45d10675a02e"
     },
     {
-      "path": "orc/feat.470eb37c1a3fe73a.json",
+      "path": "orc/feat.4641e79a34faefcc.json",
       "license": "ORC",
       "category": "feat",
       "entries": 3301,
-      "bytes": 3776066,
-      "sha256": "470eb37c1a3fe73aaaa3bfc6f9c65492aab7fb7c2904ee67fb7b3a1fd3507546"
+      "bytes": 3797407,
+      "sha256": "4641e79a34faefcc6e8b4a1fc626354908432ae97283e0f4bffa3e5919954d09"
     },
     {
-      "path": "orc/heritage.1580f983c006d17d.json",
+      "path": "orc/heritage.8f00990452741a8b.json",
       "license": "ORC",
       "category": "heritage",
       "entries": 246,
-      "bytes": 256317,
-      "sha256": "1580f983c006d17dc13f87e7c3fdb9c3257a787688d0e78b420ea90ad257c11a"
+      "bytes": 259176,
+      "sha256": "8f00990452741a8b6c6f719ead224eb384c4af93339782594575480824b0b34f"
     },
     {
-      "path": "orc/spell.bf20dd31255ce768.json",
+      "path": "orc/spell.1b0bcccca05d0adc.json",
       "license": "ORC",
       "category": "spell",
-      "entries": 944,
-      "bytes": 1474246,
-      "sha256": "bf20dd31255ce7688c46c0619c6697831609bf8bc6d0654fc1887a06feacba5d"
+      "entries": 946,
+      "bytes": 1477004,
+      "sha256": "1b0bcccca05d0adcc6b483982a9a28fce1216f36f39779439d607bd36c8ad811"
     },
     {
-      "path": "orc/table.4c9dd6bdc15dbe76.json",
+      "path": "orc/table.8e35bbdfdf777b3b.json",
       "license": "ORC",
       "category": "table",
-      "entries": 21,
-      "bytes": 16328,
-      "sha256": "4c9dd6bdc15dbe76c6383c5014311989ff761f9899276c5d8a5e2a1bcac82582"
+      "entries": 23,
+      "bytes": 25379,
+      "sha256": "8e35bbdfdf777b3b6d32faf52802cfe30b4692cd0cdda1d5463cc95fa05af0c4"
     }
   ]
 }
