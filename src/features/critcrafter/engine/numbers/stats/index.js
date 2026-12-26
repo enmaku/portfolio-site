@@ -13,19 +13,46 @@ import speed from './speed.js'
 import spellcasting from './spellcasting.js'
 import speeds from './speeds.js'
 import statistics from './statistics.js'
-import strikes from './strikes.js'
+import strikes, { FIST } from './strikes.js'
 import { adjusted, modifiersFor } from '../modifiers.js'
 import { omit } from '../../omit.js'
 import { altered } from '../alter.js'
 import { stack, total } from '../stack.js'
 import { proficiency } from '../proficiency.js'
 import { armorInUse, shieldInUse } from '../../gear/armor.js'
+import { runesOn } from '../../gear/runes.js'
+import { shareRunes } from '../../gear/sharedRunes.js'
 import { conditionLines } from '../../conditions/index.js'
 
 const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, bulk, spellcasting]
 
 /** What the Strikes and the armor are worked out from: the items as altered, then the unarmed attacks entries give. */
-export const gearAt = (build, actor) => [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry) } : g)), ...(actor.strikes?.values() || [])]
+export const gearAt = (build, actor) => {
+  const ctx = runeContext(build, actor.level)
+  const read = (g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry) } : g)
+  const granted = actor.strikes || new Map()
+  const unarmed = [...granted.values(), ...(granted.has(FIST.uid) ? [] : [FIST])].map(read)
+  return [...shareRunes(build.gear.map((g) => (g.entry ? { ...read(g), etched: working(runesOn(g, build.book, ctx)) } : g)), unarmed), ...(actor.naturalArmor ? [actor.naturalArmor] : [])]
+}
+
+const INNOVATIONS = { 'classFeature:weapon-innovation': 'weaponInnovation', 'classFeature:armor-innovation': 'armorInnovation' }
+
+// Fundamental runes that do nothing add nothing.
+const working = (runes) => (runes?.inert ? { ...runes, counts: { potency: 0, striking: 0, resilient: 0, reinforcing: 0 } } : runes)
+
+/** What the runes of an item depend on besides the item: see runesOn. */
+export function runeContext(build, level) {
+  const has = build.inPlay(level)
+  let capacity = null
+  // Rune Capacity (Guns & Gears): the inventor's weapon or armor innovation, taken to be the item of its kind, the one in use first.
+  if (has.some((e) => e.entry.id === 'classFeature:rune-capacity')) {
+    const inst = has.find((e) => INNOVATIONS[e.entry.id])
+    const id = inst && (inst.selections[INNOVATIONS[inst.entry.id]] ?? inst.selected[INNOVATIONS[inst.entry.id]])
+    const mine = build.gear.filter((g) => g.id === id)
+    capacity = (mine.find((g) => g.held > 0 || g.worn) || mine[0])?.uid || null
+  }
+  return { abp: !!build.character.variants.abp, level, capacity }
+}
 
 /** @returns {Record<string, Stat>} { key, label, value, lines: [{ label, value, type, struck?, note? }], situational, rank?, attribute? } */
 export function statsOf(build, actor, character) {

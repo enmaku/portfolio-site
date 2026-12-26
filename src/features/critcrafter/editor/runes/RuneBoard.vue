@@ -4,15 +4,15 @@
 // Remove. Changes apply at once (one undo entry each), like the rest of the editor.
 import { computed } from 'vue'
 import { state } from '../store/index.js'
-import { kindOf, slotCount, propStatus, isSpecific, FUND, shieldStats } from './runeRules.js'
+import { kindOf, slotCount, propStatus, isSpecific, isInert, FUND, shieldStats } from './runeRules.js'
 import { rs, fundFx, hasUpgrade, removeRune, runeName, slotsText } from './runes.js'
 import RuneTile from './RuneTile.vue'
 import AbpBand from './AbpBand.vue'
 import DormSockets from './DormSockets.vue'
 const props = defineProps({ it: { type: Object, required: true } })
 const k = computed(() => kindOf(props.it))
-const n = computed(() => slotCount(props.it, state))
-const ps = computed(() => propStatus(props.it, state))
+const n = computed(() => slotCount(props.it))
+const ps = computed(() => propStatus(props.it))
 const pick = (slot, idx = null) => { rs.pick = { uid: props.it.uid, slot, idx } }
 const move = (slot, idx = null) => { rs.transfer = { uid: props.it.uid, slot, idx } }
 const sh = computed(() => (k.value === 'shield' ? shieldStats(props.it) : null))
@@ -20,6 +20,7 @@ import { vRoving } from '../a11y/roving.js'
 </script>
 <template>
   <div>
+    <q-banner v-if="isInert(it) && it.investable" dense rounded class="bg-grey-9 text-amber-4 q-mb-sm"><template #avatar><q-icon name="diamond" /></template>Not invested: the runes on {{ it.nick || it.name }} do nothing.</q-banner>
     <div class="cc-label">{{ k === 'shield' ? 'Reinforcing rune' : 'Fundamental runes' }}</div>
     <AbpBand v-if="state.abp && k !== 'shield'" :it="it" />
     <div v-else class="row q-col-gutter-sm">

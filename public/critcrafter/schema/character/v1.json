@@ -115,7 +115,8 @@
           "description": "The choices inside the entry (Assurance's skill), by the entry's own name for each. A value is a content id, a skill id, an attribute, or the option's slug.",
           "additionalProperties": {"oneOf": [{"type": "string"}, {"type": "integer"}, {"type": "array", "items": {"type": "string"}}]}
         },
-        "option": {"type": "string", "description": "A sub-choice an import couldn't place in `selections`, as text."}
+        "option": {"type": "string", "description": "A sub-choice an import couldn't place in `selections`, as text."},
+        "rank": {"type": "integer", "minimum": 1, "maximum": 10, "description": "A spontaneous caster's spell: the rank it is known at, when that is above its own."}
       },
       "not": {"required": ["unsupported"]}
     },
@@ -337,15 +338,15 @@
         },
         "repertoire": {
           "type": "object",
-          "description": "Spontaneous casters: per rank the spell was learned at (may be above the spell's base rank).",
+          "description": "Spontaneous casters: spells known that no level step holds, per rank learned at (may be above the spell's base rank). Known cantrips are in `cantrips`. The whole repertoire is these, the `value` of every slot spells:<this key>:<level> and what the class grants.",
           "propertyNames": {"pattern": "^([1-9]|10)$"},
           "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/ref"}}
         },
         "signature": {
           "type": "object",
-          "description": "Spontaneous casters: the signature spell per rank, by content id (must be in that rank's repertoire).",
+          "description": "Spontaneous casters: the signature spells per rank, by content id (each in that rank's repertoire). One a rank, unless a feat gives more.",
           "propertyNames": {"pattern": "^([1-9]|10)$"},
-          "additionalProperties": {"$ref": "#/$defs/contentId"}
+          "additionalProperties": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/contentId"}}
         },
         "slots": {
           "type": "object",
@@ -397,6 +398,7 @@
           "type": "boolean",
           "description": "Only meaningful on items with the Invested trait. An invested item is never inside a container (uninvest to stow)."
         },
+        "selections": { "type": "object", "description": "The choices an item asks its owner for, by name: a helm's skill, a charm's damage type.", "additionalProperties": { "type": "string" } },
         "nickname": {"type": "string", "minLength": 1, "description": "Shown instead of its name; the item stays what it is."},
         "runes": {
           "type": "object",

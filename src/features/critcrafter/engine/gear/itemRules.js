@@ -1,0 +1,52 @@
+// What an item in use adds besides its numbers' rule elements: the choices it asks its owner for, the roll options it sets,
+// and, for an apex item, a higher attribute (GM Core, "Apex Items").
+import { isEquipmentInUse } from './inUse.js'
+import { shownName } from './inventory.js'
+import { hasTrait } from './items.js'
+import { SKILLS, skillName, optionLabel, words } from '../text/labels.js'
+
+/** An activated or consumed effect is read on the item, not worked into the sheet. */
+const spent = (g) => g.entry.foundry.type !== 'weapon' && (g.entry.foundry.type === 'consumable' || g.entry.foundry.type === 'ammo' || hasTrait(g.entry, 'consumable'))
+
+/** The items in use as the rule elements see them: under the name shown, with the choices made on them. */
+export const itemInstances = (gear) => gear.filter((g) => isEquipmentInUse(g) && !spent(g))
+  .map((g) => ({ entry: g.nickname ? { ...g.entry, name: shownName(g) } : g.entry, uid: g.uid, level: 1, selected: { ...g.selections }, labels: {}, selections: {} }))
+
+/** Roll options items set for good (a thaumaturge's implement, a religious symbol carried). Toggles are play. */
+export function itemOptions(gear) {
+  const inUse = new Set(gear.filter(isEquipmentInUse))
+  return gear.filter((g) => g.carried && g.entry).flatMap((g) => (g.entry.system.rules || [])
+    .filter((r) => r.key === 'RollOption' && !r.toggleable && !r.suboptions && !r.predicate && !r.option.includes('{') && (r.requiresEquipped === false || inUse.has(g)))
+    .map((r) => r.option))
+}
+
+const camel = (s) => s.replace(/-(\w)/g, (_, c) => c.toUpperCase())
+const skills = () => Object.keys(SKILLS).map((value) => ({ value, label: skillName(value) }))
+
+function choiceOf(entry, rule) {
+  if (rule.key === 'ChoiceSet') {
+    const options = rule.choices === 'skills' || rule.choices?.config === 'skills' ? skills()
+      : Array.isArray(rule.choices) ? rule.choices.map((o) => ({ value: o.value, label: optionLabel(o.label, o.value) })) : null
+    return options && { flag: rule.flag || camel(entry.id.split(':')[1]), options }
+  }
+  // A RollOption the item always has on is a choice made once ("When you invest this item, choose").
+  if (rule.key === 'RollOption' && rule.alwaysActive && rule.suboptions) return { flag: camel(rule.option), options: rule.suboptions.map((o) => ({ value: o.value, label: optionLabel(o.label, o.value) })) }
+  return null
+}
+
+/** The choices an item asks for: [{ flag, label, options: [{ value, label }], value }]. */
+export function itemChoices(g) {
+  const found = (g?.entry?.system.rules || []).map((r) => choiceOf(g.entry, r)).filter(Boolean)
+  const labels = found.map((c) => (c.options.every((o) => o.value in SKILLS) ? 'Skill' : words(c.flag)))
+  return found.map((c, i) => ({ ...c, label: labels.filter((l) => l === labels[i]).length > 1 ? `${labels[i]} ${labels.slice(0, i + 1).filter((l) => l === labels[i]).length}` : labels[i], value: g.selections?.[c.flag] ?? null }))
+}
+
+/** The attribute an invested apex item raises: to +4, or by 1, whichever is higher. Only one works at a time. */
+export function applyApex(gear, level, attributes) {
+  const g = gear.find((x) => x.entry?.system.apex && x.carried && x.invested && (x.worn || x.held > 0) && level >= x.entry.system.level.value)
+  if (!g) return
+  const attribute = attributes[g.entry.system.apex.attribute]
+  const value = Math.max(attribute.modifier + 1, 4) - attribute.modifier
+  attribute.modifier += value
+  attribute.from = [...attribute.from, { label: shownName(g), value }]
+}

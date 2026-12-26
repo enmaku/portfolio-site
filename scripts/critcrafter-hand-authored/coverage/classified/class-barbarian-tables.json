@@ -1,0 +1,9 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The engine reads it: the Advanced Fury feat slot.",
+    "ids": [
+      "table:feat-slots-barbarian"
+    ]
+  }
+]

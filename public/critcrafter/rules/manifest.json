@@ -1,8 +1,8 @@
 {
   "format": "critcrafter-rules-bundle",
   "schemaVersion": 1,
-  "bundle": "7-052ac7e0b366",
-  "version": 7,
+  "bundle": "17-13667c5e201f",
+  "version": 17,
   "foundry": {
     "repo": "foundryvtt/pf2e",
     "sha": "909e0d084efa09a58c66da24c75f85d2fcc7ced1"
@@ -41,12 +41,12 @@
       "sha256": "ae73ab3c309abfff2fca7b2998a58f7b97e647d53b497750f507246de2653f84"
     },
     {
-      "path": "ogl/classFeature.5ae3fa3e2710c4bb.json",
+      "path": "ogl/classFeature.74700076a66e6e9e.json",
       "license": "OGL",
       "category": "classFeature",
       "entries": 53,
-      "bytes": 164084,
-      "sha256": "5ae3fa3e2710c4bbef44cc8bb1806b60bf5751322ca8fb36e1da14abc43ae3a6"
+      "bytes": 165489,
+      "sha256": "74700076a66e6e9e23b393c56b019b9c69ab636ed3981163e2b922329c0f4891"
     },
     {
       "path": "ogl/equipment.f01c47a865ba4dbb.json",
@@ -57,44 +57,44 @@
       "sha256": "f01c47a865ba4dbb9a789842bacecf9fc58705c9c3e9967c8322fbff6833082f"
     },
     {
-      "path": "ogl/feat.14144dca9df71966.json",
+      "path": "ogl/feat.e3b141c3d84c4505.json",
       "license": "OGL",
       "category": "feat",
       "entries": 166,
-      "bytes": 205931,
-      "sha256": "14144dca9df719665729a1e16221406eba7d573b6735d05f993a1345a2a8d181"
+      "bytes": 208827,
+      "sha256": "e3b141c3d84c4505857abd0aa96874c55c6a1d7bce36f0b914f16dd777d96bb4"
     },
     {
-      "path": "ogl/heritage.684fc66dda36d780.json",
+      "path": "ogl/heritage.2b6903e8fe163236.json",
       "license": "OGL",
       "category": "heritage",
       "entries": 2,
-      "bytes": 2265,
-      "sha256": "684fc66dda36d7808c420b6f4ac2a30520fc1a4be0123f104fbbea660115bdab"
+      "bytes": 2524,
+      "sha256": "2b6903e8fe16323607152db4430a48bf087a08f6c90160d4f3f02197a5a959ff"
     },
     {
-      "path": "ogl/spell.eb843cb3878d4d18.json",
+      "path": "ogl/spell.067310deeda81261.json",
       "license": "OGL",
       "category": "spell",
-      "entries": 56,
-      "bytes": 93299,
-      "sha256": "eb843cb3878d4d18735011da997970cae8e2f2548573ebd0a7acac4f9849fcdf"
+      "entries": 57,
+      "bytes": 95119,
+      "sha256": "067310deeda8126174047e1ea107fff4bcfa35a9638d97cc33e938fad0a44961"
     },
     {
-      "path": "ogl/table.7c1b582ecc30ba37.json",
+      "path": "ogl/table.61709e913c475cf0.json",
       "license": "OGL",
       "category": "table",
-      "entries": 2,
-      "bytes": 1890,
-      "sha256": "7c1b582ecc30ba376e99166a963d00be5300ddfe99871b2ccc99b9c7c0e2823d"
+      "entries": 3,
+      "bytes": 4285,
+      "sha256": "61709e913c475cf0aeff3ef3e14af7f1e8071eb8178c1e2dad461964f420f2ed"
     },
     {
-      "path": "orc/action.8d7cb5edc71c4590.json",
+      "path": "orc/action.8292bd1b40d7fc77.json",
       "license": "ORC",
       "category": "action",
       "entries": 339,
-      "bytes": 403402,
-      "sha256": "8d7cb5edc71c4590bd2cfa276997590ac00eff151533594ab0558bcb6ebae6a9"
+      "bytes": 404337,
+      "sha256": "8292bd1b40d7fc7767d8d6b39efe823398447aa5ac834d0dfb625fc924c37931"
     },
     {
       "path": "orc/alias.9c2bc0c0c6d6d9ee.json",
@@ -113,36 +113,36 @@
       "sha256": "9e8a0f356b06ad9ad359d3e913859d5fd8fddfc0d9d3872c367f85f9b221d9ce"
     },
     {
-      "path": "orc/ancestryFeature.975b9d9d5bd6e5c2.json",
+      "path": "orc/ancestryFeature.c1bce43106aad22a.json",
       "license": "ORC",
       "category": "ancestryFeature",
       "entries": 31,
-      "bytes": 46341,
-      "sha256": "975b9d9d5bd6e5c2c09f6b708951cc33d7b537634a095129e79d553d86cb4f86"
+      "bytes": 46763,
+      "sha256": "c1bce43106aad22abd02549f321cb022ccc49f8dd5ce77921e124684e8a6d71b"
     },
     {
-      "path": "orc/background.a6b109bd0f82175c.json",
+      "path": "orc/background.0447ef3ebaf34790.json",
       "license": "ORC",
       "category": "background",
       "entries": 63,
-      "bytes": 75066,
-      "sha256": "a6b109bd0f82175ce91c5a46d6ab038121dc2a5bd6d5b3659c7e84d1397a75b0"
+      "bytes": 85745,
+      "sha256": "0447ef3ebaf347906f94a6c268052fdc99150f099cadc9ce78e4a5e890ec4cbe"
     },
     {
-      "path": "orc/class.bb190d6feb55f849.json",
+      "path": "orc/class.3c3d0ead6d99c7ce.json",
       "license": "ORC",
       "category": "class",
       "entries": 28,
-      "bytes": 91568,
-      "sha256": "bb190d6feb55f84926e014a2d34ea527a558fa9283eb7d4e76cd9e0536a7dc41"
+      "bytes": 92049,
+      "sha256": "3c3d0ead6d99c7ce97be44756eec6f1bdfc2308948bfcc7c002e3bee62bc5250"
     },
     {
-      "path": "orc/classFeature.c8f978abde83503c.json",
+      "path": "orc/classFeature.00c7d5272a9c835d.json",
       "license": "ORC",
       "category": "classFeature",
       "entries": 728,
-      "bytes": 1434834,
-      "sha256": "c8f978abde83503c385007d8963fbb1177826f04c5134e7bf4579ca251316f5f"
+      "bytes": 1451053,
+      "sha256": "00c7d5272a9c835d18fa781cb0f1c64afcd9d888f3dc28b19a4f00d6b4f75823"
     },
     {
       "path": "orc/condition.a5246911b9c2b38f.json",
@@ -161,12 +161,12 @@
       "sha256": "d39314703aa25de15cac5a7fc2fd654703b8d2446807a66a8b3879c15e3af5a4"
     },
     {
-      "path": "orc/equipment.c258cdf0a8accfc4.json",
+      "path": "orc/equipment.4f876a7e92417251.json",
       "license": "ORC",
       "category": "equipment",
       "entries": 1289,
-      "bytes": 1630498,
-      "sha256": "c258cdf0a8accfc4aced277802c17d00acc78f364736b3f7da760533e3e55ef6"
+      "bytes": 1631638,
+      "sha256": "4f876a7e92417251a130fa90aa792a7dfcbaae28dde79e0a572e7293669b90af"
     },
     {
       "path": "orc/familiarAbility.f201f47677282d3a.json",
@@ -177,36 +177,36 @@
       "sha256": "f201f47677282d3ab324d6e9e13daaecc32780301b4a5d969c2c45d10675a02e"
     },
     {
-      "path": "orc/feat.ca43625537176dd0.json",
+      "path": "orc/feat.d09495caa46e4b9d.json",
       "license": "ORC",
       "category": "feat",
       "entries": 3301,
-      "bytes": 3721655,
-      "sha256": "ca43625537176dd013bbe9f782491b6b5c33b8887857e5753a3a081171903e73"
+      "bytes": 3832049,
+      "sha256": "d09495caa46e4b9d69a7165d76d8a68ed6c04284b15fc2553c63e1cf67819fef"
     },
     {
-      "path": "orc/heritage.6ddc59cd7559773b.json",
+      "path": "orc/heritage.b3a48aa63c1413c8.json",
       "license": "ORC",
       "category": "heritage",
       "entries": 246,
-      "bytes": 250699,
-      "sha256": "6ddc59cd7559773b8eba5bfda06cb959f714c42d0c704a72da4f9fcaeb46d6c0"
+      "bytes": 265862,
+      "sha256": "b3a48aa63c1413c8534a1b33e001856b38c078dde391cfeded9c463b7abb6d7c"
     },
     {
-      "path": "orc/spell.bf20dd31255ce768.json",
+      "path": "orc/spell.1b0bcccca05d0adc.json",
       "license": "ORC",
       "category": "spell",
-      "entries": 944,
-      "bytes": 1474246,
-      "sha256": "bf20dd31255ce7688c46c0619c6697831609bf8bc6d0654fc1887a06feacba5d"
+      "entries": 946,
+      "bytes": 1477004,
+      "sha256": "1b0bcccca05d0adcc6b483982a9a28fce1216f36f39779439d607bd36c8ad811"
     },
     {
-      "path": "orc/table.c98ec6cae216db49.json",
+      "path": "orc/table.2bb3698d8cb50f48.json",
       "license": "ORC",
       "category": "table",
-      "entries": 9,
-      "bytes": 10613,
-      "sha256": "c98ec6cae216db49d9203a82da1d7cdff1bb5979e771fa2e79c21484704c5783"
+      "entries": 16,
+      "bytes": 41128,
+      "sha256": "2bb3698d8cb50f48c1686e614297159467c88c89047f370528f6ff1763378f1d"
     }
   ]
 }
