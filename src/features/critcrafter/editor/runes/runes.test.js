@@ -5,7 +5,7 @@ import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { state, apply, view, openPreset, engine } from '../store/index.js'
 import { etch, choices, swapProps, transfer, toStone, find, removeRune, stonePlan, targets } from './runes.js'
-import { propStatus } from './runeRules.js'
+import { propStatus, takesRunes } from './runeRules.js'
 import { RUNES } from './runeData.js'
 
 rules.bundle.value = await loadBundleFromDisk()
@@ -63,4 +63,12 @@ test('a weapon’s damage block explains its dice and each rune’s damage', () 
   const block = engine.value.byKey['strike:c'].dmgLines
   assert.equal(lines, '2d8 slashing + 1d6 fire')
   assert.deepEqual(block.map((l) => [l.text, l.label, !!l.struck]), [['2d8', 'Striking rune', false], ['+1d6 fire', 'Flaming rune', false], ['—', 'Frost rune', true]])
+})
+
+test('the rune screens take handwraps of mighty blows as a weapon, and keep only what was added', () => {
+  apply({ type: 'addItem', uid: 'w', item: 'equipment:handwraps-of-mighty-blows' })
+  assert.ok(takesRunes(find('w')))
+  etch(find('w'), 'str', 1, 'free')
+  etch(find('w'), 'props', 'Flaming', 'free')
+  assert.deepEqual(stored('w'), { striking: 1, property: [{ id: 'equipment:flaming', name: 'Flaming' }] })
 })
