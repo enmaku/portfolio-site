@@ -7,6 +7,7 @@ import { readTable } from './table.js'
 
 export { DocumentError, isFresh, copyOf, summaryOf } from './document/index.js'
 export { STAT_KEY, isStatKey, parseStatKey, petStat } from './statKeys.js'
+export { readDocument }
 export { damageText } from './text/damage.js'
 export { MAX_HANDS, newUid } from './gear/inventory.js'
 export { isStackable, isSpecific } from './gear/items.js'
