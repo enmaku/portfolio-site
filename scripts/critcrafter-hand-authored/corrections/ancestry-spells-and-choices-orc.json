@@ -1535,37 +1535,6 @@
     ]
   },
   {
-    "id": "feat:free-heart",
-    "license": "ORC",
-    "remaster": true,
-    "title": "Pathfinder Lost Omens Shining Kingdoms",
-    "source": "Free Heart (feat)",
-    "reason": "The entry’s training is not in the upstream rules.",
-    "changes": [
-      {
-        "path": "/system/rules/-",
-        "to": {
-          "key": "ChoiceSet",
-          "flag": "background",
-          "prompt": "Background",
-          "choices": {
-            "itemType": "background",
-            "filter": [
-              "item:rarity:common"
-            ]
-          }
-        }
-      },
-      {
-        "path": "/system/rules/-",
-        "to": {
-          "key": "BackgroundTraining",
-          "uuid": "{item|flags.system.rulesSelections.background}"
-        }
-      }
-    ]
-  },
-  {
     "id": "feat:grandmothers-wisdom",
     "license": "ORC",
     "remaster": true,

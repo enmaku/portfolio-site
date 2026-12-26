@@ -3,7 +3,7 @@
 // say (a target, a trait of an attack, a toggle at the table): those bonuses are listed as situational, never added.
 
 /** Under one of these prefixes the engine knows every option a character has: one that isn't set is false, not unknown. */
-export const KNOWN = ['ancestry:', 'heritage:', 'background:', 'class:', 'feat:', 'feature:', 'self:level', 'skill:', 'proficiency:', 'check:statistic:', 'check:type:', 'item:', 'unanswered', 'self:low-light-vision:', 'self:darkvision:', 'agile', 'evolution:', 'centaur-speaker:', 'born-of-elements:']
+export const KNOWN = ['ancestry:', 'heritage:', 'background:', 'class:', 'feat:', 'feature:', 'self:level', 'skill:', 'proficiency:', 'check:statistic:', 'check:type:', 'item:', 'unanswered', 'self:low-light-vision:', 'self:darkvision:', 'agile', 'evolution:', 'centaur-speaker:', 'born-of-elements:', 'enhancement:']
 
 /** The roll options in play. `number(term)` answers "self:level" or "skill:athletics:rank", or null. */
 export class Options {
@@ -31,7 +31,8 @@ export class Options {
     const at = option.lastIndexOf(':')
     const n = at > 0 ? this.lookup(option.slice(0, at)) : null
     if (n !== null) return n === Number(option.slice(at + 1))
-    return this.known.some((k) => option.startsWith(k)) ? false : null
+    // Bare "deity" asks whether there is one already, which a build always knows; "deity:…" only once it has one.
+    return option === 'deity' || this.known.some((k) => option.startsWith(k)) ? false : null
   }
   number(term) {
     if (typeof term === 'number') return term
