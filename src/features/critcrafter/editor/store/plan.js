@@ -2,7 +2,7 @@
 // what is allowed.
 import { computed, reactive } from 'vue'
 import { state } from './state.js'
-import { view, apply, draft } from './session.js'
+import { view, apply, draft, repairs } from './session.js'
 import { LEVELS, skillId } from '../../engine/index.js'
 export { LEVELS }
 import { learnStatus, learnText } from './toy/learned.js'
@@ -19,17 +19,30 @@ export const slotText = (s) => (s.kind === 'spells' ? learnText(s.level) : s.tex
 export function slotStatus(s) { const st = statusOf(s); return st === 'acked' ? 'ok' : st }
 const upToNow = (s) => s.level <= state.level
 /** Flagged picks, and open choices, up to the current level. */
-export const issues = computed(() => state.slots.filter((s) => upToNow(s) && ['unmet', 'unchecked'].includes(statusOf(s))))
+export const issues = computed(() => state.slots.filter((s) => upToNow(s) && ['unmet', 'unchecked', 'shaky'].includes(statusOf(s))))
 export const todos = computed(() => state.slots.filter((s) => upToNow(s) && statusOf(s) === 'todo'))
 /** The step a level button opens: the level's first unfinished one, its first one when all are done, or null when it has none (no class yet). */
 export function firstStep(level) {
   const steps = state.slots.filter((s) => s.level === level)
   return steps.find((s) => statusOf(s) === 'todo') || steps[0] || null
 }
-export const STATUS_TEXT = { unmet: 'Prerequisite not met', unchecked: 'Prerequisite not checked', unsupported: 'Unsupported (kept as imported)', todo: 'Choose' }
+export const STATUS_TEXT = { unmet: 'Prerequisite not met', unchecked: 'Prerequisite not checked', shaky: 'Leans on a flagged pick', unsupported: 'Unsupported (kept as imported)', todo: 'Choose' }
 export const explain = (s) => s.problems.map((p) => `${p.text}: ${p.why}`).join('; ')
+/* ---------- repairs ---------- */
+/** The repairs for a slot's pick, or for an entry staged there, as buttons: `run` changes the character, `open` shows another step. */
+function fixesFor(s, entry) {
+  const pick = entry && entry !== s.ref ? [{ type: 'choose', slot: s.id, value: entry }] : []
+  return repairs(s.id, entry).map(({ text, label, danger, actions, open }) => ({
+    text, label, danger, open, run: () => { for (const a of [...pick, ...(actions || [])]) apply(a) },
+  }))
+}
+const withFixes = (list, fixes) => list.map((p) => ({ ...p, fixes: fixes.filter((f) => f.text === p.text) }))
 /** What is wrong with a pick, with the repairs the screens offer. */
-export const problemsOf = (s) => s.problems.map((p) => (p.remove ? { ...p, fixes: [{ label: 'Remove this choice', danger: true, run: () => apply({ type: 'remove', slots: [s.id] }) }] } : p))
+export const problemsOf = (s) => (s.problems.length ? withFixes(s.problems, fixesFor(s)) : [])
+/** A picker entry's prerequisites, each with what would meet it. */
+export const checksOf = (s, option) => (option.checks.some((c) => c.ok === false) ? withFixes(option.checks, fixesFor(s, option.id)) : option.checks)
+/** The later picks whose prerequisites name an entry taken in this slot. */
+export const neededBy = (s, entry) => view.value.neededBy(s.id, entry).map(({ id, level, label, text }) => ({ id, level, label, text }))
 
 /* ---------- pickers ---------- */
 /** Every entry for a slot: { id, name, lvl, traits, src, text(), status, why, checks }. */

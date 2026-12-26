@@ -1,10 +1,11 @@
 // An open character: the present, its history, and what is derived from it.
 import { ACTIONS } from './actions/index.js'
 import { View } from './view.js'
+import { repairsFor } from './prerequisites/repairs.js'
 import { writeDocument } from './document/write.js'
 import { blankTable } from './table.js'
 
-const BAD = new Set(['unmet', 'unchecked', 'orphan-empty'])
+const BAD = new Set(['unmet', 'unchecked', 'shaky', 'orphan-empty'])
 const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b)
 
 export class Session {
@@ -52,6 +53,9 @@ export class Session {
     for (const a of actions) c = this.#run(c, a).character
     return this.#viewOf(c)
   }
+
+  /** What would put a pick's prerequisites right, or those of an entry not picked yet: see prerequisites/repairs.js. */
+  repairs(slot, entry) { return repairsFor(this.view, (...actions) => this.draft(...actions), slot, entry) }
 
   /**
    * Do an action. One that changes nothing adds no history entry.
