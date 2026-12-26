@@ -1,0 +1,18 @@
+{
+  "id": "table:take-levels-alchemist",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Alchemist archetype, Voluminous Vials, Special: a second time at 12th level or higher, a third at 18th",
+  "name": "Repeat levels: alchemist",
+  "rows": [
+    {
+      "from": "feat:voluminous-vials",
+      "levels": [
+        6,
+        12,
+        18
+      ]
+    }
+  ]
+}

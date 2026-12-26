@@ -111,7 +111,9 @@ function rankOf(key, actor, book) {
   if (group === 'proficiency') return (system.proficiencies.attacks[id] || system.proficiencies.defenses[id])?.rank ?? null
   if (key === 'skill:lore') return Math.max(0, ...Object.entries(actor.skills).filter(([k]) => k.startsWith('lore:')).map(([, r]) => r))
   if (group === 'skill') {
+    const stand = actor.data.flags.system.skillSubstitutions?.[id]
     const own = actor.skills[id]
+    if (stand) return Math.max(own || 0, actor.skills[stand] || 0)
     return own ?? (Object.entries(actor.skills).find(([k]) => k.toLowerCase() === id.toLowerCase())?.[1] || 0) // a Lore typed in other letters
   }
   if (group !== 'weapon') return null

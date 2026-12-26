@@ -75,7 +75,11 @@ export function factsOf(actor) {
   }
 
   const resources = Object.fromEntries(Object.entries(sys.resources).map(([k, v]) => [k, { max: v.max }]))
-  for (const f of of('resource')) resources[f.slug] = { max: Math.max(f.max, sys.resources.versatileVials && f.slug === 'versatile-vials' ? f.max + sys.resources.versatileVials.max : f.max), level: f.level, from: f.from }
+  // Of two pools of one kind (an alchemist investigator's vials) the larger counts.
+  for (const f of of('resource')) {
+    const max = Math.max(f.max, sys.resources.versatileVials && f.slug === 'versatile-vials' ? f.max + sys.resources.versatileVials.max : f.max)
+    if (!(resources[f.slug]?.max >= max)) resources[f.slug] = { max, level: f.level, from: f.from }
+  }
   delete resources.versatileVials
 
   const crafting = {}
