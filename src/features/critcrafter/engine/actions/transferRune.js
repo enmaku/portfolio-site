@@ -19,7 +19,8 @@ function placed(runes, rune, at, ref, value) {
 
 export default function transferRune(character, action, view) {
   const plan = transferPlan(view, action)
-  const money = plan && spend(character.inventory.money, plan.cp)
+  // Never onto an item whose own rune is as good: the one moved would be lost.
+  const money = plan && !plan.whys.some((w) => w.k === 'name') && spend(character.inventory.money, plan.cp)
   if (!money) return { character }
   const { from, to, rune, back } = plan
   const stone = from.id === RUNESTONE

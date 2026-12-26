@@ -49,7 +49,7 @@ export function transferPlan(view, { uid, slot, index, to = null, swap = null, f
   const rune = from && runeAt(view, from, slot, index)
   if (!rune) return null
   const stone = from.id === RUNESTONE
-  if (to === null) return stone ? null : { from, to: null, rune, back: null, cp: free ? 0 : STONE + feeOf(rune), whys: [] }
+  if (to === null) return stone ? null : { from, to: null, rune, back: null, fee: feeOf(rune), cp: free ? 0 : STONE + feeOf(rune), whys: [] }
   const target = view.gear.find((g) => g.uid === to)
   if (!target || to === uid || hostOf(target) !== rune.host) return null
   let back = null
@@ -63,7 +63,7 @@ export function transferPlan(view, { uid, slot, index, to = null, swap = null, f
   }
   const cp = free ? 0 : Math.max(stone ? 0 : feeOf(rune), feeOf(back))
   whys.push(...problems(target, rune), ...(back && !stone ? problems(from, back) : []))
-  return { from, to: target, rune, back, cp, whys }
+  return { from, to: target, rune, back, fee: feeOf(rune), cp, whys }
 }
 
 /** Every item a rune could move to, each with what it costs and every reason it would be refused (`whys`). */
@@ -80,6 +80,3 @@ export function runeTargets(view, uid, slot, index, { free = false, swaps = {} }
     }]
   })
 }
-
-/** What moving into a new runestone costs, or null when the rune doesn't come off. */
-export const stoneCost = (view, uid, slot, index, free = false) => transferPlan(view, { uid, slot, index, free })?.cp ?? null
