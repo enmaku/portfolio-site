@@ -4,7 +4,7 @@
   "schemaVersion": 1,
   "id": "0c3f9a71-3b84-4c0e-b1f5-0e8a7c3d2b44",
   "rules": {
-    "bundle": "1-18722a6310e0"
+    "bundle": "2-e4328d1dc19a"
   },
   "meta": {
     "name": "Brakka",
@@ -138,7 +138,7 @@
         "kind": "skills",
         "value": [
           "arcana",
-          "crafting",
+          "medicine",
           "deception"
         ]
       },
@@ -167,11 +167,8 @@
         "level": 2,
         "kind": "feat",
         "value": {
-          "id": "feat:additional-lore",
-          "name": "Additional Lore",
-          "selections": {
-            "lore": "lore:Accounting"
-          }
+          "id": "feat:battle-medicine",
+          "name": "Battle Medicine"
         },
         "category": "skill"
       },
@@ -298,8 +295,8 @@
       "name": "critcrafter-engine",
       "version": "0.1.0"
     },
-    "bundle": "1-18722a6310e0",
-    "choicesHash": "sha256:a86aea087b8d67fa76ad318c7c31d522d5a6f0bf2cc926792405e02df074fd19",
+    "bundle": "2-e4328d1dc19a",
+    "choicesHash": "sha256:ca626439b4be985a27fe1e794f032d325a95771305a60850cfe055c1abdd9864",
     "sheet": {
       "level": 5,
       "ancestry": "Human",
@@ -608,8 +605,8 @@
         },
         "skill:crafting": {
           "label": "Crafting",
-          "value": 7,
-          "rank": "T",
+          "value": 4,
+          "rank": "U",
           "attribute": "int",
           "breakdown": [
             {
@@ -618,14 +615,9 @@
               "type": "ability"
             },
             {
-              "label": "Trained (Trained skills)",
-              "amount": 2,
+              "label": "Untrained Improvisation",
+              "amount": 4,
               "type": "proficiency"
-            },
-            {
-              "label": "Level",
-              "amount": 5,
-              "type": "level"
             }
           ]
         },
@@ -880,29 +872,6 @@
         },
         "skill:lore:Academia": {
           "label": "Academia Lore",
-          "value": 9,
-          "rank": "E",
-          "attribute": "int",
-          "breakdown": [
-            {
-              "label": "Int",
-              "amount": 0,
-              "type": "ability"
-            },
-            {
-              "label": "Expert (Additional Lore)",
-              "amount": 4,
-              "type": "proficiency"
-            },
-            {
-              "label": "Level",
-              "amount": 5,
-              "type": "level"
-            }
-          ]
-        },
-        "skill:lore:Accounting": {
-          "label": "Accounting Lore",
           "value": 9,
           "rank": "E",
           "attribute": "int",
