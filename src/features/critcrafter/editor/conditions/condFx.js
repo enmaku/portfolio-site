@@ -52,7 +52,8 @@ export function fxFor(ids, color) {
     switch (id) {
       case 'glow': bs.push(`0 0 10px 2px ${rgba(color, 0.7)}`); ts.push(`0 0 6px ${color}`, `0 0 14px ${rgba(color, 0.8)}`); break
       case 'blur': fl.push('blur(0.9px)'); break
-      case 'fade': pill.opacity = 0.6; num.opacity = 0.6; break
+      // Pills only: a faded number is too faint to read.
+      case 'fade': pill.opacity = 0.6; break
       case 'ghost': Object.assign(pill, { background: 'transparent', color, outline: `2px dashed ${color}`, outlineOffset: '-2px' }); Object.assign(num, { textDecoration: 'underline dashed', textDecorationColor: color, textUnderlineOffset: '4px' }); break
       case 'shadowdown': bs.push(`0 4px 0 ${dark(color, 0.45)}`); ts.push(`0 3px 0 ${rgba(color, 0.4)}`); break
       case 'double': bs.push('0 0 0 2px #1d1d1d', `0 0 0 4px ${color}`); Object.assign(num, { textDecoration: 'underline double', textDecorationColor: color, textUnderlineOffset: '4px' }); break

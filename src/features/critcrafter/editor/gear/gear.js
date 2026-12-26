@@ -187,11 +187,9 @@ export function setMagic(it, magic) {
 }
 
 /* ---------- encumbered ---------- */
-// Crossing the limit adds Encumbered (marked as from Bulk); going back under takes it away. It can still be removed by hand.
+// Over the limit the engine has the character Encumbered; this says so as it happens.
 function syncEncumbered(on) {
-  const has = state.conds.self.some((c) => c.id === 'encumbered')
-  if (on && !has) { state.conds.self = [...state.conds.self, { id: 'encumbered', auto: 'Bulk' }]; state.notice = `Encumbered: carrying ${Math.round(bulk.value.total * 10) / 10} Bulk, limit ${bulk.value.enc}` }
-  if (!on && has) state.conds.self = state.conds.self.filter((c) => !(c.id === 'encumbered' && c.auto))
+  if (on && state.conds.self.some((c) => c.auto)) state.notice = `Encumbered: carrying ${Math.round(bulk.value.total * 10) / 10} Bulk, limit ${bulk.value.enc}`
 }
 
 // Started by the editor root: keeps the item sources on the Spells tab and the Encumbered condition in step with the gear.

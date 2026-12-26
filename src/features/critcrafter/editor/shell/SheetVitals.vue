@@ -12,7 +12,7 @@ import { vRoving } from '../a11y/roving.js'
 </script>
 <template>
   <div class="ep-vitals">
-    <div class="ep-hero cc-card"><div><button type="button" class="ep-plain bg-primary text-white text-center q-pa-md" style="border-radius:12px;min-width:96px;display:block" @click="inspect('ac')"><div class="cc-label text-white">Armor class</div><div style="font-size:40px;line-height:1;font-weight:600"><CondNum :row="e.byKey.ac">{{ e.byKey.ac.value }}</CondNum></div></button></div>
+    <div class="ep-hero cc-card"><div><button type="button" class="ep-plain text-white text-center q-pa-md" :class="e.byKey.ac.lines.some((l) => l.cond) ? 'ep-ac--cond' : 'bg-primary'" style="border-radius:12px;min-width:96px;display:block" @click="inspect('ac')"><div class="cc-label text-white">Armor class</div><div style="font-size:40px;line-height:1;font-weight:600"><CondNum :row="e.byKey.ac">{{ e.byKey.ac.value }}</CondNum></div></button></div>
     <button type="button" data-play class="ep-plain col" style="flex:1;min-width:150px" @click="state.hpWho = 'self'; state.hpDialog = true">
       <div class="cc-label">Hit points<span data-playonly> · tap to change</span></div>
       <div class="text-h4"><span :class="{ 'text-red-3': maxHp() && curHp() === 0 }">{{ curHp() }}</span><span class="text-h6 text-grey-4"> / <CondNum :row="e.byKey.hp">{{ maxHp() }}</CondNum></span><span v-if="tempHp()" class="text-subtitle1 text-info"> +{{ tempHp() }} temp</span></div>
@@ -28,3 +28,7 @@ import { vRoving } from '../a11y/roving.js'
     </q-list>
   </div>
 </template>
+<style scoped>
+/* Condition colours don't read on slate: under a condition the tile is the sheet's own dark, edged in slate. */
+.ep-ac--cond { background: #1d1d1d; box-shadow: inset 0 0 0 3px var(--q-primary); }
+</style>
