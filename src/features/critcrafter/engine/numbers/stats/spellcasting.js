@@ -1,20 +1,58 @@
-// Each spellcasting source's DC, attack and slots per day. Slots are stats so that they take a custom modifier.
+// The DC and attack of each spellcasting source, of each source of focus spells and of each tradition of innate spells,
+// the slots per day and the focus pool. Slots and the pool are stats so that they take a custom modifier.
 import { castersOf, perDay } from '../../casting/casters.js'
+import { focusOf, POOL_MAX } from '../../casting/focus.js'
+import { INNATE_ATTRIBUTE, innateRank, isInnate } from '../../casting/innate.js'
+import { innateOf } from '../facts.js'
+import { applies } from '../actor.js'
 
 export default function spellcasting({ build, actor, level, attribute, proficiency }) {
   const { rank } = actor.data.system.proficiencies.spellcasting
   const from = actor.rankFrom['system.proficiencies.spellcasting.rank']
-  return castersOf(build, level).flatMap((caster) => {
-    const own = [attribute(caster.ability), ...proficiency(rank, from)]
-    const shared = [`${caster.ability}-based`, 'all']
+  /** The DC and attack of whatever casts with one tradition, attribute and rank. */
+  const casting = ({ key, name, tradition, ability, rank, from }) => {
+    const own = [attribute(ability), ...proficiency(rank, from)]
+    const shared = [`${ability}-based`, 'all']
+    const of = (kind) => (tradition ? [`${tradition}-${kind}`] : [])
+    return [
+      { key: `spell-dc:${key}`, label: `${name} spell DC`, rank, attribute: ability, selectors: ['spell-dc', ...of('spell-dc'), ...shared], base: [{ label: 'Base', value: 10, type: 'base' }, ...own] },
+      { key: `spell-attack:${key}`, label: `${name} spell attack`, rank, attribute: ability, selectors: ['spell-attack', 'spell-attack-roll', ...of('spell-attack'), 'attack-roll', ...shared], base: own },
+    ]
+  }
+  return [...casters(), ...focus(), ...innate()]
+
+  function focus() {
+    const { spells, sources } = focusOf(actor, build.inPlay(level))
+    const points = spells.filter((s) => !s.cantrip)
+    const extra = actor.data.system.resources.focus.max
+    const held = points.length + extra
+    return [
+      ...Object.entries(sources).flatMap(([as, s]) => casting({ key: `focus:${as}`, name: `${s.name} focus`, tradition: s.tradition, ability: s.attribute, rank: s.rank, from: s.rankFrom })),
+      held > 0 && {
+        key: 'focus-pool', label: 'Focus pool', selectors: [], min: 0,
+        base: [
+          ...points.map((s) => ({ label: s.name, value: 1, type: 'untyped' })),
+          extra && { label: 'Added by features', value: extra, type: 'untyped' },
+          held > POOL_MAX && { label: `No more than ${POOL_MAX}`, value: POOL_MAX - held, type: 'untyped' },
+        ],
+      },
+    ]
+  }
+
+  function innate() {
+    const rows = innateOf(actor, actor.facts.filter((f) => f.kind === 'innate' && applies(actor, f, []) === true)).filter(isInnate)
+    return [...new Set(rows.map((r) => r.tradition).filter(Boolean))].flatMap((tradition) => casting({
+      key: `innate:${tradition}`, name: `Innate ${tradition}`, tradition, ability: INNATE_ATTRIBUTE, rank: innateRank(actor), from: rank >= 1 ? from : 'innate spells',
+    }))
+  }
+
+  function casters() { return castersOf(build, level).flatMap((caster) => {
     const day = perDay(caster, level)
-    const of = (roll) => (caster.tradition ? [`${caster.tradition}-${roll}`] : [])
     // A rank the table doesn't give can still be given by a custom modifier.
     const prefix = `spell-slots:${caster.key}:`
     const ranks = [...new Set([...Object.keys(day.slots), ...build.character.modifiers.filter((m) => m.stat.startsWith(prefix)).map((m) => m.stat.slice(prefix.length))].map(Number))].sort((a, b) => a - b)
     return [
-      { key: `spell-dc:${caster.key}`, label: `${caster.name} spell DC`, rank, attribute: caster.ability, selectors: ['spell-dc', ...of('spell-dc'), ...shared], base: [{ label: 'Base', value: 10, type: 'base' }, ...own] },
-      { key: `spell-attack:${caster.key}`, label: `${caster.name} spell attack`, rank, attribute: caster.ability, selectors: ['spell-attack', 'spell-attack-roll', ...of('spell-attack'), 'attack-roll', ...shared], base: own },
+      ...casting({ key: caster.key, name: caster.name, tradition: caster.tradition, ability: caster.ability, rank, from }),
       ...ranks.map((r) => ({
         key: `${prefix}${r}`, label: `${caster.name} rank ${r} slots`, selectors: [], min: 0,
         base: [
@@ -23,5 +61,5 @@ export default function spellcasting({ build, actor, level, attribute, proficien
         ],
       })),
     ]
-  })
+  }) }
 }

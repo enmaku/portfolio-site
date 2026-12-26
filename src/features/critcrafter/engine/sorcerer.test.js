@@ -181,3 +181,15 @@ test('spell DC and attack are Charisma stats of the source', async () => {
   const cha = s.view.sheet.attributes.cha.modifier
   assert.deepEqual([value(s, `spell-dc:${KEY}`), value(s, `spell-attack:${KEY}`)], [10 + cha + 4 + 7, cha + 4 + 7])
 })
+
+test('an adapted cantrip is in the repertoire, in the place of one the player drops', async () => {
+  const s = await sorcerer(2)
+  s.apply({ type: 'choose', slot: 'class-2', value: 'feat:adapted-cantrip' })
+  choose(s, { 'class-2#adaptedCantripTradition': 'divine' })
+  const step = s.view.plan.find((x) => x.id.startsWith('class-2#') && x.id !== 'class-2#adaptedCantripTradition')
+  const pick = s.view.choice(step.id).options.find((o) => !source(s).cantrips.some((c) => c.id.endsWith(o.id.split(':').pop())))
+  choose(s, { [step.id]: pick.id })
+  const got = source(s).cantrips.find((c) => c.id === `spell:${pick.id.split(':').pop()}`)
+  assert.equal(got?.from, 'granted')
+  assert.ok(!source(s).issues.some((i) => i.includes('list')), source(s).issues.join())
+})
