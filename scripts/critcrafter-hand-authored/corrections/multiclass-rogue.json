@@ -1,0 +1,189 @@
+[
+  {
+    "id": "feat:rogue-dedication",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Pathfinder Player Core, Rogue Dedication: \"trained in Stealth or Thievery plus one skill of your choice; if you are already trained in both Stealth and Thievery, you become trained in an additional skill of your choice\"",
+    "reason": "Foundry offers only Stealth or Thievery, not the other skill or the one that replaces it.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.Skill.Stealth",
+                "value": "system.skills.stealth.rank"
+              },
+              {
+                "label": "PF2E.Skill.Thievery",
+                "value": "system.skills.thievery.rank"
+              }
+            ],
+            "flag": "rogueDedication",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Rogue.TrainSkill.Prompt"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "{item|flags.system.rulesSelections.rogueDedication}",
+            "value": 1
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "classFeature:surprise-attack"
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:trait:skill",
+                {
+                  "lte": [
+                    "item:level",
+                    "self:level"
+                  ]
+                }
+              ],
+              "itemType": "feat"
+            },
+            "flag": "skillFeat",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Prompt.SkillFeat"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "{item|flags.system.rulesSelections.skillFeat}"
+          }
+        ],
+        "to": [
+          {
+            "adjustName": false,
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "flag": "replacementSkill",
+            "key": "ChoiceSet",
+            "predicate": [
+              {
+                "and": [
+                  {
+                    "gte": [
+                      "skill:stealth:rank",
+                      1
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "skill:thievery:rank",
+                      1
+                    ]
+                  }
+                ]
+              }
+            ],
+            "prompt": "PF2E.SpecificRule.Prompt.Skill"
+          },
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.Skill.Stealth",
+                "value": "system.skills.stealth.rank"
+              },
+              {
+                "label": "PF2E.Skill.Thievery",
+                "value": "system.skills.thievery.rank"
+              }
+            ],
+            "flag": "skill",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Rogue.TrainSkill.Prompt",
+            "predicate": [
+              {
+                "not": {
+                  "and": [
+                    {
+                      "gte": [
+                        "skill:stealth:rank",
+                        1
+                      ]
+                    },
+                    {
+                      "gte": [
+                        "skill:thievery:rank",
+                        1
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "{item|flags.system.rulesSelections.skill}",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.replacementSkill}.rank",
+            "value": 1
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "flag": "otherSkill",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.otherSkill}.rank",
+            "value": 1
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "classFeature:surprise-attack"
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:trait:skill",
+                {
+                  "lte": [
+                    "item:level",
+                    "self:level"
+                  ]
+                }
+              ],
+              "itemType": "feat"
+            },
+            "flag": "skillFeat",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Prompt.SkillFeat"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "{item|flags.system.rulesSelections.skillFeat}"
+          }
+        ]
+      }
+    ]
+  }
+]
