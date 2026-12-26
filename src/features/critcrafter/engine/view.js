@@ -12,6 +12,7 @@ import { answerOf, withSlot, splitChoice } from './character.js'
 import { handsInUse, MAX_HANDS } from './gear/inventory.js'
 import { weigh, coinTenths } from './gear/bulk.js'
 import { planOf } from './plan.js'
+import { castingOf } from './casting/view.js'
 import { poolOf, hpUnder } from './table.js'
 import { predicatesOf } from './prerequisites/check.js'
 import { optionOf } from './rulebook.js'
@@ -55,6 +56,9 @@ export class View {
     return [...this.plan.map((s) => s.id).concat(Object.keys(c.slots)).filter((id, i, all) => c.slots[id] && all.indexOf(id) === i).flatMap((slot) => book.missingIn(c.slots[slot].value).map((x) => ({ ...x, slot }))),
       ...book.missingIn([c.spellcasting, c.inventory, c.pets])]
   }
+
+  /** The spellcasting sources: see casting/view.js. */
+  get casting() { return castingOf(this) }
 
   /** { current, max, temp } HP in play, of the character, or of the pet `who` under its `max`. */
   hp({ who, max } = {}) { return hpUnder(poolOf(this.character.table, who), max ?? this.sheet.stats.hp.value) }

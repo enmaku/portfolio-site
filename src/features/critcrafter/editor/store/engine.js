@@ -6,7 +6,6 @@ import { view } from './session.js'
 import { rowBuilder, target, line, situational } from './rows.js'
 import { withGear } from './toy/gearLines.js'
 import { strikes } from './strikes.js'
-import { spellRows } from './toy/spellRows.js'
 import { petRows } from './toy/pets.js'
 import { resolveActive } from '../conditions/conditions.js'
 import { abpAt } from '../gear/gearData.js'
@@ -25,6 +24,10 @@ function targetOf({ key, attribute }) {
   if (group === 'speed') return target('speed', null)
   if (key === 'ac') return target('ac', 'dex')
   if (group === 'class-dc') return target('dc', attribute, 'classdc')
+  if (group === 'spell-dc') return target('dc', attribute, 'spell')
+  if (group === 'spell-attack') return target('check', attribute, 'spell', 'attack')
+  // Not a number conditions act on.
+  if (group === 'spell-slots') return target('slots', null)
   if (group === 'save') return target('check', attribute, 'save', id)
   if (group === 'skill') return target('check', attribute, 'skill', id)
   return target('check', attribute, key)
@@ -54,7 +57,6 @@ export const engine = computed(() => {
       ...(s.rank === undefined ? {} : { rank: s.rank * 2 }), abil: s.attribute ? capital(s.attribute) : null, from: s.from || null,
     }, targetOf(s))
   }
-  spellRows({ add, mods, L })
   const weapons = strikes({ add, byKey, sheet, abp, active: activeBy.self })
   const pets = petRows({ add, byKey, mods, L })
 

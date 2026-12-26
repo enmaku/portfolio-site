@@ -8,5 +8,12 @@
       "table:prerequisites-player-core-2",
       "table:prerequisites-rage-of-elements"
     ]
+  },
+  {
+    "as": "modelled",
+    "reason": "A spellcasting table: the engine reads it for slots, cantrips and book picks.",
+    "ids": [
+      "table:spellcasting-wizard"
+    ]
   }
 ]
