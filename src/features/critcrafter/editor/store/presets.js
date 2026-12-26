@@ -8,6 +8,7 @@ import { setMarks, marksNow, restoreMarks } from './toy/importMarks.js'
 import { starterInventory } from '../gear/gear.js'
 import { openSpells, spellsNow, restoreSpells } from '../spells/spells.js'
 import { rules } from '../rules/rules.js'
+import { affects } from '../release/summary.js'
 
 /**
  * Open a character with an empty undo stack. Needs the rules (rules.ready).
@@ -24,7 +25,7 @@ export function openPreset(preset, name = null, { reviewing = false } = {}) {
 }
 
 /**
- * Open a saved character. Throws the engine's DocumentError when it can't be.
+ * Open a saved character. Throws the engine's DocumentError when it can't be. Returns whether it was saved on older rules.
  * Table state is the engine's, kept as `play`. The toy parts (runes, pets, spells, conditions) aren't in the document either: until their
  * tickets move them into it, or into `play`, they are kept as `toy` beside it, so that a character reopens as it was left.
  */
@@ -34,7 +35,9 @@ export function openSaved({ document, table }) {
   if (toy) { toyRestore(toy.state); restoreSpells(toy.spells); restoreMarks(toy.marks); state.variantsFromImport = toy.variantsFromImport }
   // The document's items are the engine's. A row kept here by uid only adds the toy parts, so without any, no row may be left over.
   else Object.assign(state, { gear: [], money: { ...document.choices.inventory?.money } })
-  openCharacter(rules.bundle.value, { document, table: table?.play })
+  const { upgrade } = openCharacter(rules.bundle.value, { document, table: table?.play })
+  state.upgrade = affects(upgrade) ? upgrade : null
+  return !!upgrade
 }
 /** What to store for the open character: { document, table }. `as`: { id, name, now }, see the engine's session.write. */
 export const writeSaved = (as) => ({ document: writeDocument(as), table: tableNow() })
@@ -42,11 +45,12 @@ export const writeSaved = (as) => ({ document: writeDocument(as), table: tableNo
 export const tableNow = () => ({ play: tableState(), toy: { state: toySnapshot(), spells: spellsNow(), marks: marksNow(), variantsFromImport: [...state.variantsFromImport] } })
 
 /** The open character with its undo history, to put away while another is on screen. */
-export const keepOpen = () => ({ session: keepSession(), toy: toySnapshot(), spells: spellsNow(), marks: marksNow(), variantsFromImport: [...state.variantsFromImport] })
+export const keepOpen = () => ({ session: keepSession(), toy: toySnapshot(), spells: spellsNow(), marks: marksNow(), variantsFromImport: [...state.variantsFromImport], upgrade: state.upgrade })
 /** Put a character from keepOpen back on screen. */
 export function reopenKept(kept) {
   toyParts('new')
   toyRestore(kept.toy); restoreSpells(kept.spells); restoreMarks(kept.marks); state.variantsFromImport = kept.variantsFromImport
+  state.upgrade = kept.upgrade
   resumeSession(kept.session)
 }
 
@@ -56,7 +60,7 @@ function toyParts(preset) {
   Object.assign(state, {
     gear: inventory.items, money: inventory.money, abp: false, pets: petPreset(preset), ch: { details: {} },
     variantsFromImport: imported ? ['freeArchetype', 'ancestryParagon'] : [], conds: { self: [], companion: [], eidolon: [], familiar: [] },
-    picking: null, petChoice: null, inspect: null, reading: null, offer: null,
+    upgrade: null, picking: null, petChoice: null, inspect: null, reading: null, offer: null,
   })
   Object.assign(lv, { broke: null, fresh: null })
   openSpells(preset)

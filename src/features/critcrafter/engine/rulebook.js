@@ -27,6 +27,8 @@ class Rulebook {
     }
     for (const list of this.lists.values()) list.sort((a, b) => a.name.localeCompare(b.name))
     this.options = new WeakMap()
+    /** Ids this release renamed, old to new. */
+    this.moved = new Map((bundle.aliases || []).filter((a) => a.kind === 'id' && a.to.length === 1).map((a) => [a.from, a.to[0]]))
     /** Prerequisites written by hand, by their published text in lower case. */
     this.prerequisites = new Map(this.list('table').filter((t) => t.id.startsWith('table:prerequisites')).flatMap((t) => t.rows.map((r) => [r.text.toLowerCase(), r.predicate])))
     this.featSlots = this.list('table').filter((t) => t.id.startsWith('table:feat-slots-')).flatMap((t) => t.rows)

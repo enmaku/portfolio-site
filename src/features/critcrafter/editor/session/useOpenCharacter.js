@@ -12,6 +12,7 @@ import { acct } from '../account/account.js'
 import { LIBRARY_PATH, editPath, viewPath } from '../library/paths.js'
 import { imp, applyReport, finishSave } from '../importing/imp.js'
 import { rules } from '../rules/rules.js'
+import { checkRelease, lockFor, isNewer } from '../release/release.js'
 import { view as link, ro, isOwn, problem, setLink, editOwn } from '../viewerLink/view.js'
 
 export function useOpenCharacter() {
@@ -33,6 +34,8 @@ export function useOpenCharacter() {
   }
   onBeforeRouteUpdate(leaving)
   onBeforeRouteLeave(leaving)
+  nav.checkRelease = () => { checkRelease() }
+  nav.newerRules = (document) => isNewer(document?.rules?.bundle)
   nav.keep = () => keepOpen()
   nav.resume = (memo) => reopenKept(memo)
 
@@ -94,10 +97,19 @@ export function useOpenCharacter() {
         const found = await read(e.id)
         if (mine !== turn) return // another character was opened meanwhile
         if (!found && !e.file) throw Object.assign(new Error('gone'), { reason: 'gone' })
+        const document = e.file || found.document
+        const lock = await lockFor(document.rules?.bundle)
+        if (mine !== turn) return
+        if (lock) lib.locks[id] = lock
+        else delete lib.locks[id]
+        if (lock === 'reload') { lib.dirty = false; return }
         // `file`: an opened CritCrafter file not yet saved, a new character or one replacing this one, whose table state stays.
-        quietly(() => { openSaved(e.file ? { document: e.file, table: found?.table } : found); loaded.value = true })
+        let upgraded = false
+        quietly(() => { upgraded = openSaved(e.file ? { document: e.file, table: found?.table } : found); loaded.value = true })
         hold(id)
-        if (e.file) { lib.dirty = true; if (!e.rep && lib.openId === id) finishSave() }
+        if (e.file && !lock) { lib.dirty = true; if (!e.rep && lib.openId === id) finishSave() }
+        // The upgrade is an unsaved change: Autosave stores it at once.
+        else if (upgraded) markChanged()
       } catch (error) {
         if (mine === turn) cantOpen(e, error)
         return
@@ -154,6 +166,7 @@ export function useOpenCharacter() {
 
   const isOpen = computed(() => !problem.value && !!lib.openId && !!current.value)
   const showEditor = computed(() => isOpen.value && loaded.value)
+  const mustReload = computed(() => isOpen.value && lib.locks[lib.openId] === 'reload')
   const waiting = computed(() => (isOpen.value && !loaded.value) || (!listed() && !!routeId.value && !lib.openId))
-  return { showEditor, waiting, loads }
+  return { showEditor, waiting, mustReload, loads }
 }

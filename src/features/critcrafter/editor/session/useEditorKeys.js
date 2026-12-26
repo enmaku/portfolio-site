@@ -7,7 +7,7 @@ import { lib, save } from '../library/library.js'
 import { ro, isOwn, problem, askCopy } from '../viewerLink/view.js'
 
 function saveOrCopy() {
-  if (!ro.value) { if (lib.openId) save() } else if (!problem.value && !isOwn.value) askCopy()
+  if (!ro.value) { if (lib.openId) save() } else if (lib.openId === 'shared' && !problem.value && !isOwn.value) askCopy()
 }
 function handleKey(e, onScreen) {
   const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable
