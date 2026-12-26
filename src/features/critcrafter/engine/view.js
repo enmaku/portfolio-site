@@ -9,15 +9,37 @@ import { statsOf, gearAt } from './numbers/stats/index.js'
 import { factsOf } from './numbers/facts.js'
 import { strikesOf } from './numbers/stats/strikes.js'
 import { answerOf, withSlot, splitChoice } from './character.js'
-import { handsInUse, MAX_HANDS } from './gear/inventory.js'
+import { handsInUse, MAX_HANDS, wornArmor } from './gear/inventory.js'
+import { activeRunes, runeLines, runesOn, shieldNumbers } from './gear/runes.js'
+import { runeTargets, transferPlan } from './gear/transfer.js'
+import { runeChoices } from './gear/etching.js'
+import { itemValue } from './gear/value.js'
+import { runeContext } from './numbers/stats/index.js'
 import { weigh, coinTenths } from './gear/bulk.js'
 import { planOf } from './plan.js'
 import { castingOf } from './casting/view.js'
 import { poolOf, hpUnder } from './table.js'
 import { predicatesOf } from './prerequisites/check.js'
 import { optionOf } from './rulebook.js'
+import { deityOf } from './deities.js'
 
 const names = (p, option) => p === option || !!(p.or || p.and)?.some((x) => names(x, option))
+
+/** Energy-resistant runes on the worn armor: of one type only the highest resistance counts. */
+function withRuneResistances(facts, gear) {
+  const runes = activeRunes(wornArmor(gear)?.etched).filter((r) => r.resist)
+  if (!runes.length) return facts
+  let resistances = facts.defences.resistances
+  for (const r of runes) {
+    const type = r.ref.selections?.damageType
+    if (!type) continue
+    const label = type[0].toUpperCase() + type.slice(1)
+    const same = resistances.find((x) => x.label === label)
+    if (same && same.value >= r.resist) continue
+    resistances = [...resistances.filter((x) => x !== same), { label, value: r.resist, from: `${r.name} rune` }]
+  }
+  return { ...facts, defences: { ...facts.defences, resistances } }
+}
 
 export class View {
   #sheet; #plan; #build
@@ -26,6 +48,12 @@ export class View {
   /** @internal The actions read it; the interface and tests use the getters below. */
   get build() { return (this.#build ??= new Build(this.character, this.book)) }
   get level() { return this.character.level }
+
+  /** The deity and what it grants: the table's row with `id`, `name` and `from` ('class', or 'details' when the class asks for none). */
+  get deity() {
+    const found = deityOf(this.build, this.level)
+    return found && { ...found.entry.system.deity, id: found.entry.id, name: found.entry.name, from: found.from }
+  }
 
   /** Every number and fact of the character at its level. */
   get sheet() {
@@ -39,7 +67,7 @@ export class View {
       level, name: character.name,
       attributes: Object.fromEntries(Object.entries(actor.attributes).map(([k, a]) => [k, { label: a.label, modifier: a.modifier, partial: a.partial, from: a.from }])),
       keyAttribute: actor.data.system.keyAttribute || null,
-      stats, strikes: strikesOf(gearAt(build, actor), stats), ...factsOf(actor),
+      stats, strikes: strikesOf(gearAt(build, actor), stats), ...withRuneResistances(factsOf(actor), gearAt(build, actor)),
       size: actor.size || null, traits: [...actor.traits].sort(), languages: knownLanguages(build, level),
       proficiencies: { attacks: ranks(proficiencies.attacks, ATTACKS), defenses: ranks(proficiencies.defenses, DEFENSES), spellcasting: proficiencies.spellcasting.rank },
       entries: build.inPlay(level).map((e) => ({ entry: altered(actor, this.book, e.entry), level: e.level, slot: e.home, from: e.parent?.entry.name || null, choices: Object.values(e.labels) })),
@@ -74,13 +102,31 @@ export class View {
   get gear() { return this.build.gear }
   get hands() { return { used: handsInUse(this.gear), max: MAX_HANDS } }
 
+  /** The runes on an item and what they do there (gear/runes.js), or null for one that takes none. */
+  runesOn(uid) { return this.#onItem(uid, (g, ctx) => runesOn(g, this.book, ctx)) }
+  /** The price lines of an item's runes (gear/runes.js). */
+  runeLines(uid) { return this.#onItem(uid, (g, ctx) => runeLines(g, this.book, ctx)) || [] }
+  /** What could be etched into one place of an item, with why not: see gear/etching.js. */
+  runeChoices(uid, slot, index, free) { return runeChoices(this, uid, slot, index, free) }
+  /** Where a rune of an item can move, and what a transferRune action would do: see gear/transfer.js. */
+  runeTargets(uid, slot, index, options) { return runeTargets(this, uid, slot, index, options) }
+  transferPlan(action) { return transferPlan(this, action) }
+  /** One of an item with its runes and material: { cp, level, lines } (gear/value.js). */
+  valueOf(uid) { return this.#onItem(uid, (g) => g.entry && itemValue(g.entry, { material: g.material, runes: this.runeLines(uid) })) }
+  /** A shield's { hardness, maxHp, bt } with its reinforcing rune. */
+  shield(uid) { return this.#onItem(uid, (g) => g.kind === 'shield' && shieldNumbers(g.entry, runesOn(g, this.book, { abp: false, level: this.level }).reinforcing)) }
+  #onItem(uid, read) {
+    const g = this.gear.find((x) => x.uid === uid)
+    return g ? read(g, runeContext(this.build, this.level)) || null : null
+  }
+
   /**
    * What the items weigh, in Bulk: { tracked, total, coins, limit, max, encumbered, overMax, of: { uid: Bulk, contents included },
    * containers: { uid: { capacity, load, ignored, extradimensional } } }. With No bulk tracking nothing is ever too much.
    */
   get bulk() {
     const { stats } = this.sheet
-    const { of, containers } = weigh(this.gear)
+    const { of, containers } = weigh(gearAt(this.build, this.build.at(this.level)).filter((g) => !g.granted))
     const [total, limit, max] = ['bulk', 'bulk-encumbered', 'bulk-max'].map((k) => stats[k]?.value ?? 0)
     const tracked = !!stats.bulk
     const { variants, inventory } = this.character

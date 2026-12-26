@@ -27,7 +27,7 @@ const rows = computed(() => {
     if (!showHigh.value && e.status === 'high') return false
     // Site standard: ineligible entries stay hidden until asked for. The current pick is always listed, even when flagged.
     if (!showBad.value && !['ok', 'unchecked', 'high'].includes(e.status) && e.name !== initial) return false
-    if (isFeat.value && !showHigh.value && e.lvl > sl.value.level) return false
+    if (isFeat.value && !showHigh.value && e.lvl > (sl.value.maxLevel ?? sl.value.level)) return false
     if (needle && !(e.name.toLowerCase().includes(needle) || e.traits.some((x) => x.toLowerCase() === needle) || e.text().toLowerCase().includes(needle))) return false
     return true
   })

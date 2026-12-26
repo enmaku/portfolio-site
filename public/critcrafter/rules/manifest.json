@@ -1,8 +1,8 @@
 {
   "format": "critcrafter-rules-bundle",
   "schemaVersion": 1,
-  "bundle": "5-035dba386e66",
-  "version": 5,
+  "bundle": "9-30b68fabb782",
+  "version": 9,
   "foundry": {
     "repo": "foundryvtt/pf2e",
     "sha": "909e0d084efa09a58c66da24c75f85d2fcc7ced1"
@@ -41,12 +41,12 @@
       "sha256": "ae73ab3c309abfff2fca7b2998a58f7b97e647d53b497750f507246de2653f84"
     },
     {
-      "path": "ogl/classFeature.14ce1dfefea0f461.json",
+      "path": "ogl/classFeature.c8a05972dcaf1259.json",
       "license": "OGL",
       "category": "classFeature",
       "entries": 53,
-      "bytes": 163777,
-      "sha256": "14ce1dfefea0f46119f4f713f35b7f8dada3134f89874c58ed2ea75320ec0a99"
+      "bytes": 164736,
+      "sha256": "c8a05972dcaf1259170057e65dae0e98f2f632b8cc21b4263fc8d2f748e0f262"
     },
     {
       "path": "ogl/equipment.f01c47a865ba4dbb.json",
@@ -121,28 +121,28 @@
       "sha256": "e8be9910c84741c50e9eca9afc800a6a8b371094ff1a40390ae2bbd6edab4d07"
     },
     {
-      "path": "orc/background.a6b109bd0f82175c.json",
+      "path": "orc/background.6f64986cfc6baa9f.json",
       "license": "ORC",
       "category": "background",
       "entries": 63,
-      "bytes": 75066,
-      "sha256": "a6b109bd0f82175ce91c5a46d6ab038121dc2a5bd6d5b3659c7e84d1397a75b0"
+      "bytes": 85549,
+      "sha256": "6f64986cfc6baa9fc80ae757ab3b7409638ac7274becb2c780ed7e6a00b0da76"
     },
     {
-      "path": "orc/class.bb190d6feb55f849.json",
+      "path": "orc/class.3c3d0ead6d99c7ce.json",
       "license": "ORC",
       "category": "class",
       "entries": 28,
-      "bytes": 91568,
-      "sha256": "bb190d6feb55f84926e014a2d34ea527a558fa9283eb7d4e76cd9e0536a7dc41"
+      "bytes": 92049,
+      "sha256": "3c3d0ead6d99c7ce97be44756eec6f1bdfc2308948bfcc7c002e3bee62bc5250"
     },
     {
-      "path": "orc/classFeature.c8f978abde83503c.json",
+      "path": "orc/classFeature.b8906dfa6400def1.json",
       "license": "ORC",
       "category": "classFeature",
       "entries": 728,
-      "bytes": 1434834,
-      "sha256": "c8f978abde83503c385007d8963fbb1177826f04c5134e7bf4579ca251316f5f"
+      "bytes": 1435943,
+      "sha256": "b8906dfa6400def1fbdbc957f7534070d677859d16e6c50aac13211c81c01b92"
     },
     {
       "path": "orc/condition.a5246911b9c2b38f.json",
@@ -177,36 +177,36 @@
       "sha256": "f201f47677282d3ab324d6e9e13daaecc32780301b4a5d969c2c45d10675a02e"
     },
     {
-      "path": "orc/feat.28ab9110252a5873.json",
+      "path": "orc/feat.1267f0b355c1765e.json",
       "license": "ORC",
       "category": "feat",
       "entries": 3301,
-      "bytes": 3777302,
-      "sha256": "28ab9110252a5873acb0b556528b7be6216031de26755188d1ffb5eb79ecc70c"
+      "bytes": 3785973,
+      "sha256": "1267f0b355c1765ef21ea66ba416bf050eba3ec2b7b2fa14e82bd60ed0f8c568"
     },
     {
-      "path": "orc/heritage.ec2ab4e1f0ffe57d.json",
+      "path": "orc/heritage.8f00990452741a8b.json",
       "license": "ORC",
       "category": "heritage",
       "entries": 246,
-      "bytes": 257492,
-      "sha256": "ec2ab4e1f0ffe57d6e32739a0f7bc843c23e688645e7ba479cfb690a039e12e4"
+      "bytes": 259176,
+      "sha256": "8f00990452741a8b6c6f719ead224eb384c4af93339782594575480824b0b34f"
     },
     {
-      "path": "orc/spell.bf20dd31255ce768.json",
+      "path": "orc/spell.1b0bcccca05d0adc.json",
       "license": "ORC",
       "category": "spell",
-      "entries": 944,
-      "bytes": 1474246,
-      "sha256": "bf20dd31255ce7688c46c0619c6697831609bf8bc6d0654fc1887a06feacba5d"
+      "entries": 946,
+      "bytes": 1477004,
+      "sha256": "1b0bcccca05d0adcc6b483982a9a28fce1216f36f39779439d607bd36c8ad811"
     },
     {
-      "path": "orc/table.1816674e8f1ab646.json",
+      "path": "orc/table.b178ad1b6f3563b6.json",
       "license": "ORC",
       "category": "table",
-      "entries": 4,
-      "bytes": 6155,
-      "sha256": "1816674e8f1ab6463fbcfa045c96cc5d4c62c21149adc81757a108a083287da6"
+      "entries": 8,
+      "bytes": 18779,
+      "sha256": "b178ad1b6f3563b6b662e6a3f7fccccfb48f513c6cefeec1111b408c8e08e0ca"
     }
   ]
 }

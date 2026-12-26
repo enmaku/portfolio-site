@@ -4,7 +4,7 @@
   "schemaVersion": 1,
   "id": "0c3f9a71-3b84-4c0e-b1f5-0e8a7c3d2b44",
   "rules": {
-    "bundle": "2-e4328d1dc19a"
+    "bundle": "4-99954cd93ec9"
   },
   "meta": {
     "name": "Brakka",
@@ -196,8 +196,8 @@
         "level": 4,
         "kind": "feat",
         "value": {
-          "id": "feat:blessed-one-dedication",
-          "name": "Blessed One Dedication"
+          "id": "feat:doctors-visitation",
+          "name": "Doctor's Visitation"
         },
         "category": "archetype"
       },
@@ -206,8 +206,8 @@
         "level": 4,
         "kind": "feat",
         "value": {
-          "id": "feat:archer-dedication",
-          "name": "Archer Dedication"
+          "id": "feat:powerful-shove",
+          "name": "Powerful Shove"
         },
         "category": "class"
       },
@@ -295,8 +295,8 @@
       "name": "critcrafter-engine",
       "version": "0.1.0"
     },
-    "bundle": "2-e4328d1dc19a",
-    "choicesHash": "sha256:ca626439b4be985a27fe1e794f032d325a95771305a60850cfe055c1abdd9864",
+    "bundle": "4-99954cd93ec9",
+    "choicesHash": "sha256:9b0c47b38b614e85ccdcde5490c37919e51786cf937381faf5527e9a9143a31b",
     "sheet": {
       "level": 5,
       "ancestry": "Human",
