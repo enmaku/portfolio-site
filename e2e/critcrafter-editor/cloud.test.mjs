@@ -57,7 +57,8 @@ async function pickClass(p, name) {
   await button(p, /^Class/).click()
   await p.getByRole('dialog').getByRole('option', { name: new RegExp(`^${name}`) }).first().click()
   await p.getByRole('dialog').getByRole('button', { name: 'Accept' }).click()
-  await p.getByRole('dialog').waitFor({ state: 'detached' })
+  // The picker itself: a save the pick sets off may already have something to ask.
+  await p.getByRole('button', { name: 'Accept' }).waitFor({ state: 'detached' })
 }
 /** What the emulator holds under the account, read past the rules. */
 async function documents(path) {
@@ -134,4 +135,173 @@ test('a full account says so, and the character is still there to save', async (
   await page.getByRole('button', { name: /Save in this browser/ }).click()
   await page.waitForURL(ONE)
   await page.getByRole('button', { name: /^Save\. Autosave is on\. Saved in this browser/ }).waitFor()
+})
+
+/** A new character, saved to the cloud or in the browser, with a class picked. Resolves to its address. */
+async function make(p, name, where) {
+  await button(p, 'New character').click()
+  await sheet(p)
+  await p.keyboard.press('Control+s')
+  await p.getByRole('dialog').getByLabel('Name').fill(name)
+  await p.getByRole('button', { name: where }).click()
+  await p.waitForURL(ONE)
+  await p.getByRole('dialog').waitFor({ state: 'detached' })
+  await pickClass(p, 'Fighter')
+  return p.url()
+}
+const classes = async () => (await documents('characters')).map((d) => JSON.parse(d.fields.json.stringValue).choices.slots.find((s) => s.id === 'class')?.value.name)
+/** Wait for the cloud to hold characters of these classes: the button reads as saved while a save is still on its way. */
+async function holds(...expected) {
+  let got
+  for (const end = Date.now() + 30000; Date.now() < end; await new Promise((r) => setTimeout(r, 200))) {
+    got = (await classes()).sort()
+    if (got.join() === [...expected].sort().join()) return
+  }
+  assert.deepEqual(got, expected.sort())
+}
+const failed = (p, why) => p.getByRole('button', { name: new RegExp(`^Save\\. Couldn't save to the cloud\\. ${why}`) }).waitFor({ timeout: 60000 })
+/** How many characters are kept in this browser. */
+const inBrowser = (p) => p.evaluate(() => new Promise((resolve, reject) => {
+  const opening = indexedDB.open('critcrafter-characters', 1)
+  opening.onupgradeneeded = () => { for (const s of ['entries', 'documents', 'tables']) opening.result.createObjectStore(s) }
+  opening.onerror = () => reject(opening.error)
+  opening.onsuccess = () => { const r = opening.result.transaction('entries').objectStore('entries').count(); r.onsuccess = () => { opening.result.close(); resolve(r.result) } }
+}))
+
+test('a save with no connection turns the button red, offers the ways out, and goes through on reconnecting', async () => {
+  const page = await computer()
+  await signIn(page)
+  await make(page, 'Brakka', /Save to cloud/)
+  await settled(page)
+  await page.context().setOffline(true)
+  await pickClass(page, 'Wizard')
+  await failed(page, "You're offline")
+  await page.locator('.lp-savebtn--failed').waitFor()
+  await button(page, 'Save options').click()
+  await page.getByRole('menuitem', { name: 'Retry' }).waitFor()
+  await page.getByRole('menuitem', { name: 'Save a copy in this browser' }).waitFor()
+  await page.keyboard.press('Escape')
+  await holds('Fighter')
+  await page.context().setOffline(false)
+  await settled(page)
+  await holds('Wizard')
+})
+
+test('a cloud that stops answering is tried again, and a copy can be saved in this browser instead', async () => {
+  const page = await computer()
+  await signIn(page)
+  await make(page, 'Brakka', /Save to cloud/)
+  await settled(page)
+  const cloud = (url) => url.href.startsWith(FIRESTORE)
+  await page.route(cloud, (route) => route.abort())
+  await pickClass(page, 'Wizard')
+  await failed(page, "The cloud didn't answer")
+  await page.unroute(cloud)
+  await page.getByRole('button', { name: /^Save\. Autosave is on\. Saved to the cloud/ }).waitFor({ timeout: 60000 })
+  await holds('Wizard')
+
+  await page.route(cloud, (route) => route.abort())
+  await pickClass(page, 'Rogue')
+  await failed(page, "The cloud didn't answer")
+  await button(page, 'Save options').click()
+  await page.getByRole('menuitem', { name: 'Save a copy in this browser' }).click()
+  await page.getByRole('button', { name: /^Save\. Autosave is on\. Saved in this browser/ }).waitFor()
+  assert.equal(await inBrowser(page), 1)
+  await holds('Wizard')
+})
+
+test('a character changed on another computer asks before anything is replaced', async () => {
+  const first = await computer()
+  await signIn(first)
+  const address = await make(first, 'Brakka', /Save to cloud/)
+  await settled(first)
+  const second = await computer()
+  await signIn(second)
+  await row(second, 'Brakka').click()
+  await sheet(second)
+  await pickClass(second, 'Wizard')
+  await holds('Wizard')
+
+  await pickClass(first, 'Rogue')
+  const asked = first.getByRole('dialog', { name: 'Changed somewhere else' })
+  await asked.getByRole('button', { name: 'Cancel' }).click()
+  await asked.waitFor({ state: 'detached' })
+  await holds('Wizard')
+  await first.keyboard.press('Control+s')
+  await asked.getByRole('button', { name: 'Save as copy' }).click()
+  await first.waitForURL((url) => url.href !== address && ONE.test(url.pathname))
+  await settled(first)
+  await holds('Rogue', 'Wizard')
+
+  await pickClass(second, 'Cleric')
+  await holds('Cleric', 'Rogue')
+  await button(first, 'Library').click()
+  await first.locator('tr[data-row]', { hasText: /Brakka(?! \()/ }).click()
+  await sheet(first)
+  await pickClass(second, 'Bard')
+  await holds('Bard', 'Rogue')
+  await pickClass(first, 'Fighter')
+  await asked.getByRole('button', { name: 'Overwrite' }).click()
+  await settled(first)
+  await holds('Fighter', 'Rogue')
+})
+
+test('characters move to the cloud and back with their table state, stay listed signed out, and signing out asks about unsaved changes', async () => {
+  const page = await computer()
+  await make(page, 'Brakka', /Save in this browser/)
+  await damage(page, 4)
+  const was = await sheet(page)
+  await button(page, 'Library').click()
+  await make(page, 'Pip', /Save in this browser/)
+  await button(page, 'Library').click()
+  await signIn(page)
+  await button(page, 'Brakka: more actions').click()
+  await page.getByRole('menuitem', { name: 'Move to cloud' }).click()
+  await row(page, 'Brakka').getByText('Cloud').waitFor()
+  assert.deepEqual([(await documents('characters')).length, await inBrowser(page)], [1, 1])
+
+  await page.getByRole('checkbox', { name: 'Select all' }).click()
+  await button(page, 'Move to cloud').click()
+  await row(page, 'Pip').getByText('Cloud').waitFor()
+  assert.deepEqual([(await documents('characters')).length, await inBrowser(page)], [2, 0])
+  await row(page, 'Brakka').click()
+  assert.equal(await sheet(page), was)
+
+  // Signed out, from a cold start: both are listed from what was kept of them.
+  await button(page, 'Library').click()
+  await button(page, 'Account').click()
+  await page.getByText('Sign out').click()
+  await button(page, 'Sign in').waitFor()
+  await page.reload()
+  for (const name of ['Brakka', 'Pip']) await row(page, name).getByRole('button', { name: 'Sign in to open' }).waitFor()
+  await row(page, 'Brakka').getByText('Fighter 1').waitFor()
+
+  await signIn(page)
+  await page.getByRole('checkbox', { name: 'Select all' }).click()
+  await button(page, 'Move to this browser').click()
+  await row(page, 'Pip').getByText('This browser').waitFor()
+  await row(page, 'Brakka').getByText('This browser').waitFor()
+  assert.deepEqual([(await documents('characters')).length, await inBrowser(page)], [0, 2])
+  await row(page, 'Brakka').click()
+  assert.equal(await sheet(page), was)
+
+  // A change that isn't in the cloud, in a tab that isn't on screen.
+  await button(page, 'Library').click()
+  await button(page, 'Brakka: more actions').click()
+  await page.getByRole('menuitem', { name: 'Move to cloud' }).click()
+  await row(page, 'Brakka').getByText('Cloud').waitFor()
+  await row(page, 'Brakka').click()
+  await sheet(page)
+  await button(page, 'Save options').click()
+  await page.getByRole('menuitemcheckbox', { name: 'Autosave' }).click()
+  await page.keyboard.press('Escape')
+  await pickClass(page, 'Wizard')
+  await button(page, 'Library').click()
+  await button(page, 'Account').click()
+  await page.getByText('Sign out').click()
+  const asked = page.getByRole('dialog', { name: 'Sign out' })
+  await asked.getByText('Save “Brakka” before signing out?').waitFor()
+  await asked.getByRole('button', { name: 'Save and sign out' }).click()
+  await button(page, 'Sign in').waitFor()
+  await holds('Wizard')
 })

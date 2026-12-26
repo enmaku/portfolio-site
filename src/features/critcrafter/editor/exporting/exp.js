@@ -85,7 +85,7 @@ export function renewLink(id) {
 }
 // A browser character has no link until it moves; the dialog shows it afterwards.
 export function moveForLink(id) {
-  const go = () => { move(id, 'cloud'); exp.link = id }
+  const go = async () => { if (await move(id, 'cloud')) exp.link = id }
   exp.link = null
   if (nav.cloudGate(go, 'Sign in to share a viewer link.')) go()
 }

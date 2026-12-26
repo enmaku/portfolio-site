@@ -2,19 +2,19 @@
 // #695: the library's dialogs: first save (where does it go), unsaved changes on leaving,
 // the Overwrite / Save as copy / Cancel conflict (#694 item 7), delete (final), move to folder.
 import { ref, computed, watch } from 'vue'
-import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, unfinished, importing, entryOf, isDraft } from './library.js'
+import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, sameFolder, unfinished, importing, entryOf, isDraft } from './library.js'
 import { charName } from '../plan/details.js'
 const kind = computed(() => lib.dlg?.kind)
 const target = computed(() => entryOf(lib.dlg?.ids?.[0] ?? lib.dlg?.id) || current.value)
 // The dialog is about one row, or about the ticked ones.
 const ids = () => lib.dlg.ids || lib.dlg.id || lib.openId
 const many = computed(() => (lib.dlg?.ids?.length > 1 ? lib.dlg.ids.length : 0))
-const inFolder = (f) => (many.value ? lib.dlg.ids.every((id) => (entryOf(id)?.folder || '') === f) : (target.value?.folder || '') === f)
+const inFolder = (f) => (many.value ? lib.dlg.ids.every((id) => sameFolder(entryOf(id)?.folder || '', f)) : sameFolder(target.value?.folder || '', f))
 const close = () => { lib.dlg = null }
 const name = ref(''); const newFolder = ref('')
 watch(kind, (k) => { if (k === 'firstSave') name.value = charName() === 'Unnamed character' ? '' : charName(); newFolder.value = k === 'folderName' ? (lib.dlg.old || '') : '' })
 const folderErr = computed(() => (folderTaken(newFolder.value.trim(), lib.dlg?.old) ? 'There is already a folder with this name' : ''))
-const folderCount = computed(() => lib.chars.filter((c) => c.folder === lib.dlg?.name).length)
+const folderCount = computed(() => lib.chars.filter((c) => sameFolder(c.folder, lib.dlg?.name || '')).length)
 function submitFolder() { if (!newFolder.value.trim() || folderErr.value) return; if (lib.dlg.old) renameFolder(lib.dlg.old, newFolder.value); else createFolder(newFolder.value) }
 async function leave(saveFirst) {
   const then = lib.dlg.then

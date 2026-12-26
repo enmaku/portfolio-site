@@ -42,7 +42,7 @@ mock.module('firebase/auth', {
 // The cloud itself is tested with the security rules (firestore.rules.test.mjs).
 mock.module('../storage/cloudStore.js', { namedExports: { CAP: 100, cloudStore: () => ({ list: async () => [] }) } })
 
-const { acct, startAccount, signInGoogle, signInEmail, signUp, sendReset, sendLink, verified, signOut, askSignIn, closeSurface } = await import('./account.js')
+const { acct, startAccount, signInGoogle, signInEmail, signUp, sendReset, sendLink, verified, signOut, askSignOut, askSignIn, closeSurface, startSaveRetry } = await import('./account.js')
 const { lib, nav, addEntry } = await import('../library/library.js')
 
 let stop = () => {}
@@ -167,4 +167,29 @@ test('an action asked for before the session is known waits for it', async () =>
   await new Promise((r) => setTimeout(r))
   assert.equal(runs(), 1)
   assert.equal(acct.open, false)
+})
+
+test('the browser\'s connection is followed', (t) => {
+  const listeners = {}
+  const nav0 = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  const connection = { onLine: false }
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: connection })
+  globalThis.window = { addEventListener: (e, f) => { listeners[e] = f }, removeEventListener: (e) => { delete listeners[e] } }
+  const stopRetry = startSaveRetry()
+  t.after(() => { stopRetry(); delete globalThis.window; Object.defineProperty(globalThis, 'navigator', nav0) })
+  assert.equal(acct.net, 'offline')
+  connection.onLine = true; listeners.online()
+  assert.equal(acct.net, 'ok')
+})
+
+test('signing out with unsaved cloud changes in any tab asks first', async () => {
+  await signInGoogle()
+  const row = addEntry({ name: 'Brakka', where: 'cloud' })
+  Object.assign(lib, { openTabs: [row.id], unsaved: [row.id] })
+  askSignOut()
+  assert.equal(acct.dlg?.kind, 'signout')
+  assert.equal(acct.user?.email, 'robin@example.com')
+  await signOut() // Don't save
+  assert.deepEqual([acct.user, lib.openTabs, lib.unsaved], [null, [], []])
+  Object.assign(lib, { chars: [] })
 })

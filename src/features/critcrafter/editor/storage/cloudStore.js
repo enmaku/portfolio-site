@@ -44,6 +44,9 @@ export function cloudStore(db, uid, { renew } = {}) {
       throw new StorageError('cloud', error)
     }
   }
+  // Revisions of saves that failed without saying whether they landed, by character. One that did land is our own write, not
+  // a change made somewhere else.
+  const unsure = new Map()
   // Every new or deleted character moves the one counter, so those writes go one at a time.
   let last = Promise.resolve()
   const inTurn = (work) => {
@@ -54,7 +57,12 @@ export function cloudStore(db, uid, { renew } = {}) {
   const counted = async (tx) => (await tx.get(counter)).data()?.count ?? 0
 
   return {
-    list: () => go(async () => (await getDocs(collection(db, home, 'characterMeta'))).docs.map((d) => toEntry(d.id, d.data()))),
+    list: () => go(async () => {
+      const found = await getDocs(collection(db, home, 'characterMeta'))
+      // With no connection Firestore answers from its empty cache, which would read as "you have no characters".
+      if (found.metadata.fromCache) throw new StorageError('cloud')
+      return found.docs.map((d) => toEntry(d.id, d.data()))
+    }),
     load: (id) => go(() => runTransaction(db, async (tx) => {
       const at = refs(id)
       const [meta, character, table] = await Promise.all([tx.get(at.meta), tx.get(at.character), tx.get(at.table)])
@@ -66,21 +74,31 @@ export function cloudStore(db, uid, { renew } = {}) {
       if (bytes(json) > MAX_BYTES) throw new StorageError('too-large')
       const packed = table === undefined ? undefined : packTable(table)
       const at = refs(document.id)
-      return runTransaction(db, async (tx) => {
+      const revision = crypto.randomUUID()
+      const ours = unsure.get(document.id)
+      const write = runTransaction(db, async (tx) => {
         const old = (await tx.get(at.meta)).data()
-        if (expected !== undefined && (old?.revision ?? null) !== expected) throw new StorageError('conflict')
+        if (expected !== undefined && (old?.revision ?? null) !== expected && !ours?.has(old?.revision)) throw new StorageError('conflict')
         // The rules count characters, not what is kept beside them.
         if (!old && !(await tx.get(at.character)).exists()) {
           const count = await counted(tx)
           if (count >= CAP) throw new StorageError('limit')
           tx.set(counter, { count: count + 1, last: document.id })
         }
-        const next = { ...old, ...meta, revision: crypto.randomUUID(), savedAt: document.meta.updatedAt, summary: summaryOf(document) }
+        const next = { ...old, ...meta, revision, savedAt: document.meta.updatedAt, summary: summaryOf(document) }
         tx.set(at.character, { json })
         tx.set(at.meta, next)
         if (packed) tx.set(at.table, packed)
         return toEntry(document.id, next)
       })
+      try {
+        const entry = await write
+        unsure.delete(document.id)
+        return entry
+      } catch (error) {
+        if (!(error instanceof StorageError)) unsure.set(document.id, new Set([...unsure.get(document.id) ?? [], revision]))
+        throw error
+      }
     })),
     setMeta: (id, meta) => go(() => runTransaction(db, async (tx) => {
       const at = refs(id)
@@ -97,8 +115,9 @@ export function cloudStore(db, uid, { renew } = {}) {
         if (error.code !== 'permission-denied' || (await getDoc(at.meta)).exists()) throw error
       }
     }),
-    remove: (id) => inTurn(() => go(() => runTransaction(db, async (tx) => {
+    remove: (id, { expected } = {}) => inTurn(() => go(() => runTransaction(db, async (tx) => {
       const at = refs(id)
+      if (expected !== undefined && (await tx.get(at.meta)).data()?.revision !== expected) throw new StorageError('conflict')
       if (!(await tx.get(at.character)).exists()) return
       const count = await counted(tx)
       tx.set(counter, { count: count - 1, last: id })

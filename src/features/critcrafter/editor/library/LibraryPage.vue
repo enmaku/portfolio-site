@@ -2,14 +2,15 @@
 // #695: the Library tab, a full-page character list (Pathbuilder's Load Character, grown into a page). Folders on the left,
 // one table of browser and cloud characters, New / Import on top.
 import { computed } from 'vue'
-import { lib, visible, listed, locked, folders, saveAsCopy, openChar, newChar, importChar, importFromDisk, rel, classLine, whereLabel, whereIcon } from './library.js'
+import { lib, visible, listed, locked, folders, sameFolder, entryOf, saveAsCopy, openChar, newChar, importChar, importFromDisk, rel, classLine, whereLabel, whereIcon } from './library.js'
 import { LICENCES_PATH } from '../../licences/notices.js' // #804
 import RowActions from './RowActions.vue'
 import EmptyState from './EmptyState.vue'
 import { imp } from '../importing/imp.js' // #698
 import ImpStart from '../importing/ImpStart.vue'
+import { moveMany } from '../account/account.js'
 import BackUpAll from '../exporting/BackUpAll.vue'
-const count = (f) => visible.value.filter((c) => f === '*' || c.folder === f).length
+const count = (f) => visible.value.filter((c) => f === '*' || sameFolder(c.folder, f)).length
 const unfiled = computed(() => visible.value.filter((c) => !c.folder).length)
 const anyBrowser = computed(() => listed.value.some((c) => c.where === 'browser'))
 // Ticked rows, as far as they are shown: nothing hidden by the search or a filter is acted on.
@@ -17,6 +18,9 @@ const tickable = computed(() => listed.value.filter((c) => !locked(c)).map((c) =
 const picked = computed(() => tickable.value.filter((id) => lib.picked.includes(id)))
 const allPicked = computed(() => (!picked.value.length ? false : picked.value.length === tickable.value.length ? true : null))
 const pickAll = () => { lib.picked = allPicked.value === true ? [] : [...tickable.value] }
+// The ticked ones that aren't there yet, for each of the two places.
+const pickedOutside = (where) => picked.value.filter((id) => entryOf(id)?.where !== where)
+const movePicked = (where) => { const ids = pickedOutside(where); lib.picked = []; moveMany(ids, where) }
 const duplicatePicked = () => { const ids = picked.value; lib.picked = []; saveAsCopy(ids) }
 const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value: 'name' }, { label: 'Level', value: 'level' }, { label: 'Class', value: 'cls' }]
 import HitButton from '../a11y/HitButton.vue'
@@ -46,9 +50,9 @@ import { vRoving } from '../a11y/roving.js'
         <q-scroll-area class="col" :content-style="{ width: '100%' }" :content-active-style="{ width: '100%' }">
           <q-list v-roving role="group" aria-label="Folders" dense class="q-pb-md">
           <q-item clickable role="button" :aria-pressed="lib.view.folder === '*'" :active="lib.view.folder === '*'" @click="lib.view.folder = '*'"><q-item-section avatar><q-icon name="inventory_2" /></q-item-section><q-item-section>All characters</q-item-section><q-item-section side>{{ count('*') }}</q-item-section></q-item>
-          <q-item v-for="f in folders" :key="f" clickable role="group" tabindex="-1" :active="lib.view.folder === f" class="lp-folder ep-hitcard" @click="lib.view.folder = f">
-            <q-item-section avatar><q-icon :name="lib.view.folder === f ? 'folder_open' : 'folder'" /></q-item-section>
-            <q-item-section style="min-width:0;overflow:hidden"><HitButton class="ellipsis" style="max-width:100%" :aria-pressed="lib.view.folder === f" :aria-label="`${f}, ${count(f)}`">{{ f }}</HitButton><q-tooltip v-if="f.length > 28">{{ f }}</q-tooltip></q-item-section>
+          <q-item v-for="f in folders" :key="f" clickable role="group" tabindex="-1" :active="sameFolder(lib.view.folder, f)" class="lp-folder ep-hitcard" @click="lib.view.folder = f">
+            <q-item-section avatar><q-icon :name="sameFolder(lib.view.folder, f) ? 'folder_open' : 'folder'" /></q-item-section>
+            <q-item-section style="min-width:0;overflow:hidden"><HitButton class="ellipsis" style="max-width:100%" :aria-pressed="sameFolder(lib.view.folder, f)" :aria-label="`${f}, ${count(f)}`">{{ f }}</HitButton><q-tooltip v-if="f.length > 28">{{ f }}</q-tooltip></q-item-section>
             <q-item-section side class="lp-folder__count">{{ count(f) }}</q-item-section>
             <q-item-section side class="lp-folder__acts"><div class="row no-wrap">
               <q-btn flat round dense size="sm" icon="edit" :aria-label="`Rename the folder ${f}`" @click.stop="lib.dlg = { kind: 'folderName', old: f }"><q-tooltip>Rename</q-tooltip></q-btn>
@@ -80,6 +84,8 @@ import { vRoving } from '../a11y/roving.js'
           <div v-if="picked.length" class="col-auto q-px-lg q-pb-md" style="max-width:1200px"><div class="row items-center no-wrap rounded-borders q-px-md q-py-sm bg-grey-9">
             <div>{{ picked.length }} selected</div><q-space />
             <q-btn flat no-caps icon="drive_file_move" label="Move to folder" @click="lib.dlg = { kind: 'folder', ids: picked }" />
+            <q-btn v-if="pickedOutside('cloud').length" flat no-caps icon="cloud_upload" label="Move to cloud" @click="movePicked('cloud')" />
+            <q-btn v-if="pickedOutside('browser').length" flat no-caps icon="computer" label="Move to this browser" @click="movePicked('browser')" />
             <q-btn flat no-caps icon="content_copy" label="Duplicate" @click="duplicatePicked" />
             <q-btn flat no-caps icon="delete" color="negative" label="Delete" @click="lib.dlg = { kind: 'del', ids: picked }" />
             <q-btn flat round dense icon="close" class="q-ml-sm" aria-label="Clear selection" @click="lib.picked = []" />

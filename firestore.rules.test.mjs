@@ -348,6 +348,16 @@ test('critcrafter: an owner saves, lists, reopens, refiles and deletes a charact
   assert.equal((await getDoc(doc(db, `${OWNERS}/ann`))).data().count, 0)
 })
 
+test('critcrafter: a removal that names a revision takes only that one, and leaves a changed one', async () => {
+  const store = cloudStore(signedIn('ann'), 'ann')
+  const first = await store.save(character('c1'), { expected: null })
+  const second = await store.save(character('c1', 'Two'), { expected: first.revision })
+  await assert.rejects(store.remove('c1', { expected: first.revision }), { code: 'conflict' })
+  assert.equal((await store.load('c1')).document.meta.name, 'Two')
+  await store.remove('c1', { expected: second.revision })
+  assert.equal(await store.load('c1'), null)
+})
+
 test('critcrafter: nobody but the owner, confirmed and not anonymous, gets at anything', async () => {
   await cloudStore(signedIn('ann'), 'ann').save(character('c1'))
   const others = {
