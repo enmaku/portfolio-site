@@ -3,7 +3,7 @@
 import { capital, skillName, SKILLS } from '../../text/labels.js'
 import { castersOf, perDay } from '../../casting/casters.js'
 import {
-  DAMAGE_TYPES, FAMILIAR_SOURCES, FORMS, FREE, FREE_CHOICE, KIND_TRAITS, LESHY_SECRETS, MASTER_ABILITIES, MIN_LEVEL, NEEDS,
+  DAMAGE_TYPES, FAMILIAR_SOURCES, FEAT_ACTIVITIES, FORMS, FREE, FREE_CHOICE, KIND_TRAITS, LESHY_SECRETS, MASTER_ABILITIES, MIN_LEVEL, NEEDS,
   PET_ABILITIES, PET_FEAT, SLOT_RANK,
 } from './data.js'
 import { SPECIFIC } from './specific.js'
@@ -246,6 +246,10 @@ function choose(record, key, option, { build, level }) {
 }
 const grantsOf = (build, record) => grants(build).find((g) => (g.entry.id === PET_FEAT) === (record.key !== 'familiar')) || grants(build)[0] || null
 
+/** The activities the character's feats give the familiar, as the card lists them. */
+const activities = (build, level) => build.entries.filter((e) => e.level <= level && FEAT_ACTIVITIES[e.entry.id])
+  .map((e) => build.book.get(FEAT_ACTIVITIES[e.entry.id])).filter(Boolean).map((a) => [a.name, plain(a.description)])
+
 /** An ability as the card lists it: its name with its option, and its text. */
 function described(build, { slug, option }, st, level) {
   const entry = build.book.get(full(slug))
@@ -270,6 +274,7 @@ function card({ build, record, level, grant, master }) {
     ...(st.patron ? [[st.patron.name, st.patron.text]] : []),
     ...st.all.map((a) => described(build, a, st, level)),
     ...(spec?.unique || []),
+    ...(about.pet ? [] : activities(build, level)),
   ]
   const picked = st.all.flatMap(({ slug, option }) => {
     const name = build.book.get(full(slug))?.name

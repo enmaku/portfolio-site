@@ -1,0 +1,236 @@
+[
+  {
+    "id": "classFeature:ripple-in-the-deep",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Howl of the Wild",
+    "source": "Ripple in the Deep patron: Lesson of Flowing Water",
+    "reason": "The familiar learns the witch's choice of these spells; Foundry asks for no choice",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "adjustName": false,
+          "flag": "familiarSpell",
+          "prompt": "Familiar spell",
+          "choices": [
+            {
+              "label": "Dizzying Colors",
+              "value": "spell:dizzying-colors"
+            },
+            {
+              "label": "Grease",
+              "value": "spell:grease"
+            }
+          ],
+          "predicate": [
+            "class:witch"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "classFeature:wilding-steward",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Wilding Steward patron",
+    "reason": "The familiar learns the witch's choice of these spells; Foundry asks for no choice",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "adjustName": false,
+          "flag": "familiarSpell",
+          "prompt": "Familiar spell",
+          "choices": [
+            {
+              "label": "Summon Animal",
+              "value": "spell:summon-animal"
+            },
+            {
+              "label": "Summon Plant or Fungus",
+              "value": "spell:summon-plant-or-fungus"
+            }
+          ],
+          "predicate": [
+            "class:witch"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "classFeature:lesson-of-elements",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Lesson of the Elements, Witch Lessons",
+    "reason": "The familiar learns the witch's choice of these spells; Foundry asks for no choice",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "adjustName": false,
+          "flag": "familiarSpell",
+          "prompt": "Familiar spell",
+          "choices": [
+            {
+              "label": "Breathe Fire",
+              "value": "spell:breathe-fire"
+            },
+            {
+              "label": "Air Bubble",
+              "value": "spell:air-bubble"
+            },
+            {
+              "label": "Hydraulic Push",
+              "value": "spell:hydraulic-push"
+            },
+            {
+              "label": "Pummeling Rubble",
+              "value": "spell:pummeling-rubble"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:rites-of-convocation",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Rites of Convocation feat",
+    "reason": "You choose one summon spell of your tradition; Foundry records no choice",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "adjustName": false,
+          "flag": "summonSpell",
+          "prompt": "Summon spell",
+          "choices": [
+            {
+              "label": "Summon Animal",
+              "value": "spell:summon-animal"
+            },
+            {
+              "label": "Summon Celestial",
+              "value": "spell:summon-celestial"
+            },
+            {
+              "label": "Summon Construct",
+              "value": "spell:summon-construct"
+            },
+            {
+              "label": "Summon Dragon",
+              "value": "spell:summon-dragon"
+            },
+            {
+              "label": "Summon Elemental",
+              "value": "spell:summon-elemental"
+            },
+            {
+              "label": "Summon Entity",
+              "value": "spell:summon-entity"
+            },
+            {
+              "label": "Summon Fey",
+              "value": "spell:summon-fey"
+            },
+            {
+              "label": "Summon Fiend",
+              "value": "spell:summon-fiend"
+            },
+            {
+              "label": "Summon Giant",
+              "value": "spell:summon-giant"
+            },
+            {
+              "label": "Summon Instrument",
+              "value": "spell:summon-instrument"
+            },
+            {
+              "label": "Summon Lesser Servitor",
+              "value": "spell:summon-lesser-servitor"
+            },
+            {
+              "label": "Summon Monitor",
+              "value": "spell:summon-monitor"
+            },
+            {
+              "label": "Summon Plant or Fungus",
+              "value": "spell:summon-plant-or-fungus"
+            },
+            {
+              "label": "Summon Undead",
+              "value": "spell:summon-undead"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:double-double",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Double, Double feat",
+    "reason": "Each temporary item is brewed twice; Foundry raises a batch size only its own crafting reads",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ActiveEffectLike",
+          "mode": "upgrade",
+          "path": "system.crafting.entries.cauldron.maxSlots",
+          "value": "2*ternary(eq(@actor.system.proficiencies.spellcasting.rank,4),3,ternary(eq(@actor.system.proficiencies.spellcasting.rank,3),2,1))"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:wild-witchs-armaments",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Wild Witch's Armaments feat, Living Hair",
+    "reason": "Foundry labels the ranged attack only \"Strike\"; the feat calls it quills",
+    "changes": [
+      {
+        "path": "/system/rules/3/label",
+        "from": "PF2E.SpecificRule.Witch.WildWitchsArmaments.LivingHair.StrikeLabel",
+        "to": "Quills"
+      }
+    ]
+  },
+  {
+    "id": "feat:witchs-armaments",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Witch's Armaments feat",
+    "reason": "The three attacks carry no slug, so one take's attack replaced another's, and Wild Witch's Armaments couldn't find its nails or teeth",
+    "changes": [
+      {
+        "path": "/system/rules/1/slug",
+        "to": "eldritch-nails"
+      },
+      {
+        "path": "/system/rules/2/slug",
+        "to": "iron-teeth"
+      },
+      {
+        "path": "/system/rules/3/slug",
+        "to": "living-hair"
+      }
+    ]
+  }
+]

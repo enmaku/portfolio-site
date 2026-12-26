@@ -9,6 +9,12 @@ export const FAMILIAR_SOURCES = new Set([
 ])
 export const PET_FEAT = 'feat:pet'
 
+/** Feats that give the familiar an activity of its own: the bundle entry that says what it does. */
+export const FEAT_ACTIVITIES = {
+  'feat:spirit-familiar-witch': 'action:shed-spirit', 'feat:stitched-familiar': 'action:stitching-strike',
+  'feat:patrons-presence': 'action:patrons-presence', 'feat:patrons-claim': 'action:patrons-claim',
+}
+
 const ability = (slug) => `familiarAbility:${slug}`
 /** The abilities the Pet feat offers its pet. A familiar may take any. */
 export const PET_ABILITIES = new Set(['amphibious', 'burrower', 'climber', 'darkvision', 'echolocation', 'fast-movement', 'flier', 'manual-dexterity', 'scent', 'tough'].map(ability))

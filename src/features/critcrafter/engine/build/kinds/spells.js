@@ -33,6 +33,7 @@ function elsewhere(build, slot) {
     if (id !== slot.id && id.startsWith(`spells:${slot.source}:`)) for (const r of stored.value) out.set(r.id, stored.level)
   }
   for (const r of sourceOf(build.character, slot.source)?.spellbook || []) out.set(r.id, 'added')
+  for (const id of slot.caster.taught || []) out.set(id, 'taught')
   return out
 }
 const knownKey = (slot, entry, ref, cap) => (spontaneous(slot) ? `${entry.id}@${spellRank(entry) ? ref?.rank ?? learnedAt(entry, cap) : 0}` : entry.id)
@@ -41,6 +42,7 @@ const knownKey = (slot, entry, ref, cap) => (spontaneous(slot) ? `${entry.id}@${
 function taken(known, slot, key) {
   const at = known.get(key)
   if (at === 'granted') return 'your bloodline already grants it'
+  if (at === 'taught') return 'your familiar knows it already'
   if (at === 'added' && spontaneous(slot)) return 'already in your repertoire'
   return typeof at === 'number' && at < slot.level ? `already learned at level ${at}` : null
 }

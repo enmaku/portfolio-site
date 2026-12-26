@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-witch",
+  "name": "Feat slots: witch",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Witch multiclass archetype, Advanced Witchcraft",
+  "rows": [
+    {
+      "from": "feat:advanced-witchcraft",
+      "trait": "witch",
+      "maxLevel": "half",
+      "label": "Advanced Witchcraft feat"
+    }
+  ]
+}

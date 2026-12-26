@@ -48,13 +48,16 @@ export function castingOf(view) {
     Object.assign(source, {
       also: caster.also || [], cantrips: record?.cantrips || [], prepared: record?.prepared || {},
       curriculum: font ? font.ids : Object.values(caster.curriculum || {}).flat(),
-      spellbook: withAdapted(spellbookOf(character, caster.key, level), mine),
+      spellbook: withAdapted(withAdapted(taughtRefs(build.book, caster), spellbookOf(character, caster.key, level)), mine),
+      ...(caster.taught?.length && { taught: caster.taught }),
       ...(font && { font: font.name }),
     })
     if (fromList) Object.assign(source, atHand(build.book, caster, source, ranks))
     return { ...source, issues: issuesOf(build.book, source) }
   })
 }
+
+const taughtRefs = (book, caster) => (caster.taught || []).map((id) => ({ id, name: book.get(id).name }))
 
 const withAdapted = (book, adapted) => [...book, ...adapted.filter((a) => !book.some((r) => r.id === a.id))]
 
