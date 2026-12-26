@@ -6,7 +6,7 @@ import { optionLabel } from '../../text/labels.js'
 export default {
   priority: (rule) => rule.priority ?? 100,
   apply(ctx) {
-    const { rule, inst, actor, injection } = ctx
+    const { rule, inst, injection } = ctx
     if (!rule.extends) return cannot(ctx)
     addFact(ctx, {
       kind: 'statistic', slug: rule.slug, extends: rule.extends, attribute: rule.attribute || null,

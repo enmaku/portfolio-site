@@ -1,6 +1,6 @@
 // The character's size, and the reach that goes with a bigger one.
 import { inject } from '../inject.js'
-import { addFact, holds, cannot } from '../fact.js'
+import { holds, cannot } from '../fact.js'
 
 const SIZE = { tiny: 'tiny', sm: 'sm', small: 'sm', med: 'med', medium: 'med', lg: 'lg', large: 'lg', huge: 'huge', grg: 'grg', gargantuan: 'grg' }
 

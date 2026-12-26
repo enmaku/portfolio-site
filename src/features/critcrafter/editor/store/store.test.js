@@ -165,3 +165,10 @@ test('a feat that trains a skill shows a typed Lore before it is applied', () =>
   assert.ok(c.options.some((o) => o.name === 'Clockwork Lore' && !o.why))
   assert.equal(state.history.length, 2)
 })
+
+test('senses and other numbers the rules give reach the screens', () => {
+  openPreset('new', '')
+  setPick(slotById('ancestry'), 'Dwarf')
+  assert.deepEqual(engine.value.senses, ['Darkvision'])
+  assert.deepEqual([engine.value.weaknesses, engine.value.immunities, engine.value.conditional], [[], [], []])
+})
