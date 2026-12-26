@@ -26,7 +26,7 @@ import { vRoving } from '../a11y/roving.js'
     <q-list v-roving role="group" aria-label="Perception, initiative and DCs" dense class="cc-card q-pa-xs">
       <q-item v-for="k in ['perception', 'initiative', 'spell-dc:class:wizard', 'spell-attack:class:wizard', 'class-dc', ...Object.keys(e.byKey).filter((x) => /^(class-dc|statistic|speed):/.test(x))].filter((x) => e.byKey[x])" :key="k" clickable role="button" dense @click="inspect(k)"><q-item-section side class="ep-num"><CondNum :row="e.byKey[k]">{{ e.byKey[k].flat ? e.byKey[k].value : fmt(e.byKey[k].value) }}</CondNum></q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section></q-item>
     </q-list>
-    <q-list v-if="e.supplies.length" role="list" aria-label="Vials and formulas" dense class="cc-card q-pa-xs" style="grid-column:1/-1">
+    <q-list v-if="e.supplies.length" role="list" aria-label="Supplies and limits" dense class="cc-card q-pa-xs" style="grid-column:1/-1">
       <q-item v-for="s in e.supplies" :key="s.label" role="listitem" dense><q-item-section side class="ep-num">{{ s.value }}</q-item-section><q-item-section>{{ s.label }}</q-item-section></q-item>
     </q-list>
   </div>

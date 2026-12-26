@@ -20,7 +20,8 @@ export default function runes(build) {
 
 /** A rune learned answers "rune:atryl", and a diacritic one "rune:diacritic", for prerequisites. */
 function step(build, inst, { maxLevel, ...slot }) {
-  build.addSlot({ kind: 'runes', inst, maxLevel: Math.min(maxLevel ?? build.level, build.level), ...slot })
+  // A class's own step stands by itself, as a spellbook's does; a feat's goes under the feat.
+  build.addSlot({ kind: 'runes', ...(slot.from ? { inst } : {}), maxLevel: Math.min(maxLevel ?? build.level, build.level), ...slot })
   if (slot.known) return
   for (const ref of build.character.slots[slot.id]?.value || []) {
     const entry = build.book.get(ref.id)

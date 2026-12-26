@@ -14,7 +14,6 @@ feat:advanced-kata
 feat:advanced-martial-magic
 feat:advanced-muses-whispers
 feat:advanced-mysteries
-feat:advanced-rune-magic
 feat:advanced-synergy
 feat:advanced-thoughtform
 feat:advanced-trickery

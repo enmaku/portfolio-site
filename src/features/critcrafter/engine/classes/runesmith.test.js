@@ -19,7 +19,6 @@ const fighter = async (level, choices = {}) => {
 const rune = (slug) => `runesmithRune:${slug}`
 const runes = (...slugs) => slugs.map(rune)
 const option = (s, slot, name) => s.view.choice(slot).options.find((o) => o.name.split(',')[0] === name)
-const slot = (s, id) => s.view.slot(id)
 const known = (s) => s.view.sheet.repertoire.runes.map((r) => r.name.split(',')[0])
 const has = (s, id) => s.view.sheet.entries.some((e) => e.entry.id === id)
 

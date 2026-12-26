@@ -21,7 +21,7 @@ const items = computed(() => [...state.slots.filter((s) => s.level === level.val
 const index = computed(() => items.value.findIndex((x) => keyOf(x) === keyOf(current.value)))
 const slot = computed(() => !state.petChoice && state.slots.find((s) => s.id === state.picking))
 const row = computed(() => state.petChoice && choicesFor(state.petChoice.pet).find((r) => r.key === state.petChoice.key))
-const panelType = computed(() => (state.petChoice ? PetChoiceDialog : ['feat', 'pick'].includes(slot.value?.kind) ? FeatPicker : ['spells', 'sub', 'details'].includes(slot.value?.kind) ? ChoicePanel : PickerModal))
+const panelType = computed(() => (state.petChoice ? PetChoiceDialog : ['feat', 'pick'].includes(slot.value?.kind) ? FeatPicker : ['spells', 'runes', 'sub', 'details'].includes(slot.value?.kind) ? ChoicePanel : PickerModal))
 const title = computed(() => {
   if (row.value) return `${row.value.level > 1 ? 'Level ' + row.value.level + ' · ' : ''}${petName(row.value.pet)} · ${row.value.label}`
   return slot.value ? `Level ${slot.value.level} · ${slot.value.label}` : ''
