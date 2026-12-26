@@ -1,0 +1,12 @@
+ancestry:awakened-animal
+feat:animal-summoner
+feat:awakened-magic
+feat:awakened-stride
+feat:fearsome-form
+feat:natural-ambassador
+feat:scurry
+feat:sharpened-senses
+feat:strong-of-wing
+feat:true-senses
+feat:urban-jungle
+feat:wild-stride

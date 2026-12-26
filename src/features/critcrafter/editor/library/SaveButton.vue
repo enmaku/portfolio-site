@@ -7,8 +7,8 @@
 import { computed } from 'vue'
 import { symOutlinedSave, symOutlinedSaveClock, symOutlinedLink, symOutlinedAutorenew } from '@quasar/extras/material-symbols-outlined'
 import { netText } from '../account/account.js' // #697
-import { lib, current, save, share, saveCopyInBrowser, setAutosave, unfinished, importing, STORAGE_TEXT } from './library.js'
-const isNew = computed(() => lib.openId === 'new')
+import { lib, current, save, share, saveCopyInBrowser, setAutosave, unfinished, importing, isDraft, STORAGE_TEXT } from './library.js'
+const isNew = computed(() => isDraft(lib.openId))
 const auto = computed(() => !isNew.value && current.value?.autosave)
 const where = computed(() => (current.value?.where === 'cloud' ? 'to the cloud' : 'in this browser'))
 const inCloud = computed(() => lib.saveFailed === 'cloud')

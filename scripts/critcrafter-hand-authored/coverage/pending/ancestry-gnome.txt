@@ -1,0 +1,16 @@
+ancestry:gnome
+feat:arboreal-conversationalist
+feat:cautious-curiosity
+feat:energized-font
+feat:first-world-adept
+feat:first-world-magic
+feat:fisheye
+feat:homeward-bound
+feat:instinctive-obfuscation
+feat:kijimuna-whistle
+feat:life-leap
+feat:project-persona
+feat:razzle-dazzle
+feat:scarlet-strands
+feat:vivacious-conduit
+heritage:wellspring-gnome

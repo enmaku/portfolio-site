@@ -1,0 +1,13 @@
+ancestry:human
+feat:adapted-cantrip
+feat:adaptive-adept
+feat:bounce-back
+feat:cooperative-soul
+feat:group-aid
+feat:hardy-traveler
+feat:haughty-obstinacy
+feat:heroic-presence
+feat:sense-allies
+feat:stubborn-persistence
+feat:unconventional-weaponry
+heritage:ambitious-human

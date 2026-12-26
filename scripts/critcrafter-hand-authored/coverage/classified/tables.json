@@ -1,0 +1,12 @@
+[
+  {
+    "as": "modelled",
+    "reason": "Hand-written prerequisites, which the engine reads to check picks (rulebook.js).",
+    "ids": [
+      "table:prerequisites-impossible-magic",
+      "table:prerequisites-player-core",
+      "table:prerequisites-player-core-2",
+      "table:prerequisites-rage-of-elements"
+    ]
+  }
+]

@@ -5,7 +5,7 @@ import { reactive, computed } from 'vue'
 import { state, engine, slotText, slotById, petName, statusOf, setModifier, todos as openSlots, issues as flagged } from '../store/index.js'
 import { GUESSED } from '../store/samples.js'
 import { choicesFor, openChoice, petTodos } from '../pets/pets.js'
-import { lib, nav, current, guard, draftFrom, addEntry, freeName, move, save } from '../library/library.js'
+import { lib, nav, current, guard, openDraft, forget, isDraft, addEntry, freeName, move, save } from '../library/library.js'
 import { parsePathbuilderId } from '../../viewer/pathbuilderId.js'
 
 export const imp = reactive({
@@ -62,21 +62,26 @@ export function readFile(file) {
 const newRep = (src, pets) => (src.from === 'pathbuilder' ? { ok: {}, was: null, pets: pets ? src.pets : null, date: Date.now() } : null)
 export function finish(src, { replace = null, pets = false } = {}) {
   imp.confirm = null; imp.start = false; imp.text = ''
-  guard(() => {
-    const rep = newRep(src, pets)
-    if (replace) { const c = lib.chars.find((x) => x.id === replace); c.rep = rep; c.preset = 'import'; lib.dirty = true; imp.nonce++; nav.open(replace) }
-    else { lib.draft = draftFrom({ name: byName(src.name) ? freeName(src.name) : src.name, preset: 'import', rep }); lib.dirty = true; imp.nonce++; nav.open('new') }
-    // A CritCrafter file has nothing to settle, so it asks where to save as soon as it opens.
-    if (!rep) setTimeout(finishSave, 600)
-  })
+  const rep = newRep(src, pets)
+  // A CritCrafter file has nothing to settle, so it asks where to save as soon as it opens.
+  const after = () => { if (!rep) setTimeout(finishSave, 600) }
+  if (!replace) { imp.nonce++; openDraft({ name: byName(src.name) ? freeName(src.name) : src.name, preset: 'import', rep }); after(); return }
+  const into = () => {
+    forget(replace)
+    nav.open(replace) // puts another character on screen away first
+    const c = lib.chars.find((x) => x.id === replace); c.rep = rep; c.preset = 'import'; lib.dirty = true; imp.nonce++
+    after()
+  }
+  // Replacing throws away what is unsaved in that character's tab: ask first.
+  if (replace === lib.openId) guard(into); else into()
 }
 
 // The Finish import button: the same as the save button, which works too once nothing is left.
-export async function finishImport() { const old = lib.openId !== 'new'; if (await save() && old) nav.notify(`Replaced “${current.value.name}”`) }
+export async function finishImport() { const old = !isDraft(lib.openId); if (await save() && old) nav.notify(`Replaced “${current.value.name}”`) }
 // A CritCrafter file: a new character asks where to save; one that replaced yours already has a place, so with Autosave on it just saves there.
 export function finishSave() {
   if (!lib.dirty) return
-  if (lib.openId === 'new') lib.dlg = { kind: 'firstSave', imported: true }
+  if (isDraft(lib.openId)) lib.dlg = { kind: 'firstSave', imported: true }
   else if (current.value?.autosave) save().then((ok) => { if (ok) nav.notify(`Replaced “${current.value.name}”`) })
 }
 

@@ -6,18 +6,18 @@ import { useQuasar } from 'quasar'
 import { state } from '../store/index.js'
 import { money } from './gearData.js'
 import BulkVal from './BulkVal.vue'
-import { gs, cat, fullName, setQty, moveItem, containers, contents, sellItem, removeItem, isCaster, itemMagic, noSourceWhy, bulkOf, containerLoad, destName, setNick, stacks, valueOf, sellPrice } from './gear.js'
+import { gs, cat, fullName, setQty, moveItem, containers, contents, sellItem, removeItem, isCaster, itemMagic, noSourceWhy, bulkOf, containerLoad, destName, setNick, valueOf, sellPrice, shown } from './gear.js'
 import EquipControls from './EquipControls.vue'
 import { takesRunes } from '../runes/runeRules.js' // #673
 const $q = useQuasar()
 const it = computed(() => state.gear.find((g) => g.uid === gs.detail))
 const c = computed(() => (it.value ? cat(it.value) : {}))
-const showQty = computed(() => stacks(c.value))
+const showQty = computed(() => !!it.value.stackable)
 const val = computed(() => (it.value ? valueOf(it.value) : { cp: 0, level: 0, lines: [] }))
-const dests = computed(() => [{ label: 'Carried (loose)', value: null }, ...containers().filter((x) => x.uid !== it.value?.uid).map((x) => ({ label: 'In ' + x.name, value: x.uid })), { label: 'Not carried (stash)', value: 'stash' }])
+const dests = computed(() => [{ label: 'Carried (loose)', value: null }, ...containers().filter((x) => x.uid !== it.value?.uid).map((x) => ({ label: 'In ' + shown(x), value: x.uid })), { label: 'Not carried (stash)', value: 'stash' }])
 const where = computed({ get: () => it.value.in ?? null, set: (v) => moveItem(it.value, v) })
-function sell() { const n = it.value.qty; $q.dialog({ title: 'Sell', message: `Sell ${n > 1 ? n + ' × ' : ''}${it.value.name} for ${money(sellPrice(it.value) * n)} (half its value)?`, cancel: true, ok: { label: 'Sell', flat: true }, dark: true }).onOk(() => sellItem(it.value)) }
-function del() { $q.dialog({ title: 'Delete item', message: `Delete ${it.value.name}${contents(it.value).length ? '? What is inside stays, loose' : ''}? No coins come back.`, cancel: true, ok: { label: 'Delete', color: 'negative', flat: true }, dark: true }).onOk(() => removeItem(it.value)) }
+function sell() { const n = it.value.qty; $q.dialog({ title: 'Sell', message: `Sell ${n > 1 ? n + ' × ' : ''}${shown(it.value)} for ${money(sellPrice(it.value))} (half its value)?`, cancel: true, ok: { label: 'Sell', flat: true }, dark: true }).onOk(() => sellItem(it.value)) }
+function del() { $q.dialog({ title: 'Delete item', message: `Delete ${shown(it.value)}${contents(it.value).length ? '? What is inside stays, loose' : ''}? No coins come back.`, cancel: true, ok: { label: 'Delete', color: 'negative', flat: true }, dark: true }).onOk(() => removeItem(it.value)) }
 function openSpells() { state.refTabReq = 'Spells'; gs.detail = null }
 import { ro } from '../viewerLink/view.js' // #709
 import { vRoving } from '../a11y/roving.js'
@@ -28,7 +28,7 @@ import { vRoving } from '../a11y/roving.js'
       <q-card-section class="row items-start no-wrap q-pb-sm">
         <div class="col">
           <div class="text-h6">{{ fullName(it) }}<span v-if="ro && it.qty > 1" class="text-grey-5"> × {{ it.qty }}</span></div>
-          <div class="text-caption text-grey-5"><template v-if="it.unsupported">Unsupported entry, kept as imported</template><template v-else>Item {{ val.level }} · {{ c.cat }} · <span :class="{ 'rn-value': val.lines.length > 1 }">{{ money(val.cp) }}<q-tooltip v-if="val.lines.length > 1" anchor="bottom left" self="top left" class="text-body2" style="min-width:240px;background:#1e1e1e;border:1px solid rgba(255,255,255,.2);opacity:1">
+          <div class="text-caption text-grey-5"><template v-if="it.unsupported">Unsupported entry, kept as imported</template><template v-else><template v-if="it.nick">{{ it.name }} · </template>Item {{ val.level }} · {{ c.cat }} · <span :class="{ 'rn-value': val.lines.length > 1 }">{{ money(val.cp) }}<q-tooltip v-if="val.lines.length > 1" anchor="bottom left" self="top left" class="text-body2" style="min-width:240px;background:#1e1e1e;border:1px solid rgba(255,255,255,.2);opacity:1">
               <div v-for="(l, i) in val.lines" :key="i" class="row no-wrap"><span class="col q-pr-md">{{ l.label }}</span><span class="text-grey-5 q-pr-sm">{{ l.lvl ? 'lvl ' + l.lvl : '' }}</span><span>{{ money(l.cp) }}</span></div>
               <div class="row no-wrap text-weight-bold q-mt-xs" style="border-top:1px solid rgba(255,255,255,.25)"><span class="col">Value · item {{ val.level }}</span><span>{{ money(val.cp) }}</span></div>
             </q-tooltip></span></template><template v-if="!it.unsupported"> · <BulkVal :v="c.bulk" /></template><span v-if="it.imported && !ro"> · imported</span></div>
@@ -65,9 +65,9 @@ import { vRoving } from '../a11y/roving.js'
         </template>
       </q-card-section>
       <q-card-actions data-edit class="q-px-md q-pb-md">
-        <q-btn v-if="!it.unsupported && val.cp" flat no-caps icon="sell" :label="'Sell · ' + money(sellPrice(it) * it.qty)" @click="sell" />
+        <q-btn v-if="!it.unsupported && sellPrice(it)" flat no-caps icon="sell" :label="'Sell · ' + money(sellPrice(it))" @click="sell" />
         <q-space />
-        <q-btn flat round icon="delete" color="negative" :aria-label="`Delete ${it.name}`" @click="del"><q-tooltip>Delete</q-tooltip></q-btn>
+        <q-btn flat round icon="delete" color="negative" :aria-label="`Delete ${shown(it)}`" @click="del"><q-tooltip>Delete</q-tooltip></q-btn>
       </q-card-actions>
     </q-card>
   </q-dialog>

@@ -2,7 +2,7 @@
 // #695: the Library tab, a full-page character list (Pathbuilder's Load Character, grown into a page). Folders on the left,
 // one table of browser and cloud characters, New / Import on top.
 import { computed } from 'vue'
-import { lib, visible, listed, locked, folders, openChar, newChar, importChar, importFromDisk, rel, classLine, whereLabel, whereIcon } from './library.js'
+import { lib, visible, listed, locked, folders, saveAsCopy, openChar, newChar, importChar, importFromDisk, rel, classLine, whereLabel, whereIcon } from './library.js'
 import { LICENCES_PATH } from '../../licences/notices.js' // #804
 import RowActions from './RowActions.vue'
 import EmptyState from './EmptyState.vue'
@@ -12,6 +12,12 @@ import BackUpAll from '../exporting/BackUpAll.vue'
 const count = (f) => visible.value.filter((c) => f === '*' || c.folder === f).length
 const unfiled = computed(() => visible.value.filter((c) => !c.folder).length)
 const anyBrowser = computed(() => listed.value.some((c) => c.where === 'browser'))
+// Ticked rows, as far as they are shown: nothing hidden by the search or a filter is acted on.
+const tickable = computed(() => listed.value.filter((c) => !locked(c)).map((c) => c.id))
+const picked = computed(() => tickable.value.filter((id) => lib.picked.includes(id)))
+const allPicked = computed(() => (!picked.value.length ? false : picked.value.length === tickable.value.length ? true : null))
+const pickAll = () => { lib.picked = allPicked.value === true ? [] : [...tickable.value] }
+const duplicatePicked = () => { const ids = picked.value; lib.picked = []; saveAsCopy(ids) }
 const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value: 'name' }, { label: 'Level', value: 'level' }, { label: 'Class', value: 'cls' }]
 import HitButton from '../a11y/HitButton.vue'
 import { vRoving } from '../a11y/roving.js'
@@ -71,12 +77,20 @@ import { vRoving } from '../a11y/roving.js'
             <q-select v-model="lib.view.sort" dense outlined emit-value map-options :options="SORTS" style="width:160px" label="Sort" />
           </div>
           </div>
+          <div v-if="picked.length" class="col-auto q-px-lg q-pb-md" style="max-width:1200px"><div class="row items-center no-wrap rounded-borders q-px-md q-py-sm bg-grey-9">
+            <div>{{ picked.length }} selected</div><q-space />
+            <q-btn flat no-caps icon="drive_file_move" label="Move to folder" @click="lib.dlg = { kind: 'folder', ids: picked }" />
+            <q-btn flat no-caps icon="content_copy" label="Duplicate" @click="duplicatePicked" />
+            <q-btn flat no-caps icon="delete" color="negative" label="Delete" @click="lib.dlg = { kind: 'del', ids: picked }" />
+            <q-btn flat round dense icon="close" class="q-ml-sm" aria-label="Clear selection" @click="lib.picked = []" />
+          </div></div>
           <q-scroll-area class="col">
             <div class="q-px-lg q-pb-lg" style="max-width:1200px">
               <q-markup-table flat bordered separator="horizontal" class="cc-card q-pa-none">
-                <thead><tr><th class="text-left">Name</th><th class="text-left">Class</th><th class="text-left">Ancestry</th><th v-if="lib.view.folder === '*'" class="text-left">Folder</th><th class="text-left">Saved</th><th class="text-left">Last edited</th><th><span class="ep-sr">Actions</span></th></tr></thead>
+                <thead><tr><th style="width:1%"><q-checkbox :model-value="allPicked" dense aria-label="Select all" :disable="!tickable.length" @update:model-value="pickAll" /></th><th class="text-left">Name</th><th class="text-left">Class</th><th class="text-left">Ancestry</th><th v-if="lib.view.folder === '*'" class="text-left">Folder</th><th class="text-left">Saved</th><th class="text-left">Last edited</th><th><span class="ep-sr">Actions</span></th></tr></thead>
                 <tbody v-roving>
                   <tr v-for="c in listed" :key="c.id" data-row class="cursor-pointer ep-hitcard" :class="{ 'lp-locked': locked(c) }" @click="openChar(c.id)">
+                    <td @click.stop @keyup.stop><q-checkbox v-model="lib.picked" :val="c.id" dense :disable="locked(c)" :aria-label="`Select ${c.name}`" /></td>
                     <td class="text-weight-medium"><HitButton>{{ c.name }}</HitButton><q-badge v-if="lib.openTabs.includes(c.id)" color="grey-7" label="open" class="q-ml-sm" /></td>
                     <td>{{ classLine(c) }}</td>
                     <td>{{ c.ancestry || '—' }} <span v-if="c.heritage" class="text-grey-5">· {{ c.heritage }}</span></td>
@@ -85,7 +99,7 @@ import { vRoving } from '../a11y/roving.js'
                     <td class="text-grey-5">{{ rel(c.edited) }}</td>
                     <td class="text-right" style="width:1%;white-space:nowrap"><q-btn v-if="locked(c)" flat dense no-caps no-wrap color="primary" icon="login" label="Sign in to open" class="lp-signin" @click.stop="openChar(c.id)" /><RowActions v-else :c="c" /></td>
                   </tr>
-                  <tr v-if="!listed.length"><td colspan="8" class="text-center text-grey-5 q-pa-lg">No characters match.</td></tr>
+                  <tr v-if="!listed.length"><td colspan="9" class="text-center text-grey-5 q-pa-lg">No characters match.</td></tr>
                 </tbody>
               </q-markup-table>
               <div v-if="anyBrowser" class="text-caption text-grey-5 q-mt-sm row items-center no-wrap"><q-icon name="computer" class="q-mr-xs" />Characters saved in this browser are deleted if you clear this browser's site data. Move them to the cloud, or export a backup, to keep them safe.</div>

@@ -18,12 +18,14 @@ export function kindOf(entry) {
   return /^held/.test(usage?.value) && (type === 'equipment' || category === 'wand') ? 'held' : 'item'
 }
 
-/** Torches and what is used up share a row with a quantity; everything else has a row each (owner, #673). Wands and staves never stack. */
+/** Torches, chalk and what is used up share a row with a quantity; everything else has a row each (owner, #673). Wands and staves never stack. */
 export function isStackable(entry) {
   if (!entry || hasTrait(entry, 'wand') || hasTrait(entry, 'staff')) return false
   const { type } = entry.foundry
-  return type === 'ammo' || ((type === 'consumable' || type === 'weapon') && hasTrait(entry, 'consumable')) || entry.id === 'equipment:torch'
+  return type === 'ammo' || ((type === 'consumable' || type === 'weapon') && hasTrait(entry, 'consumable')) || ['equipment:torch', 'equipment:chalk'].includes(entry.id)
 }
+/** A named magic weapon, armor or shield, not a plain one with runes. */
+export const isSpecific = (entry) => !!entry?.system.baseItem && hasTrait(entry, 'magical') && entry.id !== `equipment:${entry.system.baseItem}`
 export const isInvestable = (entry) => !!entry && hasTrait(entry, 'invested')
 /** What a container holds and hides: { capacity, ignored, extradimensional }, null for anything else. */
 export function containerOf(entry) {

@@ -32,15 +32,20 @@ export function writeDocument(view, envelope, now) {
 
 const letters = (ranks) => Object.fromEntries(Object.entries(ranks).map(([k, r]) => [k, RANK[r]]))
 
+/** Resistances and weaknesses as numbers of their own ("resistance:fire"). */
+const defencesOf = ({ defences }) => [['resistance', defences.resistances], ['weakness', defences.weaknesses]].flatMap(([kind, list]) => list.map((x) => [`${kind}:${x.type}`, {
+  label: `${x.label} ${kind}`, value: x.value, lines: [{ label: x.from, value: x.value, type: 'untyped' }],
+}]))
+
 /** The sheet as numbers with their lines, for readers without the engine. A stat of the engine is in it without further work here. */
 function snapshot({ sheet, character }) {
   const named = (id) => character.slots[id]?.value.name
   return {
     level: sheet.level, ancestry: named('ancestry'), heritage: named('heritage'), background: named('background'), class: named('class'), size: sheet.size || undefined,
-    traits: sheet.traits, languages: sheet.languages.map((l) => l.name || l.custom), keyAttribute: sheet.keyAttribute || undefined,
+    traits: sheet.traits, senses: sheet.senses.map((s) => (s.range ? `${s.label} ${s.range} ft` : s.label)), languages: sheet.languages.map((l) => l.name || l.custom), keyAttribute: sheet.keyAttribute || undefined,
     attributes: Object.fromEntries(Object.entries(sheet.attributes).map(([k, a]) => [k, a.modifier])),
     proficiencies: { attacks: letters(sheet.proficiencies.attacks), defenses: letters(sheet.proficiencies.defenses) },
-    stats: Object.fromEntries(Object.entries(sheet.stats).map(([key, s]) => [key, {
+    stats: Object.fromEntries([...Object.entries(sheet.stats), ...defencesOf(sheet)].map(([key, s]) => [key, {
       label: s.label, value: s.value, ...(s.rank === undefined ? {} : { rank: RANK[s.rank] }), attribute: s.attribute || undefined, dice: s.dice,
       breakdown: s.lines.filter((l) => !l.struck).map((l) => ({ label: l.label, amount: l.value, type: l.type })),
     }])),
