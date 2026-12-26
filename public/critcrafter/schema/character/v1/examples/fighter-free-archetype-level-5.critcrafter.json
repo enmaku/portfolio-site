@@ -4,7 +4,7 @@
   "schemaVersion": 1,
   "id": "0c3f9a71-3b84-4c0e-b1f5-0e8a7c3d2b44",
   "rules": {
-    "bundle": "7-202a734ce6fe"
+    "bundle": "6-b7f903867db8"
   },
   "meta": {
     "name": "Brakka",
@@ -196,8 +196,8 @@
         "level": 4,
         "kind": "feat",
         "value": {
-          "id": "feat:treat-condition",
-          "name": "Treat Condition"
+          "id": "feat:doctors-visitation",
+          "name": "Doctor's Visitation"
         },
         "category": "archetype"
       },
@@ -206,8 +206,8 @@
         "level": 4,
         "kind": "feat",
         "value": {
-          "id": "feat:lunge",
-          "name": "Lunge"
+          "id": "feat:powerful-shove",
+          "name": "Powerful Shove"
         },
         "category": "class"
       },
@@ -295,8 +295,8 @@
       "name": "critcrafter-engine",
       "version": "0.1.0"
     },
-    "bundle": "7-202a734ce6fe",
-    "choicesHash": "sha256:acfc153daac6e12b48e693b554d96299751d9d57d6e22bf3dc97bed7f23bba79",
+    "bundle": "6-b7f903867db8",
+    "choicesHash": "sha256:9b0c47b38b614e85ccdcde5490c37919e51786cf937381faf5527e9a9143a31b",
     "sheet": {
       "level": 5,
       "ancestry": "Human",

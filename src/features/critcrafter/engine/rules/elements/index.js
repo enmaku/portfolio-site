@@ -10,6 +10,7 @@ import backgroundTraining from './backgroundTraining.js'
 import innateSpell from './innateSpell.js'
 import innateTradition from './innateTradition.js'
 import choiceSet from './choiceSet.js'
+import criticalSpecialization from './criticalSpecialization.js'
 import damageAlteration from './damageAlteration.js'
 import damageDice from './damageDice.js'
 import dexterityModifierCap from './dexterityModifierCap.js'
@@ -23,7 +24,7 @@ import rollOption from './rollOption.js'
 import strike from './strike.js'
 
 const HANDLERS = { ...NUMERIC, ActiveEffectLike: activeEffectLike, ActorTraits: actorTraits, AdjustModifier: adjustModifier, ChoiceSet: choiceSet, DexterityModifierCap: dexterityModifierCap, FlatModifier: flatModifier, FocusSpell: focusSpell, GrantItem: grantItem, MartialProficiency: martialProficiency, RollOption: rollOption,
-  AdjustStrike: adjustStrike, BackgroundTraining: backgroundTraining, InnateSpell: innateSpell, InnateTradition: innateTradition, DamageAlteration: damageAlteration, DamageDice: damageDice, ItemAlteration: itemAlteration, Strike: strike }
+  AdjustStrike: adjustStrike, CriticalSpecialization: criticalSpecialization, BackgroundTraining: backgroundTraining, InnateSpell: innateSpell, InnateTradition: innateTradition, DamageAlteration: damageAlteration, DamageDice: damageDice, ItemAlteration: itemAlteration, Strike: strike }
 
 export const isModelled = (key) => key in HANDLERS
 const pick = (part) => Object.fromEntries(Object.entries(HANDLERS).filter(([, h]) => h[part]).map(([k, h]) => [k, h[part]]))
