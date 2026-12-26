@@ -21,6 +21,8 @@ The corrected entry carries `corrections: [{ source, reason }]`.
 
 Each file is one table: the common fields plus `id` (`table:<slug>`), `name` and the data itself, usually `rows`. It becomes an entry of the `table` category, in the file set of its licence. One table has one licence: split a table that draws on both ORC and OGL books.
 
+A table with `casting` is a spellcasting source the engine builds (`engine/casting/casters.js`): `class` (the entry that gives it), `casting` (`prepared`), `tradition`, `ability`, `rows` (one per level: `cantrips`, `slots` from rank 1 up), `book` (spells learned as plan steps: `start`, `perLevel`) and, for a school with a curriculum, `school` (see `spellcasting-wizard.json`).
+
 A reference in a correction or table (`uuid`, a choice's `value`) is a bundle entry id, and must be in the bundle.
 
 ## `boundary.json`
