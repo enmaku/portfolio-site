@@ -7,9 +7,10 @@ import choose, { put } from '../actions/choose.js'
 import { prune } from '../actions/prune.js'
 import { KINDS } from '../build/kinds/index.js'
 import { MAX_LEVEL } from '../build/levels.js'
-import { ATTRIBUTES, ATTRIBUTE_LABEL } from '../text/labels.js'
+import { ATTRIBUTES, ATTRIBUTE_LABEL, SKILLS } from '../text/labels.js'
 import { matching } from './names.js'
 import { skillPlan } from './skills.js'
+import { isSkillChoice } from './choices.js'
 
 const FEAT_SLOTS = { 'Class Feat': 'class', 'Skill Feat': 'skill', 'General Feat': 'general', 'Ancestry Feat': 'ancestry' }
 const DAILY = /Flexibility/
@@ -77,7 +78,7 @@ class Reading {
   place() {
     for (let round = 0; round < 12; round++) {
       const view = this.view
-      const open = view.build.slots.filter((s) => !s.dormant && !this.c.slots[s.id])
+      const open = view.build.slots.filter((s) => !s.dormant && s.level <= this.c.level && !this.c.slots[s.id])
       const answered = this.placeAnswers(view, open)
       const feats = this.placeFeats(view, open)
       const features = this.placeFeatures(view, open)
@@ -97,7 +98,8 @@ class Reading {
         const special = this.specials.find((s) => !s.used && matching(this.book, options, s.name).length)
         if (special) { [option] = matching(this.book, options, special.name); special.used = true }
       }
-      if (!option && said && slot.custom === 'lore') option = { id: said }
+      // "Hermit (Occultism)" names the skill, not the Lore that goes with it.
+      if (!option && said && slot.custom === 'lore' && !(said.toLowerCase() in SKILLS)) option = { id: said }
       if (!option) continue
       this.tried.add(slot.id)
       this.choose(slot.id, option.id, view)
@@ -228,15 +230,13 @@ class Reading {
     const slots = Object.fromEntries(Object.entries(this.c.slots).map(([id, s]) => [id, { ...s, imported: this.marks[id] ? { confidence: this.marks[id] } : true }]))
     this.c = { ...this.c, slots }
     const unplaced = this.items.filter((i) => !i.placed).map((i) => ({ name: i.name, level: i.level, type: i.type }))
-    const empty = this.view.plan.filter((s) => s.status === 'todo' && ['boosts', 'skills', 'skill', 'feat', 'pick', 'choice'].includes(s.kind)).map((s) => s.id)
+    const empty = this.view.plan.filter((s) => s.level <= this.c.level && s.status === 'todo' && ['boosts', 'skills', 'skill', 'feat', 'pick', 'choice'].includes(s.kind)).map((s) => s.id)
     const short = Object.entries(this.short).map(([skill, ranks]) => ({ skill, ranks }))
     // Ranks no legal plan reaches are the export's fault only when nothing was simply left unchosen in it.
     const status = this.left.length || (short.length && !this.spare) ? 'illegal' : empty.some((id) => /^(boosts|skills|skill-increase)|:increase|:trained/.test(id)) ? 'unfinished' : 'legal'
     return { status, guessed: Object.keys(this.marks), left: this.left, unplaced, empty, short, differs: this.differs }
   }
 }
-
-const isSkillChoice = (slot) => !!(slot.ranks || slot.custom === 'lore' || slot.trains)
 
 /** How well a slot suits a feat row: smaller is closer, null when it can't be its slot. */
 function closeness(slot, item) {

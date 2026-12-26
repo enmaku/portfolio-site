@@ -1,6 +1,7 @@
 // The skills of an export: what the character gets by itself comes from the engine's own build, and the solver (search.js)
 // fills the choices that are left: skills to train, skill increases, and the skills a feat or a background asks for.
 import { SKILLS, loreId, isLore } from '../text/labels.js'
+import { isSkillChoice } from './choices.js'
 import { countOf } from '../build/kinds/skills.js'
 import { predicatesOf } from '../prerequisites/check.js'
 import { Options, test } from '../rules/predicate.js'
@@ -88,7 +89,7 @@ function entryChoices(reading, target) {
   const tried = new Set()
   for (let n = 0; n < MAX_LEVEL * 2; n++) {
     const view = reading.view
-    const slot = view.build.slots.find((s) => s.kind === 'choice' && !s.dormant && !tried.has(s.id) && !reading.c.slots[s.id.split('#')[0]]?.value?.selections?.[s.flag] && (s.ranks || s.custom === 'lore' || s.trains))
+    const slot = view.build.slots.find((s) => s.kind === 'choice' && !s.dormant && s.level <= reading.c.level && !tried.has(s.id) && !reading.c.slots[s.id.split('#')[0]]?.value?.selections?.[s.flag] && isSkillChoice(s))
     if (!slot) return guessed
     tried.add(slot.id)
     const name = namer(target)
@@ -139,5 +140,5 @@ export function skillPlan(reading) {
 
 /** Whether a skill choice is left empty: then missing ranks are picks the export leaves unmade. */
 function guessedEmpty(reading) {
-  return reading.view.plan.some((s) => s.status === 'todo' && (s.kind === 'skill' || s.kind === 'skills' || s.kind === 'choice'))
+  return reading.view.plan.some((s) => s.level <= reading.c.level && s.status === 'todo' && (s.kind === 'skill' || s.kind === 'skills' || s.kind === 'choice'))
 }
