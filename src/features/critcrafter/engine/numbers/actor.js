@@ -30,6 +30,7 @@ export function proficiencyPath(slug, classSlug) {
 class Actor {
   constructor(build, level) {
     this.level = level
+    this.book = build.book
     this.dexCaps = [] // { value, label }: limits on the Dexterity in AC besides the armor's own
     this.adjustments = [] // AdjustModifiers: changes to the FlatModifiers of one slug
     this.modifiers = [] // FlatModifiers, before their predicates are asked
@@ -109,6 +110,7 @@ export function computeActor(build, level, before, skip = null, out = new Set())
     actor.speed = ancestry.system.speed
     sys.movement.speeds.land.value = ancestry.system.speed
     actor.size = ancestry.system.size
+    sys.attributes.reach.base = ancestry.system.reach ?? 5
     for (const t of [ancestry.id.split(':')[1], ...(ancestry.system.traits?.value || [])]) actor.traits.add(t)
   }
   if (cls) {

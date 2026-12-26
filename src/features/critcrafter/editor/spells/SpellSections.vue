@@ -2,8 +2,9 @@
 // #662: the viewer's structure (caster > rank > spells) with an Edit switch that turns every list into an editable one.
 import CritcrafterUsageBoxes from '../../components/CritcrafterUsageBoxes.vue'
 import CasterHead from './CasterHead.vue'
+import GrantedHead from './GrantedHead.vue'
 import { wandUsedKey } from '../gear/gear.js'
-import { sp, slotCount, usedAt, casterRanks, castSlot, cycleFocus, cycleInnate, focusUsed, removeSpell, toggleSignature, rl, isPrepared, chargesUsed, cycleCharges, togglePrepared, removeFromBook, preparedCount, extraPrepared, heightenOptions, unprepareAt, spellbookByRank, isGranted, isSignature } from './spells.js'
+import { sp, slotCount, usedAt, casterRanks, castSlot, cycleFocus, cycleInnate, removeSpell, toggleSignature, rl, isPrepared, chargesUsed, cycleCharges, togglePrepared, removeFromBook, preparedCount, extraPrepared, heightenOptions, unprepareAt, spellbookByRank, isGranted, isSignature } from './spells.js'
 defineProps({ edit: Boolean })
 const open = (key, list, rank, idx) => (sp.pickFor = { key, list, rank, idx })
 import HitButton from '../a11y/HitButton.vue'
@@ -67,11 +68,15 @@ import { vRoving } from '../a11y/roving.js'
         </q-expansion-item>
       </template>
     </q-expansion-item>
-    <div class="cc-card"><div class="cc-label row items-center"><span class="col">Focus · pool {{ sp.focus.pool }}</span><CritcrafterUsageBoxes data-play :style="edit ? 'visibility:hidden' : ''" :used="focusUsed()" :max="sp.focus.pool" label="focus points" @cycle="cycleFocus()" /></div>
-      <q-list dense><q-item v-for="s in sp.focus.sources" :key="s.spell"><q-item-section>{{ s.spell }}<q-item-label caption>{{ s.from }}</q-item-label></q-item-section><q-item-section side><ReadButton :of="spell(s.spell)" :name="s.spell" /></q-item-section><q-item-section side><q-chip dense outline>granted</q-chip></q-item-section></q-item></q-list></div>
+    <div class="cc-card"><div class="cc-label row items-center"><span class="col">Focus · pool {{ sp.focus.pool }}</span><CritcrafterUsageBoxes v-if="sp.focus.pool" data-play :style="edit ? 'visibility:hidden' : ''" :used="sp.focus.used" :max="sp.focus.pool" label="focus points" @cycle="cycleFocus()" /></div>
+      <template v-for="g in sp.focus.sources" :key="g.key"><GrantedHead :g="g" :edit="edit" />
+        <q-list dense><q-item v-for="s in g.spells" :key="s.id"><q-item-section>{{ s.n }}<q-item-label caption>{{ s.from }} · {{ s.cantrip ? 'cantrip, rank' : 'rank' }} {{ s.rank }}</q-item-label></q-item-section><q-item-section side><ReadButton :of="spell(s.n)" :name="s.n" /></q-item-section><q-item-section side><q-chip dense outline>granted</q-chip></q-item-section></q-item></q-list></template>
+      <div v-if="!sp.focus.sources.length" class="q-px-md q-pb-sm text-grey-6">None.</div></div>
     <div class="cc-card"><div class="cc-label">Innate</div>
-      <q-list dense><q-item v-for="s in sp.innate" :key="s.spell"><q-item-section>{{ s.spell }}<q-item-label caption>{{ s.from }} · {{ s.tradition }}, {{ s.abil }}</q-item-label></q-item-section><q-item-section side><ReadButton :of="spell(s.spell)" :name="s.spell" /></q-item-section>
-        <q-item-section side><CritcrafterUsageBoxes data-play v-if="s.perDay" :style="edit ? 'visibility:hidden' : ''" :used="sp.used['inn:' + s.spell] || 0" :max="s.perDay" label="per day" @cycle="cycleInnate(s)" /><span v-else class="text-grey-6">at will</span></q-item-section></q-item></q-list></div>
+      <template v-for="g in sp.innate" :key="g.key"><GrantedHead :g="g" :edit="edit" />
+        <q-list dense><q-item v-for="s in g.rows" :key="s.key + s.n + s.from + s.rank"><q-item-section>{{ s.n }}<q-item-label caption>{{ s.from }} · rank {{ s.rank }}{{ s.per ? ` · ${s.max} per ${s.per}` : '' }}</q-item-label></q-item-section><q-item-section side><ReadButton :of="spell(s.n)" :name="s.n" /></q-item-section>
+          <q-item-section side><CritcrafterUsageBoxes data-play v-if="s.max" :style="edit ? 'visibility:hidden' : ''" :used="s.used" :max="s.max" :label="`${s.n}, per ${s.per}`" @cycle="cycleInnate(s)" /><span v-else class="text-grey-6">at will</span></q-item-section></q-item></q-list></template>
+      <div v-if="!sp.innate.length" class="q-px-md q-pb-sm text-grey-6">None.</div></div>
   </div>
 </template>
 

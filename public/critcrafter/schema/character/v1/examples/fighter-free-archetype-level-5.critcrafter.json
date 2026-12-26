@@ -4,7 +4,7 @@
   "schemaVersion": 1,
   "id": "0c3f9a71-3b84-4c0e-b1f5-0e8a7c3d2b44",
   "rules": {
-    "bundle": "6-342b55dc7dc3"
+    "bundle": "7-202a734ce6fe"
   },
   "meta": {
     "name": "Brakka",
@@ -295,7 +295,7 @@
       "name": "critcrafter-engine",
       "version": "0.1.0"
     },
-    "bundle": "6-342b55dc7dc3",
+    "bundle": "7-202a734ce6fe",
     "choicesHash": "sha256:acfc153daac6e12b48e693b554d96299751d9d57d6e22bf3dc97bed7f23bba79",
     "sheet": {
       "level": 5,

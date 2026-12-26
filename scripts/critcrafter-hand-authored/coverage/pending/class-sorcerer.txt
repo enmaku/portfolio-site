@@ -16,17 +16,14 @@ classFeature:bloodline-paragon
 classFeature:bloodline-phoenix
 classFeature:bloodline-psychopomp
 classFeature:bloodline-shadow
-classFeature:bloodline-spells
 classFeature:bloodline-undead
 classFeature:bloodline-wyrmblessed
 classFeature:defensive-robes
 classFeature:majestic-will
 classFeature:sorcerer-spellcasting
 classFeature:sorcerous-potency
-feat:advanced-bloodline
 feat:anoint-ally
 feat:arcane-evolution
-feat:basic-bloodline-spell
 feat:bleed-out
 feat:blood-ascendancy
 feat:bloodline-focus
@@ -35,7 +32,6 @@ feat:diverting-vortex
 feat:divine-evolution
 feat:energy-ward
 feat:explosion-of-power
-feat:greater-bloodline
 feat:greater-crossblooded-evolution
 feat:greater-mental-evolution
 feat:greater-physical-evolution
