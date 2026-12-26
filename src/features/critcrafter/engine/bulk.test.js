@@ -1,7 +1,7 @@
 // Bulk, limits and what containers hide (Player Core, "Bulk"). Numbers are worked by hand.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { open, choose, give, value, stat, HUMAN_FIGHTER } from './testing.js'
+import { open, choose, value, stat, HUMAN_FIGHTER } from './testing.js'
 
 const add = (s, uid, item, o = {}) => s.apply({ type: 'addItem', uid, item: `equipment:${item}`, ...o })
 const fighter = async () => choose(await open(), HUMAN_FIGHTER) // Str +4

@@ -1,8 +1,8 @@
 // #668: what the gear screens do with the character's items. The items, and what is held, worn, raised and invested, are the engine's
-// (store/gearRows.js, store/hands.js); containers, Bulk, investment, buying and selling are worked out here until #733 and #734, runes
+// (store/gearRows.js, store/hands.js), and so are containers, Bulk and investment; buying and selling are worked out here until #734, runes
 // until #735, and staves and wands as spellcasting sources.
 import { reactive, computed, watch } from 'vue'
-import { state, commit, commitGear, engine, isWeapon, isHeldItem, notCarried, shown } from '../store/index.js'
+import { state, commit, commitGear, apply, act, view, isWeapon, isHeldItem, notCarried, shown } from '../store/index.js'
 import { sp } from '../spells/spells.js'
 import { RUNES, L } from './gearData.js'
 import { itemInfo, itemNamed } from './catalog.js'
@@ -57,53 +57,30 @@ export function starterInventory(preset) {
 
 /* ---------- coins ---------- */
 export const coinsCp = () => { const m = state.money; return m.pp * 1000 + m.gp * 100 + m.sp * 10 + m.cp }
-export const coinCount = () => { const m = state.money; return m.pp + m.gp + m.sp + m.cp }
 function setCp(total) { if (total < 0) { state.money = { pp: 0, gp: Math.ceil(total / 100), sp: 0, cp: 0 }; return } const pp = Math.min(state.money.pp, Math.floor(total / 1000)); let r = total - pp * 1000; const g = Math.floor(r / 100); r -= g * 100; const s = Math.floor(r / 10); state.money = { pp, gp: g, sp: s, cp: r - s * 10 } }
 export function pay(cp) { setCp(coinsCp() - cp) }
 function earn(cp) { setCp(coinsCp() + cp) }
-export function setCoins(m) { commit('Coins changed'); state.money = { pp: +m.pp || 0, gp: +m.gp || 0, sp: +m.sp || 0, cp: +m.cp || 0 } }
+export function setCoins(money) { apply({ type: 'setMoney', money }) }
 
-/* ---------- Bulk ---------- */
-const unitBulk = (it) => (it.id ? cat(it).bulk : it.bulkRaw ?? 0)
 export const containers = () => state.gear.filter((g) => cat(g).container)
 export const contents = (c) => state.gear.filter((g) => g.in === c.uid)
-export const loose = () => state.gear.filter((g) => !g.in)
 export const stash = () => state.gear.filter((g) => g.in === 'stash')
-// Bulk in tenths, so light items add up exactly; 10 light items = 1 Bulk, and leftover light items are dropped at the end.
-const tenths = (b) => Math.round(b * 10)
-function ownTenths(it) {
-  const u = unitBulk(it)
-  // Stacks of light consumables: every 10 count as 1 Bulk... the per-item total is enough for the toy.
-  return tenths(u) * it.qty
-}
-// Bulk an item adds to the carrier, contents included (a worn backpack ignores the first 2 Bulk; extradimensional ignores all).
-export function carriedTenths(it) {
-  let t = ownTenths(it)
-  const c = cat(it).container
-  if (c) {
-    const inner = contents(it).reduce((n, x) => n + carriedTenths(x), 0)
-    if (c.extradimensional) return t
-    t += it.worn && c.wornIgnores ? Math.max(0, inner - c.wornIgnores * 10) : inner
-  }
-  return t
-}
-export const containerLoad = (c) => contents(c).reduce((n, x) => n + carriedTenths(x), 0) / 10
-export const bulk = computed(() => {
-  const items = loose().reduce((n, x) => n + carriedTenths(x), 0)
-  const coins = state.variants.weightlessCoins ? 0 : Math.floor(coinCount() / 1000) * 10 // #673 house rule: weightless coins
-  const t = items + coins
-  const str = engine.value.mods.Str
-  return { total: t / 10, coins: coins / 10, enc: 5 + str, max: 10 + str, str }
-})
-// Leftover light items round down. #673 house rule: with No bulk tracking, nothing is ever encumbered or over the maximum.
-export const encumbered = computed(() => !state.variants.noBulk && Math.floor(bulk.value.total) > bulk.value.enc)
-export const overMax = computed(() => !state.variants.noBulk && Math.floor(bulk.value.total) > bulk.value.max)
-export const bulkOf = (it) => carriedTenths(it) / 10
 
-/* ---------- investment ---------- */
-export const INVEST_LIMIT = 10
-export const investable = (it) => !!cat(it).invested
-export const investedCount = () => state.gear.filter((g) => g.invested).length
+/* ---------- Bulk and investment: the engine's (engine/gear/bulk.js) ---------- */
+const NOTHING = { tracked: false, total: 0, coins: 0, limit: 5, max: 10, encumbered: false, overMax: false, of: {}, containers: {} }
+export const bulk = computed(() => {
+  const b = view.value?.bulk ?? NOTHING
+  return { ...b, enc: b.limit, str: view.value?.sheet.attributes.str.modifier ?? 0 }
+})
+export const encumbered = computed(() => bulk.value.encumbered)
+export const overMax = computed(() => bulk.value.overMax)
+export const bulkOf = (it) => bulk.value.of[it.uid] ?? 0
+export const containerLoad = (c) => bulk.value.containers[c.uid]?.load ?? 0
+/** The Bulk inside a container that doesn't count against its wearer now. */
+export const containerIgnores = (c) => bulk.value.containers[c.uid]?.ignored ?? 0
+
+export const investment = computed(() => view.value?.investment ?? { count: 0, max: 10 })
+export const investable = (it) => it.investable
 
 /* ---------- runes ---------- */
 // #673: the name carries the fundamental runes (not under ABP) and the property runes that are etched and active.
@@ -137,7 +114,7 @@ export function addItem(id, { qty = 1, buy = false, into = null } = {}) {
   state.notice = label
 }
 export function removeItem(it) {
-  commitGear(`Removed ${shown(it)}`, () => { for (const x of contents(it)) x.in = it.in && it.in !== it.uid ? it.in : null; drop(it) })
+  apply({ type: 'removeItem', uid: it.uid })
   if (gs.detail === it.uid) gs.detail = null
 }
 // #673: an item is worth its base price plus its runes (runeRules.itemValue); it sells for half of that.
@@ -154,15 +131,12 @@ export function sellItem(it, n = it.qty) {
 }
 // A nickname is a label on the item, nothing more: blank (or the real name) clears it.
 export function setNick(it, v) { v = (v || '').trim(); if (v === it.name) v = ''; if (v === (it.nick || '')) return; commitGear(v ? `Nicknamed ${it.name} "${v}"` : `Cleared the nickname on ${it.name}`, () => { if (v) it.nick = v; else delete it.nick }) }
-export function setQty(it, q) { q = Math.max(1, q | 0); if (q !== it.qty) commitGear(`${shown(it)} × ${q}`, () => { it.qty = q }) }
-/** Put away in a container or left behind, an item isn't in use any more. */
-export function moveItem(it, dest) {
-  if (dest === it.uid) return
-  commitGear(`Moved ${shown(it)} to ${destName(dest)}`, () => { it.in = dest; if (dest) Object.assign(it, { on: false, worn: false, invested: false }) })
-}
+export function setQty(it, q) { apply({ type: 'setQty', uid: it.uid, qty: Math.max(1, q | 0) }) }
+/** `dest`: a container's uid, 'stash', null for carried (put away), or 'in-use' to hold or wear it. */
+export const moveItem = (it, dest) => act({ type: 'moveItem', uid: it.uid, to: dest === 'stash' ? 'not-carried' : dest })
 export const destName = (d) => (d == null ? 'carried' : d === 'stash' ? 'Not carried' : (shown(state.gear.find((g) => g.uid === d) || {}) || '?'))
-export function toggleInvest(it) { commitGear(`${it.invested ? 'Uninvested' : 'Invested'} ${shown(it)}`, () => { it.invested = !it.invested; if (it.invested) { if (isWearable(it)) it.worn = true; it.in = null } }) }
-export function toggleWorn(it) { commitGear(`${it.worn ? 'Took off' : 'Put on'} ${shown(it)}`, () => { it.worn = !it.worn; if (it.worn) it.in = null; else it.invested = false }) }
+export const toggleInvest = (it) => act({ type: 'invest', uid: it.uid, on: !it.invested })
+export const toggleWorn = (it) => act({ type: 'equip', uid: it.uid, on: !it.worn })
 export function setAbp(v) { commit(v ? 'Automatic bonus progression on' : 'Automatic bonus progression off'); state.abp = v }
 
 /* ---------- staves and wands as spellcasting sources (#668 decision: automatic, with two limits) ---------- */
@@ -228,7 +202,10 @@ export function startGearSync() {
 
 /* ---------- where an item's state lives (#668 decision: Gear tab organizes, Weapons and Defense hold the toggles) ---------- */
 // Worn gear that isn't armor: containers you wear, worn magic items. Listed under Defense > Other worn items.
-export const isWearable = (it) => { const c = cat(it); return !c.armor && !c.shield && !!(c.container || c.cat === 'Worn items' || /worn/.test(c.usage || '')) }
+export const isWearable = (it) => it.wearable
+/** In hand or on the body, or invested: what the Gear tab lists under Worn and held. */
+export const inUse = (it) => it.on || it.worn || it.invested
+export const canUse = (it) => it.wearable || ['weapon', 'held', 'armor', 'shield'].includes(it.kind)
 // Carried gear the Weapons and Defense tabs list, and the class of a row or card that was just jumped to.
 export const carriedGear = () => state.gear.filter((g) => !notCarried(g) && !g.unsupported)
 export const flashOf = (uid) => (gs.flash === uid ? 'ep-flash' : '')
@@ -262,7 +239,5 @@ export function goTo(it) {
 export function dropInto(dest) {
   const it = state.gear.find((g) => g.uid === gs.drag)
   gs.drag = null; gs.over = null
-  if (!it || (it.in ?? null) === dest) return
-  for (let d = dest; d && d !== 'stash'; d = state.gear.find((g) => g.uid === d)?.in) if (d === it.uid) return
-  moveItem(it, dest)
+  if (it) moveItem(it, dest) // the engine refuses what can't go there, and what is there already changes nothing
 }

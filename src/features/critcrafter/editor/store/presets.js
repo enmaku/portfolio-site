@@ -22,11 +22,10 @@ export function openPreset(preset, name = null, { reviewing = false } = {}) {
     variantsFromImport: imported ? ['freeArchetype', 'ancestryParagon'] : [], conds: { self: [], companion: [], eidolon: [], familiar: [] }, petHp: { companion: null, familiar: null }, hpCur: null, hpTemp: 0,
     picking: null, petChoice: null, inspect: null, offer: null,
   })
-  Object.assign(state.variants, { weightlessCoins: false, noBulk: false })
   Object.assign(lv, { broke: null, fresh: null })
   openSpells(preset)
   setMarks([])
-  const actions = [...SAMPLES[preset], stock(inventory.items), ...(reviewing ? WITHOUT_BACKGROUND_BOOSTS : []), ...(name === null ? [] : [{ type: 'setDetails', name }])]
+  const actions = [...SAMPLES[preset], stock(inventory.items, inventory.money), ...(reviewing ? WITHOUT_BACKGROUND_BOOSTS : []), ...(name === null ? [] : [{ type: 'setDetails', name }])]
   openCharacter(rules.bundle.value, actions)
   if (imported) { setMarks(view.value.plan, reviewing ? GUESSED : []); openCharacter(rules.bundle.value, actions) }
 }
