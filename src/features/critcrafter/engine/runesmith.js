@@ -37,7 +37,7 @@ export function repertoireAt(build, level) {
     if (slot.known) { tattoo = value.map((r) => r.id); continue }
     for (const ref of value) {
       const entry = build.book.get(ref.id)
-      if (!known.has(ref.id)) known.set(ref.id, { id: ref.id, name: entry?.name || ref.name, level: entry?.system.level.value ?? null, from: slot.from || `Level ${slot.level}` })
+      if (!known.has(ref.id)) known.set(ref.id, { id: ref.id, name: entry?.name || ref.name, level: entry?.system.level.value ?? null, from: slot.from || `learned at level ${slot.level}` })
     }
   }
   const forged = have.find((e) => e.entry.id === 'feat:forge-new-word')?.selected.forgedRune
