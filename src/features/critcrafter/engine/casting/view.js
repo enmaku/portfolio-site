@@ -20,7 +20,8 @@ export function castingOf(view) {
   const casters = castersOf(build, level)
   const classed = casters.some((c) => c.kind === 'class')
   return casters.map((caster) => {
-    const mine = !classed || caster.kind === 'class' ? adapted : []
+    const own = caster.kind === 'custom'
+    const mine = !own && (!classed || caster.kind === 'class') ? adapted : []
     const day = perDay(caster, level)
     const record = sourceOf(character, caster.key)
     const prefix = `spell-slots:${caster.key}:`
@@ -33,15 +34,16 @@ export function castingOf(view) {
     const source = {
       key: caster.key, kind: caster.kind, type: caster.type, name: caster.name, tradition: caster.tradition, ability: caster.ability,
       table: { name: caster.table.name, cite: `${caster.table.title}, ${caster.table.source}`, slots: day.slots, curriculum: day.curriculum },
-      ranks, slots, modifiers, used, cantripSlots: day.cantrips, adapted: mine.map((r) => r.id),
+      ranks, slots, modifiers, used, cantripSlots: day.cantrips, adapted: mine.map((r) => r.id), ...(own && { custom: true }),
     }
     if (caster.type === 'spontaneous') {
       Object.assign(source, repertoire(view, caster, record, day, mine))
       return { ...source, issues: repertoireIssues(build.book, source) }
     }
     Object.assign(source, {
-      also: caster.also || [], cantrips: record?.cantrips || [], spellbook: withAdapted(spellbookOf(character, caster.key, level), mine), prepared: record?.prepared || {},
+      also: caster.also || [], cantrips: record?.cantrips || [], prepared: record?.prepared || {},
       curriculum: Object.values(caster.curriculum || {}).flat(),
+      spellbook: withAdapted(spellbookOf(character, caster.key, level), mine),
     })
     return { ...source, issues: issuesOf(build.book, source) }
   })
@@ -75,13 +77,13 @@ function offList(book, c, ref) {
 /** What a repertoire is short of, or holds that the rules don't give. */
 function repertoireIssues(book, c) {
   const out = []
-  if (c.cantrips.length !== c.cantripSlots) out.push(`Cantrips known: ${c.cantrips.length} of ${c.cantripSlots}`)
+  if (!c.custom && c.cantrips.length !== c.cantripSlots) out.push(`Cantrips known: ${c.cantrips.length} of ${c.cantripSlots}`)
   for (const ref of c.cantrips) out.push(...offList(book, c, ref))
   const ranks = [...new Set([...c.ranks, ...Object.keys(c.repertoire).map(Number)])].sort((a, b) => a - b)
   for (const rank of ranks) {
     const list = c.repertoire[rank] || []
     if (!c.ranks.includes(rank)) out.push(`Rank ${rank} repertoire (${list.map((r) => r.name).join(', ')}) has no slots`)
-    else if (list.length !== (c.repSize[rank] ?? 0)) out.push(`Rank ${rank} repertoire: ${list.length} of ${c.repSize[rank] ?? 0}`)
+    else if (!c.custom && list.length !== (c.repSize[rank] ?? 0)) out.push(`Rank ${rank} repertoire: ${list.length} of ${c.repSize[rank] ?? 0}`)
     for (const ref of list) {
       const entry = book.get(ref.id)
       out.push(...offList(book, c, ref))
@@ -113,7 +115,7 @@ function issuesOf(book, c) {
   const out = []
   const known = new Set(c.spellbook.map((r) => r.id))
   const off = (entry) => { if (entry && !traditionsOf(entry).includes(c.tradition) && !c.curriculum.includes(entry.id) && !c.adapted.includes(entry.id)) out.push(`${entry.name} is not on the ${c.tradition} list`) }
-  const over = c.cantrips.length - c.cantripSlots
+  const over = c.custom ? 0 : c.cantrips.length - c.cantripSlots
   if (over < 0) out.push(`${plural(-over, 'cantrip')} not prepared`)
   if (over > 0) out.push(`${plural(over, 'cantrip')} over the limit`)
   for (const ref of c.cantrips) {
