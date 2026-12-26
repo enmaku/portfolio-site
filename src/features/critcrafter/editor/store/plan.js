@@ -70,7 +70,7 @@ export function setLevel(n) {
   if (apply({ type: 'setLevel', level: n }).changed) lv.fresh = state.level > was ? state.level : null
 }
 export const setDetails = ({ name, ...details }) => apply({ type: 'setDetails', name: name || '', details })
-/** One custom modifier per stat (replaces any earlier one); 0 removes it. `name` words the history entry, `label` the Breakdown line. */
-export const setModifier = (stat, amount, name, label) => apply({ type: 'setModifier', stat, amount, name, label })
+/** One custom modifier per stat (replaces any earlier one); 0 removes it. `name` words the history entry, `label` the Breakdown line, `note` says why. */
+export const setModifier = (stat, amount, name, label, note) => apply({ type: 'setModifier', stat, amount, name, label, note })
 export const setVariant = (key, on, name) => apply({ type: 'setVariant', key, on, name })
 export const removePicks = (slots) => apply({ type: 'remove', slots: slots.map((s) => s.id) })
