@@ -9,8 +9,14 @@ export default function feats(build) {
   const cls = build.entries.find((e) => e.entry.category === 'class')?.entry
   for (const [category, field, label] of GROUPS) {
     const at = cls ? cls.system[field]?.value || [] : category === 'ancestry' ? [1] : []
-    if (at.includes(build.level)) featSlot(build, { id: `${category}-${build.level}`, category, label, phase: PHASE.feats })
+    if (at.includes(build.level)) featSlot(build, { id: `${category}-${build.level}`, category, label, phase: PHASE.feats, ...limit(build, category) })
   }
+}
+
+/** What a class feature makes of the class's own slot at this level: Skillful Lessons takes skill feats of some skills only. */
+function limit(build, category) {
+  const row = build.book.featSlots.find((r) => r.category === category && r.levels?.includes(build.level) && build.entries.some((e) => e.entry.id === r.from))
+  return row ? { attributes: row.attributes, allow: row.allow, label: row.label } : {}
 }
 
 /** A feat slot and, when it is filled, the feat and what comes with it. */
