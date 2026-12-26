@@ -11,12 +11,8 @@ export default {
     const rule = given.fist ? { ...FIST, ...given } : given
     const holds = test(injectPredicate(rule.predicate, injection), actor.options)
     if (holds === false) return
-    const giver = inst.entry.id.split(':')[1]
-    const own = inject(rule.slug, injection)
-    const name = rule.label ? optionLabel(rule.label, own || giver) : inst.entry.name
-    // An entry with several attacks (Witch's Armaments) names each by itself, as its own rules do ("item:slug:iron-teeth").
-    const several = (inst.entry.system.rules || []).filter((r) => r.key === 'Strike').length > 1
-    const slug = own || (several ? name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : giver)
+    const slug = inject(rule.slug, injection) || inst.entry.id.split(':')[1]
+    const name = rule.label ? optionLabel(rule.label, slug) : inst.entry.name
     // Its stat keys are "strike:unarmed:<slug>" (engine/statKeys.js). Two entries with an attack of one name are told apart.
     const attacks = (actor.strikes ??= new Map())
     const taken = attacks.get(`unarmed:${slug}`)

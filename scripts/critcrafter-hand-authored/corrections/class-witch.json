@@ -210,5 +210,27 @@
         "to": "Quills"
       }
     ]
+  },
+  {
+    "id": "feat:witchs-armaments",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Witch's Armaments feat",
+    "reason": "The three attacks carry no slug, so one take's attack replaced another's, and Wild Witch's Armaments couldn't find its nails or teeth",
+    "changes": [
+      {
+        "path": "/system/rules/1/slug",
+        "to": "eldritch-nails"
+      },
+      {
+        "path": "/system/rules/2/slug",
+        "to": "iron-teeth"
+      },
+      {
+        "path": "/system/rules/3/slug",
+        "to": "living-hair"
+      }
+    ]
   }
 ]
