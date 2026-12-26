@@ -507,6 +507,18 @@
             }
           }
         },
+        "construct": {
+          "type": "object",
+          "properties": {
+            "modifications": {
+              "type": "object",
+              "description": "A construct innovation's modifications, by the slot each was taken in.",
+              "properties": {"initial": {"$ref": "#/$defs/ref"}, "manifold": {"$ref": "#/$defs/ref"}, "breakthrough": {"$ref": "#/$defs/ref"}, "revolutionary": {"$ref": "#/$defs/ref"}},
+              "additionalProperties": false
+            },
+            "skills": {"type": "array", "items": {"$ref": "#/$defs/ref"}, "description": "The two skills Miracle Gears makes legendary."}
+          }
+        },
         "eidolon": {
           "type": "object",
           "required": ["type"],

@@ -10,13 +10,14 @@
 //   card({ build, record, key, level, grant, master }) { choices, sub, stats (defs for finish.js) | null, ...what the card shows };
 //                                      `master()` is the character's own stats, `label` overrides the kind's
 //   choose(block, choice, option, ctx)  the block with a choice made, `option` null to clear it, a list for a `multi` choice
-// Constructs, followers, eidolons, swarms and hordes each add their module to KINDS.
+// Followers, eidolons, swarms and hordes each add their module to KINDS.
 import animalCompanion from './companion/index.js'
 import familiar from './familiar/index.js'
+import construct from './construct/index.js'
 import { finishStats } from './finish.js'
 import { damageText } from '../text/damage.js'
 
-export const KINDS = [animalCompanion, familiar]
+export const KINDS = [animalCompanion, familiar, construct]
 const byKind = Object.fromEntries(KINDS.map((k) => [k.kind, k]))
 export const PET_REFS = new Set(KINDS.flatMap((k) => k.refs))
 

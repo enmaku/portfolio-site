@@ -54,7 +54,7 @@ function companions({ byKey }) {
   const { sheet } = view.value
   return view.value.pets.filter((p) => !p.planned).map((p) => {
     const name = petName(p.key)
-    const card = { id: p.key, name, kind: p.label, repairOnly: p.repairOnly, sub: p.sub, note: p.note, credit: p.credit, size: p.size, senses: p.senses?.join(', '), abilities: p.abilities, mods: Object.fromEntries(Object.entries(p.mods || {}).map(([k, v]) => [ATTRIBUTE[k], v])) }
+    const card = { id: p.key, name, kind: p.label, repairOnly: p.repairOnly, immune: p.immune, sub: p.sub, note: p.note, credit: p.credit, size: p.size, senses: p.senses?.join(', '), abilities: p.abilities, mods: Object.fromEntries(Object.entries(p.mods || {}).map(([k, v]) => [ATTRIBUTE[k], v])) }
     if (!p.stats) return card
     const row = (id) => byKey[p.stats[id]]
     const attacks = p.attacks.map((a) => {
