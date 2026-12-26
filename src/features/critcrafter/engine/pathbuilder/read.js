@@ -66,6 +66,11 @@ class Reading {
       this.choose(slot, entry.id)
     }
     this.c = { ...this.c, level: Math.min(MAX_LEVEL, Math.max(1, build.level || 1)) }
+    // The deity is a line of its own in the export: a cleric's or champion's class asks for it, others only name it.
+    if (build.deity && build.deity !== 'Not set') {
+      this.c = { ...this.c, details: { ...this.c.details, deity: build.deity } }
+      this.specials.push({ name: build.deity, used: false })
+    }
   }
 
   /** The picks the export names, into the slots that are there for them. A pick can open slots, so it goes round until it places nothing. */
@@ -214,7 +219,8 @@ class Reading {
     for (let round = 0; round < 5; round++) {
       const bad = this.view.plan.filter((s) => s.status === 'unmet' && this.c.slots[s.id])
       if (!bad.length) return
-      for (const s of bad) this.clear(s.id, s.text, s.problems.filter((p) => p.ok === false).map((p) => `${p.text}: ${p.why}`).join('; '))
+      // One at a time may take others with it.
+      for (const s of bad) if (this.view.build.bySlot.has(s.id)) this.clear(s.id, s.text, s.problems.filter((p) => p.ok === false).map((p) => `${p.text}: ${p.why}`).join('; '))
     }
   }
 

@@ -24,23 +24,34 @@ export function solve(events, target) {
   const goal = skills.map((s) => target[s])
   const at = new Map(skills.map((s, i) => [s, i]))
   const units = events.flatMap((e) => (e.type === 'pick' ? Array.from({ length: e.count }, (_, n) => ({ ...e, n })) : [e]))
-  // Without prerequisites if they can't all be met: the pick they belong to is judged afterwards.
   const plan = (goals) => {
-    const context = prepare(units, skills, at, goals)
-    for (const [required, skips] of [[true, false], [true, true], [false, false], [false, true]]) {
-      const found = search(context, { required, skips })
+    let context = prepare(units, skills, at, goals)
+    for (const skips of [false, true]) {
+      const found = search(context, { skips })
       if (found) return { context, found }
     }
-    return { context }
+    // The prerequisites can't all be met: keep each, in level order, that still leaves a plan. The pick a dropped one
+    // belongs to is judged afterwards.
+    let kept = units.filter((u) => u.type !== 'require')
+    let found = null
+    for (const u of [null, ...units.filter((x) => x.type === 'require')]) {
+      const tried = u ? units.filter((x) => x === u || kept.includes(x)) : kept
+      const next = prepare(tried, skills, at, goals)
+      const got = search(next, { skips: false }) || search(next, { skips: true })
+      if (got) [kept, context, found] = [tried, next, got]
+      else if (!u) break
+    }
+    return { context, found }
   }
   let { context, found } = plan(goal)
   if (!found) {
     // Aim for what can be reached, so the rest is still planned properly.
     const reached = greedy(context)
     const again = plan(reached.state)
-    found = again.found ?? reached
+    if (again.found) ({ context, found } = again)
+    else found = reached
   }
-  return read({ units, skills, goal }, found)
+  return read({ units: context.units, skills, goal }, found)
 }
 
 function prepare(units, skills, at, goal) {
@@ -96,7 +107,7 @@ const raised = (state, at, ranks) => {
 const meets = (u, at, state) => u.meets((s) => (at.has(s) ? state[at.get(s)] : 0))
 
 /** Depth first in the tie-break's order: the first plan found is the front-loaded one among those that finish. */
-function search(context, { required, skips }) {
+function search(context, { skips }) {
   const { units, at, goal, skills } = context
   const dead = new Set()
   let nodes = 0
@@ -105,7 +116,7 @@ function search(context, { required, skips }) {
     if (i === units.length) return state.every((r, s) => r >= goal[s]) ? state : null
     const u = units[i]
     if (u.type === 'fixed') return visit(i + 1, raised(state, at, u.ranks), null)
-    if (u.type === 'require') return !required || meets(u, at, state) ? visit(i + 1, state, null) : null
+    if (u.type === 'require') return meets(u, at, state) ? visit(i + 1, state, null) : null
     if (++nodes > BUDGET || hopeless(context, i, state)) return null
     // Without skips every choice must still have somewhere to go.
     if (!skips && state.reduce((t, r, s) => t + goal[s] - r, 0) < context.left[i].all) return null

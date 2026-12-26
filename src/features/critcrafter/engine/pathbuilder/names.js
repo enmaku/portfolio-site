@@ -11,11 +11,16 @@ const kindOf = (name, o) => (o.system?.traits?.otherTags || []).some((tag) => na
 
 /** The options that `name` can mean, best first: exact name, the name without its "(Orc)" suffix, the alias table, the same words. */
 export function matching(book, options, name) {
-  const key = nameKey(name)
-  const aliased = book.aliasIds(key)
-  for (const fits of [(o) => nameKey(o.name) === key, (o) => nameKey(bare(o.name)) === key, (o) => aliased.includes(o.id), (o) => words(o.name) === words(name), (o) => kindOf(name, o)]) {
-    const found = options.filter(fits)
-    if (found.length) return found
+  // Pathbuilder names an element where the rules name its gate, and may add a variant in brackets ("Draconic (Divine)").
+  const names = [name, bare(name), name.replace(/^(Air|Earth|Fire|Metal|Water|Wood) Element$/, '$1 Gate')]
+  const found = new Set()
+  for (const said of new Set(names)) {
+    const key = nameKey(said)
+    const aliased = book.aliasIds(key)
+    for (const fits of [(o) => nameKey(o.name) === key, (o) => nameKey(bare(o.name)) === key, (o) => aliased.includes(o.id), (o) => words(o.name) === words(said), (o) => kindOf(said, o)]) {
+      for (const o of options) if (fits(o)) found.add(o)
+    }
+    if (found.size && said === name) break
   }
-  return []
+  return [...found]
 }
