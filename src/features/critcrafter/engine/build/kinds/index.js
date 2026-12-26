@@ -6,12 +6,14 @@
 //                                 `code` is saved when the user accepts the problem: stable, no wording, another one for another problem
 //   choice({ build, slot, value, without }) what a picker shows. `without` is the build with this slot empty.
 // To add one: write its file, add it here, and have a source add slots of that kind.
+import apex from './apex.js'
 import boosts from './boosts.js'
 import choice from './choice.js'
 import details from './details.js'
 import languages from './languages.js'
 import pick from './pick.js'
+import potency from './potency.js'
 import skill from './skill.js'
 import skills from './skills.js'
 
-export const KINDS = { details, pick, feat: pick, choice, boosts, skills, skill, languages }
+export const KINDS = { details, pick, feat: pick, choice, boosts, skills, skill, languages, apex, potency }
