@@ -1,6 +1,6 @@
 // The rules the editor works with: one bundle for the whole page, loaded when the editor opens and kept until the page closes.
 import { computed, reactive, shallowRef } from 'vue'
-import { createRulesLoader } from './loadBundle.js'
+import { createRulesLoader, fetchManifest } from './loadBundle.js'
 import * as bundleCache from './bundleCache.js'
 
 const MB = 1e6
@@ -32,10 +32,13 @@ export function createRules(load) {
 
 export const rules = createRules((onProgress) => loadPublished(onProgress))
 
+const base = () => `${import.meta.env.BASE_URL}critcrafter/rules/`
+export const publishedManifest = async () => fetchManifest(base(), (...args) => fetch(...args))
+
 let loader = null
 function loadPublished(onProgress) {
   loader ??= createRulesLoader({
-    base: `${import.meta.env.BASE_URL}critcrafter/rules/`,
+    base: base(),
     fetch: (...args) => fetch(...args),
     cache: bundleCache,
   })

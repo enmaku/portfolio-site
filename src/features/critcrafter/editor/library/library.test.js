@@ -333,3 +333,56 @@ test('the first browser save asks for persistent storage, once', async (t) => {
   await fighter()
   assert.equal(asked, 1)
 })
+
+/* ---------- #759: rules updates ---------- */
+/** Put a stored character under another bundle stamp, as an older or newer editor would have left it. */
+async function stamp(id, bundle, change = (d) => d) {
+  const { document } = await store.load(id)
+  await store.save({ document: change({ ...document, rules: { bundle }, computed: { ...document.computed, bundle } }) })
+}
+
+test('a character from older rules says what changed, stays so on its tab, and saving stores the upgrade', async () => {
+  const id = await fighter()
+  setAutosave(lib.chars[0], false)
+  await stamp(id, '0-old', (d) => { d.computed.sheet.stats.hp.value -= 1; return d })
+  shelve(); lib.openId = null; lib.openTabs = []
+  nav.open(id)
+  assert.equal(openSaved(await read(id)), true)
+  hold(id); markChanged()
+  assert.equal(lib.dirty, true)
+  assert.deepEqual(state.upgrade.numbers.map((n) => n.key), ['hp'])
+  newChar(); openedToy(); openPreset('new', ''); hold(lib.openId)
+  assert.equal(state.upgrade, null)
+  await show(id)
+  assert.equal(state.upgrade.numbers.length, 1)
+  assert.equal(await save(), true)
+  assert.equal((await store.load(id)).document.rules.bundle, rules.bundle.value.bundle)
+  await reopen(id)
+  assert.equal(state.upgrade, null)
+})
+
+test('a read-only character from newer rules is never written', async () => {
+  const id = await fighter()
+  await stamp(id, '999-new')
+  await reopen(id)
+  const before = (await store.load(id)).document
+  lib.locks[id] = 'readonly'
+  setModifier('ac', 3, 'Armor Class', 'No')
+  markChanged()
+  assert.equal(lib.dirty, false)
+  assert.equal(await save({ force: true }), false)
+  assert.deepEqual((await store.load(id)).document, before)
+  closeTab(id)
+  assert.equal(lib.locks[id], undefined)
+})
+
+test('overwriting never puts older rules over a character newer ones have saved', async () => {
+  const id = await fighter()
+  nav.newerRules = (d) => d.rules.bundle === '999-new'
+  await stamp(id, '999-new')
+  setModifier('ac', 3, 'Armor Class', 'Charm'); lib.dirty = true
+  assert.equal(await save({ force: true }), false)
+  assert.equal((await store.load(id)).document.rules.bundle, '999-new')
+  assert.match(said.at(-1), /newer rules/)
+  nav.newerRules = () => false
+})

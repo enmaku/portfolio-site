@@ -12,9 +12,11 @@ export const TOY_LINKS = { '7f3ac21b': 'ok', 'newer-format': 'newer', 'no-connec
 export const view = reactive({ link: null, key: '', copying: false, name: '' })
 
 const ownEntry = () => lib.chars.find((c) => c.shareKey && c.shareKey === view.key)
-export const ro = computed(() => lib.openId === 'shared') // the read-only character is on screen
-export const isOwn = computed(() => view.link === 'own' && lib.signedIn && !!ownEntry()) // signed out, an owner is a visitor like any other
-export const problem = computed(() => ro.value && ['gone', 'newer', 'offline'].includes(view.link))
+const visiting = computed(() => lib.openId === 'shared')
+// The character on screen is read-only: someone else's, or one saved by rules that were since withdrawn (#759).
+export const ro = computed(() => visiting.value || lib.locks[lib.openId] === 'readonly')
+export const isOwn = computed(() => visiting.value && view.link === 'own' && lib.signedIn && !!ownEntry()) // signed out, an owner is a visitor like any other
+export const problem = computed(() => visiting.value && ['gone', 'newer', 'offline'].includes(view.link))
 
 export function setLink(key) {
   view.key = key

@@ -30,6 +30,8 @@ class Rulebook {
     }
     for (const list of this.lists.values()) list.sort((a, b) => a.name.localeCompare(b.name))
     this.options = new WeakMap()
+    /** Ids this release renamed, old to new. */
+    this.moved = new Map((bundle.aliases || []).filter((a) => a.kind === 'id' && a.to.length === 1).map((a) => [a.from, a.to[0]]))
     for (const e of deityEntries(this.get('table:deities'), this)) {
       this.byId.set(e.id, e)
       if (!this.lists.has('deity')) this.lists.set('deity', [])
