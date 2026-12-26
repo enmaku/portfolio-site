@@ -2,10 +2,14 @@
 // #695: the library's dialogs: first save (where does it go), unsaved changes on leaving,
 // the Overwrite / Save as copy / Cancel conflict (#694 item 7), delete (final), move to folder.
 import { ref, computed, watch } from 'vue'
-import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, unfinished, importing } from './library.js'
+import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, unfinished, importing, entryOf, isDraft } from './library.js'
 import { charName } from '../plan/details.js'
 const kind = computed(() => lib.dlg?.kind)
-const target = computed(() => (lib.dlg?.id === 'new' ? lib.draft : lib.chars.find((c) => c.id === lib.dlg?.id)) || current.value)
+const target = computed(() => entryOf(lib.dlg?.ids?.[0] ?? lib.dlg?.id) || current.value)
+// The dialog is about one row, or about the ticked ones.
+const ids = () => lib.dlg.ids || lib.dlg.id || lib.openId
+const many = computed(() => (lib.dlg?.ids?.length > 1 ? lib.dlg.ids.length : 0))
+const inFolder = (f) => (many.value ? lib.dlg.ids.every((id) => (entryOf(id)?.folder || '') === f) : (target.value?.folder || '') === f)
 const close = () => { lib.dlg = null }
 const name = ref(''); const newFolder = ref('')
 watch(kind, (k) => { if (k === 'firstSave') name.value = charName() === 'Unnamed character' ? '' : charName(); newFolder.value = k === 'folderName' ? (lib.dlg.old || '') : '' })
@@ -14,9 +18,9 @@ const folderCount = computed(() => lib.chars.filter((c) => c.folder === lib.dlg?
 function submitFolder() { if (!newFolder.value.trim() || folderErr.value) return; if (lib.dlg.old) renameFolder(lib.dlg.old, newFolder.value); else createFolder(newFolder.value) }
 async function leave(saveFirst) {
   const then = lib.dlg.then
-  if (saveFirst && lib.openId === 'new') { lib.dlg = { kind: 'firstSave' }; return }
+  if (saveFirst && isDraft(lib.openId)) { lib.dlg = { kind: 'firstSave' }; return }
   if (saveFirst) { lib.dlg = null; if (!await save()) return }
-  else if (importing.value && lib.openId !== 'new') Object.assign(current.value, { rep: null, preset: null }) // the replacing import is dropped; the stored character is untouched
+  else if (importing.value && !isDraft(lib.openId)) Object.assign(current.value, { rep: null, preset: null }) // the replacing import is dropped; the stored character is untouched
   lib.dlg = null; lib.dirty = false; then()
 }
 import { vRoving } from '../a11y/roving.js'
@@ -49,8 +53,8 @@ import { vRoving } from '../a11y/roving.js'
   <q-dialog aria-label="Unsaved changes" :model-value="kind === 'unsaved'" persistent>
     <q-card class="tt-dialog-card" style="width:440px">
       <q-card-section class="text-h6">{{ unfinished ? `Discard the import of “${charName()}”?` : `Save changes to “${charName()}”?` }}</q-card-section>
-      <q-card-section v-if="unfinished" class="q-pt-none">It isn't finished, so it can't be saved yet. If you leave now, the import is lost{{ lib.openId === 'new' ? '' : ' and your saved character stays as it was' }}.</q-card-section>
-      <q-card-section v-else class="q-pt-none">{{ lib.openId === 'new' ? 'This character has never been saved.' : importing ? 'The import has not been saved yet.' : current?.autosave ? 'There are changes since the last save.' : 'Autosave is off and there are changes since the last save.' }} If you don't save, they are lost.</q-card-section>
+      <q-card-section v-if="unfinished" class="q-pt-none">It isn't finished, so it can't be saved yet. If you leave now, the import is lost{{ isDraft(lib.openId) ? '' : ' and your saved character stays as it was' }}.</q-card-section>
+      <q-card-section v-else class="q-pt-none">{{ isDraft(lib.openId) ? 'This character has never been saved.' : importing ? 'The import has not been saved yet.' : current?.autosave ? 'There are changes since the last save.' : 'Autosave is off and there are changes since the last save.' }} If you don't save, they are lost.</q-card-section>
       <q-card-actions align="right">
         <q-btn flat no-caps label="Cancel" @click="close" />
         <q-btn flat no-caps color="negative" :label="unfinished ? 'Discard import' : 'Don\'t save'" @click="leave(false)" />
@@ -75,13 +79,14 @@ import { vRoving } from '../a11y/roving.js'
   <!-- Delete: confirm, then gone -->
   <q-dialog aria-label="Delete character" :model-value="kind === 'del'" @update:model-value="close">
     <q-card v-if="target" class="tt-dialog-card" style="width:440px">
-      <q-card-section class="text-h6">Delete “{{ target.name || 'Unnamed character' }}”?</q-card-section>
-      <q-card-section class="q-pt-none">
+      <q-card-section class="text-h6">Delete {{ many ? `${many} characters` : `“${target.name || 'Unnamed character'}”` }}?</q-card-section>
+      <q-card-section v-if="many" class="q-pt-none">They are deleted for good, with their table state.</q-card-section>
+      <q-card-section v-else class="q-pt-none">
         It is deleted for good<template v-if="target.where === 'cloud'">, on every device. Its viewer link stops working and its table state (HP, conditions, slots) goes too</template><template v-else> from this browser, with its table state</template>.
       </q-card-section>
       <q-card-actions align="right">
         <q-btn flat no-caps label="Cancel" @click="close" />
-        <q-btn unelevated no-caps color="negative" icon="delete" label="Delete" @click="del(lib.dlg.id || lib.openId)" />
+        <q-btn unelevated no-caps color="negative" icon="delete" label="Delete" @click="del(ids())" />
       </q-card-actions>
     </q-card>
   </q-dialog>
@@ -91,12 +96,12 @@ import { vRoving } from '../a11y/roving.js'
     <q-card v-if="target" class="tt-dialog-card" style="width:400px">
       <q-card-section class="row items-center"><div class="text-h6">Move to folder</div><q-space /><q-btn flat round dense icon="close" aria-label="Close" @click="close" /></q-card-section>
       <q-list v-roving role="group" aria-label="Folders" dense>
-        <q-item clickable role="button" :aria-pressed="!target.folder" :active="!target.folder" @click="setFolder(lib.dlg.id, '')"><q-item-section avatar><q-icon name="inventory_2" /></q-item-section><q-item-section>No folder</q-item-section></q-item>
-        <q-item v-for="f in folders" :key="f" clickable role="button" :aria-pressed="target.folder === f" :active="target.folder === f" @click="setFolder(lib.dlg.id, f)"><q-item-section avatar><q-icon name="folder" /></q-item-section><q-item-section>{{ f }}</q-item-section></q-item>
+        <q-item clickable role="button" :aria-pressed="inFolder('')" :active="inFolder('')" @click="setFolder(ids(), '')"><q-item-section avatar><q-icon name="inventory_2" /></q-item-section><q-item-section>No folder</q-item-section></q-item>
+        <q-item v-for="f in folders" :key="f" clickable role="button" :aria-pressed="inFolder(f)" :active="inFolder(f)" @click="setFolder(ids(), f)"><q-item-section avatar><q-icon name="folder" /></q-item-section><q-item-section>{{ f }}</q-item-section></q-item>
       </q-list>
       <q-card-section class="row no-wrap q-gutter-sm items-center">
-        <q-input v-model="newFolder" dense outlined class="col" label="New folder" @keyup.enter="newFolder && setFolder(lib.dlg.id, newFolder)" />
-        <q-btn unelevated no-caps color="primary" icon="create_new_folder" label="Create" :disable="!newFolder" @click="setFolder(lib.dlg.id, newFolder)" />
+        <q-input v-model="newFolder" dense outlined class="col" label="New folder" @keyup.enter="newFolder && setFolder(ids(), newFolder)" />
+        <q-btn unelevated no-caps color="primary" icon="create_new_folder" label="Create" :disable="!newFolder" @click="setFolder(ids(), newFolder)" />
       </q-card-section>
     </q-card>
   </q-dialog>
