@@ -3,8 +3,8 @@ import test, { before } from 'node:test'
 import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { openPreset, writeSaved, openSaved, undo, state, engine } from './index.js'
-import { byKey, issuesOf, togglePrepared, setAdjust, setSpell, removeFromBook, slotCount, stats } from '../spells/spells.js'
+import { openPreset, writeSaved, openSaved, undo, state, engine, apply } from './index.js'
+import { byKey, issuesOf, togglePrepared, setAdjust, setSpell, removeFromBook, slotCount, stats, removeSpell, toggleSignature, isSignature, isGranted, casterRanks } from '../spells/spells.js'
 
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
 const wizard = () => byKey('class:wizard')
@@ -31,4 +31,28 @@ test('preparing, slot modifiers and the spellbook go through the engine, undo an
   openSaved(writeSaved({ id: '00000000-0000-4000-8000-000000000737', name: 'Pip', now: '2026-12-25T00:00:00.000Z' }))
   assert.deepEqual([wizard().prep[1], wizard().book.includes('Command'), wizard().book.includes('Web'), slotCount(wizard(), 1)], [['Force Barrage', 'Mystic Armor'], true, false, 5])
   assert.equal(byKey('class:wizard'), wizard())
+})
+
+test('a sorcerer’s repertoire, signature spells and slot modifiers go through the engine and are saved', () => {
+  openPreset('new', 'Ilse')
+  apply({ type: 'choose', slot: 'class', value: 'class:sorcerer' })
+  apply({ type: 'choose', slot: 'granted:class:bloodline', value: 'classFeature:bloodline-imperial' })
+  apply({ type: 'setLevel', level: 3 })
+  const sorc = () => byKey('class:sorcerer')
+  assert.deepEqual([sorc().cantrips, sorc().rep[1], sorc().rep[2], casterRanks(sorc())], [['Detect Magic'], ['Force Barrage'], ['Dispel Magic'], [1, 2]])
+  assert.ok(isGranted(sorc(), 2, 'Dispel Magic'))
+
+  setSpell({ key: 'class:sorcerer', list: 'cantrips' }, 'Light')
+  setSpell({ key: 'class:sorcerer', list: 'cantrips', idx: sorc().cantrips.indexOf('Light') }, 'Shield')
+  setSpell({ key: 'class:sorcerer', list: 'rep', rank: 1 }, 'Grease')
+  setSpell({ key: 'class:sorcerer', list: 'rep', rank: 2 }, 'Grease')
+  toggleSignature(sorc(), 1, 'Grease')
+  setAdjust(sorc(), 1, 1)
+  openSaved(writeSaved({ id: '00000000-0000-4000-8000-000000000738', name: 'Ilse', now: '2026-12-26T00:00:00.000Z' }))
+  assert.deepEqual([sorc().cantrips, sorc().rep[1], sorc().rep[2], slotCount(sorc(), 1)], [['Detect Magic', 'Shield'], ['Force Barrage', 'Grease'], ['Dispel Magic', 'Grease'], 5])
+  assert.ok(isSignature(sorc(), 1, 'Grease') && !isSignature(sorc(), 2, 'Grease'))
+
+  removeSpell(sorc(), 'rep', 2, sorc().rep[2].indexOf('Grease'))
+  toggleSignature(sorc(), 1, 'Grease')
+  assert.deepEqual([sorc().rep[1], sorc().rep[2], isSignature(sorc(), 1, 'Grease')], [['Force Barrage', 'Grease'], ['Dispel Magic'], false])
 })

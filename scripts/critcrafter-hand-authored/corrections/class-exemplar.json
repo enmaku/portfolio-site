@@ -1668,7 +1668,7 @@
     "remaster": true,
     "title": "Pathfinder War of Immortals",
     "source": "War of Immortals, Hands of the Wildling: \"Usage a melee free-hand weapon or a melee unarmed Strike\"",
-    "reason": "Foundry grants a copy of the item or takes an owned one; the ikon is chosen from the character's own gear. The unarmed ikon gives the fist a Strike row.",
+    "reason": "Foundry grants a copy of the item or takes an owned one; the ikon is chosen from the character's own gear.",
     "changes": [
       {
         "path": "/system/rules",
@@ -2125,13 +2125,6 @@
             "priority": 130,
             "property": "other-tags",
             "value": "exemplar-spirit-damage"
-          },
-          {
-            "key": "Strike",
-            "fist": true,
-            "predicate": [
-              "hands-of-the-wildling:unarmed"
-            ]
           }
         ]
       }
@@ -5356,7 +5349,7 @@
     "remaster": true,
     "title": "Pathfinder War of Immortals",
     "source": "War of Immortals, Titan's Breaker: \"Usage any melee weapon in the club, hammer, or axe group, or any your melee unarmed Strikes that deals bludgeoning damage\"",
-    "reason": "Foundry grants a copy of the item or takes an owned one; the ikon is chosen from the character's own gear. The unarmed ikon gives the fist a Strike row.",
+    "reason": "Foundry grants a copy of the item or takes an owned one; the ikon is chosen from the character's own gear.",
     "changes": [
       {
         "path": "/system/rules",
@@ -5836,13 +5829,6 @@
             "priority": 130,
             "property": "other-tags",
             "value": "exemplar-spirit-damage"
-          },
-          {
-            "key": "Strike",
-            "fist": true,
-            "predicate": [
-              "titans-breaker:unarmed"
-            ]
           }
         ]
       }
