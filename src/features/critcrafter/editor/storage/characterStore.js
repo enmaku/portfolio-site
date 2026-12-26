@@ -8,7 +8,8 @@
 //        it throws 'conflict' and writes nothing. Left out: overwrite whatever is there. `meta` is merged, a `table` left out stays.
 //   setMeta(id, meta)                        → Entry | null   merged; the revision stays
 //   setTable(id, table)                      merged into the table state, the revision stays; nothing for a character that is gone
-//   remove(id)                               no error when it is gone already
+//   remove(id, { expected }?)                no error when it is gone already. With `expected`, only that revision is removed:
+//        if the stored one is another, or gone, it throws 'conflict'.
 //
 // Entry: { id, revision, savedAt (ISO), summary: { name, level, class, ancestry, heritage }, meta }
 //   revision   an opaque text, another one at every save
@@ -54,7 +55,10 @@ export function characterStore(run) {
     setTable: (id, table) => go('readwrite', async ({ entries, tables }) => {
       if (await entries.get(id)) await tables.put(id, { ...await tables.get(id), ...table })
     }),
-    remove: (id) => go('readwrite', (stores) => Promise.all(STORES.map((s) => stores[s].delete(id)))),
+    remove: (id, { expected } = {}) => go('readwrite', async (stores) => {
+      if (expected !== undefined && (await stores.entries.get(id))?.revision !== expected) throw new StorageError('conflict')
+      await Promise.all(STORES.map((s) => stores[s].delete(id)))
+    }),
   }
 }
 

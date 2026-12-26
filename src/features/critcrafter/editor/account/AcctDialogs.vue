@@ -1,15 +1,18 @@
 <script setup>
 // #697: confirm your email, sign out with unsaved changes, move to cloud, the two deletions.
 import { computed, ref, watch } from 'vue'
-import { acct, askLink, verified, signOut, deleteCloudChars, cloudChars, browserChars } from './account.js'
-import { lib, nav, save, unfinished } from '../library/library.js'
+import { acct, askLink, verified, signOut, saveAllAndSignOut, unsavedCloud, canSaveAll, deleteCloudChars, cloudChars, browserChars } from './account.js'
+import { lib, nav, entryOf } from '../library/library.js'
 import { charName } from '../plan/details.js'
 import MoveList from './MoveList.vue'
 const kind = computed(() => acct.dlg?.kind)
 const close = () => { acct.dlg = null; acct.then = null }
 const pw = ref(''); const reauthed = ref(false)
 watch(kind, () => { pw.value = ''; reauthed.value = false })
-async function saveAndOut() { acct.dlg = null; if (await save()) signOut() }
+// The unsaved cloud characters: the one on screen, and those in other tabs.
+const out = computed(() => (kind.value === 'signout' ? unsavedCloud() : []))
+const outWhat = computed(() => (out.value.length > 1 ? `${out.value.length} characters` : `“${out.value[0] === lib.openId ? charName() : entryOf(out.value[0])?.name}”`))
+const savable = computed(() => kind.value === 'signout' && canSaveAll())
 async function delChars() { const n = await deleteCloudChars(); if (n) nav.notify(`Deleted ${n} cloud character${n === 1 ? '' : 's'}`) }
 function delAccount() { acct.dlg = null; nav.notify("Deleting your account isn't available yet. Nothing was deleted.", 'info') } // #756
 </script>
@@ -20,9 +23,9 @@ function delAccount() { acct.dlg = null; nav.notify("Deleting your account isn't
     <q-card-actions align="right"><q-btn flat no-caps :label="acct.linkSent ? 'Send again' : 'Send a link'" @click="askLink" /><q-btn unelevated no-caps color="primary" label="I've confirmed" @click="verified" /></q-card-actions></q-card></q-dialog>
 
   <q-dialog aria-label="Sign out" :model-value="kind === 'signout'" @update:model-value="close"><q-card class="tt-dialog-card" style="width:460px">
-    <q-card-section class="text-h6">{{ unfinished ? `Discard the import of “${charName()}”?` : `Save “${charName()}” before signing out?` }}</q-card-section>
-    <q-card-section class="q-pt-none">{{ unfinished ? 'It isn\'t finished, so it can\'t be saved yet. Signing out closes it and the import is lost.' : 'It has changes that aren\'t in the cloud. Signing out closes it.' }}</q-card-section>
-    <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /><q-btn flat no-caps color="negative" :label="unfinished ? 'Discard and sign out' : 'Don\'t save'" @click="signOut" /><q-btn v-if="!unfinished" unelevated no-caps color="primary" label="Save and sign out" :loading="lib.saving" @click="saveAndOut" /></q-card-actions></q-card></q-dialog>
+    <q-card-section class="text-h6">{{ savable ? `Save ${outWhat} before signing out?` : `Discard the unsaved changes to ${outWhat}?` }}</q-card-section>
+    <q-card-section class="q-pt-none">{{ !savable ? 'An unfinished import can\'t be saved yet. Signing out closes it and the import is lost.' : out.length > 1 ? 'They have changes that aren\'t in the cloud. Signing out closes them.' : 'It has changes that aren\'t in the cloud. Signing out closes it.' }}</q-card-section>
+    <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /><q-btn flat no-caps color="negative" :label="savable ? 'Don\'t save' : 'Discard and sign out'" @click="signOut" /><q-btn v-if="savable" unelevated no-caps color="primary" label="Save and sign out" :loading="lib.saving" @click="saveAllAndSignOut" /></q-card-actions></q-card></q-dialog>
 
   <q-dialog aria-label="Move to the cloud" :model-value="kind === 'move'" @update:model-value="close"><q-card class="tt-dialog-card" style="width:480px">
     <q-card-section class="row items-center"><div class="text-h6">Move to the cloud</div><q-space /><q-btn flat round dense icon="close" aria-label="Close" @click="close" /></q-card-section>
