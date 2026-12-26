@@ -1,4 +1,5 @@
 // The character's items: how they are stored, and how they are read.
+import { hasRunes } from './runes.js'
 import { canRegrip, containerOf, handsFor, isBuckler, isInvestable, isStackable, isWearable, kindOf } from './items.js'
 
 export const MAX_HANDS = 2
@@ -18,10 +19,10 @@ export function gearOf({ inventory, table }, book) {
   return items.map((it) => {
     const entry = it.item.id ? book.get(it.item.id) : null
     return {
-      uid: it.uid, id: it.item.id || null, entry, name: entry?.name || it.item.name, nickname: it.nickname || null, kind: kindOf(entry), qty: it.qty, in: it.in, material: it.material || null, runes: it.runes || null, carried: carried(it),
+      uid: it.uid, id: it.item.id || null, entry, name: entry?.name || it.item.name, nickname: it.nickname || null, kind: kindOf(entry), qty: it.qty, in: it.in, material: it.material || null, selections: it.selections || {}, runes: it.runes || null, carried: carried(it),
       held: it.held || 0, worn: !!it.worn, invested: !!it.invested, raised: table.raised === it.uid, shieldDamage: table.shields[it.uid] || 0,
       grip: it.held || table.grips[it.uid] || handsFor(entry), canRegrip: canRegrip(entry), buckler: isBuckler(entry),
-      stackable: isStackable(entry), investable: isInvestable(entry), wearable: isWearable(entry), container: containerOf(entry), ...(it.item.unsupported ? { unsupported: it.item.unsupported } : {}),
+      stackable: isStackable(entry), investable: isInvestable(entry) || (kindOf(entry) === 'armor' && hasRunes(it.runes)), wearable: isWearable(entry), container: containerOf(entry), ...(it.item.unsupported ? { unsupported: it.item.unsupported } : {}),
     }
   })
 }
@@ -44,10 +45,13 @@ export function withItems(character, items, table = character.table) {
   const uids = new Set(items.map((it) => it.uid))
   const only = (map) => Object.fromEntries(Object.entries(map).filter(([uid]) => uids.has(uid)))
   const inUse = items.map((it) => inPlay(it, table)).find((it) => it.uid === table.raised && (it.held || it.worn))
+  // A source of an item that is gone: `item:<uid>`.
+  const kept = (key) => !key.startsWith('item:') || uids.has(key.slice(5))
+  const casting = table.casting && Object.fromEntries(Object.entries(table.casting).filter(([key]) => kept(key)))
   return {
     ...character, inventory: { ...character.inventory, items },
-    table: { ...table, raised: inUse ? table.raised : null, grips: only(table.grips), use: only(table.use), shields: only(table.shields) },
-    modifiers: character.modifiers.filter((m) => { const [group, uid] = m.stat.split(':'); return !['strike', 'strike-damage'].includes(group) || uids.has(uid) }),
+    table: { ...table, raised: inUse ? table.raised : null, grips: only(table.grips), use: only(table.use), shields: only(table.shields), ...(casting && { casting }) },
+    modifiers: character.modifiers.filter((m) => { const [group, uid] = m.stat.split(':'); return group === 'charges' ? kept(m.stat.slice(8)) : !['strike', 'strike-damage'].includes(group) || uids.has(uid) }),
   }
 }
 

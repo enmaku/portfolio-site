@@ -7,7 +7,6 @@ import { hero } from '../ladders/ladder.js'
 import { prerequisiteOf } from '../prerequisites/parse.js'
 
 const STYLE = 'granted:class:swashbucklers-style'
-const TRICKS = 'stylish-tricks'
 const swashbuckler = async (style = 'Braggart', level = 1, choices = {}) => {
   const s = await hero({ class: 'Swashbuckler', key: 'dex', choices: { [STYLE]: style } })
   s.apply({ type: 'setLevel', level })
@@ -72,14 +71,14 @@ test("the gymnast's exemplary finisher shows only on weapons that can finish", a
 
 test('Stylish Tricks: a skill increase and a restricted skill feat at 3, 7 and 15', async () => {
   const s = await swashbuckler('Fencer', 20)
-  const increases = s.view.plan.filter((x) => x.label === 'Stylish Tricks skill increase')
+  const increases = s.view.plan.filter((x) => x.label === 'Skill increase: Stylish Tricks')
   assert.deepEqual(increases.map((x) => x.level), [3, 7, 15])
   const feats = s.view.plan.filter((x) => x.label === 'Stylish Tricks feat')
   assert.deepEqual(feats.map((x) => [x.id, x.level]), [['skill-3', 3], ['skill-7', 7], ['skill-15', 15]])
 
   const [first, second] = increases.map((x) => x.id)
-  assert.equal(first, `skill-increase-3:${TRICKS}`)
-  const open = s.view.choice(first).options.filter((o) => !o.why).map((o) => o.id)
+  assert.equal(first, 'granted:class:stylish-tricks:increase-3')
+  const open = s.view.choice(first).options.map((o) => o.id)
   assert.deepEqual(open, ['acrobatics', 'deception'])
   choose(s, { 'skill-increase-3': 'deception', [first]: 'acrobatics', [second]: 'deception' })
   assert.equal(stat(s, 'skill:acrobatics').rank, 2)

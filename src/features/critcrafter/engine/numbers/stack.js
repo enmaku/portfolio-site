@@ -1,6 +1,6 @@
 // How bonuses and penalties combine: of one type only the highest bonus and the worst penalty count; untyped ones all do
 // (Player Core, "Bonuses and Penalties"). A proficiency bonus is the rank and the level together.
-const LIMITED = ['item', 'status', 'circumstance', 'proficiency']
+const LIMITED = ['item', 'potency', 'status', 'circumstance', 'proficiency']
 
 /** @param {Line[]} base lines that always count @param modifiers lines that compete with each other and with the base
  *  Returns every line in order; one that lost has `struck` and a `note`. */

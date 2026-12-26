@@ -1,0 +1,245 @@
+[
+  {
+    "id": "feat:kizidhar-magic",
+    "license": "OGL",
+    "remaster": true,
+    "title": "Pathfinder Rage of Elements",
+    "source": "Kizidhar Magic (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:entangling-flora",
+          "tradition": "arcane",
+          "rank": 2,
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:one-with-plants",
+          "tradition": "arcane",
+          "rank": 2,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:natural-magnetism",
+    "license": "OGL",
+    "remaster": true,
+    "title": "Pathfinder Rage of Elements",
+    "source": "Natural Magnetism (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "swap",
+          "prompt": "Replace with Enthrall",
+          "predicate": [
+            "feat:gildedsoul"
+          ],
+          "choices": [
+            {
+              "label": "Neither",
+              "value": "neither"
+            },
+            {
+              "label": "Magnetic Attraction",
+              "value": "magnetic-attraction"
+            },
+            {
+              "label": "Magnetic Repulsion",
+              "value": "magnetic-repulsion"
+            }
+          ],
+          "rollOption": "magnetism-swap"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:magnetic-attraction",
+          "tradition": "primal",
+          "rank": 2,
+          "uses": 1,
+          "predicate": [
+            {
+              "or": [
+                {
+                  "not": "feat:gildedsoul"
+                },
+                {
+                  "not": "magnetism-swap:magnetic-attraction"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:magnetic-repulsion",
+          "tradition": "primal",
+          "rank": 2,
+          "uses": 1,
+          "predicate": [
+            {
+              "or": [
+                {
+                  "not": "feat:gildedsoul"
+                },
+                {
+                  "not": "magnetism-swap:magnetic-repulsion"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:enthrall",
+          "tradition": "primal",
+          "rank": 2,
+          "uses": 1,
+          "predicate": [
+            "feat:gildedsoul",
+            {
+              "or": [
+                "magnetism-swap:magnetic-attraction",
+                "magnetism-swap:magnetic-repulsion"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:springsoul",
+    "license": "OGL",
+    "remaster": true,
+    "title": "Pathfinder Rage of Elements",
+    "source": "Springsoul (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "tradition",
+          "prompt": "Tradition",
+          "choices": [
+            {
+              "label": "PF2E.TraitPrimal",
+              "value": "primal"
+            },
+            {
+              "label": "PF2E.TraitArcane",
+              "value": "arcane"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:tangle-vine",
+          "tradition": "{item|flags.system.rulesSelections.tradition}"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:summon-metal-elemental",
+    "license": "OGL",
+    "remaster": true,
+    "title": "Pathfinder Rage of Elements",
+    "source": "Summon Metal Elemental (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:summon-elemental",
+          "tradition": "primal",
+          "rank": 5,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:summon-wood-elemental",
+    "license": "OGL",
+    "remaster": true,
+    "title": "Pathfinder Rage of Elements",
+    "source": "Summon Wood Elemental (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:summon-elemental",
+          "tradition": "primal",
+          "rank": 5,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:wooden-mantle",
+    "license": "OGL",
+    "remaster": true,
+    "title": "Pathfinder Rage of Elements",
+    "source": "Wooden Mantle (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:mantle-of-the-unwavering-heart",
+          "tradition": "primal",
+          "rank": 5,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:talos",
+    "license": "OGL",
+    "remaster": true,
+    "title": "Pathfinder Rage of Elements",
+    "source": "Talos (heritage)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:detect-metal",
+          "tradition": "arcane"
+        }
+      }
+    ]
+  }
+]

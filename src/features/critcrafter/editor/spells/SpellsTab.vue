@@ -6,11 +6,11 @@ import { sp, byKey, SOURCE_KINDS, addSource, updateSource } from './spells.js'
 import { state } from '../store/index.js'
 const edit = ref(false)
 const adding = ref(false)
-const blank = () => ({ name: '', kind: 'staff', tradition: 'arcane', abil: 'Int', charges: 2 })
+const blank = () => ({ name: '', kind: 'charges', tradition: 'arcane', abil: 'Int', charges: 2 })
 const f = ref(blank())
 const editing = ref(null) // the custom source being edited, or null when adding
 function start() { editing.value = null; f.value = blank(); adding.value = true }
-watch(() => sp.editSource, (k) => { if (!k) return; const c = byKey(k); editing.value = c; f.value = { name: c.name, kind: c.kind, tradition: c.tradition, abil: c.abil, charges: c.charges }; adding.value = true; sp.editSource = null })
+watch(() => sp.editSource, (k) => { if (!k) return; const c = byKey(k); editing.value = c; f.value = { name: c.name, kind: c.sourceKind, tradition: c.tradition, abil: c.abil, charges: c.charges }; adding.value = true; sp.editSource = null })
 function save() { if (editing.value) updateSource(editing.value, f.value); else { addSource(f.value); edit.value = true } adding.value = false }
 </script>
 <template>
@@ -27,7 +27,7 @@ function save() { if (editing.value) updateSource(editing.value, f.value); else 
         <q-card-section class="column q-gutter-sm">
           <q-input v-model="f.name" dense outlined autofocus label="Name" placeholder="House-rule caster, scroll case..." />
           <q-select v-model="f.kind" dense outlined emit-value map-options :options="SOURCE_KINDS" label="Kind" :disable="!!editing" :hint="editing ? 'The kind is fixed once added; delete and re-add to change it.' : undefined" />
-          <q-input v-if="f.kind === 'staff' || f.kind === 'wand'" v-model.number="f.charges" type="number" min="1" dense outlined :label="f.kind === 'staff' ? 'Charges per day' : 'Uses per day'" />
+          <q-input v-if="f.kind === 'charges' || f.kind === 'uses'" v-model.number="f.charges" type="number" min="1" dense outlined :label="f.kind === 'charges' ? 'Charges per day' : 'Uses per day'" />
           <div class="row q-gutter-sm"><q-select v-model="f.tradition" dense outlined class="col" :options="['arcane', 'divine', 'occult', 'primal']" label="Tradition" />
             <q-select v-model="f.abil" dense outlined class="col" :options="['Int', 'Wis', 'Cha']" label="Ability" /></div>
           <div v-if="!editing && state.options.attachSpells" class="text-caption text-grey-5"><q-icon name="bolt" class="q-mr-xs" />For an item you carry, use <b>Attach spells</b> in its … menu on the Gear tab instead: it follows the item.</div>

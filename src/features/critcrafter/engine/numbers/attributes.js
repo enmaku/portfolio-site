@@ -2,6 +2,7 @@
 // (Player Core, "Attribute Boosts": a partial boost).
 import { ATTRIBUTES, ATTRIBUTE_LABEL } from '../text/labels.js'
 import { valueOf } from '../character.js'
+import { APEX_SLOT, abpAt } from '../abp.js'
 import { boostGroups, taken } from '../build/boostGroups.js'
 
 /** @returns {Record<string, { modifier: number, partial: boolean, from: { label: string, value: number }[] }>} */
@@ -15,6 +16,12 @@ export function attributesAt(build, level) {
       const x = out[a]
       if (x.modifier >= 4 && !x.partial) { x.partial = true; x.from.push({ label: `${g.label} (partial boost)`, value: 0 }) } else { x.modifier += 1; x.partial = false; x.from.push({ label: g.label, value: 1 }) }
     }
+  }
+  const apex = build.character.variants.abp && abpAt(level).apex && out[valueOf(build.character, APEX_SLOT)]
+  if (apex) {
+    const up = Math.max(1, 4 - apex.modifier)
+    apex.modifier += up
+    apex.from.push({ label: 'Attribute apex (automatic bonus progression)', value: up })
   }
   return out
 }

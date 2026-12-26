@@ -1,5 +1,6 @@
 // The rows of `state.gear`: the engine's items in the shape the gear screens read, with the toy parts the engine doesn't hold yet kept on them
 // (attached spells). A row's `runes` are { pot, str, reinf, props: [name] }; a runestone's rune is `stone: { k, slot, value }`. `on` is "in use": held, worn as armor, or an equipped shield. `in` is 'stash' for Not carried.
+import { isHandwraps } from '../../engine/gear/runes.js'
 import { itemInfo } from '../gear/catalog.js'
 import { RUNES, engineSlot } from '../runes/runeData.js'
 import { FUNDAMENTAL, RUNESTONE, runeName } from '../../engine/index.js'
@@ -37,10 +38,11 @@ function storedRunes(row, was = {}) {
     return { property: [ref] }
   }
   const info = itemInfo(row.id)
-  const k = info?.weapon ? 'weapon' : info?.armor ? 'armor' : info?.shield ? 'shield' : null
+  const wraps = isHandwraps(info?.entry)
+  const k = info?.weapon || wraps ? 'weapon' : info?.armor ? 'armor' : info?.shield ? 'shield' : null
   if (!k) return Object.keys(was).length ? was : null
   // A specific item's own runes are part of it: only what was added is stored.
-  const own = (info.specific && info.entry.system.runes) || {}
+  const own = ((info.specific || wraps) && info.entry.system.runes) || {}
   const out = {}
   for (const slot of ['pot', 'str', 'reinf']) {
     const field = engineSlot(k, slot)

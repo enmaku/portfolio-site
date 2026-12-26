@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-rogue",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Advanced Trickery (rogue multiclass archetype)",
+  "name": "Feat slots: rogue",
+  "rows": [
+    {
+      "from": "feat:advanced-trickery",
+      "trait": "rogue",
+      "label": "Advanced Trickery feat",
+      "maxLevel": "half"
+    }
+  ]
+}
