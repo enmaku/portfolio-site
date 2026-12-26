@@ -556,7 +556,13 @@
                   "option": {"type": "string"}
                 }
               }
-            }
+            },
+            "advanced": {"type": "object", "description": "Advanced Weaponry: the starting attack and the trait it gains.", "properties": {"role": {"enum": ["primary", "secondary"]}, "trait": {"type": "string"}}},
+            "weighty": {"enum": ["primary", "secondary"], "description": "Weighty Impact's attack."},
+            "grasping": {"enum": ["primary", "secondary"], "description": "Grasping Limbs' attack."},
+            "secondEnergy": {"type": "string", "description": "Dual Energy Heart's damage type."},
+            "spells": {"type": "object", "description": "The innate spells of Magical Understudy (cantrip-1, cantrip-2), Magical Adept (adept-1, adept-2) and Magical Master (master-3 to master-7).", "additionalProperties": {"$ref": "#/$defs/ref"}},
+            "skillFeats": {"type": "object", "description": "The skill feats Skilled Partner gives the eidolon, by '1', '2' and '7'.", "additionalProperties": {"$ref": "#/$defs/ref"}}
           }
         },
         "follower": {

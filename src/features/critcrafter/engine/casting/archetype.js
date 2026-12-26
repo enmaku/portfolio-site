@@ -3,7 +3,7 @@
 // worked out from the levels those feats are had at, so everything else reads it like a class's table.
 import { bloodlineOf } from './bloodline.js'
 import { MAX_LEVEL, LEVELS } from '../build/levels.js'
-import { deitySpells } from './casters.js'
+import { deitySpells, eidolonTradition } from './casters.js'
 
 export function archetypeCasters(build, level) {
   const table = build.book.get('table:spellcasting-archetype')
@@ -18,18 +18,22 @@ export function archetypeCasters(build, level) {
     const had = new Map()
     for (const e of build.inPlay(MAX_LEVEL)) had.set(e.entry.id, Math.min(e.level, had.get(e.entry.id) ?? e.level))
     const at = (id, l) => had.get(id) <= l
+    // The Summoner's archetype has no spells before Basic Summoner Spellcasting, which brings the cantrips.
+    const since = archetype.startsWith ? had.get(archetype.benefits[archetype.startsWith]) : given.level
+    if (!(since <= level)) continue
     const rows = LEVELS.map((l) => ({ level: l, cantrips: archetype.cantrips, slots: slotsAt(table, archetype, at, l) }))
     if (archetype.casting === 'spontaneous') for (const row of rows) row.repertoire = row.slots
     const benefits = table.rows.filter((b) => at(archetype.benefits[b.benefit], level))
     const top = benefits.at(-1)
     const signatures = benefits.filter((b) => level >= b.signatureAt).length
     const caster = {
-      key: `archetype:${slug}`, kind: 'archetype', home: given.home, since: given.level, type: archetype.casting,
+      key: `archetype:${slug}`, kind: 'archetype', home: given.home, since, type: archetype.casting,
       tradition: archetype.tradition ?? null, ability: archetype.ability, name: given.entry.name,
       // "You're trained in the spell attack modifier and spell DC statistics"; Expert and Master Spellcasting raise it.
       rank: top?.rank || 1, rankFrom: top && top.rank > 1 ? build.book.get(archetype.benefits[top.benefit])?.name : given.entry.name,
       table: { name: `${given.entry.name} spells per day`, title: table.title, source: table.source, rows, book: archetype.book, cantrips: archetype.cantrips, more: archetype.more },
     }
+    if (archetype.traditionFrom === 'eidolon') caster.tradition = eidolonTradition(build, level)
     if (archetype.bloodline) {
       const own = inPlay.find((e) => e.parent === given && e.entry.system.traits?.otherTags?.includes(archetype.bloodline))
       const { tradition, gifts } = own ? bloodlineOf(build.book, own.entry, own.selected) : { tradition: null, gifts: {} }

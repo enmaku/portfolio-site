@@ -1,0 +1,25 @@
+{
+  "id": "table:feat-slots-summoner",
+  "name": "Feat slots: summoner",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Impossible Magic",
+  "source": "Summoner: Flexible Transmogrification; Summoner archetype, pg. 91: Advanced Synergy (and the Dedication's bar on tandem actions)",
+  "rows": [
+    {
+      "from": "feat:advanced-synergy",
+      "trait": "summoner",
+      "not": "tandem",
+      "maxLevel": "half",
+      "label": "Advanced Synergy feat"
+    },
+    {
+      "from": "feat:flexible-transmogrification",
+      "trait": "summoner",
+      "also": "evolution",
+      "maxLevel": 6,
+      "daily": true,
+      "label": "Daily evolution feat"
+    }
+  ]
+}
