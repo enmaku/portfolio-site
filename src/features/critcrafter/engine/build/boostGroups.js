@@ -16,8 +16,10 @@ export function boostGroups(build, slot, value = {}) {
   if (!ancestry) out.push(group('ancestry', 'Ancestry', { missing: 'Choose an ancestry first' }))
   else {
     const sets = Object.values(ancestry.system.boosts || {}).map((b) => b.value).filter((v) => v.length)
-    const fixed = sets.filter((v) => v.length === 1).flat()
-    const flaws = Object.values(ancestry.system.flaws || {}).flatMap((f) => f.value)
+    const swap = build.entries.flatMap((e) => e.entry.system.rules || []).find((r) => r.key === 'AncestryBoostSwap')
+    const moved = (list, move) => list.map((a) => (move && a === move.from ? move.to : a))
+    const fixed = moved(sets.filter((v) => v.length === 1).flat(), swap?.boost)
+    const flaws = moved(Object.values(ancestry.system.flaws || {}).flatMap((f) => f.value), swap?.flaw)
     // Any ancestry may take two free boosts and no flaw instead of its own (Player Core, "Alternate Ancestry Boosts").
     const canAlternate = fixed.length > 0
     const alternate = canAlternate && !!value.alternateAncestryBoosts

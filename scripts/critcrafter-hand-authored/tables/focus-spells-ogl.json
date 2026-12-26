@@ -1,0 +1,24 @@
+{
+  "id": "table:focus-spells-ogl",
+  "name": "Focus spells by bloodline, mystery, school, order and domain (OGL)",
+  "license": "OGL",
+  "remaster": false,
+  "title": "Pathfinder Advanced Player's Guide",
+  "source": "The spell each bloodline, mystery, arcane school, hybrid study, order and grim fascination names in its own entry, and each domain's spells (Domains). Traditions and attributes: each class's spellcasting or focus spell feature.",
+  "focusLines": [
+    {"from":"sorcerer-bloodline","key":"classFeature:bloodline-genie","initial":"spell:genies-veil","advanced":"spell:hearts-desire","greater":"spell:wish-twisted-form","tradition":"arcane"},
+    {"from":"sorcerer-bloodline","key":"classFeature:bloodline-harrow","initial":"spell:unraveling-blast","advanced":"spell:invoke-the-harrow","greater":"spell:rewrite-possibility","tradition":"occult"},
+    {"from":"sorcerer-bloodline","key":"classFeature:bloodline-nymph","initial":"spell:nymphs-token","advanced":"spell:blinding-beauty","greater":"spell:establish-ward","tradition":"primal"},
+    {"from":"sorcerer-bloodline","key":"classFeature:bloodline-phoenix","initial":"spell:rejuvenating-flames","advanced":"spell:shroud-of-flame","greater":"spell:cleansing-flames","tradition":"primal"},
+    {"from":"sorcerer-bloodline","key":"classFeature:bloodline-psychopomp","initial":"spell:sepulchral-mask","advanced":"spell:spirit-veil","greater":"spell:shepherd-of-souls","tradition":"divine"},
+    {"from":"sorcerer-bloodline","key":"classFeature:bloodline-shadow","initial":"spell:dim-the-light","advanced":"spell:steal-shadow","greater":"spell:consuming-darkness","tradition":"occult"},
+    {"from":"sorcerer-bloodline","key":"classFeature:bloodline-wyrmblessed","initial":"spell:flurry-of-claws","advanced":"spell:dragon-breath","greater":"spell:dragon-wings","tradition":"divine"},
+    {"from":"druid-order","key":"classFeature:flame-order","initial":"spell:wildfire"},
+    {"from":"druid-order","key":"classFeature:stone-order","initial":"spell:crushing-ground"},
+    {"from":"druid-order","key":"classFeature:wave-order","initial":"spell:rising-surf"},
+    {"from":"summoner-eidolon","key":"classFeature:construct-eidolon","tradition":"arcane"},
+    {"from":"summoner-eidolon","key":"classFeature:elemental-eidolon","tradition":"primal"},
+    {"from":"summoner-eidolon","key":"classFeature:psychopomp-eidolon","tradition":"divine"},
+    {"from":"domain","key":"sun","advanced":"spell:vital-luminance"}
+  ]
+}

@@ -3,7 +3,7 @@
 import { test } from '../../rules/predicate.js'
 import { checkPrerequisites, predicatesOf, UNREAD } from '../../prerequisites/check.js'
 import { skillAttribute, ATTRIBUTE_LABEL } from '../../text/labels.js'
-import { dedicationBar } from './dedication.js'
+import { checkDedication } from '../../prerequisites/dedication.js'
 
 const FEATS = {
   // A class feat slot also takes archetype feats; a general feat slot also takes skill feats (Player Core, "Feats").
@@ -64,7 +64,7 @@ function ofAttributes(entry, slot, book) {
 const CLOSED = 'Not open to this character'
 /** What stands against an entry in a slot: { status, why, checks }. */
 function judge({ entry, fits, why, predicate }, slot, had, build) {
-  const checks = [...checkPrerequisites(build, entry, slot)]
+  const checks = [...checkPrerequisites(build, entry, slot), ...checkDedication(build, entry, slot)]
   const suited = fits && slot.attributes ? ofAttributes(entry, slot, build.book) : true
   const needs = slot.attributes && `${slot.attributes.map((a) => ATTRIBUTE_LABEL[a]).join(', ')} skill`
   if (suited === false) return { status: 'other', why: `Not an ${needs} feat`, checks }
@@ -73,8 +73,6 @@ function judge({ entry, fits, why, predicate }, slot, had, build) {
   if (slot.kind === 'feat' && levelOf(entry) > (slot.maxLevel ?? slot.level)) return { status: 'high', why: `Level ${levelOf(entry)}, above this slot`, checks }
   if (entry.category === 'feat' && (had.get(entry.id) || 0) >= limit(entry)) return { status: 'taken', why: 'Already taken', checks }
   if (overLimit(entry, slot, had, build)) return { status: 'unmet', bar: { code: 'resiliency-limit', text: 'Resiliency limit' }, why: `More Resiliency feats than half of level ${slot.level}`, checks }
-  const barred = dedicationBar(build, entry, slot)
-  if (barred) return { status: 'unmet', bar: barred, why: barred.why, checks }
   if (predicate && test(predicate, build.options) === false) return { status: 'unmet', why: CLOSED, checks }
   const against = checks.filter((c) => c.ok === false)
   if (against.length) return { status: 'unmet', why: against.map((c) => `${c.text}: ${c.why}`).join('; '), checks }
