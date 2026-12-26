@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { open, choose, give, stat, status } from '../testing.js'
 import { hero } from '../ladders/ladder.js'
 import { prerequisiteOf } from '../prerequisites/parse.js'
+import { itemRank } from '../numbers/itemRank.js'
 
 const WAY = 'granted:class:gunslingers-way'
 const gunslinger = async (way = 'Sniper', level = 1, choices = {}) => {
@@ -146,4 +147,24 @@ test("Basic and Advanced Shooting, Slinger's Readiness, Practiced Reloads and Ea
   choose(s, { 'class-12': 'Eagle Eye' })
   assert.equal(status(s, 'class-12'), 'ok')
   assert.equal(stat(s, 'perception').rank, 3)
+})
+
+test('the feats that hold in a moment of play are situational', async () => {
+  const s = await gunslinger('Sniper', 14, { 'class-1': 'Crossbow Crack Shot', 'class-6': "Sniper's Aim", 'class-8': 'Stab and Blast', 'class-14': 'Think Twice', 'skill-increase-3': 'intimidation' })
+  assert.equal(labelled(damage(s, 'arbalest'), /Crack Shot/).length >= 1, true)
+  assert.deepEqual(labelled(damage(s, 'pistol'), /Crack Shot/), [])
+  const attack = lines(s, strike(s, 'crossbow').attack)
+  for (const name of [/Sniper's Aim/, /Stab and Blast/]) assert.deepEqual(labelled(attack, name).map(([, v]) => v), [2], String(name))
+  assert.deepEqual(labelled(lines(s, 'ac'), /Think Twice/).map(([, v]) => v), [4])
+})
+
+test('Advanced Shooter brings advanced crossbows and firearms up to the martial ones, and Perfect Readiness quickens', async () => {
+  const s = await gunslinger('Sniper', 20, { 'class-6': 'Advanced Shooter', 'class-20': 'Perfect Readiness' })
+  assert.ok(has(s, 'condition:quickened'))
+  // No advanced crossbow or firearm is in the rules bundle, so the ranks are asked about a stand-in.
+  const book = s.view.book
+  const advanced = (group) => ({ id: `equipment:${group}-stand-in`, category: 'equipment', foundry: { type: 'weapon' }, system: { category: 'advanced', group, traits: { value: [] } } })
+  for (const group of ['crossbow', 'firearm']) assert.equal(itemRank(s.view.build.at(20), book, advanced(group)).rank, 4, group)
+  const without = await gunslinger('Sniper', 20)
+  assert.equal(itemRank(without.view.build.at(20), book, advanced('crossbow')).rank, 3)
 })
