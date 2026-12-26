@@ -13,6 +13,8 @@ export class Options {
     this.known = known
   }
   add(option) { this.set.add(option) }
+  /** Every option under this prefix is known from here on. */
+  close(prefix) { if (!this.known.includes(prefix)) this.known = [...this.known, prefix] }
   /** The same options with some more, for one statistic's or one item's question. */
   with(list, number = () => null) {
     const more = new Options([], (t) => number(t) ?? this.lookup(t), this.known)

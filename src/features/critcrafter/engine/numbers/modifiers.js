@@ -36,7 +36,7 @@ export function modifiersFor(actor, { selectors, options, numbers, lookup = () =
       const holds = applies(actor, a, options, numbers)
       if (holds === true) { value = a.change(value); label = a.label || label } else if (holds === null) maybe.push(a)
     }
-    if (!value && m.type !== 'ability') continue
+    if (!value && m.type !== 'ability' && !m.keepZero) continue
     const line = { label, value, type: m.type, entry: m.entry, modifier: true, ...(m.note && m.note !== label ? { note: m.note } : {}) }
     const apart = m.category || (m.damageType && damageType && m.damageType !== damageType)
     const what = [m.category === 'persistent' && 'persistent', m.damageType, m.category === 'splash' && 'splash', m.critical && 'on a critical hit'].filter(Boolean).join(' ')

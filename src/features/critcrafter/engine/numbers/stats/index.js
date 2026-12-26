@@ -3,6 +3,7 @@
 // `selectors` the names rule elements know it by,
 // `moment` the lines that hold only in some situation, `numbers` and `lookup` what predicates and formulas ask besides the character. To add one: write its file, add it here.
 import armorClass from './armorClass.js'
+import bulk from './bulk.js'
 import classDc from './classDc.js'
 import hitPoints from './hitPoints.js'
 import perception from './perception.js'
@@ -14,16 +15,21 @@ import statistics from './statistics.js'
 import strikes from './strikes.js'
 import { adjusted, modifiersFor } from '../modifiers.js'
 import { omit } from '../../omit.js'
+import { altered } from '../alter.js'
 import { stack, total } from '../stack.js'
 import { proficiency } from '../proficiency.js'
 import { armorInUse, shieldInUse } from '../../gear/armor.js'
 
-const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes]
+const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, bulk]
+
+/** What the Strikes and the armor are worked out from: the items as altered, then the unarmed attacks entries give. */
+export const gearAt = (build, actor) => [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry) } : g)), ...(actor.strikes?.values() || [])]
 
 /** @returns {Record<string, Stat>} { key, label, value, lines: [{ label, value, type, struck?, note? }], situational, rank?, attribute? } */
 export function statsOf(build, actor, character) {
+  const gear = gearAt(build, actor)
   const ctx = {
-    build, actor, level: actor.level, armor: armorInUse(build.gear, actor.attributes), shield: shieldInUse(build.gear),
+    build, gear, actor, level: actor.level, armor: armorInUse(gear, actor.attributes), shield: shieldInUse(gear),
     attribute: (key) => ({ slug: key, label: actor.attributes[key].label, value: actor.attributes[key].modifier, type: 'ability' }),
     out: {},
     proficiency: (rank, from) => proficiency(rank, actor.level, character.variants, from),

@@ -13,7 +13,11 @@ export default {
     const { actor, rule, inst, injection } = ctx
     const formula = inject(rule.value, injection)
     // An attribute in place of the usual one has no value of its own.
-    const value = rule.type === 'ability' && rule.value === undefined ? actor.attributes[rule.ability]?.modifier ?? null : evaluate(formula, lookupFor(actor, inst))
+    let value = rule.type === 'ability' && rule.value === undefined ? actor.attributes[rule.ability]?.modifier ?? null : evaluate(formula, lookupFor(actor, inst))
+    // A proficiency bonus built from the level (Untrained Improvisation) loses it under Proficiency without Level. What is
+    // left can be 0 and still has to replace the untrained penalty.
+    const levelless = actor.levelless && rule.type === 'proficiency' && value !== null && /@actor\.level/.test(formula)
+    if (levelless) value -= actor.level
     // A formula about the weapon is worked out for each Strike.
     const perWeapon = value === null && /@weapon\./.test(formula ?? '')
     if (value === null && !perWeapon) { cannot(ctx); return }
@@ -25,7 +29,7 @@ export default {
     actor.modifiers.push({
       selectors,
       slug: rule.slug || slugOf(label), type: rule.type || 'untyped', value, predicate: injectPredicate(rule.predicate, injection),
-      ...(perWeapon ? { formula } : {}), ...(rule.ability ? { ability: rule.ability } : {}),
+      ...(perWeapon ? { formula } : {}), ...(levelless ? { keepZero: true } : {}), ...(rule.ability ? { ability: rule.ability } : {}),
       ...(rule.damageType ? { damageType: inject(rule.damageType, injection) } : {}), ...(['persistent', 'splash'].includes(rule.damageCategory) ? { category: rule.damageCategory } : {}), ...(rule.critical ? { critical: true } : {}),
       label, note: keyed ? optionLabel(rule.label) : undefined, entry: inst.entry.id,
     })

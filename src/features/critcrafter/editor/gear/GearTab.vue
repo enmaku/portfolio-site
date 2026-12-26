@@ -6,13 +6,12 @@
 // it. The only toggle left here is the invest gem.
 import { computed } from 'vue'
 import { state } from '../store/index.js'
-import { gs, stash, dropInto } from './gear.js'
+import { gs, stash, dropInto, inUse } from './gear.js'
 import GearSummary from './GearSummary.vue'
 import GearRow from './GearRow.vue'
-const inUse = (g) => g.on || g.worn || g.invested
 const loose = computed(() => state.gear.filter((g) => !g.in))
 const groups = computed(() => [
-  { key: 'use', label: 'Worn and held', items: loose.value.filter(inUse), dest: null },
+  { key: 'use', label: 'Worn and held', items: loose.value.filter(inUse), dest: 'in-use' },
   { key: 'loose', label: 'Carried', items: loose.value.filter((g) => !inUse(g)), dest: null },
   { key: 'stash', label: 'Not carried', items: stash(), dest: 'stash', note: state.variants.noBulk ? '' : "doesn't count toward Bulk" }, // #673: moot with No bulk tracking
 ])
