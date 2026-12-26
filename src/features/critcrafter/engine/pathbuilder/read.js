@@ -3,7 +3,7 @@
 // no legal reading is left empty and reported, and what had to be guessed is marked.
 import { blankCharacter, withSlot } from '../character.js'
 import { View } from '../view.js'
-import choose, { put } from '../actions/choose.js'
+import { put } from '../actions/choose.js'
 import { prune } from '../actions/prune.js'
 import { KINDS } from '../build/kinds/index.js'
 import { MAX_LEVEL } from '../build/levels.js'
@@ -51,13 +51,6 @@ class Reading {
     const slot = view.build.bySlot.get(id)
     this.c = put(this.c, slot, KINDS[slot.kind].store(value, { build: view.build, slot }))
   }
-  clear(slot, name, why) {
-    // One whose slot has gone with what granted it can only be dropped.
-    this.c = this.view.build.bySlot.has(slot) ? choose(this.c, { slot, value: null }, this.view).character : withSlot(this.c, slot, null)
-    delete this.marks[slot]
-    this.left.push({ slot, name, why })
-  }
-
   origin() {
     const { build, book } = this
     for (const [slot, category, said] of [['ancestry', 'ancestry', build.ancestry], ['heritage', 'heritage', build.heritage], ['background', 'background', build.background], ['class', 'class', build.class]]) {
@@ -113,14 +106,20 @@ class Reading {
     const { build } = view
     const feats = open.filter((s) => s.kind === 'feat' || (s.kind === 'pick' && s.category !== undefined && s.id.startsWith('granted:')))
     let placed = false
+    // A slot's own list is worked out by trying every entry, and every row of the export asks for it.
+    const offered = new Map()
+    const listedFor = (slot) => {
+      if (!slot.options) return this.book.list('feat')
+      if (!offered.has(slot.id)) offered.set(slot.id, slot.options().map((o) => o.entry).filter(Boolean))
+      return offered.get(slot.id)
+    }
     for (const item of this.items) {
       if (item.placed) continue
       // A feat something grants by itself is already there.
       if (item.type === 'Awarded Feat' && this.granted(build, item)) { item.placed = true; continue }
       const fits = feats.filter((s) => !this.c.slots[s.id]).map((slot) => ({ slot, rank: closeness(slot, item) })).filter((x) => x.rank !== null).sort((a, b) => a.rank - b.rank)
       for (const { slot } of fits) {
-        const listed = slot.options ? slot.options().map((o) => o.entry).filter(Boolean) : this.book.list('feat')
-        const entry = matching(this.book, listed, item.name).find((entry) => item.slot === slot.id
+        const entry = matching(this.book, listedFor(slot), item.name).find((entry) => item.slot === slot.id
           || !KINDS.feat.problems({ build, slot, value: { id: entry.id } }).some((p) => ['other-category', 'level', 'taken-twice'].includes(p.code)))
         if (!entry) continue
         this.choose(slot.id, entry.id, view)
@@ -220,9 +219,17 @@ class Reading {
   /** Anything stored that the rules don't allow is taken out again. */
   judge() {
     for (let round = 0; round < 5; round++) {
-      const bad = this.view.plan.filter((s) => s.status === 'unmet' && this.c.slots[s.id])
+      const view = this.view
+      const bad = view.plan.filter((s) => s.status === 'unmet' && this.c.slots[s.id])
       if (!bad.length) return
-      for (const s of bad) this.clear(s.id, s.text, s.problems.filter((p) => p.ok === false).map((p) => `${p.text}: ${p.why}`).join('; '))
+      for (const s of bad) {
+        this.left.push({ slot: s.id, name: s.text, why: s.problems.filter((p) => p.ok === false).map((p) => `${p.text}: ${p.why}`).join('; ') })
+        delete this.marks[s.id]
+        // One whose slot has gone with what granted it can only be dropped.
+        if (view.build.bySlot.has(s.id)) this.choose(s.id, null, view)
+        else this.c = withSlot(this.c, s.id, null)
+      }
+      this.c = prune(this.c, this.book)
     }
   }
 

@@ -15,8 +15,18 @@ const RESEARCH = { unique: 'legal', ambiguous: 'legal', unfinished: 'unfinished'
 /** The status of the skill plan alone, as the research judged it. */
 const planStatus = ({ empty, short }) => (empty.some((id) => /^(skills|skill-increase)|:(increase|trained)/.test(id)) ? 'unfinished' : short.length ? 'illegal' : 'legal')
 
+const SAMPLE = [
+  ...['alchemist-01', 'animist-02', 'barbarian-03', 'barbarian-09', 'bard-04', 'champion-04', 'commander-02', 'exemplar-03', 'gunslinger-02', 'investigator-04', 'kineticist-13', 'magus-06', 'monk-02', 'psychic-01', 'ranger-03', 'rogue-03', 'runesmith-02', 'sorcerer-14', 'swashbuckler-03', 'thaumaturge-01', 'wizard-05']
+    .map((name) => `pathmuncher/exports/generated/${name}.json`),
+  ...['315329-magus9', '345816-guardian3', '422753-fighter5', 'jack-necromancer9'].map((name) => `pathmuncher/exports/${name}.json`),
+  ...['animal-companions-mature', 'inventor-construct-modifications', 'lithrei-woeborn', 'many-pets-oracle', 'necrologist-horde', 'summoner-eidolon-level5', 'taraan-skyseeker', 'witch-familiar-perception']
+    .map((name) => `pathbuilder-exports/${name}.json`),
+]
+const files = process.env.CRITCRAFTER_CORPUS === 'all' ? Object.keys(research) : SAMPLE
+
 test('the committed exports read as the research results, or differ for a stated reason', async (t) => {
-  for (const [file, [status, increases]] of Object.entries(research)) {
+  for (const file of files) {
+    const [status, increases] = research[file]
     await t.test(file, () => {
       const session = openSession({ bundle, pathbuilder: json(`../../../../../docs/critcrafter/fixtures/${file}`) })
       const report = session.importReport
