@@ -1,26 +1,25 @@
 // The rows of `state.gear`: the engine's items in the shape the gear screens read, with the toy parts the engine doesn't hold yet kept on them
-// (runes #735, attached spells, a shield's current HP). `on` is "in use": held, worn as armor, or an equipped shield. `in` is 'stash' for Not carried.
+// (runes #735, attached spells). `on` is "in use": held, worn as armor, or an equipped shield. `in` is 'stash' for Not carried.
 import { itemInfo } from '../gear/catalog.js'
 
 const STASH = 'stash'
 const NOT_CARRIED = 'not-carried'
 
 /** What a row has besides the engine's item. */
-export function toyPart(id) {
-  const shield = itemInfo(id)?.shield
-  return { runes: { pot: 0, str: 0, props: [] }, ...(shield ? { hp: shield.hp } : {}) }
+export function toyPart() {
+  return { runes: { pot: 0, str: 0, props: [] } }
 }
 
 /** The rows after a change: a row keeps its object, so a screen holding one stays in step. */
 export function gearRows(gear, rows) {
   const known = new Map(rows.map((r) => [r.uid, r]))
   return gear.map((g) => {
-    const row = known.get(g.uid) || { uid: g.uid, ...toyPart(g.id) }
+    const row = known.get(g.uid) || { uid: g.uid, ...toyPart() }
     const info = itemInfo(g.id) || {}
     const equipment = ['weapon', 'armor', 'shield', 'held'].includes(g.kind)
     Object.assign(row, {
       id: g.id, name: row.stone ? row.name : g.name, kind: info.kind || g.kind, qty: g.qty, in: g.in === NOT_CARRIED ? STASH : g.in,
-      on: equipment && (g.held > 0 || g.worn), worn: !equipment && g.worn, invested: g.invested, raised: g.raised, grip: g.grip, versatile: g.canRegrip, buckler: g.buckler,
+      on: equipment && (g.held > 0 || g.worn), worn: !equipment && g.worn, invested: g.invested, raised: g.raised, shieldDamage: g.shieldDamage, grip: g.grip, versatile: g.canRegrip, buckler: g.buckler,
       material: g.material, stackable: g.stackable, investable: g.investable, wearable: g.wearable,
     })
     if (info.armor || info.shield) row.ac = (info.armor || info.shield).ac

@@ -44,15 +44,15 @@ test('undo, redo and revert walk the same stack', () => {
 
 test('a change to the toy parts shares the undo stack with the picks', () => {
   setPick(slotById('ancestry-5'), 'Clever Improviser')
-  commit('HP 7')
-  state.hpCur = 7
+  commit('Bonus progression')
+  state.abp = true
   setModifier('ac', 1, 'Armor Class', 'Test')
-  assert.deepEqual(state.history.map((h) => h.label).slice(1), ['HP 7', state.history[2].label])
+  assert.deepEqual(state.history.map((h) => h.label).slice(1), ['Bonus progression', state.history[2].label])
   undo(); undo()
-  assert.equal(state.hpCur, null)
+  assert.equal(state.abp, false)
   assert.equal(slotById('ancestry-5').value, 'Clever Improviser')
   redo()
-  assert.equal(state.hpCur, 7)
+  assert.equal(state.abp, true)
 })
 
 test('a walk through the steps is one history entry, and its last step can be dropped', () => {
@@ -103,16 +103,16 @@ test('undo, redo and revert wait until a walk is finished', () => {
   setPick(slotById('ancestry-5'), 'Clever Improviser')
   const walk = startWalk()
   clearSlot(slotById('general-3'))
-  commit('HP 7')
-  state.hpCur = 7
+  commit('Bonus progression')
+  state.abp = true
   undo(); redo(); revertTo(0)
   assert.ok(!slotById('general-3').value)
-  assert.equal(state.hpCur, 7)
+  assert.equal(state.abp, true)
   walk.finish()
   assert.equal(state.history.length, 2)
   undo()
   assert.equal(slotById('general-3').value, 'Toughness')
-  assert.equal(state.hpCur, null)
+  assert.equal(state.abp, false)
   assert.equal(slotById('ancestry-5').value, 'Clever Improviser')
 })
 

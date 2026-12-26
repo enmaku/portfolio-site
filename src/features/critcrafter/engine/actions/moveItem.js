@@ -18,7 +18,9 @@ export default function moveItem(character, { uid, to }, view) {
   // Something is always worn: armor isn't taken off just by carrying it.
   if (to === null && item.kind === 'armor' && item.worn) return { character }
   if (item.held) load.release(item)
-  load.set(uid, { in: to, worn: false, invested: false })
+  // Somewhere else is organising, which is saved. Only out of the hands, or taken off, is play, as `equip` is.
+  if (to === item.in) load.set(uid, { worn: false, invested: false })
+  else load.keep(uid, { in: to, held: 0, worn: false, invested: false })
   const dest = box ? shownName(box) : to ? 'Not carried' : 'Carried'
   return load.done(`Moved ${name} to ${dest}${item.invested ? ' (no longer invested)' : ''}`)
 }

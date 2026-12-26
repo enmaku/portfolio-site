@@ -22,7 +22,7 @@ export const cat = (it) => itemInfo(it.id) || {}
 export function makeItem(id, extra = {}, rows = state.gear) {
   const c = itemInfo(id)
   const kind = c.kind || ['weapon', 'armor', 'shield'].find((k) => c[k]) || 'item'
-  return { uid: newUid(rows), id, name: c.name, kind, qty: 1, in: null, on: false, invested: false, worn: false, grip: c.weapon?.hands || 1, buckler: !!c.shield?.buckler, ...toyPart(id), ...extra }
+  return { uid: newUid(rows), id, name: c.name, kind, qty: 1, in: null, on: false, invested: false, worn: false, grip: c.weapon?.hands || 1, buckler: !!c.shield?.buckler, ...toyPart(), ...extra }
 }
 
 // Toy: what the sample characters carry (store/samples.js). Imported: marked imported, plus an item outside the content boundary, kept as an Unsupported entry.
