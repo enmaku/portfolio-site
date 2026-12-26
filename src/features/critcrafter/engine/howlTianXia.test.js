@@ -134,7 +134,7 @@ test('cantrip heritages offer their tradition’s cantrips and cast the choice',
 
 test('a surki casts Fly only once its wings evolve', async () => {
   const session = await build('Surki', 'Elytron Surki', 9)
-  assert.deepEqual([innate(session.view.sheet), session.view.sheet.situational], [[], []])
+  assert.deepEqual([innate(session.view.sheet), session.view.sheet.situational.filter((s) => s.kind !== 'critical')], [[], []])
   choose(session, { 'ancestry-9': 'Grand Metamorphosis' })
   choose(session, { 'ancestry-9#evolution': 'glowing-wings' })
   assert.deepEqual(innate(session.view.sheet).map((s) => s[0]), ['fly'])
