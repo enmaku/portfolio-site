@@ -2,6 +2,7 @@
 // #697: the sign-in form: Google first, then email. Four faces: sign in, create, reset, reset sent.
 // What it says must not give away whether an address has an account: the texts are in account-owner/signInMessages.js.
 import { ref, computed, watch } from 'vue'
+import { PRIVACY_PATH } from '../../../account-owner/privacyPath.js'
 import { signInGoogle, signInEmail, signUp, sendReset } from './account.js'
 const mode = ref('in'); const email = ref(''); const pw = ref(''); const show = ref(false); const err = ref(''); const busy = ref('')
 watch(mode, () => { err.value = '' })
@@ -37,6 +38,6 @@ async function submit() {
       <q-btn v-if="mode === 'in'" flat dense no-caps label="Create account" @click="mode = 'up'" /><q-btn v-else flat dense no-caps label="Back to sign in" @click="mode = 'in'" />
       <q-btn v-if="mode === 'in'" flat dense no-caps color="grey-5" label="Forgot password?" @click="mode = 'reset'" />
     </div>
-    <div class="text-caption text-grey-5">One account for CritCrafter, Time Tracker and Game Manager.</div>
+    <div class="text-caption text-grey-5">One account for CritCrafter, Time Tracker and Game Manager. <router-link class="text-light-blue-3" :to="PRIVACY_PATH" target="_blank">Privacy</router-link></div>
   </q-form>
 </template>

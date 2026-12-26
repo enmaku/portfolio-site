@@ -1,4 +1,5 @@
 import { SITE_NAME } from '../share-metadata.js'
+import { PRIVACY_PATH } from '../features/account-owner/privacyPath.js'
 
 /**
  * Default `document.title` when no share catalog row matches the route path.
@@ -73,6 +74,10 @@ const routes = [
   {
     path: '/projects/critcrafter/licences',
     component: () => import('pages/projects/CritcrafterLicencesPage.vue'),
+  },
+  {
+    path: PRIVACY_PATH,
+    component: () => import('pages/PrivacyPage.vue'),
   },
   {
     path: '/projects/game-timer',

@@ -52,3 +52,7 @@ test('the site navigation does not mention the editor', () => {
   )
   assert.doesNotMatch(src, /critcrafter\/edit/)
 })
+
+test('the privacy page has its own address', () => {
+  assert.match(componentOf('/privacy'), /PrivacyPage\.vue/)
+})
