@@ -18,6 +18,23 @@ export function kindOf(entry) {
   return /^held/.test(usage?.value) && (type === 'equipment' || category === 'wand') ? 'held' : 'item'
 }
 
+/** Torches and what is used up share a row with a quantity; everything else has a row each (owner, #673). Wands and staves never stack. */
+export function isStackable(entry) {
+  if (!entry || hasTrait(entry, 'wand') || hasTrait(entry, 'staff')) return false
+  const { type } = entry.foundry
+  return type === 'ammo' || ((type === 'consumable' || type === 'weapon') && hasTrait(entry, 'consumable')) || entry.id === 'equipment:torch'
+}
+export const isInvestable = (entry) => !!entry && hasTrait(entry, 'invested')
+/** What a container holds and hides: { capacity, ignored, extradimensional }, null for anything else. */
+export function containerOf(entry) {
+  if (entry?.foundry.type !== 'backpack' || !entry.system.bulk.capacity) return null
+  const extradimensional = hasTrait(entry, 'extradimensional')
+  return { capacity: entry.system.bulk.capacity, ignored: extradimensional ? 0 : entry.system.bulk.ignored || 0, extradimensional }
+}
+export const hasWornUsage = (entry) => /^worn/.test(entry?.system.usage?.value)
+/** Worn, but not as armor: a container, a worn magic item. */
+export const isWearable = (entry) => !!entry && kindOf(entry) === 'item' && (!!containerOf(entry) || hasWornUsage(entry) || isInvestable(entry))
+
 /** Bombs and splash weapons aren't thrown weapons with the thrown trait: Strength doesn't add to them (Player Core, "Splash"). */
 export const isThrown = (entry) => !hasTrait(entry, 'splash') && (hasTrait(entry, 'thrown') || traitValue(entry, 'thrown') !== null)
 

@@ -4,12 +4,12 @@
 import { computed } from 'vue'
 import { EQUIP_ICON, RAISE_ICON } from '../shell/gearIcons.js'
 import { toggleEquip, toggleRaise, isWeapon } from '../store/index.js'
-import { cat, fullName, investable, toggleInvest, toggleWorn, investedCount, INVEST_LIMIT } from './gear.js'
+import { cat, fullName, investable, toggleInvest, toggleWorn, investment, isWearable } from './gear.js'
 import EquipToggle from './EquipToggle.vue'
 import GripHands from './GripHands.vue'
 const props = defineProps({ it: { type: Object, required: true }, size: { type: String, default: '26px' }, hideHands: Boolean })
 const c = computed(() => cat(props.it))
-const wearable = computed(() => !!(c.value.container || c.value.usage || c.value.invested) && !c.value.armor)
+const wearable = computed(() => isWearable(props.it))
 </script>
 <template>
   <div data-play class="row no-wrap items-center" @click.stop>
@@ -24,6 +24,6 @@ const wearable = computed(() => !!(c.value.container || c.value.usage || c.value
       <EquipToggle small :size="size" :on="!!it.on" :icon="EQUIP_ICON.shield" :label="`${fullName(it)}: equipped`" :tip="it.on ? 'Equipped: tap to remove' : 'Tap to equip'" @toggle="toggleEquip(it)" />
     </template>
     <EquipToggle v-if="wearable" small :size="size" :on="!!it.worn" :icon="c.container ? 'backpack' : 'checkroom'" :label="`${fullName(it)}: worn`" :tip="it.worn ? 'Worn: tap to take off' : 'Tap to wear'" @toggle="toggleWorn(it)" />
-    <EquipToggle v-if="investable(it)" small :size="size" :on="!!it.invested" icon="diamond" :color="it.invested && investedCount() > INVEST_LIMIT ? 'warning' : undefined" :label="`${fullName(it)}: invested`" :tip="it.invested ? `Invested (${investedCount()}/${INVEST_LIMIT}): tap to uninvest` : `Tap to invest (${investedCount()}/${INVEST_LIMIT} invested)`" @toggle="toggleInvest(it)" />
+    <EquipToggle v-if="investable(it)" small :size="size" :on="!!it.invested" icon="diamond" :color="it.invested && investment.count > investment.max ? 'warning' : undefined" :label="`${fullName(it)}: invested`" :tip="it.invested ? `Invested (${investment.count}/${investment.max}): tap to uninvest` : `Tap to invest (${investment.count}/${investment.max} invested)`" @toggle="toggleInvest(it)" />
   </div>
 </template>

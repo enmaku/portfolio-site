@@ -2,7 +2,7 @@
 // copied into `state`, and `view` holds the engine's own view (sheet, plan, choices) for the rest of the store.
 //
 // Items are the engine's: `state.gear` holds a row for each (gearRows.js), and `commitGear` hands a change of the rows back to it.
-// The toy parts (runes, coins, table state, pets, learned spells) aren't in the engine yet. They share its history: a toy change calls
+// The toy parts (runes, buying and selling, table state, pets, learned spells) aren't in the engine yet. They share its history: a toy change calls
 // `commit(label)` just before it, which adds a `mark` entry, and a copy of the toy state is kept beside each entry.
 import { reactive, shallowRef } from 'vue'
 import { openSession } from '../../engine/index.js'
@@ -23,12 +23,11 @@ const count = (isPlay) => changes[isPlay ? 'play' : 'edit']++
 /** Whether two characters differ in their table state alone. */
 const onlyPlay = (a, b) => JSON.stringify({ ...a, table: 0, marks: 0 }) === JSON.stringify({ ...b, table: 0, marks: 0 })
 
-export const toySnapshot = () => JSON.stringify({ c: state.conds, p: state.pets, g: [state.gear, state.money, state.abp], l: state.ch?.learned, b: state.ch?.extraBook, w: [state.variants.weightlessCoins, state.variants.noBulk] })
+export const toySnapshot = () => JSON.stringify({ c: state.conds, p: state.pets, g: [state.gear, state.money, state.abp], l: state.ch?.learned, b: state.ch?.extraBook })
 export function toyRestore(json) {
-  const { c, p, g, l, b, w } = JSON.parse(json)
+  const { c, p, g, l, b } = JSON.parse(json)
   state.conds = c; state.pets = p; [state.gear, state.money, state.abp] = g
-  state.ch.learned = l; state.ch.extraBook = b;
-  [state.variants.weightlessCoins, state.variants.noBulk] = w
+  state.ch.learned = l; state.ch.extraBook = b
 }
 
 function publish() {
@@ -36,8 +35,9 @@ function publish() {
   view.value = session.view
   state.level = character.level
   state.ch.details = { ...character.details, name: character.name }
-  state.overrides = character.modifiers.map((m) => ({ stat: m.stat, delta: m.amount, label: m.label || null }))
-  Object.assign(state.variants, { freeArchetype: !!character.variants.freeArchetype, ancestryParagon: !!character.variants.ancestryParagon, pwl: !!character.variants.proficiencyWithoutLevel })
+  state.overrides = character.modifiers.map((m) => ({ stat: m.stat, delta: m.amount, label: m.label || null, note: m.note || '' }))
+  Object.assign(state.variants, { freeArchetype: !!character.variants.freeArchetype, ancestryParagon: !!character.variants.ancestryParagon, pwl: !!character.variants.proficiencyWithoutLevel, weightlessCoins: !!character.variants.weightlessCoins, noBulk: !!character.variants.noBulkTracking })
+  state.money = { ...character.inventory.money }
   state.slots = slotViews(session.view)
   state.gear = gearRows(session.view.gear, state.gear)
   state.history = session.history.map((label) => ({ label }))
@@ -82,16 +82,16 @@ export function play(change, { used } = {}) {
   return run(change(), before, { playing: true, used })
 }
 
-/** The action that gives a character the items of these rows. */
-export const stock = (rows, label = 'Items', stored = []) => {
+/** The action that gives a character the items of these rows, and the coins. */
+export const stock = (rows, money, label = 'Items', stored = []) => {
   const now = new Map(stored.map((it) => [it.uid, it]))
-  return { type: 'mark', label, items: rows.map((r) => storedItem(r, now.get(r.uid))) }
+  return { type: 'mark', label, items: rows.map((r) => storedItem(r, now.get(r.uid))), money }
 }
 /** Change the rows of `state.gear` (and the coins) in `change`: one history entry, and the engine gets the items as they are after it. */
 export function commitGear(label, change) {
   const before = toySnapshot()
   change()
-  return run(stock(state.gear, label, view.value.character.inventory.items), before)
+  return run(stock(state.gear, state.money, label, view.value.character.inventory.items), before)
 }
 
 /** The character as an action would leave it, for what a picker shows of an answer not applied yet. */

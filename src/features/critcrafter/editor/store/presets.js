@@ -18,14 +18,14 @@ import { rules } from '../rules/rules.js'
 export function openPreset(preset, name = null, { reviewing = false } = {}) {
   const imported = preset === 'import'
   const inventory = toyParts(preset)
-  const actions = [...SAMPLES[preset], stock(inventory.items), ...(reviewing ? WITHOUT_BACKGROUND_BOOSTS : []), ...(name === null ? [] : [{ type: 'setDetails', name }])]
+  const actions = [...SAMPLES[preset], stock(inventory.items, inventory.money), ...(reviewing ? WITHOUT_BACKGROUND_BOOSTS : []), ...(name === null ? [] : [{ type: 'setDetails', name }])]
   openCharacter(rules.bundle.value, { actions })
   if (imported) { setMarks(view.value.plan, reviewing ? GUESSED : []); openCharacter(rules.bundle.value, { actions }) }
 }
 
 /**
  * Open a saved character. Throws the engine's DocumentError when it can't be.
- * Table state is the engine's, kept as `play`. The toy parts (runes, coins, pets, spells, conditions) aren't in the document either: until their
+ * Table state is the engine's, kept as `play`. The toy parts (runes, pets, spells, conditions) aren't in the document either: until their
  * tickets move them into it, or into `play`, they are kept as `toy` beside it, so that a character reopens as it was left.
  */
 export function openSaved({ document, table }) {
@@ -49,7 +49,6 @@ function toyParts(preset) {
     variantsFromImport: imported ? ['freeArchetype', 'ancestryParagon'] : [], conds: { self: [], companion: [], eidolon: [], familiar: [] },
     picking: null, petChoice: null, inspect: null, offer: null,
   })
-  Object.assign(state.variants, { weightlessCoins: false, noBulk: false })
   Object.assign(lv, { broke: null, fresh: null })
   openSpells(preset)
   setMarks([])
