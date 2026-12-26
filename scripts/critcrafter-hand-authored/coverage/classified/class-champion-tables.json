@@ -1,0 +1,10 @@
+[
+ {
+  "as": "modelled",
+  "reason": "Read by the engine (feat slots, prerequisites).",
+  "ids": [
+   "table:feat-slots-champion",
+   "table:prerequisites-champion"
+  ]
+ }
+]

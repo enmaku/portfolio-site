@@ -27,6 +27,7 @@ export default {
     if (!o) return slot.custom ? [] : [{ code: 'not-an-option', ok: false, text: String(value), why: 'no longer one of the options' }]
     const twice = slot.distinct && build.inPlay(slot.level).some((e) => e !== slot.inst && e.entry === slot.inst.entry && e.level <= slot.inst.level && e.selected[slot.flag] === used)
     if (twice) return [{ code: 'taken-twice', ok: false, text: o.label, why: `each ${slot.from} takes a different one` }]
+    if (o.why) return [{ code: 'not-open', ok: false, text: o.label, why: o.why }]
     return o.predicate && test(o.predicate, optionsAt(build, slot)) === false ? [{ code: 'not-open', ok: false, text: o.label, why: 'not open to this character' }] : []
   },
   choice({ build, slot }) {
@@ -36,7 +37,7 @@ export default {
       const id = String(idOf(o))
       const fits = test(o.predicate, have) !== false
       const rank = slot.ranks ? skills[id] || 0 : undefined
-      return { id, name: o.label, rank, why: fits ? '' : slot.ranks ? lack(o, id, rank, have) : 'Not open to this character' }
+      return { id, name: o.label, rank, why: o.why ? o.why : fits ? '' : slot.ranks ? lack(o, id, rank, have) : 'Not open to this character' }
     })
     return {
       count: 1, custom: slot.custom, ...(slot.trains ? { lores: build.book.lores.map(skillName) } : {}),

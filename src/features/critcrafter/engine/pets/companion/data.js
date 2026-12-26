@@ -22,7 +22,7 @@ export const INCREDIBLE_FEATS = new Set([
   'feat:incredible-mount', 'feat:imposing-destrier', 'feat:battle-hardened-companion',
 ])
 /** Feats that offer only some incredible types (Battlecry!, "Battle-Hardened Companion": "now a nimble or savage animal companion"). */
-export const INCREDIBLE_ONLY = { 'feat:battle-hardened-companion': ['nimble', 'savage'] }
+export const INCREDIBLE_ONLY = { 'feat:battle-hardened-companion': ['nimble', 'savage'], 'feat:imposing-destrier': ['nimble', 'savage'] }
 /** Feats that give one specialization each. `also`: a specialization only this feat offers. */
 export const SPECIALIZED = {
   'feat:specialized-companion-druid': {},
@@ -79,5 +79,7 @@ export const CHANGES = {
   'feat:chorus-companion': { performance: true },
   'feat:stealthy-companion': { stealthy: true },
   'feat:chiardmar-steed': { speed: 5, animal: 'horse' },
+  // Player Core 2, "Faithful Steed": the mount and its Strikes have your holy or unholy trait.
+  'feat:faithful-steed': { sanctified: true },
   'classFeature:blessed-swiftness': { ridden: 'Blessed Swiftness' },
 }

@@ -89,6 +89,7 @@ function advance(st, { row, level, mature, incredible, specs, changes }) {
     }
   }
   for (const c of changes) {
+    st.attackTraits.push(...(c.traits || []))
     for (const [id, rank] of Object.entries(c.skills || {})) st.skills[id] = atLeast(st.skills[id], rank)
     if (c.performance) st.skills.performance = st.skills.performance >= 2 ? 4 : 2
     // Stealthy Companion raises Stealth only for a specialized ambusher (Player Core).

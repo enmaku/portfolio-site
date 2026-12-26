@@ -16,7 +16,7 @@ import { plain } from './names.js'
 import { focusOf } from '../casting/focus.js'
 import { deityOf, deityOptions, weaponsOf } from '../deities.js'
 
-const KNOWN = ['ancestry:', 'heritage:', 'background:', 'class:', 'feat:', 'feature:', 'action:', 'self:', 'sense:', 'speed:', 'language:', 'divine-font:', 'chosen:', 'eidolon:', 'rune:']
+const KNOWN = ['ancestry:', 'heritage:', 'background:', 'class:', 'feat:', 'feature:', 'action:', 'self:', 'sense:', 'speed:', 'language:', 'divine-font:', 'chosen:', 'eidolon:', 'rune:', 'focus-spell:']
 
 class Standing extends Options {
   constructor(list, number, maybe, known) { super(list, number, known); this.maybe = maybe }
@@ -61,6 +61,7 @@ function compute(build, level, without) {
       else if (now === null) maybe.add(option)
     }
   }
+  for (const s of focusOf(actor, have).spells) options.add(`focus-spell:${s.spell.split(':')[1]}`)
   const languages = knownLanguages(build, level).map((l) => l.name || l.custom)
   for (const l of languages) options.add(`language:${l.toLowerCase()}`)
 

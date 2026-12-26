@@ -46,7 +46,8 @@ test('the name of a feat, class feature or heritage, however its kind is written
 })
 
 test('a name that only a spell, an item or an ungranted action has isn\'t taken for something the character has', () => {
-  assert.equal(read('lay on hands').category, 'unparsed')
+  assert.equal(read('fireball').category, 'unparsed')
+  assert.deepEqual(read('lay on hands').predicate, 'focus-spell:lay-on-hands') // a devotion spell the character has, not the spell's name
   assert.deepEqual(read('Call Companion').predicate, 'action:call-companion') // Beastmaster Dedication grants it
   assert.deepEqual(read('unholy').predicate, 'self:trait:unholy')
 })

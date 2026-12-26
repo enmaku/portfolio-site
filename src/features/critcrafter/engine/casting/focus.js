@@ -72,7 +72,9 @@ export function focusOf(actor, inPlay) {
       if (!spell || !source || spells.has(spell.id)) continue
       const cantrip = isCantrip(spell)
       // Focus spells are heightened as cantrips are.
-      spells.set(spell.id, { spell: spell.id, name: spell.name, rank: CANTRIP_RANK(actor.level), cantrip, as: f.as, from: f.from, entry: f.entry })
+      // Splinter Faith: a domain on neither of the deity's lists is a rank lower.
+      const lower = f.line === 'domain' && actor.data.system.details.deities?.outside?.includes(f.domain) ? 1 : 0
+      spells.set(spell.id, { spell: spell.id, name: spell.name, rank: Math.max(1, CANTRIP_RANK(actor.level) - lower), cantrip, as: f.as, from: f.from, entry: f.entry })
       sources[f.as] ??= { name: source.name, tradition: traditionOf(actor, entries, source), attribute: source.ability, ...proficiencyOf(actor, entries, f.as) }
     }
   }
