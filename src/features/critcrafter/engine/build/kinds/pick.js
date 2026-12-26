@@ -2,7 +2,7 @@
 // { id, name, selections? }.
 import { test } from '../../rules/predicate.js'
 import { checkPrerequisites, predicatesOf, UNREAD } from '../../prerequisites/check.js'
-import { skillAttribute, ATTRIBUTE_LABEL } from '../../text/labels.js'
+import { skillAttribute, skillName, ATTRIBUTE_LABEL } from '../../text/labels.js'
 import { dedicationBar } from './dedication.js'
 
 const FEATS = {
@@ -51,11 +51,11 @@ const isResiliency = (id) => /^feat:.+-resiliency$/.test(id)
 const overLimit = (entry, slot, had, build) => build.character.variants.freeArchetype && slot.kind === 'feat' && isResiliency(entry.id)
   && 1 + [...had].reduce((t, [id, n]) => t + (isResiliency(id) ? n : 0), 0) > Math.floor(slot.level / 2)
 
-/** A slot for skill feats of certain attributes' skills: true, false, or null when the feat names no skill. */
-function ofAttributes(entry, slot, book) {
+/** A slot for skill feats of certain skills, named or by their attribute: true, false, or null when the feat names no skill. */
+function ofSkills(entry, slot, book) {
   if (slot.allow?.includes(entry.id)) return true
   const skills = [...JSON.stringify(predicatesOf(book, entry)).matchAll(/"skill:(.+?):rank"/g)].map((m) => m[1])
-  const suited = skills.filter((id) => slot.attributes.includes(skillAttribute(id))).length
+  const suited = skills.filter((id) => (slot.skills ? slot.skills.includes(id) : slot.attributes.includes(skillAttribute(id)))).length
   // One that names skills of both kinds and asks which is chosen (Assurance) is only known once chosen.
   if (suited && suited < skills.length && entry.system.rules?.some((r) => r.key === 'ChoiceSet' && r.choices?.config === 'skills')) return null
   return skills.length ? suited > 0 : null
@@ -65,9 +65,10 @@ const CLOSED = 'Not open to this character'
 /** What stands against an entry in a slot: { status, why, checks }. */
 function judge({ entry, fits, why, predicate }, slot, had, build) {
   const checks = [...checkPrerequisites(build, entry, slot)]
-  const suited = fits && slot.attributes ? ofAttributes(entry, slot, build.book) : true
-  const needs = slot.attributes && `${slot.attributes.map((a) => ATTRIBUTE_LABEL[a]).join(', ')} skill`
-  if (suited === false) return { status: 'other', why: `Not an ${needs} feat`, checks }
+  const limited = slot.attributes || slot.skills
+  const suited = fits && limited ? ofSkills(entry, slot, build.book) : true
+  const needs = limited && `${slot.skills ? slot.skills.map(skillName).join(' or ') : slot.attributes.map((a) => ATTRIBUTE_LABEL[a]).join(', ')} skill`
+  if (suited === false) return { status: 'other', why: `Not ${slot.skills ? 'a feat for the' : 'an'} ${needs}${slot.skills ? '' : ' feat'}`, checks }
   if (suited === null) checks.push({ code: 'skill-unchecked', ok: null, text: needs, why: UNREAD })
   if (!fits) return { status: 'other', why, checks }
   if (slot.kind === 'feat' && levelOf(entry) > (slot.maxLevel ?? slot.level)) return { status: 'high', why: `Level ${levelOf(entry)}, above this slot`, checks }

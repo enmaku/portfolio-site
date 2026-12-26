@@ -5,10 +5,13 @@ import { evaluate } from '../rules/formula.js'
 import { words } from '../text/labels.js'
 
 const ACUITY = { precise: 2, imprecise: 1, vague: 0 }
+const HALF_LAND = /^floor\(@actor\.system\.movement\.speeds\.land\.value\/2\)$/
 const reach = (f) => f.range ?? Infinity
 
 function text(f) {
   if (f.kind === 'sense') return `${words(f.type)}${f.range ? ` ${f.range} ft` : ''}`
+  // Half the land Speed of that moment, bonuses and all, which only play knows (panache raises it): said, not worked out.
+  if (f.kind === 'speed' && HALF_LAND.test(f.value)) return `${words(f.type)} Speed half your land Speed`
   if (f.kind === 'speed') return `${words(f.type)} Speed ${evaluate(f.value, f.lookup) ?? ''}`.trim()
   if (['resistance', 'weakness', 'immunity'].includes(f.kind)) return `${words(f.kind)} ${words(f.type)}${f.value ? ` ${f.value}` : ''}`
   if (f.kind === 'change') return f.what

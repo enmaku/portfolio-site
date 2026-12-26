@@ -16,7 +16,7 @@ export default function armorClass({ build, actor, armor, shield, attribute, pro
       cap && dex.value > cap.value ? { ...dex, value: cap.value, label: `${dex.label} (capped at ${signed(cap.value)} by ${cap.label})` } : dex,
       ...proficiency(rank, from),
       armor?.bonus && { label: armor.name, value: armor.bonus, type: 'item' },
-      shield?.raised && { label: `${shield.name} (raised)`, value: shield.bonus, type: 'circumstance' },
+      shield?.raised && { slug: 'raised-shield', label: `${shield.name} (raised)`, value: shield.bonus, type: 'circumstance' },
     ],
   }
 }
