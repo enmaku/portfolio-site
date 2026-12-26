@@ -136,7 +136,8 @@ function fill(s) {
     const option = optionsFor(s).find((o) => o.status === 'ok' && !taken.has(o.name))
     return option ? setPick(s, option.name) : clearSlot(s)
   }
-  const c = choiceFor(s, s.value)
+  // A spell slot's shown value is not what the engine takes, so ask with nothing staged.
+  const c = choiceFor(s, s.kind === 'spells' ? null : s.value)
   if (s.kind === 'boost') {
     const value = {}
     for (const g of c.groups.filter((x) => !x.missing)) value[g.key] = g.options.filter((a) => !(value[g.not] || []).includes(a)).slice(0, g.count)
@@ -144,6 +145,10 @@ function fill(s) {
   }
   if (s.kind === 'skills') return setPick(s, c.options.filter((o) => !o.disabled && !o.why).map((o) => o.name).slice(0, c.count))
   if (s.kind === 'langs') return setPick(s, c.options.map((o) => o.name).slice(0, c.count))
+  if (s.kind === 'spells') {
+    const first = (cantrip, n) => c.options.filter((o) => o.status === 'ok' && !o.known && !o.rank === cantrip).slice(0, n)
+    return setPick(s, [...first(true, c.cantrips), ...first(false, c.spells)].map((o) => o.id))
+  }
   const option = c.options.find((o) => !o.disabled && !o.why)
   return setPick(s, option.name ?? option.label)
 }
