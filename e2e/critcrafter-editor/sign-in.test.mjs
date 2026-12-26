@@ -11,6 +11,7 @@ const AUTH = `http://${process.env.E2E_AUTH_EMULATOR_HOST || '127.0.0.1:9099'}`
 const PROJECT = 'demo-critcrafter'
 const EDIT = '/projects/critcrafter/edit'
 const PW = 'correct horse battery'
+const YSOLDE = '00000000-0000-4000-8000-000000000100' // one of the toy characters of library/local.js, until the cloud is real
 
 const admin = (path, init = {}) =>
   fetch(`${AUTH}${path}`, { ...init, headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' } }).then((r) => r.json())
@@ -27,6 +28,7 @@ beforeEach(async () => {
   // As in production: Firebase doesn't say whether an address has an account.
   await admin(`/emulator/v1/projects/${PROJECT}/config`, { method: 'PATCH', body: JSON.stringify({ emailPrivacyConfig: { enableImprovedEmailPrivacy: true } }) })
   context = await browser.newContext()
+  await context.addInitScript(() => localStorage.setItem('critcrafter-samples', '1'))
   live = []
   context.on('request', (r) => { if (/^https:\/\/(identitytoolkit|securetoken)\.googleapis\.com/.test(r.url())) live.push(r.url()) })
   page = await context.newPage()
@@ -66,7 +68,7 @@ test('a cloud character asks for a sign-in, and Google opens it', async () => {
   await page.getByText('Ysolde Vane').first().click()
   await dialog().getByText('Sign in to open “Ysolde Vane”.').waitFor()
   await throughGoogle(() => dialog().getByRole('button', { name: 'Continue with Google' }).click(), 'robin@example.com')
-  await page.waitForURL(/\/edit\/c\d+$/)
+  await page.waitForURL(/\/edit\/[0-9a-f-]{36}$/)
   await avatar().waitFor()
   assert.equal((await account('robin@example.com')).providerUserInfo[0].providerId, 'google.com')
 })
@@ -98,7 +100,7 @@ test('email sign-up: confirm the address, then the action goes on', async () => 
   const [sent] = await codes('new@example.com', 'VERIFY_EMAIL')
   await fetch(sent.oobLink)
   await dialog().getByRole('button', { name: "I've confirmed" }).click()
-  await page.waitForURL(/\/edit\/c\d+$/)
+  await page.waitForURL(/\/edit\/[0-9a-f-]{36}$/)
 })
 
 test('a forgotten password can be reset, and nothing tells which addresses have accounts', async () => {
@@ -142,17 +144,17 @@ test('the session survives a reload, and signing out leaves browser characters a
   await page.getByText('Sign out').click()
   await signInButton().waitFor()
   await page.getByText('Pip Thistledown').first().click()
-  await page.waitForURL(/\/edit\/c\d+$/)
+  await page.waitForURL(/\/edit\/[0-9a-f-]{36}$/)
 })
 
 test('a cloud character reached by its address, signed out, asks for a sign-in and then opens', async () => {
   await makeAccount('robin@example.com')
-  await openEditor(`${EDIT}/c100`)
+  await openEditor(`${EDIT}/${YSOLDE}`)
   await dialog().getByText('Sign in to open “Ysolde Vane”.').waitFor()
   assert.equal(new URL(page.url()).pathname, EDIT)
   await fillIn('robin@example.com', PW)
   await submit('Sign in')
-  await page.waitForURL(`**${EDIT}/c100`)
+  await page.waitForURL(`**${EDIT}/${YSOLDE}`)
 })
 
 for (const { name, path, id } of [

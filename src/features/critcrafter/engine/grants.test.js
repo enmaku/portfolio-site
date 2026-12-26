@@ -3,6 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, give } from './testing.js'
 import { openSession } from './index.js'
+import { isStatKey } from './statKeys.js'
 
 const at = async (answers, level = 1) => {
   const s = await open()
@@ -43,6 +44,7 @@ test('an unarmed attack an entry gives is a Strike, its die raised by the entry 
   assert.equal(strike(s, 'Tail'), undefined)
   assert.match(strike(s, 'Jaws').text, /^1d10/)
   assert.ok(strike(s, 'Jaws').situational, 'only while raging')
+  assert.ok(isStatKey(strike(s, 'Jaws').attack), strike(s, 'Jaws').attack)
   s.apply({ type: 'setLevel', level: 7 })
   assert.match(strike(s, 'Jaws').text, /^1d12/)
 })

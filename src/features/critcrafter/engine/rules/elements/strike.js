@@ -9,9 +9,12 @@ export default {
     if (holds === false) return
     const slug = inject(rule.slug, injection) || inst.entry.id.split(':')[1]
     const name = rule.label ? optionLabel(rule.label, slug) : inst.entry.name
-    const uid = `${inst.entry.id.split(':')[1]}:${slug}`
+    // Its stat keys are "strike:unarmed:<slug>" (engine/statKeys.js). Two entries with an attack of one name are told apart.
+    const attacks = (actor.strikes ??= new Map())
+    const taken = attacks.get(`unarmed:${slug}`)
+    const uid = taken && taken.granted !== inst.entry.id ? `unarmed:${inst.entry.id.split(':')[1]}-${slug}` : `unarmed:${slug}`
     const base = rule.damage?.base || {}
-    ;(actor.strikes ??= new Map()).set(uid, {
+    attacks.set(uid, {
       uid, kind: 'weapon', carried: true, held: 0, grip: 1, name, nickname: '', granted: inst.entry.id,
       // Null: the build can't say when it is there (while raging, while transformed).
       situational: holds === null,

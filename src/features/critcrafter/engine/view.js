@@ -42,6 +42,13 @@ export class View {
   /** An entry as the character's alterations leave it: `altered` names what changed it. */
   entry(id) { const found = this.book.get(id); return found && altered(this.build.at(this.level), this.book, found) }
 
+  /** Refs whose id the rules bundle doesn't have, kept as they are: [{ id, name, slot? }], `slot` for a choice of the plan. */
+  get unresolved() {
+    const { character: c, book } = this
+    return [...this.plan.map((s) => s.id).concat(Object.keys(c.slots)).filter((id, i, all) => c.slots[id] && all.indexOf(id) === i).flatMap((slot) => book.missingIn(c.slots[slot].value).map((x) => ({ ...x, slot }))),
+      ...book.missingIn([c.spellcasting, c.inventory, c.pets])]
+  }
+
   /** Everything the character owns, in its order: see gear/inventory.js. */
   get gear() { return this.build.gear }
   get hands() { return { used: handsInUse(this.gear), max: MAX_HANDS } }

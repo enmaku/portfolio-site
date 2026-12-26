@@ -16,8 +16,8 @@ export function slotViews(view) {
     const mark = markOf(s)
     return {
       id: s.id, level: s.level, kind, cat: categoryOf(s), label: s.label, from: s.from || null,
-      value: valueOf(s, kind), ref: s.value?.id || null, text: s.text, status: s.status, problems: s.problems,
-      grantedBy: s.owner || (s.orphan || ids.has(s.grantedBy) ? s.grantedBy : null), orphan: !!s.orphan, offBy: s.dormant ? s.variant : null, variant: s.variant || null,
+      value: valueOf(s, kind), ref: s.value?.id || null, text: s.text, status: s.status === 'unresolved' ? 'unmet' : s.status, problems: s.problems,
+      grantedBy: s.owner || (s.orphan || ids.has(s.grantedBy) ? s.grantedBy : null), orphan: !!s.orphan, unresolved: s.status === 'unresolved', offBy: s.dormant ? s.variant : null, variant: s.variant || null,
       unsupported: s.status === 'unsupported' ? s.text : null, imported: !!mark, guessed: mark === 'guessed',
     }
   })

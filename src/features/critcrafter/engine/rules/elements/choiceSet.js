@@ -41,7 +41,7 @@ function owned(build, inst, { types = [], predicate }) {
 const listed = (build, list) => distinct(list.map((o) => {
   if (!o || typeof o !== 'object') return { value: o, label: optionLabel(null, o) }
   const entry = typeof o.value === 'string' ? build.book.get(o.value) : null
-  return { value: o.value, label: entry?.name || optionLabel(o.label, o.value), predicate: o.predicate, entry }
+  return { value: o.value, id: answerId(o, list), label: entry?.name || optionLabel(o.label, o.value), predicate: o.predicate, entry }
 }))
 const CONFIG = {
   skills: { list: (build) => [...Object.keys(SKILLS), ...Object.keys(build.at(build.level).skills).filter(isLore)].map((id) => ({ value: id, label: skillName(id) })), skills: true },
@@ -54,6 +54,20 @@ const CONFIG = {
   magicTraditions: { list: () => named(['arcane', 'divine', 'occult', 'primal']) },
   specificLore: { list: (build) => build.book.lores.map((id) => ({ value: id, label: skillName(id) })), custom: 'lore' },
 }
+
+/**
+ * What the character keeps for an option: its value, or for one that is a set of data (a weapon's damage and traits) a word for it, so that
+ * a saved character holds a name and never rules data. Of two options with one word (the draconic bloodline's Sky dragons) it takes more words.
+ */
+export function answerId({ value, label }, all = []) {
+  if (!value || typeof value !== 'object') return value
+  const word = (o) => o.value?.slug || o.label?.split('.').filter((p) => !/^(label|title|name)$/i.test(p)).pop()
+  const said = word({ value, label })
+  const own = said && all.filter((o) => word(o) === said).length < 2
+  return (own ? said : Object.values(value).filter((v) => typeof v === 'string').join('-')).replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+}
+/** The option of a listed choice that an answer names, when options are sets of data. */
+const dataOption = (rule, answer) => (Array.isArray(rule.choices) ? rule.choices.find((o) => o.value && typeof o.value === 'object' && answerId(o, rule.choices) === answer) : undefined)
 
 /** Every option (or only the one that is entry `only`) as { value, label, predicate, entry? }, or null when the engine can't list them (owned items, weapon groups…). */
 function listOptions(build, inst, rule, only) {
@@ -139,8 +153,10 @@ export default {
       }
     }
     if (value === undefined || value === null) return
+    const data = dataOption(rule, value)
+    if (data) value = data.value
     inst.selected[flag] = value
-    inst.labels[flag] = build.book.get(value)?.name || (typeof value === 'string' && (SKILLS[value] || isLore(value)) ? skillName(value) : optionLabel(null, value))
+    inst.labels[flag] = build.book.get(value)?.name || (typeof value === 'string' && (SKILLS[value] || isLore(value)) ? skillName(value) : optionLabel(data?.label, value))
     const option = rolled(build, rule.rollOption, value)
     if (option) build.options.add(option)
     if (rule.actorFlag) setPath(build.flags, flag, value)

@@ -52,7 +52,7 @@ export default {
     const known = repeats(ctx)
     return [
       ...known.map((x) => ({ code: `known:${nameOf(x)}`, ok: false, text: nameOf(x), why: 'already known without this choice' })),
-      ...((value || []).length - known.length > n ? [{ ok: false, text: 'Too many languages', why: `${value.length} chosen, ${n} to choose` }] : []),
+      ...((value || []).length - known.length > n ? [{ code: 'too-many', ok: false, text: 'Too many languages', why: `${value.length} chosen, ${n} to choose` }] : []),
     ]
   },
   choice({ build, slot, value, without }) {
