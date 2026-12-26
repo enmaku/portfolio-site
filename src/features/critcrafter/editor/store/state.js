@@ -15,9 +15,9 @@ export const state = reactive({
   // ch.details is the engine's; the learned spells are toy.
   ch: null,
   // gear: a row for each of the engine's items, see gearRows.js. Change it with commitGear or the engine's actions.
-  // Toy build data and table state: automatic bonus progression, pets, HP, conditions per creature.
+  // Toy build data and table state: automatic bonus progression, pets, conditions per creature.
   gear: [], money: { pp: 0, gp: 0, sp: 0, cp: 0 }, abp: false, pets: {},
-  hpCur: null, hpTemp: 0, conds: { self: [], companion: [], eidolon: [], familiar: [] }, petHp: { companion: null, familiar: null },
+  conds: { self: [], companion: [], eidolon: [], familiar: [] },
   // What is open on screen: a slot's picker, a pet's choice, a stat's breakdown, a stat's modifier dialog, and so on.
   picking: null, petChoice: null, inspect: null, editing: null, hpDialog: false, hpWho: 'self', condPicker: null, condHover: null, settingsOpen: false,
   offer: null, // the 0 HP offer

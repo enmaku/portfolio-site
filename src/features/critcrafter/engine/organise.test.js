@@ -70,3 +70,18 @@ test('where things are, what is invested, the coins and the Bulk house rules sur
   assert.deepEqual([where(again, 'knife'), where(again, 'cloak')], [['pack', 0, false, false], [null, 0, true, true]])
   assert.deepEqual([again.view.character.inventory.money.gp, again.view.character.variants], [12, { noBulkTracking: true }])
 })
+
+test('holding and wearing are table state; where things are kept is saved; all of it reopens', async () => {
+  const s = await gear()
+  s.apply({ type: 'setMoney', money: { pp: 0, gp: 7, sp: 0, cp: 0 } })
+  move(s, 'torch', 'pack')
+  move(s, 'knife', 'in-use'); move(s, 'pack', 'in-use')
+  assert.deepEqual(s.table.use, { knife: { held: 1 }, pack: { worn: true } })
+  const document = s.write({ id: 'c1', name: 'Pip', now: '2026-12-25T00:00:00Z' })
+  const again = await open({ document, table: s.table })
+  assert.deepEqual([where(again, 'knife'), where(again, 'pack'), where(again, 'torch')[0], again.view.character.inventory.money.gp], [[null, 1, false, false], [null, 0, true, false], 'pack', 7])
+  const saved = await open({ document })
+  assert.deepEqual([where(saved, 'knife')[1], where(saved, 'pack')[2], where(saved, 'torch')[0]], [0, false, 'pack'])
+  move(again, 'knife', 'pack')
+  assert.deepEqual([item(again, 'knife').in, again.table.use], ['pack', { pack: { worn: true } }])
+})

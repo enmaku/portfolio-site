@@ -6,8 +6,8 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { sp } from '../spells/spells.js'
-import { state, view, openPreset, openSaved, writeSaved, documentSaved, renameCharacter } from '../store/index.js'
-import { lib, nav, current, locked, markChanged, openChar, guard, read, openedToy, refresh, STORAGE_TEXT } from '../library/library.js'
+import { state, view, openPreset, openSaved, writeSaved, tableNow, documentSaved, renameCharacter, changes } from '../store/index.js'
+import { lib, nav, current, locked, markChanged, keepPlay, openChar, guard, read, openedToy, refresh, STORAGE_TEXT } from '../library/library.js'
 import { acct } from '../account/account.js'
 import { LIBRARY_PATH, editPath, viewPath } from '../library/paths.js'
 import { imp, applyReport } from '../importing/imp.js'
@@ -45,6 +45,7 @@ export function useOpenCharacter() {
   }
   nav.notify = (message, type) => $q.notify({ message, timeout: type === 'info' ? 4000 : 2000, position: 'top', color: type === 'info' ? 'blue-grey-8' : 'grey-9', icon: { info: 'info', lock: 'lock' }[type] || 'check' })
   // Until the character is loaded the store holds something else: nothing to write.
+  nav.table = () => (loaded.value ? tableNow() : null)
   nav.write = (as) => (loaded.value ? writeSaved(as) : null)
   nav.saved = (document) => {
     documentSaved(document)
@@ -124,8 +125,9 @@ export function useOpenCharacter() {
     // After the address has changed: Quasar closes any open dialog when it does.
     go('replace', LIBRARY_PATH).then(() => { if (!wasIn) openChar(id) })
   }, { immediate: true })
-  // Any edit or table-state change: Autosave saves it, otherwise it is an unsaved change.
-  watch(() => [state.history.length, state.future.length, state.hpCur, state.hpTemp, JSON.stringify(state.conds), JSON.stringify(sp.used)], () => { if (!loading && lib.openId) markChanged() })
+  // An edit: Autosave saves it, otherwise it is an unsaved change. Play is table state, kept as it happens, whatever Autosave says.
+  watch(() => changes.edit, () => { if (!loading && lib.openId) markChanged() })
+  watch(() => [changes.play, JSON.stringify(state.conds), JSON.stringify(sp.used)], () => { if (!loading && lib.openId && loaded.value) keepPlay() })
   watch(() => state.notice, (m) => { if (m) { $q.notify({ message: m, icon: 'backpack', timeout: 2200, position: 'top' }); state.notice = '' } })
 
   const isOpen = computed(() => !problem.value && !!lib.openId && !!current.value)

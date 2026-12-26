@@ -2,7 +2,7 @@ import test, { before, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, engine, view, openPreset, apply, proficiencyText, undo, redo, toggleEquip, toggleGrip, toggleRaise, handsInUse, isHeldItem } from '../store/index.js'
+import { state, engine, view, openPreset, apply, proficiencyText, undo, redo, toggleEquip, toggleGrip, toggleRaise, handsInUse, isHeldItem, tableState } from '../store/index.js'
 import { addItem, removeItem, sellItem, moveItem, toggleWorn, setNick, contents, homeOf } from './gear.js'
 import { catalog, itemNamed } from './catalog.js'
 import { etch, toStone, transfer } from '../runes/runes.js'
@@ -22,12 +22,13 @@ test('the item list is the published one, without rune entries and kits', () => 
   assert.equal(catalog().some((x) => /etched/.test(x.usage) || x.name.startsWith('Flaming (')), false)
 })
 
-test('taking a weapon in hand puts away what no longer fits, says so, and is saved with the character', () => {
+test('taking a weapon in hand puts away what no longer fits, says so, and is table state', () => {
   assert.equal(handsInUse(), 2) // the staff, in both hands
   const [staff, dagger] = [row('Staff'), row('Dagger')]
   toggleEquip(dagger)
   assert.deepEqual([staff.on, dagger.on, handsInUse(), state.notice], [false, true, 1, 'Hands full: put away Staff'])
-  assert.deepEqual([saved(dagger.uid).held, saved(staff.uid).held], [1, undefined])
+  // The staff stays the saved loadout: what is in hand now is beside it.
+  assert.deepEqual([saved(dagger.uid).held, saved(staff.uid).held, tableState().use[dagger.uid], tableState().use[staff.uid]], [undefined, 2, { held: 1 }, { held: 0 }])
   undo()
   assert.deepEqual([row('Staff').on, row('Staff').grip, row('Dagger').on], [true, 2, false])
   redo()
