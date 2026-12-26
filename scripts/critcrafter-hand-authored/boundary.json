@@ -1,6 +1,10 @@
 {
   "include": [
     {
+      "id": "classFeature:second-implement",
+      "reason": "The remastered thaumaturge gains a second implement at 5th level (Dark Archive (Remastered), Thaumaturge: Class Features), but Foundry has only the legacy OGL entry, with the same rule. Carried with its tags as shipped (#671, #706)."
+    },
+    {
       "id": "classFeature:stubborn",
       "reason": "The remastered gunslinger gains Stubborn at 3rd level (Guns & Gears (Remastered) pg. 105), but Foundry has only the legacy OGL entry, with the same text and Will rank. Carried with its tags as shipped (#671, #706)."
     },

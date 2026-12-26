@@ -1,0 +1,11 @@
+{
+  "id": "table:take-levels-thaumaturge",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Dark Archive (Remastered), Elaborate Talisman Esoterica, Special: a second time if you are 14th level or higher",
+  "name": "Repeat levels: thaumaturge",
+  "rows": [
+    { "from": "feat:elaborate-talisman-esoterica", "levels": [8, 14] }
+  ]
+}

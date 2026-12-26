@@ -1,6 +1,7 @@
 // One entry of the bundle: an ancestry, a heritage, a feat, an option of a class feature. The value is a ref
 // { id, name, selections? }.
 import { test } from '../../rules/predicate.js'
+import { optionOf } from '../../rulebook.js'
 import { checkPrerequisites, predicatesOf, UNREAD } from '../../prerequisites/check.js'
 import { skillAttribute, ATTRIBUTE_LABEL } from '../../text/labels.js'
 import { dedicationBar } from './dedication.js'
@@ -64,13 +65,18 @@ function ofAttributes(entry, slot, book) {
 const ELEMENTS = ['air', 'earth', 'fire', 'metal', 'water', 'wood']
 /**
  * An impulse needs each element it names among the kinetic elements (Rage of Elements, "Impulses"); Elemental Overlap's composite
- * is the exception. A gate to an element already channeled can't be opened again. Returns a bar, or null.
+ * is the exception. A gate to an element already channeled can't be opened again, nor an implement taken twice. Returns a bar, or null.
  */
-function elementBar(build, entry, slot) {
+function repeatBar(build, entry, slot) {
   const { traits } = entry.system
   if (traits?.otherTags?.includes('kineticist-kinetic-gate')) {
     const had = build.entries.some((e) => e.entry.id === entry.id && e.home !== slot.id && e.level <= slot.level)
     return had ? { code: 'element-taken', text: 'Element already open', why: 'Already one of your kinetic elements' } : null
+  }
+  // Each implement is of a different type (Dark Archive, "Second Implement", "Third Implement").
+  if (traits?.otherTags?.includes('thaumaturge-implement')) {
+    const had = build.entries.some((e) => e.entry.id === entry.id && e.home !== slot.id && e.level <= slot.level)
+    return had ? { code: 'implement-taken', text: 'Implement already yours', why: 'Already one of your implements' } : null
   }
   if (!traits?.value?.includes('impulse') || slot.from === 'Elemental Overlap') return null
   const mine = build.at(slot.level).data.flags.system.kineticist?.elements?.map((e) => e.value)
@@ -92,7 +98,7 @@ function judge({ entry, fits, why, predicate }, slot, had, build) {
   const from = entry.category === 'feat' && build.book.takeLevels.get(entry.id)?.[had.get(entry.id) || 0]
   if (from > slot.level) return { status: 'unmet', bar: { code: 'take-level', text: `Level ${from}` }, why: `Taking it this time needs level ${from}`, checks }
   if (overLimit(entry, slot, had, build)) return { status: 'unmet', bar: { code: 'resiliency-limit', text: 'Resiliency limit' }, why: `More Resiliency feats than half of level ${slot.level}`, checks }
-  const barred = dedicationBar(build, entry, slot) || elementBar(build, entry, slot)
+  const barred = dedicationBar(build, entry, slot) || repeatBar(build, entry, slot)
   if (barred) return { status: 'unmet', bar: barred, why: barred.why, checks }
   if (predicate && test(predicate, build.options) === false) return { status: 'unmet', why: CLOSED, checks }
   const against = checks.filter((c) => c.ok === false)
@@ -120,7 +126,10 @@ export default {
     const found = pool(build, slot, entry).find((o) => o.entry === entry) || { entry, fits: false, why: 'Not one of the options' }
     const had = copies(build, slot)
     had.set(entry.id, had.get(entry.id) - 1)
-    const judged = judge(found, slot, had, build)
+    // The entry's own roll option doesn't bar it (an adept benefit is one "you don't have yet"), unless another copy sets it too.
+    const alone = !build.entries.some((e) => e.entry === entry && e.home !== slot.id && e.level <= slot.level)
+    const open = found.predicate && alone && test(found.predicate, build.options.without(optionOf(entry))) !== false
+    const judged = judge(open ? { ...found, predicate: null } : found, slot, had, build)
     const { status, why } = judged
     const checks = judged.checks.filter((c) => c.ok !== true)
     if (status === 'other') return [{ code: 'other-category', ok: false, text: why, why: slot.category === 'heritage' ? 'your ancestry is another one' : `doesn't belong in a ${slot.label.toLowerCase()} slot` }, ...checks]
