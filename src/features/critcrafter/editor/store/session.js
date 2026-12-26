@@ -9,7 +9,6 @@ import { openSession } from '../../engine/index.js'
 import { state } from './state.js'
 import { slotViews } from './slots.js'
 import { gearRows, storedItem } from './gearRows.js'
-import { TOY_KINDS, fromRecord } from './toy/petRecords.js'
 import { sp, syncCasters, engine as casting } from '../spells/spells.js'
 
 /** The engine's view of the open character; null before one is open. A new object after every change. */
@@ -31,12 +30,7 @@ export function toyRestore(json) {
 }
 
 /** Every pet by key: see state.pets. */
-function petsOf({ pets, character }) {
-  return Object.fromEntries([
-    ...pets.map((p) => [p.key, { name: p.name, planned: p.planned }]),
-    ...character.pets.filter((p) => TOY_KINDS.includes(p.kind)).map((p) => [p.key, fromRecord(p)]),
-  ])
-}
+const petsOf = ({ pets }) => Object.fromEntries(pets.map((p) => [p.key, { name: p.name, planned: p.planned }]))
 
 function publish() {
   const { character } = session.view

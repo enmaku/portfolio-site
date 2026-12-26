@@ -10,18 +10,19 @@
 //   card({ build, record, key, level, grant, master }) { choices, sub, stats (defs for finish.js) | null, ...what the card shows };
 //                                      `master()` is the character's own stats, `label` overrides the kind's
 //   choose(block, choice, option, ctx)  the block with a choice made, `option` null to clear it, a list for a `multi` choice
-// Eidolons add their module to KINDS. `sharedHp` and `damageRules` on a card: it has no HP of its own, and damage to it is
+// `sharedHp` and `damageRules` on a card: it has no HP of its own, and damage to it is
 // its character's after these (damage.js). An attack with `dc` is a save against its DC, not a roll to hit.
 import animalCompanion from './companion/index.js'
 import familiar from './familiar/index.js'
 import construct from './construct/index.js'
+import eidolon from './eidolon/index.js'
 import follower from './follower/index.js'
 import swarm from './swarm/index.js'
 import horde from './horde/index.js'
 import { finishStats } from './finish.js'
 import { damageText } from '../text/damage.js'
 
-export const KINDS = [animalCompanion, familiar, construct, follower, swarm, horde]
+export const KINDS = [animalCompanion, familiar, construct, eidolon, follower, swarm, horde]
 const byKind = Object.fromEntries(KINDS.map((k) => [k.kind, k]))
 export const PET_REFS = new Set(KINDS.flatMap((k) => k.refs))
 

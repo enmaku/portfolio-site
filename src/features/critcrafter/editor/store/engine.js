@@ -5,7 +5,7 @@ import { state, ABILS, petName } from './state.js'
 import { view } from './session.js'
 import { rowBuilder, line, situational } from './rows.js'
 import { strikes } from './strikes.js'
-import { petRows } from './toy/pets.js'
+import { petRows } from './petRows.js'
 
 const sg = (n) => (n >= 0 ? `+${n}` : `${n}`)
 export const fmt = sg
@@ -44,7 +44,7 @@ export const engine = computed(() => {
     }, null, pet || 'self')
   }
   const weapons = strikes({ add, byKey, sheet })
-  const pets = petRows({ add, byKey, L })
+  const pets = petRows({ byKey })
 
   const skills = rows.filter((r) => r.key.startsWith('skill:'))
   const own = (s) => view.value.book.get(s.ref)
