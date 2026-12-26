@@ -1,10 +1,10 @@
 // #666: small UI helpers for condition pills and affected numbers.
-import { BY_ID, resolveActive, condLabel, condColor } from './conditions.js'
+import { BY_ID, resolveConditions, condLabel, condColor } from './conditions.js'
 import { fxFor, FX } from './condFx.js'
 import { state } from '../store/index.js'
 /** Directly applied conditions plus, for each, what it brings along (not applied on their own). */
 export function shown(who) {
-  const act = resolveActive(state.conds[who])
+  const act = resolveConditions(state.conds[who])
   return state.conds[who].map((c) => ({
     c, label: condLabel(c), numeric: !!(BY_ID[c.id].fx || BY_ID[c.id].implies),
     implied: act.filter((x) => x.from && x.root === c.id && !state.conds[who].some((y) => y.id === x.id)).map((x) => condLabel(x)),

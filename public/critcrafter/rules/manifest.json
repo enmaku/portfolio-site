@@ -1,8 +1,8 @@
 {
   "format": "critcrafter-rules-bundle",
   "schemaVersion": 1,
-  "bundle": "3-d1bb38ca53fc",
-  "version": 3,
+  "bundle": "4-9b5a99f6bb10",
+  "version": 4,
   "foundry": {
     "repo": "foundryvtt/pf2e",
     "sha": "909e0d084efa09a58c66da24c75f85d2fcc7ced1"
@@ -201,12 +201,12 @@
       "sha256": "bf20dd31255ce7688c46c0619c6697831609bf8bc6d0654fc1887a06feacba5d"
     },
     {
-      "path": "orc/table.66d88b6ac24269a5.json",
+      "path": "orc/table.1816674e8f1ab646.json",
       "license": "ORC",
       "category": "table",
-      "entries": 3,
-      "bytes": 4638,
-      "sha256": "66d88b6ac24269a589ca089280a5e191e40f6e1d1c7f104326f616416a26372c"
+      "entries": 4,
+      "bytes": 6155,
+      "sha256": "1816674e8f1ab6463fbcfa045c96cc5d4c62c21149adc81757a108a083287da6"
     }
   ]
 }

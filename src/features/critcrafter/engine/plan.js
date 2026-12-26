@@ -78,7 +78,7 @@ function view(build, slot) {
   const stored = build.character.slots[slot.id]
   const kind = KINDS[slot.kind]
   const ctx = { build, slot, value }
-  const out = { ...omit(slot, 'options', 'inst', 'phase'), owner: ownerOf(build, slot), value, text: kind.text(ctx), problems: [], imported: stored?.imported, status: 'ok' }
+  const out = { ...omit(slot, 'options', 'inst', 'phase', 'caster'), owner: ownerOf(build, slot), value, text: kind.text(ctx), problems: [], imported: stored?.imported, status: 'ok' }
   if (value?.unsupported) out.status = 'unsupported'
   else if (slot.dormant) out.status = 'dormant'
   else if (!kind.filled(ctx)) out.status = 'todo'
