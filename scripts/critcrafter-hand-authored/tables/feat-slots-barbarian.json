@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-barbarian",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "pg. 176 (Advanced Fury)",
+  "name": "Feat slots: barbarian",
+  "rows": [
+    {
+      "from": "feat:advanced-fury",
+      "trait": "barbarian",
+      "label": "Advanced Fury feat",
+      "maxLevel": "half"
+    }
+  ]
+}

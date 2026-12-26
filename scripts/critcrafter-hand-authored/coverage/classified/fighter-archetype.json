@@ -1,0 +1,9 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The plan adds a fighter feat slot capped at half the level (tables/feat-slots-fighter.json).",
+    "ids": [
+      "feat:advanced-maneuver"
+    ]
+  }
+]
