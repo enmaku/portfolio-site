@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS, openSaved, writeSaved, commitGear } from './index.js'
+import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS, openSaved, writeSaved, commitGear, problemsOf, checksOf, neededBy } from './index.js'
 
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
 beforeEach(() => openPreset('levelup', 'Pip'))
@@ -71,7 +71,7 @@ test('a walk through the steps is one history entry, and its last step can be dr
 
 test('a pick can be accepted as it is, and is then no longer an issue', () => {
   clearSlot(slotById('skill-4'))
-  setPick(slotById('skill-4'), 'Battle Medicine')
+  setPick(slotById('skill-4'), 'Quick Climb') // master in Athletics
   assert.deepEqual(issues.value.map((s) => s.id), ['skill-4'])
   assert.ok(explain(slotById('skill-4')))
   ackSlot(slotById('skill-4'))
@@ -139,6 +139,17 @@ test('going down a level keeps what was picked above it, no longer counted as op
   setLevel(1)
   assert.equal(slotById('general-3').value, 'Toughness')
   assert.ok(todos.value.every((s) => s.level === 1))
+})
+
+test('an unmet prerequisite offers its repairs on the pick and on a staged entry', () => {
+  openPreset('new', '')
+  for (const [slot, name] of [['ancestry', 'Human'], ['class', 'Fighter']]) setPick(slotById(slot), name)
+  setPick(slotById('class-2'), 'Wizard Dedication')
+  const slot = slotById('class-2')
+  assert.deepEqual(problemsOf(slot).flatMap((p) => p.fixes.map((f) => [f.label, f.open])), [['Edit level 1 boosts', 'boosts-1']])
+  const staged = optionsFor(slot).find((o) => o.name === 'Wizard Dedication')
+  assert.equal(checksOf(slot, staged)[0].fixes[0].open, 'boosts-1')
+  assert.deepEqual(neededBy(slotById('class'), 'class:fighter'), [])
 })
 
 test('a choice inside what a feat grants sits under the feat, and takes a Lore by any name', () => {

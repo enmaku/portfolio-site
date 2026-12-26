@@ -111,12 +111,21 @@ test('an accepted problem stays accepted, by code and without any rules text; an
   assertValid(document)
   const stored = Object.fromEntries(document.choices.slots.map((x) => [x.id, x.acknowledged]))
   assert.deepEqual(stored.heritage, ['other-category'])
-  assert.deepEqual(stored['skill-2'], ['prerequisite-unchecked:1'])
+  assert.deepEqual(stored['skill-2'], ['prerequisite-unmet:1'])
   const again = await open({ document })
   assert.equal(status(again, 'heritage'), 'acked')
   assert.equal(status(again, 'skill-2'), 'acked')
   document.choices.slots.find((x) => x.id === 'skill-2').acknowledged = ['level']
-  assert.equal(status(await open({ document }), 'skill-2'), 'unchecked')
+  assert.equal(status(await open({ document }), 'skill-2'), 'unmet')
+})
+
+test('an accepted "prerequisite not checked" survives save and reopen', async () => {
+  const s = choose(await open(), { ...HUMAN_FIGHTER, 'general-3': 'Diehard', 'general-7': 'Numb to Death' })
+  s.apply({ type: 'acknowledge', slot: 'general-7' })
+  const document = save(s)
+  assertValid(document)
+  assert.deepEqual(document.choices.slots.find((x) => x.id === 'general-7').acknowledged, ['prerequisite-unchecked:2'])
+  assert.equal(status(await open({ document }), 'general-7'), 'acked')
 })
 
 test('an unknown content id is kept, flagged as unresolved, and takes nothing with it', async () => {
@@ -217,7 +226,7 @@ test('an answer that is a set of rules data is saved as a word, and still counts
   const { loadBundleFromDisk } = await import('../../editor/rules/bundleFromDisk.js')
   const { answerId } = await import('../rules/elements/choiceSet.js')
   const { entries } = await loadBundleFromDisk()
-  const lists = entries.flatMap((e) => (e.system.rules || []).filter((r) => r.key === 'ChoiceSet' && Array.isArray(r.choices) && r.choices.some((o) => o.value && typeof o.value === 'object')).map((r) => [e.id, r.choices]))
+  const lists = entries.flatMap((e) => (e.system?.rules || []).filter((r) => r.key === 'ChoiceSet' && Array.isArray(r.choices) && r.choices.some((o) => o.value && typeof o.value === 'object')).map((r) => [e.id, r.choices]))
   assert.ok(lists.length > 5)
   for (const [id, options] of lists) {
     const words = options.map((o) => answerId(o, options))

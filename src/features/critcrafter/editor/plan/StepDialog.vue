@@ -80,6 +80,8 @@ function clear() { panel.value.clear(); rev.value++ }
 function fix(f) {
   const at = index.value
   const list = items.value
+  // A repair that is the user's to make: keep what is staged here and go to that step.
+  if (f.open) { panel.value?.apply(); walk.step(); goTo({ id: f.open }); return }
   f.run()
   // A repair can remove the slot being shown (an orphaned granted slot): move to what took its place.
   if (!state.petChoice && !state.slots.some((s) => s.id === state.picking)) goTo(list[at + 1] || list[at - 1])

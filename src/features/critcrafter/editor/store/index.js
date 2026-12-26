@@ -4,6 +4,7 @@
 //   session.js  the engine's session: apply, commit (toy changes), undo / redo / revertTo, startWalk
 //   slots.js    the engine's plan slots in the shape the screens use
 //   plan.js     picks: setPick, clearSlot, optionsFor, choiceFor, slotStatus, slotText, issues, todos, setLevel, setModifier
+//               problemsOf, checksOf, neededBy (prerequisites and their repairs)
 //   engine.js   `engine`: every number, by stat key, with its lines (rows.js adds the conditions)
 //   strikes.js  the weapons' Strikes, with the toy runes on top
 //   hands.js    held, worn and raised; gearRows.js the rows of state.gear
