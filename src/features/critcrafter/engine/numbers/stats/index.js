@@ -23,7 +23,7 @@ import { armorInUse, shieldInUse } from '../../gear/armor.js'
 const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, bulk]
 
 /** What the Strikes and the armor are worked out from: the items as altered, then the unarmed attacks entries give. */
-export const gearAt = (build, actor) => [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry) } : g)), ...(actor.strikes?.values() || [])]
+export const gearAt = (build, actor) => [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry) } : g)), ...[...(actor.strikes?.values() || [])].map((g) => ({ ...g, entry: altered(actor, build.book, g.entry) }))]
 
 /** @returns {Record<string, Stat>} { key, label, value, lines: [{ label, value, type, struck?, note? }], situational, rank?, attribute? } */
 export function statsOf(build, actor, character) {
