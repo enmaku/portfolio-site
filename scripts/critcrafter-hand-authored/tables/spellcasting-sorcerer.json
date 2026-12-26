@@ -1,0 +1,40 @@
+{
+  "id": "table:spellcasting-sorcerer",
+  "name": "Sorcerer spells per day",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Sorcerer class, from pg. 144: Sorcerer Spells per Day table, Sorcerer Spellcasting, Spell Repertoire, Signature Spells, Bloodline, Bloodline Paragon; Signature Spell Expansion and Greater Mental Evolution feats",
+  "class": "class:sorcerer",
+  "casting": "spontaneous",
+  "ability": "cha",
+  "bloodline": "sorcerer-bloodline",
+  "gifts": { "maxRank": 9 },
+  "signature": {
+    "from": "classFeature:signature-spells",
+    "more": { "feat": "feat:signature-spell-expansion", "count": 2, "maxRank": 3 }
+  },
+  "repertoireFeat": { "feat": "feat:greater-mental-evolution", "perRank": 1 },
+  "rows": [
+    { "level": 1, "cantrips": 5, "slots": [3], "repertoire": [3] },
+    { "level": 2, "cantrips": 5, "slots": [4], "repertoire": [4] },
+    { "level": 3, "cantrips": 5, "slots": [4, 3], "repertoire": [4, 3] },
+    { "level": 4, "cantrips": 5, "slots": [4, 4], "repertoire": [4, 4] },
+    { "level": 5, "cantrips": 5, "slots": [4, 4, 3], "repertoire": [4, 4, 3] },
+    { "level": 6, "cantrips": 5, "slots": [4, 4, 4], "repertoire": [4, 4, 4] },
+    { "level": 7, "cantrips": 5, "slots": [4, 4, 4, 3], "repertoire": [4, 4, 4, 3] },
+    { "level": 8, "cantrips": 5, "slots": [4, 4, 4, 4], "repertoire": [4, 4, 4, 4] },
+    { "level": 9, "cantrips": 5, "slots": [4, 4, 4, 4, 3], "repertoire": [4, 4, 4, 4, 3] },
+    { "level": 10, "cantrips": 5, "slots": [4, 4, 4, 4, 4], "repertoire": [4, 4, 4, 4, 4] },
+    { "level": 11, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 3], "repertoire": [4, 4, 4, 4, 4, 3] },
+    { "level": 12, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 4], "repertoire": [4, 4, 4, 4, 4, 4] },
+    { "level": 13, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 4, 3], "repertoire": [4, 4, 4, 4, 4, 4, 3] },
+    { "level": 14, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 4, 4], "repertoire": [4, 4, 4, 4, 4, 4, 4] },
+    { "level": 15, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 4, 4, 3], "repertoire": [4, 4, 4, 4, 4, 4, 4, 3] },
+    { "level": 16, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 4, 4, 4], "repertoire": [4, 4, 4, 4, 4, 4, 4, 4] },
+    { "level": 17, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 4, 4, 4, 3], "repertoire": [4, 4, 4, 4, 4, 4, 4, 4, 3] },
+    { "level": 18, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 4, 4, 4, 4], "repertoire": [4, 4, 4, 4, 4, 4, 4, 4, 4] },
+    { "level": 19, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 4, 4, 4, 4, 1], "repertoire": [4, 4, 4, 4, 4, 4, 4, 4, 4, 2] },
+    { "level": 20, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 4, 4, 4, 4, 1], "repertoire": [4, 4, 4, 4, 4, 4, 4, 4, 4, 2] }
+  ]
+}

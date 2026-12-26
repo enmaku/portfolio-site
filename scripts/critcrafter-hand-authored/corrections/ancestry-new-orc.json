@@ -1,0 +1,1722 @@
+[
+  {
+    "id": "feat:adaptable-performer",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Adaptable Performer",
+    "reason": "Upstream uses the second specialty but never asks for it.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "actorFlag": false,
+          "choices": [
+            {
+              "label": "PF2E.SpecificRule.VirtuosicPerformer.Acting",
+              "value": "acting"
+            },
+            {
+              "label": "PF2E.SpecificRule.VirtuosicPerformer.Comedy",
+              "value": "comedy"
+            },
+            {
+              "label": "PF2E.SpecificRule.VirtuosicPerformer.Dance",
+              "value": "dance"
+            },
+            {
+              "label": "PF2E.SpecificRule.VirtuosicPerformer.Keyboards",
+              "value": "keyboards"
+            },
+            {
+              "label": "PF2E.SpecificRule.VirtuosicPerformer.Oratory",
+              "value": "oratory"
+            },
+            {
+              "label": "PF2E.SpecificRule.VirtuosicPerformer.Percussion",
+              "value": "percussion"
+            },
+            {
+              "label": "PF2E.SpecificRule.VirtuosicPerformer.Singing",
+              "value": "singing"
+            },
+            {
+              "label": "PF2E.SpecificRule.VirtuosicPerformer.Strings",
+              "value": "strings"
+            },
+            {
+              "label": "PF2E.SpecificRule.VirtuosicPerformer.Winds",
+              "value": "winds"
+            }
+          ],
+          "flag": "adaptablePerformer",
+          "key": "ChoiceSet",
+          "prompt": "PF2E.SpecificRule.VirtuosicPerformer.Prompt",
+          "rollOption": "adaptable-performer"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:ancestors-transformation",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+    "source": "Pathfinder Lost Omens Cheliax, Infernal Inheritance, Ancestor's Transformation",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:aerial-form",
+          "tradition": "primal",
+          "uses": 1,
+          "rank": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:arcane-camouflage",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Pathfinder Guns & Gears, Arcane Camouflage",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:blur",
+          "tradition": "arcane",
+          "uses": 1,
+          "rank": 2,
+          "predicate": [
+            {
+              "not": "enhancement:arcane-camouflage"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:blur",
+          "tradition": "arcane",
+          "rank": 2,
+          "uses": 2,
+          "predicate": [
+            "enhancement:arcane-camouflage"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:invisibility",
+          "tradition": "arcane",
+          "uses": 1,
+          "rank": 2,
+          "predicate": [
+            {
+              "not": "enhancement:arcane-camouflage"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:invisibility",
+          "tradition": "arcane",
+          "rank": 2,
+          "uses": 2,
+          "predicate": [
+            "enhancement:arcane-camouflage"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:arcane-eye",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Pathfinder Guns & Gears, Arcane Eye",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text. The darkvision is missing too.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Sense",
+          "selector": "darkvision"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:see-the-unseen",
+          "tradition": "arcane",
+          "uses": 1,
+          "per": "hour",
+          "predicate": [
+            "enhancement:arcane-eye"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:astral-blink",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Pathfinder Guns & Gears, Astral Blink",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:translocate",
+          "tradition": "arcane",
+          "rank": 4,
+          "uses": 1,
+          "per": "hour"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:axial-recall",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Pathfinder Guns & Gears, Axial Recall",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:interplanar-teleport",
+          "tradition": "arcane",
+          "uses": 2,
+          "per": "week"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:call-the-mob",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Call the Mob!",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:mad-monkeys",
+          "tradition": "primal",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:core-attunement",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Pathfinder Guns & Gears, Core Attunement",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "first",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "not": "item:trait:cantrip"
+              },
+              {
+                "lte": [
+                  "item:rank",
+                  1
+                ]
+              },
+              "item:tradition:arcane",
+              "item:rarity:common"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.first}",
+          "tradition": "arcane",
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "second",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "not": "item:trait:cantrip"
+              },
+              {
+                "lte": [
+                  "item:rank",
+                  2
+                ]
+              },
+              "item:tradition:arcane",
+              "item:rarity:common"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.second}",
+          "tradition": "arcane",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:devastating-beauty",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Devastating Beauty",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:mask-of-terror",
+          "tradition": "primal",
+          "uses": 1,
+          "rank": 7
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:dramatic-magic",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Dramatic Magic",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "cantrip",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              "item:trait:cantrip",
+              "item:tradition:occult",
+              "item:rarity:common"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.cantrip}",
+          "tradition": "occult"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:entrancing-magic",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Entrancing Magic",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:charm",
+          "tradition": "occult",
+          "uses": 1,
+          "rank": "ceil(@actor.level/2)",
+          "pool": "entrancing-magic"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:command",
+          "tradition": "occult",
+          "uses": 1,
+          "rank": "ceil(@actor.level/2)",
+          "pool": "entrancing-magic"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:sanctuary",
+          "tradition": "occult",
+          "uses": 1,
+          "rank": "ceil(@actor.level/2)",
+          "pool": "entrancing-magic"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:fearsense",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+    "source": "Pathfinder Lost Omens Cheliax, Infernal Inheritance, Fearsense",
+    "reason": "Upstream leaves out the sense.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Sense",
+          "selector": "scent",
+          "acuity": "imprecise",
+          "range": 30
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:fey-cantrips",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Fey Cantrips",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:figment",
+          "tradition": "primal"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:light",
+          "tradition": "primal"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:detect-magic",
+          "tradition": "primal",
+          "predicate": [
+            "heritage:kirakor-sprite"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:prestidigitation",
+          "tradition": "primal",
+          "predicate": [
+            "heritage:draxie-sprite"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:fey-disguise",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Fey Disguise",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:illusory-disguise",
+          "tradition": "primal",
+          "uses": 1,
+          "rank": "max(1,floor((@actor.level - 3) / 2))"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:fey-illusions",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Fey Illusions",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:illusory-disguise",
+          "tradition": "primal",
+          "uses": 1,
+          "rank": "max(1,floor((@actor.level - 3) / 2))",
+          "pool": "fey-illusions"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:illusory-object",
+          "tradition": "primal",
+          "uses": 1,
+          "rank": "max(1,floor((@actor.level - 3) / 2))",
+          "pool": "fey-illusions"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:fey-magic",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Fey Magic",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:invisibility",
+          "tradition": "primal",
+          "uses": 1,
+          "rank": 2
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:revealing-light",
+          "tradition": "primal",
+          "uses": 1,
+          "rank": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:frightful-figment",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+    "source": "Pathfinder Lost Omens Cheliax, Infernal Inheritance, Frightful Figment",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:figment",
+          "tradition": "occult"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:greater-augmentation",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Pathfinder Guns & Gears, Greater Augmentation",
+    "reason": "Upstream leaves Core Attunement’s two further spells to be chosen by hand.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "third",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "not": "item:trait:cantrip"
+              },
+              {
+                "lte": [
+                  "item:rank",
+                  5
+                ]
+              },
+              "item:tradition:arcane",
+              "item:rarity:common"
+            ]
+          },
+          "predicate": [
+            "enhancement:core-attunement"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.third}",
+          "tradition": "arcane",
+          "uses": 1,
+          "predicate": [
+            "enhancement:core-attunement"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "fourth",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "not": "item:trait:cantrip"
+              },
+              {
+                "lte": [
+                  "item:rank",
+                  6
+                ]
+              },
+              "item:tradition:arcane",
+              "item:rarity:common"
+            ]
+          },
+          "predicate": [
+            "enhancement:core-attunement"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.fourth}",
+          "tradition": "arcane",
+          "uses": 1,
+          "predicate": [
+            "enhancement:core-attunement"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:gremlin-cantrips",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Gremlin Cantrips",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "cantrip",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              "item:trait:cantrip",
+              "item:tradition:primal",
+              "item:rarity:common",
+              "item:damaging"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.cantrip}",
+          "tradition": "primal"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:gremlin-hide",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Gremlin Hide",
+    "reason": "Upstream leaves out the weakness to cold iron.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Weakness",
+          "type": "cold-iron",
+          "value": "max(1,floor(@actor.level/2))"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:icy-influence",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+    "source": "Pathfinder Lost Omens Cheliax, Infernal Inheritance, Icy Influence",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:frostbite",
+          "tradition": "primal"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:iivlars-boundary-break",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Pathfinder Battlecry!, Iivlar's Boundary Break",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:flicker",
+          "tradition": "occult",
+          "uses": 1,
+          "rank": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:infiltration-automaton",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Impossible Magic",
+    "source": "Pathfinder Impossible Magic, Infiltration Automaton",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:silence",
+          "tradition": "arcane",
+          "uses": 1,
+          "rank": 2,
+          "predicate": [
+            {
+              "not": "enhancement:infiltration-automaton"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:silence",
+          "tradition": "arcane",
+          "rank": 2,
+          "uses": 2,
+          "predicate": [
+            "enhancement:infiltration-automaton"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:invisible-trickster",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Invisible Trickster",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:invisibility",
+          "tradition": "primal",
+          "rank": 4,
+          "uses": 1,
+          "per": "hour"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:jotuns-eyes",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Pathfinder Battlecry!, Jotun's Eyes",
+    "reason": "Upstream leaves out the sense.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Sense",
+          "selector": "darkvision"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:jotuns-transposition",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Pathfinder Battlecry!, Jotun's Transposition",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:interplanar-teleport",
+          "tradition": "occult",
+          "uses": 2,
+          "per": "week"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:leave-no-trace",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+    "source": "Pathfinder Lost Omens Cheliax, Infernal Inheritance, Leave no Trace",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:vanishing-tracks",
+          "tradition": "primal",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:messenger",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Impossible Magic",
+    "source": "Pathfinder Impossible Magic, Messenger",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:message",
+          "tradition": "arcane"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:mocking-invisibility",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+    "source": "Pathfinder Lost Omens Cheliax, Infernal Inheritance, Mocking Invisibility",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:invisibility",
+          "tradition": "occult",
+          "uses": 1,
+          "rank": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:neighborly-graces",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Neighborly Graces",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:speak-with-animals",
+          "tradition": "occult"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:speak-with-plants",
+          "tradition": "occult",
+          "uses": 1,
+          "pool": "neighborly-graces"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:speak-with-stones",
+          "tradition": "occult",
+          "uses": 1,
+          "pool": "neighborly-graces"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:speak-with-water",
+          "tradition": "occult",
+          "uses": 1,
+          "pool": "neighborly-graces"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:nymph-magic",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Nymph Magic",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "spell",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "not": "item:trait:cantrip"
+              },
+              {
+                "lte": [
+                  "item:rank",
+                  1
+                ]
+              },
+              "item:tradition:primal",
+              "item:rarity:common"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.spell}",
+          "tradition": "primal",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:one-with-the-earth",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, One With the Earth",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:one-with-plants",
+          "tradition": "primal",
+          "rank": 2,
+          "uses": 2,
+          "predicate": [
+            "heritage:dryad-nymph"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:one-with-stone",
+          "tradition": "primal",
+          "uses": 1,
+          "rank": 3,
+          "predicate": [
+            "heritage:lampad-nymph"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:overburn",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Impossible Magic",
+    "source": "Pathfinder Impossible Magic, Overburn",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:haste",
+          "tradition": "arcane",
+          "uses": 1,
+          "rank": 3,
+          "predicate": [
+            {
+              "not": "enhancement:overburn"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:haste",
+          "tradition": "arcane",
+          "uses": 1,
+          "rank": 7,
+          "predicate": [
+            "enhancement:overburn"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:overwhelming-magic",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Overwhelming Magic",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:calm",
+          "tradition": "occult",
+          "uses": 1,
+          "pool": "overwhelming-magic"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:laughing-fit",
+          "tradition": "occult",
+          "uses": 1,
+          "pool": "overwhelming-magic"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:stupefy",
+          "tradition": "occult",
+          "uses": 1,
+          "pool": "overwhelming-magic"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:pierce-the-light",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+    "source": "Pathfinder Lost Omens Cheliax, Infernal Inheritance, Pierce the Light",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:interplanar-teleport",
+          "tradition": "occult",
+          "uses": 2,
+          "per": "week"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:playful-magic",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Playful Magic",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:enthrall",
+          "tradition": "occult",
+          "uses": 1,
+          "pool": "playful-magic"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:hypnotize",
+          "tradition": "occult",
+          "uses": 1,
+          "pool": "playful-magic"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:levitate",
+          "tradition": "occult",
+          "uses": 1,
+          "pool": "playful-magic"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:prey-disguise",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+    "source": "Pathfinder Lost Omens Cheliax, Infernal Inheritance, Prey Disguise",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:illusory-disguise",
+          "tradition": "occult",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:primal-guidance",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Primal Guidance",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:guidance",
+          "tradition": "primal"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:queens-command",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Queen's Command",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:summon-fey",
+          "tradition": "primal",
+          "uses": 1,
+          "rank": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:rokoan-arts",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+    "source": "Pathfinder Lost Omens Cheliax, Infernal Inheritance, Rokoan Arts",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:speak-with-animals",
+          "tradition": "primal",
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:status",
+          "tradition": "primal",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:shadows-assault",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+    "source": "Pathfinder Lost Omens Cheliax, Infernal Inheritance, Shadow's Assault",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:shadow-blast",
+          "tradition": "occult",
+          "uses": 1,
+          "rank": "ternary(gte(@actor.level,17),6,5)"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:shadowy-disguise",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+    "source": "Pathfinder Lost Omens Cheliax, Infernal Inheritance, Shadowy Disguise",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:illusory-disguise",
+          "tradition": "occult",
+          "uses": 1,
+          "rank": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:shrouded-magic",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+    "source": "Pathfinder Lost Omens Cheliax, Infernal Inheritance, Shrouded Magic",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "cantrip",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              "item:trait:cantrip",
+              "item:tradition:occult",
+              "item:rarity:common"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.cantrip}",
+          "tradition": "occult"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:skirt-the-light",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+    "source": "Pathfinder Lost Omens Cheliax, Infernal Inheritance, Skirt the Light",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:umbral-journey",
+          "tradition": "occult",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:swamp-gas-form",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+    "source": "Pathfinder Lost Omens Cheliax, Infernal Inheritance, Swamp Gas Form",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:vapor-form",
+          "tradition": "occult",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:terrorize",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+    "source": "Pathfinder Lost Omens Cheliax, Infernal Inheritance, Terrorize",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:fear",
+          "tradition": "primal",
+          "rank": 3,
+          "uses": 1,
+          "per": "hour"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:thrown-voice",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+    "source": "Pathfinder Lost Omens Cheliax, Infernal Inheritance, Thrown Voice",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:ventriloquism",
+          "tradition": "primal",
+          "uses": 1,
+          "predicate": [
+            {
+              "not": "heritage:songbird-strix"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:ventriloquism",
+          "tradition": "primal",
+          "uses": 2,
+          "predicate": [
+            "heritage:songbird-strix"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:tricky-gremlin",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Tricky Gremlin",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:invisibility",
+          "tradition": "occult",
+          "rank": 4,
+          "uses": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:undead-hunter",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Impossible Magic",
+    "source": "Pathfinder Impossible Magic, Undead Hunter",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:vitality-lash",
+          "tradition": "divine"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:infuse-vitality",
+          "tradition": "arcane",
+          "uses": 1,
+          "rank": 3,
+          "predicate": [
+            "enhancement:undead-hunter"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:walk-the-gremlin-road",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Walk the Gremlin Road",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:interplanar-teleport",
+          "tradition": "primal",
+          "uses": 2,
+          "per": "week"
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:bright-fetchling",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+    "source": "Pathfinder Lost Omens Cheliax, Infernal Inheritance, Bright Fetchling",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:light",
+          "tradition": "occult"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:shield",
+          "tradition": "occult"
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:dreaming-faun",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Dreaming Faun",
+    "reason": "Upstream leaves the extra Hit Points from a rest to the player.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ActiveEffectLike",
+          "mode": "add",
+          "path": "system.attributes.restBonus",
+          "value": "@actor.level"
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:gandharva",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Pathfinder Lost Omens Tian Xia Character Guide, Gandharva",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text. The change of tradition is upstream’s text only.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:summon-instrument",
+          "tradition": "divine"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateTradition",
+          "trait": "sprite",
+          "to": "divine"
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:homing-drake",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Draconic Codex",
+    "source": "Pathfinder Lost Omens Draconic Codex, Homing Drake",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:know-the-way",
+          "tradition": "arcane"
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:kirakor-sprite",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Kirakor Sprite",
+    "reason": "Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:figment",
+          "tradition": "primal"
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:lampad-nymph",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Pathfinder Feybound, Lampad Nymph",
+    "reason": "Upstream leaves out the earth trait.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ActorTraits",
+          "add": [
+            "earth"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:mage-automaton",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Pathfinder Guns & Gears, Mage Automaton",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "cantrip",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              "item:trait:cantrip",
+              "item:tradition:arcane",
+              "item:rarity:common"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.cantrip}",
+          "tradition": "arcane"
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:plane-hopper-jotunborn",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Pathfinder Battlecry!, Plane-Hopper Jotunborn",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream only tags the spell and gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "cantrip",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              "item:trait:cantrip",
+              "item:tradition:occult",
+              "item:rarity:common"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.cantrip}",
+          "tradition": "occult"
+        }
+      }
+    ]
+  }
+]

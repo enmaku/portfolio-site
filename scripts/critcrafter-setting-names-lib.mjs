@@ -10,8 +10,8 @@ const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 export function findSettingNames(entries, names) {
   const pattern = new RegExp(`(?<![\\p{L}-])(?:${names.map(escape).join('|')})(?!\\p{L})`, 'gu')
   const namesIn = (text) => text.match(pattern) ?? []
-  return entries.flatMap(({ id, name, title, license, description = '', system }) => {
-    const hits = { name: namesIn(plain(name)), text: namesIn(plain(description)), data: namesIn(plain(JSON.stringify(system ?? {}))) }
+  return entries.flatMap(({ id, name, title, license, description = '', system, rows }) => {
+    const hits = { name: namesIn(plain(name)), text: namesIn(plain(description)), data: namesIn(plain(JSON.stringify(system ?? rows ?? {}))) }
     const where = Object.keys(hits).filter((k) => hits[k].length)
     if (!where.length) return []
     return [{ id, name, title, license, names: [...new Set(Object.values(hits).flat())], where }]

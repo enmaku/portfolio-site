@@ -9,7 +9,6 @@ feat:advanced-devotion
 feat:advanced-dogma
 feat:advanced-element-control
 feat:advanced-field-training
-feat:advanced-flair
 feat:advanced-glory
 feat:advanced-hunters-trick
 feat:advanced-kata
@@ -26,7 +25,6 @@ feat:advanced-wilding
 feat:advanced-witchcraft
 feat:animists-power
 feat:apparition-magic
-feat:arcane-breadth
 feat:archaeologists-luck
 feat:armored-rebuff
 feat:assassinate
@@ -42,7 +40,6 @@ feat:blessed-denial
 feat:blessed-one-dedication
 feat:blessed-sacrifice
 feat:blessed-spell
-feat:bloodline-breadth
 feat:cadence-call
 feat:call-your-shot
 feat:cavalier-dedication
@@ -79,10 +76,8 @@ feat:expert-necromancer-spellcasting
 feat:expert-oracle-spellcasting
 feat:expert-psychic-spellcasting
 feat:expert-scroll-cache
-feat:expert-sorcerer-spellcasting
 feat:expert-summoner-spellcasting
 feat:expert-witch-spellcasting
-feat:expert-wizard-spellcasting
 feat:familiar-conduit
 feat:familiar-mascot
 feat:fleeting-shadow
@@ -91,7 +86,6 @@ feat:flexible-ritualist
 feat:follow-up-strike
 feat:frightening-appearance
 feat:giant-snare
-feat:gladiator-dedication
 feat:gossip-lore
 feat:greater-magical-scholastics
 feat:hammer-quake
@@ -123,10 +117,8 @@ feat:master-necromancer-spellcasting
 feat:master-oracle-spellcasting
 feat:master-psychic-spellcasting
 feat:master-scroll-cache
-feat:master-sorcerer-spellcasting
 feat:master-summoner-spellcasting
 feat:master-witch-spellcasting
-feat:master-wizard-spellcasting
 feat:mature-beastmaster-companion
 feat:medic-dedication
 feat:mounted-shield
@@ -190,6 +182,5 @@ feat:tumbling-strike
 feat:unobstructed-shot
 feat:unseat
 feat:vigilante-dedication
-feat:viking-dedication
 feat:walk-the-plank
 feat:wrestler-dedication

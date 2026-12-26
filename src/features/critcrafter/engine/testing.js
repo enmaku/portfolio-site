@@ -42,6 +42,9 @@ export const HUMAN_FIGHTER = {
   'boosts-1': { ancestry: ['str', 'dex'], background: ['con'], backgroundFree: ['str'], class: ['str'], free: ['str', 'dex', 'con', 'wis'] },
 }
 
+/** Answers without the Fighter's own skill, to build another class from the same origin. */
+export const withoutSkill = (answers) => Object.fromEntries(Object.entries(answers).filter(([slot]) => slot !== 'class#fighterSkill'))
+
 /** The character with entries it didn't pick, for what their rules do to the numbers: { view }. `setup` changes the character first. */
 export function having(session, ids, { level = 1, setup = (c) => c } = {}) {
   const view = new View(setup(session.view.character), session.view.book)
