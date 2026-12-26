@@ -1,7 +1,7 @@
 // `engine`: every number the screens show, by stat key: { key, label, value, lines, situational, rank, condDelta, … }.
 // The engine's stats come first; the toy parts add gear and conditions on top, and the numbers that have no engine stat yet (toy/).
 import { computed } from 'vue'
-import { state, ABILS } from './state.js'
+import { state, ABILS, petName } from './state.js'
 import { view } from './session.js'
 import { rowBuilder, line, situational } from './rows.js'
 import { withGear } from './toy/gearLines.js'
@@ -33,12 +33,15 @@ export const engine = computed(() => {
   const { rows, byKey, add } = rowBuilder(L)
 
   for (const s of Object.values(sheet.stats)) {
-    if (/^strike/.test(s.key)) continue // below, attack and damage together
-    add(s.key, s.label, withGear(s.key, s.lines.map(line), abp), {
+    // Attack and damage go together: a weapon's below, a pet's with its card.
+    if (/^strike|:strike-damage:/.test(s.key)) continue
+    const pet = s.key.match(/^pet:([^:]+):/)?.[1]
+    add(s.key, pet ? `${petName(pet)} ${s.label}` : s.label, pet ? s.lines.map(line) : withGear(s.key, s.lines.map(line), abp), {
+      ...(pet ? { editable: true } : {}),
       situational: s.situational.map(situational),
       ...(s.rank === undefined ? {} : { rank: s.rank * 2 }), abil: s.attribute ? capital(s.attribute) : null, from: s.from || null,
       ...(s.condDelta === undefined ? {} : { condDelta: s.condDelta }),
-    })
+    }, null, pet || 'self')
   }
   const weapons = strikes({ add, byKey, sheet, abp })
   const pets = petRows({ add, byKey, mods, L })
