@@ -1,0 +1,18 @@
+{
+  "id": "table:take-levels-witch",
+  "name": "Repeat levels: witch",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Major Lesson, Special: a second time at 14th level or higher, a third at 18th",
+  "rows": [
+    {
+      "from": "feat:major-lesson",
+      "levels": [
+        10,
+        14,
+        18
+      ]
+    }
+  ]
+}

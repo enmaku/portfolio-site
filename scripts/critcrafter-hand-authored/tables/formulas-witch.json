@@ -1,0 +1,25 @@
+{
+  "id": "table:formulas-witch",
+  "name": "Formulas given: witches",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Cauldron feat: four 1st-level oils or potions, one more at 4th level and every 2 levels beyond",
+  "rows": [
+    {
+      "from": "feat:cauldron",
+      "count": 4,
+      "at": [
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20
+      ]
+    }
+  ]
+}

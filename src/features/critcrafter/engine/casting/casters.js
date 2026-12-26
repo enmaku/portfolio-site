@@ -37,6 +37,8 @@ export function castersOf(build, level = build.level) {
       Object.assign(caster, { bloodline: own?.entry || null, tradition: tradition ?? table.tradition ?? null, gifts })
     }
     if (table.traditionFrom === 'eidolon') caster.tradition = eidolonTradition(build, level)
+    if (table.traditionFrom === 'patron') caster.tradition = patronTradition(build, level)
+    if (table.taught) Object.assign(caster, taughtSpells(build, table.taught, inPlay))
     if (table.muses) {
       // The muse's spell; a muse taken by another feat or a dedication gives none.
       const spell = Object.entries(table.muses).find(([muse]) => find(muse))?.[1]
@@ -72,6 +74,19 @@ export function castersOf(build, level = build.level) {
 
 /** The eidolon's tradition, which is the summoner's and the Summoner archetype's. */
 export const eidolonTradition = (build, level) => build.at(level).data.flags.system.eidolon?.tradition || null
+
+/** The patron's tradition, which is the witch's and the Witch archetype's. */
+export const patronTradition = (build, level) => build.at(level).data.system.proficiencies.aliases?.witch || null
+
+/**
+ * Spells a patron, lesson or feat teaches the familiar, on top of those the levels do (table `taught`: `from` an entry, its
+ * `spell` or the one its `choice` holds): { taught: [ids], also } — `also` are open though off the list, all but an `onList` row's.
+ */
+function taughtSpells(build, rows, inPlay) {
+  const found = rows.flatMap((row) => inPlay.filter((e) => e.entry.id === row.from)
+    .map((e) => ({ id: row.spell ?? e.selected?.[row.choice], onList: row.onList }))).filter((s) => s.id && build.book.get(s.id))
+  return { taught: [...new Set(found.map((s) => s.id))], also: found.filter((s) => !s.onList).map((s) => s.id) }
+}
 
 /** "Your deity also adds spells to your spell list": the spells, by the rank the deity gives each at, and open though off it. */
 export function deitySpells(build, level) {

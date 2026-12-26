@@ -4,7 +4,7 @@
   "license": "ORC",
   "remaster": true,
   "title": "Pathfinder Player Core",
-  "source": "Archetypes, Spellcasting Archetypes, from pg. 215: Basic, Expert and Master Spellcasting Benefits; Wizard Dedication, Basic, Expert and Master Wizard Spellcasting and Arcane Breadth; Cleric Dedication, Basic, Expert and Master Cleric Spellcasting and Divine Breadth; Bard Dedication, Basic, Expert and Master Bard Spellcasting and Occult Breadth; Pathfinder Player Core 2: Sorcerer Dedication, Basic, Expert and Master Sorcerer Spellcasting and Bloodline Breadth; Oracle Dedication, Basic, Expert and Master Oracle Spellcasting and Mysterious Breadth; Pathfinder Impossible Magic: Summoner Dedication, Basic, Expert and Master Summoner Spellcasting",
+  "source": "Archetypes, Spellcasting Archetypes, from pg. 215: Basic, Expert and Master Spellcasting Benefits; Wizard Dedication, Basic, Expert and Master Wizard Spellcasting and Arcane Breadth; Cleric Dedication, Basic, Expert and Master Cleric Spellcasting and Divine Breadth; Bard Dedication, Basic, Expert and Master Bard Spellcasting and Occult Breadth; Witch Dedication, Basic, Expert and Master Witch Spellcasting, Patron's Breadth; Pathfinder Player Core 2: Sorcerer Dedication, Basic, Expert and Master Sorcerer Spellcasting and Bloodline Breadth; Oracle Dedication, Basic, Expert and Master Oracle Spellcasting and Mysterious Breadth; Pathfinder Impossible Magic: Summoner Dedication, Basic, Expert and Master Summoner Spellcasting",
   "casting": "archetype",
   "rows": [
     { "benefit": "basic", "rank": 1, "slots": { "1": 1, "2": 6, "3": 8 }, "signatureAt": 6 },
@@ -12,6 +12,7 @@
     { "benefit": "master", "rank": 3, "slots": { "7": 18, "8": 20 }, "signatureAt": 18 }
   ],
   "archetypes": [
+    { "slug": "witch", "dedication": "feat:witch-dedication", "benefits": { "basic": "feat:basic-witch-spellcasting", "expert": "feat:expert-witch-spellcasting", "master": "feat:master-witch-spellcasting" }, "breadth": "feat:patrons-breadth", "more": [{ "feat": "feat:cantrip-expansion", "cantrips": 2 }], "casting": "prepared", "traditionFrom": "patron", "ability": "int", "cantrips": 1, "book": { "cantrips": 2, "perRank": 2 } },
     { "slug": "summoner", "dedication": "feat:summoner-dedication", "benefits": { "basic": "feat:basic-summoner-spellcasting", "expert": "feat:expert-summoner-spellcasting", "master": "feat:master-summoner-spellcasting" }, "casting": "spontaneous", "traditionFrom": "eidolon", "ability": "cha", "cantrips": 2, "startsWith": "basic" },
     {
       "slug": "wizard",

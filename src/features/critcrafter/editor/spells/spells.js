@@ -134,7 +134,9 @@ export function syncCasters(view) {
     // `school`: the spells open to a source though off its list (a curriculum, an archetype's bloodline spells).
     ...(c.type === 'spontaneous' ? { ...known(c), school: c.also } : {
       book: names(c.spellbook), prep: Object.fromEntries(Object.entries(c.prepared).map(([r, list]) => [r, names(list)])), school: [...c.curriculum, ...c.also],
-      // Without a spellbook (a cleric): `fixed` are the spells at hand that the deity and the font give.
+      // `fixed` are the spells that can't be deleted: what a patron or lesson taught the familiar, and without a spellbook (a
+      // cleric) those at hand that the deity and the font give.
+      ...(c.taught && { fixed: c.taught.map((id) => c.spellbook.find((r) => r.id === id)?.name) }),
       ...(c.fromList && { fromList: true, fixed: [...c.granted.map((s) => s.id), ...(c.font ? c.curriculum : [])].map((id) => c.spellbook.find((r) => r.id === id)?.name) }),
     }),
   }))
