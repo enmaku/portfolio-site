@@ -21,6 +21,7 @@ import { castingOf } from './casting/view.js'
 import { poolOf, hpUnder } from './table.js'
 import { predicatesOf } from './prerequisites/check.js'
 import { optionOf } from './rulebook.js'
+import { deityOf } from './deities.js'
 
 const names = (p, option) => p === option || !!(p.or || p.and)?.some((x) => names(x, option))
 
@@ -47,6 +48,12 @@ export class View {
   /** @internal The actions read it; the interface and tests use the getters below. */
   get build() { return (this.#build ??= new Build(this.character, this.book)) }
   get level() { return this.character.level }
+
+  /** The deity and what it grants: the table's row with `id`, `name` and `from` ('class', or 'details' when the class asks for none). */
+  get deity() {
+    const found = deityOf(this.build, this.level)
+    return found && { ...found.entry.system.deity, id: found.entry.id, name: found.entry.name, from: found.from }
+  }
 
   /** Every number and fact of the character at its level. */
   get sheet() {
