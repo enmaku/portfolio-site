@@ -5,7 +5,7 @@ import { usePickerKeys } from '../a11y/usePickerKeys.js'
 import { vRoving } from '../a11y/roving.js'
 import { view } from '../store/index.js'
 import { rulesText } from '../store/rulesText.js'
-import { sp, byKey, CATALOG, setSpell, eligible, rl, spellInfo, slotCount, preparedCount } from './spells.js'
+import { sp, byKey, catalog, setSpell, eligible, rl, spellInfo, slotCount, preparedCount } from './spells.js'
 const textOf = (name) => (view.value && rulesText(view.value, { category: 'spell', name })?.text) || ''
 const search = ref(null); const list = ref(null)
 usePickerKeys({ search, list })
@@ -15,6 +15,7 @@ const c = computed(() => pick.value.draft || byKey(pick.value.key))
 const q = ref(''); const staged = ref(null); const offList = ref(false); const showHigher = ref(false); const showBad = ref(false)
 const offTradition = (s) => s.why.some((w) => w.startsWith('Not on the'))
 const isHigher = (s) => s.why.some((w) => w.includes('above your highest slot rank'))
+const meta = (r) => [r.s, r.t.join(', ')].filter(Boolean).join(' · ')
 const wrongKind = (s) => s.why.some((w) => w === 'A cantrip' || w === 'Not a cantrip')
 // Spontaneous casters learn a spell at a chosen rank (its base or higher); a non-signature spell casts only at the ranks it is known at.
 const askRank = computed(() => pick.value.list === 'rep' && pick.value.rank == null)
@@ -23,11 +24,11 @@ const rankOptions = computed(() => { if (!cur.value) return []; const top = Math
 watch(staged, () => { learnRank.value = cur.value?.r ?? null })
 // Heighten / prepare again pick from the caster's own spellbook, not the catalogue.
 const fromBook = computed(() => ['heighten', 'again'].includes(pick.value.list))
-const bookRows = computed(() => c.value.book.map(spellInfo).filter(Boolean).filter((s) => (pick.value.list === 'heighten' ? s.r < pick.value.rank : s.r === pick.value.rank) && s.n.toLowerCase().includes(q.value.toLowerCase())).map((s) => ({ ...s, why: [] })).sort((a, b) => b.r - a.r || a.n.localeCompare(b.n)))
+const bookRows = computed(() => c.value.book.map(spellInfo).filter(Boolean).filter((s) => (pick.value.list === 'heighten' ? s.r > 0 && s.r < pick.value.rank : s.r === pick.value.rank) && s.n.toLowerCase().includes(q.value.toLowerCase())).map((s) => ({ ...s, why: [] })).sort((a, b) => b.r - a.r || a.n.localeCompare(b.n)))
 const full = computed(() => fromBook.value && preparedCount(c.value, pick.value.rank) >= slotCount(c.value, pick.value.rank))
-const rows = computed(() => fromBook.value ? bookRows.value : CATALOG.filter((s) => s.s !== 'focus' && s.n.toLowerCase().includes(q.value.toLowerCase())).map((s) => ({ ...s, why: eligible(c.value, pick.value.list, pick.value.rank, s.n) }))
+const rows = computed(() => fromBook.value ? bookRows.value : catalog().filter((s) => s.s !== 'focus' && s.n.toLowerCase().includes(q.value.toLowerCase())).map((s) => ({ ...s, why: eligible(c.value, pick.value.list, pick.value.rank, s.n) }))
   .filter((s) => !wrongKind(s) && (offList.value || !offTradition(s)) && (showHigher.value || !isHigher(s)) && (showBad.value || !s.why.some((w) => !w.startsWith('Not on the') && !w.includes('above your highest slot rank')))).sort((a, b) => a.r - b.r || a.n.localeCompare(b.n)))
-const cur = computed(() => rows.value.find((r) => r.n === staged.value) || CATALOG.find((r) => r.n === staged.value))
+const cur = computed(() => rows.value.find((r) => r.n === staged.value) || catalog().find((r) => r.n === staged.value))
 const title = computed(() => ({ cantrips: 'Cantrip', book: 'Add to spellbook', prep: `Prepare in a rank ${pick.value.rank} slot`, rep: pick.value.rank == null ? 'Add to repertoire' : `Repertoire, rank ${pick.value.rank}`, item: 'Add a spell', heighten: `Heighten into a rank ${pick.value.rank} slot`, again: `Prepare again in a rank ${pick.value.rank} slot` })[pick.value.list])
 function accept() { if (staged.value && pick.value.draft) { pick.value.draft.onPick(staged.value, pick.value.idx); sp.pickFor = null; return } if (staged.value) setSpell(askRank.value ? { ...pick.value, rank: learnRank.value } : pick.value, staged.value); sp.pickFor = null }
 </script>
@@ -41,10 +42,10 @@ function accept() { if (staged.value && pick.value.draft) { pick.value.draft.onP
       <q-separator class="q-mt-sm" />
       <div class="col row no-wrap" style="min-height:0">
         <q-scroll-area class="col-6"><q-list ref="list" v-roving dense separator role="listbox" aria-label="Spells"><q-item v-for="r in rows" :key="r.n" clickable role="option" :aria-selected="staged === r.n" :active="staged === r.n" active-class="bg-grey-9" @click="staged = r.n" :style="r.why.length ? 'opacity:.55' : ''">
-          <q-item-section>{{ r.n }}<q-item-label caption>{{ pick.list === 'heighten' ? 'from ' + rl(r.r).toLowerCase() : rl(r.r) }} · {{ r.s }} · {{ r.t.join(', ') }}</q-item-label></q-item-section>
+          <q-item-section>{{ r.n }}<q-item-label caption>{{ pick.list === 'heighten' ? 'from ' + rl(r.r).toLowerCase() : rl(r.r) }} · {{ meta(r) }}</q-item-label></q-item-section>
           <q-item-section v-if="r.why.length" side><q-chip dense color="warning" text-color="black" icon="warning">{{ r.why[0] }}</q-chip></q-item-section></q-item></q-list></q-scroll-area>
         <q-separator vertical />
-        <div class="col-6 q-pa-md"><template v-if="cur"><div class="text-h6">{{ cur.n }}</div><div class="text-grey-5">{{ rl(cur.r) }} · {{ cur.s }} · {{ cur.t.join(', ') }}</div>
+        <div class="col-6 q-pa-md"><template v-if="cur"><div class="text-h6">{{ cur.n }}</div><div class="text-grey-5">{{ rl(cur.r) }} · {{ meta(cur) }}</div>
           <div v-if="askRank" class="q-mt-md">
             <q-select v-model="learnRank" dense outlined emit-value map-options label="Learn at rank" style="max-width:200px" :options="rankOptions.map((r) => ({ label: r === cur.r ? `Rank ${r} (base)` : `Rank ${r} (heightened)`, value: r }))" />
             <div class="text-caption text-grey-5 q-mt-xs">{{ learnRank > cur.r ? `Known heightened at rank ${learnRank}: cast from rank ${learnRank} slots only, and it takes a rank ${learnRank} repertoire spot.` : `Its base rank. To cast it higher, learn it again at that rank or make it a signature spell.` }}</div></div>
