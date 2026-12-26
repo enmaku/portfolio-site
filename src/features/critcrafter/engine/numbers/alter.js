@@ -1,5 +1,6 @@
 // Entries as the character's ItemAlterations leave them. An alteration names its target by `itemId` (a slug) or by `itemType` and a
 // predicate; the entry it changes is a copy, and `altered` on it names what changed it. A published entry nobody alters is returned as it is.
+import { favoredOptions } from '../deities.js'
 import { inject, injectPredicate } from '../rules/inject.js'
 import { test } from '../rules/predicate.js'
 import { evaluate } from '../rules/formula.js'
@@ -57,12 +58,12 @@ const slugOf = (entry) => entry.id.split(':')[1]
 
 function optionsFor(actor, book, entry, state) {
   const die = entry.system.damage?.die
-  return actor.options.with([...book.itemOptions(entry).set, ...state, `item:id:${slugOf(entry)}`, ...(entry.givenBy ? [`item:id:${entry.givenBy}`] : []), ...(die ? [`item:damage:die:faces:${die.slice(1)}`] : []), ...(entry.system.damage?.damageType ? [`item:damage:type:${entry.system.damage.damageType}`] : [])],
+  return actor.options.with([...book.itemOptions(entry).set, ...state, ...favoredOptions(actor, entry), `item:id:${slugOf(entry)}`, ...(entry.givenBy ? [`item:id:${entry.givenBy}`] : []), ...(die ? [`item:damage:die:faces:${die.slice(1)}`] : []), ...(entry.system.damage?.damageType ? [`item:damage:type:${entry.system.damage.damageType}`] : [])],
     (t) => (t === 'item:level' || t === 'item:rank' ? entry.system.level?.value ?? 0 : null))
 }
 
 function targets(a, actor, book, entry, injection, state) {
-  if (a.itemId !== undefined) { const id = a.itemId === '{item|id}' ? slugOf(a.inst.entry) : inject(a.itemId, injection); if (id !== slugOf(entry) && id !== entry.id) return false }
+  if (a.itemId !== undefined) { const id = a.itemId === '{item|id}' ? slugOf(a.inst.entry) : inject(a.itemId, injection); if (id !== slugOf(entry) && id !== entry.id && !state.includes(`item:id:${id}`)) return false }
   else if (a.itemType && a.itemType !== typeOf(entry)) return false
   return test(injectPredicate(a.predicate, injection), optionsFor(actor, book, entry, state)) === true
 }

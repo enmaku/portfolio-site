@@ -11,13 +11,13 @@ import { shownName } from '../../gear/inventory.js'
 
 const camel = (s) => { const w = s.split(/[^A-Za-z0-9]+/).filter(Boolean); return w.map((x, i) => (i ? x[0].toUpperCase() + x.slice(1) : x[0].toLowerCase() + x.slice(1))).join('') }
 const flagLists = new WeakMap()
-/** The name a choice is kept under: its flag, or the entry's slug. A second choice of the entry with the same name goes by its roll option, or a number. */
+/** The name a choice is kept under: its flag, or as in Foundry the rule's or else the entry's slug. A second choice of the entry with the same name goes by its roll option, or a number. */
 function flagOf(rule, entry) {
   if (!flagLists.has(entry)) {
     const flags = new Map()
     const free = (name) => ![...flags.values()].includes(name)
     for (const r of (entry.system.rules || []).filter((x) => x.key === 'ChoiceSet')) {
-      const own = camel(r.flag || entry.id.split(':')[1])
+      const own = camel(r.flag || r.slug || entry.id.split(':')[1])
       let name = free(own) ? own : camel(r.rollOption || own)
       for (let n = 2; !free(name); n++) name = own + n
       flags.set(r, name)

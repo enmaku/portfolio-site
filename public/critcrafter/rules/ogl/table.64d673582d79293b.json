@@ -1,0 +1,3 @@
+{"license":"OGL","category":"table","entries":[
+{"category":"table","id":"table:prerequisites-rage-of-elements","license":"OGL","name":"Prerequisites: kineticist","remaster":true,"rows":[{"predicate":{"and":[{"gte":["kinetic-elements",1]},{"lte":["kinetic-elements",1]}]},"text":"exactly one kinetic element"},{"predicate":{"gte":["kinetic-elements",2]},"text":"two or more kinetic elements"}],"source":"Kineticist class, Kinetic Gate: your kinetic elements are those of the gates you have opened","title":"Pathfinder Rage of Elements"}
+]}
