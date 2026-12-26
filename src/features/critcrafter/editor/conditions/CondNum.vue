@@ -47,7 +47,7 @@ onBeforeUnmount(() => { host?.removeEventListener('focus', show); host?.removeEv
     </span>
     <span v-else :style="still"><slot /></span>
     <sup v-if="steady && behind.length > 1" class="ep-count" aria-hidden="true">{{ behind.length }}</sup>
-    <span v-if="behind.length" class="sr-only">, conditions: {{ heard }}</span>
+    <span v-if="behind.length" class="ep-sr">, conditions: {{ heard }}</span>
     <q-tooltip v-if="behind.length" ref="tip" class="bg-grey-10 text-body2">
       <div v-for="b in behind" :key="b.id" :style="{ color: b.color, textDecoration: b.struck ? 'line-through' : 'none' }">{{ fmt(b.v) }} {{ b.label }}</div>
       <div v-for="(s, i) in row.situational" :key="i" class="text-grey-5">{{ s.label }}</div>
@@ -59,5 +59,6 @@ onBeforeUnmount(() => { host?.removeEventListener('focus', show); host?.removeEv
 .ep-cycle { display: inline-grid; isolation: isolate; vertical-align: bottom; }
 .ep-cycle > span { grid-area: 1 / 1; mix-blend-mode: plus-lighter; }
 .ep-changed { border-bottom: 1px dotted currentColor; }
+.ep-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ep-count { font-size: max(9px, .45em); margin-left: 1px; line-height: 0; }
 </style>
