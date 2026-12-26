@@ -10,7 +10,7 @@ const RANKS = ['U', '', 'T', '', 'E', '', 'M', '', 'L']
   <div class="text-caption text-grey-5 q-mt-xs">
     <div class="row items-center q-gutter-x-sm">
       <button v-for="s in p.speeds" :key="s.type" type="button" class="ep-plain" @click="inspect(s.row.key)">{{ s.type === 'land' ? 'Speed' : s.type }} <CondNum :row="s.row">{{ s.row.value }}</CondNum> ft</button>
-      <span>· {{ p.size }} · {{ p.senses }}</span>
+      <span>{{ p.size }} · {{ p.senses }}</span>
     </div>
     <div v-for="a in p.attacks" :key="a.name">
       <button type="button" class="ep-plain" @click="inspect(a.atk.key)">{{ a.name }} <CondNum :row="a.atk">{{ fmt(a.atk.value) }}</CondNum> · {{ a.text }}<template v-if="a.traits.length"> ({{ a.traits.join(', ') }})</template></button>
