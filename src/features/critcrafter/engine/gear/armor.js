@@ -1,6 +1,10 @@
-// What worn armor and a shield in hand do to the numbers (Player Core, "Armor" and "Shields"). #735 adds the potency rune to the item bonus here.
+// What worn armor and a shield in hand do to the numbers (Player Core, "Armor" and "Shields"), its runes included.
 import { equippedShield, shownName, wornArmor } from './inventory.js'
 import { hasTrait } from './items.js'
+import { activeRunes } from './runes.js'
+
+/** What Fortification adds to the armor's Bulk and to the Strength it asks (GM Core p. 228). */
+export const heavier = (g) => Math.max(0, ...activeRunes(g.etched).map((r) => r.heavier || 0))
 
 /** @returns {{ item, category, bonus, dexCap, strongEnough, checkPenalty, speedPenalty } | null} the penalties as the character feels them */
 export function armorInUse(gear, attributes) {
@@ -8,9 +12,9 @@ export function armorInUse(gear, attributes) {
   if (!item) return null
   const { category, acBonus, dexCap, strength, checkPenalty, speedPenalty } = item.entry.system
   // Enough Strength cancels the check penalty and takes 5 feet off the Speed penalty.
-  const strongEnough = strength === null || strength === undefined || attributes.str.modifier >= strength
+  const strongEnough = strength === null || strength === undefined || attributes.str.modifier >= strength + heavier(item)
   return {
-    item, name: shownName(item), category, bonus: acBonus || 0, dexCap: dexCap ?? null, strongEnough,
+    item, name: shownName(item), category, bonus: acBonus || 0, dexCap: dexCap ?? null, strongEnough, potency: item.etched?.counts.potency || 0, resilient: item.etched?.counts.resilient || 0, runes: activeRunes(item.etched),
     checkPenalty: checkPenalty || 0, speedPenalty: Math.min(0, (speedPenalty || 0) + (strongEnough ? 5 : 0)),
   }
 }
