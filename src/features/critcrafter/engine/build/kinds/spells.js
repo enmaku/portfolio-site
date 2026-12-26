@@ -8,6 +8,9 @@ const onCurriculum = (caster, id) => Object.values(caster.curriculum || {}).some
 const spontaneous = (slot) => slot.caster.type === 'spontaneous'
 /** The rank this step learns a spell at: its own, or the level's highest when that is higher. */
 const learnedAt = (entry, cap) => (spellRank(entry) ? Math.max(spellRank(entry), cap) : 0)
+/** The rank picks of a step are heightened to: none when the step's spells are of different ranks. */
+const heightenTo = ({ cap, mixed }) => (mixed ? 0 : cap)
+const open = (caster, id) => onCurriculum(caster, id) || !!caster.also?.includes(id)
 
 /** How many of the picks are cantrips, other spells, and curriculum spells among those others. */
 function counted(build, caster, value) {
@@ -44,11 +47,11 @@ function taken(known, slot, key) {
 
 /** What is against one spell in a step, or null. */
 function against(entry, slot, cap) {
-  const { tradition, curriculum } = slot.caster
+  const { tradition } = slot.caster
   const rank = spellRank(entry)
   if (isFocus(entry)) return { code: 'focus', why: 'a focus spell, granted by a feature' }
   // A sorcerer without a bloodline has no tradition yet.
-  if (tradition && !traditionsOf(entry).includes(tradition) && !Object.values(curriculum || {}).some((ids) => ids.includes(entry.id))) return { code: 'tradition', why: `not on the ${tradition} list` }
+  if (tradition && !traditionsOf(entry).includes(tradition) && !open(slot.caster, entry.id)) return { code: 'tradition', why: `not on the ${tradition} list` }
   if (rank > cap) return { code: 'rank', why: `rank ${rank}, above rank ${cap}` }
   return null
 }
@@ -56,7 +59,7 @@ function against(entry, slot, cap) {
 export default {
   store(value, { build, slot }) {
     const ids = [...new Set((value || []).map((v) => (typeof v === 'string' ? v : v.id)))]
-    const { cap } = wantedAt(slot.caster, slot.level)
+    const cap = heightenTo(wantedAt(slot.caster, slot.level))
     const refs = ids.map((id) => {
       const entry = build.book.get(id)
       const kept = value.find((v) => v.id === id)
@@ -77,12 +80,13 @@ export default {
     return got.cantrips >= want.cantrips && got.ranked >= want.spells + want.curriculum && got.curriculum >= want.curriculum
   },
   problems({ build, slot, value }) {
-    const { cap } = wantedAt(slot.caster, slot.level)
+    const want = wantedAt(slot.caster, slot.level)
+    const { cap } = want
     const known = elsewhere(build, slot)
     return (value || []).flatMap((ref) => {
       const entry = build.book.get(ref.id)
       if (!entry) return [{ code: 'unresolved', ok: false, text: ref.name, why: 'not in the rules data any more' }]
-      const again = taken(known, slot, knownKey(slot, entry, ref, cap))
+      const again = taken(known, slot, knownKey(slot, entry, ref, heightenTo(want)))
       const found = against(entry, slot, cap) || (again ? { code: 'taken-twice', why: again } : null)
       return found ? [{ code: `${found.code}:${ref.id}`, ok: false, text: ref.name, why: found.why }] : []
     })
@@ -94,10 +98,10 @@ export default {
     const known = elsewhere(build, slot)
     const { tradition } = slot.caster
     const options = build.book.list('spell')
-      .filter((e) => !isFocus(e) && (!tradition || traditionsOf(e).includes(tradition) || onCurriculum(slot.caster, e.id)) && (spellRank(e) > 0 ? want.spells + want.curriculum : want.cantrips))
+      .filter((e) => !isFocus(e) && (!tradition || traditionsOf(e).includes(tradition) || open(slot.caster, e.id)) && (spellRank(e) > 0 ? want.spells + want.curriculum : want.cantrips))
       .map((entry) => {
         const found = against(entry, slot, want.cap)
-        return { id: entry.id, name: entry.name, entry, rank: spellRank(entry), curriculum: onCurriculum(slot.caster, entry.id), known: known.get(knownKey(slot, entry, null, want.cap)) ?? null, status: found ? found.code : 'ok', why: found?.why || '' }
+        return { id: entry.id, name: entry.name, entry, rank: spellRank(entry), curriculum: onCurriculum(slot.caster, entry.id), known: known.get(knownKey(slot, entry, null, heightenTo(want))) ?? null, status: found ? found.code : 'ok', why: found?.why || '' }
       })
     return { ...want, type: slot.caster.type, count: want.cantrips + want.spells + want.curriculum, options }
   },

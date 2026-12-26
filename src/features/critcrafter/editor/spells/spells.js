@@ -92,12 +92,13 @@ export const isKnown = (c, rank, name) => c.engine && c.type === 'spontaneous' &
 export function syncCasters(view) {
   const names = (list) => list.map((r) => r.name)
   const rows = view.casting.map((c) => ({
-    engine: true, key: c.key, name: c.name, type: c.type, tradition: c.tradition || '', abil: c.ability[0].toUpperCase() + c.ability.slice(1),
+    engine: true, key: c.key, kind: c.kind, name: c.name, type: c.type, tradition: c.tradition || '', abil: c.ability[0].toUpperCase() + c.ability.slice(1),
     table: { label: c.table.name, cite: c.table.cite, hand: true },
     // `slots` as the table has them, the curriculum's among them; `adj` the custom modifiers.
     slots: Object.fromEntries(Object.entries(c.table.slots).map(([r, n]) => [r, n + (c.table.curriculum[r] || 0)])), adj: { ...c.modifiers }, curriculum: { ...c.table.curriculum },
     cantripSlots: c.cantripSlots, cantrips: names(c.cantrips), issues: c.issues, used: { ...c.used },
-    ...(c.type === 'spontaneous' ? known(c) : {
+    // `school`: the spells open to a source though off its list (a curriculum, an archetype's bloodline spells).
+    ...(c.type === 'spontaneous' ? { ...known(c), school: c.also } : {
       book: names(c.spellbook), prep: Object.fromEntries(Object.entries(c.prepared).map(([r, list]) => [r, names(list)])), school: c.curriculum,
     }),
   }))
