@@ -74,7 +74,7 @@ function companions({ byKey }) {
     const head = attacks[0]?.atk || (p.headline && row(p.headline))
     return {
       ...card, hp: p.sharedHp ? byKey.hp : row('hp'), headDc: !!attacks[0]?.dc, st: { ac: row('ac'), fort: row('save:fortitude'), ref: row('save:reflex'), will: row('save:will'), perc: row('perception'), atk: head },
-      attack: (attacks[0]?.dc ? `${attacks[0].name} DC` : attacks[0]?.name) || (p.headline && sheet.stats[p.stats[p.headline]].label), dmg: attacks[0]?.text, attacks,
+      attack: (attacks[0]?.dc ? 'DC' : attacks[0]?.name) || (p.headline && sheet.stats[p.stats[p.headline]].label), dmg: attacks[0]?.text, attacks,
       speeds: p.speeds.map((x) => ({ type: x.type, row: byKey[x.stat] })),
       skills: Object.keys(p.stats).filter((id) => id.startsWith('skill:')).map((id) => ({ name: sheet.stats[p.stats[id]].label, rank: sheet.stats[p.stats[id]].rank, row: row(id) })),
     }

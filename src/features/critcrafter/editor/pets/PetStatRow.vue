@@ -18,7 +18,7 @@ function openHp(p) { state.hpWho = p.sharedHp ? 'self' : p.id; state.hpVia = p.d
     </button>
     <q-separator vertical inset />
     <q-btn v-for="[k, l, flat] in STATS.filter(([k]) => p.st[k])" :key="k" flat dense no-caps stack class="col" style="min-width:0" @click="inspect(p.st[k].key)">
-      <div class="text-caption text-grey-6 ellipsis full-width">{{ l || p.attack }}</div>
+      <div class="text-caption text-grey-6 ellipsis" style="width:0;min-width:100%">{{ l || p.attack }}</div>
       <div :class="compact ? 'text-subtitle2' : 'text-subtitle1 text-weight-bold'"><CondNum :row="p.st[k]">{{ flat || (k === 'atk' && p.headDc) ? p.st[k].value : fmt(p.st[k].value) }}</CondNum></div>
     </q-btn>
   </div>
