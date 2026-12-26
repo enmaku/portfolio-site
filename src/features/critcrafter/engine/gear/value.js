@@ -1,6 +1,6 @@
 // What an item costs and is worth (GM Core pp. 222-240). Amounts are in copper pieces.
 import { MATERIALS } from './materials.js'
-import { hasTrait, isSpecific, kindOf } from './items.js'
+import { isSpecific, kindOf } from './items.js'
 
 const COPPER = { pp: 1000, gp: 100, sp: 10, cp: 1 }
 

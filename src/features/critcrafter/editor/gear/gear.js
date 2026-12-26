@@ -2,7 +2,7 @@
 // (store/gearRows.js, store/hands.js), and so are containers, Bulk and investment, buying, selling and nicknames; runes are worked out here
 // until #735, and staves and wands as spellcasting sources.
 import { reactive, computed, watch } from 'vue'
-import { state, commit, commitGear, apply, act, view, isWeapon, isHeldItem, notCarried, shown } from '../store/index.js'
+import { state, commit, apply, act, view, isWeapon, isHeldItem, notCarried, shown } from '../store/index.js'
 import { sp } from '../spells/spells.js'
 import { RUNES, L } from './gearData.js'
 import { itemInfo, itemNamed } from './catalog.js'
