@@ -7,6 +7,9 @@ import CondNum from '../conditions/CondNum.vue'
 // #698: the import's difference on this stat, and removing a custom modifier from its own line.
 const diff = computed(() => items.value.find((i) => i.group === 'differ' && i.stat === state.inspect) || null)
 function dropMod() { if (diff.value?.on) matchPb(diff.value, false); else setModifier(state.inspect, 0, row.value.label) }
+// A Strike's damage takes a modifier of its own.
+const damage = computed(() => engine.value.byKey[row.value?.dmgKey])
+const edit = (key) => { editMod(key); state.inspect = null }
 const row = computed(() => engine.value.byKey[state.inspect])
 </script>
 <template>
@@ -22,7 +25,7 @@ const row = computed(() => engine.value.byKey[state.inspect])
           <span class="ep-num" :style="l.struck ? 'text-decoration:line-through' : ''">{{ fmt(l.v) }}</span>
           <span class="q-ml-sm" :class="l.cond ? '' : 'text-grey-5'" :style="l.struck ? 'text-decoration:line-through' : ''">{{ l.label }}</span>
           <span v-if="l.type && l.type !== 'untyped'" class="q-ml-xs text-caption text-grey-6">{{ l.type }}</span>
-          <span v-if="l.struck" class="q-ml-xs text-caption text-grey-6">· {{ l.note }}</span>
+          <span v-if="l.note" class="q-ml-xs text-caption text-grey-6">· {{ l.note }}</span>
           <template v-if="l.override"><q-space /><q-btn data-edit flat round dense size="sm" icon="delete" color="negative" aria-label="Remove modifier" @click="dropMod"><q-tooltip>Remove modifier</q-tooltip></q-btn></template>
         </div>
         <div class="row no-wrap text-weight-bold q-mt-xs" style="border-top:1px solid rgba(142,141,139,.3)"><span class="ep-num">{{ row.flat ? row.value : fmt(row.value) }}</span><span class="q-ml-sm">Total</span></div>
@@ -32,7 +35,8 @@ const row = computed(() => engine.value.byKey[state.inspect])
           <div v-for="(l, i) in row.dmgLines" :key="'d' + i" class="row no-wrap items-baseline" :class="l.struck ? 'text-grey-7' : ''">
             <span class="ep-num" :style="l.struck ? 'text-decoration:line-through' : ''">{{ l.text }}</span>
             <span class="q-ml-sm text-grey-5" :style="l.struck ? 'text-decoration:line-through' : ''">{{ l.label }}</span>
-            <span v-if="l.struck" class="q-ml-xs text-caption text-grey-6">· {{ l.note }}</span>
+            <span v-if="l.note" class="q-ml-xs text-caption text-grey-6">· {{ l.note }}</span>
+            <template v-if="l.override"><q-space /><q-btn data-edit flat round dense size="sm" icon="delete" color="negative" aria-label="Remove damage modifier" @click="setModifier(row.dmgKey, 0, damage.label)"><q-tooltip>Remove modifier</q-tooltip></q-btn></template>
           </div>
         </template>
         <template v-if="row.situational?.length">
@@ -41,7 +45,7 @@ const row = computed(() => engine.value.byKey[state.inspect])
         </template>
       </q-card-section>
       <q-separator />
-      <q-card-actions align="right"><q-btn v-if="row.who === 'self'" data-edit flat no-caps icon="edit" label="Edit modifier" @click="editMod(state.inspect); state.inspect = null" /></q-card-actions>
+      <q-card-actions align="right"><template v-if="row.who === 'self'"><q-btn data-edit flat no-caps icon="edit" :label="damage ? 'Edit attack modifier' : 'Edit modifier'" @click="edit(state.inspect)" /><q-btn v-if="damage" data-edit flat no-caps icon="edit" label="Edit damage modifier" @click="edit(row.dmgKey)" /></template></q-card-actions>
     </q-card>
   </q-dialog>
 </template>
