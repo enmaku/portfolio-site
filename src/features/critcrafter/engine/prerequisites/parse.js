@@ -166,6 +166,8 @@ function other(text, book) {
   if (t === 'you have a versatile heritage') return any(book.list('heritage').filter((e) => !e.system.ancestry).map((e) => `heritage:${e.id.split(':')[1]}`))
   const font = t.match(/^(harmful|healing) font$/)
   if (font) return `divine-font:${font[1] === 'harmful' ? 'harm' : 'heal'}`
+  // The instincts with a damage type of their own for Rage (Player Core 2 pg. 74-75, Rage of Elements pg. 54, Severed at the Root pg. 70).
+  if (t === 'an instinct that allows you to change your additional damage from rage to a different damage type') return any(['dragon', 'spirit', 'elemental', 'decay'].map((i) => `feature:${i}-instinct`))
   const tradition = t.match(/^bloodline (?:that|the) grants (arcane|divine|occult|primal) spells$/)
   if (tradition) return `feature:bloodline:tradition:${tradition[1]}`
   const heritage = t.match(/^any heritage except (\w+)$/)

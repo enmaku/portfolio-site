@@ -19,7 +19,7 @@ export function gearOf({ inventory, table }, book) {
   return items.map((it) => {
     const entry = it.item.id ? book.get(it.item.id) : null
     return {
-      uid: it.uid, id: it.item.id || null, entry, name: entry?.name || it.item.name, nickname: it.nickname || null, kind: kindOf(entry), qty: it.qty, in: it.in, material: it.material || null, runes: it.runes || null, carried: carried(it),
+      uid: it.uid, id: it.item.id || null, entry, name: entry?.name || it.item.name, nickname: it.nickname || null, kind: kindOf(entry), qty: it.qty, in: it.in, material: it.material || null, selections: it.selections || {}, runes: it.runes || null, carried: carried(it),
       held: it.held || 0, worn: !!it.worn, invested: !!it.invested, raised: table.raised === it.uid, shieldDamage: table.shields[it.uid] || 0,
       grip: it.held || table.grips[it.uid] || handsFor(entry), canRegrip: canRegrip(entry), buckler: isBuckler(entry),
       stackable: isStackable(entry), investable: isInvestable(entry) || (kindOf(entry) === 'armor' && hasRunes(it.runes)), wearable: isWearable(entry), container: containerOf(entry), ...(it.item.unsupported ? { unsupported: it.item.unsupported } : {}),
