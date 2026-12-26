@@ -8,7 +8,7 @@
 // `repertoire` is { rank: [{ id, name, rank, from }] } (see repertoireOf), `repSize` how many each rank holds, `signature`
 // { rank: [ids] } and `signing` what the class allows ({ extra, maxRank }), null before it has signature spells.
 import { castersOf, perDay, sourceOf, spellbookOf, repertoireOf } from './casters.js'
-import { spellRank, traditionsOf } from './spells.js'
+import { isCantrip, spellRank, traditionsOf } from './spells.js'
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 
@@ -17,10 +17,13 @@ export function castingOf(view) {
   const { stats } = view.sheet
   // Adapted Cantrip and Adaptive Adept: a spell of another tradition that is one of the class's from then on.
   const adapted = view.sheet.innate.filter((r) => r.casting === 'class').map((r) => ({ id: r.spell, name: r.name }))
-  return castersOf(build, level).map((caster) => {
+  const casters = castersOf(build, level)
+  const classed = casters.some((c) => c.kind === 'class')
+  return casters.map((caster) => {
+    const own = caster.kind === 'custom'
+    const mine = !own && (!classed || caster.kind === 'class') ? adapted : []
     const day = perDay(caster, level)
     const record = sourceOf(character, caster.key)
-    const own = caster.kind === 'custom'
     const prefix = `spell-slots:${caster.key}:`
     const modifiers = Object.fromEntries(character.modifiers.filter((m) => m.stat.startsWith(prefix)).map((m) => [m.stat.slice(prefix.length), m.amount]))
     const slots = Object.fromEntries(Object.entries(stats).filter(([key]) => key.startsWith(prefix)).map(([key, s]) => [key.slice(prefix.length), s.value]))
@@ -31,25 +34,28 @@ export function castingOf(view) {
     const source = {
       key: caster.key, kind: caster.kind, type: caster.type, name: caster.name, tradition: caster.tradition, ability: caster.ability,
       table: { name: caster.table.name, cite: `${caster.table.title}, ${caster.table.source}`, slots: day.slots, curriculum: day.curriculum },
-      ranks, slots, modifiers, used, cantripSlots: day.cantrips, ...(own && { custom: true }),
+      ranks, slots, modifiers, used, cantripSlots: day.cantrips, adapted: mine.map((r) => r.id), ...(own && { custom: true }),
     }
     if (caster.type === 'spontaneous') {
-      // An adapted spell takes the place of one in the repertoire: it is open to be chosen, not added by itself.
-      Object.assign(source, repertoire(view, caster, record, day))
-      if (!own) source.also = [...source.also, ...adapted.map((r) => r.id)]
+      Object.assign(source, repertoire(view, caster, record, day, mine))
       return { ...source, issues: repertoireIssues(build.book, source) }
     }
     Object.assign(source, {
       also: caster.also || [], cantrips: record?.cantrips || [], prepared: record?.prepared || {},
       curriculum: Object.values(caster.curriculum || {}).flat(),
-      spellbook: withAdapted(spellbookOf(character, caster.key, level), own ? [] : adapted), adapted: own ? [] : adapted.map((r) => r.id),
+      spellbook: withAdapted(spellbookOf(character, caster.key, level), mine),
     })
     return { ...source, issues: issuesOf(build.book, source) }
   })
 }
 
-function repertoire({ build, character, level }, caster, record, day) {
-  const known = repertoireOf(build.book, character, caster, level)
+const withAdapted = (book, adapted) => [...book, ...adapted.filter((a) => !book.some((r) => r.id === a.id))]
+
+function repertoire({ build, character, level }, caster, record, day, adapted) {
+  const own = repertoireOf(build.book, character, caster, level)
+  // An adapted spell is in the repertoire by itself and counts toward its size: it takes the place of one the player drops.
+  const extras = adapted.map((a) => ({ ...a, rank: isCantrip(build.book.get(a.id)) ? 0 : spellRank(build.book.get(a.id)), from: 'granted' }))
+  const known = [...own.filter((r) => !extras.some((a) => a.id === r.id && a.rank === r.rank)), ...extras]
   const by = {}
   for (const ref of known) if (ref.rank) (by[ref.rank] ||= []).push(ref)
   // A feat that widens the repertoire (Greater Mental Evolution) adds to every rank the character casts.
@@ -103,8 +109,6 @@ function repertoireIssues(book, c) {
   if (extra > c.signing.extra) out.push(c.signing.extra ? `${plural(extra, 'extra signature spell')}, only ${c.signing.extra} allowed` : 'Only one signature spell a rank')
   return [...new Set(out)]
 }
-
-const withAdapted = (book, adapted) => [...book, ...adapted.filter((a) => !book.some((r) => r.id === a.id))]
 
 /** What a prepared source allows and flags: { text } in the order of the list. */
 function issuesOf(book, c) {

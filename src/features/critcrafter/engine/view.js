@@ -11,6 +11,7 @@ import { strikesOf } from './numbers/stats/strikes.js'
 import { answerOf, withSlot, splitChoice } from './character.js'
 import { handsInUse, MAX_HANDS, wornArmor } from './gear/inventory.js'
 import { activeRunes, runeLines, runesOn, shieldNumbers } from './gear/runes.js'
+import { runeTargets, transferPlan } from './gear/transfer.js'
 import { runeChoices } from './gear/etching.js'
 import { itemValue } from './gear/value.js'
 import { runeContext } from './numbers/stats/index.js'
@@ -24,6 +25,7 @@ import { poolOf, hpUnder } from './table.js'
 import { omit } from './omit.js'
 import { predicatesOf } from './prerequisites/check.js'
 import { optionOf } from './rulebook.js'
+import { deityOf } from './deities.js'
 
 /** The focus spells with the pool and what is spent of it; `dc` and `attack` of each source are stat keys. */
 function focusSheet({ spells, sources }, stats, table) {
@@ -56,6 +58,12 @@ export class View {
   /** @internal The actions read it; the interface and tests use the getters below. */
   get build() { return (this.#build ??= new Build(this.character, this.book)) }
   get level() { return this.character.level }
+
+  /** The deity and what it grants: the table's row with `id`, `name` and `from` ('class', or 'details' when the class asks for none). */
+  get deity() {
+    const found = deityOf(this.build, this.level)
+    return found && { ...found.entry.system.deity, id: found.entry.id, name: found.entry.name, from: found.from }
+  }
 
   /** Every number and fact of the character at its level. */
   get sheet() {
@@ -129,6 +137,9 @@ export class View {
   runeLines(uid) { return this.#onItem(uid, (g, ctx) => runeLines(g, this.book, ctx)) || [] }
   /** What could be etched into one place of an item, with why not: see gear/etching.js. */
   runeChoices(uid, slot, index, free) { return runeChoices(this, uid, slot, index, free) }
+  /** Where a rune of an item can move, and what a transferRune action would do: see gear/transfer.js. */
+  runeTargets(uid, slot, index, options) { return runeTargets(this, uid, slot, index, options) }
+  transferPlan(action) { return transferPlan(this, action) }
   /** One of an item with its runes and material: { cp, level, lines } (gear/value.js). */
   valueOf(uid) { return this.#onItem(uid, (g) => g.entry && itemValue(g.entry, { material: g.material, runes: this.runeLines(uid) })) }
   /** A shield's { hardness, maxHp, bt } with its reinforcing rune. */

@@ -1,7 +1,8 @@
 // Putting a rune on an item: what it costs, what would refuse it, and the item with it.
-import { FUNDAMENTAL, ENERGY, fundamentalName, runeHost, runeName, runeRef, usageProblem, isFundamental } from './runes.js'
+import { FUNDAMENTAL, ENERGY, fundamentalName, runeHost, runeName, runeRef, usageProblem, isFundamental, gradeProblem, hasRunes } from './runes.js'
 import { copperOf } from './money.js'
 import { costOf } from './value.js'
+import { isInvestable } from './items.js'
 import { shownName } from './inventory.js'
 import { omit } from '../omit.js'
 
@@ -12,6 +13,21 @@ export function withRunes(character, uid, change) {
     const next = Object.fromEntries(Object.entries(change(it.runes || {})).filter(([, v]) => (Array.isArray(v) ? v.length : v)))
     const rest = omit(it, 'runes')
     return Object.keys(next).length ? { ...rest, runes: next } : rest
+  })
+  return { ...character, inventory: { ...character.inventory, items } }
+}
+
+/**
+ * Investment follows an armor's runes (GM Core p. 224): getting its first while worn invests it, losing its last uninvests one that
+ * has no invested trait of its own. `before`: the view of the character as it was.
+ */
+export function settleArmor(character, before, uid) {
+  const was = before.gear.find((g) => g.uid === uid)
+  if (was?.kind !== 'armor' || isInvestable(was.entry)) return character
+  const items = character.inventory.items.map((it) => {
+    if (it.uid !== uid) return it
+    if (!hasRunes(it.runes)) return omit(it, 'invested')
+    return !hasRunes(was.runes) && it.worn ? { ...it, invested: true } : it
   })
   return { ...character, inventory: { ...character.inventory, items } }
 }
@@ -78,6 +94,8 @@ export function runeChoices(view, uid, slot, index, free = false) {
       if (slot === 'property' && !selections && runes.property.some((r) => r.index !== index && r.ref.id === entry.id)) whys.push({ k: 'name', text: 'Already on this item: a second copy would not count' })
       const usage = slot === 'property' ? usageProblem(g.entry, entry) : ''
       if (usage) whys.push({ k: 'usage', text: usage })
+      const grade = gradeProblem(g, entry)
+      if (grade) whys.push({ k: 'level', text: grade })
       if (slot !== 'property' && there && value < there) whys.push({ k: 'name', text: 'Lower than the rune on it' })
       if (!free && cp > money) whys.push({ k: 'cost', text: 'Not enough coins', cp })
     }

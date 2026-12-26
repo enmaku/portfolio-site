@@ -89,7 +89,7 @@ test('Dongun Education trains two Lores that rise with level', async () => {
 })
 
 test('Free Heart trains a second background’s skills and gives its feat', async () => {
-  const session = await feat('Elf', 'Seer Elf', 'Free Heart', { 'ancestry-1#background': 'Acrobat' })
+  const session = await feat('Elf', 'Seer Elf', 'Free Heart', { 'granted:ancestry-1': 'Acrobat' })
   assert.equal(session.view.sheet.stats['skill:lore:Circus'].rank, 1)
   assert.ok(session.view.sheet.entries.some((e) => e.entry.name === 'Steady Balance'))
 })

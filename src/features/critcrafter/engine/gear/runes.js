@@ -1,6 +1,7 @@
 // Runes: what an item carries, how many property runes it has room for, which of them work, what they add and what they cost.
 // An item stores `runes: { potency, striking | resilient, reinforcing, property: [ref] }`; a runestone holds one rune as property[0].
 // Levels, prices, rarity and usage are read from the rules bundle. The effects aren't structured there: they are written out below.
+import { abpAt } from '../abp.js'
 import { isSpecific, traitValue, hasTrait } from './items.js'
 import { costOf } from './value.js'
 
@@ -33,6 +34,14 @@ const PROPERTY = {
   slick: { escape: 1 }, 'slick-greater': { escape: 2 }, 'slick-major': { escape: 3 },
   antimagic: { saves: '+1 status bonus to saves against magical effects (Antimagic rune)' },
   fortification: { heavier: 1 }, 'fortification-greater': { heavier: 1 },
+}
+
+// GM Core p. 253: the highest level of rune a precious material's grade holds; high grade holds any.
+const GRADE_CAP = { low: 8, standard: 15 }
+/** Why an item's material grade can't hold a rune of the bundle, or ''. */
+export function gradeProblem(g, rune) {
+  const grade = g.material?.grade
+  return rune.system.level.value > GRADE_CAP[grade] ? `${sentence(grade)}-grade material holds runes up to level ${GRADE_CAP[grade]}` : ''
 }
 
 const slug = (id) => id.slice(id.indexOf(':') + 1)
@@ -88,9 +97,12 @@ export function usageProblem(entry, rune) {
   return ''
 }
 
-// The automatic bonus at a level: the level each step is reached (GM Core p. 83).
-const ABP = { weapon: [2, 10, 16], armor: [5, 11, 18] }
-export const abpPotency = (kind, level) => ABP[kind]?.filter((l) => l <= level).length || 0
+/** What automatic bonus progression gives in place of an item's fundamental runes; a shield's reinforcing rune stays. */
+function automatic(host, level) {
+  const { attack, dice, defense, save } = abpAt(level)
+  const [weapon, armor] = [host === 'weapon', host === 'armor']
+  return { potency: weapon ? attack : armor ? defense : 0, striking: weapon ? dice - 1 : 0, resilient: armor ? save : 0 }
+}
 
 // A specific item's own runes, as the pf2e data names them ("greaterFrost").
 function builtIn(g, book) {
@@ -107,8 +119,8 @@ const FIELDS = ['potency', 'striking', 'resilient', 'reinforcing']
 
 /**
  * The runes on an item of `gearOf`, or null for one that takes none.
- * `potency` … `reinforcing` are what is etched, a specific item's own included; `counts` is what of them the numbers read (nothing but
- * reinforcing under automatic bonus progression). `property` is the stored list, then a specific item's own, each with its status:
+ * `potency` … `reinforcing` are what is etched, a specific item's own included; `counts` is what the numbers read of them (under
+ * automatic bonus progression, the rule's own values and the etched reinforcing). `property` is the stored list, then a specific item's own, each with its status:
  * 'active', 'dormant' (past the slots) or 'outranked' (`by` another copy).
  * @param {{ abp: boolean, level: number, capacity?: string|null }} ctx `capacity`: the uid of the item Rune Capacity applies to
  */
@@ -118,10 +130,10 @@ export function runesOn(g, book, ctx) {
   const stored = g.runes || {}
   const own = host === 'stone' ? builtIn({ entry: null }, book) : builtIn(g, book)
   const etched = Object.fromEntries(FIELDS.map((k) => [k, Math.max(stored[k] || 0, own[k])]))
-  const counts = ctx.abp ? { potency: 0, striking: 0, resilient: 0, reinforcing: etched.reinforcing } : etched
+  const counts = ctx.abp ? { ...automatic(host, ctx.level), reinforcing: etched.reinforcing } : etched
   let slots = 0
   if (host === 'weapon' || host === 'armor') {
-    const potency = ctx.abp ? abpPotency(host, ctx.level) : etched.potency
+    const { potency } = counts
     const orichalcum = /orichalcum/.test(g.material?.material?.id || '')
     // GM Core p. 224; #707: orichalcum and Rune Capacity add one each, at every potency, to four at most.
     slots = Math.min(4, potency + (orichalcum ? 1 : 0) + (ctx.capacity === g.uid ? 1 : 0))
@@ -131,7 +143,8 @@ export function runesOn(g, book, ctx) {
     ref, index, name: runeName(ref), entry: (ref.id && book.get(ref.id)) || null, status: index === null || index < slots ? 'active' : 'dormant',
   }))
   if (host !== 'stone') outrank(property)
-  return { host, ...etched, counts, own, slots: host === 'stone' ? 0 : slots, property }
+  // GM Core p. 224: armor with runes is invested, and gives what is magic about it only when it is.
+  return { host, inert: host === 'armor' && !g.invested, ...etched, counts, own, slots: host === 'stone' ? 0 : slots, property }
 }
 
 // Of the same rune only the highest etching applies (GM Core p. 225); Energy-resistant once for each damage type.
@@ -143,7 +156,10 @@ function outrank(property) {
   for (const r of property) if (r.status === 'active' && best.get(key(r)) !== r) { r.status = 'outranked'; r.by = best.get(key(r)).name }
 }
 
-export const activeRunes = (runes) => (runes?.property || []).filter((r) => r.status === 'active').map((r) => ({ ...r, ...effectOf(r.ref.id || '') }))
+export const activeRunes = (runes) => ((!runes?.inert && runes?.property) || []).filter((r) => r.status === 'active').map((r) => ({ ...r, ...effectOf(r.ref.id || '') }))
+
+/** Whether an item's stored `runes` hold any. */
+export const hasRunes = (runes) => FIELDS.some((k) => runes?.[k]) || !!runes?.property?.length
 
 const priced = (entry, label = runeName(entry)) => ({ label, cp: costOf(entry), lvl: entry.system.level.value })
 /** The name of a fundamental rune: "+1 weapon potency", "Greater striking". */
@@ -159,7 +175,8 @@ export function runeLines(g, book, ctx) {
   const held = runes.host === 'stone'
   const lines = []
   for (const [slot, ids] of Object.entries(FUNDAMENTAL[runes.host] || {})) {
-    const value = runes.counts[slot]
+    // Set aside under automatic bonus progression, so not part of the value.
+    const value = ctx.abp && slot !== 'reinforcing' ? 0 : runes.counts[slot]
     if (!value || value <= runes.own[slot]) continue
     const full = priced(book.get(ids[value]))
     lines.push(runes.own[slot] ? { ...full, cp: full.cp - costOf(book.get(ids[runes.own[slot]])) } : full)

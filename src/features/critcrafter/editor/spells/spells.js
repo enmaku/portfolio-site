@@ -46,20 +46,6 @@ export const sp = reactive({
   editSource: null, // caster key of a custom source open in the source dialog
 })
 
-/** A spontaneous caster's lists by name. `granted`: "<rank>:<name>" of what the class gives, which can't be deleted. */
-function known(c) {
-  const name = (rank, id) => (rank ? c.repertoire[rank] : c.cantrips)?.find((r) => r.id === id)?.name
-  return {
-    rep: Object.fromEntries(Object.entries(c.repertoire).map(([r, list]) => [r, list.map((x) => x.name)])), repSize: { ...c.repSize },
-    sig: Object.fromEntries(Object.entries(c.signature).map(([r, ids]) => [r, ids.map((id) => name(Number(r), id)).filter(Boolean)])), canSign: !!c.signing,
-    granted: [...c.cantrips, ...Object.values(c.repertoire).flat()].filter((r) => r.from === 'granted').map((r) => `${r.rank}:${r.name}`),
-  }
-}
-export const isGranted = (c, rank, name) => !!c.granted?.includes(`${rank}:${name}`)
-export const isSignature = (c, rank, name) => c.canSign !== false && !!c.sig?.[rank]?.includes(name)
-/** Whether an engine repertoire already has a spell at a rank (0: among the cantrips). */
-export const isKnown = (c, rank, name) => c.engine && c.type === 'spontaneous' && !!(rank ? c.rep[rank] : c.cantrips)?.includes(name)
-
 const ABILITIES = { str: 'Str', dex: 'Dex', con: 'Con', int: 'Int', wis: 'Wis', cha: 'Cha' }
 
 /** Focus spells by their source, innate spells by their tradition: each group has the stat keys of its DC and attack. */
@@ -87,6 +73,20 @@ function syncGranted(view) {
   }
   sp.innate = [...groups.values()]
 }
+
+/** A spontaneous caster's lists by name. `granted`: "<rank>:<name>" of what the class gives, which can't be deleted. */
+function known(c) {
+  const name = (rank, id) => (rank ? c.repertoire[rank] : c.cantrips)?.find((r) => r.id === id)?.name
+  return {
+    rep: Object.fromEntries(Object.entries(c.repertoire).map(([r, list]) => [r, list.map((x) => x.name)])), repSize: { ...c.repSize },
+    sig: Object.fromEntries(Object.entries(c.signature).map(([r, ids]) => [r, ids.map((id) => name(Number(r), id)).filter(Boolean)])), canSign: !!c.signing,
+    granted: [...c.cantrips, ...Object.values(c.repertoire).flat()].filter((r) => r.from === 'granted').map((r) => `${r.rank}:${r.name}`),
+  }
+}
+export const isGranted = (c, rank, name) => !!c.granted?.includes(`${rank}:${name}`)
+export const isSignature = (c, rank, name) => c.canSign !== false && !!c.sig?.[rank]?.includes(name)
+/** Whether an engine repertoire already has a spell at a rank (0: among the cantrips). */
+export const isKnown = (c, rank, name) => c.engine && c.type === 'spontaneous' && !!(rank ? c.rep[rank] : c.cantrips)?.includes(name)
 
 const short = (ability) => ability[0].toUpperCase() + ability.slice(1)
 

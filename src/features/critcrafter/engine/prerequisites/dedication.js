@@ -11,6 +11,13 @@ const NEEDED = 2
 const traitsOf = (e) => e.system.traits?.value || []
 export const isDedication = (e) => e.category === 'feat' && traitsOf(e).includes('dedication')
 
+/** A class feature a dedication gave (a school, a bloodline): "you don't gain any other abilities" from it, its focus spells among them. */
+export function fromDedication(inst) {
+  if (inst.entry.category !== 'classFeature') return false
+  for (let p = inst.parent; p; p = p.parent) if (isDedication(p.entry)) return true
+  return false
+}
+
 const families = new WeakMap()
 /** The dedications (ids) a feat is from: itself, or those its prerequisites lead back to. */
 function familyOf(book, entry, seen = new Set()) {

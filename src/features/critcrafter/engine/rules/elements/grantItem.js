@@ -4,6 +4,7 @@ import { inject, injectPredicate, injection } from '../inject.js'
 import { test } from '../predicate.js'
 import { PHASE } from '../../build/levels.js'
 import { valueOf } from '../../character.js'
+import { handOut } from '../../build/handOut.js'
 
 const camel = (slug) => slug.replace(/-(\w)/g, (_, c) => c.toUpperCase())
 
@@ -36,5 +37,6 @@ export default {
     const home = slot ? slot.id : copy ? `${base}-${copy + 1}` : base
     const preset = Object.fromEntries(Object.entries(rule.preselectChoices || {}).map(([k, v]) => [camel(k), inject(v, ctx) ?? null])) // null: the choice it follows is still open
     build.add(entry, { home, parent: inst, phase: entry.category === 'feat' ? Math.max(inst.phase, PHASE.feats) : inst.phase, selections: valueOf(build.character, home)?.selections, preset })
+    if (entry.category === 'background') handOut(build, entry, home, inst.phase)
   },
 }

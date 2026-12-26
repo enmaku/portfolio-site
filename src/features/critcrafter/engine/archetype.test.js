@@ -160,3 +160,9 @@ test('Multitalented gives a dedication although the first is unfinished', async 
   choose(s, { 'class-2': 'feat:wizard-dedication', 'ancestry-9': 'feat:multitalented' })
   assert.equal(option(s, 'granted:ancestry-9', 'sorcerer-dedication').checks.filter((c) => /Finish/.test(c.text)).length, 0)
 })
+
+test('the dedication’s bloodline gives no focus spell of its own', async () => {
+  const s = await fighter({ 'class-2': 'sorcerer-dedication' }, 4)
+  imperial(s)
+  assert.deepEqual(s.view.sheet.focus.spells, [])
+})

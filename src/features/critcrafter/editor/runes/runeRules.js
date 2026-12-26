@@ -20,6 +20,9 @@ export const FUND = { weapon: [['pot', 'Potency'], ['str', 'Striking']], armor: 
 
 const onItem = (it) => view.value?.runesOn(it.uid)
 
+/** Runed armor that isn't invested: its runes do nothing. */
+export const isInert = (it) => !!onItem(it)?.inert
+
 /** Property-rune slots. */
 export const slotCount = (it) => onItem(it)?.slots || 0
 
