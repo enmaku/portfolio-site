@@ -2,13 +2,13 @@
 // and (numbers.js) what it comes to. It has no Hit Points of its own: it shares the character's.
 import table from '../../../../../../functions/critcrafter/data/pets/eidolons.json' with { type: 'json' }
 import { capital } from '../../text/labels.js'
-import { BOOST_LEVELS, ENERGY_HEART, PHYSICAL, PRIMARY, RANGED, RANGED_TYPES, SECONDARY } from './data.js'
+import { BOOST_LEVELS, ENERGY_HEART, PHYSICAL, PRIMARY, RANGED, SECONDARY } from './data.js'
 import { ATTRIBUTES, attributesOf, heldBy, numbers } from './numbers.js'
 
 const FEATURE = 'classFeature:eidolon'
 const ROWS = new Map(table.rows.map((r) => [`classFeature:${r.key}`, r]))
 const LABELS = { str: 'Str', dex: 'Dex', con: 'Con', int: 'Int', wis: 'Wis', cha: 'Cha' }
-const ROLE = { primary: 'Primary attack', secondary: 'Secondary attack', ranged: 'Ranged attack' }
+const ROLE = { primary: 'Primary', secondary: 'Secondary' }
 const slotOf = (e) => (e.home.includes('#') ? e.home.split('#')[0] : e.home)
 
 const held = (build, id) => build.entries.find((e) => e.entry.id === id)
@@ -47,7 +47,7 @@ function sensesOf(row, has) {
   return [...new Set(senses.filter(Boolean))]
 }
 
-const attackIn = (own, role) => (own.attacks || []).find((a) => (role === 'ranged' ? a.option === RANGED.id : a.role === role && a.option !== RANGED.id))
+const attackIn = (own, role) => (own.attacks || []).find((a) => a.role === role)
 /** The name the user gave an attack, or ''. */
 const formOf = (attack, role) => (attack && attack.name !== ROLE[role] ? attack.name : '')
 
@@ -70,14 +70,11 @@ function choices({ build, record }) {
   }
   const energy = evolutionsOf(build).some((e) => e.entry.id === 'feat:energy-heart') ? ENERGY_HEART : []
   const primary = attackIn(own, 'primary')
-  const ranged = evolutionsOf(build).find((e) => e.entry.id === 'feat:ranged-combatant')
   out.push({ key: 'attack:primary', level, label: 'Primary attack', kind: 'single', source: 'Eidolon unarmed attacks', value: blockOptions.find((o) => o.id === primary?.option)?.name || null, options: blockOptions })
-  for (const role of ['primary', 'secondary', ...(ranged ? ['ranged'] : [])]) {
-    const at = role === 'ranged' ? ranged.level : level
+  for (const role of ['primary', 'secondary']) {
     const attack = attackIn(own, role)
-    if (role !== 'ranged') out.push({ key: `form:${role}`, level: at, label: `${ROLE[role]} form (claw, jaws, fist…)`, kind: 'text', sub: true, optional: true, value: formOf(attack, role) || null })
-    out.push({ key: `damage:${role}`, level: at, label: `${ROLE[role]} damage type`, kind: 'single', sub: true, value: attack?.damageType ? capital(attack.damageType) : null,
-      options: typeOptions(role === 'ranged' ? RANGED_TYPES : [...PHYSICAL, ...energy]) })
+    out.push({ key: `form:${role}`, level, label: `${ROLE[role]} attack form (claw, jaws, fist…)`, kind: 'text', sub: true, optional: true, value: formOf(attack, role) || null })
+    out.push({ key: `damage:${role}`, level, label: `${ROLE[role]} attack damage type`, kind: 'single', sub: true, value: attack?.damageType ? capital(attack.damageType) : null, options: typeOptions([...PHYSICAL, ...energy]) })
   }
   for (const at of BOOST_LEVELS) {
     const picked = (own.boosts?.[at] || []).map((a) => LABELS[a])
@@ -116,7 +113,7 @@ function choose(record, key, option, { build }) {
     else delete own.boosts
   } else {
     const had = attackIn(own, rest)
-    const next = { role: rest === 'ranged' ? 'secondary' : rest, name: ROLE[rest], ...(rest === 'primary' ? {} : { option: rest === 'ranged' ? RANGED.id : SECONDARY.id }), ...had }
+    const next = { role: rest, name: ROLE[rest], ...(rest === 'primary' ? {} : { option: SECONDARY.id }), ...had }
     if (what === 'attack') {
       if (option) next.option = option.id
       else delete next.option
@@ -124,7 +121,7 @@ function choose(record, key, option, { build }) {
     else if (option) next.damageType = short(option.id)
     else delete next.damageType
     const list = [...(own.attacks || []).filter((a) => a !== had), next]
-    own.attacks = ['primary', 'secondary', 'ranged'].map((role) => attackIn({ attacks: list }, role)).filter(Boolean)
+    own.attacks = ['primary', 'secondary'].map((role) => attackIn({ attacks: list }, role)).filter(Boolean)
   }
   return { eidolon: own }
 }
@@ -148,14 +145,16 @@ function card({ build, record, level, master }) {
 
   const primary = attackIn(own, 'primary')
   const block = PRIMARY[primary?.option]
-  const attack = (role, stats, more = {}) => {
+  const attack = (role, stats) => {
     const mine = attackIn(own, role)
-    return { role, name: formOf(mine, role) || ROLE[role], faces: stats.faces, traits: stats.traits, type: mine?.damageType || 'physical', ...more }
+    return { role, name: formOf(mine, role) || ROLE[role], faces: stats.faces, traits: stats.traits, type: mine?.damageType || 'physical' }
   }
+  // Ranged Combatant's damage type is a choice of the feat, in the plan.
+  const combatant = build.entries.find((e) => e.entry.id === 'feat:ranged-combatant' && e.level <= level)
   const attacks = [
     ...(block ? [attack('primary', block)] : []),
     attack('secondary', SECONDARY),
-    ...(has('feat:ranged-combatant') ? [attack('ranged', RANGED, { ranged: true })] : []),
+    ...(combatant ? [{ role: 'ranged', name: 'Ranged', faces: RANGED.faces, traits: RANGED.traits, type: combatant.selections.rangedCombatant || 'physical', ranged: true }] : []),
   ]
   const size = has('feat:towering-size') ? 'Huge' : has('feat:hulking-size') ? 'Large' : own.size || (row.sizes.length > 1 ? 'Medium' : row.sizes[0])
   if (size === 'Large' || size === 'Huge') for (const a of attacks) a.traits = [...a.traits, `reach ${size === 'Huge' ? 15 : 10} feet`]

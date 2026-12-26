@@ -82,7 +82,7 @@ test('Strike damage: one die, Strength and weapon specialization by proficiency'
   set(s, 'damage:primary', 'damage:piercing')
   set(s, 'form:primary', 'Jaws')
   const texts = () => pet(s).attacks.map((a) => `${a.name}: ${a.text}`)
-  assert.deepEqual(texts(), ['Jaws: 1d8+4 piercing', 'Secondary attack: 1d6+4 physical'])
+  assert.deepEqual(texts(), ['Jaws: 1d8+4 piercing', 'Secondary: 1d6+4 physical'])
   s.apply({ type: 'setLevel', level: 7 })
   assert.equal(pet(s).attacks[0].text, '1d8+6 piercing')
   s.apply({ type: 'setLevel', level: 15 })
@@ -97,7 +97,7 @@ test('the attacks are written to the record as the character format has them', a
   const record = s.view.character.pets.find((p) => p.key === 'eidolon')
   assert.deepEqual(record.eidolon, {
     type: { id: 'classFeature:dragon-eidolon', name: 'Dragon Eidolon' }, preset: 'Brazen',
-    attacks: [{ role: 'primary', name: 'Jaws', option: 'eidolonAttack:d8-trip', damageType: 'piercing' }, { role: 'secondary', name: 'Secondary attack', option: 'eidolonAttack:secondary', damageType: 'slashing' }],
+    attacks: [{ role: 'primary', name: 'Jaws', option: 'eidolonAttack:d8-trip', damageType: 'piercing' }, { role: 'secondary', name: 'Secondary', option: 'eidolonAttack:secondary', damageType: 'slashing' }],
   })
   assert.deepEqual(s.view.unresolved, [])
 })
@@ -171,7 +171,7 @@ test('evolution feats change its Speeds, senses, size, reach and attacks', async
   assert.deepEqual(pet(s).senses, ['low-light vision', 'tremorsense (imprecise) 30 feet'])
   assert.ok(pet(s).attacks[0].traits.includes('reach 10 feet'))
   choose(s, { 'class-2': 'feat:ranged-combatant' })
-  set(s, 'damage:ranged', 'damage:fire')
+  choose(s, { 'class-2#rangedCombatant': 'fire' })
   assert.equal(pet(s).attacks.at(-1).text, '1d4+4 fire')
 })
 

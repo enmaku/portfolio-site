@@ -12,11 +12,10 @@ export const PRIMARY = {
 }
 export const SECONDARY = { id: 'eidolonAttack:secondary', faces: 6, traits: ['agile', 'finesse'] }
 /** Ranged Combatant (class feat 2). */
-export const RANGED = { id: 'eidolonAttack:ranged-combatant', faces: 4, traits: ['magical', 'propulsive', 'range increment 30 feet'] }
+export const RANGED = { faces: 4, traits: ['magical', 'propulsive', 'range increment 30 feet'] }
 
 export const PHYSICAL = ['bludgeoning', 'piercing', 'slashing']
 export const ENERGY_HEART = ['acid', 'cold', 'electricity', 'fire']
-export const RANGED_TYPES = ['acid', 'bludgeoning', 'cold', 'electricity', 'fire', 'piercing', 'slashing', 'spirit', 'vitality', 'void']
 
 export const BOOST_LEVELS = [5, 10, 15, 20]
 
