@@ -1,0 +1,12 @@
+{
+  "id": "table:formulas-runesmith",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Impossible Magic",
+  "source": "p. 45, Runic Crafter: the fundamental armor, shield and weapon rune formulas at each rune's level (GM Core item levels), and a property rune formula at 4th level and every 2 levels after",
+  "name": "Formulas given: runesmiths",
+  "rows": [
+    { "from": "classFeature:runic-crafter", "at": [2, 4, 4, 5, 7, 8, 10, 10, 11, 12, 13, 14, 16, 16, 18, 19, 19, 20] },
+    { "from": "classFeature:runic-crafter", "at": [4, 6, 8, 10, 12, 14, 16, 18, 20] }
+  ]
+}

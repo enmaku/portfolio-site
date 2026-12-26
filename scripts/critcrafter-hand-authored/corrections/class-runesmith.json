@@ -1,0 +1,317 @@
+[
+  {
+    "id": "classFeature:runic-optimization",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Impossible Magic",
+    "source": "p. 45, Runic Optimization",
+    "reason": "Foundry adds 1 damage to a weapon with no striking rune: the feature is for weapons that bear one.",
+    "changes": [
+      {
+        "path": "/system/rules/0/value",
+        "from": "min(1+@weapon.system.runes.striking,4)",
+        "to": "min(1+@weapon.system.runes.striking,4)*min(@weapon.system.runes.striking,1)"
+      }
+    ]
+  },
+  {
+    "id": "feat:backup-runic-enhancement",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Impossible Magic",
+    "source": "p. 46, Backup Runic Enhancement",
+    "reason": "Foundry has no rules for its innate spells: Sigil at will, and Runic Body or Runic Weapon once per day, of a tradition whose skill is trained.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "tradition",
+          "prompt": "Tradition",
+          "choices": [
+            {
+              "value": "arcane",
+              "label": "PF2E.TraitArcane",
+              "predicate": [
+                {
+                  "gte": [
+                    "skill:arcana:rank",
+                    1
+                  ]
+                }
+              ]
+            },
+            {
+              "value": "divine",
+              "label": "PF2E.TraitDivine",
+              "predicate": [
+                {
+                  "gte": [
+                    "skill:religion:rank",
+                    1
+                  ]
+                }
+              ]
+            },
+            {
+              "value": "occult",
+              "label": "PF2E.TraitOccult",
+              "predicate": [
+                {
+                  "gte": [
+                    "skill:occultism:rank",
+                    1
+                  ]
+                }
+              ]
+            },
+            {
+              "value": "primal",
+              "label": "PF2E.TraitPrimal",
+              "predicate": [
+                {
+                  "gte": [
+                    "skill:nature:rank",
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "spell",
+          "prompt": "Spell",
+          "choices": [
+            {
+              "value": "spell:runic-body",
+              "label": "Runic Body"
+            },
+            {
+              "value": "spell:runic-weapon",
+              "label": "Runic Weapon"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:sigil",
+          "tradition": "{item|flags.system.rulesSelections.tradition}",
+          "rank": "ceil(@actor.level/2)"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.spell}",
+          "tradition": "{item|flags.system.rulesSelections.tradition}",
+          "rank": "ceil(@actor.level/2)",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:writing-on-the-wall",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Impossible Magic",
+    "source": "p. 46, Writing on the Wall",
+    "reason": "Foundry has no rules for its innate spell: Embed Message once per day, of a tradition whose skill the character is at least expert in.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "tradition",
+          "prompt": "Tradition",
+          "choices": [
+            {
+              "value": "arcane",
+              "label": "PF2E.TraitArcane",
+              "predicate": [
+                {
+                  "gte": [
+                    "skill:arcana:rank",
+                    2
+                  ]
+                }
+              ]
+            },
+            {
+              "value": "divine",
+              "label": "PF2E.TraitDivine",
+              "predicate": [
+                {
+                  "gte": [
+                    "skill:religion:rank",
+                    2
+                  ]
+                }
+              ]
+            },
+            {
+              "value": "occult",
+              "label": "PF2E.TraitOccult",
+              "predicate": [
+                {
+                  "gte": [
+                    "skill:occultism:rank",
+                    2
+                  ]
+                }
+              ]
+            },
+            {
+              "value": "primal",
+              "label": "PF2E.TraitPrimal",
+              "predicate": [
+                {
+                  "gte": [
+                    "skill:nature:rank",
+                    2
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:embed-message",
+          "tradition": "{item|flags.system.rulesSelections.tradition}",
+          "rank": "ceil(@actor.level/2)",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:maze-of-runes",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Impossible Magic",
+    "source": "p. 50, Maze of Runes",
+    "reason": "Foundry has no rules for its innate spell: Quandary once per day, of a tradition whose skill the character is legendary in.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "tradition",
+          "prompt": "Tradition",
+          "choices": [
+            {
+              "value": "arcane",
+              "label": "PF2E.TraitArcane",
+              "predicate": [
+                {
+                  "gte": [
+                    "skill:arcana:rank",
+                    4
+                  ]
+                }
+              ]
+            },
+            {
+              "value": "divine",
+              "label": "PF2E.TraitDivine",
+              "predicate": [
+                {
+                  "gte": [
+                    "skill:religion:rank",
+                    4
+                  ]
+                }
+              ]
+            },
+            {
+              "value": "occult",
+              "label": "PF2E.TraitOccult",
+              "predicate": [
+                {
+                  "gte": [
+                    "skill:occultism:rank",
+                    4
+                  ]
+                }
+              ]
+            },
+            {
+              "value": "primal",
+              "label": "PF2E.TraitPrimal",
+              "predicate": [
+                {
+                  "gte": [
+                    "skill:nature:rank",
+                    4
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:quandary",
+          "tradition": "{item|flags.system.rulesSelections.tradition}",
+          "rank": "ceil(@actor.level/2)",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:forge-new-word",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Impossible Magic",
+    "source": "p. 51, Forge New Word",
+    "reason": "Foundry has no choice of the spell the new rune carries: a common spell of 4th rank or lower that takes 1 or 2 actions.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "forgedRune",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "lte": [
+                  "item:rank",
+                  4
+                ]
+              },
+              "item:rarity:common",
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "or": [
+                  "item:cast:1",
+                  "item:cast:2"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+]

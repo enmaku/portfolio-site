@@ -1,0 +1,17 @@
+{
+  "id": "table:runic-repertoire",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Impossible Magic",
+  "source": "pp. 43-45, Runic Repertoire and the Runesmith Runic Repertoire table, Runic Tattoo, Expanded Glossary, Living Lexicon; p. 90, Runesmith archetype",
+  "name": "Runic repertoire and maximum etched runes",
+  "rows": [
+    { "from": "class:runesmith", "learns": { "1": 4, "5": 2, "9": 2, "13": 2, "17": 2 }, "etched": { "1": 2, "5": 3, "9": 4, "13": 5, "17": 6 } },
+    { "from": "feat:runesmith-dedication", "count": 2, "maxLevel": 1, "etched": { "1": 1, "9": 2, "17": 3 } },
+    { "from": "feat:expanded-repertoire", "count": 2, "maxLevel": 5 },
+    { "from": "feat:greater-expanded-repertoire", "count": 2, "maxLevel": 9 },
+    { "from": "feat:expanded-glossary", "count": 2, "maxLevel": 9 },
+    { "from": "feat:living-lexicon", "count": 1 },
+    { "from": "feat:runic-tattoo", "count": 1, "known": true }
+  ]
+}
