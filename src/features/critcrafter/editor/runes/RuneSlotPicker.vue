@@ -49,7 +49,7 @@ function accept() {
         <q-btn flat round dense icon="close" aria-label="Close" @click="rs.pick = null"><q-tooltip>Close</q-tooltip></q-btn>
       </q-card-section>
       <q-card-section class="q-pb-none">
-        <q-banner v-if="specificWarn" dense rounded class="bg-grey-9 text-amber-4 q-mb-sm"><template #avatar><q-icon name="warning" /></template>{{ it.name }} is a specific magic item: it can't take property runes (GM Core p. 225). You can still add one; it will be flagged.</q-banner>
+        <q-banner v-if="specificWarn" dense rounded class="bg-grey-9 text-amber-4 q-mb-sm"><template #avatar><q-icon name="warning" /></template>{{ it.nick || it.name }} is a specific magic item: it can't take property runes (GM Core p. 225). You can still add one; it will be flagged.</q-banner>
         <q-input ref="search" v-model="q" dense outlined clearable placeholder="Search runes" aria-label="Search runes" />
         <div class="row items-center q-gutter-md q-mt-xs"><q-toggle v-model="showBad" dense label="Show ineligible" /><q-toggle v-model="free" dense label="Give for free" /></div>
       </q-card-section>

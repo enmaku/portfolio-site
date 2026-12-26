@@ -16,7 +16,7 @@ watch(it, (x) => {
 const byRank = computed(() => [...new Set(f.value.spells.map((n) => spellInfo(n)?.r ?? 1))].sort((a, b) => a - b)
   .map((r) => ({ r, names: f.value.spells.map((n, idx) => ({ n, idx })).filter((x) => (spellInfo(x.n)?.r ?? 1) === r) })))
 function pickSpell(idx = null) {
-  sp.pickFor = { list: 'item', rank: null, idx, draft: { name: it.value.name, tradition: f.value.tradition, slots: {}, adj: {},
+  sp.pickFor = { list: 'item', rank: null, idx, draft: { name: it.value.nick || it.value.name, tradition: f.value.tradition, slots: {}, adj: {},
     onPick: (n, i) => { const l = [...f.value.spells]; if (f.value.kind === 'wand') f.value.spells = [n]; else if (i == null) { if (!l.includes(n)) f.value.spells = [...l, n] } else { l[i] = n; f.value.spells = [...new Set(l)] } } } }
 }
 const removeAt = (idx) => { f.value.spells = f.value.spells.filter((_, i) => i !== idx) }
@@ -33,7 +33,7 @@ function clear() { setMagic(it.value, null); gs.attach = null }
   <q-dialog aria-label="Attach spells" :model-value="!!it" @hide="gs.attach = null">
     <q-card v-if="it && f" class="tt-dialog-card" style="width: 480px; max-width: 94vw">
       <q-card-section class="row items-center no-wrap q-pb-none">
-        <div class="col"><div class="text-h6">{{ had ? 'Spells on' : 'Attach spells to' }} {{ it.name }}</div><div class="text-caption text-grey-5">Its spells show on the Spells tab while you carry it.</div></div>
+        <div class="col"><div class="text-h6">{{ had ? 'Spells on' : 'Attach spells to' }} {{ it.nick || it.name }}</div><div class="text-caption text-grey-5">Its spells show on the Spells tab while you carry it.</div></div>
         <q-btn flat round dense icon="close" aria-label="Close" @click="gs.attach = null"><q-tooltip>Close</q-tooltip></q-btn>
       </q-card-section>
       <q-card-section class="column q-gutter-sm">
