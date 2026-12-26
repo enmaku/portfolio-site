@@ -8,7 +8,7 @@ import BulkVal from './BulkVal.vue'
 import RowMenu from './RowMenu.vue'
 import GearMarks from './GearMarks.vue'
 import HitButton from '../a11y/HitButton.vue'
-import { gs, cat, fullName, contents, bulkOf, containerLoad, goTo, dropInto } from './gear.js'
+import { gs, cat, fullName, contents, bulkOf, containerLoad, containerIgnores, goTo, dropInto } from './gear.js'
 import { state } from '../store/index.js'
 defineProps({ it: { type: Object, required: true } })
 const dragStart = (g, ev) => { ev.stopPropagation(); gs.drag = g.uid }
@@ -23,7 +23,7 @@ import { ro } from '../viewerLink/view.js' // #709
     <template #header>
       <q-item-section>
         <q-item-label><HitButton :aria-expanded="expanded">{{ fullName(it) }}</HitButton><GearMarks :it="it" /></q-item-label>
-        <q-item-label v-if="!state.variants.noBulk" caption :class="containerLoad(it) > cat(it).container.cap ? 'text-warning' : 'text-grey-5'"><BulkVal :v="containerLoad(it)" :max="cat(it).container.cap" /><template v-if="containerLoad(it) > cat(it).container.cap"> · over capacity</template>{{ cat(it).container.extradimensional ? ' · contents don\'t count' : it.worn && cat(it).container.wornIgnores ? ` · first ${cat(it).container.wornIgnores} free` : '' }}</q-item-label>
+        <q-item-label v-if="!state.variants.noBulk" caption :class="containerLoad(it) > cat(it).container.cap ? 'text-warning' : 'text-grey-5'"><BulkVal :v="containerLoad(it)" :max="cat(it).container.cap" /><template v-if="containerLoad(it) > cat(it).container.cap"> · over capacity</template>{{ cat(it).container.extradimensional ? ' · contents don\'t count' : containerIgnores(it) ? ` · first ${containerIgnores(it)} free` : '' }}</q-item-label>
       </q-item-section>
       <q-item-section side><RowMenu :it="it" /></q-item-section>
       <q-item-section side class="q-pl-none"><q-icon name="keyboard_arrow_down" size="24px" :style="{ transform: expanded ? 'rotate(180deg)' : '', transition: 'transform .3s' }" /></q-item-section>

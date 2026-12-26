@@ -2,26 +2,32 @@
 // copied into `state`, and `view` holds the engine's own view (sheet, plan, choices) for the rest of the store.
 //
 // Items are the engine's: `state.gear` holds a row for each (gearRows.js), and `commitGear` hands a change of the rows back to it.
-// The toy parts (runes, coins, table state, pets, learned spells) aren't in the engine yet. They share its history: a toy change calls
+// The toy parts (runes, buying and selling, table state, pets, learned spells) aren't in the engine yet. They share its history: a toy change calls
 // `commit(label)` just before it, which adds a `mark` entry, and a copy of the toy state is kept beside each entry.
-import { shallowRef } from 'vue'
+import { reactive, shallowRef } from 'vue'
 import { openSession } from '../../engine/index.js'
 import { state } from './state.js'
 import { slotViews } from './slots.js'
 import { gearRows, storedItem } from './gearRows.js'
+import { sp } from '../spells/spells.js'
 
 /** The engine's view of the open character; null before one is open. A new object after every change. */
 export const view = shallowRef(null)
 let session = null
 let walk = null
-const toy = { past: [], future: [] } // the toy state before each history entry, and after each undone one
+// For each history entry: the toy state before it (after it, once undone), whether it was play, and a rest's spell marks.
+const toy = { past: [], future: [] }
+/** Counts what was done, undone and redone: edits of the character, and play, which only changes its table state. */
+export const changes = reactive({ edit: 0, play: 0 })
+const count = (isPlay) => changes[isPlay ? 'play' : 'edit']++
+/** Whether two characters differ in their table state alone. */
+const onlyPlay = (a, b) => JSON.stringify({ ...a, table: 0, marks: 0 }) === JSON.stringify({ ...b, table: 0, marks: 0 })
 
-export const toySnapshot = () => JSON.stringify({ c: state.conds, h: [state.hpCur, state.hpTemp, state.petHp], p: state.pets, g: [state.gear, state.money, state.abp], l: state.ch?.learned, b: state.ch?.extraBook, w: [state.variants.weightlessCoins, state.variants.noBulk] })
+export const toySnapshot = () => JSON.stringify({ c: state.conds, p: state.pets, g: [state.gear, state.money, state.abp], l: state.ch?.learned, b: state.ch?.extraBook })
 export function toyRestore(json) {
-  const { c, h, p, g, l, b, w } = JSON.parse(json)
-  state.conds = c; [state.hpCur, state.hpTemp, state.petHp] = h; state.pets = p; [state.gear, state.money, state.abp] = g
-  state.ch.learned = l; state.ch.extraBook = b;
-  [state.variants.weightlessCoins, state.variants.noBulk] = w
+  const { c, p, g, l, b } = JSON.parse(json)
+  state.conds = c; state.pets = p; [state.gear, state.money, state.abp] = g
+  state.ch.learned = l; state.ch.extraBook = b
 }
 
 function publish() {
@@ -30,7 +36,8 @@ function publish() {
   state.level = character.level
   state.ch.details = { ...character.details, name: character.name }
   state.overrides = character.modifiers.map((m) => ({ stat: m.stat, delta: m.amount, label: m.label || null, note: m.note || '' }))
-  Object.assign(state.variants, { freeArchetype: !!character.variants.freeArchetype, ancestryParagon: !!character.variants.ancestryParagon, pwl: !!character.variants.proficiencyWithoutLevel })
+  Object.assign(state.variants, { freeArchetype: !!character.variants.freeArchetype, ancestryParagon: !!character.variants.ancestryParagon, pwl: !!character.variants.proficiencyWithoutLevel, weightlessCoins: !!character.variants.weightlessCoins, noBulk: !!character.variants.noBulkTracking })
+  state.money = { ...character.inventory.money }
   state.slots = slotViews(session.view)
   state.gear = gearRows(session.view.gear, state.gear)
   state.history = session.history.map((label) => ({ label }))
@@ -48,32 +55,43 @@ export function openCharacter(bundle, from) {
   publish()
 }
 
+/** The table state to keep beside the document. */
+export const tableState = () => session.table
 /** The open character as a document to save, and the note that it was saved: see the engine's session. */
 export const writeDocument = (as) => session.write(as)
 export const documentSaved = (document) => session.saved(document)
 
 /** Do an engine action. Returns what the engine says it did: { changed, label, flagged, removed }. */
 export function apply(action) { return run(action, toySnapshot()) }
-function run(action, before) {
+function run(action, before, { playing, used } = {}) {
+  const was = session.view.character
   const done = session.apply(action)
   if (!done.changed) return done
-  if (!walk) { toy.past.push(before); toy.future = [] }
+  // A `mark` says nothing of what it was for: it is an edit unless its caller says it was play.
+  const isPlay = playing ?? (action.type !== 'mark' && onlyPlay(was, session.view.character))
+  if (!walk) { toy.past.push({ state: before, play: isPlay, used }); toy.future = [] }
   publish()
+  count(isPlay)
   return done
 }
-/** Call just before changing toy state: adds the history entry the change belongs to. */
-export function commit(label) { apply({ type: 'mark', label }) }
+/** Call just before changing toy state: adds the history entry the change belongs to. `playing`: it is play, not an edit. */
+export function commit(label, { playing = false } = {}) { run({ type: 'mark', label }, toySnapshot(), { playing }) }
+/** Play that changes toy state too, as one entry: `change` does that and returns the engine's action. `used`: spell marks undo gives back. */
+export function play(change, { used } = {}) {
+  const before = toySnapshot()
+  return run(change(), before, { playing: true, used })
+}
 
-/** The action that gives a character the items of these rows. */
-export const stock = (rows, label = 'Items', stored = []) => {
+/** The action that gives a character the items of these rows, and the coins. */
+export const stock = (rows, money, label = 'Items', stored = []) => {
   const now = new Map(stored.map((it) => [it.uid, it]))
-  return { type: 'mark', label, items: rows.map((r) => storedItem(r, now.get(r.uid))) }
+  return { type: 'mark', label, items: rows.map((r) => storedItem(r, now.get(r.uid))), money }
 }
 /** Change the rows of `state.gear` (and the coins) in `change`: one history entry, and the engine gets the items as they are after it. */
 export function commitGear(label, change) {
   const before = toySnapshot()
   change()
-  return run(stock(state.gear, label, view.value.character.inventory.items), before)
+  return run(stock(state.gear, state.money, label, view.value.character.inventory.items), before)
 }
 
 /** The character as an action would leave it, for what a picker shows of an answer not applied yet. */
@@ -83,22 +101,21 @@ export const repairs = (slot, entry) => session.repairs(slot, entry)
 
 // Counts undo and redo, so a watcher can tell a restore from a change (runes/dorm.js).
 export const restores = { n: 0 }
-export function undo() {
-  const after = toySnapshot()
-  if (!session.undo()) return
+/** Undo or redo one entry: its toy state (and a rest's spell marks) change places with what is there now. */
+function step(move, from, to) {
+  const now = toySnapshot()
+  if (!session[move]()) return
   restores.n++
-  toy.future.push(after)
-  toyRestore(toy.past.pop())
+  const entry = from.pop()
+  const used = entry.used === undefined ? undefined : JSON.stringify(sp.used)
+  if (entry.used !== undefined) sp.used = JSON.parse(entry.used)
+  to.push({ state: now, play: entry.play, used })
+  toyRestore(entry.state)
   publish()
+  count(entry.play)
 }
-export function redo() {
-  const before = toySnapshot()
-  if (!session.redo()) return
-  restores.n++
-  toy.past.push(before)
-  toyRestore(toy.future.pop())
-  publish()
-}
+export const undo = () => step('undo', toy.past, toy.future)
+export const redo = () => step('redo', toy.future, toy.past)
 export function revertTo(i) { while (!walk && session.history.length > i) undo() }
 
 /** The step dialog's walk through a level: one history entry however many steps. */
@@ -109,12 +126,14 @@ export function startWalk() {
   return {
     step() { if (walk !== inner) return; inner.step(); entered = toySnapshot() },
     /** Drop the current step. */
-    cancel() { if (walk !== inner) return; inner.cancel(); restores.n++; toyRestore(entered); publish() },
+    cancel() { if (walk !== inner) return; inner.cancel(); restores.n++; toyRestore(entered); publish(); count(false) },
     finish() {
       if (walk !== inner) return
       walk = null
-      if (inner.finish().changed) { toy.past.push(start); toy.future = [] }
+      const done = inner.finish().changed
+      if (done) { toy.past.push({ state: start, play: false }); toy.future = [] }
       publish()
+      if (done) count(false)
     },
   }
 }

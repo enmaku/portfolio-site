@@ -7,7 +7,15 @@ import { valueOf } from '../../character.js'
 
 const camel = (slug) => slug.replace(/-(\w)/g, (_, c) => c.toUpperCase())
 
+const DEPTH = 8 // grants of grants: nothing published goes deeper than three
+
 export default {
+  // What a grant says about the entry it brings (an exemplar's ikons are tagged as such) alters that entry.
+  apply({ actor, rule, inst, injection }) {
+    const id = rule.alterations && inject(rule.uuid, injection)
+    if (!id || test(injectPredicate(rule.predicate, injection), actor.options) !== true) return
+    for (const a of rule.alterations) (actor.alterations ??= []).push({ ...a, itemId: id.split(':')[1], inst })
+  },
   walk({ build, inst, rule }) {
     if (rule.inMemoryOnly && !rule.uuid) return
     const ctx = injection(build, inst)
@@ -22,6 +30,9 @@ export default {
     const slot = Object.values(inst.grantSlots || {}).find((s) => s.entryId === id)
     const base = `granted:${inst.home}:${id.split(':')[1]}`
     const copy = build.entries.filter((e) => e.parent === inst && e.entry === entry && !Object.values(inst.grantSlots || {}).some((s) => s.id === e.home)).length
+    const slug = id.split(':')[1]
+    ;(inst.itemGrants ??= {})[rule.flag || camel(slug)] = { id: slug }
+    for (let by = inst, depth = 0; by; by = by.parent) if (++depth > DEPTH) { build.unmodelled.push({ entry: inst.entry, key: `GrantItem ${id} (too deep)` }); return }
     const home = slot ? slot.id : copy ? `${base}-${copy + 1}` : base
     const preset = Object.fromEntries(Object.entries(rule.preselectChoices || {}).map(([k, v]) => [camel(k), inject(v, ctx) ?? null])) // null: the choice it follows is still open
     build.add(entry, { home, parent: inst, phase: entry.category === 'feat' ? Math.max(inst.phase, PHASE.feats) : inst.phase, selections: valueOf(build.character, home)?.selections, preset })

@@ -7,6 +7,7 @@ import { getPath, setPath } from '../paths.js'
 import { optionLabel, words, SKILLS, skillName, isLore } from '../../text/labels.js'
 import { choiceId, refOf } from '../../character.js'
 import { PHASE } from '../../build/levels.js'
+import { shownName } from '../../gear/inventory.js'
 
 const camel = (s) => { const w = s.split(/[^A-Za-z0-9]+/).filter(Boolean); return w.map((x, i) => (i ? x[0].toUpperCase() + x.slice(1) : x[0].toLowerCase() + x.slice(1))).join('') }
 const flagLists = new WeakMap()
@@ -28,10 +29,29 @@ function flagOf(rule, entry) {
 const mentions = (value, flag) => typeof value === 'string' && value.includes(`rulesSelections.${flag}}`)
 
 // Choices Foundry names instead of listing: { list(build), custom } by name.
+const named = (ids) => ids.map((value) => ({ value, label: words(value) }))
+
+/** The things the character carries that a choice asks for, by uid. */
+function owned(build, inst, { types = [], predicate }) {
+  const filter = injectPredicate(predicate, injection(build, inst))
+  return build.gear.filter((g) => types.includes(g.entry.foundry.type) && test(filter, build.options.with(build.book.itemOptions(g.entry).set)) !== false)
+    .map((g) => ({ value: g.uid, label: shownName(g) }))
+}
+/** Options written as a list: an option whose value is an entry goes by the entry's name. */
+const listed = (build, list) => distinct(list.map((o) => {
+  if (!o || typeof o !== 'object') return { value: o, label: optionLabel(null, o) }
+  const entry = typeof o.value === 'string' ? build.book.get(o.value) : null
+  return { value: o.value, id: answerId(o, list), label: entry?.name || optionLabel(o.label, o.value), predicate: o.predicate, entry }
+}))
 const CONFIG = {
   skills: { list: (build) => [...Object.keys(SKILLS), ...Object.keys(build.at(build.level).skills).filter(isLore)].map((id) => ({ value: id, label: skillName(id) })), skills: true },
   saves: { list: () => ['fortitude', 'reflex', 'will'].map((id) => ({ value: id, label: words(id) })) },
   weaponGroups: { list: (build) => build.book.weaponGroups.map((id) => ({ value: id, label: words(id) })) },
+  baseWeaponTypes: { list: (build) => named([...new Set(build.book.ofType('weapon').map((e) => e.system.baseItem).filter(Boolean))].sort()) },
+  creatureTraits: { list: (build) => named(build.book.creatureTraits) },
+  // Player Core, "Damage Types" and "Magic Traditions".
+  damageTypes: { list: () => named(['acid', 'bleed', 'bludgeoning', 'cold', 'electricity', 'fire', 'force', 'mental', 'piercing', 'poison', 'slashing', 'sonic', 'spirit', 'vitality', 'void']) },
+  magicTraditions: { list: () => named(['arcane', 'divine', 'occult', 'primal']) },
   specificLore: { list: (build) => build.book.lores.map((id) => ({ value: id, label: skillName(id) })), custom: 'lore' },
 }
 
@@ -56,9 +76,10 @@ function listOptions(build, inst, rule, only) {
     if (CONFIG[c]) return CONFIG[c].list(build)
     const v = getPath(build.at(build.level).data, c)
     const list = Array.isArray(v) ? v : v && typeof v === 'object' ? Object.values(v) : null
-    return list && list.map((x) => (x && typeof x === 'object' ? x : { value: x, label: optionLabel(null, x) }))
+    return list && listed(build, list)
   }
-  if (Array.isArray(c)) return distinct(c.map((o) => { const entry = typeof o.value === 'string' ? build.book.get(o.value) : null; return { value: o.value, id: answerId(o, c), label: entry?.name || optionLabel(o.label, o.value), predicate: o.predicate, entry } }))
+  if (Array.isArray(c)) return listed(build, c)
+  if (c?.ownedItems) return owned(build, inst, c)
   if (c?.config) return CONFIG[c.config]?.list(build).map((o) => ({ ...o, predicate: c.predicate })) ?? null
   if (c?.filter) {
     const pool = build.book.ofType(c.itemType)?.filter((e) => !only || e === only)
@@ -87,7 +108,7 @@ export function fitting(options, value, fits) {
 const listable = (build, rule) => {
   const c = rule.choices
   if (typeof c === 'string') return !!CONFIG[c] || getPath(build.at(build.level).data, c) !== undefined
-  return Array.isArray(c) || (c?.config ? !!CONFIG[c.config] : !!c?.filter && !!build.book.ofType(c.itemType))
+  return Array.isArray(c) || !!c?.ownedItems || (c?.config ? !!CONFIG[c.config] : !!c?.filter && !!build.book.ofType(c.itemType))
 }
 
 const atoms = (p) => (typeof p === 'string' ? [p] : Array.isArray(p) ? p.flatMap(atoms) : p && typeof p === 'object' ? Object.entries(p).flatMap(([k, v]) => (k === 'nor' || k === 'not' ? [] : atoms(v))) : [])
@@ -95,7 +116,7 @@ const atoms = (p) => (typeof p === 'string' ? [p] : Array.isArray(p) ? p.flatMap
 function granted(rule) {
   const c = rule.choices
   const said = atoms(c?.filter || [])
-  if (Array.isArray(c) || said.some((s) => s.startsWith('item:tag:') || s === 'item:type:feature')) return { kind: 'pick', category: 'feature' }
+  if (typeof c === 'string' || Array.isArray(c) || said.some((s) => s.startsWith('item:tag:') || s === 'item:type:feature')) return { kind: 'pick', category: 'feature' }
   if (c?.itemType && c.itemType !== 'feat') return { kind: 'pick', category: c.itemType }
   const category = said.find((s) => s.startsWith('item:category:'))?.split(':')[2] || (said.includes('item:trait:general') ? 'general' : said.includes('item:trait:skill') ? 'skill' : said.includes('item:trait:archetype') ? 'archetype' : null)
   return { kind: 'feat', category }
@@ -107,6 +128,7 @@ export default {
     const flag = flagOf(rule, entry)
     const ctx = injection(build, inst)
     if (test(injectPredicate(rule.predicate, ctx), build.options) !== true) return
+    if (rule.rollOption) build.options.close(`${rule.rollOption}:`)
     const isGrant = (entry.system.rules || []).some((r) => r.key === 'GrantItem' && mentions(r.uuid, flag))
     let value
     if (inst.preset?.[flag] !== undefined) value = inst.preset[flag]
