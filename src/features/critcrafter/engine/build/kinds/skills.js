@@ -4,6 +4,7 @@ import { loreNamed } from '../lores.js'
 import { intelligence, doubled } from '../sources/skills.js'
 
 export function countOf(build, slot) {
+  if (slot.source === 'overlap') return slot.count
   if (slot.source === 'intelligence') return intelligence(build, slot.level) - intelligence(build, slot.level - 1)
   const cls = build.entries.find((e) => e.entry.category === 'class')?.entry
   return cls ? cls.system.trainedSkills.additional + intelligence(build, 1) + doubled(build) : 0

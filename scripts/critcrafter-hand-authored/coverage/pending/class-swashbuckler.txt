@@ -7,7 +7,6 @@ classFeature:eternal-confidence
 classFeature:exemplary-finisher
 classFeature:keen-flair
 classFeature:reinforced-ego
-classFeature:stylish-tricks
 classFeature:weapon-expertise-swashbuckler
 feat:after-you
 feat:agile-maneuvers
