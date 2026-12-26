@@ -2,7 +2,7 @@
 // #666: add-condition dialog: who, search (a trailing number sets the value: "fri 2"), Common then A–Z,
 // and a detail pane with the rules text, the value, and a preview of every number it would change. Enter applies.
 import { ref, computed, watch } from 'vue'
-import { CONDITIONS, COMMON, BY_ID, SUMMARY, setCondition } from './conditions.js'
+import { CONDITIONS, COMMON, BY_ID, SUMMARY, setCondition, condText } from './conditions.js'
 import { state, fmt } from '../store/index.js'
 import { usePickerKeys } from '../a11y/usePickerKeys.js'
 import { vRoving } from '../a11y/roving.js'
@@ -75,7 +75,7 @@ watch(() => state.condPicker, (o, prev) => { if (o && !prev) { q.value = ''; pic
             <div v-if="d.detail" class="row q-gutter-sm q-my-sm"><q-input v-model="dmg" dense outlined label="Damage" style="width:110px" /><q-select v-model="dtype" dense outlined :options="DTYPES" label="Type" style="width:160px" /></div>
             <!-- The rules text and the preview scroll; the buttons below stay put. -->
             <div class="col scroll" style="min-height:0" tabindex="0" role="region" :aria-label="`${d.name}: rules and effects`">
-            <div class="text-body2 text-grey-4">{{ d.text }}</div>
+            <div class="text-body2 text-grey-4">{{ condText(d.id) }}</div>
             <div class="cc-label q-mt-md">Would change</div>
             <div v-if="preview.length" class="row q-gutter-xs"><q-chip v-for="p in preview" :key="p.key" dense square>{{ p.label }} {{ p.flat ? p.from : fmt(p.from) }} → <b class="q-ml-xs" :class="p.to < p.from ? 'text-red-3' : 'text-green-3'">{{ p.flat ? p.to : fmt(p.to) }}</b></q-chip></div>
             <div v-else class="text-caption text-grey-6">{{ d.fx || d.implies ? 'Nothing right now (a worse penalty of the same type already applies, or nothing it affects).' : 'No numbers: shown as a badge with its rules text.' }}</div>

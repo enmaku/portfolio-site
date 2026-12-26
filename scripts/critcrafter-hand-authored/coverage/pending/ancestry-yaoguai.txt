@@ -17,5 +17,4 @@ feat:unleash-yaoguai-might
 feat:unnerving-terror
 feat:yaoguai-historian
 heritage:born-of-elements
-heritage:born-of-item
 heritage:born-of-vegetation

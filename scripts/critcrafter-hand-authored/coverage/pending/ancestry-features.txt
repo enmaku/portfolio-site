@@ -1,7 +1,0 @@
-ancestryFeature:aquatic-grace
-ancestryFeature:awakened-form
-ancestryFeature:awakened-mind
-ancestryFeature:draconic-benefactor
-ancestryFeature:greater-darkvision
-ancestryFeature:hydration-merfolk
-ancestryFeature:magiphage
