@@ -20,6 +20,7 @@ class Rulebook {
   constructor(bundle) {
     this.version = bundle.version
     this.bundle = bundle.bundle // its id
+    this.aliases = bundle.aliases || []
     this.byId = new Map(bundle.entries.map((e) => [e.id, e]))
     this.lists = new Map()
     for (const e of bundle.entries) {
@@ -41,6 +42,11 @@ class Rulebook {
     this.criticalSpecializations = new Map(this.get('table:critical-specializations')?.rows.map((r) => [r.group, r.text]))
   }
   get(id) { return this.byId.get(id) || null }
+  /** The ids a Pathbuilder display name stands for by the alias table, by its name key (pathbuilder/names.js). */
+  aliasIds(key) {
+    this.nameAliases ??= new Map(this.aliases.filter((a) => a.kind === 'name').map((a) => [a.from, a.to]))
+    return this.nameAliases.get(key) || []
+  }
   list(category) { return this.lists.get(category) || [] }
   /** Entries a choice's filter may look through, or null for a kind of item the engine can't list. */
   ofType(type = 'feat') {
