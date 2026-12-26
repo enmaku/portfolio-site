@@ -4,6 +4,7 @@
 // Expert and Master Spellcasting feats give). Player Core, "Focus Spells".
 import { applies } from '../numbers/actor.js'
 import { isCantrip } from './spells.js'
+import { fromDedication } from '../prerequisites/dedication.js'
 
 export const CANTRIP_RANK = (level) => Math.ceil(level / 2)
 
