@@ -1,6 +1,7 @@
 <script setup>
-// #669: choose the spells one level adds to a spellbook: cantrips, spells and curriculum spells counted apart, the rank cap
-// for that level, spells learned at other levels shown (and not offered again). v-model is the step's list of { id, name }.
+// #669: choose the spells one level adds to a spellbook or a repertoire: cantrips, spells and curriculum spells counted apart,
+// the rank cap for that level, spells known already shown (and not offered again). A repertoire learns a lower-rank spell
+// heightened to the level's rank. v-model is the step's list of { id, name }.
 import { computed, ref } from 'vue'
 import { rl } from '../spells/spells.js'
 import { view } from '../store/index.js'
@@ -33,12 +34,20 @@ function toggle(c) {
   if (!on && (taken(c) || full(c))) return
   emit('update:modelValue', on ? props.modelValue.filter((r) => r.id !== c.id) : [...props.modelValue, { id: c.id, name: c.name }])
 }
+const repertoire = computed(() => w.value.type === 'spontaneous')
+const intro = computed(() => {
+  if (!repertoire.value) return `${level.value === 1 ? 'A new spellbook starts with cantrips and rank 1 spells.' : `This level adds spells to your spellbook, of rank ${w.value.cap} or lower.`} Prepare them on the Spells tab.`
+  return level.value === 1 ? 'A new repertoire starts with cantrips and rank 1 spells, besides those your bloodline grants.' : `This level adds rank ${w.value.cap} spells to your repertoire. A lower-rank spell is learned heightened to rank ${w.value.cap}.`
+})
+const knownAt = (c) => (c.known === 'granted' ? 'from your bloodline' : c.known === 'added' ? `already in your ${repertoire.value ? 'repertoire' : 'spellbook'}` : `learned at level ${c.known}`)
+const caption = (c) => [c.curriculum ? 'curriculum' : '', repertoire.value && c.rank > 0 && c.rank < w.value.cap ? `heightened to rank ${w.value.cap}` : '',
+  c.entry.system.traits.rarity !== 'common' ? c.entry.system.traits.rarity : '', (c.entry.system.traits.traditions || []).join(', ')].filter(Boolean).join(' · ')
 const counts = computed(() => [['Cantrips', 'cantrips'], ['Spells', 'spells'], ['Curriculum spells', 'curriculum']].filter(([, k]) => w.value[k]))
 </script>
 <template>
   <div class="column no-wrap" style="height:100%">
     <div class="q-px-md q-pt-sm">
-      <div class="text-grey-5">{{ level === 1 ? 'A new spellbook starts with cantrips and rank 1 spells.' : `This level adds spells to your spellbook, of rank ${w.cap} or lower.` }} Prepare them on the Spells tab.</div>
+      <div class="text-grey-5">{{ intro }}</div>
       <div class="row q-gutter-md q-mt-xs text-subtitle2">
         <span v-for="[label, k] in counts" :key="k" :class="picked[k] < w[k] ? 'text-warning' : 'text-positive'">{{ label }} {{ picked[k] }} of {{ w[k] }}</span>
       </div>
@@ -53,8 +62,8 @@ const counts = computed(() => [['Cantrips', 'cantrips'], ['Spells', 'spells'], [
         <q-list dense role="group" :aria-label="rl(g.r)">
           <q-item v-for="c in g.items" :key="c.id" dense :clickable="!taken(c)" role="option" :aria-selected="chosen.has(c.id)" :aria-disabled="taken(c) ? 'true' : undefined" @click="toggle(c)" :class="{ 'text-grey-6': taken(c) }">
             <q-item-section avatar style="min-width:32px"><q-icon :name="chosen.has(c.id) || taken(c) ? 'check_box' : 'check_box_outline_blank'" :color="taken(c) ? 'grey-7' : chosen.has(c.id) ? 'primary' : 'grey-5'" /></q-item-section>
-            <q-item-section><q-item-label>{{ c.name }}</q-item-label><q-item-label caption>{{ [c.curriculum ? 'curriculum' : '', c.entry.system.traits.rarity !== 'common' ? c.entry.system.traits.rarity : '', (c.entry.system.traits.traditions || []).join(', ')].filter(Boolean).join(' · ') }}</q-item-label></q-item-section>
-            <q-item-section side><span v-if="taken(c)" class="text-caption">{{ c.known === 'added' ? 'already in your spellbook' : `learned at level ${c.known}` }}</span><span v-else-if="c.rank > w.cap" class="text-caption text-warning">too high for level {{ level }}</span></q-item-section>
+            <q-item-section><q-item-label>{{ c.name }}</q-item-label><q-item-label caption>{{ caption(c) }}</q-item-label></q-item-section>
+            <q-item-section side><span v-if="taken(c)" class="text-caption">{{ knownAt(c) }}</span><span v-else-if="c.rank > w.cap" class="text-caption text-warning">too high for level {{ level }}</span></q-item-section>
           </q-item>
         </q-list>
       </template>

@@ -5,7 +5,7 @@ import { usePickerKeys } from '../a11y/usePickerKeys.js'
 import { vRoving } from '../a11y/roving.js'
 import { view } from '../store/index.js'
 import { rulesText } from '../store/rulesText.js'
-import { sp, byKey, catalog, setSpell, eligible, rl, spellInfo, slotCount, preparedCount } from './spells.js'
+import { sp, byKey, catalog, setSpell, eligible, rl, spellInfo, slotCount, preparedCount, isKnown } from './spells.js'
 const textOf = (name) => (view.value && rulesText(view.value, { category: 'spell', name })?.text) || ''
 const search = ref(null); const list = ref(null)
 usePickerKeys({ search, list })
@@ -29,6 +29,8 @@ const full = computed(() => fromBook.value && preparedCount(c.value, pick.value.
 const rows = computed(() => fromBook.value ? bookRows.value : catalog().filter((s) => s.s !== 'focus' && s.n.toLowerCase().includes(q.value.toLowerCase())).map((s) => ({ ...s, why: eligible(c.value, pick.value.list, pick.value.rank, s.n) }))
   .filter((s) => !wrongKind(s) && (offList.value || !offTradition(s)) && (showHigher.value || !isHigher(s)) && (showBad.value || !s.why.some((w) => !w.startsWith('Not on the') && !w.includes('above your highest slot rank')))).sort((a, b) => a.r - b.r || a.n.localeCompare(b.n)))
 const cur = computed(() => rows.value.find((r) => r.n === staged.value) || catalog().find((r) => r.n === staged.value))
+// A repertoire holds a spell once at each rank.
+const known = computed(() => !!cur.value && isKnown(c.value, pick.value.list === 'cantrips' ? 0 : askRank.value ? learnRank.value : pick.value.rank, cur.value.n))
 const title = computed(() => ({ cantrips: 'Cantrip', book: 'Add to spellbook', prep: `Prepare in a rank ${pick.value.rank} slot`, rep: pick.value.rank == null ? 'Add to repertoire' : `Repertoire, rank ${pick.value.rank}`, item: 'Add a spell', heighten: `Heighten into a rank ${pick.value.rank} slot`, again: `Prepare again in a rank ${pick.value.rank} slot` })[pick.value.list])
 function accept() { if (staged.value && pick.value.draft) { pick.value.draft.onPick(staged.value, pick.value.idx); sp.pickFor = null; return } if (staged.value) setSpell(askRank.value ? { ...pick.value, rank: learnRank.value } : pick.value, staged.value); sp.pickFor = null }
 </script>
@@ -49,11 +51,12 @@ function accept() { if (staged.value && pick.value.draft) { pick.value.draft.onP
           <div v-if="askRank" class="q-mt-md">
             <q-select v-model="learnRank" dense outlined emit-value map-options label="Learn at rank" style="max-width:200px" :options="rankOptions.map((r) => ({ label: r === cur.r ? `Rank ${r} (base)` : `Rank ${r} (heightened)`, value: r }))" />
             <div class="text-caption text-grey-5 q-mt-xs">{{ learnRank > cur.r ? `Known heightened at rank ${learnRank}: cast from rank ${learnRank} slots only, and it takes a rank ${learnRank} repertoire spot.` : `Its base rank. To cast it higher, learn it again at that rank or make it a signature spell.` }}</div></div>
+          <q-banner v-if="known" dense rounded class="bg-grey-9 q-mt-md">Already in your repertoire{{ cur.r ? ` at rank ${learnRank}` : '' }}.</q-banner>
           <q-banner v-if="eligible(c, pick.list, pick.rank, cur.n).length" dense rounded class="bg-warning text-black q-mt-md">{{ eligible(c, pick.list, pick.rank, cur.n).join('. ') }}. Allowed; flagged on the caster until you acknowledge it.</q-banner>
           <div class="q-mt-md" style="white-space:pre-line">{{ textOf(cur.n) }}</div></template>
           <div v-else class="text-grey-6">Choose a spell.</div></div>
       </div>
-      <q-card-actions align="right"><q-btn flat no-caps label="Cancel" v-close-popup /><q-btn color="primary" no-caps label="Accept" :disable="!staged" @click="accept" /></q-card-actions>
+      <q-card-actions align="right"><q-btn flat no-caps label="Cancel" v-close-popup /><q-btn color="primary" no-caps label="Accept" :disable="!staged || known" @click="accept" /></q-card-actions>
     </q-card>
   </q-dialog>
 </template>

@@ -1,9 +1,13 @@
 // What the Spells tab and tests read of each spellcasting source, at the character's level.
 //   { key, kind, type, name, tradition, ability, table: { name, cite, slots, curriculum }, ranks, slots, modifiers, used,
-//     cantripSlots, cantrips, spellbook, prepared, curriculum, issues }
+//     cantripSlots, cantrips, issues,
+//     spellbook, prepared, curriculum,          prepared
+//     repertoire, repSize, signature, signing } spontaneous
 // `slots` is what there is per rank (the table, the curriculum slot and the custom modifier together), `table.slots` the table's
 // share and `modifiers` the custom one. Spells are refs { id, name }. `curriculum` is the ids of the school's spells.
-import { castersOf, perDay, sourceOf, spellbookOf } from './casters.js'
+// `repertoire` is { rank: [{ id, name, rank, from }] } (see repertoireOf), `repSize` how many each rank holds, `signature`
+// { rank: [ids] } and `signing` what the class allows ({ extra, maxRank }), null before it has signature spells.
+import { castersOf, perDay, sourceOf, spellbookOf, repertoireOf } from './casters.js'
 import { spellRank, traditionsOf } from './spells.js'
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
@@ -11,7 +15,7 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 export function castingOf(view) {
   const { build, character, level } = view
   const { stats } = view.sheet
-  return castersOf(build).map((caster) => {
+  return castersOf(build, level).map((caster) => {
     const day = perDay(caster, level)
     const record = sourceOf(character, caster.key)
     const prefix = `spell-slots:${caster.key}:`
@@ -24,12 +28,68 @@ export function castingOf(view) {
     const source = {
       key: caster.key, kind: caster.kind, type: caster.type, name: caster.name, tradition: caster.tradition, ability: caster.ability,
       table: { name: caster.table.name, cite: `${caster.table.title}, ${caster.table.source}`, slots: day.slots, curriculum: day.curriculum },
-      ranks, slots, modifiers, used,
-      cantripSlots: day.cantrips, cantrips: record?.cantrips || [], spellbook: spellbookOf(character, caster.key, level), prepared: record?.prepared || {},
-      curriculum: Object.values(caster.curriculum || {}).flat(),
+      ranks, slots, modifiers, used, cantripSlots: day.cantrips,
     }
+    if (caster.type === 'spontaneous') {
+      Object.assign(source, repertoire(view, caster, record, day))
+      return { ...source, issues: repertoireIssues(build.book, source) }
+    }
+    Object.assign(source, {
+      cantrips: record?.cantrips || [], spellbook: spellbookOf(character, caster.key, level), prepared: record?.prepared || {},
+      curriculum: Object.values(caster.curriculum || {}).flat(),
+    })
     return { ...source, issues: issuesOf(build.book, source) }
   })
+}
+
+function repertoire({ build, character, level }, caster, record, day) {
+  const known = repertoireOf(build.book, character, caster, level)
+  const by = {}
+  for (const ref of known) if (ref.rank) (by[ref.rank] ||= []).push(ref)
+  // A feat that widens the repertoire (Greater Mental Evolution) adds to every rank the character casts.
+  const { repertoireFeat: more } = caster.table
+  const extra = more && build.inPlay(level).some((e) => e.entry.id === more.feat) ? more.perRank : 0
+  return {
+    cantrips: known.filter((r) => !r.rank), repertoire: by,
+    repSize: Object.fromEntries(Object.entries(day.repertoire).map(([r, n]) => [r, n + extra])),
+    signature: record?.signature || {}, signing: caster.signature,
+  }
+}
+
+/** Off the tradition's list, unless the bloodline grants it. */
+function offList(book, c, ref) {
+  const entry = book.get(ref.id)
+  return entry && c.tradition && ref.from !== 'granted' && !traditionsOf(entry).includes(c.tradition) ? [`${entry.name} is not on the ${c.tradition} list`] : []
+}
+
+/** What a repertoire is short of, or holds that the rules don't give. */
+function repertoireIssues(book, c) {
+  const out = []
+  if (c.cantrips.length !== c.cantripSlots) out.push(`Cantrips known: ${c.cantrips.length} of ${c.cantripSlots}`)
+  for (const ref of c.cantrips) out.push(...offList(book, c, ref))
+  const ranks = [...new Set([...c.ranks, ...Object.keys(c.repertoire).map(Number)])].sort((a, b) => a - b)
+  for (const rank of ranks) {
+    const list = c.repertoire[rank] || []
+    if (!c.ranks.includes(rank)) out.push(`Rank ${rank} repertoire (${list.map((r) => r.name).join(', ')}) has no slots`)
+    else if (list.length !== (c.repSize[rank] ?? 0)) out.push(`Rank ${rank} repertoire: ${list.length} of ${c.repSize[rank] ?? 0}`)
+    for (const ref of list) {
+      const entry = book.get(ref.id)
+      out.push(...offList(book, c, ref))
+      if (entry && spellRank(entry) > rank) out.push(`${ref.name} is rank ${spellRank(entry)}, above the rank ${rank} it is known at`)
+    }
+  }
+  if (!c.signing) return [...new Set(out)]
+  // One signature spell a rank, and the extra ones a feat gives, which are of a low base rank.
+  let extra = 0
+  for (const [rank, ids] of Object.entries(c.signature)) {
+    const marked = ids.filter((id) => c.repertoire[rank]?.some((r) => r.id === id))
+    if (marked.length < 2) continue
+    extra += marked.length - 1
+    const high = marked.filter((id) => spellRank(book.get(id) || { system: {} }) > c.signing.maxRank)
+    if (c.signing.extra && high.length > 1) out.push(`Rank ${rank}: an extra signature spell is of rank ${c.signing.maxRank} or lower`)
+  }
+  if (extra > c.signing.extra) out.push(c.signing.extra ? `${plural(extra, 'extra signature spell')}, only ${c.signing.extra} allowed` : 'Only one signature spell a rank')
+  return [...new Set(out)]
 }
 
 /** What a prepared source allows and flags: { text } in the order of the list. */
