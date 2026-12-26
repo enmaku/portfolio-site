@@ -60,7 +60,7 @@ test('Proficiency without Level leaves the level out of every proficiency, with 
     on(s, 'untrainedPenalty', untrained)
     const changed = Object.entries(s.view.sheet.stats).map(([key, x]) => [key, x.value - before[key].value])
     const expected = Object.values(before).map((x) => {
-      if (/^(hp|speed)|^strike-damage/.test(x.key)) return [x.key, 0]
+      if (/^(hp|speed|bulk)|^strike-damage/.test(x.key)) return [x.key, 0]
       return [x.key, x.rank === 0 ? untrained : -5]
     })
     assert.deepEqual(changed, expected)
