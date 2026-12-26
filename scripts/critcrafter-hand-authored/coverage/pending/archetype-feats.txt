@@ -9,7 +9,6 @@ feat:advanced-devotion
 feat:advanced-dogma
 feat:advanced-element-control
 feat:advanced-field-training
-feat:advanced-flair
 feat:advanced-glory
 feat:advanced-hunters-trick
 feat:advanced-kata
