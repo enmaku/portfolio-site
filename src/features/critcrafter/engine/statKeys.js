@@ -13,6 +13,7 @@
 //          | "charges:" source                           a staff's charges, or uses per day of a wand or custom source
 //          | "uses:" source ":" spell                    one spell's own uses per day (innate spells)
 //          | "focus-pool"
+//          | "statistic:" slug                           an entry's own ("statistic:impulse")
 //          | "shield-hp:" item | "shield-hardness:" item
 //          | "bulk" | "bulk-encumbered" | "bulk-max"     carried, and the two limits
 //          | "resistance:" slug | "weakness:" slug
@@ -29,7 +30,7 @@ const SKILL = '(?:acrobatics|arcana|athletics|crafting|deception|diplomacy|intim
 const STATS = [
   'hp|ac|perception|initiative|focus-pool', 'save:(?:fortitude|reflex|will)', `skill:${SKILL}`, `(?:speed|class-dc)(?::${SLUG})?`, `strike(?:-damage)?:${ATTACK}`,
   `(?:spell-attack|spell-dc|charges):${SOURCE_KEY}`, `spell-slots:${SOURCE_KEY}:(?:[0-9]|10)`, `uses:${SOURCE_KEY}:[^\\s:]+`, `shield-(?:hp|hardness):${UID}`,
-  'bulk(?:-encumbered|-max)?', `(?:resistance|weakness):${SLUG}`,
+  'bulk(?:-encumbered|-max)?', `(?:resistance|weakness|statistic):${SLUG}`,
 ]
 /** The grammar as one regular expression's source. */
 export const STAT_KEY = `^(?:pet:${SLUG}:)?(?:${STATS.join('|')})$`

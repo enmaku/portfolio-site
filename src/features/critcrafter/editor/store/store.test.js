@@ -176,6 +176,13 @@ test('a feat that trains a skill shows a typed Lore before it is applied', () =>
   assert.equal(state.history.length, 2)
 })
 
+test('senses and other numbers the rules give reach the screens', () => {
+  openPreset('new', '')
+  setPick(slotById('ancestry'), 'Dwarf')
+  assert.deepEqual(engine.value.senses, ['Darkvision'])
+  assert.deepEqual([engine.value.weaknesses, engine.value.immunities, engine.value.conditional], [[], [], []])
+})
+
 test('an unarmed attack a feature gives is listed with the Strikes, and goes with it', () => {
   setPick(slotById('class'), 'Barbarian')
   setPick(slotById('granted:class:instinct'), 'Animal Instinct')

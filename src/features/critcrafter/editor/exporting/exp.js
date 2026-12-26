@@ -6,7 +6,7 @@ import { copyToClipboard } from 'quasar'
 import { state } from '../store/index.js'
 import { isDormant } from '../plan/variants.js'
 import { nativeItem } from '../runes/runeFiles.js'
-import { lib, nav, locked, move, viewerUrl, save, newShareKey } from '../library/library.js'
+import { lib, nav, locked, move, viewerUrl, save, newShareKey, entryOf } from '../library/library.js'
 
 export const exp = reactive({
   dlg: null, // { id } the export dialog
@@ -14,7 +14,7 @@ export const exp = reactive({
   link: null, // the character id whose viewer link dialog is open
   renew: null, // the character id whose link is about to be replaced
 })
-export const charOf = (id) => (id === 'new' ? lib.draft : lib.chars.find((c) => c.id === id)) || null
+export const charOf = (id) => entryOf(id)
 
 /* ---------- what Pathbuilder's format can't hold ---------- */
 // `out`: not in the file at all. `alt`: in the file, but simpler than in CritCrafter.

@@ -1,7 +1,7 @@
 // Opening a character: a blank one, a saved one, or a sample (samples.js: the toy imports and viewer links), with the toy parts that go
 // with it.
 import { state } from './state.js'
-import { openCharacter, apply, stock, view, writeDocument, toySnapshot, toyRestore, tableState } from './session.js'
+import { openCharacter, apply, stock, view, writeDocument, toySnapshot, toyRestore, tableState, keepSession, resumeSession } from './session.js'
 import { lv } from './plan.js'
 import { SAMPLES, WITHOUT_BACKGROUND_BOOSTS, GUESSED } from './samples.js'
 import { setMarks, marksNow, restoreMarks } from './toy/importMarks.js'
@@ -40,6 +40,15 @@ export function openSaved({ document, table }) {
 export const writeSaved = (as) => ({ document: writeDocument(as), table: tableNow() })
 /** The table state of the open character, to store beside its document. */
 export const tableNow = () => ({ play: tableState(), toy: { state: toySnapshot(), spells: spellsNow(), marks: marksNow(), variantsFromImport: [...state.variantsFromImport] } })
+
+/** The open character with its undo history, to put away while another is on screen. */
+export const keepOpen = () => ({ session: keepSession(), toy: toySnapshot(), spells: spellsNow(), marks: marksNow(), variantsFromImport: [...state.variantsFromImport] })
+/** Put a character from keepOpen back on screen. */
+export function reopenKept(kept) {
+  toyParts('new')
+  toyRestore(kept.toy); restoreSpells(kept.spells); restoreMarks(kept.marks); state.variantsFromImport = kept.variantsFromImport
+  resumeSession(kept.session)
+}
 
 function toyParts(preset) {
   const imported = preset === 'import'
