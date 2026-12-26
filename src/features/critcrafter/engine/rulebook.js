@@ -13,6 +13,8 @@ const TYPES = {
   feat: ['feat', 'classFeature', 'ancestryFeature'], heritage: ['heritage'], ancestry: ['ancestry'], action: ['action'], spell: ['spell'],
 }
 
+const GEAR = ['weapon', 'armor', 'shield', 'equipment']
+
 class Rulebook {
   constructor(bundle) {
     this.version = bundle.version
@@ -28,7 +30,15 @@ class Rulebook {
   get(id) { return this.byId.get(id) || null }
   list(category) { return this.lists.get(category) || [] }
   /** Entries a choice's filter may look through, or null for a kind of item the engine can't list. */
-  ofType(type = 'feat') { return TYPES[type]?.flatMap((c) => this.list(c)) ?? null }
+  ofType(type = 'feat') {
+    if (GEAR.includes(type)) return this.list('equipment').filter((e) => e.foundry.type === type)
+    return TYPES[type]?.flatMap((c) => this.list(c)) ?? null
+  }
+  /** The traits the published creatures have. */
+  get creatureTraits() {
+    this.traitList ??= [...new Set(this.list('creature').flatMap((c) => c.system.traits?.value || []))].sort()
+    return this.traitList
+  }
 
   /** What a filter such as "item:trait:general" is asked about. */
   itemOptions(entry) {
