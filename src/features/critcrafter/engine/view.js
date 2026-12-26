@@ -6,6 +6,7 @@ import { ATTACKS, DEFENSES } from './numbers/actor.js'
 import { altered } from './numbers/alter.js'
 import { itemRank } from './numbers/itemRank.js'
 import { statsOf, gearAt } from './numbers/stats/index.js'
+import { factsOf } from './numbers/facts.js'
 import { strikesOf } from './numbers/stats/strikes.js'
 import { answerOf, withSlot, splitChoice } from './character.js'
 import { handsInUse, MAX_HANDS } from './gear/inventory.js'
@@ -37,7 +38,7 @@ export class View {
       level, name: character.name,
       attributes: Object.fromEntries(Object.entries(actor.attributes).map(([k, a]) => [k, { label: a.label, modifier: a.modifier, partial: a.partial, from: a.from }])),
       keyAttribute: actor.data.system.keyAttribute || null,
-      stats, strikes: strikesOf(gearAt(build, actor), stats),
+      stats, strikes: strikesOf(gearAt(build, actor), stats), ...factsOf(actor),
       size: actor.size || null, traits: [...actor.traits].sort(), languages: knownLanguages(build, level),
       proficiencies: { attacks: ranks(proficiencies.attacks, ATTACKS), defenses: ranks(proficiencies.defenses, DEFENSES), spellcasting: proficiencies.spellcasting.rank },
       entries: build.inPlay(level).map((e) => ({ entry: altered(actor, this.book, e.entry), level: e.level, slot: e.home, from: e.parent?.entry.name || null, choices: Object.values(e.labels) })),

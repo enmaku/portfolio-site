@@ -2,6 +2,7 @@
 // value is the flat part and whose `damage` holds the dice. Numbers from Player Core, "Attack Rolls", "Damage Rolls" and "Weapon Traits".
 // Runes (#735): potency is an item line beside `itemBonus`, striking raises `dice`. Fists and other unarmed attacks aren't items: not here yet.
 import { itemRank } from '../itemRank.js'
+import { applies } from '../actor.js'
 import { shownName } from '../../gear/inventory.js'
 import { hasTrait, isThrown, traitValue } from '../../gear/items.js'
 import { damageRules } from '../damageRules.js'
@@ -10,10 +11,22 @@ import { damageText } from '../../text/damage.js'
 const attackKey = (uid) => `strike:${uid}`
 const damageKey = (uid) => `strike-damage:${uid}`
 
+// The penalty to the second and third attack: the smallest an entry allows with this weapon. One that depends on play is situational.
+function withPenalty(def, actor) {
+  let first = def.agile ? -4 : -5
+  const moment = [...def.moment]
+  for (const f of actor.facts.filter((x) => x.kind === 'map' && x.selectors.some((s) => def.selectors.includes(s)))) {
+    const answer = applies(actor, f, def.options, def.numbers)
+    if (answer === true) first = Math.max(first, f.value)
+    else if (answer === null && f.value > first) moment.push({ label: `Multiple attack penalty ${f.value}/${f.value * 2} (${f.from})`, value: 0, type: 'untyped' })
+  }
+  return { ...def, map: [first, first * 2], moment }
+}
+
 export default function strikes({ build, gear, actor, attribute, proficiency }) {
   return gear.filter((g) => g.kind === 'weapon' && g.carried).flatMap((g) => {
     const w = weaponOf(g, actor, build.book)
-    return [attackOf(w, attribute, proficiency), damageOf(w, actor, attribute)]
+    return [withPenalty({ ...attackOf(w, attribute, proficiency), agile: hasTrait(g.entry, 'agile') }, actor), damageOf(w, actor, attribute)]
   })
 }
 
@@ -21,8 +34,7 @@ export default function strikes({ build, gear, actor, attribute, proficiency }) 
 export function strikesOf(gear, stats) {
   return gear.filter((g) => stats[attackKey(g.uid)]).map((g) => {
     const dealt = stats[damageKey(g.uid)]
-    const map = hasTrait(g.entry, 'agile') ? [-4, -8] : [-5, -10]
-    return { uid: g.uid, name: shownName(g), melee: !g.entry.system.range, map, attack: attackKey(g.uid), damage: dealt ? dealt.key : null, text: dealt ? damageText({ ...dealt.damage, bonus: dealt.value }) : '',
+    return { uid: g.uid, name: shownName(g), melee: !g.entry.system.range, map: stats[attackKey(g.uid)].map, attack: attackKey(g.uid), damage: dealt ? dealt.key : null, text: dealt ? damageText({ ...dealt.damage, bonus: dealt.value }) : '',
       // An unarmed attack an entry gives: not an item, so what the list says of it comes from here.
       ...(g.granted ? { granted: g.granted, traits: g.entry.system.traits.value, situational: g.situational } : {}) }
   })
@@ -41,7 +53,7 @@ function weaponOf(g, actor, book) {
   return {
     g, entry, melee, rank, from, words, ownSelector: g.granted && `${g.granted.split(':')[1]}-damage`, dice: damage.dice, faces, type: damage.damageType, persistent: damage.persistent, splash: splashDamage?.value || 0,
     itemBonus: entry.system.bonus?.value || 0, dex: actor.attributes.dex.modifier, str: actor.attributes.str.modifier,
-    options: [...book.itemOptions(entry).set, `item:id:${entry.id.split(':')[1]}`, `item:damage:type:${damage.damageType}`, ...(isThrown(entry) ? ['item:thrown'] : []), ...(hasTrait(entry, 'magical') ? ['item:magical'] : []), ...(g.held ? ['item:equipped'] : [])],
+    options: [...book.itemOptions(entry).set, `item:id:${entry.id.split(':')[1]}`, `item:id:${g.uid}`, `item:damage:type:${damage.damageType}`, ...(entry.system.traits?.value || []), ...(isThrown(entry) ? ['item:thrown'] : []), ...(hasTrait(entry, 'magical') ? ['item:magical'] : []), ...(g.held ? ['item:equipped'] : [])],
     numbers: (t) => numbers[t] ?? null,
     lookup: (path) => actor.lookup(path) ?? { 'weapon.system.damage.dice': damage.dice, 'weapon.level': level?.value ?? 0, 'weapon.system.runes.striking': 0, 'weapon.system.runes.potency': 0 }[path] ?? null,
   }
@@ -55,7 +67,7 @@ function attackOf(w, attribute, proficiency) {
   const volley = traitValue(entry, 'volley')
   return {
     ...shared(w), key: attackKey(w.g.uid), label: `${shownName(w.g)} attack`, rank: w.rank, attribute: key,
-    selectors: ['attack', 'attack-roll', 'strike-attack-roll', `${side}-strike-attack-roll`, `${side}-attack-roll`, `${group}-group-attack-roll`, `${kind}-attack`, `${kind}-attack-roll`, `${key}-based`, `${slug}-attack`, 'all', 'check'],
+    selectors: ['attack', 'attack-roll', 'strike-attack-roll', `${side}-strike-attack-roll`, `${side}-attack-roll`, `${group}-group-attack-roll`, `${kind}-attack`, `${kind}-attack-roll`, `${key}-based`, `${slug}-attack`, `${w.g.uid}-attack`, 'all', 'check'],
     base: [attribute(key), ...proficiency(w.rank, w.from), w.itemBonus && { label: entry.name, value: w.itemBonus, type: 'item' }],
     moment: [
       volley && moment(`Volley (target within ${volley} feet)`, -2, 'untyped'),
@@ -71,7 +83,7 @@ function damageOf(w, actor, attribute) {
   const half = !melee && hasTrait(entry, 'propulsive') && w.str > 0
   const str = half ? { ...attribute('str'), label: 'Str (half, propulsive)', value: Math.floor(w.str / 2) }
     : (melee && !hasTrait(entry, 'splash')) || isThrown(entry) || hasTrait(entry, 'propulsive') ? attribute('str') : null
-  const selectors = ['damage', 'strike-damage', 'attack-damage', `${side}-strike-damage`, `${side}-damage`, `${kind}-damage`, `${group}-weapon-group-damage`, `${base}-damage`, `${base}-base-type-damage`, `${slug}-damage`, ...(str ? ['str-damage'] : []), ...(w.ownSelector ? [w.ownSelector] : [])]
+  const selectors = ['damage', 'strike-damage', 'attack-damage', `${side}-strike-damage`, `${side}-damage`, `${kind}-damage`, `${group}-weapon-group-damage`, `${base}-damage`, `${base}-base-type-damage`, `${slug}-damage`, `${w.g.uid}-damage`, ...(str ? ['str-damage'] : []), ...(w.ownSelector ? [w.ownSelector] : [])]
   const ruled = damageRules(actor, w, selectors)
   return {
     ...shared(w), key: damageKey(w.g.uid), label: `${shownName(w.g)} damage`, ...(str ? { attribute: 'str' } : {}),

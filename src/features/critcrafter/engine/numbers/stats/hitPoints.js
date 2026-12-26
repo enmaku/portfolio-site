@@ -9,7 +9,7 @@ export default function hitPoints({ build, actor, level }) {
   return {
     key: 'hp', label: 'Max HP', selectors: ['hp'],
     base: [
-      ancestry && { label: ancestry.name, value: ancestry.system.hp, type: 'base' },
+      ancestry && { label: ancestry.name, value: actor.data.system.attributes.ancestryhp ?? ancestry.system.hp, type: 'base' },
       cls && { label: `${cls.name} (${cls.system.hp}${times})`, value: cls.system.hp * level, type: 'base' },
       cls && { label: `Con (${signed(con)}${times})`, value: con * level, type: 'ability' },
     ],

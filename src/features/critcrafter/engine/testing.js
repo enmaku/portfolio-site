@@ -1,6 +1,8 @@
 // For engine tests: a session on the committed rules bundle, answered by name.
 import { loadBundleFromDisk } from '../editor/rules/bundleFromDisk.js'
 import { openSession } from './index.js'
+import { View } from './view.js'
+import { MAX_LEVEL } from './build/levels.js'
 
 let bundle = null
 export async function open(options = {}) {
@@ -38,4 +40,19 @@ export const status = (session, slot) => session.view.slot(slot)?.status
 export const HUMAN_FIGHTER = {
   ancestry: 'Human', heritage: 'Versatile Human', background: 'Farmhand', class: 'Fighter', 'class#fighterSkill': 'Acrobatics',
   'boosts-1': { ancestry: ['str', 'dex'], background: ['con'], backgroundFree: ['str'], class: ['str'], free: ['str', 'dex', 'con', 'wis'] },
+}
+
+/** The character with entries it didn't pick, for what their rules do to the numbers: { view }. `setup` changes the character first. */
+export function having(session, ids, { level = 1, setup = (c) => c } = {}) {
+  const view = new View(setup(session.view.character), session.view.book)
+  const { build } = view
+  ids.forEach((id, i) => {
+    const entry = view.book.get(id)
+    if (!entry) throw new Error(`no entry ${id}`)
+    build.level = level
+    build.add(entry, { home: `test:${i}`, phase: 0 })
+  })
+  build.level = MAX_LEVEL
+  build.changed(1)
+  return { view }
 }
