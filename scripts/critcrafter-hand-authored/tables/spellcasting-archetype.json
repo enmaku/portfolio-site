@@ -12,7 +12,7 @@
     { "benefit": "master", "rank": 3, "slots": { "7": 18, "8": 20 }, "signatureAt": 18 }
   ],
   "archetypes": [
-    { "slug": "witch", "dedication": "feat:witch-dedication", "benefits": { "basic": "feat:basic-witch-spellcasting", "expert": "feat:expert-witch-spellcasting", "master": "feat:master-witch-spellcasting" }, "breadth": "feat:patrons-breadth", "more": [{ "feat": "feat:cantrip-expansion", "cantrips": 2 }], "casting": "prepared", "traditionFrom": "patron", "ability": "int", "cantrips": 1, "book": { "cantrips": 2, "perRank": 2 } },
+    { "slug": "witch", "dedication": "feat:witch-dedication", "benefits": { "basic": "feat:basic-witch-spellcasting", "expert": "feat:expert-witch-spellcasting", "master": "feat:master-witch-spellcasting" }, "breadth": "feat:patrons-breadth", "more": [{ "feat": "feat:cantrip-expansion", "cantrips": 2 }], "casting": "prepared", "traditionFrom": "patron", "taughtBy": "table:spellcasting-witch", "ability": "int", "cantrips": 1, "book": { "cantrips": 2, "perRank": 2 } },
     { "slug": "summoner", "dedication": "feat:summoner-dedication", "benefits": { "basic": "feat:basic-summoner-spellcasting", "expert": "feat:expert-summoner-spellcasting", "master": "feat:master-summoner-spellcasting" }, "casting": "spontaneous", "traditionFrom": "eidolon", "ability": "cha", "cantrips": 2, "startsWith": "basic" },
     {
       "slug": "wizard",

@@ -82,7 +82,7 @@ export const patronTradition = (build, level) => build.at(level).data.system.pro
  * Spells a patron, lesson or feat teaches the familiar, on top of those the levels do (table `taught`: `from` an entry, its
  * `spell` or the one its `choice` holds): { taught: [ids], also } — `also` are open though off the list, all but an `onList` row's.
  */
-function taughtSpells(build, rows, inPlay) {
+export function taughtSpells(build, rows, inPlay) {
   const found = rows.flatMap((row) => inPlay.filter((e) => e.entry.id === row.from)
     .map((e) => ({ id: row.spell ?? e.selected?.[row.choice], onList: row.onList }))).filter((s) => s.id && build.book.get(s.id))
   return { taught: [...new Set(found.map((s) => s.id))], also: found.filter((s) => !s.onList).map((s) => s.id) }

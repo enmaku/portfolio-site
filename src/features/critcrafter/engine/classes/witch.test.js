@@ -199,3 +199,10 @@ test('Basic and Advanced Witchcraft give witch feats and a third familiar abilit
   assert.equal(option(s, slot, "Familiar's Language").status, 'ok')
   assert.equal(option(s, slot, "Witch's Charge").status, 'high') // witch level 3
 })
+
+test('a lesson taken through Basic Witchcraft gives its hex and teaches the familiar; the patron teaches nothing', async () => {
+  const s = await multiclass(4, 'the-resentment', { 'class-4': 'Basic Witchcraft', 'granted:class-4': 'Basic Lesson', 'granted:granted:class-4': 'classFeature:lesson-of-life' })
+  assert.deepEqual(focus(s), ['Life Boost'])
+  assert.equal(s.view.sheet.focus.pool, 1)
+  assert.deepEqual(names(source(s, ARCHETYPE).spellbook), ['Spirit Link'])
+})

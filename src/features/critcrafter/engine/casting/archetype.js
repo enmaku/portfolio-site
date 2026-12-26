@@ -3,7 +3,7 @@
 // worked out from the levels those feats are had at, so everything else reads it like a class's table.
 import { bloodlineOf } from './bloodline.js'
 import { MAX_LEVEL, LEVELS } from '../build/levels.js'
-import { deitySpells, eidolonTradition, patronTradition } from './casters.js'
+import { deitySpells, eidolonTradition, patronTradition, taughtSpells } from './casters.js'
 
 export function archetypeCasters(build, level) {
   const table = build.book.get('table:spellcasting-archetype')
@@ -35,6 +35,9 @@ export function archetypeCasters(build, level) {
     }
     if (archetype.traditionFrom === 'eidolon') caster.tradition = eidolonTradition(build, level)
     if (archetype.traditionFrom === 'patron') caster.tradition = patronTradition(build, level)
+    // A lesson teaches the familiar here too; the dedication's own patron teaches nothing.
+    const taught = archetype.taughtBy && build.book.get(archetype.taughtBy)?.taught
+    if (taught) Object.assign(caster, taughtSpells(build, taught, inPlay.filter((e) => e.parent !== given)))
     if (archetype.bloodline) {
       const own = inPlay.find((e) => e.parent === given && e.entry.system.traits?.otherTags?.includes(archetype.bloodline))
       const { tradition, gifts } = own ? bloodlineOf(build.book, own.entry, own.selected) : { tradition: null, gifts: {} }
