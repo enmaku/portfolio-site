@@ -88,7 +88,9 @@ function listOptions(build, inst, rule, only) {
     const asking = build.options.with(parent)
     asking.known = [...asking.known, 'parent:tag:']
     // An option that is an entry's slug goes by the entry's name, not by Foundry's localisation key.
-    return listed(build, list).filter((o) => test(o.predicate, asking) !== false).map((o) => ({ ...o, label: build.book.get(`classFeature:${o.value}`)?.name || o.label }))
+    // Only what asks about the granter is left out; a predicate about what is already had still lists, for the pick to judge.
+    const barred = (o) => JSON.stringify(o.predicate ?? []).includes('parent:tag:') && test(o.predicate, asking) === false
+    return listed(build, list).filter((o) => !barred(o)).map((o) => ({ ...o, label: build.book.get(`classFeature:${o.value}`)?.name || o.label }))
   }
   if (Array.isArray(c)) return listed(build, c)
   if (c?.ownedItems) return owned(build, inst, c)
