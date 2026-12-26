@@ -1,6 +1,7 @@
 // The DC and attack of each spellcasting source, of each source of focus spells and of each tradition of innate spells,
 // the slots per day and the focus pool. Slots and the pool are stats so that they take a custom modifier.
 import { castersOf, perDay } from '../../casting/casters.js'
+import { itemCasting } from '../../casting/items.js'
 import { focusOf, POOL_MAX } from '../../casting/focus.js'
 import { INNATE_ATTRIBUTE, innateRank, isInnate } from '../../casting/innate.js'
 import { innateOf } from '../facts.js'
@@ -19,7 +20,14 @@ export default function spellcasting({ build, actor, level, attribute, proficien
       { key: `spell-attack:${key}`, label: `${name} spell attack`, rank, attribute: ability, selectors: ['spell-attack', 'spell-attack-roll', ...of('spell-attack'), 'attack-roll', ...shared], base: own },
     ]
   }
-  return [...casters(), ...focus(), ...innate()]
+  return [...casters(), ...charges(), ...focus(), ...innate()]
+
+  /** The charges of each staff and source of the player's own, and the one use a day of each wand. */
+  function charges() {
+    return itemCasting(build, level).sources.flatMap((s) => (s.kind === 'wands'
+      ? s.spells.map((w) => ({ key: `charges:${w.key}`, label: `${w.item} uses`, selectors: [], min: 0, base: [{ label: 'Once a day', value: 1, type: 'base' }] }))
+      : [{ key: `charges:${s.key}`, label: `${s.name} ${s.type === 'uses' ? 'uses' : 'charges'}`, selectors: [], min: 0, base: [{ ...s.base, type: 'base' }] }]))
+  }
 
   function focus() {
     const { spells, sources } = focusOf(actor, build.inPlay(level))
@@ -48,7 +56,6 @@ export default function spellcasting({ build, actor, level, attribute, proficien
 
   function casters() { return castersOf(build, level).flatMap((caster) => {
     const day = perDay(caster, level)
-    const of = (roll) => (caster.tradition ? [`${caster.tradition}-${roll}`] : [])
     // A rank the table doesn't give can still be given by a custom modifier.
     const prefix = `spell-slots:${caster.key}:`
     const ranks = [...new Set([...Object.keys(day.slots), ...build.character.modifiers.filter((m) => m.stat.startsWith(prefix)).map((m) => m.stat.slice(prefix.length))].map(Number))].sort((a, b) => a - b)
@@ -59,7 +66,7 @@ export default function spellcasting({ build, actor, level, attribute, proficien
       ...ranks.map((r) => ({
         key: `${prefix}${r}`, label: `${caster.name} rank ${r} slots`, selectors: [], min: 0,
         base: [
-          day.slots[r] && { label: `${caster.table.name}, level ${level}`, value: day.slots[r], type: 'base' },
+          day.slots[r] && { label: caster.kind === 'custom' ? caster.table.name : `${caster.table.name}, level ${level}`, value: day.slots[r], type: 'base' },
           day.curriculum[r] && { label: `${caster.school.name} curriculum slot`, value: day.curriculum[r], type: 'untyped' },
         ],
       })),
