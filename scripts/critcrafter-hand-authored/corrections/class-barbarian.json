@@ -794,32 +794,6 @@
             "mode": "upgrade",
             "path": "system.skills.athletics.rank",
             "value": 1
-          },
-          {
-            "key": "ChoiceSet",
-            "adjustName": false,
-            "flag": "otherSkill",
-            "prompt": "PF2E.SpecificRule.Prompt.Skill",
-            "choices": {
-              "config": "skills",
-              "predicate": [
-                "skill:{choice|value}:rank:0"
-              ]
-            },
-            "predicate": [
-              {
-                "gte": [
-                  "elsewhere:skill:athletics:rank",
-                  1
-                ]
-              }
-            ]
-          },
-          {
-            "key": "ActiveEffectLike",
-            "mode": "upgrade",
-            "path": "system.skills.{item|flags.system.rulesSelections.otherSkill}.rank",
-            "value": 1
           }
         ]
       }

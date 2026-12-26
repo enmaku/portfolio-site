@@ -56,24 +56,25 @@ const TYPE = { action: 'action', spell: 'spell', condition: 'condition' }
 const typeOf = (entry) => entry.foundry?.type ?? TYPE[entry.category] ?? 'feat'
 const slugOf = (entry) => entry.id.split(':')[1]
 
-function optionsFor(actor, book, entry) {
+function optionsFor(actor, book, entry, state) {
   const die = entry.system.damage?.die
-  return actor.options.with([...book.itemOptions(entry).set, ...favoredOptions(actor, entry), `item:id:${slugOf(entry)}`, ...(entry.givenBy ? [`item:id:${entry.givenBy}`] : []), ...(die ? [`item:damage:die:faces:${die.slice(1)}`] : []), ...(entry.system.damage?.damageType ? [`item:damage:type:${entry.system.damage.damageType}`] : [])],
+  return actor.options.with([...book.itemOptions(entry).set, ...favoredOptions(actor, entry), ...state, `item:id:${slugOf(entry)}`, ...(entry.givenBy ? [`item:id:${entry.givenBy}`] : []), ...(die ? [`item:damage:die:faces:${die.slice(1)}`] : []), ...(entry.system.damage?.damageType ? [`item:damage:type:${entry.system.damage.damageType}`] : [])],
     (t) => (t === 'item:level' || t === 'item:rank' ? entry.system.level?.value ?? 0 : null))
 }
 
-function targets(a, actor, book, entry, injection) {
+function targets(a, actor, book, entry, injection, state) {
   if (a.itemId !== undefined) { const id = a.itemId === '{item|id}' ? slugOf(a.inst.entry) : inject(a.itemId, injection); if (id !== slugOf(entry) && id !== entry.id) return false }
   else if (a.itemType && a.itemType !== typeOf(entry)) return false
-  return test(injectPredicate(a.predicate, injection), optionsFor(actor, book, entry)) === true
+  return test(injectPredicate(a.predicate, injection), optionsFor(actor, book, entry, state)) === true
 }
 
-export function altered(actor, book, entry) {
+/** `state`: roll options of the thing carried besides its entry's ("item:equipped"). */
+export function altered(actor, book, entry, state = []) {
   let copy = null
   const sorted = [...(actor.alterations || [])].sort((a, b) => (a.priority ?? ORDER[a.mode] ?? 50) - (b.priority ?? ORDER[b.mode] ?? 50))
   for (const a of sorted) {
     const injection = { inst: a.inst, actor: actor.data }
-    if (!targets(a, actor, book, copy || entry, injection)) continue
+    if (!targets(a, actor, book, copy || entry, injection, state)) continue
     let value = a.value === undefined ? undefined : inject(a.value, injection)
     if (a.value !== undefined && value === undefined) continue // the choice it follows is still open
     if (typeof value === 'string' && /@|\(/.test(value) && a.property !== 'description') value = evaluate(value, actor.lookup)

@@ -36,7 +36,7 @@ export default {
     actor.modifiers.push({
       selectors,
       slug: rule.slug || slugOf(label), type, value, predicate: injectPredicate(rule.predicate, injection),
-      ...(perWeapon ? { formula } : {}), ...(levelless ? { keepZero: true } : {}), ...(rule.ability ? { ability: rule.ability } : {}),
+      ...(rule.tags ? { tags: rule.tags } : {}), ...(perWeapon ? { formula } : {}), ...(levelless ? { keepZero: true } : {}), ...(rule.ability ? { ability: rule.ability } : {}),
       ...(rule.damageType ? { damageType: inject(rule.damageType, injection) } : {}), ...(['persistent', 'splash'].includes(rule.damageCategory) ? { category: rule.damageCategory } : {}), ...(rule.critical ? { critical: true } : {}),
       label, ...(JSON.stringify(rule).includes('condition:cursebound') || String(rule.value).includes('conditions.cursebound') ? { cursed: true } : {}), note: keyed ? optionLabel(rule.label) : undefined, entry: inst.entry.id,
     })
