@@ -83,6 +83,7 @@ export function altered(actor, book, entry, state = []) {
     if (a.property === 'name') copy.name = optionLabel(value)
     else if (a.property === 'description') copy.added = [...(copy.added || []), ...texts(value).map((v) => ({ text: v.text, from: a.inst.entry.name }))]
     else PROPERTIES[a.property](copy.system, value, a.mode)
+    book.options.delete(copy) // the next alteration asks what this one made of it
     if (!copy.altered.includes(a.inst.entry.name)) copy.altered.push(a.inst.entry.name)
   }
   return copy || entry
