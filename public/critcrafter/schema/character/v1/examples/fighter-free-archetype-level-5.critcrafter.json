@@ -4,7 +4,7 @@
   "schemaVersion": 1,
   "id": "0c3f9a71-3b84-4c0e-b1f5-0e8a7c3d2b44",
   "rules": {
-    "bundle": "4-99954cd93ec9"
+    "bundle": "12-8a0873c7fc76"
   },
   "meta": {
     "name": "Brakka",
@@ -295,7 +295,7 @@
       "name": "critcrafter-engine",
       "version": "0.1.0"
     },
-    "bundle": "4-99954cd93ec9",
+    "bundle": "12-8a0873c7fc76",
     "choicesHash": "sha256:9b0c47b38b614e85ccdcde5490c37919e51786cf937381faf5527e9a9143a31b",
     "sheet": {
       "level": 5,
@@ -337,6 +337,49 @@
         }
       },
       "stats": {
+        "bulk": {
+          "label": "Bulk carried",
+          "value": 0,
+          "breakdown": [
+            {
+              "label": "Items",
+              "amount": 0,
+              "type": "base"
+            }
+          ]
+        },
+        "bulk-encumbered": {
+          "label": "Encumbered over",
+          "value": 9,
+          "breakdown": [
+            {
+              "label": "Base",
+              "amount": 5,
+              "type": "base"
+            },
+            {
+              "label": "Str",
+              "amount": 4,
+              "type": "ability"
+            }
+          ]
+        },
+        "bulk-max": {
+          "label": "Maximum Bulk",
+          "value": 14,
+          "breakdown": [
+            {
+              "label": "Base",
+              "amount": 10,
+              "type": "base"
+            },
+            {
+              "label": "Str",
+              "amount": 4,
+              "type": "ability"
+            }
+          ]
+        },
         "hp": {
           "label": "Max HP",
           "value": 75,
@@ -978,49 +1021,6 @@
           "value": 4,
           "attribute": "str",
           "breakdown": [
-            {
-              "label": "Str",
-              "amount": 4,
-              "type": "ability"
-            }
-          ]
-        },
-        "bulk": {
-          "label": "Bulk carried",
-          "value": 0,
-          "breakdown": [
-            {
-              "label": "Items",
-              "amount": 0,
-              "type": "base"
-            }
-          ]
-        },
-        "bulk-encumbered": {
-          "label": "Encumbered over",
-          "value": 9,
-          "breakdown": [
-            {
-              "label": "Base",
-              "amount": 5,
-              "type": "base"
-            },
-            {
-              "label": "Str",
-              "amount": 4,
-              "type": "ability"
-            }
-          ]
-        },
-        "bulk-max": {
-          "label": "Maximum Bulk",
-          "value": 14,
-          "breakdown": [
-            {
-              "label": "Base",
-              "amount": 10,
-              "type": "base"
-            },
             {
               "label": "Str",
               "amount": 4,

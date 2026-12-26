@@ -1,0 +1,12 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The focus spell table: the engine reads it for the spell a bloodline, mystery, school, study, order, fascination or domain gives, and each source's tradition and attribute.",
+    "ids": ["table:focus-spells-ogl", "table:focus-spells-orc"]
+  },
+  {
+    "as": "prose",
+    "reason": "The Sun domain's advanced domain spell: cast at the table.",
+    "ids": ["spell:vital-luminance"]
+  }
+]

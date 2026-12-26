@@ -17,6 +17,7 @@ import damageDice from './damageDice.js'
 import deity from './deity.js'
 import dexterityModifierCap from './dexterityModifierCap.js'
 import flatModifier from './flatModifier.js'
+import focusSpell from './focusSpell.js'
 import grantItem from './grantItem.js'
 import itemAlteration from './itemAlteration.js'
 import martialProficiency from './martialProficiency.js'
@@ -25,7 +26,7 @@ import rollOption from './rollOption.js'
 import skillIncrease from './skillIncrease.js'
 import strike from './strike.js'
 
-const HANDLERS = { ...NUMERIC, ActiveEffectLike: activeEffectLike, ActorTraits: actorTraits, AdjustModifier: adjustModifier, ChoiceSet: choiceSet, DexterityModifierCap: dexterityModifierCap, FlatModifier: flatModifier, GrantItem: grantItem, MartialProficiency: martialProficiency, RollOption: rollOption, SkillIncrease: skillIncrease,
+const HANDLERS = { ...NUMERIC, ActiveEffectLike: activeEffectLike, ActorTraits: actorTraits, AdjustModifier: adjustModifier, ChoiceSet: choiceSet, DexterityModifierCap: dexterityModifierCap, FlatModifier: flatModifier, FocusSpell: focusSpell, GrantItem: grantItem, MartialProficiency: martialProficiency, RollOption: rollOption, SkillIncrease: skillIncrease,
   AdjustStrike: adjustStrike, AncestryBoostSwap: ancestryBoostSwap, NaturalArmor: naturalArmor, InnateSpell: innateSpell, InnateTradition: innateTradition, CriticalSpecialization: criticalSpecialization, DamageAlteration: damageAlteration, DamageDice: damageDice, Deity: deity, ItemAlteration: itemAlteration, Strike: strike }
 
 export const isModelled = (key) => key in HANDLERS
