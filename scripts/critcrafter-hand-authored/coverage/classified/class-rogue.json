@@ -1,0 +1,102 @@
+[
+  {
+    "as": "modelled",
+    "reason": "Ranks, key attributes, the dedication granted and the critical specialization lines on Strikes are on the sheet and in the plan.",
+    "ids": [
+      "class:rogue",
+      "classFeature:rogue-expertise",
+      "classFeature:master-tricks",
+      "classFeature:weapon-tricks",
+      "classFeature:eldritch-trickster",
+      "feat:evasiveness"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The proficiency rank is applied; what a save result becomes is applied at the table.",
+    "ids": [
+      "classFeature:agile-mind",
+      "classFeature:evasive-reflexes",
+      "classFeature:greater-rogue-reflexes",
+      "classFeature:rogue-resilience"
+    ]
+  },
+  {
+    "as": "prose",
+    "reason": "An action, reaction or free action the player uses at the table; its text is shown.",
+    "ids": [
+      "feat:clever-gambit",
+      "feat:cognitive-loophole",
+      "feat:defensive-roll",
+      "feat:delay-trap",
+      "feat:dispelling-slice",
+      "feat:fantastic-leap",
+      "feat:felling-shot",
+      "feat:head-stomp",
+      "feat:hidden-paragon",
+      "feat:implausible-infiltration",
+      "feat:instant-opening",
+      "feat:mug",
+      "feat:opportune-backstab",
+      "feat:perfect-distraction",
+      "feat:plant-evidence",
+      "feat:predictable",
+      "feat:preparation",
+      "feat:reactive-distraction",
+      "feat:reactive-pursuit",
+      "feat:ricochet-stance-rogue",
+      "feat:sabotage",
+      "feat:sanguine-evasion",
+      "feat:sawtooth-grapple",
+      "feat:scoundrels-surprise",
+      "feat:shove-down",
+      "feat:sidestep",
+      "feat:spring-from-the-shadows",
+      "feat:stay-down",
+      "feat:swift-elusion",
+      "feat:swipe-souvenir",
+      "feat:tactical-entry",
+      "feat:twin-feint",
+      "feat:twist-the-knife",
+      "feat:watch-your-back"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Changes what happens in a moment of play; no number, choice or slot of the sheet.",
+    "ids": [
+      "classFeature:double-debilitation",
+      "classFeature:surprise-attack",
+      "feat:anticipate-ambush",
+      "feat:blank-slate",
+      "feat:bloody-debilitation",
+      "feat:brutal-beating",
+      "feat:cloud-step",
+      "feat:critical-debilitation",
+      "feat:distracting-feint",
+      "feat:dread-striker",
+      "feat:fog-cloak",
+      "feat:heartless-debilitations",
+      "feat:implausible-purchase-rogue",
+      "feat:impossible-striker",
+      "feat:improved-poison-weapon",
+      "feat:leave-an-opening",
+      "feat:light-step",
+      "feat:methodical-debilitations",
+      "feat:mobility",
+      "feat:nimble-roll",
+      "feat:nimble-strike",
+      "feat:overextending-feint",
+      "feat:powerful-sneak",
+      "feat:ricochet-feint",
+      "feat:sly-disarm",
+      "feat:sneak-adept",
+      "feat:tactical-debilitations",
+      "feat:the-harder-they-fall",
+      "feat:tumble-behind-rogue",
+      "feat:twin-distraction",
+      "feat:unbalancing-blow",
+      "feat:vicious-debilitations"
+    ]
+  }
+]

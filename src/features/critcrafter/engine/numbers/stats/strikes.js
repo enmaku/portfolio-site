@@ -80,8 +80,13 @@ function attackOf(w, attribute, proficiency) {
 /** The line a Strike's damage gets when something gives critical specialization with this weapon. */
 function critical(w, actor, book) {
   const text = book.criticalSpecializations.get(w.words.group)
-  const has = text && actor.facts.some((f) => f.kind === 'critical' && applies(actor, f, w.options, w.numbers) === true)
-  return has ? moment(`Critical specialization (${w.words.group}): ${text}`, 0, 'untyped') : null
+  const answers = text ? actor.facts.filter((f) => f.kind === 'critical').map((f) => ({ f, answer: applies(actor, f, w.options, w.numbers) })) : []
+  if (answers.some((a) => a.answer === true)) return moment(`Critical specialization (${w.words.group}): ${text}`, 0, 'untyped')
+  // One that waits for the moment (a rogue's, against an off-guard target) says so.
+  const open = answers.find((a) => a.answer === null)
+  if (!open) return null
+  const when = JSON.stringify(open.f.predicate).includes('"target:condition:off-guard"') ? 'against an off-guard target' : 'in some situations'
+  return moment(`Critical specialization (${w.words.group}, ${when}): ${text}`, 0, 'untyped')
 }
 
 function damageOf(w, actor, attribute, book) {

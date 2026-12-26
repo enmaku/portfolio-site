@@ -1,0 +1,19 @@
+{
+  "id": "table:prerequisites-rogue",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Analyze Weakness",
+  "name": "Prerequisites: rogue",
+  "rows": [
+    {
+      "text": "sneak attack 2d6",
+      "predicate": {
+        "gte": [
+          "sneak-attack-dice",
+          2
+        ]
+      }
+    }
+  ]
+}
