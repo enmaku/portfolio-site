@@ -260,7 +260,7 @@ export async function saveAway(id) {
 export async function retryFailed() {
   if (!cloud || running) return
   if (unsettled(owner)) await refresh()
-  if (lib.saveFailed === 'cloud' && current.value?.where === 'cloud' && !lib.dlg) await save()
+  if (lib.saveFailed === 'cloud' && current.value?.where === 'cloud' && !lib.dlg && !unfinished.value) await save()
   for (const [id, was] of [...away]) if (was.saveFailed === 'cloud' && entryOf(id)?.where === 'cloud') await saveAway(id)
 }
 /** Drop what a tab keeps: it is closing, or its character is being replaced. */

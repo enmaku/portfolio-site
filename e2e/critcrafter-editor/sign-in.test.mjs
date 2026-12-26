@@ -8,7 +8,6 @@ import { launchBrowser, PROJECT, servers } from './harness.mjs'
 
 const EDIT = '/projects/critcrafter/edit'
 const PW = 'correct horse battery'
-const YSOLDE = '00000000-0000-4000-8000-000000000100' // one of the toy characters of library/local.js, until the cloud is real
 
 const admin = (path, init = {}) =>
   fetch(`${AUTH}${path}`, { ...init, headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' } }).then((r) => r.json())
@@ -17,15 +16,15 @@ const account = async (email) => (await admin(`/identitytoolkit.googleapis.com/v
 const makeAccount = (email, verified = true) =>
   admin(`/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts`, { method: 'POST', body: JSON.stringify({ email, password: PW, emailVerified: verified }) })
 
-let APP, AUTH, browser, context, page, live
-before(async () => { ({ APP, AUTH } = await servers()); browser = await launchBrowser() })
+let APP, AUTH, FIRESTORE, browser, context, page, live
+before(async () => { ({ APP, AUTH, FIRESTORE } = await servers()); browser = await launchBrowser() })
 after(() => browser?.close())
 beforeEach(async () => {
   await admin(`/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' })
   // As in production: Firebase doesn't say whether an address has an account.
   await admin(`/emulator/v1/projects/${PROJECT}/config`, { method: 'PATCH', body: JSON.stringify({ emailPrivacyConfig: { enableImprovedEmailPrivacy: true } }) })
+  await fetch(`${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })
   context = await browser.newContext()
-  await context.addInitScript(() => localStorage.setItem('critcrafter-samples', '1'))
   live = []
   context.on('request', (r) => { if (/^https:\/\/(identitytoolkit|securetoken)\.googleapis\.com/.test(r.url())) live.push(r.url()) })
   page = await context.newPage()
@@ -46,6 +45,31 @@ async function fillIn(email, password) {
   if (password) await dialog().getByLabel('Password', { exact: true }).fill(password)
 }
 const submit = (name) => dialog().locator('button[type=submit]', { hasText: name }).click()
+/** Save a new character, and resolve to its address. */
+async function keep(name, where) {
+  await page.getByRole('button', { name: 'New character' }).first().click()
+  await page.getByRole('button', { name: /Armor class/i }).first().waitFor()
+  await page.keyboard.press('Control+s')
+  await dialog().getByLabel('Name').fill(name)
+  await page.getByRole('button', { name: where }).click()
+  await page.waitForURL(/\/edit\/[0-9a-f-]{36}$/)
+  await page.getByRole('dialog').waitFor({ state: 'detached' })
+  return page.url()
+}
+/** A cloud character of an account that has signed out here again: listed, greyed. Resolves to its address. */
+async function leftInTheCloud(name) {
+  await makeAccount('robin@example.com')
+  await openEditor()
+  await signInButton().click()
+  await fillIn('robin@example.com', PW)
+  await submit('Sign in')
+  await avatar().waitFor()
+  const address = await keep(name, /Save to cloud/)
+  await avatar().click()
+  await page.getByText('Sign out').click()
+  await signInButton().waitFor()
+  return address
+}
 /** Click something that opens Google's window, and choose a new account in it. */
 async function throughGoogle(click, email) {
   const [popup] = await Promise.all([page.waitForEvent('popup'), click()])
@@ -61,17 +85,17 @@ async function throughGoogle(click, email) {
 }
 
 test('a cloud character asks for a sign-in, and Google opens it', async () => {
-  await openEditor()
+  await leftInTheCloud('Ysolde Vane')
   await page.getByText('Ysolde Vane').first().click()
   await dialog().getByText('Sign in to open “Ysolde Vane”.').waitFor()
   await throughGoogle(() => dialog().getByRole('button', { name: 'Continue with Google' }).click(), 'robin@example.com')
   await page.waitForURL(/\/edit\/[0-9a-f-]{36}$/)
   await avatar().waitFor()
-  assert.equal((await account('robin@example.com')).providerUserInfo[0].providerId, 'google.com')
+  assert.ok((await account('robin@example.com')).providerUserInfo.some((p) => p.providerId === 'google.com'))
 })
 
 test('cancelling leaves nothing waiting', async () => {
-  await makeAccount('robin@example.com')
+  await leftInTheCloud('Ysolde Vane')
   await openEditor()
   await page.getByText('Ysolde Vane').first().click()
   await dialog().getByRole('button', { name: 'Close' }).click()
@@ -86,14 +110,18 @@ test('cancelling leaves nothing waiting', async () => {
 
 test('email sign-up: confirm the address, then the action goes on', async () => {
   await openEditor()
-  await page.getByText('Ysolde Vane').first().click()
+  await page.getByRole('button', { name: 'New character' }).first().click()
+  await page.getByRole('button', { name: /Armor class/i }).first().waitFor()
+  await page.keyboard.press('Control+s')
+  await dialog().getByLabel('Name').fill('Brakka')
+  await page.getByRole('button', { name: /Save to cloud/ }).click()
   await dialog().getByRole('button', { name: 'Create account' }).click()
   await fillIn('new@example.com', PW)
   await submit('Create account')
   await dialog().getByText('We sent a link to new@example.com.').waitFor()
   await dialog().getByRole('button', { name: "I've confirmed" }).click()
   await toast("isn't confirmed yet")
-  assert.equal(new URL(page.url()).pathname, EDIT)
+  assert.equal(new URL(page.url()).pathname, `${EDIT}/new`)
   const [sent] = await codes('new@example.com', 'VERIFY_EMAIL')
   await fetch(sent.oobLink)
   await dialog().getByRole('button', { name: "I've confirmed" }).click()
@@ -136,22 +164,24 @@ test('the session survives a reload, and signing out leaves browser characters a
   await fillIn('robin@example.com', PW)
   await submit('Sign in')
   await avatar().waitFor()
+  await keep('Pip Thistledown', /Save in this browser/)
   await page.reload()
   await avatar().click()
   await page.getByText('Sign out').click()
   await signInButton().waitFor()
+  await openEditor()
   await page.getByText('Pip Thistledown').first().click()
   await page.waitForURL(/\/edit\/[0-9a-f-]{36}$/)
 })
 
 test('a cloud character reached by its address, signed out, asks for a sign-in and then opens', async () => {
-  await makeAccount('robin@example.com')
-  await openEditor(`${EDIT}/${YSOLDE}`)
+  const address = await leftInTheCloud('Ysolde Vane')
+  await page.goto(address)
   await dialog().getByText('Sign in to open “Ysolde Vane”.').waitFor()
   assert.equal(new URL(page.url()).pathname, EDIT)
   await fillIn('robin@example.com', PW)
   await submit('Sign in')
-  await page.waitForURL(`**${EDIT}/${YSOLDE}`)
+  await page.waitForURL(address)
 })
 
 for (const { name, path, id } of [
