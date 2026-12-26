@@ -3,7 +3,7 @@
 // say (a target, a trait of an attack, a toggle at the table): those bonuses are listed as situational, never added.
 
 /** Under one of these prefixes the engine knows every option a character has: one that isn't set is false, not unknown. */
-export const KNOWN = ['ancestry:', 'heritage:', 'background:', 'class:', 'feat:', 'feature:', 'self:level', 'skill:', 'proficiency:', 'check:statistic:', 'check:type:', 'item:', 'unanswered', 'self:low-light-vision:', 'self:darkvision:', 'agile', 'junction:', 'kinetic-gate:', 'own:', 'evolution:', 'centaur-speaker:', 'born-of-elements:', 'enhancement:']
+export const KNOWN = ['ancestry:', 'heritage:', 'background:', 'class:', 'feat:', 'feature:', 'self:level', 'skill:', 'proficiency:', 'check:statistic:', 'check:type:', 'item:', 'unanswered', 'modifier:tag:', 'self:low-light-vision:', 'self:darkvision:', 'agile', 'junction:', 'kinetic-gate:', 'own:', 'evolution:', 'centaur-speaker:', 'born-of-elements:', 'enhancement:']
 
 /** The roll options in play. `number(term)` answers "self:level" or "skill:athletics:rank", or null. */
 export class Options {

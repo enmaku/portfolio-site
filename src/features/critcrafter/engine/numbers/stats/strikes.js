@@ -2,8 +2,8 @@
 // value is the flat part and whose `damage` holds the dice. Numbers from Player Core, "Attack Rolls", "Damage Rolls" and "Weapon Traits".
 // Runes (gear/runes.js): potency is an item bonus to the attack, striking raises the dice, property runes add their damage.
 // Under automatic bonus progression every Strike, unarmed ones too, has attack potency and devastating attacks (GM Core p. 83).
-import { abpLine } from '../../abp.js'
 import { adjusted } from '../modifiers.js'
+import { abpLine } from '../../abp.js'
 import { itemRank } from '../itemRank.js'
 import { applies } from '../actor.js'
 import { shownName } from '../../gear/inventory.js'

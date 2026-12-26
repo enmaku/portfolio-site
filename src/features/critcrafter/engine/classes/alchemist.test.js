@@ -112,7 +112,7 @@ test('Alchemist Dedication: Crafting, the class DC, bombs, four vials, quick alc
   assert.equal(s.view.sheet.formulas, 8)
   assert.deepEqual(slots(s), {})
   assert.ok(s.view.sheet.entries.some((e) => e.entry.id === 'action:quick-alchemy'))
-  assert.equal(s.view.choice('class-2#extraSkill'), null)
+  assert.equal(s.view.slot('granted:class-2:trained'), null)
   assert.equal(s.view.rankWith('equipment:alchemists-fire-lesser').rank, 1)
 })
 
@@ -121,7 +121,8 @@ test('a character already trained in Crafting gets another skill from the dedica
   choose(s, { 'boosts-1': { ancestry: ['str', 'int'], background: ['str'], backgroundFree: ['con'], class: ['int'], free: ['str', 'dex', 'con', 'int'] } })
   choose(s, { 'skills:class': ['crafting', 'occultism'] })
   s.apply({ type: 'setLevel', level: 2 })
-  choose(s, { 'class-2': 'Alchemist Dedication', 'class-2#extraSkill': 'survival' })
+  choose(s, { 'class-2': 'Alchemist Dedication' })
+  choose(s, { 'granted:class-2:trained': ['survival'] })
   assert.equal(stat(s, 'skill:survival').rank, 1)
 })
 

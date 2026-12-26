@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-guardian",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Battlecry!",
+  "source": "Guardian archetype, Advanced Defender: \"your guardian level is equal to half your character level\"; it can be selected more than once",
+  "name": "Feat slots: guardian",
+  "rows": [
+    {
+      "from": "feat:advanced-defender",
+      "trait": "guardian",
+      "label": "Advanced Defender feat",
+      "maxLevel": "half"
+    }
+  ]
+}

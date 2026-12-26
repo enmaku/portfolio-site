@@ -1,0 +1,9 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The plan adds an exemplar feat slot capped at half the level (tables/feat-slots-exemplar.json).",
+    "ids": [
+      "feat:advanced-glory"
+    ]
+  }
+]

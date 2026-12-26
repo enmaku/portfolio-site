@@ -84,6 +84,13 @@ function repeatBar(build, entry, slot) {
   return missing.length ? { code: 'kinetic-element', text: 'Not your element', why: `${missing.map(capital).join(' and ')} isn't one of your kinetic elements` } : null
 }
 
+/** A feat imbued into an ikon needs one of a kind it can go into (War of Immortals, "Ikon Feats"): the kinds, when none is had. */
+function lacksIkon(build, entry, level) {
+  const kinds = (entry.system.traits?.otherTags || []).map((t) => t.match(/^(\w+)-ikon-feat$/)?.[1]).filter(Boolean)
+  const has = (kind) => build.inPlay(level).some((e) => e.entry.system.traits?.otherTags?.includes(`exemplar-${kind}-ikon`))
+  return kinds.length && !kinds.some(has) ? kinds.join(' or ') : null
+}
+
 const CLOSED = 'Not open to this character'
 /** What stands against an entry in a slot: { status, why, checks }. */
 function judge({ entry, fits, why, predicate }, slot, had, build) {
@@ -94,12 +101,14 @@ function judge({ entry, fits, why, predicate }, slot, had, build) {
   if (suited === null) checks.push({ code: 'skill-unchecked', ok: null, text: needs, why: UNREAD })
   if (!fits) return { status: 'other', why, checks }
   if (slot.kind === 'feat' && levelOf(entry) > (slot.maxLevel ?? slot.level)) return { status: 'high', why: `Level ${levelOf(entry)}, above this slot`, checks }
-  if (entry.category === 'feat' && (had.get(entry.id) || 0) >= limit(entry)) return { status: 'taken', why: 'Already taken', checks }
+  if ((entry.category === 'feat' || entry.system.traits?.otherTags?.includes('exemplar-ikon')) && (had.get(entry.id) || 0) >= limit(entry)) return { status: 'taken', why: 'Already taken', checks }
   const from = entry.category === 'feat' && build.book.takeLevels.get(entry.id)?.[had.get(entry.id) || 0]
   if (from > slot.level) return { status: 'unmet', bar: { code: 'take-level', text: `Level ${from}` }, why: `Taking it this time needs level ${from}`, checks }
   if (overLimit(entry, slot, had, build)) return { status: 'unmet', bar: { code: 'resiliency-limit', text: 'Resiliency limit' }, why: `More Resiliency feats than half of level ${slot.level}`, checks }
   const barred = dedicationBar(build, entry, slot) || repeatBar(build, entry, slot)
   if (barred) return { status: 'unmet', bar: barred, why: barred.why, checks }
+  const ikon = lacksIkon(build, entry, slot.level)
+  if (ikon) return { status: 'unmet', bar: { code: 'ikon', text: `A ${ikon} ikon` }, why: `You have no ${ikon} ikon`, checks }
   if (predicate && test(predicate, build.options) === false) return { status: 'unmet', why: CLOSED, checks }
   const against = checks.filter((c) => c.ok === false)
   if (against.length) return { status: 'unmet', why: against.map((c) => `${c.text}: ${c.why}`).join('; '), checks }

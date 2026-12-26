@@ -4,13 +4,11 @@ feat:advanced-arcana
 feat:advanced-blood-potency
 feat:advanced-breakthrough
 feat:advanced-death-dealing
-feat:advanced-defender
 feat:advanced-devotion
 feat:advanced-dogma
 feat:advanced-element-control
 feat:advanced-field-training
 feat:advanced-flair
-feat:advanced-glory
 feat:advanced-hunters-trick
 feat:advanced-kata
 feat:advanced-martial-magic

@@ -8,6 +8,7 @@ import { optionLabel, words, SKILLS, skillName, isLore } from '../../text/labels
 import { choiceId, refOf } from '../../character.js'
 import { PHASE } from '../../build/levels.js'
 import { shownName } from '../../gear/inventory.js'
+import { isThrown } from '../../gear/items.js'
 
 const camel = (s) => { const w = s.split(/[^A-Za-z0-9]+/).filter(Boolean); return w.map((x, i) => (i ? x[0].toUpperCase() + x.slice(1) : x[0].toLowerCase() + x.slice(1))).join('') }
 const flagLists = new WeakMap()
@@ -31,10 +32,15 @@ const mentions = (value, flag) => typeof value === 'string' && value.includes(`r
 // Choices Foundry names instead of listing: { list(build), custom } by name.
 const named = (ids) => ids.map((value) => ({ value, label: words(value) }))
 
+/** What a choice over carried items asks besides the entry's own options. */
+function ownedOptions({ system: s }) {
+  const bulk = s.bulk?.value
+  return [...(s.damage?.damageType ? [`item:damage:type:${s.damage.damageType}`] : []), ...(isThrown({ system: s }) ? ['item:thrown'] : []), ...(bulk === 0 ? ['item:bulk:negligible'] : bulk === 0.1 ? ['item:bulk:light'] : [])]
+}
 /** The things the character carries that a choice asks for, by uid. */
 function owned(build, inst, { types = [], predicate }) {
   const filter = injectPredicate(predicate, injection(build, inst))
-  return build.gear.filter((g) => types.includes(g.entry.foundry.type) && test(filter, build.options.with(build.book.itemOptions(g.entry).set)) !== false)
+  return build.gear.filter((g) => types.includes(g.entry.foundry.type) && test(filter, build.options.with([...build.book.itemOptions(g.entry).set, ...ownedOptions(g.entry)])) !== false)
     .map((g) => ({ value: g.uid, label: shownName(g) }))
 }
 /** Options written as a list: an option whose value is an entry goes by the entry's name. */
@@ -77,7 +83,14 @@ function listOptions(build, inst, rule, only) {
     // Kinetic elements and implements are those of the choice's own level: one gained later isn't one of them yet.
     const v = getPath(build.at(/^flags\.system\.(kineticist|thaumaturge)\./.test(c) ? inst.level : build.level).data, c)
     const list = Array.isArray(v) ? v : v && typeof v === 'object' ? Object.values(v) : null
-    return list && listed(build, list)
+    if (!list) return null
+    const parent = (inst.entry.system.traits?.otherTags || []).map((t) => `parent:tag:${t}`)
+    const asking = build.options.with(parent)
+    asking.known = [...asking.known, 'parent:tag:']
+    // An option that is an entry's slug goes by the entry's name, not by Foundry's localisation key.
+    // Only what asks about this entry itself is settled here: a "not already had" predicate would drop the option chosen.
+    const ofParent = (o) => JSON.stringify(o.predicate || '').includes('parent:tag:')
+    return listed(build, list).filter((o) => !ofParent(o) || test(o.predicate, asking) !== false).map((o) => ({ ...o, label: build.book.get(`classFeature:${o.value}`)?.name || o.label }))
   }
   if (Array.isArray(c)) return listed(build, c)
   if (c?.ownedItems) return owned(build, inst, c)
@@ -128,11 +141,9 @@ export default {
     const { entry, home } = inst
     const flag = flagOf(rule, entry)
     const ctx = injection(build, inst)
-    // "elsewhere:skill:society:rank" is the rank without this entry: whether it was trained already.
-    const elsewhere = (term) => (term.startsWith('elsewhere:skill:') ? build.rankElsewhere(inst, term.split(':')[2]) : null)
     // "own:junction:skill" is an answer this entry has had already, not one of another copy's.
     const own = Object.entries(inst.selected).map(([k, v]) => `own:${k}:${v}`)
-    if (test(injectPredicate(rule.predicate, ctx), build.options.with(own, elsewhere)) !== true) return
+    if (test(injectPredicate(rule.predicate, ctx), build.options.with(own, build.elsewhere(inst))) !== true) return
     if (rule.rollOption) build.options.close(`${rule.rollOption}:`)
     const isGrant = (entry.system.rules || []).some((r) => r.key === 'GrantItem' && mentions(r.uuid, flag))
     let value
@@ -191,6 +202,7 @@ function label(entry, flag, rule) {
 }
 function shortLabel(entry, flag, rule) {
   const same = flag === camel(entry.id.split(':')[1])
+  if (rule.choices?.ownedItems && flag.endsWith('Item')) return `${entry.name}: your item`
   if (['class', 'classFeature'].includes(entry.category)) return same ? entry.name : words(flag)
   const what = rule.choices?.config === 'skills' || flag === 'skill' ? 'skill' : same ? 'choice' : words(flag).toLowerCase()
   return `${entry.name}: ${what}`
