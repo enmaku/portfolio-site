@@ -1,5 +1,5 @@
 // Ctrl/Cmd+S saves (a read-only character offers a copy), Ctrl/Cmd+Z and Shift+Z undo and redo, Escape closes the detail panel,
-The list of shortcuts is a11y/shortcuts.js.
+// The list of shortcuts is a11y/shortcuts.js.
 import { onBeforeUnmount, onMounted } from 'vue'
 import { state, undo, redo } from '../store/index.js'
 import { shortcutOf } from '../a11y/shortcuts.js'

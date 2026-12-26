@@ -7,7 +7,7 @@ import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vu
 import { useQuasar } from 'quasar'
 import { sp } from '../spells/spells.js'
 import { state, view, openPreset, openSaved, writeSaved, documentSaved, renameCharacter, keepOpen, reopenKept } from '../store/index.js'
-import { lib, nav, current, locked, markChanged, openChar, goHome, entryOf, isDraft, shelve, hold, unshelve, forget, closeNow, read, openedToy, refresh, STORAGE_TEXT } from '../library/library.js'
+import { lib, nav, current, locked, markChanged, openChar, goHome, entryOf, isDraft, shelve, hold, unshelve, closeNow, read, openedToy, refresh, STORAGE_TEXT } from '../library/library.js'
 import { acct } from '../account/account.js'
 import { LIBRARY_PATH, editPath, viewPath } from '../library/paths.js'
 import { imp, applyReport } from '../importing/imp.js'
