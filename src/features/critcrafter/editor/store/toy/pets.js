@@ -8,7 +8,6 @@ import { levelLines } from './levelLines.js'
 import { conditioned } from '../../../engine/index.js'
 
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
-const sg = (n) => (n >= 0 ? `+${n}` : `${n}`)
 /** What a pet's number is known by, for the conditions on it: 'ac', 'hp', 'perception', 'attack', a save or a skill with its attribute. */
 function tg(kind, abil) {
   if (kind === 'ac') return ['ac', 'dex-based', 'all']
