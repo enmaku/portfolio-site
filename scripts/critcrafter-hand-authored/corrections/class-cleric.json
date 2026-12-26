@@ -1,0 +1,72 @@
+[
+  {
+    "id": "classFeature:first-doctrine-warpriest",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Warpriest, First Doctrine: Deadly Simplicity only for a simple or unarmed favored weapon",
+    "reason": "Foundry grants Deadly Simplicity whatever the favored weapon is.",
+    "changes": [
+      {
+        "path": "/system/rules/3/predicate",
+        "to": [
+          {
+            "or": [
+              "deity:favored-category:simple",
+              "deity:favored-category:unarmed"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:expanded-domain-initiate",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Divine Mysteries",
+    "source": "Expanded Domain Initiate: a domain from the deity's alternate domains, and its initial domain spell",
+    "reason": "Foundry gives the feat no choice and no spell.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "expandedDomain",
+          "choices": "system.details.deities.alternateDomains",
+          "prompt": "PF2E.SpecificRule.Prompt.DeitysDomain"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FocusSpell",
+          "as": "cleric",
+          "from": "domain",
+          "domain": "{item|flags.system.rulesSelections.expandedDomain}",
+          "step": "initial"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:avatars-audience",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Avatar's Audience: Interplanar Teleport once a day as a divine innate spell",
+    "reason": "Foundry only names the spell in the text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:interplanar-teleport",
+          "tradition": "divine",
+          "uses": 1,
+          "per": "day"
+        }
+      }
+    ]
+  }
+]

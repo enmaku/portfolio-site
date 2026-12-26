@@ -1,0 +1,3 @@
+[
+ { "as": "modelled", "reason": "Read by the engine: the cleric's slots and divine font, and Advanced Dogma's feat slot.", "ids": ["table:spellcasting-cleric", "table:feat-slots-cleric"] }
+]

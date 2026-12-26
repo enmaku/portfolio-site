@@ -166,7 +166,7 @@ export default {
         value = inst.selections[flag]
         if (value !== undefined && Array.isArray(rule.choices)) value = fitting(options(), value, (o) => test(o.predicate, build.options) === true)
         build.addSlot({ id: choiceId(home, flag), level, inst, flag, rollOption: rule.rollOption, kind: 'choice', phase: inst.phase, grantedBy: home, from: entry.name, options, custom: rule.allowCustom ? CONFIG[rule.choices.config]?.custom || 'text' : null,
-          ranks: rule.choices?.config === 'skills' || rule.choices === 'skills', trains: rule.choices?.config === 'skills' && atoms(rule.choices.predicate || []).includes('skill:{choice|value}:rank:0'), label: label(entry, flag, rule) })
+          distinct: rule.distinct, ranks: rule.choices?.config === 'skills' || rule.choices === 'skills', trains: rule.choices?.config === 'skills' && atoms(rule.choices.predicate || []).includes('skill:{choice|value}:rank:0'), label: label(entry, flag, rule) })
       }
     }
     if (value === undefined || value === null) return

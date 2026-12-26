@@ -18,7 +18,8 @@ export default {
     const d = inst.entry.system.deity
     if (!d) return
     const sys = actor.data.system
-    sys.details.deities = { domains: [...d.domains.primary] }
+    // The domain feats choose from these: `initialDomains` fills as their initial domain spells are had.
+    sys.details.deities = { domains: [...d.domains.primary], alternateDomains: [...d.domains.alternate], initialDomains: [] }
     actor.favoredWeapons = d.weapons
     const skill = d.skill.length > 1 ? inst.selected.skill : d.skill[0]
     if (skill && inst.featured?.(actor.level)) actor.raise(`system.skills.${skill}.rank`, 1, inst, true)

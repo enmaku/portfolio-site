@@ -2,6 +2,9 @@
 //   { key, kind, type, name, tradition, ability, table: { name, cite, slots, curriculum }, ranks, slots, modifiers, used,
 //     cantripSlots, cantrips, issues,
 //     spellbook, prepared, curriculum,          prepared
+//     fromList, granted, font                   prepared from the whole list: `spellbook` is then the spells at hand (the
+//                                               deity's `granted`, the font's, those added and those prepared), and a font's
+//                                               ids are the `curriculum` its restricted slots take
 //     repertoire, repSize, signature, signing } spontaneous
 // `slots` is what there is per rank (the table, the curriculum slot and the custom modifier together), `table.slots` the table's
 // share and `modifiers` the custom one. Spells are refs { id, name }. `curriculum` is the ids of the school's spells.
@@ -40,16 +43,29 @@ export function castingOf(view) {
       Object.assign(source, repertoire(view, caster, record, day, mine))
       return { ...source, issues: repertoireIssues(build.book, source) }
     }
+    const { font, fromList } = caster
     Object.assign(source, {
       also: caster.also || [], cantrips: record?.cantrips || [], prepared: record?.prepared || {},
-      curriculum: Object.values(caster.curriculum || {}).flat(),
+      curriculum: font ? font.ids : Object.values(caster.curriculum || {}).flat(),
       spellbook: withAdapted(spellbookOf(character, caster.key, level), mine),
+      ...(font && { font: font.name }),
     })
+    if (fromList) Object.assign(source, atHand(build.book, caster, source, ranks))
     return { ...source, issues: issuesOf(build.book, source) }
   })
 }
 
 const withAdapted = (book, adapted) => [...book, ...adapted.filter((a) => !book.some((r) => r.id === a.id))]
+
+/** What a caster without a spellbook has at hand to prepare. */
+function atHand(book, caster, source, ranks) {
+  const top = Math.max(0, ...ranks)
+  const ref = (id) => ({ id, name: book.get(id).name })
+  const granted = (caster.granted || []).filter((s) => s.rank <= top && book.get(s.id))
+  const always = [...(caster.font?.ids || []), ...granted.map((s) => s.id)].map(ref)
+  const prepared = Object.values(source.prepared).flat()
+  return { fromList: true, granted, spellbook: withAdapted(withAdapted(always, source.spellbook), prepared) }
+}
 
 function repertoire({ build, character, level }, caster, record, day, adapted) {
   const own = repertoireOf(build.book, character, caster, level)
@@ -114,14 +130,14 @@ function repertoireIssues(book, c) {
 function issuesOf(book, c) {
   const out = []
   const known = new Set(c.spellbook.map((r) => r.id))
-  const off = (entry) => { if (entry && !traditionsOf(entry).includes(c.tradition) && !c.curriculum.includes(entry.id) && !c.adapted.includes(entry.id)) out.push(`${entry.name} is not on the ${c.tradition} list`) }
+  const off = (entry) => { if (entry && !traditionsOf(entry).includes(c.tradition) && !c.curriculum.includes(entry.id) && !c.also.includes(entry.id) && !c.adapted.includes(entry.id)) out.push(`${entry.name} is not on the ${c.tradition} list`) }
   const over = c.custom ? 0 : c.cantrips.length - c.cantripSlots
   if (over < 0) out.push(`${plural(-over, 'cantrip')} not prepared`)
   if (over > 0) out.push(`${plural(over, 'cantrip')} over the limit`)
   for (const ref of c.cantrips) {
     off(book.get(ref.id))
     // A school grants a curriculum cantrip each day; the book text adds none to the spellbook for it.
-    if (!known.has(ref.id) && !c.curriculum.includes(ref.id)) out.push(`${ref.name} is not in the spellbook`)
+    if (!c.fromList && !known.has(ref.id) && !c.curriculum.includes(ref.id)) out.push(`${ref.name} is not in the spellbook`)
   }
   for (const rank of c.ranks) {
     const list = c.prepared[rank] || []
@@ -129,10 +145,15 @@ function issuesOf(book, c) {
     if (list.length < max) out.push(`Rank ${rank}: ${plural(max - list.length, 'slot')} unprepared`)
     if (list.length > max) out.push(`Rank ${rank}: ${list.length} prepared, only ${plural(max, 'slot')}`)
     const spare = c.table.curriculum[rank] || 0
-    if (spare && list.length > max - spare && !list.some((r) => c.curriculum.includes(r.id))) out.push(`Rank ${rank}: one slot takes only a curriculum spell`)
+    if (c.font) {
+      const others = list.filter((r) => !c.curriculum.includes(r.id)).length
+      if (spare && others > Math.max(0, max - spare)) out.push(`Rank ${rank}: ${spare} of the slots take only ${c.curriculum.map((id) => book.get(id).name).join(' or ')} (${c.font})`)
+    } else if (spare && list.length > max - spare && !list.some((r) => c.curriculum.includes(r.id))) out.push(`Rank ${rank}: one slot takes only a curriculum spell`)
     for (const ref of list) {
       const entry = book.get(ref.id)
       off(entry)
+      const gift = c.granted?.find((s) => s.id === ref.id)
+      if (entry && gift && rank < gift.rank && !traditionsOf(entry).includes(c.tradition)) out.push(`${ref.name} is yours from rank ${gift.rank}`)
       if (entry && spellRank(entry) > rank) out.push(`${ref.name} is rank ${spellRank(entry)}, above the rank ${rank} slot`)
       if (!known.has(ref.id)) out.push(`${ref.name} is not in the spellbook`)
     }

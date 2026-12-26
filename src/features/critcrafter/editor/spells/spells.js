@@ -122,10 +122,12 @@ export function syncCasters(view) {
     table: { label: c.table.name, cite: c.table.cite, hand: true },
     // `slots` as the table has them, the curriculum's among them; `adj` the custom modifiers.
     slots: Object.fromEntries(Object.entries(c.table.slots).map(([r, n]) => [r, n + (c.table.curriculum[r] || 0)])), adj: { ...c.modifiers }, curriculum: { ...c.table.curriculum },
-    cantripSlots: c.cantripSlots, cantrips: names(c.cantrips), issues: c.issues, used: { ...c.used },
+    ...(c.font && { font: c.font }), cantripSlots: c.cantripSlots, cantrips: names(c.cantrips), issues: c.issues, used: { ...c.used },
     // `school`: the spells open to a source though off its list (a curriculum, an archetype's bloodline spells).
     ...(c.type === 'spontaneous' ? { ...known(c), school: c.also } : {
-      book: names(c.spellbook), prep: Object.fromEntries(Object.entries(c.prepared).map(([r, list]) => [r, names(list)])), school: c.curriculum,
+      book: names(c.spellbook), prep: Object.fromEntries(Object.entries(c.prepared).map(([r, list]) => [r, names(list)])), school: [...c.curriculum, ...c.also],
+      // Without a spellbook (a cleric): `fixed` are the spells at hand that the deity and the font give.
+      ...(c.fromList && { fromList: true, fixed: [...c.granted.map((s) => s.id), ...(c.font ? c.curriculum : [])].map((id) => c.spellbook.find((r) => r.id === id)?.name) }),
     }),
   }))
   const items = view.itemSources.map((s) => chargedRow(s, view.gear))
@@ -213,7 +215,7 @@ export const eligible = (c, list, rank, name) => {
   const curriculum = c.school?.includes(s.id)
   if (c.tradition && !s.t.includes(c.tradition) && !curriculum) why.push(`Not on the ${c.tradition} list`)
   if (list === 'cantrips' && s.r !== 0) why.push('Not a cantrip')
-  if (list === 'cantrips' && c.engine && c.type === 'prepared' && !c.book.includes(name) && !curriculum) why.push('Not in your spellbook')
+  if (list === 'cantrips' && c.engine && c.type === 'prepared' && !c.fromList && !c.book.includes(name) && !curriculum) why.push('Not in your spellbook')
   if (list !== 'cantrips' && list !== 'book' && s.r === 0) why.push('A cantrip')
   if (rank != null && s.r > rank) why.push(`Rank ${s.r}, above rank ${rank}`)
   if (rank == null && list !== 'cantrips' && s.r > topRank(c)) why.push(`Rank ${s.r}, above your highest slot rank (${topRank(c)})`)

@@ -31,7 +31,7 @@ const rows = computed(() => fromBook.value ? bookRows.value : catalog().filter((
 const cur = computed(() => rows.value.find((r) => r.n === staged.value) || catalog().find((r) => r.n === staged.value))
 // A repertoire holds a spell once at each rank.
 const known = computed(() => !!cur.value && isKnown(c.value, pick.value.list === 'cantrips' ? 0 : askRank.value ? learnRank.value : pick.value.rank, cur.value.n))
-const title = computed(() => ({ cantrips: 'Cantrip', book: 'Add to spellbook', prep: `Prepare in a rank ${pick.value.rank} slot`, rep: pick.value.rank == null ? 'Add to repertoire' : `Repertoire, rank ${pick.value.rank}`, item: 'Add a spell', heighten: `Heighten into a rank ${pick.value.rank} slot`, again: `Prepare again in a rank ${pick.value.rank} slot` })[pick.value.list])
+const title = computed(() => ({ cantrips: 'Cantrip', book: c.value.fromList ? 'Add a spell to prepare from' : 'Add to spellbook', prep: `Prepare in a rank ${pick.value.rank} slot`, rep: pick.value.rank == null ? 'Add to repertoire' : `Repertoire, rank ${pick.value.rank}`, item: 'Add a spell', heighten: `Heighten into a rank ${pick.value.rank} slot`, again: `Prepare again in a rank ${pick.value.rank} slot` })[pick.value.list])
 function accept() { if (staged.value && pick.value.draft) { pick.value.draft.onPick(staged.value, pick.value.idx); sp.pickFor = null; return } if (staged.value) setSpell(askRank.value ? { ...pick.value, rank: learnRank.value } : pick.value, staged.value); sp.pickFor = null }
 </script>
 <template>

@@ -15,6 +15,8 @@ export default {
     const spell = rule.uuid ? inject(rule.uuid, injection) : null
     const domain = rule.domain ? inject(rule.domain, injection) : null
     if (rule.uuid ? !spell : rule.domain && !domain) return // the choice's own step asks for it
+    const had = rule.step === 'initial' && domain ? ctx.actor?.data.system.details.deities?.initialDomains : null
+    if (had && !had.includes(domain)) had.push(domain)
     addFact(ctx, { kind: 'focus', as: rule.as, spell: spell && (spell.includes(':') ? spell : `spell:${spell}`), line: rule.from || null, step: rule.step || null, domain })
   },
 }

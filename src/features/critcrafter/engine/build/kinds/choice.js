@@ -25,6 +25,8 @@ export default {
     const used = slot.inst.selected[slot.flag]
     const o = find(slot, used === undefined || typeof used === 'object' ? value : used)
     if (!o) return slot.custom ? [] : [{ code: 'not-an-option', ok: false, text: String(value), why: 'no longer one of the options' }]
+    const twice = slot.distinct && build.inPlay(slot.level).some((e) => e !== slot.inst && e.entry === slot.inst.entry && e.level <= slot.inst.level && e.selected[slot.flag] === used)
+    if (twice) return [{ code: 'taken-twice', ok: false, text: o.label, why: `each ${slot.from} takes a different one` }]
     return o.predicate && test(o.predicate, optionsAt(build, slot)) === false ? [{ code: 'not-open', ok: false, text: o.label, why: 'not open to this character' }] : []
   },
   choice({ build, slot }) {

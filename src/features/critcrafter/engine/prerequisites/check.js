@@ -102,7 +102,7 @@ function missing(option, { build, slot }) {
   const late = later(build, option, slot)
   if (late) return late
   const [kind, slug] = option.split(':')
-  if (kind === 'self' || kind === 'sense' || kind === 'speed' || kind === 'language' || kind === 'divine-font') return `not so at level ${slot.level}`
+  if (kind === 'self' || kind === 'sense' || kind === 'speed' || kind === 'language' || kind === 'divine-font' || kind === 'deity') return `not so at level ${slot.level}`
   if (kind === 'heritage') { const now = build.entries.find((e) => e.entry.category === 'heritage'); return now ? `your heritage is ${now.entry.name}` : 'no heritage chosen yet' }
   if (kind === 'class') { const now = build.entries.find((e) => e.entry.category === 'class'); return now ? `your class is ${now.entry.name}` : 'no class chosen yet' }
   if (kind === 'chosen') return 'not chosen'

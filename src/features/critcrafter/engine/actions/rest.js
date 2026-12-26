@@ -11,6 +11,9 @@ import { restConditions, drainedLoss } from '../conditions/index.js'
 import { poolOf, withPool } from '../table.js'
 import { omit } from '../omit.js'
 
+/** "Whenever you Refocus, completely refill your focus pool." */
+const REFILLS_POOL = new Set(['feat:domain-focus'])
+
 /**
  * Refocus gives one focus point back (Player Core, "Refocus"), all of them with Warden's Focus and its like. A night, or longer, gives every slot, focus point and use of an
  * innate spell back, except those counted by the week, which an extended rest gives back.
@@ -18,7 +21,8 @@ import { omit } from '../omit.js'
 function restedCasting(casting, kind, view) {
   if (kind === 'refocus') {
     const used = casting.focus?.used
-    return used ? { ...casting, focus: { used: view.sheet.refocusAll ? 0 : used - 1 } } : casting
+    const all = view.sheet.refocusAll || view.sheet.entries.some((e) => REFILLS_POOL.has(e.entry.id))
+    return used ? { ...casting, focus: { used: all ? 0 : used - 1 } } : casting
   }
   const weekly = kind === 'extended' ? [] : view.sheet.innate.filter((r) => r.per === 'week').map((r) => r.key)
   return Object.fromEntries(Object.entries(casting).map(([key, source]) => {

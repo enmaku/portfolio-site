@@ -63,7 +63,6 @@ feat:endemic-herbs
 feat:enterprising-ritualist
 feat:expert-animist-spellcasting
 feat:expert-bard-spellcasting
-feat:expert-cleric-spellcasting
 feat:expert-druid-spellcasting
 feat:expert-eldritch-archer-spellcasting
 feat:expert-magus-spellcasting
@@ -104,7 +103,6 @@ feat:makeshift-strike
 feat:many-guises-vigilante
 feat:master-animist-spellcasting
 feat:master-bard-spellcasting
-feat:master-cleric-spellcasting
 feat:master-druid-spellcasting
 feat:master-eldritch-archer-spellcasting
 feat:master-magus-spellcasting
