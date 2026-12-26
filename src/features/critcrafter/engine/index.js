@@ -6,6 +6,7 @@ import { readDocument } from './document/read.js'
 
 export { DocumentError, isFresh, copyOf, summaryOf } from './document/index.js'
 export { STAT_KEY, isStatKey, parseStatKey, petStat } from './statKeys.js'
+export { LEVELS } from './build/levels.js'
 export { skillName, skillId, ATTRIBUTES, ATTRIBUTE_LABEL } from './text/labels.js'
 
 /**

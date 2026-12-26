@@ -109,8 +109,8 @@
             "lore": "lore:Academia"
           }
         },
-        "grantedBy": "heritage",
-        "category": "general"
+        "category": "general",
+        "grantedBy": "heritage"
       },
       {
         "id": "heritage",
@@ -251,6 +251,18 @@
         }
       },
       {
+        "id": "class:fighter-weapon-mastery",
+        "level": 5,
+        "kind": "granted",
+        "value": {
+          "id": "classFeature:fighter-weapon-mastery",
+          "name": "Fighter Weapon Mastery",
+          "selections": {
+            "fighterWeaponMastery": "sword"
+          }
+        }
+      },
+      {
         "id": "skill-increase-5",
         "level": 5,
         "kind": "skill",
@@ -287,7 +299,7 @@
       "version": "0.1.0"
     },
     "bundle": "1-18722a6310e0",
-    "choicesHash": "sha256:39241ab1b5ac847f0182aaafd49648261f972a9411a2ad09a0da9c434cec7fa5",
+    "choicesHash": "sha256:a86aea087b8d67fa76ad318c7c31d522d5a6f0bf2cc926792405e02df074fd19",
     "sheet": {
       "level": 5,
       "ancestry": "Human",

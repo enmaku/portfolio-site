@@ -39,7 +39,7 @@ class Rulebook {
       const own = [`item:${slug}`, `item:slug:${slug}`, `item:type:${{ classFeature: 'feature', ancestryFeature: 'feature' }[entry.category] || entry.category}`,
         ...(s.traits?.value || []).map((t) => `item:trait:${t}`), ...(s.traits?.otherTags || []).map((t) => `item:tag:${t}`),
         `item:category:${typeof s.category === 'string' ? s.category : entry.category.toLowerCase()}`, `item:rarity:${s.traits?.rarity || 'common'}`,
-        ...(s.ancestry?.slug ? [`item:ancestry:${s.ancestry.slug}`] : [])]
+        ...(entry.category === 'equipment' ? gearOptions(entry) : []), ...(s.ancestry?.slug ? [`item:ancestry:${s.ancestry.slug}`] : [])]
       const level = s.level?.value ?? s.level ?? 0
       this.options.set(entry, new Options(own, (t) => (t === 'item:level' || t === 'item:rank' ? level : null)))
     }
@@ -66,11 +66,23 @@ class Rulebook {
     }
     return this.languageList
   }
+  /** The weapon groups, as the published weapons name them. */
+  get weaponGroups() {
+    this.groupList ??= [...new Set(this.list('equipment').filter((e) => e.foundry.type === 'weapon' && e.system.group).map((e) => e.system.group))].sort()
+    return this.groupList
+  }
   /** Lores the published backgrounds teach, as suggestions: any other can be typed. */
   get lores() {
     this.loreList ??= [...new Set(this.list('background').flatMap((b) => b.system.trainedSkills?.lore || []).map(loreId))].sort()
     return this.loreList
   }
+}
+
+/** What a proficiency's definition asks about a weapon or armor. */
+function gearOptions({ foundry, system: s }) {
+  const own = [`item:type:${foundry.type}`, `item:group:${s.group}`, `item:base:${s.baseItem}`]
+  if (foundry.type === 'weapon') own.push(s.range ? 'item:ranged' : 'item:melee', `item:usage:hands:${/two-hands/.test(s.usage?.value) ? 2 : 1}`)
+  return own
 }
 
 export const languageName = (slug) => words(slug).replace(/\b[a-z]/g, (c) => c.toUpperCase())

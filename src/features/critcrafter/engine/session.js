@@ -70,7 +70,9 @@ export class Session {
   get history() { return this.#past.map((x) => x.label) }
   get future() { return this.#future.map((x) => x.label).reverse() }
 
+  // While a walk is open these three do nothing and return false: its actions aren't in the history yet. Finish it first.
   undo() {
+    if (this.#walk) return false
     const last = this.#past.pop()
     if (!last) return false
     this.#future.push({ label: last.label, character: this.#present })
@@ -78,6 +80,7 @@ export class Session {
     return true
   }
   redo() {
+    if (this.#walk) return false
     const next = this.#future.pop()
     if (!next) return false
     this.#past.push({ label: next.label, character: this.#present })
@@ -85,12 +88,17 @@ export class Session {
     return true
   }
   /** Go back to how it was before history entry `index` was done; the rest can be redone. */
-  revertTo(index) { while (this.#past.length > Math.max(0, index)) this.undo() }
+  revertTo(index) {
+    if (this.#walk) return false
+    while (this.#past.length > Math.max(0, index)) this.undo()
+    return true
+  }
 
   /**
    * Several actions as one history entry (the step dialog's walk through a level).
    * @returns {{ step(): void, cancel(): void, finish(): { changed: boolean, label: string } }} `step` starts the next step; `cancel` drops the
-   *   current step only; `finish` closes the walk, as the one action or as "3 choices".
+   *   current step only; `finish` closes the walk, as the one action or as "3 choices". Any action applied meanwhile belongs to the
+   *   current step. After `finish` all three do nothing.
    */
   walk() {
     if (this.#walk) throw new Error('A walk is already open')
@@ -98,8 +106,11 @@ export class Session {
     const walk = this.#walk = { labels: [] }
     let entered = { character: start, labels: 0 }
     return {
-      step: () => { entered = { character: this.#present, labels: walk.labels.length } },
-      cancel: () => { this.#present = entered.character; walk.labels.length = entered.labels },
+      step: () => { if (this.#walk === walk) entered = { character: this.#present, labels: walk.labels.length } },
+      cancel: () => {
+        if (this.#walk !== walk) return
+        this.#present = entered.character; walk.labels.length = entered.labels
+      },
       finish: () => {
         if (this.#walk !== walk) return { changed: false, label: '' }
         this.#walk = null
