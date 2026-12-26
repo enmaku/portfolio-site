@@ -5,7 +5,7 @@
  * `firebase emulators:exec` owns the emulators and runs this file again, with --inner, once they are up.
  */
 import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -34,15 +34,17 @@ const exit = (child) =>
   })
 
 async function outer(files) {
-  const [auth, hub, logging] = await freePorts(3)
+  const [auth, firestore, websocket, hub, logging] = await freePorts(5)
   const dir = mkdtempSync(join(tmpdir(), 'critcrafter-e2e-'))
   const config = join(dir, 'firebase.json')
-  writeFileSync(config, JSON.stringify({ emulators: { auth: { port: auth }, hub: { port: hub }, logging: { port: logging }, ui: { enabled: false } } }))
+  // The repo's own rules, so the suite runs against what is deployed.
+  copyFileSync(join(ROOT, 'firestore.rules'), join(dir, 'firestore.rules'))
+  writeFileSync(config, JSON.stringify({ firestore: { rules: 'firestore.rules' }, emulators: { auth: { port: auth }, firestore: { port: firestore, websocketPort: websocket }, hub: { port: hub }, logging: { port: logging }, ui: { enabled: false } } }))
   const inner = [process.execPath, SELF, '--inner', ...files].map((a) => JSON.stringify(a)).join(' ')
   // Ctrl-C reaches the children too; wait for them to stop instead of leaving them behind.
   process.on('SIGINT', () => {})
   try {
-    return await exit(spawn('firebase', ['emulators:exec', '--config', config, '--project', PROJECT, '--only', 'auth', inner], { cwd: dir, stdio: 'inherit' }))
+    return await exit(spawn('firebase', ['emulators:exec', '--config', config, '--project', PROJECT, '--only', 'auth,firestore', inner], { cwd: dir, stdio: 'inherit' }))
   } catch (e) {
     if (e.code !== 'ENOENT') throw e
     console.error('The Firebase emulators need the Firebase CLI: npm install -g firebase-tools (and a Java runtime).')
@@ -53,7 +55,7 @@ async function outer(files) {
 }
 
 /** The dev server's environment: the demo project, and none of this checkout's own settings. */
-function appEnv(auth) {
+function appEnv(auth, firestore) {
   const names = readdirSync(ROOT)
     .filter((f) => f.startsWith('.env') && existsSync(join(ROOT, f)))
     .flatMap((f) => [...readFileSync(join(ROOT, f), 'utf8').matchAll(/^\s*(?:export\s+)?(VITE_\w+)\s*=/gm)].map((m) => m[1]))
@@ -63,6 +65,7 @@ function appEnv(auth) {
     // Blank, not absent: a variable the shell sets wins over .env.
     ...Object.fromEntries([...names, ...inherited].map((name) => [name, ''])),
     VITE_FIREBASE_AUTH_EMULATOR_HOST: auth,
+    VITE_FIREBASE_FIRESTORE_EMULATOR_HOST: firestore,
     VITE_FIREBASE_API_KEY: 'demo-key',
     VITE_FIREBASE_AUTH_DOMAIN: `${PROJECT}.firebaseapp.com`,
     VITE_FIREBASE_DATABASE_URL: `https://${PROJECT}-default-rtdb.firebaseio.com`,
@@ -73,11 +76,11 @@ function appEnv(auth) {
 }
 
 /** Start our own dev server and resolve with the address it says it took, which is never one that was in use. */
-async function startApp(auth) {
+async function startApp(auth, firestore) {
   const [port] = await freePorts(1)
   const child = spawn(join(ROOT, 'node_modules/.bin/quasar'), ['dev', '--port', String(port)], {
     cwd: ROOT,
-    env: appEnv(auth),
+    env: appEnv(auth, firestore),
     detached: true, // its own process group, so stop() takes its workers too
     stdio: ['ignore', 'pipe', 'pipe'],
   })
@@ -100,11 +103,12 @@ async function startApp(auth) {
 
 async function inner(files) {
   const auth = process.env.FIREBASE_AUTH_EMULATOR_HOST
-  const app = await startApp(auth)
+  const firestore = process.env.FIRESTORE_EMULATOR_HOST
+  const app = await startApp(auth, firestore)
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { app.stop(); process.exit(1) })
   try {
-    const env = { ...process.env, E2E_APP_URL: await app.url, E2E_AUTH_EMULATOR_HOST: auth }
-    console.log(`App ${env.E2E_APP_URL}, Auth emulator ${auth}`)
+    const env = { ...process.env, E2E_APP_URL: await app.url, E2E_AUTH_EMULATOR_HOST: auth, E2E_FIRESTORE_EMULATOR_HOST: firestore }
+    console.log(`App ${env.E2E_APP_URL}, Auth emulator ${auth}, Firestore emulator ${firestore}`)
     // One file at a time: they share the emulators.
     const tests = files.length ? files : [join(HERE, '*.test.mjs')]
     return await exit(spawn(process.execPath, ['--test', '--test-concurrency=1', ...tests], { env, stdio: 'inherit' }))

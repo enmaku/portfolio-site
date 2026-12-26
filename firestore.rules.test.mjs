@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { after, before, beforeEach, test } from 'node:test'
 import {
@@ -5,7 +6,8 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { collection, doc, getDoc, getDocs, query, setDoc, where } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, where, writeBatch } from 'firebase/firestore'
+import { cloudStore } from './src/features/critcrafter/editor/storage/cloudStore.js'
 
 const PROJECT_ID = 'demo-portfolio-firestore-rules'
 
@@ -303,4 +305,118 @@ test('movie vote debug log header is create-only and logs are not listable', asy
   await assertFails(setDoc(headerRef, { suffix: 'ZZZ' }))
   await assertFails(setDoc(doc(db, 'movieVoteDebugLogs/ABC123-bad'), { junk: true }))
   await assertFails(getDocs(collection(db, 'movieVoteDebugLogs')))
+})
+
+// CritCrafter cloud characters (#752), through the editor's own cloud store wherever a real client would do the same.
+const OWNERS = 'critcrafterOwners'
+const signedIn = (uid, claims = {}) =>
+  testEnv.authenticatedContext(uid, { email_verified: true, firebase: { sign_in_provider: 'password' }, ...claims }).firestore()
+const character = (id, name = 'Brakka') => ({
+  document: { id, meta: { name, updatedAt: '2026-12-26T00:00:00.000Z' }, choices: { level: 1, slots: [] } },
+  meta: { folder: 'Vaults', autosave: true },
+  table: { play: { hp: { damage: 4, temp: 0 } }, toy: { state: '{}' } },
+})
+/** The writes of one new character, as a client that isn't the editor might send them. */
+function handWritten(db, uid, id, count, { json = '{}', counter = true } = {}) {
+  const batch = writeBatch(db)
+  batch.set(doc(db, `${OWNERS}/${uid}/characters/${id}`), { json })
+  if (counter) batch.set(doc(db, `${OWNERS}/${uid}`), { count, last: id })
+  return batch.commit()
+}
+const seedCount = (uid, count) =>
+  testEnv.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), `${OWNERS}/${uid}`), { count, last: 'seed' }))
+
+test('critcrafter: an owner saves, lists, reopens, refiles and deletes a character, and the counter follows', async () => {
+  const db = signedIn('ann')
+  const store = cloudStore(db, 'ann')
+  const saved = await store.save(character('c1'), { expected: null })
+  assert.deepEqual([saved.summary.name, saved.meta.folder], ['Brakka', 'Vaults'])
+  await store.setTable('c1', { play: { hp: { damage: 6, temp: 0 } } })
+  await store.setMeta('c1', { folder: 'Crypts' })
+  const again = cloudStore(signedIn('ann'), 'ann')
+  assert.deepEqual((await again.list()).map((e) => [e.id, e.meta.folder, e.revision]), [['c1', 'Crypts', saved.revision]])
+  const found = await again.load('c1')
+  assert.deepEqual(found.document, character('c1').document)
+  assert.deepEqual(found.table, { play: { hp: { damage: 6, temp: 0 } }, toy: { state: '{}' } })
+  await again.save(character('c1', 'Brakka II'), { expected: saved.revision })
+  await assert.rejects(store.save(character('c1'), { expected: saved.revision }), { code: 'conflict' })
+  assert.equal((await getDoc(doc(db, `${OWNERS}/ann`))).data().count, 1)
+  await again.remove('c1')
+  await again.remove('c1')
+  await again.setTable('c1', { play: {} })
+  assert.deepEqual([await again.load('c1'), await again.list()], [null, []])
+  assert.equal((await getDoc(doc(db, `${OWNERS}/ann`))).data().count, 0)
+})
+
+test('critcrafter: nobody but the owner, confirmed and not anonymous, gets at anything', async () => {
+  await cloudStore(signedIn('ann'), 'ann').save(character('c1'))
+  const others = {
+    stranger: signedIn('bob'),
+    'signed out': unauthenticatedFirestore(),
+    unconfirmed: signedIn('ann', { email_verified: false }),
+    anonymous: signedIn('ann', { firebase: { sign_in_provider: 'anonymous' } }),
+  }
+  for (const [who, db] of Object.entries(others)) {
+    for (const path of ['', '/characters/c1', '/characterMeta/c1', '/tables/c1']) {
+      await assertFails(getDoc(doc(db, `${OWNERS}/ann${path}`)), `${who} reads ${path}`)
+    }
+    await assertFails(getDocs(collection(db, `${OWNERS}/ann/characterMeta`)), `${who} lists`)
+    await assertFails(handWritten(db, 'ann', 'c2', 2), `${who} creates`)
+    await assertFails(setDoc(doc(db, `${OWNERS}/ann/characters/c1`), { json: '{}' }), `${who} overwrites`)
+    await assertFails(setDoc(doc(db, `${OWNERS}/ann/characterMeta/c1`), { folder: 'x' }, { merge: true }), `${who} refiles`)
+    await assertFails(setDoc(doc(db, `${OWNERS}/ann/tables/c1`), { play: '{}' }, { merge: true }), `${who} plays`)
+    await assertFails(deleteDoc(doc(db, `${OWNERS}/ann/characters/c1`)), `${who} deletes`)
+  }
+})
+
+test('critcrafter: a character is capped at 256 KB, counted in bytes', async () => {
+  const db = signedIn('ann')
+  await assertSucceeds(handWritten(db, 'ann', 'c1', 1, { json: 'x'.repeat(262144) }))
+  await assertFails(handWritten(db, 'ann', 'c2', 2, { json: 'x'.repeat(262145) }))
+  await assertFails(handWritten(db, 'ann', 'c2', 2, { json: 'é'.repeat(131073) }))
+  await assertFails(setDoc(doc(db, `${OWNERS}/ann/characters/c1`), { json: 'x'.repeat(262145) }))
+  await assertFails(setDoc(doc(db, `${OWNERS}/ann/characters/c1`), { json: '{}', more: 'x' }))
+  await assertFails(setDoc(doc(db, `${OWNERS}/ann/tables/c1`), { play: 'x'.repeat(262145) }))
+  const big = character('c3')
+  big.document.details = 'x'.repeat(262144)
+  await assert.rejects(cloudStore(db, 'ann').save(big), { code: 'too-large' })
+})
+
+test('critcrafter: an account holds 100 characters, and the counter cannot be dodged', async () => {
+  const db = signedIn('ann')
+  await assertFails(handWritten(db, 'ann', 'c1', 1, { counter: false }))
+  await assertSucceeds(handWritten(db, 'ann', 'c1', 1))
+  await assertFails(handWritten(db, 'ann', 'c2', 2, { counter: false }))
+  await assertFails(handWritten(db, 'ann', 'c2', 1))
+  // Two characters for one step of the counter.
+  const two = writeBatch(db)
+  two.set(doc(db, `${OWNERS}/ann/characters/c2`), { json: '{}' })
+  two.set(doc(db, `${OWNERS}/ann/characters/c3`), { json: '{}' })
+  two.set(doc(db, `${OWNERS}/ann`), { count: 2, last: 'c2' })
+  await assertFails(two.commit())
+  await assertFails(setDoc(doc(db, `${OWNERS}/ann`), { count: 0, last: 'c1' }))
+  await assertFails(deleteDoc(doc(db, `${OWNERS}/ann`)))
+  await assertFails(deleteDoc(doc(db, `${OWNERS}/ann/characters/c1`)))
+  // Nothing is kept beside a character that isn't there.
+  await assertFails(setDoc(doc(db, `${OWNERS}/ann/tables/none`), { play: '{}' }))
+  await assertFails(setDoc(doc(db, `${OWNERS}/ann/characterMeta/none`), { folder: 'x' }))
+
+  await seedCount('ann', 99)
+  await assertSucceeds(handWritten(db, 'ann', 'c100', 100))
+  await assertFails(handWritten(db, 'ann', 'c101', 101))
+  const store = cloudStore(db, 'ann')
+  await assert.rejects(store.save(character('c101'), { expected: null }), { code: 'limit' })
+  // At the limit, what is there can still be saved, and deleting makes room.
+  await store.save(character('c1'))
+  await store.remove('c100')
+  await store.save(character('c101'), { expected: null })
+})
+
+test('critcrafter: several characters saved and deleted at once are all counted', async () => {
+  const db = signedIn('ann')
+  const store = cloudStore(db, 'ann')
+  const ids = ['a', 'b', 'c', 'd', 'e', 'f']
+  await Promise.all(ids.map((id) => store.save(character(id))))
+  await Promise.all(ids.slice(1).map((id) => store.remove(id)))
+  assert.equal((await getDoc(doc(db, `${OWNERS}/ann`))).data().count, 1)
 })

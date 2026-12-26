@@ -1,0 +1,20 @@
+[
+  {
+    "id": "classFeature:eldritch-trickster",
+    "license": "OGL",
+    "remaster": false,
+    "title": "Pathfinder Advanced Player's Guide",
+    "source": "Advanced Player's Guide, Eldritch Trickster: \"You can choose the spellcasting ability score for the multiclass archetype you chose as your key ability score.\"",
+    "reason": "Foundry offers Intelligence, Wisdom and Charisma whatever the archetype. table:key-attributes-eldritch-trickster gives the one that fits.",
+    "changes": [
+      {
+        "path": "/system/subfeatures/keyOptions",
+        "from": [
+          "int",
+          "cha",
+          "wis"
+        ]
+      }
+    ]
+  }
+]

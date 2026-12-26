@@ -1,6 +1,7 @@
 // Bringing an entry into play: its roll options, the choices inside it and what it grants, in the order of its rule elements.
 import { optionOf } from '../rulebook.js'
 import { WALK } from '../rules/elements/index.js'
+import { overlapSlot } from './overlap.js'
 import { languageSlot } from './sources/languages.js'
 
 /**
@@ -10,6 +11,7 @@ import { languageSlot } from './sources/languages.js'
  *   choices are kept under; `preset` answers some of them (a background that names Assurance's skill).
  */
 export function addEntry(build, entry, { home, selections, preset, parent = null, phase }) {
+  overlapSlot(build, entry, home, phase)
   const inst = { entry, home, parent, level: build.level, phase, preset, selections: selections || {}, selected: {}, labels: {} }
   build.entries.push(inst)
   build.gain(optionOf(entry), inst)

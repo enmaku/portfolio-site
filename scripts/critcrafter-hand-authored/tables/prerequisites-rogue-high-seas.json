@@ -1,0 +1,19 @@
+{
+  "id": "table:prerequisites-rogue-high-seas",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens High Seas",
+  "source": "Sawtooth Grapple",
+  "name": "Prerequisites: rogue (High Seas)",
+  "rows": [
+    {
+      "text": "trained in sawtooth sabers",
+      "predicate": {
+        "gte": [
+          "weapon:base:sawtooth-saber:rank",
+          1
+        ]
+      }
+    }
+  ]
+}

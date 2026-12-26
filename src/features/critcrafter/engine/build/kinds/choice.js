@@ -56,7 +56,10 @@ function optionsAt(build, slot) {
   const have = build.options.with([], skillsAt(build, slot))
   const own = mine === undefined ? null : rolled(build, slot.rollOption, mine)
   const again = build.entries.some((e) => e !== inst && e.entry === inst.entry && e.selected[flag] === mine)
-  return own && !again ? have.without(own) : have
+  // Nor what a rule element of the entry sets from the answer (a gate junction can be taken once), unless an earlier entry set it too.
+  const said = build.gained.filter((g) => g.inst === inst && mine !== undefined && g.option.endsWith(`:${mine}`)
+    && !build.gained.some((x) => x.inst !== inst && x.option === g.option && x.inst.level <= inst.level)).map((g) => g.option)
+  return said.reduce((o, option) => o.without(option), own && !again ? have.without(own) : have)
 }
 /** Ranks at the slot's own level, without what the entry itself does. */
 function skillsAt(build, slot) {

@@ -1,0 +1,18 @@
+{
+  "id": "table:take-levels-kineticist",
+  "license": "OGL",
+  "remaster": true,
+  "title": "Pathfinder Rage of Elements",
+  "source": "Improved Elemental Blast, Special: a second time at 14th level, and a third time at 18th",
+  "name": "Repeat levels: kineticist",
+  "rows": [
+    {
+      "from": "feat:improved-elemental-blast",
+      "levels": [
+        8,
+        14,
+        18
+      ]
+    }
+  ]
+}

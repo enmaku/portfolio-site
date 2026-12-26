@@ -10,6 +10,6 @@ export default {
     const ctx = injection(build, inst)
     // "feature:{…muse}": the answer is an entry's id here, where Foundry has its slug.
     const option = inject(rule.option, ctx)?.replace(/^(\w+):(\w+:[\w-]+)$/, (all, kind, id) => (build.book.get(id) ? `${kind}:${id.split(':')[1]}` : all))
-    if (option && test(injectPredicate(rule.predicate, ctx), build.options) === true) build.gain(option, inst)
+    if (option && test(injectPredicate(rule.predicate, ctx), build.options.with([], build.elsewhere(inst))) === true) build.gain(option, inst)
   },
 }

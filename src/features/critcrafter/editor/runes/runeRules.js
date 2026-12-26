@@ -3,12 +3,13 @@ import { RUNES } from './runeData.js'
 import { itemInfo } from '../gear/catalog.js'
 import { view } from '../store/session.js'
 import { itemValue, usageProblem } from '../../engine/index.js'
+import { isHandwraps } from '../../engine/gear/runes.js'
 
 export const kindOf = (it) => {
   if (!it) return null
   if (it.kind === 'runestone') return 'stone'
   const c = itemInfo(it.id) || {}
-  return c.weapon ? 'weapon' : c.armor ? 'armor' : c.shield ? 'shield' : null
+  return c.weapon || isHandwraps(c.entry) ? 'weapon' : c.armor ? 'armor' : c.shield ? 'shield' : null
 }
 export const takesRunes = (it) => ['weapon', 'armor', 'shield'].includes(kindOf(it)) && !it.unsupported
 export const baseName = (p) => p.replace(/ \((\w+)\)$/, '')
@@ -19,6 +20,9 @@ export const fundName = (k, slot, v) => (v ? RUNES[k]?.[slot]?.[v]?.name : '')
 export const FUND = { weapon: [['pot', 'Potency'], ['str', 'Striking']], armor: [['pot', 'Potency'], ['str', 'Resilient']], shield: [['reinf', 'Reinforcing']] }
 
 const onItem = (it) => view.value?.runesOn(it.uid)
+
+/** Runed armor that isn't invested: its runes do nothing. */
+export const isInert = (it) => !!onItem(it)?.inert
 
 /** Property-rune slots. */
 export const slotCount = (it) => onItem(it)?.slots || 0

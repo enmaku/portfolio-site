@@ -4,10 +4,8 @@ import { computed } from 'vue'
 import { state, ABILS, petName } from './state.js'
 import { view } from './session.js'
 import { rowBuilder, line, situational } from './rows.js'
-import { withAbp } from './toy/gearLines.js'
 import { strikes } from './strikes.js'
 import { petRows } from './toy/pets.js'
-import { abpAt } from '../gear/gearData.js'
 
 const sg = (n) => (n >= 0 ? `+${n}` : `${n}`)
 export const fmt = sg
@@ -15,28 +13,37 @@ const BASIC_ACTIONS = ['Stride', 'Strike', 'Step', 'Interact', 'Seek', 'Raise a 
 const ACTIONS = { action: (e) => String(e.system.actions?.value || 1), reaction: () => 'R', free: () => 'F' }
 const capital = (s) => s[0].toUpperCase() + s.slice(1)
 
-const EMPTY = { weaknesses: [], immunities: [], senses: [], conditional: [], mods: Object.fromEntries(ABILS.map((a) => [a, 0])), rows: [], byKey: {}, skills: [], lores: [], weapons: [], basic: BASIC_ACTIONS, featList: [], L: 1, pets: [], resist: [], languages: [], size: '', className: '' }
+/** Versatile vials, what can be made a day, and how many formulas the class and feats have given: [{ label, value }]. */
+function supplies({ resources, crafting, formulas }) {
+  const vials = resources['versatile-vials']
+  return [
+    vials && { label: vials.level ? `Versatile vials (item level ${vials.level})` : 'Versatile vials', value: vials.max },
+    ...crafting.filter((c) => c.maxSlots).map((c) => ({ label: `${c.label} items a day`, value: c.maxSlots })),
+    formulas && { label: 'Formulas from class and feats', value: formulas },
+  ].filter(Boolean)
+}
+
+const EMPTY = { weaknesses: [], immunities: [], senses: [], conditional: [], mods: Object.fromEntries(ABILS.map((a) => [a, 0])), rows: [], byKey: {}, skills: [], lores: [], weapons: [], basic: BASIC_ACTIONS, featList: [], L: 1, pets: [], resist: [], supplies: [], languages: [], size: '', className: '' }
 
 export const engine = computed(() => {
   if (!view.value) return EMPTY
   const { sheet } = view.value
   const L = sheet.level
   const mods = Object.fromEntries(ABILS.map((a) => [a, sheet.attributes[a.toLowerCase()].modifier]))
-  const abp = state.abp ? abpAt(L) : null
   const { rows, byKey, add } = rowBuilder(L)
 
   for (const s of Object.values(sheet.stats)) {
     // Attack and damage go together: a weapon's below, a pet's with its card.
     if (/^strike|:strike-damage:/.test(s.key)) continue
     const pet = s.key.match(/^pet:([^:]+):/)?.[1]
-    add(s.key, pet ? `${petName(pet)} ${s.label}` : s.label, pet ? s.lines.map(line) : withAbp(s.key, s.lines.map(line), abp), {
+    add(s.key, pet ? `${petName(pet)} ${s.label}` : s.label, s.lines.map(line), {
       ...(pet ? { editable: true } : {}),
       situational: s.situational.map(situational),
       ...(s.rank === undefined ? {} : { rank: s.rank * 2 }), abil: s.attribute ? capital(s.attribute) : null, from: s.from || null,
       ...(s.condDelta === undefined ? {} : { condDelta: s.condDelta }),
     }, null, pet || 'self')
   }
-  const weapons = strikes({ add, byKey, sheet, abp })
+  const weapons = strikes({ add, byKey, sheet })
   const pets = petRows({ add, byKey, mods, L })
 
   const skills = rows.filter((r) => r.key.startsWith('skill:'))
@@ -48,6 +55,7 @@ export const engine = computed(() => {
     languages: sheet.languages.map((l) => l.name),
     size: { tiny: 'Tiny', sm: 'Small', med: 'Medium', lg: 'Large', huge: 'Huge', grg: 'Gargantuan' }[sheet.size] || '', className: state.slots.find((s) => s.id === 'class')?.value || '',
     resist: sheet.defences.resistances.map((x) => ({ type: x.label.toLowerCase(), v: x.value, from: x.from })),
+    supplies: supplies(sheet),
     weaknesses: sheet.defences.weaknesses, immunities: sheet.defences.immunities,
     senses: sheet.senses.map((s) => `${s.label}${s.range ? ` ${s.range} ft` : ''}`), conditional: sheet.situational.map((s) => `${s.label} (${s.from})`),
   }
