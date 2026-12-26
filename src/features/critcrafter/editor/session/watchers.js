@@ -5,6 +5,7 @@ import { startBookSync } from '../store/toy/learned.js'
 import { startDormWatch } from '../runes/dorm.js'
 import { startCycleClock } from '../conditions/cycleClock.js'
 import { startAccount, startSaveRetry } from '../account/account.js'
+import { startLibrary } from '../library/library.js'
 import { startFocusReturn } from '../a11y/focusReturn.js'
 import { startReadOnly } from '../viewerLink/view.js'
 
@@ -16,6 +17,6 @@ function startEditorLook() {
 
 /** Start them all, before the first character loads. Returns the function that stops them. */
 export function startWatchers() {
-  const stops = [startGearSync(), startBookSync(), startDormWatch(), startCycleClock(), startSaveRetry(), startAccount(), startReadOnly(), startFocusReturn(), startEditorLook()]
+  const stops = [startLibrary(), startGearSync(), startBookSync(), startDormWatch(), startCycleClock(), startSaveRetry(), startAccount(), startReadOnly(), startFocusReturn(), startEditorLook()]
   return () => { for (const stop of stops) stop() }
 }

@@ -59,3 +59,14 @@ test('only stackable items have a quantity', async () => {
   s.apply({ type: 'addItem', item: 'equipment:club', qty: 3 })
   assert.deepEqual(s.view.gear.filter((g) => g.name === 'Club').map((g) => g.qty), [1, 1, 1])
 })
+
+test('where things are, what is invested, the coins and the Bulk house rules survive saving and reopening', async () => {
+  const s = await gear()
+  move(s, 'knife', 'pack')
+  s.apply({ type: 'invest', uid: 'cloak', on: true })
+  s.apply({ type: 'setMoney', money: { pp: 0, gp: 12, sp: 0, cp: 0 } })
+  s.apply({ type: 'setVariant', key: 'noBulkTracking', on: true })
+  const again = await open({ document: s.write({ id: 'c1', name: 'Pip', now: '2026-12-25T00:00:00Z' }) })
+  assert.deepEqual([where(again, 'knife'), where(again, 'cloak')], [['pack', 0, false, false], [null, 0, true, true]])
+  assert.deepEqual([again.view.character.inventory.money.gp, again.view.character.variants], [12, { noBulkTracking: true }])
+})

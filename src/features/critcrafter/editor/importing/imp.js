@@ -72,12 +72,12 @@ export function finish(src, { replace = null, pets = false } = {}) {
 }
 
 // The Finish import button: the same as the save button, which works too once nothing is left.
-export function finishImport() { const old = lib.openId !== 'new'; save(); if (old && !lib.dirty) nav.notify(`Replaced “${current.value.name}”`) }
+export async function finishImport() { const old = lib.openId !== 'new'; if (await save() && old) nav.notify(`Replaced “${current.value.name}”`) }
 // A CritCrafter file: a new character asks where to save; one that replaced yours already has a place, so with Autosave on it just saves there.
 export function finishSave() {
   if (!lib.dirty) return
   if (lib.openId === 'new') lib.dlg = { kind: 'firstSave', imported: true }
-  else if (current.value?.autosave) { save(); nav.notify(`Replaced “${current.value.name}”`) }
+  else if (current.value?.autosave) save().then((ok) => { if (ok) nav.notify(`Replaced “${current.value.name}”`) })
 }
 
 /* ---------- the report ---------- */
@@ -182,7 +182,7 @@ export function doRestore() {
     const { rows, where } = imp.restore; const n = restoreCount.value; const made = []
     for (const r of rows) {
       if (r.state === 'new' && r.on) { const [cl, anc] = r.sub.split(' · '); const m = cl.match(/(.*) (\d+)$/); made.push(addEntry({ name: r.name, cls: m[1], level: +m[2], ancestry: anc, heritage: anc, preset: 'import' })) }
-      if (r.state === 'clash') { const c = byName(r.name); if (r.pick === 'theirs') c.edited = r.theirs; if (r.pick === 'both') made.push(addEntry({ ...c, name: freeName(c.name), edited: r.theirs, where: 'browser', shareKey: null })) }
+      if (r.state === 'clash') { const c = byName(r.name); if (r.pick === 'theirs') c.edited = r.theirs; if (r.pick === 'both') made.push(addEntry({ ...c, preset: 'import', name: freeName(c.name), edited: r.theirs, where: 'browser', shareKey: null })) }
     }
     if (where === 'cloud') for (const c of made) move(c.id, 'cloud', { quiet: true })
     imp.restore = null

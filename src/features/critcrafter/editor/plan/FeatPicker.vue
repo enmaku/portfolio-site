@@ -111,7 +111,7 @@ const statusIcon = (c) => (c.ok === true ? 'check_circle' : c.ok === false ? 'wa
             <div class="cc-label text-warning">Problems with the current pick</div>
             <div v-for="(p, i) in problems" :key="'m' + i" class="q-mb-sm"><b>{{ p.text }}</b> <span class="text-grey-5">· {{ p.why }}</span>
               <div v-if="p.fixes?.length" class="q-mt-xs row q-gutter-xs"><q-btn v-for="f in p.fixes" :key="f.label" dense outline no-caps size="sm" :color="f.danger ? 'negative' : 'primary'" :icon="f.danger ? 'delete' : 'build'" :label="f.label" @click="emit('fix', f)" /></div></div>
-            <q-btn v-if="['unmet', 'unchecked'].includes(sl.status)" outline no-caps color="warning" label="Keep it (acknowledge)" @click="ackSlot(sl); emit('changed')" />
+            <q-btn v-if="['unmet', 'unchecked'].includes(sl.status) && !sl.unresolved" outline no-caps color="warning" label="Keep it (acknowledge)" @click="ackSlot(sl); emit('changed')" />
           </template>
         </div></q-scroll-area>
       </div>
