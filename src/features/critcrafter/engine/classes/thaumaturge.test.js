@@ -183,3 +183,11 @@ test('a reaction implement is asked for by Esoteric Reflexes', async () => {
   assert.equal(option(await thaumaturge('Lantern', 14), 'class-14', 'Esoteric Reflexes').status, 'unmet')
   assert.equal(option(await thaumaturge('Bell', 14), 'class-14', 'Esoteric Reflexes').status, 'ok')
 })
+
+test("a shield implement's adept benefit adds its AC bonus to saves against magic while raised", async () => {
+  const s = await thaumaturge('Shield', 7, { [ADEPT]: 'Adept Benefit (Shield)' })
+  give(s, { shield: 'equipment:steel-shield' })
+  s.apply({ type: 'equip', uid: 'shield', hands: 1 })
+  s.apply({ type: 'raise', uid: 'shield', on: true })
+  assert.equal(line(s, 'save:reflex', /Shield adept/), 2)
+})

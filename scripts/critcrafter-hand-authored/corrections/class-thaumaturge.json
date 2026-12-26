@@ -1372,5 +1372,65 @@
     ]
    }
   ]
+ },
+ {
+  "id": "classFeature:adept-benefit-shield",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Battlecry!",
+  "source": "Pathfinder Dark Archive (Remastered), Shield, Adept Benefit: \"you gain a status bonus to your saves against spells and other magic effects equal to your circumstance bonus to AC from your shield\"",
+  "reason": "Foundry asks for a magical item, which a save never is here, so the bonus never showed.",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "add",
+      "path": "flags.system.thaumaturge.paragonChoices",
+      "priority": 20,
+      "value": {
+       "label": "PF2E.SpecificRule.Thaumaturge.Implement.Shield.Label",
+       "value": "classFeature:paragon-benefit-shield"
+      }
+     },
+     {
+      "key": "FlatModifier",
+      "predicate": [
+       "item:magical",
+       "shield-implement:equipped",
+       "self:shield:raised"
+      ],
+      "selector": "saving-throw",
+      "type": "status",
+      "value": "@actor.system.attributes.shield.ac"
+     }
+    ],
+    "to": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "add",
+      "path": "flags.system.thaumaturge.paragonChoices",
+      "priority": 20,
+      "value": {
+       "label": "PF2E.SpecificRule.Thaumaturge.Implement.Shield.Label",
+       "value": "classFeature:paragon-benefit-shield"
+      }
+     },
+     {
+      "key": "FlatModifier",
+      "predicate": [
+       "save-against:magic",
+       "shield-implement:equipped",
+       "self:shield:raised"
+      ],
+      "selector": "saving-throw",
+      "type": "status",
+      "value": "@actor.system.attributes.shield.ac",
+      "label": "Shield adept (against spells and magic)"
+     }
+    ]
+   }
+  ]
  }
 ]
