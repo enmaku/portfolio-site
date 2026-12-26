@@ -1,0 +1,991 @@
+{
+  "$schema": "https://focusdisorder.com/critcrafter/schema/character/v1.json",
+  "format": "critcrafter-character",
+  "schemaVersion": 1,
+  "id": "0c3f9a71-3b84-4c0e-b1f5-0e8a7c3d2b44",
+  "rules": {
+    "bundle": "1-18722a6310e0"
+  },
+  "meta": {
+    "name": "Brakka",
+    "createdAt": "2026-12-25T18:00:00.000Z",
+    "updatedAt": "2026-12-25T18:00:00.000Z",
+    "generator": {
+      "app": "CritCrafter",
+      "version": "0.1.0"
+    }
+  },
+  "details": {},
+  "choices": {
+    "level": 5,
+    "variants": {
+      "freeArchetype": true
+    },
+    "slots": [
+      {
+        "id": "ancestry",
+        "level": 1,
+        "kind": "pick",
+        "value": {
+          "id": "ancestry:human",
+          "name": "Human"
+        }
+      },
+      {
+        "id": "ancestry-1",
+        "level": 1,
+        "kind": "feat",
+        "value": {
+          "id": "feat:cooperative-nature",
+          "name": "Cooperative Nature"
+        },
+        "category": "ancestry"
+      },
+      {
+        "id": "background",
+        "level": 1,
+        "kind": "pick",
+        "value": {
+          "id": "background:farmhand",
+          "name": "Farmhand"
+        }
+      },
+      {
+        "id": "boosts-1",
+        "level": 1,
+        "kind": "boosts",
+        "value": {
+          "ancestry": [
+            "str",
+            "dex"
+          ],
+          "background": [
+            "con"
+          ],
+          "backgroundFree": [
+            "str"
+          ],
+          "class": [
+            "str"
+          ],
+          "free": [
+            "str",
+            "dex",
+            "con",
+            "wis"
+          ]
+        }
+      },
+      {
+        "id": "class",
+        "level": 1,
+        "kind": "pick",
+        "value": {
+          "id": "class:fighter",
+          "name": "Fighter",
+          "selections": {
+            "fighterSkill": "acrobatics"
+          }
+        }
+      },
+      {
+        "id": "class-1",
+        "level": 1,
+        "kind": "feat",
+        "value": {
+          "id": "feat:combat-assessment",
+          "name": "Combat Assessment"
+        },
+        "category": "class"
+      },
+      {
+        "id": "granted:heritage",
+        "level": 1,
+        "kind": "feat",
+        "value": {
+          "id": "feat:additional-lore",
+          "name": "Additional Lore",
+          "selections": {
+            "lore": "lore:Academia"
+          }
+        },
+        "category": "general",
+        "grantedBy": "heritage"
+      },
+      {
+        "id": "heritage",
+        "level": 1,
+        "kind": "pick",
+        "value": {
+          "id": "heritage:versatile-human",
+          "name": "Versatile Human"
+        }
+      },
+      {
+        "id": "languages:start",
+        "level": 1,
+        "kind": "languages",
+        "value": [
+          {
+            "id": "language:aklo",
+            "name": "Aklo"
+          }
+        ]
+      },
+      {
+        "id": "skills:class",
+        "level": 1,
+        "kind": "skills",
+        "value": [
+          "arcana",
+          "crafting",
+          "deception"
+        ]
+      },
+      {
+        "id": "archetype-2",
+        "level": 2,
+        "kind": "feat",
+        "value": {
+          "id": "feat:medic-dedication",
+          "name": "Medic Dedication"
+        },
+        "category": "archetype"
+      },
+      {
+        "id": "class-2",
+        "level": 2,
+        "kind": "feat",
+        "value": {
+          "id": "feat:aggressive-block",
+          "name": "Aggressive Block"
+        },
+        "category": "class"
+      },
+      {
+        "id": "skill-2",
+        "level": 2,
+        "kind": "feat",
+        "value": {
+          "id": "feat:additional-lore",
+          "name": "Additional Lore",
+          "selections": {
+            "lore": "lore:Accounting"
+          }
+        },
+        "category": "skill"
+      },
+      {
+        "id": "general-3",
+        "level": 3,
+        "kind": "feat",
+        "value": {
+          "id": "feat:additional-lore",
+          "name": "Additional Lore",
+          "selections": {
+            "lore": "lore:Alcohol"
+          }
+        },
+        "category": "general"
+      },
+      {
+        "id": "skill-increase-3",
+        "level": 3,
+        "kind": "skill",
+        "value": "acrobatics"
+      },
+      {
+        "id": "archetype-4",
+        "level": 4,
+        "kind": "feat",
+        "value": {
+          "id": "feat:blessed-one-dedication",
+          "name": "Blessed One Dedication"
+        },
+        "category": "archetype"
+      },
+      {
+        "id": "class-4",
+        "level": 4,
+        "kind": "feat",
+        "value": {
+          "id": "feat:archer-dedication",
+          "name": "Archer Dedication"
+        },
+        "category": "class"
+      },
+      {
+        "id": "skill-4",
+        "level": 4,
+        "kind": "feat",
+        "value": {
+          "id": "feat:additional-lore",
+          "name": "Additional Lore",
+          "selections": {
+            "lore": "lore:Art"
+          }
+        },
+        "category": "skill"
+      },
+      {
+        "id": "ancestry-5",
+        "level": 5,
+        "kind": "feat",
+        "value": {
+          "id": "feat:clever-improviser",
+          "name": "Clever Improviser"
+        },
+        "category": "ancestry"
+      },
+      {
+        "id": "boosts-5",
+        "level": 5,
+        "kind": "boosts",
+        "value": {
+          "free": [
+            "str",
+            "dex",
+            "con",
+            "wis"
+          ]
+        }
+      },
+      {
+        "id": "class:fighter-weapon-mastery",
+        "level": 5,
+        "kind": "granted",
+        "value": {
+          "id": "classFeature:fighter-weapon-mastery",
+          "name": "Fighter Weapon Mastery",
+          "selections": {
+            "fighterWeaponMastery": "sword"
+          }
+        }
+      },
+      {
+        "id": "skill-increase-5",
+        "level": 5,
+        "kind": "skill",
+        "value": "arcana"
+      }
+    ],
+    "spellcasting": {
+      "sources": []
+    },
+    "inventory": {
+      "items": [],
+      "money": {
+        "pp": 0,
+        "gp": 0,
+        "sp": 0,
+        "cp": 0
+      }
+    },
+    "pets": [],
+    "modifiers": [
+      {
+        "stat": "hp",
+        "amount": 2,
+        "note": "A boon from the GM"
+      }
+    ],
+    "baselines": []
+  },
+  "computed": {
+    "derived": true,
+    "generatedAt": "2026-12-25T18:00:00.000Z",
+    "engine": {
+      "name": "critcrafter-engine",
+      "version": "0.1.0"
+    },
+    "bundle": "1-18722a6310e0",
+    "choicesHash": "sha256:a86aea087b8d67fa76ad318c7c31d522d5a6f0bf2cc926792405e02df074fd19",
+    "sheet": {
+      "level": 5,
+      "ancestry": "Human",
+      "heritage": "Versatile Human",
+      "background": "Farmhand",
+      "class": "Fighter",
+      "size": "med",
+      "traits": [
+        "human",
+        "humanoid"
+      ],
+      "languages": [
+        "Common",
+        "Aklo"
+      ],
+      "keyAttribute": "str",
+      "attributes": {
+        "str": 4,
+        "dex": 3,
+        "con": 3,
+        "int": 0,
+        "wis": 2,
+        "cha": 0
+      },
+      "proficiencies": {
+        "attacks": {
+          "unarmed": "E",
+          "simple": "E",
+          "martial": "E",
+          "advanced": "T"
+        },
+        "defenses": {
+          "unarmored": "T",
+          "light": "T",
+          "medium": "T",
+          "heavy": "T"
+        }
+      },
+      "stats": {
+        "hp": {
+          "label": "Max HP",
+          "value": 75,
+          "breakdown": [
+            {
+              "label": "Human",
+              "amount": 8,
+              "type": "base"
+            },
+            {
+              "label": "Fighter (10 × level 5)",
+              "amount": 50,
+              "type": "base"
+            },
+            {
+              "label": "Con (+3 × level 5)",
+              "amount": 15,
+              "type": "ability"
+            },
+            {
+              "label": "Custom modifier",
+              "amount": 2,
+              "type": "untyped"
+            }
+          ]
+        },
+        "ac": {
+          "label": "Armor Class",
+          "value": 20,
+          "rank": "T",
+          "attribute": "dex",
+          "breakdown": [
+            {
+              "label": "Base",
+              "amount": 10,
+              "type": "base"
+            },
+            {
+              "label": "Dex",
+              "amount": 3,
+              "type": "ability"
+            },
+            {
+              "label": "Trained (Fighter)",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "save:fortitude": {
+          "label": "Fortitude",
+          "value": 12,
+          "rank": "E",
+          "attribute": "con",
+          "breakdown": [
+            {
+              "label": "Con",
+              "amount": 3,
+              "type": "ability"
+            },
+            {
+              "label": "Expert (Fighter)",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "save:reflex": {
+          "label": "Reflex",
+          "value": 12,
+          "rank": "E",
+          "attribute": "dex",
+          "breakdown": [
+            {
+              "label": "Dex",
+              "amount": 3,
+              "type": "ability"
+            },
+            {
+              "label": "Expert (Fighter)",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "save:will": {
+          "label": "Will",
+          "value": 11,
+          "rank": "E",
+          "attribute": "wis",
+          "breakdown": [
+            {
+              "label": "Wis",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Expert (Bravery)",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "perception": {
+          "label": "Perception",
+          "value": 11,
+          "rank": "E",
+          "attribute": "wis",
+          "breakdown": [
+            {
+              "label": "Wis",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Expert (Fighter)",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "initiative": {
+          "label": "Initiative",
+          "value": 11,
+          "rank": "E",
+          "attribute": "wis",
+          "breakdown": [
+            {
+              "label": "Wis",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Expert (Fighter)",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "class-dc": {
+          "label": "Class DC",
+          "value": 21,
+          "rank": "T",
+          "attribute": "str",
+          "breakdown": [
+            {
+              "label": "Base",
+              "amount": 10,
+              "type": "base"
+            },
+            {
+              "label": "Str",
+              "amount": 4,
+              "type": "ability"
+            },
+            {
+              "label": "Trained (Fighter)",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "skill:acrobatics": {
+          "label": "Acrobatics",
+          "value": 12,
+          "rank": "E",
+          "attribute": "dex",
+          "breakdown": [
+            {
+              "label": "Dex",
+              "amount": 3,
+              "type": "ability"
+            },
+            {
+              "label": "Expert (Skill increase (level 3))",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "skill:arcana": {
+          "label": "Arcana",
+          "value": 9,
+          "rank": "E",
+          "attribute": "int",
+          "breakdown": [
+            {
+              "label": "Int",
+              "amount": 0,
+              "type": "ability"
+            },
+            {
+              "label": "Expert (Skill increase (level 5))",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "skill:athletics": {
+          "label": "Athletics",
+          "value": 11,
+          "rank": "T",
+          "attribute": "str",
+          "breakdown": [
+            {
+              "label": "Str",
+              "amount": 4,
+              "type": "ability"
+            },
+            {
+              "label": "Trained (Farmhand)",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "skill:crafting": {
+          "label": "Crafting",
+          "value": 7,
+          "rank": "T",
+          "attribute": "int",
+          "breakdown": [
+            {
+              "label": "Int",
+              "amount": 0,
+              "type": "ability"
+            },
+            {
+              "label": "Trained (Trained skills)",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "skill:deception": {
+          "label": "Deception",
+          "value": 7,
+          "rank": "T",
+          "attribute": "cha",
+          "breakdown": [
+            {
+              "label": "Cha",
+              "amount": 0,
+              "type": "ability"
+            },
+            {
+              "label": "Trained (Trained skills)",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "skill:diplomacy": {
+          "label": "Diplomacy",
+          "value": 4,
+          "rank": "U",
+          "attribute": "cha",
+          "breakdown": [
+            {
+              "label": "Cha",
+              "amount": 0,
+              "type": "ability"
+            },
+            {
+              "label": "Untrained Improvisation",
+              "amount": 4,
+              "type": "proficiency"
+            }
+          ]
+        },
+        "skill:intimidation": {
+          "label": "Intimidation",
+          "value": 4,
+          "rank": "U",
+          "attribute": "cha",
+          "breakdown": [
+            {
+              "label": "Cha",
+              "amount": 0,
+              "type": "ability"
+            },
+            {
+              "label": "Untrained Improvisation",
+              "amount": 4,
+              "type": "proficiency"
+            }
+          ]
+        },
+        "skill:medicine": {
+          "label": "Medicine",
+          "value": 11,
+          "rank": "E",
+          "attribute": "wis",
+          "breakdown": [
+            {
+              "label": "Wis",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Expert (Medic Dedication)",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "skill:nature": {
+          "label": "Nature",
+          "value": 6,
+          "rank": "U",
+          "attribute": "wis",
+          "breakdown": [
+            {
+              "label": "Wis",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Untrained Improvisation",
+              "amount": 4,
+              "type": "proficiency"
+            }
+          ]
+        },
+        "skill:occultism": {
+          "label": "Occultism",
+          "value": 4,
+          "rank": "U",
+          "attribute": "int",
+          "breakdown": [
+            {
+              "label": "Int",
+              "amount": 0,
+              "type": "ability"
+            },
+            {
+              "label": "Untrained Improvisation",
+              "amount": 4,
+              "type": "proficiency"
+            }
+          ]
+        },
+        "skill:performance": {
+          "label": "Performance",
+          "value": 4,
+          "rank": "U",
+          "attribute": "cha",
+          "breakdown": [
+            {
+              "label": "Cha",
+              "amount": 0,
+              "type": "ability"
+            },
+            {
+              "label": "Untrained Improvisation",
+              "amount": 4,
+              "type": "proficiency"
+            }
+          ]
+        },
+        "skill:religion": {
+          "label": "Religion",
+          "value": 6,
+          "rank": "U",
+          "attribute": "wis",
+          "breakdown": [
+            {
+              "label": "Wis",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Untrained Improvisation",
+              "amount": 4,
+              "type": "proficiency"
+            }
+          ]
+        },
+        "skill:society": {
+          "label": "Society",
+          "value": 4,
+          "rank": "U",
+          "attribute": "int",
+          "breakdown": [
+            {
+              "label": "Int",
+              "amount": 0,
+              "type": "ability"
+            },
+            {
+              "label": "Untrained Improvisation",
+              "amount": 4,
+              "type": "proficiency"
+            }
+          ]
+        },
+        "skill:stealth": {
+          "label": "Stealth",
+          "value": 7,
+          "rank": "U",
+          "attribute": "dex",
+          "breakdown": [
+            {
+              "label": "Dex",
+              "amount": 3,
+              "type": "ability"
+            },
+            {
+              "label": "Untrained Improvisation",
+              "amount": 4,
+              "type": "proficiency"
+            }
+          ]
+        },
+        "skill:survival": {
+          "label": "Survival",
+          "value": 6,
+          "rank": "U",
+          "attribute": "wis",
+          "breakdown": [
+            {
+              "label": "Wis",
+              "amount": 2,
+              "type": "ability"
+            },
+            {
+              "label": "Untrained Improvisation",
+              "amount": 4,
+              "type": "proficiency"
+            }
+          ]
+        },
+        "skill:thievery": {
+          "label": "Thievery",
+          "value": 7,
+          "rank": "U",
+          "attribute": "dex",
+          "breakdown": [
+            {
+              "label": "Dex",
+              "amount": 3,
+              "type": "ability"
+            },
+            {
+              "label": "Untrained Improvisation",
+              "amount": 4,
+              "type": "proficiency"
+            }
+          ]
+        },
+        "skill:lore:Farming": {
+          "label": "Farming Lore",
+          "value": 7,
+          "rank": "T",
+          "attribute": "int",
+          "breakdown": [
+            {
+              "label": "Int",
+              "amount": 0,
+              "type": "ability"
+            },
+            {
+              "label": "Trained (Farmhand)",
+              "amount": 2,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "skill:lore:Academia": {
+          "label": "Academia Lore",
+          "value": 9,
+          "rank": "E",
+          "attribute": "int",
+          "breakdown": [
+            {
+              "label": "Int",
+              "amount": 0,
+              "type": "ability"
+            },
+            {
+              "label": "Expert (Additional Lore)",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "skill:lore:Accounting": {
+          "label": "Accounting Lore",
+          "value": 9,
+          "rank": "E",
+          "attribute": "int",
+          "breakdown": [
+            {
+              "label": "Int",
+              "amount": 0,
+              "type": "ability"
+            },
+            {
+              "label": "Expert (Additional Lore)",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "skill:lore:Alcohol": {
+          "label": "Alcohol Lore",
+          "value": 9,
+          "rank": "E",
+          "attribute": "int",
+          "breakdown": [
+            {
+              "label": "Int",
+              "amount": 0,
+              "type": "ability"
+            },
+            {
+              "label": "Expert (Additional Lore)",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "skill:lore:Art": {
+          "label": "Art Lore",
+          "value": 9,
+          "rank": "E",
+          "attribute": "int",
+          "breakdown": [
+            {
+              "label": "Int",
+              "amount": 0,
+              "type": "ability"
+            },
+            {
+              "label": "Expert (Additional Lore)",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "speed": {
+          "label": "Speed",
+          "value": 25,
+          "breakdown": [
+            {
+              "label": "Human",
+              "amount": 25,
+              "type": "base"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "extensions": {
+    "org.example.tracker": {
+      "party": "River Rats"
+    }
+  }
+}

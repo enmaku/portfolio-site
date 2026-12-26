@@ -19,8 +19,8 @@ export default {
     const { build, slot, value } = ctx
     const n = countOf(build, slot)
     return [
-      ...already(ctx).map(({ id, from }) => ({ ok: false, text: skillName(id), why: `already trained${from ? ` (${from})` : ''}` })),
-      ...(legal(ctx).length > n ? [{ ok: false, text: 'Too many skills', why: `${value.length} chosen, ${n} to choose` }] : []),
+      ...already(ctx).map(({ id, from }) => ({ code: `trained:${id}`, ok: false, text: skillName(id), why: `already trained${from ? ` (${from})` : ''}` })),
+      ...(legal(ctx).length > n ? [{ code: 'too-many', ok: false, text: 'Too many skills', why: `${value.length} chosen, ${n} to choose` }] : []),
     ]
   },
   choice({ build, slot, value, without }) {

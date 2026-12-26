@@ -1,6 +1,8 @@
 import test, { beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { lib, viewerUrl } from '../library/library.js'
+import { lib, nav, viewerUrl, addEntry, useStore } from '../library/library.js'
+import { characterStore, STORES } from '../storage/characterStore.js'
+import { memoryDatabase } from '../storage/database.js'
 import { view, ro, isOwn, problem, setLink, saveCopy } from './view.js'
 
 const theirs = '7f3ac21b'
@@ -15,7 +17,7 @@ test("someone else's character opens read-only", () => {
 })
 
 test('your own link is yours, until you sign out', () => {
-  const mine = lib.chars.find((c) => c.shareKey)
+  const mine = addEntry({ name: 'Ysolde', where: 'cloud', preset: 'import', shareKey: '7f41c09e' })
   setLink(mine.shareKey)
   assert.equal(isOwn.value, true)
   assert.equal(lib.shared.name, mine.name)
@@ -35,10 +37,12 @@ test('the link a character is shared with is the address of the viewer', () => {
   assert.equal(viewerUrl({ shareKey: theirs }), 'https://example.test/projects/critcrafter/view/7f3ac21b')
 })
 
-test('a saved copy takes the shared tab, with no link of its own in the browser', () => {
+test('a saved copy takes the shared tab, with no link of its own in the browser', async () => {
+  useStore(characterStore(memoryDatabase(STORES)))
+  nav.write = ({ id, name, now }) => ({ document: { id, meta: { name, updatedAt: now }, choices: { level: 5, slots: [] } } })
   setLink(theirs)
   view.name = 'My Wren'
-  saveCopy('browser')
+  await saveCopy('browser')
   const copy = lib.chars.find((c) => c.name === 'My Wren')
   assert.equal(copy.where, 'browser')
   assert.equal(copy.shareKey, null)
