@@ -48,6 +48,16 @@ export function openCharacter(bundle, from) {
   publish()
 }
 
+/** The engine's session and what goes with it, to come back to; and going back to it, after the toy state has been restored. */
+export const keepSession = () => ({ session, past: toy.past, future: toy.future })
+export function resumeSession(kept) {
+  ({ session } = kept)
+  walk = null
+  toy.past = kept.past; toy.future = kept.future
+  restores.n++ // a restore, not a change
+  publish()
+}
+
 /** The open character as a document to save, and the note that it was saved: see the engine's session. */
 export const writeDocument = (as) => session.write(as)
 export const documentSaved = (document) => session.saved(document)

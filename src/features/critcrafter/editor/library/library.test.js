@@ -3,18 +3,20 @@ import test, { before, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, view, engine, openPreset, openSaved, writeSaved, documentSaved, renameCharacter, setPick, setModifier, commit, slotById } from '../store/index.js'
+import { state, view, engine, openPreset, openSaved, writeSaved, keepOpen, reopenKept, undo, redo, documentSaved, renameCharacter, setPick, setModifier, commit, slotById } from '../store/index.js'
 import { applyHp } from '../conditions/condActions.js'
 import { characterStore, STORES } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
-import { lib, nav, useStore, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, openedToy, addEntry } from './library.js'
+import { lib, nav, useStore, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, openedToy, addEntry, openChar, goHome, closeTab, shelve, hold, unshelve, isDraft } from './library.js'
 
 let store, said
 before(async () => {
   rules.bundle.value = await loadBundleFromDisk()
   // What session/useOpenCharacter.js does, without a router.
-  nav.open = (id) => { lib.openId = id; if (!lib.openTabs.includes(id)) lib.openTabs.push(id) }
-  nav.home = () => { lib.openId = null }
+  nav.open = (id, o = {}) => { if (!o.keep) shelve(id); else hold(id); lib.openId = id; if (!lib.openTabs.includes(id)) lib.openTabs.push(id) }
+  nav.home = () => { shelve(); lib.openId = null }
+  nav.keep = keepOpen
+  nav.resume = reopenKept
   nav.notify = (m) => said.push(m)
   nav.write = writeSaved
   nav.saved = (d) => { documentSaved(d); if (view.value.character.name !== d.meta.name) renameCharacter(d.meta.name) }
@@ -23,13 +25,19 @@ beforeEach(() => {
   said = []
   store = characterStore(memoryDatabase(STORES))
   useStore(store)
-  Object.assign(lib, { chars: [], extraFolders: [], openId: null, openTabs: [], draft: null, dirty: false, dlg: null, saveFailed: '', ready: false })
+  Object.assign(lib, { chars: [], extraFolders: [], openId: null, openTabs: [], drafts: {}, unsaved: [], picked: [], dirty: false, dlg: null, saveFailed: '', ready: false })
 })
-async function reopen(id) { nav.open(id); openSaved(await read(id)); lib.dirty = false }
+async function reopen(id) { nav.open(id); openSaved(await read(id)); hold(id); lib.dirty = false }
+/** Switch to an open tab, loading it as session/useOpenCharacter.js does. */
+async function show(id) {
+  openChar(id)
+  const back = await unshelve(id)
+  if (back) back(); else { openSaved(await read(id)); hold(id) }
+}
 const numbers = () => Object.fromEntries(engine.value.rows.map((r) => [r.key, r.value]))
 async function fighter() {
   newChar()
-  openedToy(); openPreset('new', '')
+  openedToy(); openPreset('new', ''); hold(lib.openId)
   setPick(slotById('ancestry'), 'Human'); setPick(slotById('class'), 'Fighter'); setModifier('ac', 1, 'Armor Class', 'Charm')
   await firstSave('browser', 'Brakka')
   return lib.openId
@@ -37,7 +45,7 @@ async function fighter() {
 
 test('a new character asks for a name and a place, is listed, and reopens as it was', async () => {
   newChar()
-  openedToy(); openPreset('new', '')
+  openedToy(); openPreset('new', ''); hold(lib.openId)
   setPick(slotById('class'), 'Fighter')
   assert.equal(await save(), false)
   assert.equal(lib.dlg.kind, 'firstSave')
@@ -54,6 +62,7 @@ test('a new character asks for a name and a place, is listed, and reopens as it 
   // Another page: nothing but the store is left.
   Object.assign(lib, { chars: [], openId: null })
   openPreset('import', 'Someone else')
+  lib.openTabs = []
   await refresh()
   assert.deepEqual(lib.chars.map((c) => [c.id, c.name, c.cls]), [[id, 'Brakka', 'Fighter']])
   await reopen(id)
@@ -62,8 +71,8 @@ test('a new character asks for a name and a place, is listed, and reopens as it 
 })
 
 test('a sample with everything on it reopens the same, spells and pets included', async () => {
-  lib.draft = null; newChar(); openedToy()
-  openPreset('levelup', 'Pip')
+  newChar(); openedToy()
+  openPreset('levelup', 'Pip'); hold(lib.openId)
   await firstSave('browser', 'Pip')
   const was = [numbers(), JSON.stringify(state.slots), JSON.stringify(state.pets)]
   openPreset('new', '')
@@ -125,7 +134,7 @@ test('a character that another tab saved is not overwritten without asking', asy
 
 test('a browser that cannot store says so, and the character stays open and unsaved', async () => {
   useStore(characterStore(async () => { throw Object.assign(new Error(), { name: 'QuotaExceededError' }) }))
-  newChar(); openedToy(); openPreset('new', '')
+  newChar(); openedToy(); openPreset('new', ''); hold(lib.openId)
   await firstSave('browser', 'Brakka')
   assert.equal(lib.openId, 'new')
   assert.deepEqual(lib.chars, [])
@@ -170,4 +179,66 @@ test('the list follows other tabs, and keeps the character that is open here', a
   nav.home()
   await refresh()
   assert.deepEqual(lib.chars.map((c) => c.name), ['Toy', 'Other tab'])
+})
+
+const amounts = () => state.overrides.map((o) => o.delta)
+
+test('each tab keeps its own undo and unsaved changes while another is on screen', async () => {
+  const a = await fighter()
+  setAutosave(lib.chars[0], false)
+  setModifier('ac', 2, 'AC'); markChanged()
+  const b = await fighter()
+  assert.equal(lib.dlg, null, 'switching tabs does not ask')
+  assert.deepEqual([lib.openTabs, lib.unsaved, lib.dirty], [[a, b], [a], false])
+  setModifier('ac', 3, 'AC'); markChanged()
+  await show(a)
+  assert.deepEqual([amounts(), lib.dirty, lib.unsaved], [[2], true, []])
+  undo()
+  assert.deepEqual(amounts(), [1])
+  redo()
+  assert.equal(await save(), true)
+  undo()
+  assert.deepEqual(amounts(), [1], 'undo survives a save')
+  await show(b)
+  assert.deepEqual(amounts(), [3])
+  undo()
+  assert.deepEqual(amounts(), [1])
+})
+
+test('a tab whose stored copy moved on is read again, unless it has unsaved changes', async () => {
+  const a = await fighter()
+  goHome()
+  const { document } = await store.load(a)
+  await store.save({ document: { ...document, meta: { ...document.meta, name: 'Theirs' } } })
+  await show(a)
+  assert.equal(view.value.character.name, 'Theirs')
+  assert.equal(state.history.length, 0)
+})
+
+test('several never-saved characters can be open, and closing one with changes asks', async () => {
+  newChar(); openedToy(); openPreset('new', 'One'); hold(lib.openId)
+  newChar(); openedToy(); openPreset('new', 'Two'); hold(lib.openId)
+  const [one, two] = lib.openTabs
+  assert.ok(isDraft(one) && isDraft(two) && one !== two)
+  closeTab(one)
+  await new Promise((r) => setTimeout(r, 5))
+  const back = await unshelve(one); back()
+  assert.deepEqual([lib.openId, lib.dlg.kind, view.value.character.name], [one, 'unsaved', 'One'])
+  lib.dirty = false; lib.dlg.then(); lib.dlg = null
+  assert.deepEqual([lib.openTabs, Object.keys(lib.drafts)], [[two], [two]])
+})
+
+test('several characters are duplicated, moved to a folder and deleted at once, with their table state', async () => {
+  const a = await fighter()
+  applyHp('self', 'damage', 4)
+  await save()
+  const b = await fighter()
+  await saveAsCopy([a, b])
+  assert.equal(lib.chars.length, 4)
+  setFolder([a, b], 'Vaults')
+  assert.deepEqual(lib.chars.map((c) => c.folder), ['Vaults', 'Vaults', '', ''])
+  lib.picked = [a, b]
+  await del([a, b])
+  assert.deepEqual([await store.load(a), lib.openTabs, lib.picked], [null, [], []])
+  assert.equal((await store.list()).length, 2)
 })
