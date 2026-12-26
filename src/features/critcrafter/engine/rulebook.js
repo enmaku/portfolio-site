@@ -1,6 +1,7 @@
 // The rules bundle, indexed for the engine. One per bundle, cached.
 import { Options } from './rules/predicate.js'
 import { loreId, words } from './text/labels.js'
+import { deityEntries } from './deities.js'
 
 const books = new WeakMap()
 export function rulebookOf(bundle) {
@@ -10,7 +11,7 @@ export function rulebookOf(bundle) {
 
 // Foundry's item types in a choice filter, as bundle categories. Without a type a filter asks for feats and features.
 const TYPES = {
-  feat: ['feat', 'classFeature', 'ancestryFeature'], heritage: ['heritage'], ancestry: ['ancestry'], action: ['action'], spell: ['spell'], background: ['background'],
+  feat: ['feat', 'classFeature', 'ancestryFeature'], heritage: ['heritage'], ancestry: ['ancestry'], action: ['action'], spell: ['spell'], background: ['background'], deity: ['deity'],
 }
 
 const GEAR = ['weapon', 'armor', 'shield', 'equipment']
@@ -27,6 +28,12 @@ class Rulebook {
     }
     for (const list of this.lists.values()) list.sort((a, b) => a.name.localeCompare(b.name))
     this.options = new WeakMap()
+    for (const e of deityEntries(this.get('table:deities'), this)) {
+      this.byId.set(e.id, e)
+      if (!this.lists.has('deity')) this.lists.set('deity', [])
+      this.lists.get('deity').push(e)
+    }
+    this.lists.get('deity')?.sort((a, b) => a.name.localeCompare(b.name))
     /** Prerequisites written by hand, by their published text in lower case. */
     this.prerequisites = new Map(this.list('table').filter((t) => t.id.startsWith('table:prerequisites')).flatMap((t) => t.rows.map((r) => [r.text.toLowerCase(), r.predicate])))
     this.featSlots = this.list('table').filter((t) => t.id.startsWith('table:feat-slots-')).flatMap((t) => t.rows)
