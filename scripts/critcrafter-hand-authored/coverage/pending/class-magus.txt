@@ -1,7 +1,6 @@
 action:spellstrike
 class:magus
 classFeature:aloof-firmament
-classFeature:conflux-spells
 classFeature:inexorable-iron
 classFeature:laughing-shadow
 classFeature:magus-spellcasting
@@ -37,7 +36,6 @@ feat:force-fang
 feat:fused-staff
 feat:hasted-assault
 feat:heaven-earth-encompassing-sleeves
-feat:hybrid-study-spell
 feat:killshots-report
 feat:knowledge-is-power
 feat:lunging-spellstrike

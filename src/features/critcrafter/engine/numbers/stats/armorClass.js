@@ -1,5 +1,6 @@
 // 10 + Dexterity up to the armor's cap + the proficiency with what is worn + the armor's item bonus, and a raised shield's
 // circumstance bonus (Player Core, "Armor Class" and "Raise a Shield").
+import { abpLine } from '../../abp.js'
 import { itemRank } from '../itemRank.js'
 import { signed } from '../../text/labels.js'
 
@@ -16,6 +17,8 @@ export default function armorClass({ build, actor, armor, shield, attribute, pro
       cap && dex.value > cap.value ? { ...dex, value: cap.value, label: `${dex.label} (capped at ${signed(cap.value)} by ${cap.label})` } : dex,
       ...proficiency(rank, from),
       armor?.bonus && { label: armor.name, value: armor.bonus, type: 'item' },
+      // The potency rune raises the armor's item bonus, so it adds to it (GM Core p. 224).
+      actor.abp ? abpLine('Defense', actor.abp.defense) : armor?.potency && { label: `+${armor.potency} armor potency rune (${armor.name})`, value: armor.potency, type: 'potency' },
       shield?.raised && { label: `${shield.name} (raised)`, value: shield.bonus, type: 'circumstance' },
     ],
   }

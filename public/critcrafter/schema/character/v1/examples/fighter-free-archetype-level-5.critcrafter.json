@@ -4,7 +4,7 @@
   "schemaVersion": 1,
   "id": "0c3f9a71-3b84-4c0e-b1f5-0e8a7c3d2b44",
   "rules": {
-    "bundle": "6-342b55dc7dc3"
+    "bundle": "13-2b077e0717cc"
   },
   "meta": {
     "name": "Brakka",
@@ -295,7 +295,7 @@
       "name": "critcrafter-engine",
       "version": "0.1.0"
     },
-    "bundle": "6-342b55dc7dc3",
+    "bundle": "13-2b077e0717cc",
     "choicesHash": "sha256:acfc153daac6e12b48e693b554d96299751d9d57d6e22bf3dc97bed7f23bba79",
     "sheet": {
       "level": 5,
@@ -990,6 +990,41 @@
               "label": "Human",
               "amount": 25,
               "type": "base"
+            }
+          ]
+        },
+        "strike:unarmed:fist": {
+          "label": "Fist attack",
+          "value": 13,
+          "rank": "E",
+          "attribute": "str",
+          "breakdown": [
+            {
+              "label": "Str",
+              "amount": 4,
+              "type": "ability"
+            },
+            {
+              "label": "Expert (Fighter)",
+              "amount": 4,
+              "type": "proficiency"
+            },
+            {
+              "label": "Level",
+              "amount": 5,
+              "type": "level"
+            }
+          ]
+        },
+        "strike-damage:unarmed:fist": {
+          "label": "Fist damage",
+          "value": 4,
+          "attribute": "str",
+          "breakdown": [
+            {
+              "label": "Str",
+              "amount": 4,
+              "type": "ability"
             }
           ]
         }

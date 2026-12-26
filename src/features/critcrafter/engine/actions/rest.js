@@ -10,6 +10,23 @@ import { restConditions, drainedLoss } from '../conditions/index.js'
 import { poolOf, withPool } from '../table.js'
 import { omit } from '../omit.js'
 
+/**
+ * Refocus gives one focus point back (Player Core, "Refocus"). A night, or longer, gives every slot, focus point and use of an
+ * innate spell back, except those counted by the week, which an extended rest gives back.
+ */
+function restedCasting(casting, kind, view) {
+  if (kind === 'refocus') {
+    const used = casting.focus?.used
+    return used ? { ...casting, focus: { used: used - 1 } } : casting
+  }
+  const weekly = kind === 'extended' ? [] : view.sheet.innate.filter((r) => r.per === 'week').map((r) => r.key)
+  return Object.fromEntries(Object.entries(casting).map(([key, source]) => {
+    if (key === 'focus') return [key, { used: 0 }]
+    if (key === 'innate') return [key, { used: Object.fromEntries(Object.entries(source.used || {}).filter(([k]) => weekly.includes(k))) }]
+    return [key, omit(source, 'slots')]
+  }))
+}
+
 export const REST_LABEL = { refocus: 'Refocus', '8h': '8 h rest', '24h': '24 h rest', extended: 'Extended rest' }
 const NIGHTS = { '8h': 1, '24h': 2, extended: Infinity }
 
@@ -19,11 +36,11 @@ export default function rest(character, { kind, max, pets = [] }, view) {
   const conditions = {}
   const full = {}
   /** Rest one creature's HP pool; `who` 'self' or a pet's key. Returns what changed, in words. */
-  const heal = (who, top, con) => {
+  const heal = (who, top, con, bonus = 0) => {
     const key = who === 'self' ? undefined : who
     const pool = poolOf(table, key)
     const lost = Math.min(pool.damage, top)
-    const back = kind === 'refocus' ? 0 : Math.min(lost, NIGHTS[kind] * Math.max(1, con) * character.level)
+    const back = kind === 'refocus' ? 0 : Math.min(lost, NIGHTS[kind] * (Math.max(1, con) * character.level + bonus))
     full[who] = lost === back
     const applied = table.conditions[who] || []
     const done = restConditions(applied, kind, { fullHp: full[who] })
@@ -35,7 +52,7 @@ export default function rest(character, { kind, max, pets = [] }, view) {
     if (damage !== pool.damage || pool.temp) table = withPool(table, key, { damage, temp: 0 })
     return [...(back ? [`+${back} HP`] : []), ...(pool.temp ? [`${pool.temp} temp HP cleared`] : [])]
   }
-  const changes = heal('self', max ?? view.sheet.stats.hp.value, view.sheet.attributes.con.modifier)
+  const changes = heal('self', max ?? view.sheet.stats.hp.value, view.sheet.attributes.con.modifier, view.sheet.restBonus)
   const healed = Object.fromEntries(pets.map((p) => [p.who, heal(p.who, p.max, p.con)]))
   // Those without HP of their own (an eidolon) go by the character's.
   for (const who of Object.keys(table.conditions)) {
@@ -46,7 +63,6 @@ export default function rest(character, { kind, max, pets = [] }, view) {
   }
   // A creature that had none keeps no empty list.
   table.conditions = Object.fromEntries(Object.entries(table.conditions).filter(([, l]) => l.length))
-  // A night, or longer, gives every spell slot back.
-  if (kind !== 'refocus') table = { ...table, casting: Object.fromEntries(Object.entries(table.casting || {}).map(([key, source]) => [key, omit(source, 'slots')])) }
+  table = { ...table, casting: restedCasting(table.casting || {}, kind, view) }
   return { character: { ...character, table, marks: (character.marks || 0) + 1 }, label: REST_LABEL[kind], changes, pets: healed, conditions }
 }

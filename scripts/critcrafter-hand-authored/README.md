@@ -17,6 +17,8 @@ Each file is a list. A correction fixes one entry that Foundry ships wrong.
 
 The corrected entry carries `corrections: [{ source, reason }]`.
 
+One rule element is not Foundry's: `{ "key": "SkillIncrease", "skills": [...], "alsoTrainedBy": "<tag>", "levels": [...] }` is a skill increase for those skills only (`engine/rules/elements/skillIncrease.js`).
+
 ## `tables/*.json`
 
 Each file is one table: the common fields plus `id` (`table:<slug>`), `name` and the data itself, usually `rows`. It becomes an entry of the `table` category, in the file set of its licence. One table has one licence: split a table that draws on both ORC and OGL books.

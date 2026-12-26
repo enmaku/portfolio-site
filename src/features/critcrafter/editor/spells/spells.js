@@ -1,7 +1,7 @@
 // #662: what the Spells tab shows. A caster the rules give (the wizard, the sorcerer) is the engine's: a row here is made from
-// `view.casting` after every change (syncCasters), and what is done to it goes back as engine actions. The other kinds
-// (unsupported, items, custom, focus, innate) are still illustrative data in memory, until their tickets move them
-// into the engine the same way: give the row `engine: true` and branch on it below.
+// `view.casting` after every change (syncCasters), and what is done to it goes back as engine actions. Focus and innate spells
+// are the engine's too (`view.sheet`). The other kinds (unsupported, items, custom) are still illustrative data in memory,
+// until their tickets move them into the engine the same way: give the row `engine: true` and branch on it below.
 import { reactive } from 'vue'
 import { rules } from '../rules/rules.js'
 import { spellRank, traditionsOf, isFocus } from '../../engine/casting/spells.js'
@@ -33,20 +33,46 @@ const unsupported = () => ({
   slots: { 1: 2 }, adj: {}, readonly: ['Produce Flame', 'Burning Hands'],
 })
 
-const samples = () => ({
-  casters: [unsupported()],
-  focus: { pool: 2, sources: [{ from: 'Wizard school (Evoker)', spell: 'Force Bolt' }, { from: 'Wizard thesis (Spell Substitution)', spell: 'Hand of the Apprentice' }] },
-  innate: [{ from: 'Gnome ancestry (Wellspring)', spell: 'Faerie Fire', rank: 2, perDay: 1, abil: 'Cha', tradition: 'divine' }, { from: 'Gnome ancestry (Illusion Sense)', spell: 'Ghost Sound', rank: 0, perDay: 0, abil: 'Cha', tradition: 'arcane' }],
-})
+const samples = () => ({ casters: [unsupported()] })
+const none = () => ({ focus: { pool: 0, used: 0, sources: [] }, innate: [] })
 export const sp = reactive({
   ...samples(),
-  // table state
-  used: {}, // 'custom-x:2:0': true (prepared slot cast) | 'custom-x:1': 2 (spontaneous count) | 'focus': n | 'inn:Faerie Fire': n
+  ...none(),
+  // table state of the casters that aren't the engine's
+  used: {}, // 'custom-x:2:0': true (prepared slot cast) | 'custom-x:1': 2 (spontaneous count)
   pickFor: null, // { caster key, list: 'cantrips'|'prep'|'rep'|'book', rank, idx } while the spell picker is open
   adjust: null, // caster key while the slot-table dialog is open
   heighten: null,
   editSource: null, // caster key of a custom source open in the source dialog
 })
+
+const ABILITIES = { str: 'Str', dex: 'Dex', con: 'Con', int: 'Int', wis: 'Wis', cha: 'Cha' }
+
+/** Focus spells by their source, innate spells by their tradition: each group has the stat keys of its DC and attack. */
+function syncGranted(view) {
+  const { focus, innate, stats } = view.sheet
+  sp.focus = {
+    pool: focus.pool, used: focus.used,
+    sources: Object.entries(focus.sources).map(([as, s]) => ({
+      key: as, name: s.name, tradition: s.tradition, abil: ABILITIES[s.attribute], dc: `spell-dc:focus:${as}`, atk: `spell-attack:focus:${as}`,
+      spells: focus.spells.filter((x) => x.as === as).map((x) => ({ id: x.spell, n: x.name, from: x.from, rank: x.rank, cantrip: x.cantrip })),
+    })),
+  }
+  // A spell added to the class's casting is listed here only while no source of the class takes it.
+  const rows = innate.filter((r) => r.casting !== 'class' || !view.casting.length)
+  const groups = new Map()
+  for (const r of rows) {
+    const key = r.casting === 'class' ? 'class' : r.tradition
+    const dc = `spell-dc:innate:${r.tradition}`
+    if (!groups.has(key)) {
+      groups.set(key, key === 'class'
+        ? { key, name: 'Added to your class’s spells', rows: [] }
+        : { key, name: 'Innate', tradition: r.tradition, abil: 'Cha', rows: [], ...(stats[dc] && { dc, atk: `spell-attack:innate:${r.tradition}` }) })
+    }
+    groups.get(key).rows.push({ id: r.spell, n: r.name, from: r.from, rank: r.rank, per: r.per, max: r.max, used: r.used, key: r.key })
+  }
+  sp.innate = [...groups.values()]
+}
 
 /** A spontaneous caster's lists by name. `granted`: "<rank>:<name>" of what the class gives, which can't be deleted. */
 function known(c) {
@@ -77,27 +103,28 @@ export function syncCasters(view) {
     }),
   }))
   sp.casters.splice(0, sp.casters.length, ...rows, ...sp.casters.filter((c) => !c.engine))
+  syncGranted(view)
 }
 
 /** Toy: a sample character's spellcasting; a blank character has none. */
 export function openSpells(preset) {
-  Object.assign(sp, preset === 'new' ? { casters: [], focus: { pool: 0, sources: [] }, innate: [] } : samples(), { used: {} })
+  Object.assign(sp, preset === 'new' ? { casters: [] } : samples(), none(), { used: {} })
 }
 
-const KEPT = ['casters', 'focus', 'innate', 'used']
+const KEPT = ['casters', 'used']
 /** Toy: a character's spellcasting as text, to keep with it, and back. */
 export const spellsNow = () => JSON.stringify(Object.fromEntries(KEPT.map((k) => [k, k === 'casters' ? sp.casters.filter((c) => !c.engine) : sp[k]])))
 export function restoreSpells(text) {
   if (!text) return
   const kept = JSON.parse(text)
   // 'wiz' and 'sorc' were the illustrative wizard (before #737) and sorcerer (before #738), which saved characters carry.
-  Object.assign(sp, { ...kept, casters: kept.casters.filter((c) => !c.engine && !['wiz', 'sorc'].includes(c.key)) })
+  // Characters saved before #739 also carry illustrative focus and innate spells.
+  Object.assign(sp, { used: kept.used, casters: kept.casters.filter((c) => !c.engine && !['wiz', 'sorc'].includes(c.key)) })
 }
 
 export const byKey = (k) => sp.casters.find((c) => c.key === k)
 export const slotCount = (c, r) => (c.slots[r] || 0) + (c.adj[r] || 0)
 export const usedAt = (c, r) => (c.engine ? c.used[r] : sp.used[`${c.key}:${r}`]) || 0
-export const focusUsed = () => sp.used.focus || 0
 export const casterRanks = (c) => [...new Set([...Object.keys(c.slots), ...Object.keys(c.adj)].map(Number))].filter((r) => r in c.slots || slotCount(c, r) > 0).sort((a, b) => a - b)
 export const topRank = (c) => Math.max(0, ...casterRanks(c))
 export const missingRanks = (c) => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((r) => !casterRanks(c).includes(r))
@@ -108,11 +135,11 @@ export function castSlot(c, r) {
   if (c.engine) engine.apply({ type: 'useSlots', source: c.key, rank: r, used: next })
   else sp.used[`${c.key}:${r}`] = next
 }
-export function cycleFocus() { sp.used.focus = focusUsed() + 1 > sp.focus.pool ? 0 : focusUsed() + 1 }
-export function cycleInnate(s) { const k = 'inn:' + s.spell; sp.used[k] = (sp.used[k] || 0) + 1 > s.perDay ? 0 : (sp.used[k] || 0) + 1 }
+const next = (used, max) => (used + 1 > max ? 0 : used + 1)
+export function cycleFocus() { engine.apply({ type: 'useFocus', used: next(sp.focus.used, sp.focus.pool) }) }
+export function cycleInnate(s) { engine.apply({ type: 'useInnate', key: s.key, used: next(s.used, s.max) }) }
 export function spellsRest(kind) {
-  if (kind === 'refocus') { sp.used.focus = Math.max(0, focusUsed() - 1); return }
-  for (const k of Object.keys(sp.used)) delete sp.used[k]
+  if (kind !== 'refocus') for (const k of Object.keys(sp.used)) delete sp.used[k]
 }
 
 // Build actions
