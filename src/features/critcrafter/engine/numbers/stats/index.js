@@ -17,6 +17,7 @@ import { altered } from '../alter.js'
 import { stack, total } from '../stack.js'
 import { proficiency } from '../proficiency.js'
 import { armorInUse, shieldInUse } from '../../gear/armor.js'
+import { conditionLines } from '../../conditions/index.js'
 
 const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, strikes, bulk]
 
@@ -32,20 +33,32 @@ export function statsOf(build, actor, character) {
     proficiency: (rank, from) => proficiency(rank, actor.level, character.variants, from),
   }
   const out = {}
-  for (const group of GROUPS) for (const def of [group(ctx)].flat()) if (def) out[def.key] = finish(def, actor, character)
+  const applied = [...(character.table.conditions?.self || [])]
+  const add = (group) => { for (const def of [group(ctx)].flat()) if (def) out[def.key] = finish(def, actor, character, applied) }
+  // Bulk first: over the limit, the character is encumbered, and that changes other numbers (see View.conditions).
+  add(bulk)
+  if (out.bulk && !character.table.unburdened && Math.floor(out.bulk.value) > out['bulk-encumbered'].value) applied.push({ id: 'encumbered' })
+  for (const group of GROUPS) if (group !== bulk) add(group)
   return out
 }
 
-function finish({ base, selectors, options = [], numbers = () => null, lookup, moment = [], min = null, ...def }, actor, character) {
+function finish({ base, selectors, options = [], numbers = () => null, lookup, moment = [], min = null, ...def }, actor, character, applied) {
   const { lines: modifiers, situational, extra } = modifiersFor(actor, {
     selectors, lookup, damageType: def.damage?.type,
     options: [...options, ...(def.rank === undefined ? [] : [`proficiency:${['untrained', 'trained', 'expert', 'master', 'legendary'][def.rank]}`])],
     numbers: (t) => (t === 'skill:rank' ? def.rank ?? null : numbers(t)),
   })
-  const lines = stack(base.filter(Boolean), modifiers).map((l) => omit(l, 'modifier'))
-  for (const c of character.modifiers) if (c.stat === def.key) lines.push({ label: c.label || 'Custom modifier', value: c.amount, type: 'untyped', custom: true, ...(c.note ? { note: c.note } : {}) })
-  const value = total(lines)
-  if (min !== null && value < min) lines.push({ label: `Never below ${min}`, value: min - value, type: 'untyped' })
+  const conditions = conditionLines(applied, selectors, actor.level)
+  const counted = (more) => {
+    const lines = stack(base.filter(Boolean), [...modifiers, ...more]).map((l) => omit(l, 'modifier'))
+    for (const c of character.modifiers) if (c.stat === def.key) lines.push({ label: c.label || 'Custom modifier', value: c.amount, type: 'untyped', custom: true, ...(c.note ? { note: c.note } : {}) })
+    const value = total(lines)
+    if (min !== null && value < min) lines.push({ label: `Never below ${min}`, value: min - value, type: 'untyped' })
+    return lines
+  }
+  const lines = counted(conditions.lines)
+  // What the conditions change the number by, where any touch it.
+  const condDelta = conditions.lines.length ? { condDelta: total(lines) - total(counted([])) } : {}
   const damage = def.damage && { damage: { ...def.damage, extra: [...def.damage.extra, ...extra] } }
-  return { ...def, ...damage, value: total(lines), lines, situational: [...moment.filter(Boolean), ...situational.map((l) => omit(l, 'modifier'))] }
+  return { ...def, ...damage, ...condDelta, value: total(lines), lines, situational: [...moment.filter(Boolean), ...situational.map((l) => omit(l, 'modifier')), ...conditions.situational] }
 }

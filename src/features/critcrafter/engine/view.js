@@ -58,6 +58,13 @@ export class View {
   /** { current, max, temp } HP in play, of the character, or of the pet `who` under its `max`. */
   hp({ who, max } = {}) { return hpUnder(poolOf(this.character.table, who), max ?? this.sheet.stats.hp.value) }
 
+  /** The conditions on the character, or on the pet `who`: what was applied, and Encumbered while the Bulk says so. */
+  conditions(who = 'self') {
+    const applied = this.character.table.conditions?.[who] || []
+    if (who !== 'self' || this.character.table.unburdened || !this.bulk.encumbered || applied.some((c) => c.id === 'encumbered')) return applied
+    return [...applied, { id: 'encumbered', auto: 'Bulk' }]
+  }
+
   /** Everything the character owns, in its order, as it is in play: see gear/inventory.js. */
   get gear() { return this.build.gear }
   get hands() { return { used: handsInUse(this.gear), max: MAX_HANDS } }

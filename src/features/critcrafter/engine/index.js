@@ -11,6 +11,7 @@ export { damageText } from './text/damage.js'
 export { MAX_HANDS, newUid } from './gear/inventory.js'
 export { isStackable } from './gear/items.js'
 export { LEVELS } from './build/levels.js'
+export { CONDITIONS, BY_CONDITION, conditionLabel, setCondition, removeCondition, resolveConditions, conditioned, hpOffer } from './conditions/index.js'
 export { skillName, skillId, ATTRIBUTES, ATTRIBUTE_LABEL } from './text/labels.js'
 
 /**

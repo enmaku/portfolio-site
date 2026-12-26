@@ -3,6 +3,7 @@
 import acknowledge from './acknowledge.js'
 import addItem from './addItem.js'
 import choose from './choose.js'
+import conditions from './conditions.js'
 import equip from './equip.js'
 import hp from './hp.js'
 import invest from './invest.js'
@@ -21,4 +22,4 @@ import setQty from './setQty.js'
 import setVariant from './setVariant.js'
 import shieldHp from './shieldHp.js'
 
-export const ACTIONS = { choose, remove, acknowledge, setLevel, setDetails, setModifier, setVariant, addItem, removeItem, equip, setGrip, raise, moveItem, invest, setQty, setMoney, hp, rest, shieldHp, mark }
+export const ACTIONS = { choose, remove, acknowledge, setLevel, setDetails, setModifier, setVariant, addItem, removeItem, equip, setGrip, raise, moveItem, invest, setQty, setMoney, hp, rest, shieldHp, conditions, mark }
