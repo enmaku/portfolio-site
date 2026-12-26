@@ -17,9 +17,11 @@ import { itemValue } from './gear/value.js'
 import { runeContext } from './numbers/stats/index.js'
 import { weigh, coinTenths } from './gear/bulk.js'
 import { planOf } from './plan.js'
+import { castingOf } from './casting/view.js'
 import { poolOf, hpUnder } from './table.js'
 import { predicatesOf } from './prerequisites/check.js'
 import { optionOf } from './rulebook.js'
+import { deityOf } from './deities.js'
 
 const names = (p, option) => p === option || !!(p.or || p.and)?.some((x) => names(x, option))
 
@@ -46,6 +48,12 @@ export class View {
   /** @internal The actions read it; the interface and tests use the getters below. */
   get build() { return (this.#build ??= new Build(this.character, this.book)) }
   get level() { return this.character.level }
+
+  /** The deity and what it grants: the table's row with `id`, `name` and `from` ('class', or 'details' when the class asks for none). */
+  get deity() {
+    const found = deityOf(this.build, this.level)
+    return found && { ...found.entry.system.deity, id: found.entry.id, name: found.entry.name, from: found.from }
+  }
 
   /** Every number and fact of the character at its level. */
   get sheet() {
@@ -77,8 +85,18 @@ export class View {
       ...book.missingIn([c.spellcasting, c.inventory, c.pets])]
   }
 
+  /** The spellcasting sources: see casting/view.js. */
+  get casting() { return castingOf(this) }
+
   /** { current, max, temp } HP in play, of the character, or of the pet `who` under its `max`. */
   hp({ who, max } = {}) { return hpUnder(poolOf(this.character.table, who), max ?? this.sheet.stats.hp.value) }
+
+  /** The conditions on the character, or on the pet `who`: what was applied, and Encumbered while the Bulk says so. */
+  conditions(who = 'self') {
+    const applied = this.character.table.conditions?.[who] || []
+    if (who !== 'self' || this.character.table.unburdened || !this.bulk.encumbered || applied.some((c) => c.id === 'encumbered')) return applied
+    return [...applied, { id: 'encumbered', auto: 'Bulk' }]
+  }
 
   /** Everything the character owns, in its order, as it is in play: see gear/inventory.js. */
   get gear() { return this.build.gear }
@@ -117,7 +135,8 @@ export class View {
       // A leftover fraction rounds down against the limits.
       encumbered: tracked && Math.floor(total) > limit, overMax: tracked && Math.floor(total) > max,
       of: Object.fromEntries(Object.entries(of).map(([uid, n]) => [uid, n / 10])),
-      containers: Object.fromEntries(Object.entries(containers).map(([uid, c]) => [uid, { ...c, load: c.load / 10 }])),
+      // Pack Rat fits more into mundane containers.
+      containers: Object.fromEntries(Object.entries(containers).map(([uid, c]) => [uid, { ...c, load: c.load / 10, capacity: c.extradimensional ? c.capacity : c.capacity * (this.sheet.bulk.containerMultiplier ?? 1) }])),
     }
   }
   /** Invested items against the day's limit: 10, unless a feat raises it (Player Core, "Investing Magic Items"). */

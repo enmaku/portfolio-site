@@ -5,7 +5,6 @@ import { state } from './state.js'
 import { view, apply, draft, repairs } from './session.js'
 import { LEVELS, skillId } from '../../engine/index.js'
 export { LEVELS }
-import { learnStatus, learnText } from './toy/learned.js'
 import { plainText } from './plainText.js'
 
 // fresh: the level just reached (its button is marked New). broke: what the last change flagged or removed, for a toast.
@@ -13,8 +12,8 @@ export const lv = reactive({ fresh: null, broke: null })
 
 /* ---------- reading ---------- */
 export const slotById = (id) => state.slots.find((s) => s.id === id)
-export const statusOf = (s) => (s.kind === 'spells' ? (learnStatus(s.level)?.done ? 'ok' : 'todo') : s.status)
-export const slotText = (s) => (s.kind === 'spells' ? learnText(s.level) : s.text)
+export const statusOf = (s) => s.status
+export const slotText = (s) => s.text
 /** An accepted warning counts as fine. */
 export function slotStatus(s) { const st = statusOf(s); return st === 'acked' ? 'ok' : st }
 const upToNow = (s) => s.level <= state.level
@@ -26,6 +25,13 @@ export function firstStep(level) {
   const steps = state.slots.filter((s) => s.level === level)
   return steps.find((s) => statusOf(s) === 'todo') || steps[0] || null
 }
+/** For the details' deity field: the listed names, and the class's deity when it has one (that one is the character's). */
+export const deity = computed(() => ({
+  names: view.value?.book.list('deity').map((e) => e.name) || [],
+  fromClass: view.value?.deity?.from === 'class' ? view.value.deity.name : null,
+}))
+/** The details as the sheet shows them. */
+export const shownDetails = computed(() => ({ ...state.ch.details, ...(deity.value.fromClass ? { deity: deity.value.fromClass } : {}) }))
 export const STATUS_TEXT = { unmet: 'Prerequisite not met', unchecked: 'Prerequisite not checked', shaky: 'Leans on a flagged pick', unsupported: 'Unsupported (kept as imported)', todo: 'Choose' }
 export const explain = (s) => s.problems.map((p) => `${p.text}: ${p.why}`).join('; ')
 /* ---------- repairs ---------- */

@@ -1,5 +1,7 @@
 {
   "include": [
+    {"id": "spell:animus-mine", "reason": "Arazni's granted cleric spell (table:deities). Arazni is one of Player Core's twenty deities, and Divine Mysteries prints the spell."},
+    {"id": "spell:endure", "reason": "Arazni's granted cleric spell (table:deities). Arazni is one of Player Core's twenty deities, and Divine Mysteries prints the spell."},
     {
       "id": "feat:magus-dedication",
       "reason": "Magus multiclass archetype. Foundry still tags the dedication as legacy; its follow-up feats are remastered (#706)."
