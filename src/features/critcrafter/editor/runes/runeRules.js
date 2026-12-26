@@ -8,6 +8,7 @@
 // - Shields take only a reinforcing rune. Specific magic items take no property runes (warn and allow).
 import { RUNES, abpAt } from '../gear/gearData.js'
 import { itemInfo } from '../gear/catalog.js'
+import { itemValue } from '../../engine/index.js'
 
 export const kindOf = (it) => {
   if (!it) return null
@@ -80,13 +81,10 @@ export function resistances(armor, st) {
   return Object.values(best)
 }
 
-/** An item's value and level with its runes (GM Core: the base item's price plus every rune's; its level is the highest
- * of the base item and its runes). Dormant and not-counted runes are still etched, so they count (owner). Fundamental
- * runes set aside by automatic bonus progression don't (owner). A runestone counts the rune it holds.
- * Returns { cp, level, lines: [{ label, cp, lvl }] } for one item (quantity not included). */
-export function itemValue(it, st) {
-  const c = itemInfo(it.id) || {}
-  const lines = [{ label: c.name || it.name, cp: c.price || 0, lvl: c.lvl || 0, base: true }]
+/** The runes on an item that count toward its value: dormant and not-counted ones are still etched, so they do (owner);
+ * fundamental runes set aside by automatic bonus progression don't (owner). A runestone counts the rune it holds. */
+export function runeLines(it, st) {
+  const lines = []
   const k = kindOf(it)
   const add = (label, r) => { if (r) lines.push({ label, cp: r.price, lvl: r.lvl }) }
   if (k === 'stone' && it.stone) {
@@ -98,5 +96,8 @@ export function itemValue(it, st) {
     for (const [slot] of FUND[k]) { const v = it.runes?.[slot]; if (v && !st.abp) add(RUNES[k][slot][v].name, RUNES[k][slot][v]) }
     for (const x of propStatus(it, st)) add(x.name + (x.status === 'dormant' ? ' (dormant)' : x.status === 'outranked' ? ' (not counted)' : ''), x.def)
   }
-  return { cp: lines.reduce((t, l) => t + l.cp, 0), level: Math.max(...lines.map((l) => l.lvl)), lines }
+  return lines
 }
+
+/** An item's value and level with its runes (the engine's itemValue): { cp, level, lines: [{ label, cp, lvl }] } for one. */
+export const valueWithRunes = (it, st) => itemValue(itemInfo(it.id)?.entry, { material: it.material, runes: runeLines(it, st) })

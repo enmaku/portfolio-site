@@ -35,6 +35,7 @@ export function etchCost(it, slot, value, idx) {
 export function etch(it, slot, value, how = 'buy', idx = null) {
   const k = kindOf(it); const r = ensure(it)
   const c = etchCost(it, slot, value, idx)
+  if (how !== 'free' && c.cp > coinsCp()) return ''
   const verb = c.upgrade ? 'Upgraded' : how === 'free' ? 'Added' : 'Bought and etched'
   const label = `${verb} ${runeName(k, slot, value)} on ${shown(it)}${how !== 'free' && c.cp ? ` (${money(c.cp)})` : ''}`
   // commitGear, not commit: the coins are the character's, so they have to reach the engine with the change.
@@ -80,6 +81,7 @@ export function transfer(from, slot, idx, to, { swapIdx = null, free = false } =
   const value = stone ? from.stone.value : slot === 'props' ? rf.props[idx] : rf[slot]
   const back = slot === 'props' ? (swapIdx != null ? rt.props[swapIdx] : null) : rt[slot] || null
   const cost = stone || free ? 0 : Math.max(fee(k, slot, value), back ? fee(k, slot, back) : 0)
+  if (cost > coinsCp()) return ''
   const label = back && !stone ? `Swapped ${runeName(k, slot, value)} (${shown(from)}) with ${runeName(k, slot, back)} (${shown(to)})${cost ? ` (${money(cost)})` : ''}`
     : `Moved ${runeName(k, slot, value)} from ${shown(from)} to ${shown(to)}${cost ? ` (${money(cost)})` : ''}`
   commitGear(label, () => {
@@ -98,6 +100,7 @@ export function toStone(it, slot, idx, { free = false } = {}) {
   const k = kindOf(it); const r = ensure(it)
   const value = slot === 'props' ? r.props[idx] : r[slot]
   const cost = free ? 0 : 300 + fee(k, slot, value)
+  if (cost > coinsCp()) return ''
   const label = `Moved ${runeName(k, slot, value)} from ${shown(it)} into a runestone${cost ? ` (${money(cost)})` : ''}`
   commitGear(label, () => {
     if (cost) pay(cost)

@@ -56,7 +56,7 @@ function attackOf(w, attribute, proficiency) {
   return {
     ...shared(w), key: attackKey(w.g.uid), label: `${shownName(w.g)} attack`, rank: w.rank, attribute: key,
     selectors: ['attack', 'attack-roll', 'strike-attack-roll', `${side}-strike-attack-roll`, `${side}-attack-roll`, `${group}-group-attack-roll`, `${kind}-attack`, `${kind}-attack-roll`, `${key}-based`, `${slug}-attack`, 'all', 'check'],
-    base: [attribute(key), ...proficiency(w.rank, w.from), w.itemBonus && { label: entry.name, value: w.itemBonus, type: 'item' }],
+    base: [attribute(key), ...proficiency(w.rank, w.from), w.itemBonus && { label: shownName(w.g), value: w.itemBonus, type: 'item' }],
     moment: [
       volley && moment(`Volley (target within ${volley} feet)`, -2, 'untyped'),
       hasTrait(entry, 'sweep') && moment('Sweep (another target than your last attack this turn)', 1, 'circumstance'),
@@ -77,7 +77,7 @@ function damageOf(w, actor, attribute) {
     ...shared(w), key: damageKey(w.g.uid), label: `${shownName(w.g)} damage`, ...(str ? { attribute: 'str' } : {}),
     selectors,
     // A weapon without a die deals its number of dice as plain damage (a blowgun's 1).
-    base: [!faces && dice && { label: entry.name, value: dice, type: 'base' }, str?.value && str],
+    base: [!faces && dice && { label: shownName(w.g), value: dice, type: 'base' }, str?.value && str],
     damage: {
       number: ruled.number, faces: ruled.faces, type: ruled.type,
       extra: [

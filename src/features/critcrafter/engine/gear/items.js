@@ -24,6 +24,8 @@ export function isStackable(entry) {
   const { type } = entry.foundry
   return type === 'ammo' || ((type === 'consumable' || type === 'weapon') && hasTrait(entry, 'consumable')) || entry.id === 'equipment:torch'
 }
+/** A named magic weapon, armor or shield, not a plain one with runes. */
+export const isSpecific = (entry) => !!entry?.system.baseItem && hasTrait(entry, 'magical') && entry.id !== `equipment:${entry.system.baseItem}`
 export const isInvestable = (entry) => !!entry && hasTrait(entry, 'invested')
 /** What a container holds and hides: { capacity, ignored, extradimensional }, null for anything else. */
 export function containerOf(entry) {

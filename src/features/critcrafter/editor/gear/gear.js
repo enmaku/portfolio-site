@@ -1,5 +1,5 @@
 // #668: what the gear screens do with the character's items. The items, and what is held, worn, raised and invested, are the engine's
-// (store/gearRows.js, store/hands.js), and so are containers, Bulk and investment; buying and selling are worked out here until #734, runes
+// (store/gearRows.js, store/hands.js), and so are containers, Bulk and investment, buying, selling and nicknames; runes are worked out here
 // until #735, and staves and wands as spellcasting sources.
 import { reactive, computed, watch } from 'vue'
 import { state, commit, commitGear, apply, act, view, isWeapon, isHeldItem, notCarried, shown } from '../store/index.js'
@@ -7,8 +7,8 @@ import { sp } from '../spells/spells.js'
 import { RUNES, L } from './gearData.js'
 import { itemInfo, itemNamed } from './catalog.js'
 import { toyPart } from '../store/gearRows.js'
-import { newUid } from '../../engine/index.js'
-import { kindOf, activeProps, itemValue } from '../runes/runeRules.js'
+import { newUid, costOf, salePrice, copperOf, spend } from '../../engine/index.js'
+import { kindOf, activeProps, runeLines, valueWithRunes } from '../runes/runeRules.js'
 
 // What is open on the gear screens.
 export const gs = reactive({
@@ -56,10 +56,9 @@ export function starterInventory(preset) {
 }
 
 /* ---------- coins ---------- */
-export const coinsCp = () => { const m = state.money; return m.pp * 1000 + m.gp * 100 + m.sp * 10 + m.cp }
-function setCp(total) { if (total < 0) { state.money = { pp: 0, gp: Math.ceil(total / 100), sp: 0, cp: 0 }; return } const pp = Math.min(state.money.pp, Math.floor(total / 1000)); let r = total - pp * 1000; const g = Math.floor(r / 100); r -= g * 100; const s = Math.floor(r / 10); state.money = { pp, gp: g, sp: s, cp: r - s * 10 } }
-export function pay(cp) { setCp(coinsCp() - cp) }
-function earn(cp) { setCp(coinsCp() + cp) }
+export const coinsCp = () => copperOf(state.money)
+// For the runes (#735), inside commitGear, after checking the coins reach.
+export function pay(cp) { state.money = spend(state.money, cp) || state.money }
 export function setCoins(money) { apply({ type: 'setMoney', money }) }
 
 export const containers = () => state.gear.filter((g) => cat(g).container)
@@ -94,46 +93,32 @@ export function runeLabel(it) {
 }
 export { shown }
 export const fullName = (it) => it.nick || (runeLabel(it) ? `${runeLabel(it).replace(/^./, (c) => c.toUpperCase())} ${it.name.toLowerCase()}` : it.name)
-/* ---------- stacking (#673, owner) ----------
- * Only consumables and other stackables (torches) carry a quantity. Anything else is one row per item: buying 3 daggers,
- * or importing a Pathbuilder row that says 2 daggers, gives 3 (or 2) separate daggers, each with its own runes,
- * nickname and place. */
-export const stacks = (c) => !!(c.stack || c.cat === 'Consumables')
-function put(id, qty, into) {
-  const c = itemInfo(id)
-  if (stacks(c)) { const same = state.gear.find((g) => g.id === id && g.in === into); if (same) same.qty += qty; else state.gear.push(makeItem(id, { qty, in: into })); return }
-  for (let i = 0; i < qty; i++) state.gear.push(makeItem(id, { in: into }))
-}
-
-/* ---------- actions (each one undo entry) ---------- */
-const drop = (it) => state.gear.splice(state.gear.indexOf(it), 1)
+/* ---------- actions (each one undo entry), all the engine's ---------- */
+const place = (dest) => (dest === 'stash' ? 'not-carried' : dest)
+/** What `qty` of a catalogue entry costs. */
+export const priceOf = (id, qty = 1) => costOf(itemInfo(id)?.entry, qty)
+/** Buy, or add for free. False when it was refused: the coins don't reach. */
 export function addItem(id, { qty = 1, buy = false, into = null } = {}) {
-  const c = itemInfo(id)
-  const label = `${buy ? 'Bought' : 'Added'} ${qty > 1 ? qty + ' × ' : ''}${c.name}`
-  commitGear(label, () => { put(id, qty, into); if (buy) pay(c.price * qty) })
-  state.notice = label
+  const { changed, label } = apply({ type: buy ? 'buyItem' : 'addItem', item: id, qty, in: place(into) })
+  state.notice = changed ? label : `Not enough coins for ${itemInfo(id).name}`
+  return changed
 }
 export function removeItem(it) {
   apply({ type: 'removeItem', uid: it.uid })
   if (gs.detail === it.uid) gs.detail = null
 }
-// #673: an item is worth its base price plus its runes (runeRules.itemValue); it sells for half of that.
-export const valueOf = (it) => itemValue(it, state)
-export const sellPrice = (it) => Math.floor(valueOf(it).cp / 2)
+// An item's value with its runes and material, and what `n` of it sell for.
+export const valueOf = (it) => valueWithRunes(it, state)
+export const sellPrice = (it, n = it.qty) => salePrice(itemInfo(it.id)?.entry, { qty: n, material: it.material, runes: runeLines(it, state) })
 export function sellItem(it, n = it.qty) {
-  const price = sellPrice(it) * n
   const all = n >= it.qty
-  commitGear(`Sold ${n > 1 ? n + ' × ' : ''}${shown(it)}`, () => {
-    earn(price)
-    if (all) { for (const x of contents(it)) x.in = null; drop(it) } else it.qty -= n
-  })
+  apply({ type: 'sellItem', uid: it.uid, qty: n, runes: runeLines(it, state) })
   if (all && gs.detail === it.uid) gs.detail = null
 }
-// A nickname is a label on the item, nothing more: blank (or the real name) clears it.
-export function setNick(it, v) { v = (v || '').trim(); if (v === it.name) v = ''; if (v === (it.nick || '')) return; commitGear(v ? `Nicknamed ${it.name} "${v}"` : `Cleared the nickname on ${it.name}`, () => { if (v) it.nick = v; else delete it.nick }) }
+export const setNick = (it, nickname) => apply({ type: 'setNickname', uid: it.uid, nickname })
 export function setQty(it, q) { apply({ type: 'setQty', uid: it.uid, qty: Math.max(1, q | 0) }) }
 /** `dest`: a container's uid, 'stash', null for carried (put away), or 'in-use' to hold or wear it. */
-export const moveItem = (it, dest) => act({ type: 'moveItem', uid: it.uid, to: dest === 'stash' ? 'not-carried' : dest })
+export const moveItem = (it, dest) => act({ type: 'moveItem', uid: it.uid, to: place(dest) })
 export const destName = (d) => (d == null ? 'carried' : d === 'stash' ? 'Not carried' : (shown(state.gear.find((g) => g.uid === d) || {}) || '?'))
 export const toggleInvest = (it) => act({ type: 'invest', uid: it.uid, on: !it.invested })
 export const toggleWorn = (it) => act({ type: 'equip', uid: it.uid, on: !it.worn })

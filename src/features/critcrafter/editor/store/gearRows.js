@@ -21,7 +21,7 @@ export function gearRows(gear, rows) {
     Object.assign(row, {
       id: g.id, name: row.stone ? row.name : g.name, kind: info.kind || g.kind, qty: g.qty, in: g.in === NOT_CARRIED ? STASH : g.in,
       on: equipment && (g.held > 0 || g.worn), worn: !equipment && g.worn, invested: g.invested, raised: g.raised, grip: g.grip, versatile: g.canRegrip, buckler: g.buckler,
-      stackable: g.stackable, investable: g.investable, wearable: g.wearable,
+      material: g.material, stackable: g.stackable, investable: g.investable, wearable: g.wearable,
     })
     if (info.armor || info.shield) row.ac = (info.armor || info.shield).ac
     if (g.nickname) row.nick = g.nickname

@@ -1,6 +1,6 @@
 // The item list the gear screens read, made from the rules bundle: one entry per published item, in the shape the picker, the item dialog and
 // the toy rune rules use. Prices are in copper pieces. Bulk: a number, 0.1 for light, 0 for negligible.
-import { damageText, isStackable } from '../../engine/index.js'
+import { damageText, isSpecific, isStackable } from '../../engine/index.js'
 import { rules } from '../rules/rules.js'
 import { plainText } from '../store/plainText.js'
 
@@ -23,8 +23,8 @@ export const catalog = () => read().all
 export const itemInfo = (id) => read().byId[id]
 export const itemNamed = (name) => read().byName[name]
 
-// Runes are etched from the Runes dialog (#735), a kit is several items (#734), and coins are money.
-const isGear = (e) => e.category === 'equipment' && e.foundry.type !== 'kit' && e.system.category !== 'coin' && !/^etched/.test(e.system.usage?.value)
+// Runes are etched from the Runes dialog (#735), and coins are money. A kit is bought or added as one, and arrives as what is in it.
+const isGear = (e) => e.category === 'equipment' && e.system.category !== 'coin' && !/^etched/.test(e.system.usage?.value)
 
 function categoryOf({ foundry: { type }, system: { traits, usage, level } }, invested) {
   const has = (t) => traits?.value?.includes(t)
@@ -48,13 +48,13 @@ function infoOf(entry) {
   const invested = traits.includes('invested')
   const cat = id === 'equipment:runestone' ? 'Adventuring gear' : categoryOf(entry, invested)
   const info = {
-    id, name, cat, lvl: s.level?.value || 0, price: price(s.price), bulk: s.bulk?.value || 0, traits, rarity: s.traits?.rarity || 'common', src: title,
+    entry, kit: type === 'kit', id, name, cat, lvl: s.level?.value || 0, price: price(s.price), bulk: s.bulk?.value || 0, traits, rarity: s.traits?.rarity || 'common', src: title,
     get fx() { return plainText(entry) },
     usage: /^worn/.test(s.usage?.value) ? s.usage.value.replace(/^worn(?=\w)/, 'worn ').replace(/-/g, ' ') : '', invested,
     // Owner, #673: consumables and torches share a row with a quantity, everything else has a row each.
     stack: isStackable(entry),
     // A named magic weapon or armor, not a plain one with runes.
-    specific: !!s.baseItem && traits.includes('magical') && id !== `equipment:${s.baseItem}`,
+    specific: isSpecific(entry),
   }
   if (id === 'equipment:runestone') info.kind = 'runestone'
   if (type === 'weapon' && !/^worn/.test(s.usage?.value)) {

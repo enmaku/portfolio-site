@@ -4,12 +4,13 @@
 import { ref, computed } from 'vue'
 import { state, notCarried } from '../store/index.js'
 import { money } from './gearData.js'
-import { gs, cat, containers, homeOf, goTo, moveItem, investable, toggleInvest, addItem, sellItem, removeItem, isCaster, shown, sellPrice, inUse, canUse } from './gear.js'
+import { gs, cat, containers, homeOf, goTo, moveItem, investable, toggleInvest, addItem, sellItem, removeItem, isCaster, shown, sellPrice, priceOf, coinsCp, inUse, canUse } from './gear.js'
 import { takesRunes } from '../runes/runeRules.js'
 const props = defineProps({ it: { type: Object, required: true } })
 const open = ref(false)
 const c = computed(() => cat(props.it))
-const half = computed(() => sellPrice(props.it)) // #673: base plus runes, halved
+const one = computed(() => sellPrice(props.it, 1))
+const all = computed(() => sellPrice(props.it))
 // A container can't go into itself or anything it holds.
 const inside = (box, it) => { for (let d = box.uid; d && d !== 'stash'; d = state.gear.find((g) => g.uid === d)?.in) if (d === it.uid) return true; return false }
 const dests = computed(() => {
@@ -43,10 +44,10 @@ import { vRoving } from '../a11y/roving.js'
         </q-item>
         <q-item v-if="state.options.attachSpells && !it.unsupported" v-close-popup role="menuitem" clickable @click="gs.attach = it.uid"><q-item-section avatar><q-icon name="bolt" /></q-item-section><q-item-section>{{ isCaster(it) ? 'Edit spells' : 'Attach spells' }}</q-item-section></q-item>
         <q-item v-if="investable(it)" v-close-popup role="menuitem" clickable @click="toggleInvest(it)"><q-item-section avatar><q-icon name="diamond" /></q-item-section><q-item-section>{{ it.invested ? 'Uninvest' : 'Invest' }}</q-item-section></q-item>
-        <q-item v-if="it.id" v-close-popup role="menuitem" clickable @click="addItem(it.id, { buy: true, into: it.in ?? null })"><q-item-section avatar><q-icon name="add_shopping_cart" /></q-item-section><q-item-section>Buy another</q-item-section><q-item-section side>{{ money(c.price || 0) }}</q-item-section></q-item>
+        <q-item v-if="it.id" v-close-popup role="menuitem" clickable :disable="priceOf(it.id) > coinsCp()" @click="addItem(it.id, { buy: true, into: it.in ?? null })"><q-item-section avatar><q-icon name="add_shopping_cart" /></q-item-section><q-item-section>Buy another</q-item-section><q-item-section side>{{ money(priceOf(it.id)) }}</q-item-section></q-item>
         <q-separator />
-        <q-item v-if="it.id && half && it.qty > 1" v-close-popup role="menuitem" clickable @click="sellItem(it, 1)"><q-item-section avatar><q-icon name="sell" /></q-item-section><q-item-section>Sell one</q-item-section><q-item-section side>{{ money(half) }}</q-item-section></q-item>
-        <q-item v-if="it.id && half" v-close-popup role="menuitem" clickable @click="sellItem(it)"><q-item-section avatar><q-icon name="sell" /></q-item-section><q-item-section>{{ it.qty > 1 ? `Sell all ${it.qty}` : 'Sell' }}</q-item-section><q-item-section side>{{ money(half * it.qty) }}</q-item-section></q-item>
+        <q-item v-if="it.id && one && it.qty > 1" v-close-popup role="menuitem" clickable @click="sellItem(it, 1)"><q-item-section avatar><q-icon name="sell" /></q-item-section><q-item-section>Sell one</q-item-section><q-item-section side>{{ money(one) }}</q-item-section></q-item>
+        <q-item v-if="it.id && all" v-close-popup role="menuitem" clickable @click="sellItem(it)"><q-item-section avatar><q-icon name="sell" /></q-item-section><q-item-section>{{ it.qty > 1 ? `Sell all ${it.qty}` : 'Sell' }}</q-item-section><q-item-section side>{{ money(all) }}</q-item-section></q-item>
         <q-item v-close-popup role="menuitem" clickable class="text-negative" @click="removeItem(it)"><q-item-section avatar><q-icon name="delete" color="negative" /></q-item-section><q-item-section>Remove{{ c.container ? ' (contents stay)' : '' }}</q-item-section></q-item>
       </q-list>
     </q-menu>
