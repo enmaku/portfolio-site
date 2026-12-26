@@ -3,14 +3,13 @@
 // swap the two, or click it to pick it up and then click a socket (keyboard: Enter, then Enter on a slot; Escape puts it down). With one
 // socket there is nothing to aim at, so a click swaps at once.
 import { ref, computed, nextTick, watch } from 'vue'
-import { state } from '../store/index.js'
 import { slotCount, propStatus, statusNote } from './runeRules.js'
 import { rs, swapProps } from './runes.js'
 import RuneMenu from './RuneMenu.vue'
 import HitButton from '../a11y/HitButton.vue'
 const props = defineProps({ it: { type: Object, required: true } })
-const n = computed(() => slotCount(props.it, state))
-const ps = computed(() => propStatus(props.it, state))
+const n = computed(() => slotCount(props.it))
+const ps = computed(() => propStatus(props.it))
 const sockets = computed(() => Array.from({ length: n.value }, (_, i) => ps.value[i] || null))
 const shelf = computed(() => ps.value.slice(n.value))
 const held = ref(null) // index of the picked-up or dragged dormant rune

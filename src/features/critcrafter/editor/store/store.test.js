@@ -45,14 +45,14 @@ test('undo, redo and revert walk the same stack', () => {
 test('a change to the toy parts shares the undo stack with the picks', () => {
   setPick(slotById('ancestry-5'), 'Clever Improviser')
   commit('Bonus progression')
-  state.abp = true
+  state.conds.self = [{ id: 'frightened', value: 1 }]
   setModifier('ac', 1, 'Armor Class', 'Test')
   assert.deepEqual(state.history.map((h) => h.label).slice(1), ['Bonus progression', state.history[2].label])
   undo(); undo()
-  assert.equal(state.abp, false)
+  assert.deepEqual(state.conds.self || [], [])
   assert.equal(slotById('ancestry-5').value, 'Clever Improviser')
   redo()
-  assert.equal(state.abp, true)
+  assert.equal(state.conds.self.length, 1)
 })
 
 test('a walk through the steps is one history entry, and its last step can be dropped', () => {
@@ -227,7 +227,7 @@ test('a saved character reopens with its gear, held and worn, with runes and coi
     openSaved(saved)
     assert.deepEqual(gearNow(), was, preset)
     openSaved({ document: saved.document })
-    assert.deepEqual(state.gear.map((g) => [g.uid, g.on, g.runes.pot]), was.gear.map((g) => [g.uid, g.on, 0]), `${preset}, without this browser's extras`)
+    assert.deepEqual(state.gear.map((g) => [g.uid, g.on, g.runes.pot]), was.gear.map((g) => [g.uid, g.on, g.runes.pot]), `${preset}, without this browser's extras`)
   }
 })
 
