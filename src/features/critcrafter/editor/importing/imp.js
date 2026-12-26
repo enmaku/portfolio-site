@@ -1,15 +1,17 @@
 // #698: starting an import, what the import tells you, re-importing, and restoring a backup. It starts from a popover on the
 // Library's Import button, and the report is a section of the planner (ImportReport).
-// CritCrafter files are read and opened, and backups restored (library/backup.js). Pathbuilder is still toy: nothing is fetched,
-// ids and files resolve to canned results, and every Pathbuilder import is the toy wizard.
-import { reactive, computed, markRaw, toRaw } from 'vue'
+// CritCrafter files are read and opened, backups restored (library/backup.js), and Pathbuilder characters read by id or file
+// (pathbuilder.js). The report below is still the sample's: a real import doesn't open it yet.
+import { reactive, computed, markRaw, toRaw, watch } from 'vue'
 import { planRestore, restore, restores, newFolders } from '../library/backup.js'
 import { state, engine, slotText, slotById, petName, statusOf, setModifier, todos as openSlots, issues as flagged } from '../store/index.js'
 import { GUESSED } from '../store/samples.js'
 import { choicesFor, openChoice, petTodos, setChoice } from '../pets/pets.js'
 import { lib, nav, current, guard, openDraft, forget, isDraft, freeName, save, STORAGE_TEXT } from '../library/library.js'
 import { openedFile, BACKUP_FORMAT } from '../library/files.js'
-import { parsePathbuilderId } from '../../viewer/pathbuilderId.js'
+import { rememberRecent } from '../../viewer/recent.js'
+import { rules } from '../rules/rules.js'
+import { readId, fetchExport, readExport, importedAs } from './pathbuilder.js'
 
 export const imp = reactive({
   start: false, // the popover on the Import button
@@ -21,61 +23,71 @@ export const imp = reactive({
   drag: false,
 })
 
-/* ---------- canned sources ---------- */
-const PB = {
-  204815: { id: '204815', name: 'Sorrel Quickwater', pets: ['Ashfang', 'Whiskers'] },
-  118822: { id: '118822', name: 'Ysolde Vane' },
-}
-export const RECENT = [{ id: '204815', name: 'Sorrel Quickwater' }, { id: '118822', name: 'Ysolde Vane' }] // the viewer's Recent list
 const byName = (n) => lib.chars.find((c) => c.name === n)
 
 /* ---------- starting ---------- */
 export function openStart(text = '') { imp.text = text; imp.err = ''; imp.busy = false; imp.start = true }
-export function submitId(text = imp.text) {
-  imp.text = text; imp.err = ''
-  const id = parsePathbuilderId(text)
-  if (!id) { imp.err = "That isn't a Pathbuilder id or link."; return }
-  imp.busy = true
-  setTimeout(() => {
-    imp.busy = false
-    if (nav.cloudDown()) { imp.err = "Couldn't reach Pathbuilder. Try again, or import its JSON file."; return }
-    const src = PB[id]
-    if (!src) { imp.err = `Pathbuilder has no character with id ${id}. In Pathbuilder, use Export JSON to get one.`; return }
-    ask({ from: 'pathbuilder', ...src })
-  }, 700)
+// An import needs the rules to read the export against.
+const withRules = () => new Promise((resolve) => {
+  rules.start()
+  const stop = watch([rules.ready, () => rules.state.failed], ([ready, failed]) => {
+    if (!ready && !failed) return
+    queueMicrotask(() => stop())
+    resolve(ready ? rules.bundle.value : null)
+  }, { immediate: true })
+})
+async function readPathbuilder(json, pathbuilderId = null) {
+  const bundle = await withRules()
+  if (!bundle) return { problem: "The rules didn't load. Try again." }
+  const read = readExport(json, bundle)
+  return read.problem ? read : { src: { from: 'pathbuilder', name: read.name, pathbuilderId, document: markRaw(read.document) } }
 }
-// Something to ask? Only when you already have this character, or the mobile viewer holds pet choices for it.
+export async function submitId(text = imp.text) {
+  if (imp.busy) return
+  imp.text = text; imp.err = ''
+  const typed = readId(text)
+  if (typed.problem) { imp.err = typed.problem; return }
+  imp.busy = true
+  const got = await fetchExport(typed.id)
+  const read = got.problem ? got : await readPathbuilder(got.json, typed.id)
+  imp.busy = false
+  if (read.problem) { imp.err = read.problem; return }
+  rememberRecent(typed.id, read.src.name)
+  ask(read.src)
+}
+// Something to ask? Only when you already have this character.
 function ask(src) {
-  const dup = lib.chars.find((c) => c.id === src.document?.id) || byName(src.name)
-  if (dup || src.pets) { imp.start = false; imp.confirm = { src, dup: dup?.id || null, pets: !!src.pets } } else finish(src)
+  const dup = src.from === 'pathbuilder' ? importedAs(lib.chars, src) : lib.chars.find((c) => c.id === src.document.id) || byName(src.name)
+  if (dup) { imp.start = false; imp.confirm = { src, dup: dup.id } } else finish(src)
 }
 // A file from the picker or dropped on the page.
 export function readFile(file) {
-  file.text().then((t) => {
+  file.text().then(async (t) => {
     const { document, json, problem } = openedFile(t)
     imp.start = false
     if (problem) { nav.notify(problem, 'info'); return }
     if (document) { ask({ from: 'native', name: document.meta.name || 'Unnamed character', document: markRaw(document) }); return } // raw: the engine clones it
     if (json.format === BACKUP_FORMAT) { startRestore(json); return }
-    ask({ from: 'pathbuilder', name: json.build.name || 'Unnamed character' })
+    const read = await readPathbuilder(json)
+    if (read.problem) nav.notify(read.problem, 'info')
+    else ask(read.src)
   }, () => nav.notify("That file couldn't be read.", 'info'))
 }
-const newRep = (src, pets) => (src.from === 'pathbuilder' ? { ok: {}, was: null, pets: pets ? src.pets : null, date: Date.now() } : null)
-export function finish(src, { replace = null, pets = false } = {}) {
+export function finish(src, { replace = null } = {}) {
   imp.confirm = null; imp.start = false; imp.text = ''
-  const rep = newRep(src, pets)
-  // What the new tab holds: the document of a CritCrafter file, or the toy import.
-  const holds = (id, name) => (src.document
-    ? { preset: null, file: markRaw({ ...toRaw(src.document), id: id || src.document.id, meta: { ...src.document.meta, name: name || src.document.meta.name } }) }
-    : { preset: 'import', file: null })
+  // What the new tab holds. A Pathbuilder id goes beside the character; a Pathbuilder import doesn't ask where to save until saved.
+  const holds = (id, name) => ({
+    preset: null, rep: null, unprompted: src.from === 'pathbuilder', ...(src.pathbuilderId && { pathbuilderId: src.pathbuilderId }),
+    file: markRaw({ ...toRaw(src.document), id: id || src.document.id, meta: { ...src.document.meta, name: name || src.document.meta.name } }),
+  })
   if (!replace) {
     const name = byName(src.name) ? freeName(src.name) : src.name
-    imp.nonce++; openDraft({ name, rep, ...holds(null, name) }); return
+    imp.nonce++; openDraft({ name, ...holds(null, name) }); return
   }
   const into = () => {
     forget(replace)
     nav.open(replace) // puts another character on screen away first
-    const c = lib.chars.find((x) => x.id === replace); Object.assign(c, { rep, ...holds(replace) }); lib.dirty = true; imp.nonce++
+    const c = lib.chars.find((x) => x.id === replace); Object.assign(c, holds(replace)); lib.dirty = true; imp.nonce++
   }
   // Replacing throws away what is unsaved in that character's tab: ask first.
   if (replace === lib.openId) guard(into); else into()

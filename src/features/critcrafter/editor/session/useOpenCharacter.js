@@ -125,7 +125,7 @@ export function useOpenCharacter() {
         let upgraded = false
         quietly(() => { upgraded = openSaved(e.file ? { document: e.file, table: found?.table } : found); loaded.value = true })
         hold(id)
-        if (e.file && !lock) { lib.dirty = true; if (!e.rep && lib.openId === id) finishSave() }
+        if (e.file && !lock) { lib.dirty = true; if (!e.rep && !(e.unprompted && isDraft(id)) && lib.openId === id) finishSave() }
         // The upgrade is an unsaved change: Autosave stores it at once.
         else if (upgraded) markChanged()
       } catch (error) {
