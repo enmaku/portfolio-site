@@ -121,13 +121,13 @@ test('Esoteric Lore is Charisma based, trained to legendary by level, and Divers
   assert.equal(line(s, 'skill:lore:Esoteric', /Diverse Lore/), -2)
 })
 
-test('the feats that change numbers: talismans, investiture, familiar, flight, scrolls', async () => {
+test('the feats that change numbers: talismans, investiture, flight, scrolls', async () => {
   const s = await thaumaturge('Amulet', 16, { 'class-1': 'Scroll Thaumaturgy', 'class-2': 'Talisman Esoterica', 'class-8': 'Elaborate Talisman Esoterica', 'class-10': "Thaumaturge's Investiture", 'class-14': 'Elaborate Talisman Esoterica', 'class-16': "Implement's Flight" })
   assert.equal(s.view.sheet.crafting[0].maxSlots, 6)
   assert.equal(status(s, 'class-14'), 'ok')
   assert.ok(s.view.sheet.resources.investiture.max > 12)
   assert.equal(stat(s, 'statistic:scroll-thaumaturgy').dc, stat(s, 'class-dc').value)
-  assert.ok(JSON.stringify(s.view.sheet.stats.speed.situational ?? s.view.sheet.situational).includes('Flight') || JSON.stringify(s.view.sheet).includes('"fly"'))
+  assert.deepEqual(s.view.sheet.situational.map((x) => x.label), ['Fly Speed 25']) // while holding an implement
   const t = await thaumaturge('Amulet', 12, { 'class-2': 'Talisman Esoterica', 'class-8': 'Elaborate Talisman Esoterica' })
   assert.match(option(t, 'class-12', 'Elaborate Talisman Esoterica').why, /needs level 14/)
 })
