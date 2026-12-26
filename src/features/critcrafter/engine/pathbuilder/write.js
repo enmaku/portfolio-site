@@ -13,7 +13,7 @@ import { traitValue } from '../gear/items.js'
 import { abpAt } from '../abp.js'
 import { parseStatKey } from '../statKeys.js'
 import { writeSpells } from './spells.js'
-import { writePets } from './pets.js'
+import { writePets } from './write-pets.js'
 
 const SIZES = { tiny: [0, 'Tiny'], sm: [1, 'Small'], med: [2, 'Medium'], lg: [3, 'Large'] }
 const STRIKING = ['', 'striking', 'greaterStriking', 'majorStriking']

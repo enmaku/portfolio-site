@@ -10,7 +10,7 @@ import { memoryDatabase } from '../storage/database.js'
 import { lib, nav, useStore, hold, shelve, current, save } from '../library/library.js'
 import { readExport } from './pathbuilder.js'
 import { choicesFor, petTodos, setChoice } from '../pets/pets.js'
-import { finish, openReport, rep, items, left, flags, matchPb, ok, okAll, must, inGroup } from './imp.js'
+import { imp, submitId, finish, openReport, rep, items, left, flags, matchPb, ok, okAll, must, inGroup } from './imp.js'
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../../../../../docs/critcrafter/fixtures/pathbuilder-exports/${name}.json`, import.meta.url), 'utf8'))
 let bundle
@@ -157,3 +157,38 @@ function fillPet(row) {
   const names = row.options.filter((o) => !o.disabled && !o.why).map((o) => o.name)
   return Array.isArray(row.value) || row.count > 1 ? names.slice(0, row.count) : names[0]
 }
+
+test('viewer answers for the Pathbuilder id are offered, and copied only when ticked', async (t) => {
+  const id = '204815'
+  const answers = fixture('summoner-eidolon-level5.answers')
+  const stored = { [`critcrafter:petAnswers:${id}`]: JSON.stringify({ v: 1, pets: answers }) }
+  const storage = { getItem: (k) => stored[k] ?? null, setItem: (k, v) => { stored[k] = v }, removeItem: (k) => { delete stored[k] } }
+  const had = { fetch: globalThis.fetch, localStorage: Object.getOwnPropertyDescriptor(globalThis, 'localStorage') }
+  Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true })
+  globalThis.fetch = async () => new Response(JSON.stringify(fixture('summoner-eidolon-level5')), { status: 200 })
+  t.after(() => {
+    globalThis.fetch = had.fetch
+    if (had.localStorage) Object.defineProperty(globalThis, 'localStorage', had.localStorage)
+    else delete globalThis.localStorage
+  })
+  for (const pets of [true, false]) {
+    await submitId(id)
+    assert.equal(imp.err, '')
+    assert.deepEqual([imp.confirm.dup, imp.confirm.pets, imp.confirm.src.copied.pets], [null, true, ['Eidolon']])
+    finish(imp.confirm.src, { pets })
+    openSaved({ document: current.value.file })
+    hold(lib.openId)
+    openReport()
+    const preset = choicesFor('eidolon').find((c) => c.key === 'preset')
+    assert.equal(preset.value, pets ? 'Brazen' : null)
+    assert.deepEqual(rep.value.pets, pets ? ['Eidolon'] : undefined)
+    assert.equal(!!byId('eidolon/preset'), !pets)
+  }
+})
+
+test('every kind of pet is in the report: what is not chosen, and what is kept by name', () => {
+  imported(fixture('many-pets-oracle'))
+  assert.ok(inGroup('kept').some((i) => i.title === 'Hosteling Statuette'))
+  imported(fixture('animal-companions-incredible'))
+  assert.ok(inGroup('choose').some((i) => i.id === 'companion/spec:0'))
+})

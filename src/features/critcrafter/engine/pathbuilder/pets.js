@@ -1,69 +1,142 @@
-// Pets written as Pathbuilder keeps them: it has `pets` for animal companions, `familiars` for familiars and the Pet feat's
-// pet, and no place for the other kinds (research/pet-export-shapes). Neither list holds numbers. A construct's
-// modifications go in `inventorMods`.
-import { bardingOf } from '../pets/companion/index.js'
-import { constructModifications } from '../pets/construct/index.js'
-import { ENERGY_HEART } from '../pets/eidolon/data.js'
+// The export's pets written as typed records (#801). Pathbuilder keeps a companion's and a familiar's choices and an inventor's
+// modifications; of an eidolon only the type, which is a choice of the plan, and of followers, swarms and hordes only the
+// feats. What it leaves out stays unchosen on the card.
+import table from '../../../../../functions/critcrafter/data/pets/animal-companions.json' with { type: 'json' }
+import { INCREDIBLE, SPECIALIZATIONS } from '../pets/companion/data.js'
+import { MODIFICATIONS } from '../pets/construct/data.js'
+import { SPECIFIC } from '../pets/familiar/specific.js'
+import { KINDS } from '../pets/index.js'
+import { nameKey, matching } from './names.js'
 
-const out = (name, note) => ({ kind: 'out', name, note })
-const alt = (name, note) => ({ kind: 'alt', name, note })
-const GRADE = ['Initial', 'Breakthrough', 'Revolutionary']
+const kindOf = Object.fromEntries(KINDS.map((k) => [k.kind, k]))
+const list = (v) => (Array.isArray(v) ? v : [])
+const text = (v) => String(v ?? '').trim()
+const slug = (name) => nameKey(name).replace(/ /g, '-')
 
-/** An eidolon's choices the file has no place for, in words. */
-function eidolonLeft(pet, own) {
-  return [
-    pet.name && 'name', own.preset && 'attribute spread', own.size && 'size', own.attacks?.length && 'attacks', own.boosts && 'attribute boosts',
-    own.transcendence && 'transcendence attribute', (own.advanced || own.weighty || own.grasping || own.secondEnergy) && 'evolution choices',
-    own.skillFeats && 'skill feats',
-  ].filter(Boolean)
+/** The entry of a table with this name, else an id made from it: the card then says its numbers aren't available. */
+const refIn = (prefix, rows, said) => {
+  const found = rows.find(([, name]) => nameKey(name) === nameKey(said))
+  return { id: `${prefix}:${found ? found[0] : slug(said)}`, name: found ? found[1] : said }
+}
+const named = (object) => Object.entries(object).map(([key, x]) => [key, x.name])
+
+const ITEM_CATEGORIES = ['equipment', 'weapon', 'armor', 'shield', 'consumable', 'backpack', 'treasure']
+const BARDING = { 'barding light': 'light-barding', 'barding light large': 'light-barding', 'barding heavy': 'heavy-barding-small-or-medium', 'barding heavy large': 'heavy-barding-large' }
+
+/** A pet's gear, in the shape the character's has. What the rules bundle doesn't have is kept by name. */
+function gearOf(reading, key, entry, kept) {
+  const { book } = reading
+  const out = []
+  const add = (ref, more) => out.push({ uid: `${key}-${more.worn ? 'barding' : `gear-${out.length + 1}`}`, item: ref, qty: 1, in: null, ...more, imported: true })
+  const item = (name) => {
+    for (const category of ITEM_CATEGORIES) {
+      const [found] = matching(book, book.list(category), name)
+      if (found) return { id: found.id, name: found.name }
+    }
+    kept.push({ pet: key, name })
+    return { name, unsupported: { kind: 'item' } }
+  }
+  const armor = text(entry.armor)
+  if (armor && armor !== 'Unarmored') {
+    const barding = book.get(`equipment:${BARDING[nameKey(armor)]}`)
+    add(barding ? { id: barding.id, name: barding.name } : item(armor), { worn: true })
+  }
+  for (const row of list(entry.equipment)) {
+    const [name, qty] = Array.isArray(row) ? row : [row]
+    if (text(name)) add(item(text(name)), { qty: Math.max(1, Math.floor(Number(qty)) || 1) })
+  }
+  return out
 }
 
-export function writePets(view) {
-  const { build, level, character } = view
-  const pets = []
-  const familiars = []
-  const inventorMods = []
-  const specials = []
-  const losses = []
-  for (const pet of view.pets.filter((p) => !p.planned)) {
-    const record = character.pets.find((p) => p.key === pet.key) || null
-    const barding = pet.kind === 'animalCompanion' ? bardingOf(record) : null
-    const carried = (record?.equipment || []).filter((x) => !(x.worn && x.item.id === barding?.id))
-    const shown = pet.name || pet.label
-    if (pet.kind === 'animalCompanion') {
-      const animal = record?.animalCompanion?.animal?.name
-      if (!animal) { losses.push(out(shown, 'No animal chosen')); continue }
-      const { mature, incredible, specializations } = pet.advances
-      const age = incredible ? incredible.replace(/ \(.*\)$/, '') : mature ? 'Mature' : 'Young'
-      pets.push({
-        type: 'Animal Companion', name: `${pet.name ? `${pet.name} - ` : ''}${age} ${animal}`,
-        equipment: carried.map((x) => [x.item.name, x.qty ?? 1]), animal, mature, incredible: !!incredible,
-        // Pathbuilder writes its first type while there is none.
-        incredibleType: incredible || 'Nimble', specializations, armor: barding?.name || 'Unarmored',
-      })
-    } else if (pet.kind === 'familiar') {
-      const specific = pet.label === 'Pet' ? null : record?.familiar?.specific?.name || null
-      familiars.push({
-        type: 'Familiar', name: `${specific || 'Familiar'}${pet.name ? ` (${pet.name})` : ''}`, equipment: [], specific,
-        abilities: pet.picked.map((a) => a.name),
-      })
-      for (const a of pet.picked) if (a.option && !a.fixed) losses.push(alt(`${shown}: ${a.name}`, `Without its choice (${a.option})`))
-      if (pet.shape) losses.push(out(`${shown}: ${pet.shape}`, 'Its form'))
-      if (pet.aquatic) losses.push(out(`${shown}: aquatic`, 'Its habitat'))
-      if (carried.length) losses.push(out(shown, 'What it carries'))
-    } else if (pet.kind === 'construct') {
-      const mods = constructModifications(build, record, level)
-      inventorMods.push(...mods.map((m) => ({ ref: `${GRADE[m.grade - 1]} Modification`, selection: m.name, level: m.level })))
-      losses.push(out(shown, mods.length ? 'Pet: only its modifications are written' : 'Pet'))
-    } else if (pet.kind === 'eidolon') {
-      const own = record?.eidolon || {}
-      const left = eidolonLeft(pet, own)
-      losses.push(out(shown, left.length ? `Pet: its ${left.join(', ')}` : 'Pet'))
-      // Pathbuilder names an Energy Heart's damage type among the specials.
-      if (build.entries.some((e) => e.entry.id === 'feat:energy-heart' && e.level <= level)) {
-        specials.push(...(own.attacks || []).map((a) => a.damageType).filter((t) => ENERGY_HEART.includes(t)))
-      }
-    } else losses.push(out(shown, 'Pet'))
+function companion(reading, entry, key, kept) {
+  const own = {}
+  if (text(entry.animal)) own.animal = refIn('animal', table.rows.map((r) => [r.key, r.name]), text(entry.animal))
+  if (entry.incredible && text(entry.incredibleType)) own.incredible = refIn('incredible', named(INCREDIBLE), text(entry.incredibleType))
+  const specs = list(entry.specializations).map(text).filter(Boolean)
+  if (specs.length) own.specializations = specs.map((s) => refIn('specialization', named(SPECIALIZATIONS), s))
+  const equipment = gearOf(reading, key, entry, kept)
+  return { name: text(entry.name), animalCompanion: own, ...(equipment.length ? { equipment } : {}) }
+}
+
+function familiar(reading, entry, key, kept) {
+  const { book } = reading
+  const own = {}
+  const specific = text(entry.specific)
+  if (specific) {
+    own.specific = refIn('specific', named(SPECIFIC), specific)
+    if (!SPECIFIC[own.specific.id.slice('specific:'.length)]) kept.push({ pet: key, name: specific })
   }
-  return { pets, familiars, inventorMods, specials, losses }
+  // A Skilled that the specific familiar gives is one of those listed, and isn't a pick.
+  let given = SPECIFIC[own.specific?.id.slice('specific:'.length)]?.granted.includes('skilled') ? 1 : 0
+  const abilities = []
+  for (const said of list(entry.abilities).map(text).filter(Boolean)) {
+    const [found] = matching(book, book.list('familiarAbility'), said)
+    if (found?.id === 'familiarAbility:skilled' && given) { given--; continue }
+    abilities.push({ ability: found ? { id: found.id, name: found.name } : { id: `familiarAbility:${slug(said)}`, name: said } })
+  }
+  if (abilities.length) own.abilities = abilities
+  const name = text(entry.name)
+  const equipment = gearOf(reading, key, entry, kept)
+  return { name: name === 'Familiar' ? '' : name, familiar: own, ...(equipment.length ? { equipment } : {}) }
+}
+
+const MODIFICATION_SLOTS = { 'initial modification': 'initial', 'breakthrough modification': 'breakthrough', 'revolutionary modification': 'revolutionary' }
+
+function construct(reading, build) {
+  if (!build.entries.some((e) => e.entry.id === 'classFeature:construct-innovation')) return null
+  const modifications = {}
+  for (const row of list(reading.build.inventorMods)) {
+    let slot = MODIFICATION_SLOTS[nameKey(row.ref)]
+    // A second initial modification is Manifold Modifications'.
+    if (slot === 'initial' && modifications.initial) slot = 'manifold'
+    if (slot && text(row.selection)) modifications[slot] = refIn('constructModification', named(MODIFICATIONS), text(row.selection))
+  }
+  return Object.keys(modifications).length ? { construct: { modifications } } : null
+}
+
+/** Construct companions from archetypes the editor has no rules for: the card says so. */
+const OUTSIDE_CONSTRUCTS = ['Clockwork Reanimator Dedication', 'Rise, My Creature!']
+
+function eidolon(reading, build, kept) {
+  if (build.entries.some((e) => /^classFeature:.+-eidolon$/.test(e.entry.id))) return null
+  const said = list(reading.build.specials).map((s) => text(s).match(/^(?!Manifest )(.+? Eidolon)(?: \(.+\))?$/)?.[1]).find(Boolean)
+  if (!said) return null
+  if (!build.entries.some((e) => e.entry.id === 'classFeature:eidolon')) {
+    // What gives it was left out: the type waits with it.
+    reading.left.push({ name: said, why: 'Nothing here gives the eidolon' })
+    return null
+  }
+  kept.push({ pet: 'eidolon', name: said })
+  return { eidolon: { type: { name: said, unsupported: { kind: 'classfeature' } } } }
+}
+
+/**
+ * Store the export's pets on the character. Records are matched in order to what the rules give.
+ * @returns {{ pet: string, name: string }[]} what of a pet is kept by name only
+ */
+export function readPets(reading) {
+  const { build } = reading.view
+  const kept = []
+  const records = []
+  const add = (kind, entries, read) => {
+    const grants = kindOf[kind].grants(build)
+    entries.forEach((entry, i) => {
+      const key = i ? `${kindOf[kind].key}-${i + 1}` : kindOf[kind].key
+      const got = read(entry, key)
+      if (!got) return
+      const { name, ...rest } = got
+      records.push({ key, kind, ...(name ? { name } : {}), ...(grants[i] ? { grantedBy: grants[i].home } : {}), ...rest, imported: true })
+    })
+  }
+  const real = (v) => list(v).filter((e) => e && typeof e === 'object')
+  add('animalCompanion', real(reading.build.pets), (entry, key) => companion(reading, entry, key, kept))
+  add('familiar', real(reading.build.familiars), (entry, key) => familiar(reading, entry, key, kept))
+  add('construct', [construct(reading, build)].filter(Boolean), (got) => got)
+  add('eidolon', [eidolon(reading, build, kept)].filter(Boolean), (got) => got)
+  const outside = OUTSIDE_CONSTRUCTS.find((name) => reading.outside.some((o) => nameKey(o.name) === nameKey(name)))
+  if (outside && !kindOf.construct.grants(build).length) {
+    records.push({ key: 'construct', kind: 'construct', construct: {}, unsupported: { grantedByName: outside }, imported: true })
+  }
+  reading.c = { ...reading.c, pets: records }
+  return kept
 }

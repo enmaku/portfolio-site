@@ -1,5 +1,5 @@
 // #797: a Pathbuilder character by id, link or file, turned into a CritCrafter document. Nothing of the export is kept.
-import { openSession } from '../../engine/index.js'
+import { applyPetAnswers, openSession } from '../../engine/index.js'
 import { pathbuilderNumbers } from '../../engine/pathbuilder/numbers.js'
 import { fetchPathbuilderBody } from '../../viewer/loadSheet.js'
 import { parsePathbuilderId } from '../../viewer/pathbuilderId.js'
@@ -27,15 +27,24 @@ export async function fetchExport(id, fetchImpl = (...args) => fetch(...args)) {
   }
 }
 
-/** The export as a new character and what to report on it: `{ name, document, report }`, or `{ problem }` when it can't be read. */
-export function readExport(json, bundle, { now = new Date().toISOString(), id = crypto.randomUUID() } = {}) {
+/**
+ * The export as a new character and what to report on it: `{ name, document, report }`, or `{ problem }` when it can't be read.
+ * With the viewer's pet `answers` for it, `copied` is the character with those made: `{ document, pets }`, offered, not applied.
+ */
+export function readExport(json, bundle, { now = new Date().toISOString(), id = crypto.randomUUID(), answers = null } = {}) {
   try {
     const name = String(json.build.name || '').trim() || 'Unnamed character'
     const session = openSession({ bundle, pathbuilder: json, now })
     const document = session.write({ id, name, now })
-    const { left, unplaced, guessed, short } = session.importReport
+    const { left, unplaced, guessed, short, petKept } = session.importReport
     const numbers = pathbuilderNumbers(json.build, { pwl: Boolean(document.choices.variants.pwl) })
-    return { name, document, report: { left, unplaced, guessed, short, numbers } }
+    let copied = null
+    if (answers && Object.keys(answers).length) {
+      const answered = openSession({ bundle, pathbuilder: json, now })
+      const pets = applyPetAnswers(answered, json.build, answers)
+      if (pets.length) copied = { pets, document: answered.write({ id, name, now }) }
+    }
+    return { name, document, report: { left, unplaced, guessed, short, petKept, numbers }, ...(copied && { copied }) }
   } catch (error) {
     console.error(error)
     return { problem: DAMAGED }

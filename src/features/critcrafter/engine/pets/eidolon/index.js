@@ -68,7 +68,7 @@ function choices({ build, record }) {
   const from = grants(build)[0]
   const level = from?.level ?? 1
   const row = ROWS.get(type?.entry.id || own.type?.id)
-  const out = [{ key: 'type', level, label: 'Eidolon type', kind: 'info', value: row ? row.name : 'Not chosen', text: 'The eidolon’s type is a choice of your plan.' }]
+  const out = [{ key: 'type', level, label: 'Eidolon type', kind: 'info', value: row ? row.name : own.type?.name || 'Not chosen', text: 'The eidolon’s type is a choice of your plan.' }]
   if (!row) return out
   const source = row.name
   out.push({ key: 'preset', level, label: 'Attribute spread', kind: 'single', source, value: own.preset || null,
