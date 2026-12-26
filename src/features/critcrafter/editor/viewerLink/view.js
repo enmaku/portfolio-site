@@ -4,7 +4,7 @@
 // Markers in the components: data-edit changes the character, data-play changes table state, data-playonly only makes sense
 // in play. While a character is read-only the body carries `cc-readonly`, and view.css hides the data-edit ones.
 import { reactive, computed, watch } from 'vue'
-import { lib, nav, saveAsNew } from '../library/library.js'
+import { lib, nav, saveAsNew, closeNow, forget } from '../library/library.js'
 
 // What the toy keys lead to: ok (someone else's character), newer (a newer format), offline (no connection). A key of one of
 // your own characters is yours; any other key is gone.
@@ -19,6 +19,7 @@ export const problem = computed(() => ro.value && ['gone', 'newer', 'offline'].i
 export function setLink(key) {
   view.key = key
   const own = ownEntry()
+  if (lib.shared?.shareKey !== key) forget('shared') // another link: nothing of the last one stays
   view.link = own ? 'own' : TOY_LINKS[key] || 'gone'
   const base = own || { name: 'Wren Ashdown', cls: 'Wizard', level: 5, ancestry: 'Human', heritage: 'Versatile Human', edited: Date.now() }
   lib.shared = { ...base, id: 'shared', preset: 'import', folder: '', where: 'shared', shareKey: key, autosave: false }
@@ -39,7 +40,7 @@ export async function saveCopy(where) {
   nav.open(c.id, { replace: true, keep: true })
   nav.notify(`Saved “${c.name}” ${where === 'cloud' ? 'to the cloud' : 'in this browser'}. You are now editing your copy.`)
 }
-export function editOwn(o = {}) { const c = ownEntry(); lib.openTabs = lib.openTabs.filter((t) => t !== 'shared'); nav.open(c.id, o) }
+export function editOwn(o = {}) { const c = ownEntry(); closeNow('shared'); nav.open(c.id, o) }
 
 /** Started by the editor root: the body class that hides editing controls, in menus and dialogs too. */
 export function startReadOnly() {

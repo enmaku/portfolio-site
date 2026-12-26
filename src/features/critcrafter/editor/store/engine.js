@@ -21,9 +21,9 @@ const capital = (s) => s[0].toUpperCase() + s.slice(1)
 function targetOf({ key, attribute }) {
   const [group, id] = key.split(':')
   if (key === 'hp') return target('maxhp', null)
-  if (key === 'speed') return target('speed', null)
+  if (group === 'speed') return target('speed', null)
   if (key === 'ac') return target('ac', 'dex')
-  if (key === 'class-dc') return target('dc', attribute, 'classdc')
+  if (group === 'class-dc') return target('dc', attribute, 'classdc')
   if (group === 'spell-dc') return target('dc', attribute, 'spell')
   if (group === 'spell-attack') return target('check', attribute, 'spell', 'attack')
   // Not a number conditions act on.
@@ -33,7 +33,13 @@ function targetOf({ key, attribute }) {
   return target('check', attribute, key)
 }
 
-const EMPTY = { mods: Object.fromEntries(ABILS.map((a) => [a, 0])), rows: [], byKey: {}, skills: [], lores: [], weapons: [], basic: BASIC_ACTIONS, featList: [], L: 1, pets: [], activeBy: {}, resist: [], languages: [], size: '', className: '' }
+/** Of one type only the highest resistance counts, from an entry or from an armor rune. */
+function resistancesOf({ defences }, runes) {
+  const best = {}
+  for (const r of [...defences.resistances.map((x) => ({ type: x.label.toLowerCase(), v: x.value, from: x.from })), ...runes.map((r) => ({ ...r, from: `${r.from} rune` }))]) if (!(best[r.type]?.v >= r.v)) best[r.type] = r
+  return Object.values(best)
+}
+const EMPTY = { weaknesses: [], immunities: [], senses: [], conditional: [], mods: Object.fromEntries(ABILS.map((a) => [a, 0])), rows: [], byKey: {}, skills: [], lores: [], weapons: [], basic: BASIC_ACTIONS, featList: [], L: 1, pets: [], activeBy: {}, resist: [], languages: [], size: '', className: '' }
 
 export const engine = computed(() => {
   if (!view.value) return EMPTY
@@ -62,6 +68,8 @@ export const engine = computed(() => {
     featList: state.slots.filter((s) => s.kind === 'feat' && s.level <= L && !s.offBy && s.status !== 'dormant').map((s) => ({ slot: s, name: s.value, cat: s.cat, level: s.level, act: ACTIONS[own(s)?.system.actionType?.value]?.(own(s)) || null })),
     languages: sheet.languages.map((l) => l.name),
     size: { tiny: 'Tiny', sm: 'Small', med: 'Medium', lg: 'Large', huge: 'Huge', grg: 'Gargantuan' }[sheet.size] || '', className: state.slots.find((s) => s.id === 'class')?.value || '',
-    resist: resistances(state.gear.find((g) => g.kind === 'armor' && g.on), state),
+    resist: resistancesOf(sheet, resistances(state.gear.find((g) => g.kind === 'armor' && g.on), state)),
+    weaknesses: sheet.defences.weaknesses, immunities: sheet.defences.immunities,
+    senses: sheet.senses.map((s) => `${s.label}${s.range ? ` ${s.range} ft` : ''}`), conditional: sheet.situational.map((s) => `${s.label} (${s.from})`),
   }
 })

@@ -1,0 +1,16 @@
+feat:ascendant-blood
+feat:blood-and-spirit
+feat:debilitating-breath
+feat:draconic-veil
+feat:earthbond
+feat:energize-bite
+feat:form-of-the-dragon
+feat:majestic-presence
+feat:mineral-deposits
+feat:scaly-hide
+feat:sheltering-wing
+feat:summiting-dragonblood
+feat:tenacious-jaws
+feat:terra-dragonblood
+feat:wing-buffet
+heritage:dragonblood

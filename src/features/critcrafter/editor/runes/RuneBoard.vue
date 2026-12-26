@@ -39,7 +39,7 @@ import { vRoving } from '../a11y/roving.js'
 
     <template v-if="k !== 'shield'">
       <div class="cc-label q-mt-md row items-center">Property runes<span class="text-grey-6 text-weight-regular q-ml-xs">· {{ slotsText(it) }}</span></div>
-      <q-banner v-if="isSpecific(it)" dense rounded class="bg-grey-9 text-amber-4 q-mb-sm"><template #avatar><q-icon name="warning" /></template>{{ it.name }} is a specific magic item: it can't take property runes (GM Core p. 225).</q-banner>
+      <q-banner v-if="isSpecific(it)" dense rounded class="bg-grey-9 text-amber-4 q-mb-sm"><template #avatar><q-icon name="warning" /></template>{{ it.nick || it.name }} is a specific magic item: it can't take property runes (GM Core p. 225).</q-banner>
       <DormSockets v-if="n || ps.length" :it="it" />
       <div v-else class="row q-col-gutter-sm">
         <div class="col-4">

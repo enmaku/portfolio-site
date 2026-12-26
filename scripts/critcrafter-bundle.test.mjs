@@ -327,3 +327,20 @@ test('every committed correction and table is cited and licence-tagged', () => {
   assert.ok(committed.corrections.length > 0)
   for (const item of [...committed.corrections, ...committed.tables]) assertCited(item)
 })
+
+test("the text a rule element adds to a description is taken from Foundry's localisation", () => {
+  const rules = [
+    { key: 'ItemAlteration', property: 'description', mode: 'add', value: [{ title: 'PF2E.A.Title', text: 'PF2E.A.Text' }, 'PF2E.B'] },
+    { key: 'Note', text: 'PF2E.A.Text' },
+  ]
+  const lang = [{ PF2E: { A: { Title: 'T', Text: '<p>Deals @Damage[1d6[fire]] damage.</p>' } } }, { PF2E: { B: 'Plain' } }]
+  const [entry] = entriesOf(build([doc('feats', 'breath', { system: { rules } })], { lang }))
+  const [alteration, note] = entry.system.rules
+  assert.deepEqual(alteration.value, [{ title: 'T', text: '<p>Deals 1d6 fire damage.</p>' }, 'Plain'])
+  assert.equal(note.text, 'PF2E.A.Text') // shown nowhere, left as Foundry has it
+})
+
+test('a key the localisation files lack fails the build and names the entry', () => {
+  const rules = [{ key: 'ItemAlteration', property: 'description', mode: 'add', value: [{ text: 'PF2E.Nope' }] }]
+  assert.throws(() => build([doc('feats', 'breath', { system: { rules } })]), /feat:breath.*PF2E\.Nope/)
+})

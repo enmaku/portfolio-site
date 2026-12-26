@@ -1,0 +1,17 @@
+ancestry:ratfolk
+feat:big-mouth
+feat:call-the-swarm
+feat:cheek-pouches
+feat:cornered-fury
+feat:greater-than-the-sum
+feat:overcrowd
+feat:pack-rat
+feat:quick-stow-ratfolk
+feat:rat-form
+feat:rat-magic
+feat:ratfolk-roll
+feat:ratspeak
+feat:shinstabber
+feat:skittering-sneak
+feat:uncanny-cheeks
+feat:warren-navigator

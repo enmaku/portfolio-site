@@ -1,0 +1,16 @@
+ancestry:gremlin
+feat:arch-gremlins-command
+feat:break-things
+feat:call-the-mob
+feat:destroy-resistance
+feat:fey-illusions
+feat:gremlin-cantrips
+feat:gremlin-hide
+feat:gremlin-scuttle
+feat:luckless
+feat:really-itchy-lice
+feat:scampering-sabotage
+feat:scurry-gremlin
+feat:speedy-sabotage
+feat:tricky-gremlin
+feat:walk-the-gremlin-road

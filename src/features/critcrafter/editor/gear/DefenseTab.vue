@@ -1,5 +1,5 @@
 <script setup>
-// The Defense tab: armor, shields, other worn items (#668) and resistances from runes.
+// The Defense tab: armor, shields, other worn items (#668) and resistances, weaknesses and immunities.
 import { computed } from 'vue'
 import { EQUIP_ICON, RAISE_ICON } from '../shell/gearIcons.js'
 import { engine as e, fmt, MAX_HANDS, handsInUse, toggleEquip, toggleRaise } from '../store/index.js'
@@ -27,6 +27,7 @@ const otherWorn = computed(() => carriedGear().filter(isWearable))
       <q-item-section side><EquipToggle :on="!!g.worn" :icon="cat(g).container ? 'backpack' : 'checkroom'" size="26px" :label="`${fullName(g)}: worn`" :tip="g.worn ? 'Worn: tap to take off' : 'Tap to wear'" @toggle="toggleWorn(g)" /></q-item-section>
     </q-item></q-list>
   </q-expansion-item>
-  <div v-if="e.resist.length" class="cc-card q-mt-sm"><div class="cc-label">Resistances</div><span v-for="r in e.resist" :key="r.type" class="q-mr-md">{{ r.type }} {{ r.v }} <span class="text-caption text-grey-5">({{ r.from }} rune)</span></span></div>
+  <div v-if="e.resist.length" class="cc-card q-mt-sm"><div class="cc-label">Resistances</div><span v-for="r in e.resist" :key="r.type" class="q-mr-md">{{ r.type }} {{ r.v }} <span class="text-caption text-grey-5">({{ r.from }})</span></span></div>
+  <div v-for="[title, list] in [['Weaknesses', e.weaknesses], ['Immunities', e.immunities]].filter(([, l]) => l.length)" :key="title" class="cc-card q-mt-sm"><div class="cc-label">{{ title }}</div><span v-for="w in list" :key="w.type" class="q-mr-md">{{ w.label.toLowerCase() }} {{ w.value }} <span class="text-caption text-grey-5">({{ w.from }})</span></span></div>
   <div class="cc-card q-mt-sm text-caption text-grey-5">AC {{ e.byKey.ac.value }}: tap the AC tile for the breakdown.</div>
 </template>

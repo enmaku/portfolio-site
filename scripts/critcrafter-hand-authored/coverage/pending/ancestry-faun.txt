@@ -1,0 +1,17 @@
+ancestry:faun
+feat:adaptable-performer
+feat:dance-against-fear
+feat:dont-stop-dancing
+feat:dramatic-magic
+feat:entrancing-magic
+feat:extend-self-into-the-world
+feat:frenzied-dance
+feat:invigorating-melody
+feat:keep-the-party-going
+feat:neighborly-graces
+feat:overwhelming-magic
+feat:playful-magic
+feat:song-of-abundance
+feat:soothing-song
+heritage:dreaming-faun
+heritage:unbridled-faun
