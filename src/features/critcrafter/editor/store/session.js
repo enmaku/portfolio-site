@@ -2,14 +2,14 @@
 // copied into `state`, and `view` holds the engine's own view (sheet, plan, choices) for the rest of the store.
 //
 // Items are the engine's: `state.gear` holds a row for each (gearRows.js), and `commitGear` hands a change of the rows back to it.
-// The toy parts (runes, buying and selling, pets, learned spells) aren't in the engine yet. They share its history: a toy change calls
+// The toy parts (runes, buying and selling, table state, pets, the casters the rules don't give yet) aren't in the engine yet. They share its history: a toy change calls
 // `commit(label)` just before it, which adds a `mark` entry, and a copy of the toy state is kept beside each entry.
 import { reactive, shallowRef } from 'vue'
 import { openSession } from '../../engine/index.js'
 import { state } from './state.js'
 import { slotViews } from './slots.js'
 import { gearRows, storedItem } from './gearRows.js'
-import { sp } from '../spells/spells.js'
+import { sp, syncCasters, engine as casting } from '../spells/spells.js'
 
 /** The engine's view of the open character; null before one is open. A new object after every change. */
 export const view = shallowRef(null)
@@ -23,11 +23,10 @@ const count = (isPlay) => changes[isPlay ? 'play' : 'edit']++
 /** Whether two characters differ in their table state alone. */
 const onlyPlay = (a, b) => JSON.stringify({ ...a, table: 0, marks: 0 }) === JSON.stringify({ ...b, table: 0, marks: 0 })
 
-export const toySnapshot = () => JSON.stringify({ p: state.pets, g: [state.gear, state.money, state.abp], l: state.ch?.learned, b: state.ch?.extraBook })
+export const toySnapshot = () => JSON.stringify({ p: state.pets, g: [state.gear, state.money, state.abp] })
 export function toyRestore(json) {
-  const { p, g, l, b } = JSON.parse(json)
+  const { p, g } = JSON.parse(json)
   state.pets = p; [state.gear, state.money, state.abp] = g
-  state.ch.learned = l; state.ch.extraBook = b
 }
 
 function publish() {
@@ -41,6 +40,7 @@ function publish() {
   state.slots = slotViews(session.view)
   state.gear = gearRows(session.view.gear, state.gear)
   state.conds = Object.fromEntries(['self', 'companion', 'eidolon', 'familiar'].map((who) => [who, session.view.conditions(who)]))
+  syncCasters(session.view)
   state.history = session.history.map((label) => ({ label }))
   state.future = session.future.map((label) => ({ label }))
 }
@@ -56,11 +56,23 @@ export function openCharacter(bundle, from) {
   publish()
 }
 
+/** The engine's session and what goes with it, to come back to; and going back to it, after the toy state has been restored. */
+export const keepSession = () => ({ session, past: toy.past, future: toy.future })
+export function resumeSession(kept) {
+  ({ session } = kept)
+  walk = null
+  toy.past = kept.past; toy.future = kept.future
+  restores.n++ // a restore, not a change
+  publish()
+}
+
 /** The table state to keep beside the document. */
 export const tableState = () => session.table
 /** The open character as a document to save, and the note that it was saved: see the engine's session. */
 export const writeDocument = (as) => session.write(as)
 export const documentSaved = (document) => session.saved(document)
+
+casting.apply = (action) => apply(action)
 
 /** Do an engine action. Returns what the engine says it did: { changed, label, flagged, removed }. */
 export function apply(action) { return run(action, toySnapshot()) }

@@ -6,11 +6,13 @@ import { ATTACKS, DEFENSES } from './numbers/actor.js'
 import { altered } from './numbers/alter.js'
 import { itemRank } from './numbers/itemRank.js'
 import { statsOf, gearAt } from './numbers/stats/index.js'
+import { factsOf } from './numbers/facts.js'
 import { strikesOf } from './numbers/stats/strikes.js'
 import { answerOf, withSlot, splitChoice } from './character.js'
 import { handsInUse, MAX_HANDS } from './gear/inventory.js'
 import { weigh, coinTenths } from './gear/bulk.js'
 import { planOf } from './plan.js'
+import { castingOf } from './casting/view.js'
 import { poolOf, hpUnder } from './table.js'
 import { predicatesOf } from './prerequisites/check.js'
 import { optionOf } from './rulebook.js'
@@ -37,7 +39,7 @@ export class View {
       level, name: character.name,
       attributes: Object.fromEntries(Object.entries(actor.attributes).map(([k, a]) => [k, { label: a.label, modifier: a.modifier, partial: a.partial, from: a.from }])),
       keyAttribute: actor.data.system.keyAttribute || null,
-      stats, strikes: strikesOf(gearAt(build, actor), stats),
+      stats, strikes: strikesOf(gearAt(build, actor), stats), ...factsOf(actor),
       size: actor.size || null, traits: [...actor.traits].sort(), languages: knownLanguages(build, level),
       proficiencies: { attacks: ranks(proficiencies.attacks, ATTACKS), defenses: ranks(proficiencies.defenses, DEFENSES), spellcasting: proficiencies.spellcasting.rank },
       entries: build.inPlay(level).map((e) => ({ entry: altered(actor, this.book, e.entry), level: e.level, slot: e.home, from: e.parent?.entry.name || null, choices: Object.values(e.labels) })),
@@ -54,6 +56,9 @@ export class View {
     return [...this.plan.map((s) => s.id).concat(Object.keys(c.slots)).filter((id, i, all) => c.slots[id] && all.indexOf(id) === i).flatMap((slot) => book.missingIn(c.slots[slot].value).map((x) => ({ ...x, slot }))),
       ...book.missingIn([c.spellcasting, c.inventory, c.pets])]
   }
+
+  /** The spellcasting sources: see casting/view.js. */
+  get casting() { return castingOf(this) }
 
   /** { current, max, temp } HP in play, of the character, or of the pet `who` under its `max`. */
   hp({ who, max } = {}) { return hpUnder(poolOf(this.character.table, who), max ?? this.sheet.stats.hp.value) }

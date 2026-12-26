@@ -3,6 +3,18 @@ import { applies } from './actor.js'
 import { evaluate } from '../rules/formula.js'
 import { ATTRIBUTE_LABEL } from '../text/labels.js'
 
+/** One of the engine's own lines with a `slug`, after the AdjustModifiers that name it. A suppressed one stays, struck. */
+export function adjusted(actor, line, selectors, options = [], numbers = () => null) {
+  if (!line.slug) return line
+  let out = line
+  for (const a of actor.adjustments.filter((x) => x.slug === line.slug && x.selectors.some((s) => selectors.includes(s))).sort((x, y) => x.order - y.order)) {
+    if (applies(actor, a, options, numbers) !== true) continue
+    const value = a.change(out.value)
+    if (value !== out.value) out = { ...out, value, label: `${line.label} (${a.source})` }
+  }
+  return out
+}
+
 /**
  * @param stat { selectors, options, numbers(term), lookup(path)?, damageType? }: `lookup` answers "weapon.system.damage.dice"
  * @returns {{ lines: Line[], situational: Line[], extra: object[] }} `extra`: damage that isn't part of the hit's own (another type, splash, persistent)

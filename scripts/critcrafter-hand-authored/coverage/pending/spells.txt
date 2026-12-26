@@ -1,0 +1,2 @@
+spell:chilling-darkness
+spell:holy-light

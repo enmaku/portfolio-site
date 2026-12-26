@@ -1,18 +1,17 @@
 /**
  * Characters kept in this browser: saved, listed, reopened. In a real IndexedDB, which the unit tests have only in memory.
- * Needs the app only (e2e/critcrafter-editor/README.md, step 2); nobody signs in.
+ * Nobody signs in. Run with `npm run test:critcrafter-editor`.
  */
 import test, { after, before, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright'
+import { launchBrowser, servers } from './harness.mjs'
 
-const APP = process.env.E2E_APP_URL || 'http://localhost:9051'
 const EDIT = '/projects/critcrafter/edit'
 const ONE = /\/edit\/[0-9a-f-]{36}$/
 
-let browser, context, page, errors
-before(async () => { browser = await chromium.launch() })
-after(() => browser.close())
+let APP, browser, context, page, errors
+before(async () => { ({ APP } = await servers()); browser = await launchBrowser() })
+after(() => browser?.close())
 beforeEach(async () => {
   context = await browser.newContext({ viewport: { width: 1500, height: 950 } })
   errors = []
@@ -60,6 +59,12 @@ const stored = (p) => p.evaluate(() => new Promise((resolve, reject) => {
 }))
 const settledSave = (p) => p.getByRole('button', { name: /^Save\. Autosave is on\. Saved/ }).waitFor()
 
+/** Player Core, Fighter at level 1 with no boosts: expert Perception, Fortitude and Reflex (+5); trained Will (+3) and unarmored defense (AC 13). */
+async function assertNumbers() {
+  for (const [stat, value] of [['Armor class', '13'], ['Perception', '+5'], ['Fortitude', '+5'], ['Reflex', '+5'], ['Will', '+3']])
+    assert.match(await button(page, new RegExp(stat, 'i')).innerText(), new RegExp(`${value.replace('+', '\\+')}(?!\\d)`), stat)
+}
+
 test('a character is saved under a name and reopens the same, from its own address and from the Library', async () => {
   await page.getByText('No characters yet').waitFor()
   await create('Brakka')
@@ -68,11 +73,13 @@ test('a character is saved under a name and reopens the same, from its own addre
   await settledSave(page)
   const was = await sheet(page)
   assert.match(was, / 6 \/ 10/)
+  await assertNumbers()
   const [document] = await stored(page)
   assert.deepEqual([document.format, document.meta.name, page.url().endsWith(document.id)], ['critcrafter-character', 'Brakka', true])
 
   await page.reload()
   assert.equal(await sheet(page), was)
+  await assertNumbers()
   assert.match(page.url(), ONE)
   await button(page, 'Library').click()
   await row(page, 'Brakka').getByText('Fighter 1').waitFor()
@@ -138,14 +145,60 @@ test('a deleted character is gone after a reload', async () => {
   assert.deepEqual(await stored(page), [])
 })
 
-test('the Back button asks about unsaved changes first', async () => {
+test('a never-saved character stays in its tab, and closing it asks', async () => {
   await button(page, 'New character').click()
   await sheet(page)
   await page.goBack()
+  await page.getByText('No characters yet').waitFor()
+  await button(page, 'Close New character').click()
   await page.getByText('Save changes to “Unnamed character”?').waitFor()
   await button(page, 'Cancel').click()
   assert.match(page.url(), /\/edit\/new$/)
-  await page.goBack()
+  await button(page, 'Close New character').click()
   await button(page, "Don't save").click()
   await page.getByText('No characters yet').waitFor()
+  assert.equal(await page.getByRole('button', { name: /^Close/ }).count(), 0)
+})
+
+test('each tab keeps its undo while another is on screen, and after a save', async () => {
+  await create('Brakka')
+  await pickClass(page, 'Fighter')
+  await settledSave(page)
+  const brakka = page.url()
+  await create('Pip')
+  await pickClass(page, 'Fighter')
+  await damage(page, 4)
+  await settledSave(page)
+  const pip = await sheet(page)
+  await button(page, /^Brakka$/).click()
+  await page.waitForURL(brakka)
+  await sheet(page)
+  await page.keyboard.press('Control+z')
+  await settledSave(page)
+  assert.doesNotMatch(await sheet(page), /Fighter/)
+  await button(page, /^Pip$/).click()
+  assert.equal(await sheet(page), pip)
+  await page.keyboard.press('Control+z')
+  await settledSave(page)
+  assert.notEqual(await sheet(page), pip)
+})
+
+test('ticked characters are duplicated, filed and deleted together', async () => {
+  await create('Brakka')
+  await create('Pip')
+  await button(page, 'Library').click()
+  await page.getByRole('checkbox', { name: 'Select all' }).click()
+  await button(page, 'Duplicate').click()
+  await row(page, 'Pip (copy)').waitFor()
+  await page.getByRole('checkbox', { name: 'Select all' }).click()
+  await page.getByText('4 selected').waitFor()
+  await button(page, 'Move to folder').click()
+  await page.getByRole('dialog').getByLabel('New folder').fill('Vaults')
+  await page.getByRole('dialog').getByRole('button', { name: 'Create' }).click()
+  await button(page, /^Vaults, 4/).waitFor()
+  await button(page, /^Delete$/).click()
+  await page.getByRole('dialog').getByText('Delete 4 characters?').waitFor()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+  await page.getByText('No characters yet').waitFor()
+  assert.deepEqual(await stored(page), [])
 })

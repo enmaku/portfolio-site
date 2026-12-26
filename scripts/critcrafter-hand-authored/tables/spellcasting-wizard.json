@@ -1,0 +1,52 @@
+{
+  "id": "table:spellcasting-wizard",
+  "name": "Wizard spells per day",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Wizard class, pg. 192-200: Wizard Spells per Day table, Wizard Spellcasting, Spellbook, Arcane School; School of Unified Magical Theory, pg. 200",
+  "class": "class:wizard",
+  "casting": "prepared",
+  "tradition": "arcane",
+  "ability": "int",
+  "book": {
+    "start": {
+      "cantrips": 10,
+      "spells": 5
+    },
+    "perLevel": 2
+  },
+  "school": {
+    "tag": "wizard-arcane-school",
+    "cantrips": 1,
+    "slots": 1,
+    "maxRank": 9,
+    "start": 2,
+    "perNewRank": 1,
+    "withoutCurriculum": {
+      "start": 1
+    }
+  },
+  "rows": [
+    { "level": 1, "cantrips": 5, "slots": [2] },
+    { "level": 2, "cantrips": 5, "slots": [3] },
+    { "level": 3, "cantrips": 5, "slots": [3, 2] },
+    { "level": 4, "cantrips": 5, "slots": [3, 3] },
+    { "level": 5, "cantrips": 5, "slots": [3, 3, 2] },
+    { "level": 6, "cantrips": 5, "slots": [3, 3, 3] },
+    { "level": 7, "cantrips": 5, "slots": [3, 3, 3, 2] },
+    { "level": 8, "cantrips": 5, "slots": [3, 3, 3, 3] },
+    { "level": 9, "cantrips": 5, "slots": [3, 3, 3, 3, 2] },
+    { "level": 10, "cantrips": 5, "slots": [3, 3, 3, 3, 3] },
+    { "level": 11, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 2] },
+    { "level": 12, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3] },
+    { "level": 13, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 2] },
+    { "level": 14, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3] },
+    { "level": 15, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3, 2] },
+    { "level": 16, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3, 3] },
+    { "level": 17, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3, 3, 2] },
+    { "level": 18, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3, 3, 3] },
+    { "level": 19, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3, 3, 3, 1] },
+    { "level": 20, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3, 3, 3, 1] }
+  ]
+}

@@ -23,7 +23,7 @@ export const RESTS = [
  */
 export function doRest(kind, { pets = [] } = {}) {
   const used = JSON.stringify(sp.used)
-  const slots = Object.keys(sp.used).filter((k) => k !== 'focus' && sp.used[k])
+  const slots = [...Object.keys(sp.used).filter((k) => k !== 'focus' && sp.used[k]), ...(view.value?.casting || []).filter((c) => Object.keys(c.used).length)]
   const focus = sp.used.focus || 0
   const max = maxHp()
   const done = play(() => {

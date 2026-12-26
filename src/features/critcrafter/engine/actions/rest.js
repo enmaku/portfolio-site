@@ -8,6 +8,7 @@
 // `conditions` to each creature's conditions: { who: { changes, kept } }.
 import { restConditions, drainedLoss } from '../conditions/index.js'
 import { poolOf, withPool } from '../table.js'
+import { omit } from '../omit.js'
 
 export const REST_LABEL = { refocus: 'Refocus', '8h': '8 h rest', '24h': '24 h rest', extended: 'Extended rest' }
 const NIGHTS = { '8h': 1, '24h': 2, extended: Infinity }
@@ -45,5 +46,7 @@ export default function rest(character, { kind, max, pets = [] }, view) {
   }
   // A creature that had none keeps no empty list.
   table.conditions = Object.fromEntries(Object.entries(table.conditions).filter(([, l]) => l.length))
+  // A night, or longer, gives every spell slot back.
+  if (kind !== 'refocus') table = { ...table, casting: Object.fromEntries(Object.entries(table.casting || {}).map(([key, source]) => [key, omit(source, 'slots')])) }
   return { character: { ...character, table, marks: (character.marks || 0) + 1 }, label: REST_LABEL[kind], changes, pets: healed, conditions }
 }

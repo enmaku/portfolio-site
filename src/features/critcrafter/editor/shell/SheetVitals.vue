@@ -24,7 +24,7 @@ import { vRoving } from '../a11y/roving.js'
       <q-item v-for="k in ['save:fortitude', 'save:reflex', 'save:will']" :key="k" clickable role="button" dense @click="inspect(k)"><q-item-section avatar><RankDot :rank="e.byKey[k].rank" /></q-item-section><q-item-section side class="ep-num" :class="[e.byKey[k].lines.some((l) => l.override) ? 'text-info' : '']"><CondNum :row="e.byKey[k]">{{ fmt(e.byKey[k].value) }}</CondNum></q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section></q-item>
     </q-list>
     <q-list v-roving role="group" aria-label="Perception, initiative and DCs" dense class="cc-card q-pa-xs">
-      <q-item v-for="k in ['perception', 'initiative', 'spell-dc:class:wizard', 'spell-attack:class:wizard', 'class-dc'].filter((x) => e.byKey[x])" :key="k" clickable role="button" dense @click="inspect(k)"><q-item-section side class="ep-num"><CondNum :row="e.byKey[k]">{{ e.byKey[k].flat ? e.byKey[k].value : fmt(e.byKey[k].value) }}</CondNum></q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section></q-item>
+      <q-item v-for="k in ['perception', 'initiative', 'spell-dc:class:wizard', 'spell-attack:class:wizard', 'class-dc', ...Object.keys(e.byKey).filter((x) => /^(class-dc|statistic|speed):/.test(x))].filter((x) => e.byKey[x])" :key="k" clickable role="button" dense @click="inspect(k)"><q-item-section side class="ep-num"><CondNum :row="e.byKey[k]">{{ e.byKey[k].flat ? e.byKey[k].value : fmt(e.byKey[k].value) }}</CondNum></q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section></q-item>
     </q-list>
   </div>
 </template>

@@ -10,8 +10,11 @@ import perception from './perception.js'
 import saves from './saves.js'
 import skills from './skills.js'
 import speed from './speed.js'
+import spellcasting from './spellcasting.js'
+import speeds from './speeds.js'
+import statistics from './statistics.js'
 import strikes from './strikes.js'
-import { modifiersFor } from '../modifiers.js'
+import { adjusted, modifiersFor } from '../modifiers.js'
 import { omit } from '../../omit.js'
 import { altered } from '../alter.js'
 import { stack, total } from '../stack.js'
@@ -19,7 +22,7 @@ import { proficiency } from '../proficiency.js'
 import { armorInUse, shieldInUse } from '../../gear/armor.js'
 import { conditionLines } from '../../conditions/index.js'
 
-const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, strikes, bulk]
+const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, bulk, spellcasting]
 
 /** What the Strikes and the armor are worked out from: the items as altered, then the unarmed attacks entries give. */
 export const gearAt = (build, actor) => [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry) } : g)), ...(actor.strikes?.values() || [])]
@@ -29,10 +32,11 @@ export function statsOf(build, actor, character) {
   const gear = gearAt(build, actor)
   const ctx = {
     build, gear, actor, level: actor.level, armor: armorInUse(gear, actor.attributes), shield: shieldInUse(gear),
-    attribute: (key) => ({ label: actor.attributes[key].label, value: actor.attributes[key].modifier, type: 'ability' }),
+    attribute: (key) => ({ slug: key, label: actor.attributes[key].label, value: actor.attributes[key].modifier, type: 'ability' }),
+    out: {},
     proficiency: (rank, from) => proficiency(rank, actor.level, character.variants, from),
   }
-  const out = {}
+  const { out } = ctx
   const applied = [...(character.table.conditions?.self || [])]
   const add = (group) => { for (const def of [group(ctx)].flat()) if (def) out[def.key] = finish(def, actor, character, applied) }
   // Bulk first: over the limit, the character is encumbered, and that changes other numbers (see View.conditions).
@@ -50,7 +54,7 @@ function finish({ base, selectors, options = [], numbers = () => null, lookup, m
   })
   const conditions = conditionLines(applied, selectors, actor.level)
   const counted = (more) => {
-    const lines = stack(base.filter(Boolean), [...modifiers, ...more]).map((l) => omit(l, 'modifier'))
+    const lines = stack(base.filter(Boolean).map((l) => adjusted(actor, l, selectors, options, numbers)), [...modifiers, ...more]).map((l) => omit(l, 'modifier', 'slug'))
     for (const c of character.modifiers) if (c.stat === def.key) lines.push({ label: c.label || 'Custom modifier', value: c.amount, type: 'untyped', custom: true, ...(c.note ? { note: c.note } : {}) })
     const value = total(lines)
     if (min !== null && value < min) lines.push({ label: `Never below ${min}`, value: min - value, type: 'untyped' })
@@ -60,5 +64,5 @@ function finish({ base, selectors, options = [], numbers = () => null, lookup, m
   // What the conditions change the number by, where any touch it.
   const condDelta = conditions.lines.length ? { condDelta: total(lines) - total(counted([])) } : {}
   const damage = def.damage && { damage: { ...def.damage, extra: [...def.damage.extra, ...extra] } }
-  return { ...def, ...damage, ...condDelta, value: total(lines), lines, situational: [...moment.filter(Boolean), ...situational.map((l) => omit(l, 'modifier')), ...conditions.situational] }
+  return { ...def, ...damage, ...condDelta, ...(def.dc ? { dc: 10 + total(lines) } : {}), value: total(lines), lines, situational: [...moment.filter(Boolean), ...situational.map((l) => omit(l, 'modifier')), ...conditions.situational] }
 }

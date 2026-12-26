@@ -2,12 +2,15 @@
 // built from the entries in play and the picks up to that level.
 import { APPLY, isModelled } from '../rules/elements/index.js'
 import { getPath } from '../rules/paths.js'
-import { Options, test } from '../rules/predicate.js'
+import { Options, supported, test } from '../rules/predicate.js'
 import { valueOf } from '../character.js'
 import { SKILLS, loreId } from '../text/labels.js'
 import { attributesAt } from './attributes.js'
 import { keyAttributeOf } from '../build/boostGroups.js'
 import { gearOptions } from '../gear/options.js'
+import { equippedShield, wornArmor } from '../gear/inventory.js'
+import { isEquipmentInUse } from '../gear/inUse.js'
+import { originFacts } from './origins.js'
 
 const rank = (n = 0) => ({ rank: n })
 export const ATTACKS = ['unarmed', 'simple', 'martial', 'advanced']
@@ -35,17 +38,27 @@ class Actor {
     this.traits = new Set()
     this.already = {} // slot id -> what its picks met: the skills it trains that were trained, or the rank its increase raised
     this.skipped = []
+    this.facts = [] // see rules/fact.js
+    this.copies = (entry) => build.inPlay(level).filter((e) => e.entry === entry).length
     const s = this.data = {
       level,
       system: {
-        details: { level: { value: level }, class: { trait: null }, ancestry: { trait: null } }, abilities: {}, attributes: {}, perception: rank(),
+        details: { level: { value: level }, class: { trait: null }, ancestry: { trait: null } }, abilities: {}, perception: rank(),
+        attributes: { dying: { max: 4, recoveryDC: 10 }, reach: { base: 5 }, familiarAbilities: { value: 0 } },
+        resources: { focus: { max: 0 }, investiture: { max: 10 } }, crafting: { entries: {} }, movement: { speeds: { land: { value: 0 } } },
         saves: Object.fromEntries(SAVES.map((k) => [k, rank()])), skills: Object.fromEntries(Object.keys(SKILLS).map((k) => [k, rank()])),
         proficiencies: { attacks: Object.fromEntries(ATTACKS.map((k) => [k, rank()])), defenses: Object.fromEntries(DEFENSES.map((k) => [k, rank()])), classDCs: {}, spellcasting: rank() },
         build: { languages: { granted: [], max: 0 } },
       },
       flags: { system: structuredClone(build.flags) },
+      inventory: { bulk: { maxAddend: 0, encumberedAfterAddend: 0 } },
     }
-    this.lookup = (path) => { const v = getPath(s, path.replace(/^actor\./, '')); return typeof v === 'number' ? v : null }
+    this.lookup = (path) => { const v = getPath(s, path.replace(/^actor\./, '').replace(/^(abilities|attributes)\./, 'system.$1.')); return typeof v === 'number' ? v : null }
+    const armor = wornArmor(build.gear)?.entry.system
+    const shield = equippedShield(build.gear)?.entry.system
+    s.wornArmor = { system: { acBonus: armor?.acBonus || 0, runes: { potency: 0 } } }
+    s.heldShield = { system: { level: { value: shield?.level?.value || 0 } } }
+    s.system.attributes.shield = { ac: shield?.acBonus || 0 }
     const worn = gearOptions(build.gear)
     this.options = new Options([...build.options.set, ...worn.set], (term) => {
       if (term === 'self:level') return level
@@ -94,6 +107,7 @@ export function computeActor(build, level, before, skip = null, out = new Set())
   for (const [k, v] of Object.entries(actor.attributes)) sys.abilities[k] = { mod: v.modifier }
   if (ancestry) {
     actor.speed = ancestry.system.speed
+    sys.movement.speeds.land.value = ancestry.system.speed
     actor.size = ancestry.system.size
     for (const t of [ancestry.id.split(':')[1], ...(ancestry.system.traits?.value || [])]) actor.traits.add(t)
   }
@@ -121,16 +135,26 @@ export function computeActor(build, level, before, skip = null, out = new Set())
     for (const [slug, p] of Object.entries(subfeatures?.proficiencies || {})) {
       const path = proficiencyPath(slug, classSlug)
       if (path) actor.raise(path, p.rank, inst)
+      // Another class's DC, which an archetype gives, with the attribute it is keyed to.
+      else if (build.book.get(`class:${slug}`)) {
+        actor.raise(`system.proficiencies.classDCs.${slug}.rank`, p.rank, inst)
+        sys.proficiencies.classDCs[slug].attribute ??= p.attribute || 'str'
+      }
     }
   }
 
-  const work = entries.flatMap((inst) => (inst.entry.system.rules || []).filter((rule) => inst !== skip?.inst || !skip.rules.has(rule)).map((rule) => ({ inst, rule })))
+  originFacts(actor, entries, ancestry)
+  // Worn and held items give their numbers too; their choices and grants aren't walked.
+  const items = build.gear.filter(isEquipmentInUse).map((g) => ({ entry: g.entry, uid: g.uid, level: 1, selected: {}, labels: {}, selections: {} }))
+  const work = [...entries, ...items].flatMap((inst) => (inst.entry.system.rules || []).filter((rule) => inst !== skip?.inst || !skip.rules.has(rule)).map((rule) => ({ inst, rule })))
   for (const { inst, rule } of work) if (!isModelled(rule.key)) actor.skip(inst, rule.key)
+  for (const { inst, rule } of work) if (APPLY[rule.key] && !supported(rule.predicate)) actor.skip(inst, `${rule.key} predicate`)
+  for (const { inst, rule } of work) if (inst.uid && (rule.key === 'ChoiceSet' || rule.key === 'GrantItem')) actor.skip(inst, rule.key)
   const todo = work.filter(({ rule }) => APPLY[rule.key]).map((w) => ({ ...w, handler: APPLY[w.rule.key] })).map((w) => ({ ...w, at: w.handler.priority?.(w.rule) ?? 0 }))
   const run = (list) => { for (const { inst, rule, handler } of list) handler.apply({ actor, inst, rule, injection: { inst, actor: actor.data } }) }
   todo.sort((a, b) => a.at - b.at)
   // The number of languages may follow a skill's rank (Multilingual), so it waits for the increases.
-  const late = (w) => w.at >= 100 || (w.rule.key === 'ActiveEffectLike' && w.rule.path.startsWith('system.build.languages.'))
+  const late = (w) => w.at >= 100 || !!w.handler.late?.(w.rule)
   run(todo.filter((w) => !late(w)))
   if (before) for (const [id, r] of Object.entries(before.skills)) if ((sys.skills[id]?.rank || 0) < r) (sys.skills[id] ??= rank()).rank = r
 

@@ -1,0 +1,6 @@
+feat:conductors-redirection
+feat:metallic-skin
+feat:natural-magnetism
+feat:reflective-defense
+feat:summon-metal-elemental
+heritage:talos

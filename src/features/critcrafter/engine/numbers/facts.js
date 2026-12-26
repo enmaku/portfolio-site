@@ -1,0 +1,61 @@
+// The sheet's fields that aren't single numbers, from the facts rule elements left on the actor. A fact whose predicate depends
+// on play goes to `situational`, never into the field.
+import { applies } from './actor.js'
+import { evaluate } from '../rules/formula.js'
+import { words } from '../text/labels.js'
+
+const ACUITY = { precise: 2, imprecise: 1, vague: 0 }
+const reach = (f) => f.range ?? Infinity
+
+function text(f) {
+  if (f.kind === 'sense') return `${words(f.type)}${f.range ? ` ${f.range} ft` : ''}`
+  if (f.kind === 'speed') return `${words(f.type)} Speed ${evaluate(f.value, f.lookup) ?? ''}`.trim()
+  if (['resistance', 'weakness', 'immunity'].includes(f.kind)) return `${words(f.kind)} ${words(f.type)}${f.value ? ` ${f.value}` : ''}`
+  if (f.kind === 'change') return f.what
+  if (f.kind === 'tempHp') return `${f.value} temporary Hit Points`
+  if (f.kind === 'fastHealing') return `Fast healing ${f.value}`
+  return words(f.slug || f.kind)
+}
+
+export function factsOf(actor) {
+  const sys = actor.data.system
+  const on = []; const situational = []
+  for (const f of actor.facts) {
+    if (f.kind === 'map') continue // shown on the Strikes it fits
+    const answer = applies(actor, f, [])
+    if (answer === true) on.push(f)
+    else if (answer === null) situational.push({ kind: f.kind, label: text(f), from: f.from, entry: f.entry })
+  }
+  const of = (kind) => on.filter((f) => f.kind === kind)
+
+  const senses = {}
+  for (const f of of('sense')) {
+    const was = senses[f.type]
+    if (was && (reach(was) > reach(f) || (reach(was) === reach(f) && ACUITY[was.acuity] >= ACUITY[f.acuity]))) { was.from.push(f.from); continue }
+    senses[f.type] = { type: f.type, label: words(f.type), acuity: f.acuity, range: f.range, from: [...(was?.from || []), f.from] }
+  }
+
+  /** Of one type only the highest counts (Player Core, "Resistances and Weaknesses"). */
+  const highest = (kind) => {
+    const removed = new Set(of(kind).filter((f) => f.remove).map((f) => f.type))
+    const best = {}
+    for (const f of of(kind)) if (!f.remove && !removed.has(f.type) && (kind === 'immunity' || f.value > 0) && !(best[f.type] && best[f.type].value >= f.value)) {
+      best[f.type] = { type: f.type, label: words(f.type), ...(kind === 'immunity' ? {} : { value: f.value }), from: f.from, ...(f.exceptions ? { exceptions: f.exceptions } : {}) }
+    }
+    return Object.values(best)
+  }
+
+  const resources = Object.fromEntries(Object.entries(sys.resources).map(([k, v]) => [k, { max: v.max }]))
+  for (const f of of('resource')) resources[f.slug] = { max: Math.max(f.max, sys.resources.versatileVials && f.slug === 'versatile-vials' ? f.max + sys.resources.versatileVials.max : f.max), level: f.level, from: f.from }
+  delete resources.versatileVials
+
+  const crafting = {}
+  for (const f of of('crafting')) crafting[f.slug] = { slug: f.slug, label: words(f.slug), maxSlots: sys.crafting.entries[f.key]?.maxSlots || 0, isDailyPrep: f.isDailyPrep || !!crafting[f.slug]?.isDailyPrep, craftableItems: f.craftableItems, from: f.from }
+
+  return {
+    senses: Object.values(senses), defences: { resistances: highest('resistance'), weaknesses: highest('weakness'), immunities: highest('immunity') },
+    situational, reach: sys.attributes.reach.base, dying: { ...sys.attributes.dying }, familiarAbilities: sys.attributes.familiarAbilities.value,
+    bulk: { ...actor.data.inventory.bulk }, resources, crafting: Object.values(crafting),
+    tempHp: of('tempHp').map((f) => ({ value: f.value, from: f.from })), fastHealing: of('fastHealing').map((f) => ({ value: f.value, type: f.type, from: f.from })),
+  }
+}

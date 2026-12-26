@@ -1,0 +1,12 @@
+ancestry:strix
+ancestryFeature:wings
+feat:ancestors-transformation
+feat:coursing-weave
+feat:ferocious-gust
+feat:flock-as-one
+feat:juvenile-flight
+feat:rokoan-arts
+feat:strix-vengeance
+feat:thrown-voice
+feat:wing-step
+feat:winged-mantle

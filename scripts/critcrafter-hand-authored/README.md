@@ -21,6 +21,8 @@ The corrected entry carries `corrections: [{ source, reason }]`.
 
 Each file is one table: the common fields plus `id` (`table:<slug>`), `name` and the data itself, usually `rows`. It becomes an entry of the `table` category, in the file set of its licence. One table has one licence: split a table that draws on both ORC and OGL books.
 
+A table with `casting` is a spellcasting source the engine builds (`engine/casting/casters.js`): `class` (the entry that gives it), `casting` (`prepared`), `tradition`, `ability`, `rows` (one per level: `cantrips`, `slots` from rank 1 up), `book` (spells learned as plan steps: `start`, `perLevel`) and, for a school with a curriculum, `school` (see `spellcasting-wizard.json`).
+
 A reference in a correction or table (`uuid`, a choice's `value`) is a bundle entry id, and must be in the bundle.
 
 ## `boundary.json`
@@ -60,3 +62,12 @@ The review of entries that name places, deities, organizations or people of Paiz
 ## Licence
 
 `LICENSE.md` offers the corrections and tables under the ORC License or the Open Game License, by their tag.
+
+## Coverage: every entry is classified (`coverage/`)
+
+`npm run critcrafter:coverage` (part of `npm run build` and, as a test, of `npm test`) fails on any entry of the bundle that is neither classified nor pending, and reports what each group still has pending.
+
+- **Modelled by itself** (nothing to write): every rule element of the entry applies, at least one does something, and its text names no spell or feat that the rules don't grant (`scripts/critcrafter-coverage-lib.mjs`).
+- **By hand**: add your own file `coverage/classified/<group>.json`, never a line in another ticket's: `[{ "as": "modelled" | "no-numeric-effect" | "prose", "reason": "…", "ids": ["feat:…"] }]`. `prose` is for activities only (spells, actions, reactions, free actions). Read the entry first: `modelled` says the sheet, plan and choices do everything its text says they should.
+- **Pending**: `coverage/pending/<group>.txt`, one id a line. Your ticket empties its group. After classifying, or after teaching the engine a rule element (which classifies entries in other groups too), run `npm run critcrafter:coverage -- --prune`. On a merge conflict in a pending list, keep either side and prune again.
+- Nothing may be added: `coverage/pending-baseline.txt` is every id that was ever pending, and is never edited. An entry new to the bundle is classified at once. Both go before release (#809).

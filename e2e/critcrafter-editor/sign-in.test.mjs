@@ -1,14 +1,11 @@
 /**
  * The site's sign-in, in a browser, against the Auth emulator. Never touches production Firebase.
- * How to start the two servers it needs: e2e/critcrafter-editor/README.md. Then: npm run test:critcrafter-editor
+ * Run with `npm run test:critcrafter-editor` (e2e/critcrafter-editor/README.md).
  */
 import test, { after, before, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright'
+import { launchBrowser, PROJECT, servers } from './harness.mjs'
 
-const APP = process.env.E2E_APP_URL || 'http://localhost:9051'
-const AUTH = `http://${process.env.E2E_AUTH_EMULATOR_HOST || '127.0.0.1:9099'}`
-const PROJECT = 'demo-critcrafter'
 const EDIT = '/projects/critcrafter/edit'
 const PW = 'correct horse battery'
 const YSOLDE = '00000000-0000-4000-8000-000000000100' // one of the toy characters of library/local.js, until the cloud is real
@@ -20,9 +17,9 @@ const account = async (email) => (await admin(`/identitytoolkit.googleapis.com/v
 const makeAccount = (email, verified = true) =>
   admin(`/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts`, { method: 'POST', body: JSON.stringify({ email, password: PW, emailVerified: verified }) })
 
-let browser, context, page, live
-before(async () => { browser = await chromium.launch() })
-after(() => browser.close())
+let APP, AUTH, browser, context, page, live
+before(async () => { ({ APP, AUTH } = await servers()); browser = await launchBrowser() })
+after(() => browser?.close())
 beforeEach(async () => {
   await admin(`/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' })
   // As in production: Firebase doesn't say whether an address has an account.

@@ -23,7 +23,7 @@ A manually run Node script, `scripts/critcrafter-ingest.mjs`, reads a local clon
 | `--compare` | Also prints the target banner, per-type counts, alias counts and the diff against the stored corpus (added, changed, deleted, with the first few ids). Reads Firestore, writes nothing to it. |
 | `--apply` | Everything `--compare` does, then writes the corpus. A bundle error stops the run before Firestore is reached. |
 | `--force` | With `--apply`, bypass the guard below. |
-| `--packs <dir>` | Required. Path to the local `foundryvtt/pf2e` clone (`packs/pf2e/` inside it). |
+| `--packs <dir>` | Required. Path to the local `foundryvtt/pf2e` clone (`packs/pf2e/` and `static/lang/` inside it). |
 | `--sha <sha>` | The full 40-character commit the clone must be at; the script refuses to run if `HEAD` differs. Defaults to `PINNED_FOUNDRY_SHA` in `scripts/critcrafter-ingest-lib.mjs`, the one pin for corpus and bundle. |
 | `--bundle-out <dir>` | Where the bundle goes. Defaults to the gitignored `.tmp-critcrafter-bundle/`. |
 | `--hand-authored <dir>` | The hand-authored layer. Defaults to `scripts/critcrafter-hand-authored/`. |
@@ -92,7 +92,7 @@ Record the SHA you ran in the table at the bottom of this file.
 1. **Clone and pin.**
    ```bash
    git clone --filter=blob:none --sparse https://github.com/foundryvtt/pf2e.git ~/code/foundry-pf2e   # first time only
-   cd ~/code/foundry-pf2e && git sparse-checkout set packs/pf2e
+   cd ~/code/foundry-pf2e && git sparse-checkout set packs/pf2e static/lang
    git fetch origin && git checkout <sha>
    ```
    Use a full 40-character SHA. Never track a branch.
