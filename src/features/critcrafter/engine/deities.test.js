@@ -32,9 +32,9 @@ test("the deity limits the font and the sanctification", async () => {
   const session = await made('Sarenrae') // heal only; can be holy
   const font = session.view.choice('class:divine-font#divineFont').options
   assert.deepEqual(font.filter((o) => !o.why).map((o) => o.id), ['heal'])
-  const sanctify = session.view.choice('class:deity-cleric#deityCleric').options
+  const sanctify = session.view.choice('class:deity-cleric#sanctification').options
   assert.deepEqual(sanctify.filter((o) => !o.why).map((o) => o.id), ['holy', 'none'])
-  choose(session, { 'class:deity-cleric#deityCleric': 'holy' })
+  choose(session, { 'class:deity-cleric#sanctification': 'holy' })
   assert.ok(session.view.sheet.traits.includes('holy'))
 })
 
@@ -99,4 +99,12 @@ test("Irori's favored weapon is the fist, with its ordinary Strike", async () =>
   const [fist] = session.view.sheet.strikes
   assert.equal(fist.name, 'Fist')
   assert.match(fist.text, /1d4/)
+})
+
+test('a sanctified champion has the trait, and the choice is called by its name', async () => {
+  const session = choose(await open(), { ancestry: 'Human', class: 'Champion', 'granted:class:deity-champion': 'Sarenrae' })
+  assert.equal(session.view.slot('class:deity-champion#sanctification').label, 'Sanctification')
+  choose(session, { 'class:deity-champion#sanctification': 'holy' })
+  assert.ok(session.view.sheet.traits.includes('holy'))
+  assert.equal(rank(session, 'medicine'), 1)
 })
