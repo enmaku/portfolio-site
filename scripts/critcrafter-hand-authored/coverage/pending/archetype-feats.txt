@@ -13,7 +13,6 @@ feat:advanced-glory
 feat:advanced-hunters-trick
 feat:advanced-kata
 feat:advanced-martial-magic
-feat:advanced-muses-whispers
 feat:advanced-mysteries
 feat:advanced-rune-magic
 feat:advanced-shooting
@@ -67,7 +66,6 @@ feat:eldritch-reload
 feat:endemic-herbs
 feat:enterprising-ritualist
 feat:expert-animist-spellcasting
-feat:expert-bard-spellcasting
 feat:expert-cleric-spellcasting
 feat:expert-druid-spellcasting
 feat:expert-eldritch-archer-spellcasting
@@ -108,7 +106,6 @@ feat:magical-scrounger
 feat:makeshift-strike
 feat:many-guises-vigilante
 feat:master-animist-spellcasting
-feat:master-bard-spellcasting
 feat:master-cleric-spellcasting
 feat:master-druid-spellcasting
 feat:master-eldritch-archer-spellcasting

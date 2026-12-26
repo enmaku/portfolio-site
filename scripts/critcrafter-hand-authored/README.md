@@ -26,7 +26,7 @@ Each file is one table: the common fields plus `id` (`table:<slug>`), `name` and
 A table with `casting` is a spellcasting source the engine builds (`engine/casting/casters.js`): `class` (the entry that gives it), `casting` (`prepared` or `spontaneous`), `ability`, `rows` (one per level: `cantrips`, `slots` from rank 1 up). See the two files for the rest:
 
 - `prepared`: `tradition`, `book` (spells learned as plan steps: `start`, `perLevel`) and, for a school with a curriculum, `school` (`spellcasting-wizard.json`).
-- `spontaneous`: `rows[].repertoire` (spells per rank, the granted ones among them), `tradition` or `bloodline` (the tag of the entry whose text names tradition and granted spells), `gifts` (the highest rank granted), `signature` and `repertoireFeat` (`spellcasting-sorcerer.json`).
+- `spontaneous`: `rows[].repertoire` (spells per rank, the granted ones among them), `tradition` or `bloodline` (the tag of the entry whose text names tradition and granted spells), `gifts` (the highest rank granted), `signature` and `repertoireFeat` (`spellcasting-sorcerer.json`); a muse-like class names `muses` (entry to spell) in place of `bloodline`, `granted` (`{ feat, spells }` on top of the count, always signature), and `repertoireFeat` may be a list (`spellcasting-bard.json`).
 
 A table with `casting: "archetype"` holds what a spellcasting archetype's feats give (`spellcasting-archetype.json`): `rows`, one per benefit (`basic`, `expert`, `master`) with the proficiency `rank`, the character level each slot rank comes at, and `signatureAt`; and `archetypes`, one per dedication (`slug`, `dedication`, `benefits`, `breadth`, `casting`, `ability`, `cantrips`, `tradition` or `bloodline`, and `book` for a spellbook). To add an archetype, add its row there.
 

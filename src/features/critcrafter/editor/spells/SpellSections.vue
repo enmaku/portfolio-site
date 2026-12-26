@@ -3,7 +3,7 @@
 import CritcrafterUsageBoxes from '../../components/CritcrafterUsageBoxes.vue'
 import CasterHead from './CasterHead.vue'
 import GrantedHead from './GrantedHead.vue'
-import { sp, slotCount, usedAt, casterRanks, castSlot, cycleFocus, cycleInnate, removeSpell, toggleSignature, rl, isPrepared, cycleCharges, cycleWand, setCharges, setExtra, togglePrepared, removeFromBook, preparedCount, extraPrepared, heightenOptions, unprepareAt, spellbookByRank, isGranted, isSignature } from './spells.js'
+import { sp, slotCount, usedAt, casterRanks, castSlot, cycleFocus, cycleInnate, removeSpell, toggleSignature, isLocked, rl, isPrepared, cycleCharges, cycleWand, setCharges, setExtra, togglePrepared, removeFromBook, preparedCount, extraPrepared, heightenOptions, unprepareAt, spellbookByRank, isGranted, isSignature } from './spells.js'
 defineProps({ edit: Boolean })
 const open = (key, list, rank, idx) => (sp.pickFor = { key, list, rank, idx })
 import HitButton from '../a11y/HitButton.vue'
@@ -64,7 +64,7 @@ import { vRoving } from '../a11y/roving.js'
           <q-list v-else dense><q-item v-for="(n, i) in c.rep[r] || []" :key="n" :data-row="edit ? '' : null"><q-item-section>{{ n }}</q-item-section><q-item-section side><ReadButton :of="spell(n)" :name="n" /></q-item-section>
             <q-item-section side><q-chip v-if="isSignature(c, r, n)" dense color="primary" text-color="white" icon="star">Signature<q-tooltip>Castable heightened at any rank</q-tooltip></q-chip></q-item-section>
             <q-item-section v-if="isGranted(c, r, n)" side><q-chip dense outline>granted</q-chip></q-item-section>
-            <q-item-section v-if="edit && c.canSign !== false" side><q-btn dense flat round :icon="isSignature(c, r, n) ? 'star' : 'star_border'" :aria-label="`${n}: signature spell`" :aria-pressed="isSignature(c, r, n)" @click="toggleSignature(c, r, n)"><q-tooltip>Signature spell</q-tooltip></q-btn></q-item-section>
+            <q-item-section v-if="edit && c.canSign !== false && !isLocked(c, r, n)" side><q-btn dense flat round :icon="isSignature(c, r, n) ? 'star' : 'star_border'" :aria-label="`${n}: signature spell`" :aria-pressed="isSignature(c, r, n)" @click="toggleSignature(c, r, n)"><q-tooltip>Signature spell</q-tooltip></q-btn></q-item-section>
             <q-item-section v-if="edit && !isGranted(c, r, n)" side><q-btn dense flat round icon="delete" color="negative" :aria-label="`Delete ${n}`" @click="removeSpell(c, 'rep', r, i)"><q-tooltip>Delete</q-tooltip></q-btn></q-item-section></q-item>
             </q-list>
         </q-expansion-item>

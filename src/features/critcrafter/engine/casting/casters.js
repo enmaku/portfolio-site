@@ -5,7 +5,8 @@
 //     more,                             cantrips and slots feats add to the table's: { cantrips, slots: { rank: n } }
 //     picks, picked,                    spells chosen out of the spellbook (the table's `picks`): those the character has,
 //                                       and { id: [refs] } chosen for each
-//     bloodline, gifts, signature }     spontaneous: `gifts` is { rank: spell id }, `signature` { extra, maxRank } or null
+//     bloodline, gifts, extra,          spontaneous: `gifts` is { rank: spell id } (a bloodline's, or the muse's), `extra` the spell
+//     signature }                       ids feats add on top of the table's count, `signature` { extra, maxRank, all? } or null
 //     since, rank, rankFrom, also        archetype: the dedication's level, the proficiency its feats give and from which,
 //                                       and the bloodline's spells, which are open to it though off the list
 // `key` names the source everywhere: choices.spellcasting.sources, stat keys, table state and its plan steps.
@@ -31,10 +32,16 @@ export function castersOf(build, level = build.level) {
       const { tradition, gifts } = own ? bloodlineOf(build.book, own.entry, own.selected) : { tradition: null, gifts: {} }
       Object.assign(caster, { bloodline: own?.entry || null, tradition, gifts })
     }
+    if (table.muses) {
+      // The muse's spell; a muse taken by another feat or a dedication gives none.
+      const spell = Object.entries(table.muses).find(([muse]) => find(muse))?.[1]
+      caster.gifts = spell ? { 1: spell } : {}
+    }
+    if (table.granted) caster.extra = table.granted.filter((row) => find(row.feat)).flatMap((row) => row.spells)
     if (table.signature) {
-      const { from, more } = table.signature
-      const extra = find(more.feat) ? more.count : 0
-      caster.signature = find(from) ? { extra, maxRank: more.maxRank } : null
+      const { from, more, all } = table.signature
+      const extra = more && find(more.feat) ? more.count : 0
+      caster.signature = find(from) ? { extra, maxRank: more?.maxRank ?? 0, ...(all && find(all) && { all: true }) } : null
     }
     out.push(caster)
   }
@@ -107,12 +114,15 @@ export function perDay(caster, level) {
 
 /** What a spontaneous caster's level adds by choice: the growth of the repertoire less what is granted. All new spells of a
  * level are of one rank, `cap`. */
-function repertoireAt(caster, level) {
+function repertoireAt(source, level) {
+  // Cantrips that feats add (Cantrip Expansion) aren't a level's: they are added in the Spells tab.
+  const caster = { ...source, more: { ...source.more, cantrips: 0 } }
   const now = perDay(caster, level)
   const before = level > 1 ? perDay(caster, level - 1) : { cantrips: 0, repertoire: {}, maxRank: 0 }
-  const granted = (rank) => (rank > before.maxRank && rank <= caster.table.gifts.maxRank ? 1 : 0)
+  const { maxRank, cantrips: gifted = 1 } = caster.table.gifts
+  const granted = (rank) => (rank > before.maxRank && rank <= maxRank ? 1 : 0)
   const spells = Object.entries(now.repertoire).reduce((sum, [r, n]) => sum + n - (before.repertoire[r] || 0) - granted(Number(r)), 0)
-  return { cantrips: now.cantrips - before.cantrips - (level === 1 ? 1 : 0), spells, curriculum: 0, cap: now.maxRank }
+  return { cantrips: now.cantrips - before.cantrips - (level === 1 ? gifted : 0), spells, curriculum: 0, cap: now.maxRank }
 }
 
 /** How many spells a level's step adds: { cantrips, spells, curriculum, cap }. `curriculum` of them are on top of `spells`,
@@ -185,6 +195,10 @@ export function repertoireOf(book, character, caster, level) {
   }
   for (const [, step] of stepsOf(character, caster.key, level)) {
     for (const ref of step.value) put(ref, knownRank(book, ref, perDay(caster, step.level).maxRank), 'step', step.level)
+  }
+  for (const id of caster.extra || []) {
+    const entry = book.get(id)
+    if (entry && spellRank(entry) <= cap) put({ id, name: entry.name }, spellRank(entry), 'granted')
   }
   const record = sourceOf(character, caster.key)
   for (const ref of record?.cantrips || []) put(ref, 0, 'added')

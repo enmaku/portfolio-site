@@ -1,0 +1,19 @@
+{
+  "id": "table:prerequisites-bard",
+  "name": "Prerequisites: bard",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Composition Spells and Anthemic Performance give the courageous anthem composition cantrip",
+  "rows": [
+    {
+      "text": "courageous anthem",
+      "predicate": {
+        "or": [
+          "feature:composition-spells",
+          "feat:anthemic-performance"
+        ]
+      }
+    }
+  ]
+}

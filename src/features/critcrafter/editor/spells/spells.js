@@ -79,12 +79,13 @@ function known(c) {
   const name = (rank, id) => (rank ? c.repertoire[rank] : c.cantrips)?.find((r) => r.id === id)?.name
   return {
     rep: Object.fromEntries(Object.entries(c.repertoire).map(([r, list]) => [r, list.map((x) => x.name)])), repSize: { ...c.repSize },
-    sig: Object.fromEntries(Object.entries(c.signature).map(([r, ids]) => [r, ids.map((id) => name(Number(r), id)).filter(Boolean)])), canSign: !!c.signing,
+    sig: namedByRank(c.signature), locked: namedByRank(c.locked), canSign: !!c.signing,
     granted: [...c.cantrips, ...Object.values(c.repertoire).flat()].filter((r) => r.from === 'granted').map((r) => `${r.rank}:${r.name}`),
   }
 }
 export const isGranted = (c, rank, name) => !!c.granted?.includes(`${rank}:${name}`)
-export const isSignature = (c, rank, name) => c.canSign !== false && !!c.sig?.[rank]?.includes(name)
+export const isLocked = (c, rank, name) => c.canSign !== false && !!c.locked?.[rank]?.includes(name)
+export const isSignature = (c, rank, name) => isLocked(c, rank, name) || (c.canSign !== false && !!c.sig?.[rank]?.includes(name))
 /** Whether an engine repertoire already has a spell at a rank (0: among the cantrips). */
 export const isKnown = (c, rank, name) => c.engine && c.type === 'spontaneous' && !!(rank ? c.rep[rank] : c.cantrips)?.includes(name)
 
@@ -188,7 +189,7 @@ export function removeSpell(c, list, rank, idx) {
   const at = list === 'cantrips' ? 0 : rank
   return engine.apply({ type: 'forgetSpell', source: c.key, spell: idOf((at ? c.rep[at] : c.cantrips)[idx]), rank: at })
 }
-export function toggleSignature(c, r, n) { engine.apply({ type: 'setSignature', source: c.key, spell: idOf(n), rank: r, on: !isSignature(c, r, n) }) }
+export function toggleSignature(c, r, n) { if (!isLocked(c, r, n)) engine.apply({ type: 'setSignature', source: c.key, spell: idOf(n), rank: r, on: !isSignature(c, r, n) }) }
 /** Staff Nexus: the charges from the spells expended at today's preparations. */
 export function setExtra(c, extra) { engine.apply({ type: 'setStaffExtra', source: c.key, extra: Number(extra) || 0 }) }
 /** `d`: the rank's custom modifier. A source of the player's own has no table under one: its slots themselves change. */

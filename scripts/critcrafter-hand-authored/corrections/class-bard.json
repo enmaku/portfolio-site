@@ -1,0 +1,45 @@
+[
+  {
+    "id": "feat:inspirational-focus",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Inspirational Focus: \"Whenever you Refocus, completely refill your focus pool\"",
+    "reason": "Foundry has nothing for it.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ActiveEffectLike",
+          "mode": "override",
+          "path": "flags.system.refocusAll",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:discordant-voice",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Discordant Voice: \"While your allies are affected by your courageous anthem, their weapon Strikes and unarmed attacks deal an additional 1d6 sonic damage\"",
+    "reason": "Foundry gives the damage to the anthem's effect, which the sheet doesn't have.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "DamageDice",
+          "selector": "strike-damage",
+          "diceNumber": 1,
+          "dieSize": "d6",
+          "damageType": "sonic",
+          "label": "Discordant Voice (Courageous Anthem)",
+          "predicate": [
+            "self:effect:courageous-anthem"
+          ]
+        }
+      }
+    ]
+  }
+]

@@ -19,7 +19,7 @@ function restedCasting(casting, kind, view) {
     // Bonded Focus: a Refocus refills the whole pool.
     const all = view.sheet.entries.some((e) => e.entry.id === 'feat:bonded-focus')
     const used = casting.focus?.used
-    return used ? { ...casting, focus: { used: all ? 0 : used - 1 } } : casting
+    return used ? { ...casting, focus: { used: all || view.sheet.refocusAll ? 0 : used - 1 } } : casting
   }
   const weekly = kind === 'extended' ? [] : view.sheet.innate.filter((r) => r.per === 'week').map((r) => r.key)
   return Object.fromEntries(Object.entries(casting).map(([key, source]) => {
