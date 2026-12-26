@@ -170,6 +170,9 @@ export function forget(id) {
 /** Take a tab off the strip, without asking. */
 export function closeNow(id) {
   forget(id)
+  // A file that replaced it and was never saved is given up with the tab.
+  const row = lib.chars.find((c) => c.id === id)
+  if (row) row.file = null
   delete lib.drafts[id]
   lib.openTabs = lib.openTabs.filter((t) => t !== id)
 }
@@ -180,6 +183,11 @@ export async function read(id) {
   const found = await store.load(id)
   open = found && { id, revision: found.entry.revision }
   return found
+}
+/** The stored { document, table, entry } of a character, or null; what is open stays as it is. */
+export async function peek(id) {
+  await running
+  return store.load(id)
 }
 /** The store holds a character that isn't a stored one (yet). */
 export function openedToy() { open = null }
@@ -281,7 +289,7 @@ async function saveOnce(c, force) {
     // #697: a cloud save with no connection spins, then fails; the changes stay unsaved in the tab.
     if (c.where === 'cloud' && nav.cloudDown()) { await new Promise((r) => setTimeout(r, 900)); throw Object.assign(new Error('The cloud is out of reach'), { code: 'cloud' }) }
     const e = await store.save({ ...written, meta: { folder: c.folder, autosave: c.autosave } }, { expected: force ? undefined : revision(c.id) })
-    Object.assign(c, told(e), { preset: null })
+    Object.assign(c, told(e), { preset: null, file: null })
     if (current.value !== c) return true
     open = { id: c.id, revision: e.revision }
     nav.saved(written.document)
@@ -314,6 +322,9 @@ export async function saveAsNew({ name, where = 'browser', folder = '', autosave
   const at = changes
   const e = await during(() => store.save({ ...written, meta: { folder, autosave } }, { expected: null }).catch((error) => { console.error(error); nav.notify(`Not saved. ${storageText(error)}`, 'info'); return null }))
   if (!e) return null
+  // What was on screen is the new character now: the one it came from is as stored again.
+  const src = entryOf(from)
+  if (src) src.file = null
   const c = entry({ ...told(e), where, rep, shareKey: where === 'cloud' ? newShareKey() : null })
   lib.chars.push(c)
   askStorage()
