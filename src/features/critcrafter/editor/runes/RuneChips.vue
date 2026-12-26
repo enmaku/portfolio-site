@@ -4,11 +4,10 @@
 // is dormant (no slot) or not counted (a higher copy applies), struck through. No add buttons on the cards (owner): runes
 // are added from the Runes button in the item dialog or the Gear tab's "..." menu. A chip opens the Runes dialog.
 import { computed } from 'vue'
-import { state } from '../store/index.js'
 import { gs } from '../gear/gear.js'
 import { propStatus, statusNote } from './runeRules.js'
 const props = defineProps({ it: { type: Object, required: true } })
-const off = computed(() => propStatus(props.it, state).filter((x) => x.status !== 'active'))
+const off = computed(() => propStatus(props.it).filter((x) => x.status !== 'active'))
 import { ro } from '../viewerLink/view.js' // #709
 const open = () => { if (ro.value) return; gs.runes = props.it.uid }
 import ChipBtn from '../a11y/ChipBtn.vue'

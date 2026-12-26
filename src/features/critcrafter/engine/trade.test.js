@@ -48,9 +48,10 @@ test('selling pays half the value and takes the item', async () => {
   assert.deepEqual([item(s, 'torch').qty, coins(s).cp - before.cp], [6, 2])
 })
 
-test('selling counts the runes it is told of', async () => {
+test('selling counts the runes on the item', async () => {
   const s = give(await rich(0), { sword: 'equipment:longsword' })
-  s.apply({ type: 'sellItem', uid: 'sword', runes: [{ label: '+1 weapon potency', cp: 3500, lvl: 2 }] })
+  s.apply({ type: 'etchRune', uid: 'sword', slot: 'potency', value: 1, free: true })
+  s.apply({ type: 'sellItem', uid: 'sword' })
   assert.equal(coins(s).gp, 17) // half of 35 gp
 })
 

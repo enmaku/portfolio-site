@@ -6,7 +6,7 @@ export const NOT_CARRIED = 'not-carried'
 
 /**
  * Every item with its entry, as it is in play, in the stored order.
- * @returns {{ uid: string, id: string|null, entry: object|null, name: string, nickname: string|null, kind: string, qty: number, in: string|null, material: object|null, carried: boolean,
+ * @returns {{ uid: string, id: string|null, entry: object|null, name: string, nickname: string|null, kind: string, qty: number, in: string|null, material: object|null, runes: object|null, carried: boolean,
  *   held: number, worn: boolean, invested: boolean, raised: boolean, shieldDamage: number, grip: number, canRegrip: boolean, buckler: boolean,
  *   stackable: boolean, investable: boolean, wearable: boolean, container: ?{ capacity: number, ignored: number, extradimensional: boolean }, unsupported?: object }[]}
  *   `held`: hands it is in, 0 when it isn't; `grip`: hands it takes when held; `entry` is null for one the bundle doesn't have.
@@ -18,7 +18,7 @@ export function gearOf({ inventory, table }, book) {
   return items.map((it) => {
     const entry = it.item.id ? book.get(it.item.id) : null
     return {
-      uid: it.uid, id: it.item.id || null, entry, name: entry?.name || it.item.name, nickname: it.nickname || null, kind: kindOf(entry), qty: it.qty, in: it.in, material: it.material || null, carried: carried(it),
+      uid: it.uid, id: it.item.id || null, entry, name: entry?.name || it.item.name, nickname: it.nickname || null, kind: kindOf(entry), qty: it.qty, in: it.in, material: it.material || null, runes: it.runes || null, carried: carried(it),
       held: it.held || 0, worn: !!it.worn, invested: !!it.invested, raised: table.raised === it.uid, shieldDamage: table.shields[it.uid] || 0,
       grip: it.held || table.grips[it.uid] || handsFor(entry), canRegrip: canRegrip(entry), buckler: isBuckler(entry),
       stackable: isStackable(entry), investable: isInvestable(entry), wearable: isWearable(entry), container: containerOf(entry), ...(it.item.unsupported ? { unsupported: it.item.unsupported } : {}),

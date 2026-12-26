@@ -1,0 +1,49 @@
+// The rune screens' own words over the engine's actions, and a rune moved between items.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
+import { rules } from '../rules/rules.js'
+import { state, apply, view, openPreset } from '../store/index.js'
+import { etch, choices, swapProps, transfer, toStone, find, removeRune } from './runes.js'
+import { propStatus } from './runeRules.js'
+import { RUNES } from './runeData.js'
+
+rules.bundle.value = await loadBundleFromDisk()
+openPreset('new', '')
+apply({ type: 'setLevel', level: 16 })
+apply({ type: 'setMoney', money: { pp: 0, gp: 30000, sp: 0, cp: 0 } })
+for (const [uid, item] of [['a', 'equipment:longsword'], ['b', 'equipment:longsword']]) apply({ type: 'addItem', uid, item })
+const stored = (uid) => view.value.character.inventory.items.find((it) => it.uid === uid)?.runes
+
+test('the rune list is the rules bundle’s', () => {
+  assert.equal(RUNES.weapon.pot[2].name, '+2 weapon potency')
+  assert.equal(RUNES.weapon.pot[2].price, 93500)
+  assert.equal(RUNES.shield.reinf[1].name, 'Minor reinforcing')
+  assert.ok(RUNES.armor.props.some((r) => r.name === 'Greater energy-resistant' && r.base === 'Energy-resistant'))
+})
+
+test('a rune is bought, picked from a list with reasons, swapped and removed', () => {
+  assert.ok(etch(find('a'), 'pot', 1))
+  etch(find('a'), 'props', 'Flaming', 'free')
+  etch(find('a'), 'props', 'Frost', 'free')
+  assert.deepEqual(propStatus(find('a')).map((r) => [r.name, r.status]), [['Flaming', 'active'], ['Frost', 'dormant']])
+  swapProps(find('a'), 1, 0)
+  assert.deepEqual(find('a').runes.props, ['Frost', 'Flaming'])
+  removeRune(find('a'), 'props', 1)
+  assert.deepEqual(stored('a'), { potency: 1, property: [{ id: 'equipment:frost', name: 'Frost' }] })
+  const returning = choices(find('a'), 'props', null, 'buy').find((c) => c.name === 'Returning')
+  assert.equal(returning.why, 'Thrown weapons only')
+  assert.equal(choices(find('a'), 'pot', null, 'buy').find((c) => c.value === 2).cost, 90000)
+})
+
+test('a rune moves to another item and into a runestone, and stays saved', () => {
+  transfer(find('a'), 'props', 0, find('b'))
+  assert.deepEqual(stored('a'), { potency: 1 })
+  assert.deepEqual(stored('b'), { property: [{ id: 'equipment:frost', name: 'Frost' }] })
+  toStone(find('a'), 'pot', null)
+  const stone = state.gear.find((g) => g.stone)
+  assert.deepEqual([stone.name, stone.stone], ['Runestone (+1 weapon potency)', { k: 'weapon', slot: 'pot', value: 1 }])
+  assert.equal(stored(stone.uid).property[0].id, 'equipment:weapon-potency-1')
+  transfer(stone, 'pot', null, find('b'))
+  assert.deepEqual([stored('b').potency, state.gear.some((g) => g.stone)], [1, false])
+})

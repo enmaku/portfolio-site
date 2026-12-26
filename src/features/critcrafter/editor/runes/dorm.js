@@ -11,7 +11,7 @@ export const dorm = reactive({ notice: null, queue: [] })
 // Not on undo or redo, not for an item that just arrived, and not for the item whose Runes dialog is open.
 export function startDormWatch() {
   let seen = {}; let tick = restores.n
-  const read = () => Object.fromEntries(state.gear.map((g) => [g.uid, { n: slotCount(g, state), len: g.runes?.props?.length || 0 }]))
+  const read = () => Object.fromEntries(state.gear.map((g) => [g.uid, { n: slotCount(g), len: g.runes?.props?.length || 0 }]))
   seen = read()
   return watch(() => JSON.stringify(read()), (j) => {
     const now = JSON.parse(j); const was = seen; seen = now

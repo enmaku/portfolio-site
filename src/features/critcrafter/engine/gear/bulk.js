@@ -2,7 +2,10 @@
 import { hasWornUsage } from './items.js'
 import { NOT_CARRIED } from './inventory.js'
 
+import { heavier } from './armor.js'
 const tenths = (bulk) => Math.round(bulk * 10)
+// Fortification makes armor a Bulk heavier.
+const runed = (g) => tenths(heavier(g)) * g.qty
 
 /** One row without its contents. */
 function ownTenths({ entry, kind, qty, worn }) {
@@ -37,7 +40,7 @@ export function weigh(gear) {
       containers[g.uid] = { capacity, load, ignored, extradimensional }
       counted = extradimensional ? 0 : Math.max(0, load - ignored * 10)
     }
-    return (of[g.uid] = ownTenths(g) + counted)
+    return (of[g.uid] = ownTenths(g) + runed(g) + counted)
   }
   for (const g of gear) add(g)
   const carried = gear.reduce((n, g) => n + (g.in === NOT_CARRIED || (g.in && gear.some((x) => x.uid === g.in)) ? 0 : of[g.uid]), 0)

@@ -1,13 +1,15 @@
 // (#673 rune editing). UI state and actions for the rune dialogs. Each action is one undo entry.
 // Costs follow the rune research (#672): etching or buying costs the rune's price, upgrading the price difference,
 // transferring or swapping 10% of the rune's price (the higher of a swapped pair), free out of a runestone. Days are shown,
-// not tracked. Toy prices.
+// not tracked. Buying, removing and swapping on one item are engine actions; moving a rune to another item is #736's.
 import { reactive } from 'vue'
-import { state, commit, commitGear, shown } from '../store/index.js'
-import { RUNES, money } from '../gear/gearData.js'
+import { state, apply, commitGear, shown } from '../store/index.js'
+import { view } from '../store/session.js'
+import { money } from '../gear/gearData.js'
+import { RUNES, engineSlot } from './runeData.js'
 import { itemNamed } from '../gear/catalog.js'
 import { makeItem, pay, coinsCp } from '../gear/gear.js'
-import { kindOf, runeDef, baseName, slotCount, usageWhy } from './runeRules.js'
+import { kindOf, runeDef, baseName, energyOf, slotCount } from './runeRules.js'
 
 // pick: the slot picker ({ uid, slot, idx }). transfer: the transfer dialog ({ uid, slot, idx }).
 export const rs = reactive({ pick: null, transfer: null })
@@ -21,45 +23,27 @@ export const runeName = (k, slot, v) => (slot === 'props' ? v : RUNES[k]?.[slot]
 export const fee = (k, slot, v) => Math.round(priceOf(k, slot, v) / 10)
 const ensure = (it) => { it.runes = it.runes || { pot: 0, str: 0, props: [] }; if (it.runes.reinf == null) it.runes.reinf = 0; return it.runes }
 
-/** What etching value into slot costs: the full price, or the difference when it upgrades the rune already there. */
-export function etchCost(it, slot, value, idx) {
-  const k = kindOf(it); const r = ensure(it)
-  const now = slot === 'props' ? (idx != null ? r.props[idx] : null) : r[slot]
-  const p = priceOf(k, slot, value)
-  if (!now) return { cp: p, upgrade: false }
-  const sameLine = slot !== 'props' || (runeDef(k, value)?.base || baseName(value)) === (runeDef(k, now)?.base || baseName(now))
-  const before = priceOf(k, slot, now)
-  return sameLine && p > before ? { cp: p - before, upgrade: true, from: runeName(k, slot, now) } : { cp: p, upgrade: false, replaces: runeName(k, slot, now) }
+/** What the engine calls a slot's value: a number, or a property rune's entry id and damage type. */
+function asValue(it, slot, value) {
+  const k = kindOf(it)
+  if (slot !== 'props') return { slot: engineSlot(k, slot), value }
+  const damageType = energyOf(value)
+  return { slot: 'property', value: runeDef(k, value)?.id, ...(damageType ? { selections: { damageType } } : {}) }
 }
+const indexOf = (idx) => (idx == null ? {} : { index: idx })
 
 export function etch(it, slot, value, how = 'buy', idx = null) {
-  const k = kindOf(it); const r = ensure(it)
-  const c = etchCost(it, slot, value, idx)
-  if (how !== 'free' && c.cp > coinsCp()) return ''
-  const verb = c.upgrade ? 'Upgraded' : how === 'free' ? 'Added' : 'Bought and etched'
-  const label = `${verb} ${runeName(k, slot, value)} on ${shown(it)}${how !== 'free' && c.cp ? ` (${money(c.cp)})` : ''}`
-  // commitGear, not commit: the coins are the character's, so they have to reach the engine with the change.
-  commitGear(label, () => {
-    if (how !== 'free' && c.cp) pay(c.cp)
-    if (slot === 'props') { if (idx == null) r.props.push(value); else r.props[idx] = value }
-    else r[slot] = value
-  })
-  return label
+  const done = apply({ type: 'etchRune', uid: it.uid, ...asValue(it, slot, value), ...indexOf(idx), free: how === 'free' })
+  return done.changed ? done.label : ''
 }
 
 export function removeRune(it, slot, idx = null) {
-  const k = kindOf(it); const r = ensure(it)
-  const name = slot === 'props' ? r.props[idx] : runeName(k, slot, r[slot])
-  commit(`Removed ${name} from ${shown(it)}`)
-  if (slot === 'props') r.props.splice(idx, 1)
-  else r[slot] = 0
+  apply({ type: 'removeRune', uid: it.uid, slot: engineSlot(kindOf(it), slot), ...indexOf(idx) })
 }
 
 /** Make a dormant rune active by swapping it with an active one. */
 export function swapProps(it, a, b) {
-  const r = ensure(it)
-  commit(`${r.props[a]} active instead of ${r.props[b]} on ${shown(it)}`)
-  ;[r.props[a], r.props[b]] = [r.props[b], r.props[a]]
+  apply({ type: 'swapRunes', uid: it.uid, a, b })
 }
 
 /** Items a rune can move to: same kind, carried or not, plus runestones holding nothing of the other kind. */
@@ -108,32 +92,26 @@ export function toStone(it, slot, idx, { free = false } = {}) {
   return label
 }
 
-/** Pick list for one slot. Every reason a rune would be refused is collected (`whys`, each with the part of the row it
- * strikes: level, cost, rarity, usage or name); `why` joins them for the caption, and a rune with any is hidden by the
- * picker until "Show ineligible". "On it now" is not a refusal: `current` marks the rune already in the slot. */
+/** Pick list for one slot, with every reason a rune would be refused (the engine's), each with the part of the row it strikes;
+ * `why` joins them for the caption. "On it now" is not a refusal: `current` marks the rune already in the slot. */
 export function choices(it, slot, idx, how) {
-  const k = kindOf(it); const r = ensure(it)
-  const src = slot === 'props' ? RUNES[k].props.map((x) => ({ ...x, value: x.name })) : RUNES[k][slot].map((x, i) => (x ? { ...x, value: i } : null)).filter(Boolean)
-  const current = slot === 'props' ? (idx != null ? r.props[idx] : null) : r[slot]
-  return src.map((x) => {
-    const cost = etchCost(it, slot, x.value, idx).cp
-    const whys = []
-    if (x.value !== current) {
-      if (x.lvl > state.level) whys.push({ k: 'level', text: `Rune ${x.lvl}, above your level` })
-      if (x.rarity && x.rarity !== 'common') whys.push({ k: 'rarity', text: `${x.rarity[0].toUpperCase() + x.rarity.slice(1)}: needs access` })
-      if (slot === 'props' && !x.energy && r.props.some((p, i) => i !== idx && baseName(p) === x.name)) whys.push({ k: 'name', text: 'Already on this item: a second copy would not count' })
-      const u = slot === 'props' ? usageWhy(it, x) : ''
-      if (u) whys.push({ k: 'usage', text: u })
-      if (slot !== 'props' && current && x.value < current) whys.push({ k: 'name', text: 'Lower than the rune on it' })
-      if (how !== 'free' && cost > coinsCp()) whys.push({ k: 'cost', text: `Costs ${money(cost)}; you have ${money(coinsCp())}` })
-    }
-    const struck = Object.fromEntries(whys.map((w) => [w.k, true]))
-    return { ...x, cost, whys, struck, why: whys.map((w) => w.text).join(' · '), current: x.value === current }
-  })
+  const k = kindOf(it)
+  const found = view.value?.runeChoices(it.uid, engineSlot(k, slot), idx ?? undefined, how === 'free') || []
+  const rows = new Map()
+  for (const c of found) {
+    // Energy-resistant is one row: the damage type is asked for after.
+    const value = slot === 'props' ? RUNES[k].props.find((x) => x.id === c.id).name : c.value
+    const was = rows.get(value)
+    if (was) { was.current ||= c.current; continue }
+    const def = slot === 'props' ? runeDef(k, value) : RUNES[k][slot][value]
+    const whys = c.whys.map((w) => (w.k === 'cost' ? { k: 'cost', text: `Costs ${money(w.cp)}; you have ${money(coinsCp())}` } : w))
+    rows.set(value, { name: def.name, lvl: c.lvl, price: c.price, rarity: c.rarity, usage: def.usage, energy: def.energy, get fx() { return def.fx }, value, cost: c.cost, current: c.current, whys, struck: Object.fromEntries(whys.map((w) => [w.k, true])), why: whys.map((w) => w.text).join(' · ') })
+  }
+  return [...rows.values()]
 }
 
 export const slotsText = (it) => {
-  const n = slotCount(it, state)
+  const n = slotCount(it)
   return state.abp ? `${n} property-rune slot${n === 1 ? '' : 's'} from automatic bonus progression` : `${n} property-rune slot${n === 1 ? '' : 's'} from the potency rune`
 }
 
