@@ -1,5 +1,6 @@
 // #797: a Pathbuilder character by id, link or file, turned into a CritCrafter document. Nothing of the export is kept.
 import { openSession } from '../../engine/index.js'
+import { pathbuilderNumbers } from '../../engine/pathbuilder/numbers.js'
 import { fetchPathbuilderBody } from '../../viewer/loadSheet.js'
 import { parsePathbuilderId } from '../../viewer/pathbuilderId.js'
 import { DAMAGED, SHARE_COPY } from '../library/files.js'
@@ -26,12 +27,15 @@ export async function fetchExport(id, fetchImpl = (...args) => fetch(...args)) {
   }
 }
 
-/** The export as a new character: `{ name, document }`, or `{ problem }` when it can't be read. */
+/** The export as a new character and what to report on it: `{ name, document, report }`, or `{ problem }` when it can't be read. */
 export function readExport(json, bundle, { now = new Date().toISOString(), id = crypto.randomUUID() } = {}) {
   try {
     const name = String(json.build.name || '').trim() || 'Unnamed character'
     const session = openSession({ bundle, pathbuilder: json, now })
-    return { name, document: session.write({ id, name, now }) }
+    const document = session.write({ id, name, now })
+    const { left, unplaced, guessed, short } = session.importReport
+    const numbers = pathbuilderNumbers(json.build, { pwl: Boolean(document.choices.variants.pwl) })
+    return { name, document, report: { left, unplaced, guessed, short, numbers } }
   } catch (error) {
     console.error(error)
     return { problem: DAMAGED }

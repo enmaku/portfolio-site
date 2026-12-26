@@ -2,7 +2,7 @@
 // #695: the library's dialogs: first save (where does it go), unsaved changes on leaving,
 // the Overwrite / Save as copy / Cancel conflict (#694 item 7), delete (final), move to folder.
 import { ref, computed, watch } from 'vue'
-import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, sameFolder, unfinished, importing, entryOf, isDraft } from './library.js'
+import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, sameFolder, unfinished, importing, entryOf, isDraft, forget } from './library.js'
 import { charName } from '../plan/details.js'
 const kind = computed(() => lib.dlg?.kind)
 const target = computed(() => entryOf(lib.dlg?.ids?.[0] ?? lib.dlg?.id) || current.value)
@@ -20,7 +20,7 @@ async function leave(saveFirst) {
   const then = lib.dlg.then
   if (saveFirst && isDraft(lib.openId)) { lib.dlg = { kind: 'firstSave' }; return }
   if (saveFirst) { lib.dlg = null; if (!await save()) return }
-  else if (importing.value && !isDraft(lib.openId)) Object.assign(current.value, { rep: null, preset: null }) // the replacing import is dropped; the stored character is untouched
+  else if (importing.value && !isDraft(lib.openId)) { Object.assign(current.value, { rep: null, preset: null, file: null }); forget(lib.openId) } // the replacing import is dropped; the stored character is untouched
   lib.dlg = null; lib.dirty = false; then()
 }
 import { vRoving } from '../a11y/roving.js'

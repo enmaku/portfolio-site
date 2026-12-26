@@ -88,6 +88,8 @@ function finish({ base, selectors, options = [], numbers = () => null, lookup, m
   const stacked = (more, mine = modifiers) => stack(base.filter(Boolean).map((l) => adjusted(actor, l, selectors, options, numbers)), [...mine, ...more.map((l) => (l.cond ? adjusted(actor, l, selectors, options, numbers) : l))])
   const counted = (more, mine) => {
     const lines = stacked(more, mine).map((l) => omit(l, 'modifier', 'slug'))
+    // What an Unsupported entry gives, kept as it was imported.
+    for (const { value } of Object.values(character.slots)) for (const p of value?.unsupported?.pinned || []) if (p.stat === def.key) lines.push({ label: `${value.name}, from import (unverified)`, value: p.amount, type: p.type })
     for (const c of character.modifiers) if (c.stat === def.key) lines.push({ label: c.label || 'Custom modifier', value: c.amount, type: 'untyped', custom: true, ...(c.note ? { note: c.note } : {}) })
     const value = total(lines)
     if (min !== null && value < min) lines.push({ label: `Never below ${min}`, value: min - value, type: 'untyped' })

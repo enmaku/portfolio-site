@@ -1,0 +1,159 @@
+// The import report on real imports: the rules, the store and the library; only IndexedDB is in memory.
+import test, { before, beforeEach } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
+import { rules } from '../rules/rules.js'
+import { state, openSaved, writeSaved, documentSaved, setPick, clearSlot, optionsFor, choiceFor, engine } from '../store/index.js'
+import { characterStore, STORES } from '../storage/characterStore.js'
+import { memoryDatabase } from '../storage/database.js'
+import { lib, nav, useStore, hold, shelve, current, save } from '../library/library.js'
+import { readExport } from './pathbuilder.js'
+import { choicesFor, petTodos, setChoice } from '../pets/pets.js'
+import { finish, openReport, rep, items, left, flags, matchPb, ok, okAll, must, inGroup } from './imp.js'
+
+const fixture = (name) => JSON.parse(readFileSync(new URL(`../../../../../docs/critcrafter/fixtures/pathbuilder-exports/${name}.json`, import.meta.url), 'utf8'))
+let bundle
+
+before(async () => {
+  bundle = rules.bundle.value = await loadBundleFromDisk()
+  nav.open = (id, o = {}) => { if (!o.keep) shelve(id); else hold(id); lib.openId = id; if (!lib.openTabs.includes(id)) lib.openTabs.push(id) }
+  nav.write = writeSaved
+  nav.saved = documentSaved
+})
+beforeEach(() => {
+  useStore(characterStore(memoryDatabase(STORES)))
+  Object.assign(lib, { chars: [], extraFolders: [], openId: null, openTabs: [], drafts: {}, unsaved: [], picked: [], dirty: false, dlg: null, saveFailed: '' })
+})
+
+/** Import an export and put it on screen, as the editor does. */
+function imported(json) {
+  const read = readExport(json, bundle)
+  finish({ from: 'pathbuilder', ...read })
+  openSaved({ document: current.value.file })
+  hold(lib.openId)
+  openReport()
+}
+const byId = (id) => items.value.find((i) => i.id === id)
+// The same free boost taken twice.
+const illegal = () => { const json = fixture('anya'); json.build.abilities.breakdown.mapLevelledBoosts['1'] = ['Cha', 'Cha', 'Con', 'Dex']; return json }
+
+test('a real import has a report, with what the rules leave open under Not chosen or Enter again', () => {
+  imported(fixture('anya'))
+  assert.ok(rep.value)
+  assert.ok(items.value.length)
+  for (const i of items.value) assert.ok(['enter', 'differ', 'choose', 'guess', 'kept'].includes(i.group), i.group)
+  assert.ok(inGroup('guess').length)
+})
+
+test('Enter again must be filled in, and locks the switches until it is', async () => {
+  const json = illegal()
+  json.build.mods = { Will: { 'Item Bonus': 1 } }
+  imported(json)
+  const boosts = byId('left:boosts-1')
+  assert.equal(boosts.group, 'enter')
+  assert.equal(must(boosts), true)
+  okAll()
+  assert.equal(byId('left:boosts-1').done, false)
+  const will = byId('save:will')
+  assert.equal(will.wait, true)
+  assert.match(will.why, /\+1 item bonus/)
+  matchPb(will, true)
+  assert.equal(state.overrides.length, 0)
+  assert.equal(await save(), false)
+  assert.equal(lib.dlg, null)
+})
+
+test('a number that differs follows the rules until switched, and the switch is a named custom modifier', () => {
+  const json = fixture('anya')
+  json.build.mods = { Will: { 'Item Bonus': 1 } }
+  imported(json)
+  const will = byId('save:will')
+  assert.equal(will.group, 'differ')
+  const rules = engine.value.byKey['save:will'].value
+  matchPb(will, true)
+  assert.equal(engine.value.byKey['save:will'].value, rules + 1)
+  assert.equal(state.overrides[0].label, 'Custom modifier, to match Pathbuilder')
+  assert.equal(byId('save:will').on, true)
+  matchPb(byId('save:will'), false)
+  assert.equal(engine.value.byKey['save:will'].value, rules)
+  assert.equal(state.overrides.length, 0)
+})
+
+test('Finish and Save wait until all is settled and Needs attention is empty', async () => {
+  imported(fixture('anya'))
+  assert.ok(left.value + flags.value > 0)
+  assert.equal(await save(), false)
+  assert.equal(lib.dlg, null)
+  // Everything that can only be filled in, filled with what the slot offers first.
+  for (let round = 0; round < 40; round++) {
+    const s = state.slots.find((x) => x.level <= state.level && ['todo', 'unmet', 'unchecked', 'shaky'].includes(x.status))
+    if (!s) break
+    fill(s)
+  }
+  for (let round = 0; round < 20 && petTodos.value.length; round++) {
+    const row = petTodos.value[0]
+    const pet = Object.keys(state.pets).find((id) => choicesFor(id).includes(row))
+    setChoice(pet, row.key, fillPet(row))
+  }
+  okAll()
+  assert.deepEqual(items.value.filter((i) => !i.done).map((i) => i.id), [])
+  assert.equal(flags.value, 0)
+  await save()
+  assert.equal(lib.dlg?.kind, 'firstSave')
+})
+
+test('signature spells are one row a source, and can be accepted empty', () => {
+  const json = fixture('anya')
+  Object.assign(json.build, { class: 'Sorcerer', level: 3, feats: [], specials: ['Imperial'], keyability: 'cha' })
+  imported(json)
+  const rows = items.value.filter((i) => i.id.startsWith('signature:'))
+  assert.equal(rows.length, 1)
+  assert.equal(rows[0].group, 'choose')
+  assert.equal(rows[0].done, false)
+  ok(rows[0])
+  assert.equal(byId(rows[0].id).done, true)
+})
+
+test('an Unsupported entry is listed, can be accepted, and keeps Pathbuilder\'s numbers', () => {
+  const json = fixture('anya')
+  json.build.ancestry = 'Grippli Mystery Folk'
+  json.build.attributes.ancestryhp = 6
+  imported(json)
+  const [kept] = inGroup('kept')
+  assert.equal(kept.title, 'Grippli Mystery Folk')
+  assert.equal(must(kept), false)
+  const hp = engine.value.byKey.hp
+  assert.ok(hp.lines.some((l) => l.v === 6 && /from import \(unverified\)/.test(l.label)))
+  assert.equal(byId('hp'), undefined)
+  assert.ok(current.value.file.choices.slots.find((s) => s.value.unsupported).value.unsupported.pinned.length)
+})
+
+/** Answer a slot as a player might: the first of what it offers that the rules allow. */
+function fill(s) {
+  if (s.kind === 'feat' || s.kind === 'pick') {
+    const taken = new Set(state.slots.map((x) => x.value))
+    const option = optionsFor(s).find((o) => o.status === 'ok' && !taken.has(o.name))
+    return option ? setPick(s, option.name) : clearSlot(s)
+  }
+  // A spell slot's shown value is not what the engine takes, so ask with nothing staged.
+  const c = choiceFor(s, s.kind === 'spells' ? null : s.value)
+  if (s.kind === 'boost') {
+    const value = {}
+    for (const g of c.groups.filter((x) => !x.missing)) value[g.key] = g.options.filter((a) => !(value[g.not] || []).includes(a)).slice(0, g.count)
+    return setPick(s, value)
+  }
+  if (s.kind === 'skills') return setPick(s, c.options.filter((o) => !o.disabled && !o.why).map((o) => o.name).slice(0, c.count))
+  if (s.kind === 'langs') return setPick(s, c.options.map((o) => o.name).slice(0, c.count))
+  if (s.kind === 'spells') {
+    const first = (cantrip, n) => c.options.filter((o) => o.status === 'ok' && !o.known && !o.rank === cantrip).slice(0, n)
+    return setPick(s, [...first(true, c.cantrips), ...first(false, c.spells)].map((o) => o.id))
+  }
+  const option = c.options.find((o) => !o.disabled && !o.why)
+  return setPick(s, option.name ?? option.label)
+}
+function fillPet(row) {
+  if (row.kind === 'name' || row.kind === 'text') return 'Pip'
+  const names = row.options.filter((o) => !o.disabled && !o.why).map((o) => o.name)
+  return Array.isArray(row.value) || row.count > 1 ? names.slice(0, row.count) : names[0]
+}
