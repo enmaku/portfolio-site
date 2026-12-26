@@ -1,24 +1,43 @@
-// Table state: hit points and rests.
-import { state } from './state.js'
+// Play: hit points and rests. The engine keeps them as table state (../../engine/table.js); the rules are its own.
+import { sp, spellsRest } from '../spells/spells.js'
+import { view, apply, play } from './session.js'
 import { engine } from './engine.js'
-import { spellsRest } from '../spells/spells.js'
 
-// HP tracking, mirroring the mobile viewer: damage hits temp first, temp HP does not stack (highest wins), rests apply immediately.
-export const maxHp = () => engine.value.byKey.hp.value
-export const curHp = () => (state.hpCur == null ? maxHp() : Math.min(state.hpCur, maxHp()))
-export function hpDamage(n) { let r = n; const t = Math.min(state.hpTemp, r); state.hpTemp -= t; r -= t; state.hpCur = Math.max(0, curHp() - r) }
-export function hpHeal(n) { state.hpCur = Math.min(maxHp(), curHp() + n) }
-export function hpSetTemp(n) { state.hpTemp = Math.max(state.hpTemp, n) }
+// The maximum is the screens' own: conditions change it, and they aren't the engine's yet (#732).
+export const maxHp = () => engine.value.byKey.hp?.value || 0
+/** { current, max, temp } of the character, or of the pet `who` under its `max`. */
+export const playHp = ({ who, max = maxHp() } = {}) => view.value?.hp({ who, max }) || { current: 0, max: 0, temp: 0 }
+export const curHp = () => playHp().current
+export const tempHp = () => playHp().temp
+/** `mode` 'damage', 'heal' or 'temp': see the engine's hp action. */
+export const changeHp = (mode, amount, { who, max = maxHp(), label } = {}) => apply({ type: 'hp', mode, amount, who, max, label })
+
 export const RESTS = [
-  { kind: 'refocus', label: 'Refocus', icon: 'self_improvement', text: 'Spend 10 minutes: regain 1 focus point.' },
-  { kind: '8h', label: '8 h', icon: 'bedtime', text: 'Regain Con modifier (minimum 1) × level HP, refill spell slots and focus, clear temp HP.' },
-  { kind: '24h', label: '24 h', icon: 'hotel', text: 'Regain twice that HP, refill spell slots and focus, clear temp HP.' },
-  { kind: 'extended', label: 'Extended', icon: 'night_shelter', text: 'A week of downtime: full HP, refill spell slots and focus, clear temp HP.' },
+  { kind: 'refocus', label: 'Refocus', icon: 'self_improvement' },
+  { kind: '8h', label: '8 h', icon: 'bedtime' },
+  { kind: '24h', label: '24 h', icon: 'hotel' },
+  { kind: 'extended', label: 'Extended', icon: 'night_shelter' },
 ]
-export function doRest(kind) {
-  spellsRest(kind)
-  const per = Math.max(1, engine.value.mods.Con) * state.level
-  if (kind === '8h') { hpHeal(per); state.hpTemp = 0 }
-  else if (kind === '24h') { hpHeal(2 * per); state.hpTemp = 0 }
-  else if (kind === 'extended') { state.hpCur = maxHp(); state.hpTemp = 0 }
+const NIGHTS = { '8h': 1, '24h': 2, extended: Infinity }
+/** Whether this rest leaves the creature at full HP. */
+export const fillsUp = (kind, { current, max }, con) => kind === 'extended' || current + (NIGHTS[kind] || 0) * Math.max(1, con) * engine.value.L >= max
+
+/**
+ * Take a rest, as one history entry. `alongside` changes what the engine doesn't hold yet (conditions) and returns the maxima after it:
+ * { max, pets: { who: max } }. `pets`: [{ who, max, con }]. Returns { changes, pets }: what the rest changed, in words.
+ */
+export function doRest(kind, { pets = [], alongside }) {
+  const used = JSON.stringify(sp.used)
+  const slots = Object.keys(sp.used).filter((k) => k !== 'focus' && sp.used[k])
+  const focus = sp.used.focus || 0
+  const max = maxHp()
+  const done = play(() => {
+    spellsRest(kind)
+    const after = alongside()
+    return { type: 'rest', kind, max, maxAfter: after.max, pets: pets.map((p) => ({ ...p, maxAfter: after.pets[p.who] })) }
+  }, { used })
+  const refilled = kind === 'refocus'
+    ? (focus ? ['1 focus point regained'] : [])
+    : [...(slots.length ? ['spell slots refilled'] : []), ...(focus ? ['focus refilled'] : [])]
+  return { changes: [...done.changes, ...refilled], pets: done.pets }
 }

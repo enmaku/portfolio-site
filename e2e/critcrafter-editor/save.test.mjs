@@ -89,6 +89,24 @@ test('a character is saved under a name and reopens the same, from its own addre
   assert.equal((await stored(page))[0].computed.choicesHash, document.computed.choicesHash)
 })
 
+test('play is kept beside the document as it happens, and a rest says what it changed', async () => {
+  await create('Brakka')
+  await pickClass(page, 'Fighter')
+  await settledSave(page)
+  await button(page, /^Save\. Autosave is on/).waitFor()
+  const [{ meta }] = await stored(page)
+  await damage(page, 7)
+  await button(page, '8 h').click()
+  await page.getByText('8 h: +1 HP').waitFor()
+  await page.keyboard.press('Control+z')
+  await damage(page, 1)
+  const was = await sheet(page)
+  assert.match(was, / 2 \/ 10/)
+  await page.reload()
+  assert.equal(await sheet(page), was)
+  assert.equal((await stored(page))[0].meta.updatedAt, meta.updatedAt)
+})
+
 test('two tabs: the second one to save is asked first', async () => {
   await create('Brakka')
   await settledSave(page)

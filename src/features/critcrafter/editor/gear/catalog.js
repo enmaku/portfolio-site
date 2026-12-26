@@ -1,6 +1,6 @@
 // The item list the gear screens read, made from the rules bundle: one entry per published item, in the shape the picker, the item dialog and
 // the toy rune rules use. Prices are in copper pieces. Bulk: a number, 0.1 for light, 0 for negligible.
-import { damageText } from '../../engine/index.js'
+import { damageText, isStackable } from '../../engine/index.js'
 import { rules } from '../rules/rules.js'
 import { plainText } from '../store/plainText.js'
 
@@ -52,7 +52,7 @@ function infoOf(entry) {
     get fx() { return plainText(entry) },
     usage: /^worn/.test(s.usage?.value) ? s.usage.value.replace(/^worn(?=\w)/, 'worn ').replace(/-/g, ' ') : '', invested,
     // Owner, #673: consumables and torches share a row with a quantity, everything else has a row each.
-    stack: cat === 'Consumables' || (type === 'weapon' && traits.includes('consumable')) || id === 'equipment:torch',
+    stack: isStackable(entry),
     // A named magic weapon or armor, not a plain one with runes.
     specific: !!s.baseItem && traits.includes('magical') && id !== `equipment:${s.baseItem}`,
   }

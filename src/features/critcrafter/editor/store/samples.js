@@ -13,7 +13,7 @@ const WIZARD = {
 const VARIANTS = [{ type: 'setVariant', key: 'freeArchetype', on: true }, { type: 'setVariant', key: 'ancestryParagon', on: true }]
 const PARAGON = { 'archetype-2': 'feat:linguist-dedication', 'archetype-4': 'feat:spot-translate', 'ancestry-paragon-1': 'feat:cooperative-nature', 'ancestry-paragon-3': 'feat:general-training', 'granted:ancestry-paragon-3': 'feat:incredible-initiative' }
 const DETAILS = { type: 'setDetails', name: 'Ysolde Vane', details: { player: 'D.', pronouns: 'she/her', age: '27', ethnicity: 'Taldan', nationality: 'Andoran', birthplace: 'Almas', appearance: "Ink-stained fingers, a scholar's satchel." } }
-// Prerequisites can't be checked yet (#723), so the samples' are accepted.
+// What the samples keep on purpose: prerequisites the editor can't check, or that a sample doesn't meet.
 const accept = (slots) => slots.map((slot) => ({ type: 'acknowledge', slot }))
 
 export const SAMPLES = {

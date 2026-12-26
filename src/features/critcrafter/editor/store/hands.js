@@ -8,7 +8,8 @@ export const isWeapon = (g) => g.kind === 'weapon'
 export const isHeldItem = (g) => g.kind === 'held'
 export const handsInUse = () => view.value?.hands.used ?? 0
 
-function act(action) {
+/** Apply a change of what is in use, saying what had to be put away. */
+export function act(action) {
   const { putAway } = apply(action)
   if (putAway) state.notice = `Hands full: put away ${putAway.map(({ uid, lowered }) => shown(state.gear.find((g) => g.uid === uid)) + (lowered ? ' (lowered)' : '')).join(', ')}`
 }

@@ -3,12 +3,19 @@ import { Build } from './build/build.js'
 import { KINDS } from './build/kinds/index.js'
 import { knownLanguages } from './build/kinds/languages.js'
 import { ATTACKS, DEFENSES } from './numbers/actor.js'
+import { altered } from './numbers/alter.js'
 import { itemRank } from './numbers/itemRank.js'
-import { statsOf } from './numbers/stats/index.js'
+import { statsOf, gearAt } from './numbers/stats/index.js'
 import { strikesOf } from './numbers/stats/strikes.js'
 import { answerOf, withSlot, splitChoice } from './character.js'
 import { handsInUse, MAX_HANDS } from './gear/inventory.js'
+import { weigh, coinTenths } from './gear/bulk.js'
 import { planOf } from './plan.js'
+import { poolOf, hpUnder } from './table.js'
+import { predicatesOf } from './prerequisites/check.js'
+import { optionOf } from './rulebook.js'
+
+const names = (p, option) => p === option || !!(p.or || p.and)?.some((x) => names(x, option))
 
 export class View {
   #sheet; #plan; #build
@@ -30,13 +37,16 @@ export class View {
       level, name: character.name,
       attributes: Object.fromEntries(Object.entries(actor.attributes).map(([k, a]) => [k, { label: a.label, modifier: a.modifier, partial: a.partial, from: a.from }])),
       keyAttribute: actor.data.system.keyAttribute || null,
-      stats, strikes: strikesOf(build.gear, stats),
+      stats, strikes: strikesOf(gearAt(build, actor), stats),
       size: actor.size || null, traits: [...actor.traits].sort(), languages: knownLanguages(build, level),
       proficiencies: { attacks: ranks(proficiencies.attacks, ATTACKS), defenses: ranks(proficiencies.defenses, DEFENSES), spellcasting: proficiencies.spellcasting.rank },
-      entries: build.inPlay(level).map((e) => ({ entry: e.entry, level: e.level, slot: e.home, from: e.parent?.entry.name || null, choices: Object.values(e.labels) })),
+      entries: build.inPlay(level).map((e) => ({ entry: altered(actor, this.book, e.entry), level: e.level, slot: e.home, from: e.parent?.entry.name || null, choices: Object.values(e.labels) })),
       unmodelled: [...build.unmodelled, ...actor.skipped].map((x) => ({ id: x.entry.id, name: x.entry.name, key: x.key })),
     })
   }
+
+  /** An entry as the character's alterations leave it: `altered` names what changed it. */
+  entry(id) { const found = this.book.get(id); return found && altered(this.build.at(this.level), this.book, found) }
 
   /** Refs whose id the rules bundle doesn't have, kept as they are: [{ id, name, slot? }], `slot` for a choice of the plan. */
   get unresolved() {
@@ -45,9 +55,35 @@ export class View {
       ...book.missingIn([c.spellcasting, c.inventory, c.pets])]
   }
 
-  /** Everything the character owns, in its order: see gear/inventory.js. */
+  /** { current, max, temp } HP in play, of the character, or of the pet `who` under its `max`. */
+  hp({ who, max } = {}) { return hpUnder(poolOf(this.character.table, who), max ?? this.sheet.stats.hp.value) }
+
+  /** Everything the character owns, in its order, as it is in play: see gear/inventory.js. */
   get gear() { return this.build.gear }
   get hands() { return { used: handsInUse(this.gear), max: MAX_HANDS } }
+
+  /**
+   * What the items weigh, in Bulk: { tracked, total, coins, limit, max, encumbered, overMax, of: { uid: Bulk, contents included },
+   * containers: { uid: { capacity, load, ignored, extradimensional } } }. With No bulk tracking nothing is ever too much.
+   */
+  get bulk() {
+    const { stats } = this.sheet
+    const { of, containers } = weigh(this.gear)
+    const [total, limit, max] = ['bulk', 'bulk-encumbered', 'bulk-max'].map((k) => stats[k]?.value ?? 0)
+    const tracked = !!stats.bulk
+    const { variants, inventory } = this.character
+    return {
+      tracked, total, limit, max, coins: tracked && !variants.weightlessCoins ? coinTenths(inventory.money) / 10 : 0,
+      // A leftover fraction rounds down against the limits.
+      encumbered: tracked && Math.floor(total) > limit, overMax: tracked && Math.floor(total) > max,
+      of: Object.fromEntries(Object.entries(of).map(([uid, n]) => [uid, n / 10])),
+      containers: Object.fromEntries(Object.entries(containers).map(([uid, c]) => [uid, { ...c, load: c.load / 10 }])),
+    }
+  }
+  /** Invested items against the day's limit: 10, unless a feat raises it (Player Core, "Investing Magic Items"). */
+  get investment() {
+    return { count: this.gear.filter((g) => g.invested).length, max: this.build.at(this.level).data.system.resources?.investiture?.max || 10 }
+  }
 
   /** The proficiency with a weapon or armor, by its entry id: { rank, from }. Better than its category's where a class or feat says so. */
   rankWith(id) { return itemRank(this.build.at(this.level), this.book, this.book.get(id)) }
@@ -55,6 +91,13 @@ export class View {
   /** @returns {import('./plan.js').PlanSlot[]} */
   get plan() { return (this.#plan ??= planOf(this.build)) }
   slot(id) { return this.plan.find((s) => s.id === id) || null }
+
+  /** The picks from this slot's level on whose prerequisites name an entry. */
+  neededBy(id, entryId) {
+    const [slot, entry] = [this.slot(id), this.book.get(entryId)]
+    if (!slot || !entry) return []
+    return this.plan.filter((s) => s.id !== id && s.level >= slot.level && s.kind === 'feat' && !s.dormant && this.book.get(s.value?.id) && predicatesOf(this.book, this.book.get(s.value.id)).some((p) => names(p, optionOf(entry))))
+  }
 
   /** What a slot offers, with the reason beside each option that doesn't fit. The shape depends on the kind: see build/kinds. */
   choice(id) {

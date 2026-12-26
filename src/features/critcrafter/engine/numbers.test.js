@@ -67,3 +67,12 @@ test('the custom modifier is its own line, last', async () => {
   s.apply({ type: 'setModifier', stat: 'ac', amount: 0 })
   assert.equal(value(s, 'ac'), 15)
 })
+
+test('a custom modifier is a whole number', async () => {
+  const s = choose(await open(), HUMAN_FIGHTER)
+  s.apply({ type: 'setModifier', stat: 'ac', amount: 1.5 })
+  assert.equal(value(s, 'ac'), 16)
+  s.apply({ type: 'setModifier', stat: 'ac', amount: 0.5 })
+  assert.equal(value(s, 'ac'), 15)
+  assert.deepEqual(s.view.character.modifiers, [])
+})

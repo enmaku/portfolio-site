@@ -71,7 +71,7 @@ export const listed = computed(() => {
 })
 
 /* ---------- hooks set by the editor root, account.js, imp.js and exp.js: open a character in the editor, or leave it ---------- */
-export const nav = { open: () => {}, home: () => {}, notify: () => {}, write: () => null, saved: () => {}, cloudGate: () => true, cloudDown: () => false, importStart: () => {}, importFile: () => {}, share: () => {}, unfinished: () => 0, importing: () => false }
+export const nav = { open: () => {}, home: () => {}, notify: () => {}, write: () => null, table: () => null, saved: () => {}, cloudGate: () => true, cloudDown: () => false, importStart: () => {}, importFile: () => {}, share: () => {}, unfinished: () => 0, importing: () => false }
 // #698: an import can't be saved until everything in its report is settled and nothing is flagged. The number of items left, or 0.
 export const unfinished = computed(() => nav.unfinished())
 // Until the first save after an import, Autosave waits: only the user's own save (Finish import or the save button) stores it.
@@ -160,6 +160,18 @@ export function markChanged() {
   changes++
   lib.dirty = true
   if (lib.openId !== 'new' && c.autosave && !importing.value && lib.dlg?.kind !== 'conflict') save()
+}
+
+/**
+ * Keep the table state of the open character, which isn't part of what Save saves: a stored one gets it at once. With edits unsaved, only
+ * what play changed is written, so that no edit slips in beside the document. One that was never saved keeps it with its first save.
+ */
+export function keepPlay() {
+  const c = current.value
+  if (!c || c.preset || lib.openId === 'new' || lib.openId === 'shared') return
+  const table = nav.table()
+  if (!table) return
+  store.setTable(c.id, lib.dirty ? { play: table.play } : table).catch((error) => nav.notify(storageText(error), 'info'))
 }
 
 let running = null // the save that is going on, with what was changed while it ran: a promise that never fails

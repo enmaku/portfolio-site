@@ -1,9 +1,12 @@
 // Saving, reopening and the Library, on the real rules and the real store of the editor; only IndexedDB is in memory.
 import test, { before, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import Ajv2020 from 'ajv/dist/2020.js'
+import addFormats from 'ajv-formats'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, view, engine, openPreset, openSaved, writeSaved, documentSaved, renameCharacter, setPick, setModifier, commit, slotById } from '../store/index.js'
+import { state, view, engine, openPreset, openSaved, writeSaved, documentSaved, renameCharacter, setPick, setModifier, commit, slotById, curHp } from '../store/index.js'
 import { applyHp } from '../conditions/condActions.js'
 import { characterStore, STORES } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
@@ -50,14 +53,14 @@ test('a new character asks for a name and a place, is listed, and reopens as it 
   commit('Gold +5'); state.money.gp += 5
   applyHp('self', 'damage', 4)
   assert.equal(await save(), true)
-  const was = [numbers(), JSON.stringify(state.slots), JSON.stringify(state.money), state.hpCur, JSON.stringify(state.gear)]
+  const was = [numbers(), JSON.stringify(state.slots), JSON.stringify(state.money), curHp(), JSON.stringify(state.gear)]
   // Another page: nothing but the store is left.
   Object.assign(lib, { chars: [], openId: null })
   openPreset('import', 'Someone else')
   await refresh()
   assert.deepEqual(lib.chars.map((c) => [c.id, c.name, c.cls]), [[id, 'Brakka', 'Fighter']])
   await reopen(id)
-  assert.deepEqual([numbers(), JSON.stringify(state.slots), JSON.stringify(state.money), state.hpCur, JSON.stringify(state.gear)], was)
+  assert.deepEqual([numbers(), JSON.stringify(state.slots), JSON.stringify(state.money), curHp(), JSON.stringify(state.gear)], was)
   assert.equal(state.history.length, 0)
 })
 
@@ -71,12 +74,39 @@ test('a sample with everything on it reopens the same, spells and pets included'
   assert.deepEqual([numbers(), JSON.stringify(state.slots), JSON.stringify(state.pets)], was)
 })
 
+test('custom modifiers and their notes are saved in the published format and reopen, a weapon\'s damage included', async () => {
+  lib.draft = null; newChar(); openedToy()
+  openPreset('levelup', 'Pip')
+  const [{ key }] = engine.value.weapons
+  const { dmgKey } = engine.value.byKey[key]
+  setModifier(key, 1, 'Strike', undefined, 'blessed')
+  setModifier(dmgKey, 2, 'Damage', undefined, 'flaming oil')
+  setModifier('ac', -1, 'Armor Class', 'Cursed ring', 'until removed')
+  const custom = () => [engine.value.byKey[key].lines, engine.value.byKey[key].dmgLines, engine.value.byKey.ac.lines]
+    .map((lines) => lines.filter((l) => l.override).map((l) => [l.label, l.v ?? l.text, l.note]))
+  const was = [numbers(), engine.value.byKey[dmgKey].value, custom()]
+  await firstSave('browser', 'Pip')
+
+  const { document } = await store.load(lib.openId)
+  const ajv = new Ajv2020({ strict: false })
+  addFormats(ajv)
+  const valid = ajv.compile(JSON.parse(readFileSync(new URL('../../../../../public/critcrafter/schema/character/v1.json', import.meta.url), 'utf8')))
+  assert.ok(valid(document), JSON.stringify(valid.errors))
+  assert.deepEqual(document.choices.modifiers.map((m) => [m.stat, m.amount, m.note]).sort(), [['ac', -1, 'until removed'], [key, 1, 'blessed'], [dmgKey, 2, 'flaming oil']].sort())
+
+  openPreset('new', '')
+  await reopen(lib.openId)
+  assert.deepEqual([numbers(), engine.value.byKey[dmgKey].value, custom()], was)
+  assert.deepEqual(custom()[1], [['Custom modifier', '+2', 'flaming oil']])
+})
+
 test('hit points and other table state are kept beside the document, not in it', async () => {
   const id = await fighter()
   applyHp('self', 'damage', 4)
   await save()
   const { document, table } = await store.load(id)
   assert.ok(table.toy)
+  assert.equal(table.play.hp.damage, 4)
   assert.doesNotMatch(JSON.stringify(document), /hpCur|"toy"|folder|autosave|shareKey/)
 })
 
