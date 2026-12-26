@@ -17,11 +17,36 @@ function text(f) {
   return words(f.slug || f.kind)
 }
 
+// A Wellspring Gnome or Makari Lizardfolk changes the tradition of what the ancestry's other entries give; the heritage has
+// the last word over a feat's choice (Bone Magic), so overrides tied to a prerequisite come first.
+function traditionOf(actor, fact, entry) {
+  let tradition = fact.tradition
+  const changes = actor.facts.filter((f) => f.kind === 'innateTradition').sort((a, b) => !!b.prerequisite - !!a.prerequisite)
+  for (const c of changes) {
+    const of = entry.system.traits?.value?.includes(c.trait) || entry.system.ancestry?.slug === c.trait
+    const asks = !c.prerequisite || (entry.system.prerequisites?.value || []).some((p) => p.value.includes(c.prerequisite))
+    if (of && asks && (!c.from_ || c.from_ === tradition)) tradition = c.to
+  }
+  return tradition
+}
+
+/** Spells from heritages and feats: { entry, from, spell, name, rank, tradition, uses, per, casting, pool }. */
+const innateOf = (actor, facts) => facts.map((f) => {
+  const spell = actor.book.get(f.spell)
+  if (!spell) return null
+  const cantrip = spell.system.traits?.value?.includes('cantrip')
+  return {
+    entry: f.entry, from: f.from, spell: spell.id, name: spell.name, rank: f.rank ?? (cantrip ? Math.ceil(actor.level / 2) : spell.system.level.value),
+    tradition: traditionOf(actor, f, actor.book.get(f.entry)), uses: f.uses, per: f.per, casting: f.casting, pool: f.pool,
+  }
+}).filter(Boolean)
+
 export function factsOf(actor) {
   const sys = actor.data.system
   const on = []; const situational = []
   for (const f of actor.facts) {
     if (f.kind === 'map') continue // shown on the Strikes it fits
+    if (f.kind === 'innateTradition') continue // read with the spells it changes
     const answer = applies(actor, f, [])
     if (answer === true) on.push(f)
     else if (answer === null) situational.push({ kind: f.kind, label: text(f), from: f.from, entry: f.entry })
@@ -53,6 +78,7 @@ export function factsOf(actor) {
   for (const f of of('crafting')) crafting[f.slug] = { slug: f.slug, label: words(f.slug), maxSlots: sys.crafting.entries[f.key]?.maxSlots || 0, isDailyPrep: f.isDailyPrep || !!crafting[f.slug]?.isDailyPrep, craftableItems: f.craftableItems, from: f.from }
 
   return {
+    innate: innateOf(actor, of('innate')),
     senses: Object.values(senses), defences: { resistances: highest('resistance'), weaknesses: highest('weakness'), immunities: highest('immunity') },
     situational, reach: sys.attributes.reach.base, dying: { ...sys.attributes.dying }, familiarAbilities: sys.attributes.familiarAbilities.value,
     bulk: { ...actor.data.inventory.bulk }, resources, crafting: Object.values(crafting),
