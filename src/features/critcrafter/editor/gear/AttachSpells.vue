@@ -44,7 +44,7 @@ function save() {
 function clear() { setMagic(it.value, null); gs.attach = null }
 </script>
 <template>
-  <q-dialog aria-label="Attach spells" :model-value="!!it" @hide="gs.attach = null">
+  <q-dialog :aria-label="choose ? 'Choose spell' : 'Attach spells'" :model-value="!!it" @hide="gs.attach = null">
     <q-card v-if="it && f" class="tt-dialog-card" style="width: 480px; max-width: 94vw">
       <q-card-section class="row items-center no-wrap q-pb-none">
         <div class="col"><div class="text-h6">{{ choose ? 'Spell in' : had ? 'Spells on' : 'Attach spells to' }} {{ it.nick || it.name }}</div><div class="text-caption text-grey-5">Its spells show on the Spells tab while you carry it.</div></div>

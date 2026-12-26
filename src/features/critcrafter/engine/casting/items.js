@@ -83,7 +83,9 @@ function offList(book, spells, tradition) {
  */
 export function itemCasting(build, level = build.level) {
   const { book, character } = build
-  const { traditions, top } = castingPower(build, level)
+  // Worked out once, and only where something casts.
+  let found = null
+  const power = () => (found ??= castingPower(build, level))
   const stored = new Map(character.inventory.items.map((it) => [it.uid, it]))
   const items = {}
   const staves = []
@@ -91,6 +93,7 @@ export function itemCasting(build, level = build.level) {
   for (const g of build.gear) {
     const magic = magicOf(book, stored.get(g.uid), g.entry)
     if (!magic) continue
+    const { traditions, top } = power()
     const why = whyNot(book, g, magic, traditions)
     items[g.uid] = { ...magic, why }
     if (why) continue
