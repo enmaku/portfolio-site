@@ -12,6 +12,7 @@ export { STAT_KEY, isStatKey, parseStatKey, petStat } from './statKeys.js'
 export { readDocument }
 export { bundleVersion } from './document/upgrade.js'
 export { damageText } from './text/damage.js'
+export { applyPetAnswers } from './pathbuilder/petAnswers.js'
 export { PET_REFS } from './pets/index.js'
 export { MAX_HANDS, newUid } from './gear/inventory.js'
 export { isStackable, isSpecific } from './gear/items.js'

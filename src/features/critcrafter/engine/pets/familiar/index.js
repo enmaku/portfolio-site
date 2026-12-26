@@ -30,7 +30,8 @@ function grants(build) {
 /** What the card is of: a familiar, or a Pet feat's pet, with the entries that shape it. */
 function subject(build, grant, level) {
   const sources = sourcesOf(build)
-  const pet = grant ? grant.entry.id === PET_FEAT : !sources.length
+  // With nothing granting it (an import), it is a familiar unless a Pet feat is all there is.
+  const pet = grant ? grant.entry.id === PET_FEAT : !sources.length && !!ownPets(build).length
   const by = pet ? ownPets(build).map((e) => e.parent?.entry.id).filter(Boolean) : sources.filter((e) => e.level <= level).map((e) => e.entry.id)
   return { pet, by, sources: pet ? [] : sources }
 }
@@ -59,7 +60,8 @@ function abilityState(build, record, level, grant) {
   const about = subject(build, grant, level)
   const own = record?.familiar || {}
   const spec = !about.pet && own.specific ? SPECIFIC[short(own.specific.id)] : null
-  const count = dailyCount(build, level, about)
+  // One the rules here don't give (imported) has as many as it came with.
+  const count = grant || about.pet || about.sources.length ? dailyCount(build, level, about) : Math.max(dailyCount(build, level, about), own.abilities?.length || 0)
   // A witch's familiar has its patron's ability among its number; the Witch Dedication's has not.
   const patrons = !about.pet && about.by.includes('classFeature:familiar-witch') && build.at(level).data.class.slug === 'witch' ? 1 : 0
   const patron = patrons ? patronAbility(build, level) : null
@@ -72,7 +74,7 @@ function abilityState(build, record, level, grant) {
   const given = [...new Set([...free, ...(bonus ? [bonus] : []), ...granted])]
   const fixedOptions = { 'damage-avoidance': about.by.includes('feat:elver-pet') ? 'reflex' : undefined, ...spec?.options }
   // Picks the grants don't already give; Skilled can be had again, for another skill.
-  const picks = (own.abilities || []).filter((a) => { const s = short(a.ability.id); return s === 'skilled' || (!given.includes(s) && build.book.get(a.ability.id)?.name !== patron?.name) })
+  const picks = (own.abilities || []).filter((a) => { const s = short(a.ability.id); return s === 'skilled' || (!given.includes(s) && (!patron || build.book.get(a.ability.id)?.name !== patron.name)) })
   const open = Math.max(0, count - granted.length - patrons)
   const applied = picks.slice(0, open)
   const all = [

@@ -12,6 +12,7 @@ import { matching, nameKey } from './names.js'
 import { keepUnsupported } from './unsupported.js'
 import { readLanguages } from './languages.js'
 import { skillPlan } from './skills.js'
+import { readPets } from './pets.js'
 import { isSkillChoice } from './choices.js'
 
 export const FEAT_SLOTS = { 'Class Feat': 'class', 'Skill Feat': 'skill', 'General Feat': 'general', 'Ancestry Feat': 'ancestry' }
@@ -248,13 +249,14 @@ class Reading {
 
   report() {
     const unplaced = keepUnsupported(this)
+    const petKept = readPets(this)
     const slots = Object.fromEntries(Object.entries(this.c.slots).map(([id, s]) => [id, { ...s, imported: this.marks[id] ? { confidence: this.marks[id] } : true }]))
     this.c = { ...this.c, slots }
     const empty = this.view.plan.filter((s) => s.level <= this.c.level && s.status === 'todo' && ['boosts', 'skills', 'skill', 'feat', 'pick', 'choice'].includes(s.kind)).map((s) => s.id)
     const short = Object.entries(this.short).map(([skill, ranks]) => ({ skill, ranks }))
     // Ranks no legal plan reaches are the export's fault only when nothing was simply left unchosen in it.
     const status = this.left.length || (short.length && !this.spare) ? 'illegal' : empty.some((id) => /^(boosts|skills|skill-increase)|:increase|:trained/.test(id)) ? 'unfinished' : 'legal'
-    return { status, guessed: Object.keys(this.marks), left: this.left, unsupported: this.outside.map(({ name, level }) => ({ name, level })), unplaced, empty, short, differs: this.differs }
+    return { status, guessed: Object.keys(this.marks), left: this.left, unsupported: this.outside.map(({ name, level }) => ({ name, level })), unplaced, empty, short, differs: this.differs, petKept }
   }
 }
 
@@ -271,7 +273,7 @@ function closeness(slot, item) {
 /**
  * @param {object} json a Pathbuilder export, `{ success, build }`
  * @returns {{ character: object, report: { status: 'legal'|'unfinished'|'illegal', guessed: string[], left: object[], unplaced: object[],
- *   empty: string[], short: { skill: string, ranks: number }[], differs: object[] } }}
+ *   empty: string[], petKept: { pet: string, name: string }[], short: { skill: string, ranks: number }[], differs: object[] } }}
  *   `left`: choices the export makes that have no legal reading; `unsupported`: what is kept by name only; `unplaced`: feats of the rules
  *   with no slot here; `short`: ranks no
  *   legal plan reaches; `differs`: ranks the rules give that the export doesn't have.

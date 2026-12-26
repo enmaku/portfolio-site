@@ -12,6 +12,7 @@ import { whyDiffers } from '../../engine/pathbuilder/numbers.js'
 import { lib, nav, current, guard, openDraft, forget, isDraft, freeName, save, STORAGE_TEXT } from '../library/library.js'
 import { openedFile, BACKUP_FORMAT } from '../library/files.js'
 import { rememberRecent } from '../../viewer/recent.js'
+import { createPetAnswerStorage } from '../../viewer/petAnswers.js'
 import { rules } from '../rules/rules.js'
 import { readId, fetchExport, readExport, importedAs } from './pathbuilder.js'
 
@@ -41,8 +42,11 @@ const withRules = () => new Promise((resolve) => {
 async function readPathbuilder(json, pathbuilderId = null) {
   const bundle = await withRules()
   if (!bundle) return { problem: "The rules didn't load. Try again." }
-  const read = readExport(json, bundle)
-  return read.problem ? read : { src: { from: 'pathbuilder', name: read.name, pathbuilderId, report: read.report, document: markRaw(read.document) } }
+  // What the viewer in this browser was told about this character's pets: only an id can be matched.
+  const read = readExport(json, bundle, { answers: pathbuilderId && createPetAnswerStorage().answers(pathbuilderId) })
+  if (read.problem) return read
+  const copied = read.copied && { pets: read.copied.pets, document: markRaw(read.copied.document) }
+  return { src: { from: 'pathbuilder', name: read.name, pathbuilderId, report: read.report, document: markRaw(read.document), ...(copied && { copied }) } }
 }
 export async function submitId(text = imp.text) {
   if (imp.busy) return
@@ -57,10 +61,10 @@ export async function submitId(text = imp.text) {
   rememberRecent(typed.id, read.src.name)
   ask(read.src)
 }
-// Something to ask? Only when you already have this character.
+// Something to ask? Only when you already have this character, or the viewer holds pet choices for it.
 function ask(src) {
   const dup = src.from === 'pathbuilder' ? importedAs(lib.chars, src) : lib.chars.find((c) => c.id === src.document.id) || byName(src.name)
-  if (dup) { imp.start = false; imp.confirm = { src, dup: dup.id } } else finish(src)
+  if (dup || src.copied) { imp.start = false; imp.confirm = { src, dup: dup?.id || null, pets: !!src.copied } } else finish(src)
 }
 // A file from the picker or dropped on the page.
 export function readFile(file) {
@@ -75,12 +79,14 @@ export function readFile(file) {
     else ask(read.src)
   }, () => nav.notify("That file couldn't be read.", 'info'))
 }
-export function finish(src, { replace = null } = {}) {
+export function finish(src, { replace = null, pets = false } = {}) {
   imp.confirm = null; imp.start = false; imp.text = ''
   // What the new tab holds. A Pathbuilder id goes beside the character; a Pathbuilder import doesn't ask where to save until saved.
+  const copied = pets ? toRaw(src.copied) : null
+  const from = toRaw(copied?.document || src.document)
   const holds = (id, name) => ({
-    preset: null, rep: src.report ? { ...structuredClone(toRaw(src.report)), ok: {}, before: {}, finished: false } : null, unprompted: src.from === 'pathbuilder', ...(src.pathbuilderId && { pathbuilderId: src.pathbuilderId }),
-    file: markRaw({ ...toRaw(src.document), id: id || src.document.id, meta: { ...src.document.meta, name: name || src.document.meta.name } }),
+    preset: null, rep: src.report ? { ...structuredClone(toRaw(src.report)), ...(copied && { pets: [...copied.pets] }), ok: {}, before: {}, finished: false } : null, unprompted: src.from === 'pathbuilder', ...(src.pathbuilderId && { pathbuilderId: src.pathbuilderId }),
+    file: markRaw({ ...from, id: id || from.id, meta: { ...from.meta, name: name || from.meta.name } }),
   })
   if (!replace) {
     const name = byName(src.name) ? freeName(src.name) : src.name
@@ -177,6 +183,7 @@ export const items = computed(() => {
     if (s && !entered.has(id)) push({ id: `guess:${id}`, group: 'guess', title: slotTitle(s), pb: 'Not recorded', cc: slotText(s) || 'Empty', slot: id, fixed: !s.guessed })
   }
   for (const s of state.slots.filter((x) => x.unsupported)) push({ id: `kept:${s.id}`, group: 'kept', title: s.unsupported, pb: `${s.label}, level ${s.level}`, cc: 'Kept', slot: s.id })
+  for (const k of r.petKept || []) push({ id: `kept:${k.pet}:${k.name}`, group: 'kept', title: k.name, pb: petName(k.pet), cc: 'Kept', tab: 'Pets' })
   return out
 })
 export const left = computed(() => items.value.filter((i) => !i.done).length)
