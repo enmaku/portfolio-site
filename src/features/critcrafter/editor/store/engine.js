@@ -4,12 +4,10 @@ import { computed } from 'vue'
 import { state, ABILS } from './state.js'
 import { view } from './session.js'
 import { rowBuilder, target, line, situational } from './rows.js'
-import { withAbp } from './toy/gearLines.js'
 import { strikes } from './strikes.js'
 import { spellRows } from './toy/spellRows.js'
 import { petRows } from './toy/pets.js'
 import { resolveActive } from '../conditions/conditions.js'
-import { abpAt } from '../gear/gearData.js'
 
 const sg = (n) => (n >= 0 ? `+${n}` : `${n}`)
 export const fmt = sg
@@ -37,18 +35,17 @@ export const engine = computed(() => {
   const L = sheet.level
   const mods = Object.fromEntries(ABILS.map((a) => [a, sheet.attributes[a.toLowerCase()].modifier]))
   const activeBy = Object.fromEntries(['self', 'companion', 'eidolon', 'familiar'].map((w) => [w, resolveActive(state.conds[w] || [])]))
-  const abp = state.abp ? abpAt(L) : null
   const { rows, byKey, add } = rowBuilder(activeBy, L)
 
   for (const s of Object.values(sheet.stats)) {
     if (/^strike/.test(s.key)) continue // below, attack and damage together
-    add(s.key, s.label, withAbp(s.key, s.lines.map(line), abp), {
+    add(s.key, s.label, s.lines.map(line), {
       situational: s.situational.map(situational),
       ...(s.rank === undefined ? {} : { rank: s.rank * 2 }), abil: s.attribute ? capital(s.attribute) : null, from: s.from || null,
     }, targetOf(s))
   }
   spellRows({ add, mods, L })
-  const weapons = strikes({ add, byKey, sheet, abp, active: activeBy.self })
+  const weapons = strikes({ add, byKey, sheet, active: activeBy.self })
   const pets = petRows({ add, byKey, mods, L })
 
   const skills = rows.filter((r) => r.key.startsWith('skill:'))

@@ -4,7 +4,7 @@ import { skillName } from '../../engine/index.js'
 import { spellSteps } from './toy/spellSteps.js'
 import { markOf } from './toy/importMarks.js'
 
-const KIND = { boosts: 'boost', languages: 'langs', choice: 'sub' }
+const KIND = { boosts: 'boost', languages: 'langs', choice: 'sub', potency: 'sub', apex: 'sub' }
 /** The screens' name for a variant rule's feat slots. */
 export const VARIANT_CAT = { freeArchetype: 'free-archetype', ancestryParagon: 'ancestry-paragon' }
 const categoryOf = (s) => VARIANT_CAT[s.variant] || (s.kind === 'feat' ? `${s.category || 'bonus'}-feat` : s.category || null)

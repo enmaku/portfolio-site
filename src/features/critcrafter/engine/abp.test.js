@@ -1,7 +1,7 @@
 // Automatic Bonus Progression (GM Core p. 83): expected values are written out from the book's table, not computed.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { abpAt, damageText } from './index.js'
+import { abpAt } from './index.js'
 import { open, choose, give, stat, value, status, ids, item, having, HUMAN_FIGHTER } from './testing.js'
 
 const abp = (s, on = true) => s.apply({ type: 'setVariant', key: 'abp', on })
@@ -13,7 +13,6 @@ async function fighter(level, items = {}, { on = true } = {}) {
   return s
 }
 const etch = (s, uid, slot, v) => s.apply({ type: 'etchRune', uid, slot, value: v, free: true })
-const lines = (s, key) => stat(s, key).lines.filter((l) => !l.struck).map((l) => [l.label, l.value])
 const potency = (s, key) => stat(s, key).lines.filter((l) => !l.struck && l.type === 'potency').map((l) => [l.label, l.value])
 const strike = (s, uid) => s.view.sheet.strikes.find((x) => x.uid === uid)
 
