@@ -1,7 +1,7 @@
 // The Champion, Player Core 2: causes, devotion spells, blessings, the steed, the dedication and the prerequisites that name them.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { open, choose, give, item, value, stat } from '../testing.js'
+import { open, choose, give, value, stat } from '../testing.js'
 
 const ORIGIN = { ancestry: 'Human', heritage: 'Versatile Human', background: 'Farmhand', class: 'Champion' }
 const BOOSTS = { 'boosts-1': { ancestry: ['str', 'con'], background: ['con'], backgroundFree: ['str'], class: ['str'], free: ['str', 'con', 'wis', 'cha'] } }
