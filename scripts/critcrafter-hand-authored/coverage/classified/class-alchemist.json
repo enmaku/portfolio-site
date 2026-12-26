@@ -1,0 +1,95 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The proficiency rank is applied; what a result on a save becomes is applied at the table.",
+    "ids": [
+      "class:alchemist",
+      "classFeature:perception-expertise",
+      "classFeature:will-expertise",
+      "classFeature:medium-armor-mastery",
+      "classFeature:alchemical-expertise",
+      "classFeature:alchemical-mastery",
+      "classFeature:chemical-hardiness",
+      "classFeature:explosion-dodger"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Read with their text: the plan, the sheet's vials, formula count and class DC, and the versatile vial show what they give; choosing items and formulas is the table's.",
+    "ids": [
+      "classFeature:abundant-vials",
+      "classFeature:formula-book",
+      "classFeature:toxicologist",
+      "feat:alchemical-power",
+      "feat:craft-philosophers-stone",
+      "feat:improbable-elixirs",
+      "feat:improved-invigorating-elixir"
+    ]
+  },
+  {
+    "as": "prose",
+    "reason": "An action, reaction or free action: its rules text is shown.",
+    "ids": [
+      "action:quick-alchemy",
+      "feat:fermenting-liquors",
+      "feat:improvise-admixture",
+      "feat:quick-bomber",
+      "feat:regurgitate-mutagen",
+      "feat:revivifying-mutagen"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Read with their text: what they change happens when an item is made, drunk, thrown or saved against, and no sheet number moves.",
+    "ids": [
+      "classFeature:advanced-vials-chirurgeon",
+      "classFeature:advanced-vials-mutagenist",
+      "classFeature:double-brew",
+      "classFeature:field-discovery-chirurgeon",
+      "classFeature:field-discovery-mutagenist",
+      "classFeature:greater-field-discovery-bomber",
+      "classFeature:greater-field-discovery-chirurgeon",
+      "classFeature:greater-field-discovery-mutagenist",
+      "classFeature:greater-field-discovery-toxicologist",
+      "classFeature:mutagenist",
+      "classFeature:powerful-alchemy",
+      "feat:alchemical-assessment",
+      "feat:alchemical-revivification",
+      "feat:alter-admixture",
+      "feat:balm-bomb",
+      "feat:blazing-mutagen",
+      "feat:blowgun-poisoner",
+      "feat:clotting-elixirs",
+      "feat:combine-elixirs",
+      "feat:combustible-poison",
+      "feat:debilitating-bomb",
+      "feat:directional-bombs",
+      "feat:double-poison",
+      "feat:enduring-alchemy",
+      "feat:eternal-elixir",
+      "feat:exploitive-bomb",
+      "feat:extend-elixir",
+      "feat:fortified-elixirs",
+      "feat:glitter-crystals",
+      "feat:greater-debilitating-bomb",
+      "feat:healing-bomb",
+      "feat:lingering-bomb",
+      "feat:longshanks-slam",
+      "feat:mega-bomb",
+      "feat:miracle-worker",
+      "feat:mutant-innervation",
+      "feat:numbing-spice-exhalation",
+      "feat:perfect-debilitation",
+      "feat:pernicious-poison",
+      "feat:persistent-mutagen",
+      "feat:pinpoint-poisoner",
+      "feat:smoke-bomb",
+      "feat:soothing-vials",
+      "feat:sour-bomb",
+      "feat:sticky-poison",
+      "feat:tenacious-toxins",
+      "feat:true-debilitating-bomb",
+      "feat:unstable-concoction"
+    ]
+  }
+]
