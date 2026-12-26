@@ -71,7 +71,6 @@ feat:expert-druid-spellcasting
 feat:expert-eldritch-archer-spellcasting
 feat:expert-magus-spellcasting
 feat:expert-necromancer-spellcasting
-feat:expert-oracle-spellcasting
 feat:expert-psychic-spellcasting
 feat:expert-scroll-cache
 feat:expert-summoner-spellcasting
@@ -112,7 +111,6 @@ feat:master-druid-spellcasting
 feat:master-eldritch-archer-spellcasting
 feat:master-magus-spellcasting
 feat:master-necromancer-spellcasting
-feat:master-oracle-spellcasting
 feat:master-psychic-spellcasting
 feat:master-scroll-cache
 feat:master-summoner-spellcasting

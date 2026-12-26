@@ -131,7 +131,8 @@ test('Divine Access adds a deity\'s spells to the repertoire', async () => {
   const s = await oracle('Cosmos', 11)
   const before = casting(s).repSize
   const slot = s.view.plan.find((x) => x.id.includes('divine-access'))
-  const option = s.view.choice(slot.id).options[0]
+  const option = s.view.choice(slot.id).options.find((o) => o.name === 'Desna')
+  assert.notEqual(s.view.choice(slot.id).options.find((o) => o.name === 'Abadar').status, 'ok') // no domain of the mystery
   choose(s, { [slot.id]: option.id })
   const added = () => Object.values(casting(s).repSize).reduce((a, b) => a + b, 0) - Object.values(before).reduce((a, b) => a + b, 0)
   assert.equal(added(), 2) // the deity's rank 7 spell waits for its slot

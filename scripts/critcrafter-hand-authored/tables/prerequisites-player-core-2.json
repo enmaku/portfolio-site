@@ -3,9 +3,10 @@
   "license": "ORC",
   "remaster": true,
   "title": "Pathfinder Player Core 2",
-  "source": "Sorcerer class: each bloodline's spell list tradition and bloodline spells; Basic Bloodline Spell, Expert and Master Sorcerer Spellcasting feats",
-  "name": "Prerequisites: sorcerer",
+  "source": "Sorcerer class: each bloodline's spell list tradition and bloodline spells; Basic Bloodline Spell, Expert and Master Sorcerer Spellcasting feats; Oracle class: Revelation Spells, First Revelation feat",
+  "name": "Prerequisites: sorcerer and oracle",
   "rows": [
+    { "text": "initial revelation spell", "predicate": { "or": ["feature:revelation-spells", "feat:first-revelation"] } },
     { "text": "bloodline spell", "predicate": { "or": ["feature:bloodline-spells", "feat:basic-bloodline-spell"] } },
     {
       "text": "master in Arcana, Nature, Occultism, or Religion, depending on bloodline",
