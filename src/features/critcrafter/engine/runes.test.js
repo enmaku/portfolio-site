@@ -105,7 +105,7 @@ test('automatic bonus progression sets fundamentals aside and gives slots from i
   etch(s, 'sword', 'striking', 1)
   s.apply({ type: 'setVariant', key: 'abp', on: true })
   assert.equal(runes(s, 'sword').slots, 2)
-  assert.equal(strike(s, 'sword').damage.number, 1)
+  assert.equal(strike(s, 'sword').damage.number, 2) // devastating attacks
   assert.equal(line(s, 'strike:sword', '+1 weapon potency rune'), undefined)
 })
 
