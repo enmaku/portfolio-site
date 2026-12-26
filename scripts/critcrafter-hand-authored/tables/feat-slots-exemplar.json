@@ -1,0 +1,22 @@
+{
+  "id": "table:feat-slots-exemplar",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder War of Immortals",
+  "source": "Exemplar archetype, Advanced Glory: \"your exemplar level is equal to half your character level\"; Cutting Without Blade: \"you can select one ikon feat of 16th level or lower\"",
+  "name": "Feat slots: exemplar",
+  "rows": [
+    {
+      "from": "feat:advanced-glory",
+      "trait": "exemplar",
+      "label": "Advanced Glory feat",
+      "maxLevel": "half"
+    },
+    {
+      "from": "feat:cutting-without-blade",
+      "trait": "ikon",
+      "daily": true,
+      "maxLevel": 16
+    }
+  ]
+}
