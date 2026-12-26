@@ -3,12 +3,13 @@ import { RUNES } from './runeData.js'
 import { itemInfo } from '../gear/catalog.js'
 import { view } from '../store/session.js'
 import { itemValue, usageProblem } from '../../engine/index.js'
+import { isHandwraps } from '../../engine/gear/runes.js'
 
 export const kindOf = (it) => {
   if (!it) return null
   if (it.kind === 'runestone') return 'stone'
   const c = itemInfo(it.id) || {}
-  return c.weapon ? 'weapon' : c.armor ? 'armor' : c.shield ? 'shield' : null
+  return c.weapon || isHandwraps(c.entry) ? 'weapon' : c.armor ? 'armor' : c.shield ? 'shield' : null
 }
 export const takesRunes = (it) => ['weapon', 'armor', 'shield'].includes(kindOf(it)) && !it.unsupported
 export const baseName = (p) => p.replace(/ \((\w+)\)$/, '')
