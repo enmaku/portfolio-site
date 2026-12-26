@@ -3,6 +3,7 @@
 import { state } from './state.js'
 import { openCharacter, apply, stock, view, writeDocument, toySnapshot, toyRestore, tableState, keepSession, resumeSession } from './session.js'
 import { lv } from './plan.js'
+import { toRecord } from './toy/petRecords.js'
 import { SAMPLES, WITHOUT_BACKGROUND_BOOSTS, GUESSED } from './samples.js'
 import { setMarks, marksNow, restoreMarks } from './toy/importMarks.js'
 import { starterInventory, spellsAction } from '../gear/gear.js'
@@ -19,14 +20,14 @@ import { affects } from '../release/summary.js'
 export function openPreset(preset, name = null, { reviewing = false } = {}) {
   const imported = preset === 'import'
   const inventory = toyParts(preset)
-  const actions = [...SAMPLES[preset], stock(inventory.items, inventory.money), ...inventory.items.filter((it) => it.magic).map((it) => spellsAction(it.uid, it.magic)), ...(reviewing ? WITHOUT_BACKGROUND_BOOSTS : []), ...(name === null ? [] : [{ type: 'setDetails', name }])]
+  const actions = [...SAMPLES[preset], ...petPreset(preset), stock(inventory.items, inventory.money), ...inventory.items.filter((it) => it.magic).map((it) => spellsAction(it.uid, it.magic)), ...(reviewing ? WITHOUT_BACKGROUND_BOOSTS : []), ...(name === null ? [] : [{ type: 'setDetails', name }])]
   openCharacter(rules.bundle.value, { actions })
   if (imported) { setMarks(view.value.plan, reviewing ? GUESSED : []); openCharacter(rules.bundle.value, { actions }) }
 }
 
 /**
  * Open a saved character. Throws the engine's DocumentError when it can't be. Returns whether it was saved on older rules.
- * Table state is the engine's, kept as `play`. The toy parts (runes, pets, spells, conditions) aren't in the document either: until their
+ * Table state is the engine's, kept as `play`. The toy parts (runes, spells, conditions) aren't in the document either: until their
  * tickets move them into it, or into `play`, they are kept as `toy` beside it, so that a character reopens as it was left.
  */
 export function openSaved({ document, table }) {
@@ -58,7 +59,7 @@ function toyParts(preset) {
   const imported = preset === 'import'
   const inventory = starterInventory(preset)
   Object.assign(state, {
-    gear: inventory.items, money: inventory.money, abp: false, pets: petPreset(preset), ch: { details: {} },
+    gear: inventory.items, money: inventory.money, abp: false, pets: {}, ch: { details: {} },
     variantsFromImport: imported ? ['freeArchetype', 'ancestryParagon'] : [], conds: { self: [], companion: [], eidolon: [], familiar: [] },
     upgrade: null, picking: null, petChoice: null, inspect: null, reading: null, offer: null,
   })
@@ -71,15 +72,16 @@ function toyParts(preset) {
 /** Name the open character (a first save asks for it). */
 export function renameCharacter(name) { if (view.value) apply({ type: 'setDetails', name }) }
 
-// #663: the pets this toy character owns, by preset. Who grants each pet is fixed toy text (in the real editor: the feat or
-// class feature that grants it). The imported character's companion and familiar arrive marked imported.
+// #663: the pets a sample character owns, as actions. None has a feat that grants them: they stand for an import's pets, whose
+// choices the engine keeps (an animal companion) or the toy does (the others). The imported character's arrive marked imported.
 function petPreset(name) {
-  if (name === 'new') return {}
+  if (name === 'new') return []
   const imp = name === 'import'
-  return {
-    companion: { name: 'Ashfang', animal: 'Wolf', incredible: imp ? 'Nimble' : null, spec: null, imported: imp, barding: false },
+  const companion = { key: 'companion', kind: 'animalCompanion', name: 'Ashfang', ...(imp ? { imported: true } : {}), animalCompanion: { animal: { id: 'animal:wolf', name: 'Wolf' } } }
+  const toy = {
     familiar: { name: 'Whiskers', form: 'Cat', abilities: ['Darkvision', 'Skilled', 'Cantrip Connection'], skilled: imp ? null : 'Stealth', fastSpeed: null, resist: [], imported: imp },
     eidolon: { name: '', type: 'Dragon', preset: 'Brazen', boosts: { 5: imp ? ['Str', 'Dex', 'Con', 'Wis'] : null, 10: null, 15: null, 20: null }, evolutions: ['Glider Form'], imported: imp },
     ...(imp ? { follower: { name: 'Brannoc', type: null, unsupported: 'Captain Dedication (Battlecry!)', tier: 'Novice' } } : {}),
   }
+  return [companion, ...Object.entries(toy).map(([key, p]) => toRecord(key, p))].map((record) => ({ type: 'petRecord', key: record.key, record }))
 }

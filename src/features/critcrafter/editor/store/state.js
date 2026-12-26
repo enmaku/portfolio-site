@@ -15,7 +15,8 @@ export const state = reactive({
   // ch.details is the engine's; the learned spells are toy.
   ch: null,
   // gear: a row for each of the engine's items, see gearRows.js. Change it with commitGear or the engine's actions.
-  // Toy build data and table state: automatic bonus progression, pets, conditions per creature.
+  // pets: by key, { name, planned } for those the engine has rules for, and the toy data of the others (toy/petRecords.js).
+  // Toy build data: automatic bonus progression. conds: conditions per creature.
   gear: [], money: { pp: 0, gp: 0, sp: 0, cp: 0 }, abp: false, pets: {},
   conds: { self: [], companion: [], eidolon: [], familiar: [] },
   // What is open on screen: a slot's picker, a pet's choice, a stat's breakdown, a stat's modifier dialog, and so on.
@@ -36,10 +37,6 @@ export const notCarried = (g) => { for (let d = g.in, n = 0; d && n < 50; d = st
 export function inspect(key) { state.inspect = key }
 export function editMod(key) { state.editing = key }
 
-// The creatures that have their own stats and conditions (a follower has neither).
-export const PETS = [{ id: 'companion' }, { id: 'familiar' }, { id: 'eidolon' }]
-export const petName = (id) => {
-  const p = state.pets[id]
-  if (!p) return id
-  return p.name || { companion: 'Animal companion', familiar: 'Familiar', eidolon: 'Eidolon', follower: 'Follower' }[id]
-}
+// A pet's key is its kind of pet, numbered from the second on: "companion", "companion-2".
+export const petKind = (id) => id.replace(/-\d+$/, '')
+export const petName = (id) => state.pets[id]?.name || { companion: 'Animal companion', familiar: 'Familiar', eidolon: 'Eidolon', follower: 'Follower' }[petKind(id)] || id

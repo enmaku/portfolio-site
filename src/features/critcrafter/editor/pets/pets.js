@@ -1,14 +1,18 @@
-// #663: the pets' choices as rows, and the setters. Toy rules: the granting feats and their levels are illustrative.
+// #663: the pets' choices as rows, and the setters. An animal companion's are the engine's. Toy rules for the familiar, the eidolon
+// and the follower: the granting feats and their levels are illustrative.
 import { computed } from 'vue'
-import { state, commit, petName, SKILLS, ABILS } from '../store/index.js'
-import { ANIMALS, INCREDIBLE, SPECIALIZATIONS, FAMILIAR_ABILITIES, FA_BY, DAMAGE_TYPES, FAMILIAR_FORMS, EIDOLON_TYPES, FOLLOWER_TYPES, EVOLUTION_FEATS } from './petData.js'
+import { state, apply, view, petName, petKind, SKILLS, ABILS } from '../store/index.js'
+import { toRecord, TOY_KINDS } from '../store/toy/petRecords.js'
+import { FAMILIAR_ABILITIES, FA_BY, DAMAGE_TYPES, FAMILIAR_FORMS, EIDOLON_TYPES, FOLLOWER_TYPES, EVOLUTION_FEATS } from './petData.js'
 
 export const PET_ORDER = ['eidolon', 'companion', 'follower', 'familiar']
-export const petIds = () => PET_ORDER.filter((id) => state.pets[id])
-export const ICON = { companion: 'pets', familiar: 'bolt', eidolon: 'auto_awesome', follower: 'shield' }
+const rank = (id) => PET_ORDER.indexOf(petKind(id))
+export const petIds = () => Object.keys(state.pets).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+const ICON = { companion: 'pets', familiar: 'bolt', eidolon: 'auto_awesome', follower: 'shield' }
 // Kind colours (the familiar's is the prepared-spell bolt's amber); the follower's is deep purple.
 const TINT = { companion: 'text-green-5', familiar: 'text-amber ep-kind-bolt', eidolon: 'text-blue-5', follower: 'text-deep-purple-4' }
-export const iconTint = (id) => TINT[id] || ''
+export const iconOf = (id) => ICON[petKind(id)]
+export const iconTint = (id) => TINT[petKind(id)] || ''
 
 // Familiar abilities a day: 2, +1 from the toy wizard familiar thesis, +2 from Enhanced Familiar (toy class feat at 6).
 export const abilityCount = () => 3 + (state.level >= 6 ? 2 : 0)
@@ -22,17 +26,12 @@ const list = (arr) => arr.join(', ')
  * the choice arrives at; `source` is what grants it (in the real editor, a feat or class feature in the plan).
  */
 export function choicesFor(id) {
+  const own = view.value?.pets.find((p) => p.key === id)
+  if (own) return own.choices
   const p = state.pets[id]
   if (!p) return []
   const rows = []
   const row = (r) => rows.push({ pet: id, imported: !!p.imported, ...r })
-  if (id === 'companion') {
-    row({ key: 'name', level: 1, label: 'Name', kind: 'name', value: p.name })
-    row({ key: 'animal', level: 1, label: 'Animal', kind: 'single', value: p.animal, source: 'Animal Companion (class feature, level 1)', options: Object.entries(ANIMALS).map(([n, a]) => opt(n, `${a.size} · ${a.attack} 1d${a.die} · Speed ${a.speed} ft${a.fly ? ', fly ' + a.fly : ''}. Support benefit: ${a.support}`)) })
-    row({ key: 'mature', level: 4, label: 'Mature', kind: 'info', value: 'Automatic', source: 'Mature Animal Companion (class feat, level 4)', text: 'Grows one size, +1 to each attribute modifier, expert in saves and Perception, an extra damage die. Nothing to choose.' })
-    row({ key: 'incredible', level: 8, label: 'Incredible type', kind: 'single', value: p.incredible, source: 'Incredible Companion (class feat, level 8)', options: Object.entries(INCREDIBLE).map(([n, x]) => opt(n, x.text)) })
-    row({ key: 'spec', level: 14, label: 'Specialization', kind: 'single', value: p.spec, source: 'Specialized Companion (class feat, level 14)', options: Object.entries(SPECIALIZATIONS).map(([n, t]) => opt(n, t)) })
-  }
   if (id === 'familiar') {
     const n = abilityCount()
     row({ key: 'name', level: 1, label: 'Name', kind: 'name', value: p.name })
@@ -67,16 +66,22 @@ function statusOf(r) {
 export const petTodos = computed(() => petIds().flatMap((id) => choicesFor(id).filter((r) => r.status === 'todo')))
 export const STATUS_ICON = { ok: 'check', todo: 'radio_button_unchecked', planned: 'schedule' }
 
-/** Set one choice: one undo entry, named after the pet and the choice. */
+/** Set one choice: one undo entry, named after the pet and the choice. An option is named as the screens show it. */
 export function setChoice(id, key, value) {
-  const p = state.pets[id]
-  const label = choicesFor(id).find((r) => r.key === key)?.label.replace(/ \(.*\)$/, '') || key
-  commit(`${petName(id)}: ${label} ${Array.isArray(value) ? value.join(', ') || 'cleared' : value || 'cleared'}`)
+  const choice = choicesFor(id).find((r) => r.key === key)
+  if (!TOY_KINDS.includes(petKind(id))) {
+    const option = choice.kind === 'name' ? value : value === null ? null : choice.options.find((o) => o.name === value).id
+    apply({ type: 'pet', pet: id, choice: key, value: option })
+    return
+  }
+  const p = JSON.parse(JSON.stringify(state.pets[id]))
+  const label = choice?.label.replace(/ \(.*\)$/, '') || key
   if (key.startsWith('boosts:')) p.boosts[key.slice(7)] = value && value.length ? [...value] : null
   else if (key === 'type' && id === 'eidolon') { p.type = value; if (!EIDOLON_TYPES[value].presets[p.preset]) p.preset = Object.keys(EIDOLON_TYPES[value].presets)[0] }
   else if (key === 'abilities') { p.abilities = [...value]; if (!value.includes('Skilled')) p.skilled = null; if (!value.includes('Fast Movement')) p.fastSpeed = null; if (!value.includes('Resistance')) p.resist = [] }
   else p[key] = Array.isArray(value) ? [...value] : value
   p.imported = false
+  apply({ type: 'petRecord', key: id, record: toRecord(id, p), label: `${petName(id)}: ${label} ${Array.isArray(value) ? value.join(', ') || 'cleared' : value || 'cleared'}` })
 }
 export const openChoice = (id, key) => { state.petChoice = { pet: id, key } }
 export { ABILS, FA_BY }

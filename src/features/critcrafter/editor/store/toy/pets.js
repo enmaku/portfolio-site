@@ -1,12 +1,13 @@
-// Toy: the pets' numbers, from their build records (#663). Made-up advancement; the shape (Breakdown lines named after the choice that gave
-// them) is the point. The pet tickets move these into the engine as `pet:<key>:<stat>` stats and delete this.
+// The pets as the cards show them. An animal companion's numbers are the engine's (stats `pet:<key>:<stat>`). Toy: the familiar and the
+// eidolon, from made-up advancement (#663), until their tickets give them a module in engine/pets.
 import { state, petName } from '../state.js'
-import { ANIMALS, INCREDIBLE, EIDOLON_TYPES, FA_BY } from '../../pets/petData.js'
+import { view } from '../session.js'
+import { line, situational } from '../rows.js'
+import { EIDOLON_TYPES, FA_BY } from '../../pets/petData.js'
 import { levelLines } from './levelLines.js'
 import { conditioned } from '../../../engine/index.js'
 
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
-const sg = (n) => (n >= 0 ? `+${n}` : `${n}`)
 /** What a pet's number is known by, for the conditions on it: 'ac', 'hp', 'perception', 'attack', a save or a skill with its attribute. */
 function tg(kind, abil) {
   if (kind === 'ac') return ['ac', 'dex-based', 'all']
@@ -26,26 +27,7 @@ export function petRows({ add, byKey, mods, L }) {
   const sapped = (who) => conditioned([], ['str-damage'], state.conds[who] || [], L).delta
   // A familiar's AC and saves are its master's before circumstance and status (Player Core, "Familiars").
   const own = (key) => byKey[key].lines.filter((l) => !l.struck && !['status', 'circumstance'].includes(l.type)).reduce((t, l) => t + l.v, 0)
-  if (P.companion) {
-    const c = P.companion; const a = ANIMALS[c.animal] || ANIMALS.Wolf; const nm = petName('companion')
-    const mature = L >= 4; const inc = L >= 8 && c.incredible ? INCREDIBLE[c.incredible] : null; const spec = L >= 14 && c.spec
-    const m = (k) => a[k] + (mature ? 1 : 0) + (inc?.[k] || 0)
-    const hp = stat('companion', nm, 'hp', 'max HP', [{ label: `${c.animal} (ancestry HP)`, v: a.hp }, { label: `(6 + Con ${sg(m('con'))}) × level ${L}`, v: (6 + m('con')) * L }], tg('hp'))
-    const st = {
-      ac: stat('companion', nm, 'ac', 'AC', [{ label: 'Base', v: 10 }, { label: 'Dex', v: m('dex') }, ...levelLines(L, 2), { label: 'Trained', v: 2 }, ...lineIf(inc, c.incredible, inc?.ac), ...lineIf(c.barding, 'Barding', 1)], tg('ac')),
-      fort: stat('companion', nm, 'save:fortitude', 'Fortitude', [{ label: 'Con', v: m('con') }, ...levelLines(L, 2), { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('fortitude', 'con')),
-      ref: stat('companion', nm, 'save:reflex', 'Reflex', [{ label: 'Dex', v: m('dex') }, ...levelLines(L, 2), { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('reflex', 'dex')),
-      will: stat('companion', nm, 'save:will', 'Will', [{ label: 'Wis', v: m('wis') }, ...levelLines(L, 2), { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('will', 'wis')),
-      perc: stat('companion', nm, 'perception', 'Perception', [{ label: 'Wis', v: m('wis') }, ...levelLines(L, 2), { label: mature ? 'Expert (Mature)' : 'Trained', v: mature ? 4 : 2 }], tg('perception')),
-      atk: stat('companion', nm, `strike:unarmed:${slug(a.attack)}`, a.attack, [{ label: 'Str', v: m('str') }, ...levelLines(L, 2), { label: 'Trained', v: 2 }], tg('attack', 'str')),
-    }
-    const dice = (mature ? 2 : 1) + (L >= 14 ? 1 : 0)
-    const die = a.die + (inc?.dmg || 0)
-    pets.push({ id: 'companion', name: nm, kind: 'Animal companion', sub: `${L >= 8 && c.incredible ? c.incredible : mature ? 'Mature' : 'Young'} ${c.animal}${spec ? ' · ' + c.spec : ''}`, hp, st, attack: a.attack, dmg: `${dice}d${die}+${m('str') + sapped('companion')} ${a.type}`,
-      speed: `${a.speed + (spec === 'Racer' ? 10 : 0)} ft${a.fly ? ', fly ' + a.fly + ' ft' : ''}${a.climb ? ', climb ' + a.climb + ' ft' : ''}${a.swim ? ', swim ' + a.swim + ' ft' : ''}`,
-      size: mature ? (a.size === 'Small' ? 'Medium' : 'Large') : a.size, senses: a.senses, mods: { Str: m('str'), Dex: m('dex'), Con: m('con'), Wis: m('wis') },
-      abilities: [['Support benefit', a.support], ...(L >= 8 && c.incredible ? [['Advanced maneuver: ' + a.maneuver, 'A two-action special attack (toy).'], [c.incredible, INCREDIBLE[c.incredible].text]] : []), ...(spec ? [[c.spec, 'Specialization (toy).']] : [])] })
-  }
+  pets.push(...companions({ byKey }))
   if (P.familiar) {
     const me = (state.ch?.details.name || 'Character').split(' ')[0]
     const f = P.familiar; const nm = petName('familiar'); const has = (n) => f.abilities.includes(n)
@@ -82,4 +64,37 @@ export function petRows({ add, byKey, mods, L }) {
   }
   if (P.follower) pets.push({ id: 'follower', name: petName('follower'), kind: 'Follower', sub: P.follower.type ? `${P.follower.tier} ${P.follower.type}` : P.follower.tier, unsupported: P.follower.unsupported, abilities: [] })
   return pets
+}
+
+const signed = (l) => ({ text: l.value >= 0 ? `+${l.value}` : `${l.value}`, label: l.label, struck: l.struck, note: l.note, ...(l.custom ? { override: true } : {}) })
+const ATTRIBUTE = { str: 'Str', dex: 'Dex', con: 'Con', int: 'Int', wis: 'Wis', cha: 'Cha' }
+
+/** The engine's pets the character has at this level, in the cards' shape. */
+function companions({ byKey }) {
+  if (!view.value) return []
+  const { sheet } = view.value
+  return view.value.pets.filter((p) => !p.planned).map((p) => {
+    const name = petName(p.key)
+    const card = { id: p.key, name, kind: p.label, sub: p.sub, note: p.note, credit: p.credit, size: p.size, senses: p.senses?.join(', '), abilities: p.abilities, mods: Object.fromEntries(Object.entries(p.mods || {}).map(([k, v]) => [ATTRIBUTE[k], v])) }
+    if (!p.stats) return card
+    const row = (id) => byKey[p.stats[id]]
+    const attacks = p.attacks.map((a) => {
+      const damage = sheet.stats[a.damage]
+      const atk = byKey[a.attack]
+      // The damage is part of the attack's Breakdown, as a character's Strike is.
+      Object.assign(atk, {
+        dmg: a.text, dmgKey: a.damage,
+        dmgLines: [{ text: `${a.dice.number}d${a.dice.faces}`, label: 'Damage dice' }, ...damage.lines.map(signed), ...a.dice.extra.map((x) => ({ text: `+${x.bonus} ${x.type}`, label: 'Incredible type' }))],
+        situational: [...atk.situational, ...damage.situational.map(situational)],
+      })
+      byKey[a.damage] = { key: a.damage, label: `${name} ${damage.label}`, value: damage.value, lines: damage.lines.map(line), who: p.key }
+      return { name: a.name, traits: a.traits, atk, text: a.text }
+    })
+    return {
+      ...card, hp: row('hp'), st: { ac: row('ac'), fort: row('save:fortitude'), ref: row('save:reflex'), will: row('save:will'), perc: row('perception'), atk: attacks[0]?.atk },
+      attack: attacks[0]?.name, dmg: attacks[0]?.text, attacks,
+      speeds: p.speeds.map((x) => ({ type: x.type, row: byKey[x.stat] })),
+      skills: Object.keys(p.stats).filter((id) => id.startsWith('skill:')).map((id) => ({ name: sheet.stats[p.stats[id]].label, rank: sheet.stats[p.stats[id]].rank, row: row(id) })),
+    }
+  })
 }
