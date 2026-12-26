@@ -11,6 +11,7 @@ import { strikesOf } from './numbers/stats/strikes.js'
 import { answerOf, withSlot, splitChoice } from './character.js'
 import { handsInUse, MAX_HANDS } from './gear/inventory.js'
 import { weigh, coinTenths } from './gear/bulk.js'
+import { itemChoices } from './gear/itemRules.js'
 import { planOf } from './plan.js'
 import { poolOf, hpUnder } from './table.js'
 import { predicatesOf } from './prerequisites/check.js'
@@ -61,6 +62,7 @@ export class View {
 
   /** Everything the character owns, in its order, as it is in play: see gear/inventory.js. */
   get gear() { return this.build.gear }
+  itemChoices(uid) { return itemChoices(this.gear.find((g) => g.uid === uid)) }
   get hands() { return { used: handsInUse(this.gear), max: MAX_HANDS } }
 
   /**

@@ -396,6 +396,7 @@
           "type": "boolean",
           "description": "Only meaningful on items with the Invested trait. An invested item is never inside a container (uninvest to stow)."
         },
+        "selections": { "type": "object", "description": "The choices an item asks its owner for, by name: a helm's skill, a charm's damage type.", "additionalProperties": { "type": "string" } },
         "nickname": {"type": "string", "minLength": 1, "description": "Shown instead of its name; the item stays what it is."},
         "runes": {
           "type": "object",
