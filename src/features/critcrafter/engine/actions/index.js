@@ -6,6 +6,9 @@ import buyItem from './buyItem.js'
 import choose from './choose.js'
 import conditions from './conditions.js'
 import equip from './equip.js'
+import etchRune from './etchRune.js'
+import removeRune from './removeRune.js'
+import swapRunes from './swapRunes.js'
 import hp from './hp.js'
 import invest from './invest.js'
 import mark from './mark.js'
@@ -26,4 +29,4 @@ import setVariant from './setVariant.js'
 import shieldHp from './shieldHp.js'
 import { prepare, unprepare, setCantrip, learnSpell, forgetSpell, useSlots } from './spells.js'
 
-export const ACTIONS = { choose, remove, acknowledge, setLevel, setDetails, setModifier, setVariant, addItem, buyItem, sellItem, setNickname, removeItem, equip, setGrip, raise, moveItem, invest, setQty, setMoney, hp, rest, shieldHp, conditions, mark, prepare, unprepare, setCantrip, learnSpell, forgetSpell, useSlots }
+export const ACTIONS = { choose, remove, acknowledge, setLevel, setDetails, setModifier, setVariant, addItem, buyItem, sellItem, setNickname, removeItem, equip, setGrip, raise, moveItem, invest, setQty, setMoney, hp, rest, shieldHp, conditions, etchRune, removeRune, swapRunes, mark, prepare, unprepare, setCantrip, learnSpell, forgetSpell, useSlots }

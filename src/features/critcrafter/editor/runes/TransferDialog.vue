@@ -4,7 +4,6 @@
 // rune into the property list (into a free slot, or dormant, or swapped). 10% of the rune's price (the higher of a pair),
 // 1 day; a rune leaving a runestone is free. Items it can't go on are ineligible (hidden until Show ineligible).
 import { ref, computed } from 'vue'
-import { state } from '../store/index.js'
 import { money } from '../gear/gearData.js'
 import { fullName, whereText, coinsCp } from '../gear/gear.js'
 import { kindOf, slotCount, runeDef, usageWhy } from './runeRules.js'
@@ -21,7 +20,7 @@ const rows = computed(() => targetsFor(it.value).map((g) => {
   let why = ''; let what = ''
   if (t.slot === 'props') {
     why = usageWhy(g, runeDef(k, value.value) || {})
-    const n = slotCount(g, state); const used = g.runes.props.length
+    const n = slotCount(g); const used = g.runes.props.length
     what = used < n ? `Goes into a free slot (${used} of ${n} used)` : `No free slot (${used} of ${n} used): it would be dormant, or swap it`
   } else {
     const there = g.runes[t.slot]

@@ -20,12 +20,32 @@ import { altered } from '../alter.js'
 import { stack, total } from '../stack.js'
 import { proficiency } from '../proficiency.js'
 import { armorInUse, shieldInUse } from '../../gear/armor.js'
+import { runesOn } from '../../gear/runes.js'
 import { conditionLines } from '../../conditions/index.js'
 
 const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, bulk, spellcasting]
 
 /** What the Strikes and the armor are worked out from: the items as altered, then the unarmed attacks entries give. */
-export const gearAt = (build, actor) => [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry) } : g)), ...(actor.strikes?.values() || [])]
+export const gearAt = (build, actor) => {
+  const ctx = runeContext(build, actor.level)
+  return [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry), etched: runesOn(g, build.book, ctx) } : g)), ...(actor.strikes?.values() || [])]
+}
+
+const INNOVATIONS = { 'classFeature:weapon-innovation': 'weaponInnovation', 'classFeature:armor-innovation': 'armorInnovation' }
+
+/** What the runes of an item depend on besides the item: see runesOn. */
+export function runeContext(build, level) {
+  const has = build.inPlay(level)
+  let capacity = null
+  // Rune Capacity (Guns & Gears): the inventor's weapon or armor innovation, taken to be the item of its kind, the one in use first.
+  if (has.some((e) => e.entry.id === 'classFeature:rune-capacity')) {
+    const inst = has.find((e) => INNOVATIONS[e.entry.id])
+    const id = inst && (inst.selections[INNOVATIONS[inst.entry.id]] ?? inst.selected[INNOVATIONS[inst.entry.id]])
+    const mine = build.gear.filter((g) => g.id === id)
+    capacity = (mine.find((g) => g.held > 0 || g.worn) || mine[0])?.uid || null
+  }
+  return { abp: !!build.character.variants.abp, level, capacity }
+}
 
 /** @returns {Record<string, Stat>} { key, label, value, lines: [{ label, value, type, struck?, note? }], situational, rank?, attribute? } */
 export function statsOf(build, actor, character) {

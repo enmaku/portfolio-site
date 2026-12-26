@@ -5,7 +5,8 @@
 //   Pathbuilder has no dormancy and counts them all. `extraDamage` and `display` carry only the active ones. Under automatic
 //   bonus progression `pot`, `str` and `res` are the level's values, as Pathbuilder writes them (#680).
 // Field names and rune spellings follow the real captures (#678); fields that have nothing to do with runes are left out.
-import { RUNES, abpAt } from '../gear/gearData.js'
+import { abpAt } from '../gear/gearData.js'
+import { RUNES } from './runeData.js'
 import { itemInfo } from '../gear/catalog.js'
 import { kindOf, baseName, energyOf, propStatus, activeProps } from './runeRules.js'
 
