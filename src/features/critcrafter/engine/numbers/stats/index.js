@@ -2,6 +2,7 @@
 // definitions { key, label, base, selectors, options?, moment?, attribute?, rank?, min? }: `base` are the lines the rules always give,
 // `selectors` the names rule elements know it by,
 // `moment` the lines that hold only in some situation, `numbers` and `lookup` what predicates and formulas ask besides the character. To add one: write its file, add it here.
+import blasts, { blastsOf } from './blasts.js'
 import armorClass from './armorClass.js'
 import bulk from './bulk.js'
 import classDc from './classDc.js'
@@ -23,12 +24,12 @@ import { armorInUse, shieldInUse } from '../../gear/armor.js'
 import { runesOn } from '../../gear/runes.js'
 import { conditionLines } from '../../conditions/index.js'
 
-const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, bulk, spellcasting]
+const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, blasts, bulk, spellcasting]
 
-/** What the Strikes and the armor are worked out from: the items as altered, then the unarmed attacks entries give. */
+/** What the Strikes and the armor are worked out from: the items as altered, then the unarmed attacks entries give and the Elemental Blasts. */
 export const gearAt = (build, actor) => {
   const ctx = runeContext(build, actor.level)
-  return [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry), etched: runesOn(g, build.book, ctx) } : g)), ...(actor.strikes?.values() || [])]
+  return [...build.gear.map((g) => (g.entry ? { ...g, entry: altered(actor, build.book, g.entry), etched: runesOn(g, build.book, ctx) } : g)), ...(actor.strikes?.values() || []), ...blastsOf(actor)]
 }
 
 const INNOVATIONS = { 'classFeature:weapon-innovation': 'weaponInnovation', 'classFeature:armor-innovation': 'armorInnovation' }

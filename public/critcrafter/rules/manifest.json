@@ -1,20 +1,20 @@
 {
   "format": "critcrafter-rules-bundle",
   "schemaVersion": 1,
-  "bundle": "17-af7cf37a115b",
-  "version": 17,
+  "bundle": "18-362bf0cddfd1",
+  "version": 18,
   "foundry": {
     "repo": "foundryvtt/pf2e",
     "sha": "909e0d084efa09a58c66da24c75f85d2fcc7ced1"
   },
   "files": [
     {
-      "path": "ogl/action.3fcedabc5d46c676.json",
+      "path": "ogl/action.f51c868309ecbb31.json",
       "license": "OGL",
       "category": "action",
       "entries": 16,
-      "bytes": 18252,
-      "sha256": "3fcedabc5d46c676dc34637958bc7936826b4f495a0a9c3ed17797187b6980e9"
+      "bytes": 18524,
+      "sha256": "f51c868309ecbb31e3187679aa55a35e5f21fd180cb67c4e9ae837137e7cbdd9"
     },
     {
       "path": "ogl/alias.dcbdc163d14f288e.json",
@@ -41,12 +41,12 @@
       "sha256": "ae73ab3c309abfff2fca7b2998a58f7b97e647d53b497750f507246de2653f84"
     },
     {
-      "path": "ogl/classFeature.2c2db94196cb1e58.json",
+      "path": "ogl/classFeature.9eae870cbdb32385.json",
       "license": "OGL",
       "category": "classFeature",
       "entries": 53,
-      "bytes": 164811,
-      "sha256": "2c2db94196cb1e58201c37c3b60a42df1e025b44f1e3d2676ab6df101d0e1848"
+      "bytes": 169542,
+      "sha256": "9eae870cbdb32385e527c16026315349d2ffe06f4eb7eccaf9bd7b35a1b363bd"
     },
     {
       "path": "ogl/equipment.f01c47a865ba4dbb.json",
@@ -57,12 +57,12 @@
       "sha256": "f01c47a865ba4dbb9a789842bacecf9fc58705c9c3e9967c8322fbff6833082f"
     },
     {
-      "path": "ogl/feat.14144dca9df71966.json",
+      "path": "ogl/feat.b2d16643b82e32bc.json",
       "license": "OGL",
       "category": "feat",
       "entries": 166,
-      "bytes": 205931,
-      "sha256": "14144dca9df719665729a1e16221406eba7d573b6735d05f993a1345a2a8d181"
+      "bytes": 207304,
+      "sha256": "b2d16643b82e32bc5745191aa21009d57b949e6d33903229ce7610323c2162a0"
     },
     {
       "path": "ogl/heritage.684fc66dda36d780.json",
@@ -81,12 +81,12 @@
       "sha256": "eb843cb3878d4d18735011da997970cae8e2f2548573ebd0a7acac4f9849fcdf"
     },
     {
-      "path": "ogl/table.7c1b582ecc30ba37.json",
+      "path": "ogl/table.4b2efae070300d40.json",
       "license": "OGL",
       "category": "table",
-      "entries": 2,
-      "bytes": 1890,
-      "sha256": "7c1b582ecc30ba376e99166a963d00be5300ddfe99871b2ccc99b9c7c0e2823d"
+      "entries": 4,
+      "bytes": 2677,
+      "sha256": "4b2efae070300d40e4ecb38417d2d69cdcd2574e7113efda4d91968ecaa3e324"
     },
     {
       "path": "orc/action.8292bd1b40d7fc77.json",
