@@ -34,6 +34,7 @@ class Rulebook {
   list(category) { return this.lists.get(category) || [] }
   /** Entries a choice's filter may look through, or null for a kind of item the engine can't list. */
   ofType(type = 'feat') {
+    if (type === 'background') return this.list('background')
     if (GEAR.includes(type)) return this.list('equipment').filter((e) => e.foundry.type === type)
     return TYPES[type]?.flatMap((c) => this.list(c)) ?? null
   }
