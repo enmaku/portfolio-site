@@ -99,9 +99,11 @@ function critical(w, actor, book) {
   if (!text) return null
   const found = actor.facts.filter((f) => f.kind === 'critical').map((f) => [f, applies(actor, f, w.options, w.numbers)])
   if (found.some(([, holds]) => holds === true)) return moment(`Critical specialization (${w.words.group}): ${text}`, 0, 'untyped')
-  // One that depends on play says whose it is: the barbarian's Brutality works while raging.
+  // One that depends on play says when: a rogue's against an off-guard target, the barbarian's Brutality while raging.
   const [maybe] = found.find(([, holds]) => holds === null) || []
-  return maybe ? moment(`Critical specialization (${w.words.group}), when ${maybe.from} applies: ${text}`, 0, 'untyped') : null
+  if (!maybe) return null
+  if (JSON.stringify(maybe.predicate).includes('"target:condition:off-guard"')) return moment(`Critical specialization (${w.words.group}, against an off-guard target): ${text}`, 0, 'untyped')
+  return moment(`Critical specialization (${w.words.group}), when ${maybe.from} applies: ${text}`, 0, 'untyped')
 }
 
 function damageOf(w, actor, attribute, book) {
