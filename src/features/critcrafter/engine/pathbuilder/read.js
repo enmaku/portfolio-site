@@ -1,7 +1,7 @@
 // A Pathbuilder export read into a character: the picks it names are put in their slots, and the level plan it doesn't hold
 // (attribute boosts, skills, skill increases) is worked back from the totals. Nothing against the rules is stored: what has
 // no legal reading is left empty and reported, and what had to be guessed is marked.
-import { blankCharacter } from '../character.js'
+import { blankCharacter, withSlot } from '../character.js'
 import { View } from '../view.js'
 import choose, { put } from '../actions/choose.js'
 import { prune } from '../actions/prune.js'
@@ -52,7 +52,8 @@ class Reading {
     this.c = put(this.c, slot, KINDS[slot.kind].store(value, { build: view.build, slot }))
   }
   clear(slot, name, why) {
-    this.c = choose(this.c, { slot, value: null }, this.view).character
+    // One whose slot has gone with what granted it can only be dropped.
+    this.c = this.view.build.bySlot.has(slot) ? choose(this.c, { slot, value: null }, this.view).character : withSlot(this.c, slot, null)
     delete this.marks[slot]
     this.left.push({ slot, name, why })
   }
@@ -221,8 +222,7 @@ class Reading {
     for (let round = 0; round < 5; round++) {
       const bad = this.view.plan.filter((s) => s.status === 'unmet' && this.c.slots[s.id])
       if (!bad.length) return
-      // One at a time may take others with it.
-      for (const s of bad) if (this.view.build.bySlot.has(s.id)) this.clear(s.id, s.text, s.problems.filter((p) => p.ok === false).map((p) => `${p.text}: ${p.why}`).join('; '))
+      for (const s of bad) this.clear(s.id, s.text, s.problems.filter((p) => p.ok === false).map((p) => `${p.text}: ${p.why}`).join('; '))
     }
   }
 
