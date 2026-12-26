@@ -12,16 +12,16 @@ const NIGHTS = { '8h': 1, '24h': 2, extended: Infinity }
 export default function rest(character, { kind, max, maxAfter, pets = [] }, view) {
   if (!REST_LABEL[kind]) throw new Error(`rest: no kind "${kind}"`)
   let table = character.table
-  const heal = (who, top, con, after = top) => {
+  const heal = (who, top, con, after = top, bonus = 0) => {
     if (kind === 'refocus') return []
     const pool = poolOf(table, who)
     const lost = Math.min(pool.damage, top)
-    const back = Math.min(lost, NIGHTS[kind] * Math.max(1, con) * character.level)
+    const back = Math.min(lost, NIGHTS[kind] * (Math.max(1, con) * character.level + bonus))
     const damage = kind === 'extended' ? 0 : Math.max(0, lost - back + after - top)
     if (damage !== pool.damage || pool.temp) table = withPool(table, who, { damage, temp: 0 })
     return [...(back ? [`+${back} HP`] : []), ...(pool.temp ? [`${pool.temp} temp HP cleared`] : [])]
   }
-  const changes = heal(undefined, max ?? view.sheet.stats.hp.value, view.sheet.attributes.con.modifier, maxAfter)
+  const changes = heal(undefined, max ?? view.sheet.stats.hp.value, view.sheet.attributes.con.modifier, maxAfter, view.sheet.restBonus)
   const healed = Object.fromEntries(pets.map((p) => [p.who, heal(p.who, p.max, p.con, p.maxAfter)]))
   return { character: { ...character, table, marks: (character.marks || 0) + 1 }, label: REST_LABEL[kind], changes, pets: healed }
 }
