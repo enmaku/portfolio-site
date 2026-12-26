@@ -23,7 +23,7 @@ const BOOK = [
   ['Tripkee', 'Windweb Tripkee', 6, 'sm', 25, 'low-light-vision'],
 ]
 
-const { heritage: _, ancestry: __, ...FIGHTER } = HUMAN_FIGHTER
+const FIGHTER = Object.fromEntries(Object.entries(HUMAN_FIGHTER).filter(([k]) => k !== 'heritage' && k !== 'ancestry'))
 const build = async (ancestry, heritage, level = 1) => {
   const session = await open()
   choose(session, { ancestry, heritage, ...FIGHTER, 'boosts-1': { free: ['str', 'dex', 'con', 'wis'], class: ['str'], background: ['con'], backgroundFree: ['str'] } })
