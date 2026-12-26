@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { state, apply, view, openPreset, engine } from '../store/index.js'
-import { etch, choices, swapProps, transfer, toStone, find, removeRune } from './runes.js'
+import { etch, choices, swapProps, transfer, toStone, find, removeRune, stonePlan, targets } from './runes.js'
 import { propStatus } from './runeRules.js'
 import { RUNES } from './runeData.js'
 
@@ -46,6 +46,11 @@ test('a rune moves to another item and into a runestone, and stays saved', () =>
   assert.equal(stored(stone.uid).property[0].id, 'equipment:weapon-potency-1')
   transfer(stone, 'pot', null, find('b'))
   assert.deepEqual([stored('b').potency, state.gear.some((g) => g.stone)], [1, false])
+})
+
+test('the transfer dialog reads its targets and fees from the engine', () => {
+  assert.equal(stonePlan(find('b'), 'pot', null).cp, 650)
+  assert.deepEqual(targets(find('b'), 'pot', null).map((r) => [r.uid, r.cp]), [['a', 350]])
 })
 
 test('a weapon’s damage block explains its dice and each rune’s damage', () => {
