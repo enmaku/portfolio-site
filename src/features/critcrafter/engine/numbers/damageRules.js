@@ -3,7 +3,6 @@
 import { inject, injectPredicate } from '../rules/inject.js'
 import { test } from '../rules/predicate.js'
 import { evaluate } from '../rules/formula.js'
-import { optionLabel } from '../text/labels.js'
 import { stepDie } from './alter.js'
 
 const faces = (size) => (size ? Number(String(size).slice(1)) || null : null)

@@ -1,7 +1,7 @@
 // What taking an entry brings: choices, grants and alterations of other entries, followed from the rules data (#729).
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { open, choose, give, value } from './testing.js'
+import { open, choose, give } from './testing.js'
 import { openSession } from './index.js'
 
 const at = async (answers, level = 1) => {
@@ -44,7 +44,7 @@ test('an unarmed attack an entry gives is a Strike, its die raised by the entry 
   assert.match(strike(s, 'Jaws').text, /^1d10/)
   assert.ok(strike(s, 'Jaws').situational, 'only while raging')
   s.apply({ type: 'setLevel', level: 7 })
-  assert.match(strike(s, 'Jaws').text, /^2?1?d12|^1d12/)
+  assert.match(strike(s, 'Jaws').text, /^1d12/)
 })
 
 test('an alteration changes the Strike of the item it names', async () => {

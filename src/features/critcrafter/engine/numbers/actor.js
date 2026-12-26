@@ -2,7 +2,7 @@
 // built from the entries in play and the picks up to that level.
 import { APPLY, isModelled } from '../rules/elements/index.js'
 import { getPath } from '../rules/paths.js'
-import { KNOWN, Options, test } from '../rules/predicate.js'
+import { Options, test } from '../rules/predicate.js'
 import { valueOf } from '../character.js'
 import { SKILLS, loreId } from '../text/labels.js'
 import { attributesAt } from './attributes.js'
