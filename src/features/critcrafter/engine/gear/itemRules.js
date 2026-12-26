@@ -6,7 +6,7 @@ import { hasTrait } from './items.js'
 import { SKILLS, skillName, optionLabel, words } from '../text/labels.js'
 
 /** An activated or consumed effect is read on the item, not worked into the sheet. */
-const spent = (g) => g.entry.foundry.type === 'consumable' || g.entry.foundry.type === 'ammo' || hasTrait(g.entry, 'consumable')
+const spent = (g) => g.entry.foundry.type !== 'weapon' && (g.entry.foundry.type === 'consumable' || g.entry.foundry.type === 'ammo' || hasTrait(g.entry, 'consumable'))
 
 /** The items in use as the rule elements see them: under the name shown, with the choices made on them. */
 export const itemInstances = (gear) => gear.filter((g) => isEquipmentInUse(g) && !spent(g))
