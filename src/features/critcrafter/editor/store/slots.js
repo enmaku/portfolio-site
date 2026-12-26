@@ -16,13 +16,16 @@ export function slotViews(view) {
     const mark = markOf(s)
     return {
       id: s.id, level: s.level, kind, cat: categoryOf(s), label: s.label, from: s.from || null,
-      value: valueOf(s, kind), ref: s.value?.id || null, text: s.text, status: s.status === 'unresolved' ? 'unmet' : s.status, problems: s.problems,
+      value: valueOf(s, kind), ref: s.value?.id || null, text: s.text, status: s.status === 'unresolved' ? 'unmet' : s.status, problems: s.leansOn ? [leaning(view.slot(s.leansOn))] : s.problems,
       grantedBy: s.owner || (s.orphan || ids.has(s.grantedBy) ? s.grantedBy : null), orphan: !!s.orphan, unresolved: s.status === 'unresolved', offBy: s.dormant ? s.variant : null, variant: s.variant || null,
       unsupported: s.status === 'unsupported' ? s.text : null, imported: !!mark, guessed: mark === 'guessed',
     }
   })
   return spellSteps(slots)
 }
+
+// A pick that is fine by itself, but only because of a flagged one.
+const leaning = (on) => ({ ok: null, text: `Leans on ${on.text} (level ${on.level})`, why: 'that pick is flagged' })
 
 function valueOf(s, kind) {
   if (kind === 'boost') return s.value || {}

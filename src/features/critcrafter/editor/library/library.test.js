@@ -1,6 +1,9 @@
 // Saving, reopening and the Library, on the real rules and the real store of the editor; only IndexedDB is in memory.
 import test, { before, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import Ajv2020 from 'ajv/dist/2020.js'
+import addFormats from 'ajv-formats'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { state, view, engine, openPreset, openSaved, writeSaved, keepOpen, reopenKept, undo, redo, documentSaved, renameCharacter, setPick, setModifier, commit, slotById } from '../store/index.js'
@@ -78,6 +81,32 @@ test('a sample with everything on it reopens the same, spells and pets included'
   openPreset('new', '')
   await reopen(lib.openId)
   assert.deepEqual([numbers(), JSON.stringify(state.slots), JSON.stringify(state.pets)], was)
+})
+
+test('custom modifiers and their notes are saved in the published format and reopen, a weapon\'s damage included', async () => {
+  lib.draft = null; newChar(); openedToy()
+  openPreset('levelup', 'Pip')
+  const [{ key }] = engine.value.weapons
+  const { dmgKey } = engine.value.byKey[key]
+  setModifier(key, 1, 'Strike', undefined, 'blessed')
+  setModifier(dmgKey, 2, 'Damage', undefined, 'flaming oil')
+  setModifier('ac', -1, 'Armor Class', 'Cursed ring', 'until removed')
+  const custom = () => [engine.value.byKey[key].lines, engine.value.byKey[key].dmgLines, engine.value.byKey.ac.lines]
+    .map((lines) => lines.filter((l) => l.override).map((l) => [l.label, l.v ?? l.text, l.note]))
+  const was = [numbers(), engine.value.byKey[dmgKey].value, custom()]
+  await firstSave('browser', 'Pip')
+
+  const { document } = await store.load(lib.openId)
+  const ajv = new Ajv2020({ strict: false })
+  addFormats(ajv)
+  const valid = ajv.compile(JSON.parse(readFileSync(new URL('../../../../../public/critcrafter/schema/character/v1.json', import.meta.url), 'utf8')))
+  assert.ok(valid(document), JSON.stringify(valid.errors))
+  assert.deepEqual(document.choices.modifiers.map((m) => [m.stat, m.amount, m.note]).sort(), [['ac', -1, 'until removed'], [key, 1, 'blessed'], [dmgKey, 2, 'flaming oil']].sort())
+
+  openPreset('new', '')
+  await reopen(lib.openId)
+  assert.deepEqual([numbers(), engine.value.byKey[dmgKey].value, custom()], was)
+  assert.deepEqual(custom()[1], [['Custom modifier', '+2', 'flaming oil']])
 })
 
 test('hit points and other table state are kept beside the document, not in it', async () => {

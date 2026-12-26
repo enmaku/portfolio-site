@@ -29,7 +29,7 @@ function publish() {
   view.value = session.view
   state.level = character.level
   state.ch.details = { ...character.details, name: character.name }
-  state.overrides = character.modifiers.map((m) => ({ stat: m.stat, delta: m.amount, label: m.label || null }))
+  state.overrides = character.modifiers.map((m) => ({ stat: m.stat, delta: m.amount, label: m.label || null, note: m.note || '' }))
   Object.assign(state.variants, { freeArchetype: !!character.variants.freeArchetype, ancestryParagon: !!character.variants.ancestryParagon, pwl: !!character.variants.proficiencyWithoutLevel })
   state.slots = slotViews(session.view)
   state.gear = gearRows(session.view.gear, state.gear)
@@ -88,6 +88,8 @@ export function commitGear(label, change) {
 
 /** The character as an action would leave it, for what a picker shows of an answer not applied yet. */
 export const draft = (action) => session.draft(action)
+/** What would put right the prerequisites of a slot's pick, or of an entry not picked yet. */
+export const repairs = (slot, entry) => session.repairs(slot, entry)
 
 // Counts undo and redo, so a watcher can tell a restore from a change (runes/dorm.js).
 export const restores = { n: 0 }

@@ -1,0 +1,198 @@
+{
+  "id": "table:prerequisites-player-core",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Witch class: each patron's Spell List entry names its tradition (the other patron books' entries read the same way); the tradition's skill is Arcana, Religion, Occultism or Nature; Expert and Master Witch Spellcasting, Spirit Familiar and Stitched Familiar feats",
+  "name": "Prerequisites: witch",
+  "rows": [
+    {
+      "text": "master in the skill associated with your patron's tradition",
+      "predicate": {
+        "or": [
+          {
+            "and": [
+              {
+                "or": [
+                  "feature:the-inscribed-one"
+                ]
+              },
+              {
+                "gte": [
+                  "skill:arcana:rank",
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "and": [
+              {
+                "or": [
+                  "feature:choir-politic",
+                  "feature:faiths-flamekeeper",
+                  "feature:paradox-of-opposites"
+                ]
+              },
+              {
+                "gte": [
+                  "skill:religion:rank",
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "and": [
+              {
+                "or": [
+                  "feature:baba-yaga",
+                  "feature:cobyslarni",
+                  "feature:spinner-of-threads",
+                  "feature:starless-shadow",
+                  "feature:the-resentment",
+                  "feature:the-unseen-broker"
+                ]
+              },
+              {
+                "gte": [
+                  "skill:occultism:rank",
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "and": [
+              {
+                "or": [
+                  "feature:devourer-of-decay",
+                  "feature:mosquito-witch",
+                  "feature:ripple-in-the-deep",
+                  "feature:silence-in-snow",
+                  "feature:whisper-of-wings",
+                  "feature:wilding-steward"
+                ]
+              },
+              {
+                "gte": [
+                  "skill:nature:rank",
+                  3
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "legendary in the skill associated with your patron's tradition",
+      "predicate": {
+        "or": [
+          {
+            "and": [
+              {
+                "or": [
+                  "feature:the-inscribed-one"
+                ]
+              },
+              {
+                "gte": [
+                  "skill:arcana:rank",
+                  4
+                ]
+              }
+            ]
+          },
+          {
+            "and": [
+              {
+                "or": [
+                  "feature:choir-politic",
+                  "feature:faiths-flamekeeper",
+                  "feature:paradox-of-opposites"
+                ]
+              },
+              {
+                "gte": [
+                  "skill:religion:rank",
+                  4
+                ]
+              }
+            ]
+          },
+          {
+            "and": [
+              {
+                "or": [
+                  "feature:baba-yaga",
+                  "feature:cobyslarni",
+                  "feature:spinner-of-threads",
+                  "feature:starless-shadow",
+                  "feature:the-resentment",
+                  "feature:the-unseen-broker"
+                ]
+              },
+              {
+                "gte": [
+                  "skill:occultism:rank",
+                  4
+                ]
+              }
+            ]
+          },
+          {
+            "and": [
+              {
+                "or": [
+                  "feature:devourer-of-decay",
+                  "feature:mosquito-witch",
+                  "feature:ripple-in-the-deep",
+                  "feature:silence-in-snow",
+                  "feature:whisper-of-wings",
+                  "feature:wilding-steward"
+                ]
+              },
+              {
+                "gte": [
+                  "skill:nature:rank",
+                  4
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "text": "divine or occult patron",
+      "predicate": {
+        "or": [
+          "feature:choir-politic",
+          "feature:faiths-flamekeeper",
+          "feature:paradox-of-opposites",
+          "feature:baba-yaga",
+          "feature:cobyslarni",
+          "feature:spinner-of-threads",
+          "feature:starless-shadow",
+          "feature:the-resentment",
+          "feature:the-unseen-broker"
+        ]
+      }
+    },
+    {
+      "text": "arcane or primal patron",
+      "predicate": {
+        "or": [
+          "feature:the-inscribed-one",
+          "feature:devourer-of-decay",
+          "feature:mosquito-witch",
+          "feature:ripple-in-the-deep",
+          "feature:silence-in-snow",
+          "feature:whisper-of-wings",
+          "feature:wilding-steward"
+        ]
+      }
+    }
+  ]
+}

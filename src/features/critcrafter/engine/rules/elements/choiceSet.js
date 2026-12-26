@@ -136,7 +136,7 @@ export default {
     inst.selected[flag] = value
     inst.labels[flag] = build.book.get(value)?.name || (typeof value === 'string' && (SKILLS[value] || isLore(value)) ? skillName(value) : optionLabel(data?.label, value))
     const option = rolled(build, rule.rollOption, value)
-    if (option) build.options.add(option)
+    if (option) build.gain(option, inst)
     if (rule.actorFlag) setPath(build.flags, flag, value)
     build.changed() // the entry's other rule elements may use the answer
   },
