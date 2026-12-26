@@ -14,7 +14,9 @@ async function deleteAccountHandler(request) {
     if (error instanceof Refusal) throw new HttpsError(error.code, error.message)
     throw error
   }
-  if (!admin.apps.length) admin.initializeApp()
+  // Ask for the default app by name: checking the caller's sign-in creates a named app of its own first (not in the
+  // emulator), so "is there any app?" says yes while the default one is still missing.
+  if (!admin.apps.some((app) => app?.name === '[DEFAULT]')) admin.initializeApp()
   try {
     await deleteAccount({ db: admin.firestore(), auth: admin.auth(), uid })
   } catch (error) {
