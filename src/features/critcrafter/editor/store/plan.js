@@ -5,7 +5,6 @@ import { state } from './state.js'
 import { view, apply, draft, repairs } from './session.js'
 import { LEVELS, skillId } from '../../engine/index.js'
 export { LEVELS }
-import { learnStatus, learnText } from './toy/learned.js'
 import { plainText } from './plainText.js'
 
 // fresh: the level just reached (its button is marked New). broke: what the last change flagged or removed, for a toast.
@@ -13,8 +12,8 @@ export const lv = reactive({ fresh: null, broke: null })
 
 /* ---------- reading ---------- */
 export const slotById = (id) => state.slots.find((s) => s.id === id)
-export const statusOf = (s) => (s.kind === 'spells' ? (learnStatus(s.level)?.done ? 'ok' : 'todo') : s.status)
-export const slotText = (s) => (s.kind === 'spells' ? learnText(s.level) : s.text)
+export const statusOf = (s) => s.status
+export const slotText = (s) => s.text
 /** An accepted warning counts as fine. */
 export function slotStatus(s) { const st = statusOf(s); return st === 'acked' ? 'ok' : st }
 const upToNow = (s) => s.level <= state.level

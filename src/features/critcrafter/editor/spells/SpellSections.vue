@@ -7,6 +7,8 @@ import { sp, slotCount, usedAt, casterRanks, castSlot, cycleFocus, cycleInnate, 
 defineProps({ edit: Boolean })
 const open = (key, list, rank, idx) => (sp.pickFor = { key, list, rank, idx })
 import HitButton from '../a11y/HitButton.vue'
+import ReadButton from '../shell/ReadButton.vue'
+const spell = (name) => ({ category: 'spell', name })
 import { vRoving } from '../a11y/roving.js'
 </script>
 <template>
@@ -27,7 +29,7 @@ import { vRoving } from '../a11y/roving.js'
         <div class="row items-center" style="height:44px"><span class="col cc-label">{{ c.kind === 'staff' ? 'Charges' : 'Uses per day' }}</span>
           <q-input v-if="edit && !c.fromItem" v-model.number="c.charges" type="number" dense outlined min="1" :aria-label="c.kind === 'staff' ? 'Charges' : 'Uses per day'" style="width:70px" class="q-mr-sm" />
           <CritcrafterUsageBoxes data-play v-else :used="chargesUsed(c)" :max="c.charges" :label="c.kind === 'staff' ? 'charges' : 'uses'" @cycle="cycleCharges(c)" /></div>
-        <q-list dense><q-item v-for="(x, i) in c.spells" :key="x.n" :data-row="edit && !c.fromItem ? '' : null"><q-item-section>{{ x.n }}</q-item-section><q-item-section side class="text-grey-5">{{ rl(x.r) }}</q-item-section>
+        <q-list dense><q-item v-for="(x, i) in c.spells" :key="x.n" :data-row="edit && !c.fromItem ? '' : null"><q-item-section>{{ x.n }}</q-item-section><q-item-section side><ReadButton :of="spell(x.n)" :name="x.n" /></q-item-section><q-item-section side class="text-grey-5">{{ rl(x.r) }}</q-item-section>
           <q-item-section v-if="edit && !c.fromItem" side><q-btn dense flat round icon="delete" color="negative" :aria-label="`Delete ${x.n}`" @click="c.spells.splice(i, 1)"><q-tooltip>Delete</q-tooltip></q-btn></q-item-section></q-item>
           <q-item v-if="!c.spells.length"><q-item-section class="text-grey-6">No spells yet.</q-item-section></q-item>
           </q-list>
@@ -35,7 +37,7 @@ import { vRoving } from '../a11y/roving.js'
       <template v-else>
         <q-expansion-item default-opened dark expand-separator dense header-class="text-weight-medium ep-hitcard">
           <template #header="{ expanded }"><q-item-section><HitButton :aria-expanded="expanded">Cantrips · {{ c.custom ? c.cantrips.length : c.cantrips.length + '/' + c.cantripSlots }}</HitButton></q-item-section><q-item-section v-if="edit" side @click.stop @keyup.stop><q-btn dense flat round icon="add" aria-label="Add a cantrip" @click="open(c.key, 'cantrips', 0)"><q-tooltip>Add a cantrip</q-tooltip></q-btn></q-item-section></template>
-          <q-list dense><q-item v-for="(n, i) in c.cantrips" :key="n + i" :data-row="edit ? '' : null"><q-item-section>{{ n }}</q-item-section><q-item-section v-if="!edit" side class="text-grey-6">at will</q-item-section>
+          <q-list dense><q-item v-for="(n, i) in c.cantrips" :key="n + i" :data-row="edit ? '' : null"><q-item-section>{{ n }}</q-item-section><q-item-section side><ReadButton :of="spell(n)" :name="n" /></q-item-section><q-item-section v-if="!edit" side class="text-grey-6">at will</q-item-section>
             <q-item-section v-if="edit" side><q-btn dense flat round icon="swap_horiz" :aria-label="`Swap ${n}`" @click="open(c.key, 'cantrips', 0, i)"><q-tooltip>Swap</q-tooltip></q-btn></q-item-section><q-item-section v-if="edit" side><q-btn dense flat round icon="delete" color="negative" :aria-label="`Delete ${n}`" @click="removeSpell(c, 'cantrips', 0, i)"><q-tooltip>Delete</q-tooltip></q-btn></q-item-section></q-item></q-list>
         </q-expansion-item>
         <q-expansion-item v-for="r in casterRanks(c)" :key="r" default-opened dark expand-separator dense header-class="text-weight-medium cc-rank-head ep-hitcard">
@@ -47,15 +49,15 @@ import { vRoving } from '../a11y/roving.js'
                 <q-item v-if="heightenOptions(c, r).some((o) => o.base < r)" clickable role="menuitem" v-close-popup @click="open(c.key, 'heighten', r)"><q-item-section avatar style="min-width:0"><q-icon name="arrow_upward" color="primary" /></q-item-section><q-item-section>Heighten…</q-item-section></q-item>
                 <q-item v-if="heightenOptions(c, r).some((o) => o.base === r)" clickable role="menuitem" v-close-popup @click="open(c.key, 'again', r)"><q-item-section avatar style="min-width:0"><q-icon name="add" color="primary" /></q-item-section><q-item-section>Prepare again…</q-item-section></q-item>
               </q-list></q-btn-dropdown></q-item-section><q-item-section v-if="edit" side style="width:32px"></q-item-section></q-item>
-            <template v-for="n in spellbookByRank(c).find((g) => g.rank === r)?.names || []" :key="n"><q-item data-play :data-row="edit ? '' : null" :clickable="!edit" :role="edit ? 'listitem' : 'button'" :aria-pressed="edit ? undefined : isPrepared(c, n)" @click="!edit && togglePrepared(c, n)"><q-item-section :class="isPrepared(c, n) ? '' : 'text-grey-5'">{{ n }}</q-item-section>
+            <template v-for="n in spellbookByRank(c).find((g) => g.rank === r)?.names || []" :key="n"><q-item data-play :data-row="edit ? '' : null" :clickable="!edit" :role="edit ? 'listitem' : 'button'" :aria-pressed="edit ? undefined : isPrepared(c, n)" @click="!edit && togglePrepared(c, n)"><q-item-section :class="isPrepared(c, n) ? '' : 'text-grey-5'">{{ n }}</q-item-section><q-item-section side><ReadButton :of="spell(n)" :name="n" /></q-item-section>
               <q-item-section side><div v-if="!edit" class="cc-bolt-box row flex-center" aria-hidden="true"><q-icon name="bolt" size="28px" class="cc-bolt" :class="isPrepared(c, n) ? 'cc-bolt--on' : 'cc-bolt--off'" /><q-tooltip>{{ isPrepared(c, n) ? 'Prepared: click to unprepare' : 'Click to prepare' }}</q-tooltip></div></q-item-section>
               <q-item-section v-if="edit" side><q-btn dense flat round icon="delete" color="negative" :aria-label="`Delete ${n} from the spellbook`" @click.stop="removeFromBook(c, n)"><q-tooltip>Delete from spellbook</q-tooltip></q-btn></q-item-section></q-item>
-              <q-item v-for="x in extraPrepared(c, r).filter((y) => y.again && y.n === n)" :key="'a' + x.i" data-play :clickable="!edit" :role="edit ? 'listitem' : 'button'" :aria-pressed="edit ? undefined : true" @click="!edit && unprepareAt(c, r, x.i)" class="cc-again"><q-item-section><span>{{ x.n }}<span class="text-caption text-primary"> · prepared again</span></span></q-item-section>
+              <q-item v-for="x in extraPrepared(c, r).filter((y) => y.again && y.n === n)" :key="'a' + x.i" data-play :clickable="!edit" :role="edit ? 'listitem' : 'button'" :aria-pressed="edit ? undefined : true" @click="!edit && unprepareAt(c, r, x.i)" class="cc-again"><q-item-section><span>{{ x.n }}<span class="text-caption text-primary"> · prepared again</span></span></q-item-section><q-item-section side><ReadButton :of="spell(x.n)" :name="x.n" /></q-item-section>
                 <q-item-section side><div v-if="!edit" class="cc-bolt-box row flex-center" aria-hidden="true"><q-icon name="bolt" size="28px" class="cc-bolt cc-bolt--on" /><q-tooltip>Prepared again in a rank {{ r }} slot: click to unprepare</q-tooltip></div></q-item-section></q-item></template>
-            <q-item v-for="x in extraPrepared(c, r).filter((y) => !y.again)" :key="'x' + x.i" data-play :clickable="!edit" :role="edit ? 'listitem' : 'button'" :aria-pressed="edit ? undefined : true" @click="!edit && unprepareAt(c, r, x.i)"><q-item-section>{{ x.n }}<q-item-label caption class="text-primary"><q-icon name="arrow_upward" size="12px" />{{ x.again ? ' prepared again' : ' heightened from rank ' + x.base }}</q-item-label></q-item-section>
+            <q-item v-for="x in extraPrepared(c, r).filter((y) => !y.again)" :key="'x' + x.i" data-play :clickable="!edit" :role="edit ? 'listitem' : 'button'" :aria-pressed="edit ? undefined : true" @click="!edit && unprepareAt(c, r, x.i)"><q-item-section>{{ x.n }}<q-item-label caption class="text-primary"><q-icon name="arrow_upward" size="12px" />{{ x.again ? ' prepared again' : ' heightened from rank ' + x.base }}</q-item-label></q-item-section><q-item-section side><ReadButton :of="spell(x.n)" :name="x.n" /></q-item-section>
               <q-item-section side><div v-if="!edit" class="cc-bolt-box row flex-center" aria-hidden="true"><q-icon name="bolt" size="28px" class="cc-bolt cc-bolt--on" /><q-tooltip>Prepared in a rank {{ r }} slot: click to unprepare</q-tooltip></div></q-item-section></q-item>
             </q-list>
-          <q-list v-else dense><q-item v-for="(n, i) in c.rep[r] || []" :key="n" :data-row="edit ? '' : null"><q-item-section>{{ n }}</q-item-section>
+          <q-list v-else dense><q-item v-for="(n, i) in c.rep[r] || []" :key="n" :data-row="edit ? '' : null"><q-item-section>{{ n }}</q-item-section><q-item-section side><ReadButton :of="spell(n)" :name="n" /></q-item-section>
             <q-item-section side><q-chip v-if="c.sig?.[r] === n" dense color="primary" text-color="white" icon="star">Signature<q-tooltip>Castable heightened at any rank</q-tooltip></q-chip></q-item-section>
             <q-item-section v-if="edit" side><q-btn dense flat round :icon="c.sig?.[r] === n ? 'star' : 'star_border'" :aria-label="`${n}: signature spell`" :aria-pressed="c.sig?.[r] === n" @click="toggleSignature(c, r, n)"><q-tooltip>Signature spell</q-tooltip></q-btn></q-item-section>
             <q-item-section v-if="edit" side><q-btn dense flat round icon="delete" color="negative" :aria-label="`Delete ${n}`" @click="removeSpell(c, 'rep', r, i)"><q-tooltip>Delete</q-tooltip></q-btn></q-item-section></q-item>
@@ -64,9 +66,9 @@ import { vRoving } from '../a11y/roving.js'
       </template>
     </q-expansion-item>
     <div class="cc-card"><div class="cc-label row items-center"><span class="col">Focus · pool {{ sp.focus.pool }}</span><CritcrafterUsageBoxes data-play :style="edit ? 'visibility:hidden' : ''" :used="focusUsed()" :max="sp.focus.pool" label="focus points" @cycle="cycleFocus()" /></div>
-      <q-list dense><q-item v-for="s in sp.focus.sources" :key="s.spell"><q-item-section>{{ s.spell }}<q-item-label caption>{{ s.from }}</q-item-label></q-item-section><q-item-section side><q-chip dense outline>granted</q-chip></q-item-section></q-item></q-list></div>
+      <q-list dense><q-item v-for="s in sp.focus.sources" :key="s.spell"><q-item-section>{{ s.spell }}<q-item-label caption>{{ s.from }}</q-item-label></q-item-section><q-item-section side><ReadButton :of="spell(s.spell)" :name="s.spell" /></q-item-section><q-item-section side><q-chip dense outline>granted</q-chip></q-item-section></q-item></q-list></div>
     <div class="cc-card"><div class="cc-label">Innate</div>
-      <q-list dense><q-item v-for="s in sp.innate" :key="s.spell"><q-item-section>{{ s.spell }}<q-item-label caption>{{ s.from }} · {{ s.tradition }}, {{ s.abil }}</q-item-label></q-item-section>
+      <q-list dense><q-item v-for="s in sp.innate" :key="s.spell"><q-item-section>{{ s.spell }}<q-item-label caption>{{ s.from }} · {{ s.tradition }}, {{ s.abil }}</q-item-label></q-item-section><q-item-section side><ReadButton :of="spell(s.spell)" :name="s.spell" /></q-item-section>
         <q-item-section side><CritcrafterUsageBoxes data-play v-if="s.perDay" :style="edit ? 'visibility:hidden' : ''" :used="sp.used['inn:' + s.spell] || 0" :max="s.perDay" label="per day" @cycle="cycleInnate(s)" /><span v-else class="text-grey-6">at will</span></q-item-section></q-item></q-list></div>
   </div>
 </template>

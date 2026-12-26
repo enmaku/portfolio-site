@@ -11,6 +11,7 @@ import {
   stableStringify,
 } from './critcrafter-ingest-lib.mjs'
 import { buildAliases } from './critcrafter-aliases-lib.mjs'
+import { localiseRules } from './critcrafter-lang-lib.mjs'
 import { selectBoundary } from './critcrafter-boundary-lib.mjs'
 import { assertTags, mergeHandAuthored } from './critcrafter-hand-authored-lib.mjs'
 import { referencesOf } from './critcrafter-references-lib.mjs'
@@ -98,7 +99,7 @@ function creatureSystem({ system, items = [] }) {
 }
 
 /** The `system` of an entry, with references still as Foundry writes them. */
-const systemOf = ({ type, json }) => stripArt(type === 'creature' ? creatureSystem(json) : itemSystem(json))
+const systemOf = (lang) => ({ id, type, json }) => stripArt(type === 'creature' ? creatureSystem(json) : localiseRules(itemSystem(json), lang, id))
 
 function toEntry({ id, type, json }, system) {
   const pub = publicationOf(json)
@@ -219,9 +220,10 @@ export function buildRulesBundle({
   boundary: decisions = NO_DECISIONS,
   previous = null,
   previousEntries = [],
+  lang = [],
 }) {
   const minted = mintBundleDocs(docs, decisions.titles ?? [])
-  const boundary = selectBoundary(minted, systemOf, decisions)
+  const boundary = selectBoundary(minted, systemOf(lang), decisions)
   const packEntries = boundary.selected.map((doc) => toEntry(doc, boundary.linkedSystemOf(doc)))
   const entries = mergeHandAuthored(packEntries, handAuthored).sort((a, b) => byCodePoint(a.id, b.id))
   entries.forEach(assertNoArt)

@@ -1,0 +1,15 @@
+ancestry:samsaran
+ancestryFeature:wanderers-soul
+feat:and-will-do-so-once-more
+feat:blood-like-water
+feat:elucidating-vision
+feat:lifes-blood
+feat:memory-of-mastery
+feat:memory-of-skill
+feat:secrets-of-the-past
+feat:the-cycle-continues
+feat:this-too-shall-pass
+feat:thousand-year-grudge
+feat:water-to-water
+heritage:healer-samsaran
+heritage:oracular-samsaran

@@ -12,7 +12,7 @@ import { vRoving } from '../a11y/roving.js'
       <q-card-section>
         <div class="text-caption text-grey-5 q-mb-md">Source: {{ c.table.cite }}.</div>
         <div v-for="r in casterRanks(c)" :key="r" class="row items-center no-wrap q-mb-xs">
-          <div class="col">Rank {{ r }}<span class="text-grey-5"> · {{ r in c.slots ? 'table ' + c.slots[r] : 'not in the table' }}</span><span v-if="c.adj[r]" class="text-amber-5"> · Custom modifier {{ c.adj[r] > 0 ? '+' : '' }}{{ c.adj[r] }}</span></div>
+          <div class="col">Rank {{ r }}<span class="text-grey-5"> · {{ r in c.slots ? 'table ' + (c.slots[r] - (c.curriculum?.[r] || 0)) : 'not in the table' }}{{ c.curriculum?.[r] ? ` · curriculum ${c.curriculum[r]}` : '' }}</span><span v-if="c.adj[r]" class="text-amber-5"> · Custom modifier {{ c.adj[r] > 0 ? '+' : '' }}{{ c.adj[r] }}</span></div>
           <q-btn dense flat round icon="remove" :aria-label="`Rank ${r}: one slot fewer`" @click="setAdjust(c, r, (c.adj[r] || 0) - 1)" /><b style="width:2ch;text-align:center" aria-live="polite">{{ slotCount(c, r) }}</b><q-btn dense flat round icon="add" :aria-label="`Rank ${r}: one slot more`" @click="setAdjust(c, r, (c.adj[r] || 0) + 1)" />
         </div>
         <q-btn-dropdown v-if="missingRanks(c).length" flat dense no-caps color="primary" icon="add" label="Add slots at another rank" class="q-mt-sm"><q-list v-roving role="none" dense><q-item v-for="r in missingRanks(c)" :key="r" clickable role="menuitem" v-close-popup @click="setAdjust(c, r, 1)"><q-item-section>Rank {{ r }}</q-item-section></q-item></q-list></q-btn-dropdown>

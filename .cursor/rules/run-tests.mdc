@@ -25,6 +25,12 @@ Sub-suite globs: `src/features/<feature>/**`, `src/composables/**`, `src/layouts
 `src/features/p2p/`, `src/utils/`, `src/features/p2p/test/`). The test script enumerates
 every path explicitly, so it is the only thing that catches a file you forgot.
 
+## Browser tests (CritCrafter editor)
+
+`npm run test:critcrafter-editor` starts its own app and Firebase emulators and drives the editor in Chromium. Not part
+of `npm test` or the deploy. Required before a CritCrafter editor release, and after changing the editor's screens,
+saving or sign-in. Details: `e2e/critcrafter-editor/README.md`.
+
 ## Expensive groups
 
 `world-builder` is ~24s of the ~30s total. Run it as its own step, never per-edit.

@@ -1,0 +1,17 @@
+ancestry:halfling
+feat:ceaseless-shadows
+feat:dance-underfoot
+feat:distracting-shadows
+feat:folksy-patter
+feat:halfling-luck
+feat:irrepressible-halfling
+feat:shadow-self
+feat:step-lively
+feat:sure-feet
+feat:unfettered-halfling
+feat:unhampered-passage
+heritage:gutsy-halfling
+heritage:hillock-halfling
+heritage:jinxed-halfling
+heritage:nomadic-halfling
+heritage:wildwood-halfling

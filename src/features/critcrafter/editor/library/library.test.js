@@ -286,7 +286,6 @@ async function played() {
 const unplayed = async (id) => {
   const { table } = await store.load(id)
   assert.equal(table.play, undefined)
-  assert.deepEqual(JSON.parse(table.toy.state).c, { self: [], companion: [], eidolon: [], familiar: [] })
   assert.deepEqual(JSON.parse(table.toy.spells).used, {})
 }
 
