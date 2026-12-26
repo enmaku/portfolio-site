@@ -80,3 +80,28 @@ test('a character exported here opens in another browser with the same numbers',
   await there.context.close()
   assert.deepEqual(errors, [])
 })
+
+test('a backup restores into this browser, and a clash keeps both', async () => {
+  const { context, page: p } = await computer()
+  await button(p, 'New character').click()
+  await sheet(p)
+  await p.keyboard.press('Control+s')
+  await saveAs(p, 'Brakka')
+  await p.goto(APP + EDIT)
+  const [download] = await Promise.all([p.waitForEvent('download'), button(p, 'Back up all characters').click()])
+  const backup = JSON.parse(readFileSync(await download.path(), 'utf8'))
+  assert.equal(backup.format, 'critcrafter-backup')
+  backup.characters[0].character.choices.level = 4
+  backup.folders = ['Vaults']
+  await choose(p, null, JSON.stringify(backup))
+  const dialog = p.getByRole('dialog', { name: 'Restore a backup' })
+  await dialog.getByText('Different from yours').waitFor()
+  await dialog.getByRole('button', { name: 'Restore 1' }).click()
+  await p.getByText('Restored 1 character').waitFor()
+  await p.reload()
+  await p.locator('tr[data-row]', { hasText: 'Brakka (2)' }).getByText('Level 4').waitFor()
+  assert.equal(await p.locator('tr[data-row]').count(), 2)
+  await button(p, /^Vaults, 0/).waitFor()
+  await context.close()
+  assert.deepEqual(errors, [])
+})

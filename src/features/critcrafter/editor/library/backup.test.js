@@ -1,6 +1,7 @@
 // #758: backing up the whole library and restoring it, through the Library on the real stores (in memory).
 import test, { beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
+import { reactive, markRaw } from 'vue'
 import { openSession } from '../../engine/index.js'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { characterStore, STORES, StorageError } from '../storage/characterStore.js'
@@ -136,4 +137,15 @@ test('signed out, one that is in the cloud cannot be compared, so it is left alo
   assert.deepEqual(plan.rows.map((r) => [r.state, r.pick, r.unread]), [['clash', 'mine', true]])
   assert.equal((await restore(plan)).done, 0)
   assert.deepEqual(await browser.list(), [])
+})
+
+// The dialog holds the plan in reactive state; neither IndexedDB nor the engine can clone a proxy.
+test('a plan held in reactive state can be restored, and read again', async () => {
+  await start({ signedIn: false })
+  const save = browser.save
+  browser.save = async (what, o) => save(structuredClone(what), o)
+  const json = fileOf(character('Brakka'))
+  const held = reactive({ ...(await planRestore(json)), json: markRaw(json) })
+  assert.deepEqual(states(await planRestore(held.json)), [['Brakka', 'new']])
+  assert.equal((await restore(held)).done, 1)
 })

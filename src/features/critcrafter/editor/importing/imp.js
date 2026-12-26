@@ -176,7 +176,7 @@ async function startRestore(json) {
   let plan
   try { plan = await planRestore(json) } catch (error) { console.error(error); nav.notify(`Not restored. ${STORAGE_TEXT[error.code] || STORAGE_TEXT.unavailable}`, 'info'); return }
   if (plan.problem) { nav.notify(plan.problem, 'info'); return }
-  imp.restore = { ...plan, json, busy: false }
+  imp.restore = { ...plan, json: markRaw(json), busy: false }
 }
 export const restoreCount = computed(() => imp.restore?.rows.filter(restores).length || 0)
 export const canRestore = computed(() => !!imp.restore && !imp.restore.busy && (restoreCount.value > 0 || newFolders(imp.restore).length > 0))

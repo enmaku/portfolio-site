@@ -1,5 +1,6 @@
 // #758: the backup file, every character and folder in one, and restoring from it. Restoring only adds, or replaces the one
 // character the user says to. A backup holds native documents and folder names: nothing that is stored beside a character.
+import { markRaw } from 'vue'
 import { readDocument, summaryOf } from '../../engine/index.js'
 import { BACKUP_FORMAT, BACKUP_VERSION, DAMAGED, unreadable } from './files.js'
 import { lib, locked, folders, freeName, addFolders, sameFolder, hasCloud, storedList, storedAt, putStored, STORAGE_TEXT } from './library.js'
@@ -54,7 +55,8 @@ async function rowOf(item, key, stored, seen) {
   const { id } = document
   if (seen.has(id)) return bad('It is in the file twice.')
   seen.add(id)
-  const row = { key, name, summary, id, folder: text(item.folder), document }
+  // Raw, so that a plan held in reactive state still hands out a document that can be cloned.
+  const row = { key, name, summary, id, folder: text(item.folder), document: markRaw(document) }
   const theirs = Date.parse(document.meta.updatedAt)
   const here = stored.get(id)
   const kept = here ? null : lib.chars.find((c) => c.id === id && !c.preset)
