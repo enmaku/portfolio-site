@@ -10,9 +10,12 @@ export default function spells(build) {
     const want = wantedAt(caster, level)
     // A level that adds no spells has no step (a sorcerer's 20th).
     if (!want.cantrips && !want.spells && !want.curriculum) continue
+    // An archetype's spells follow the feats that give them.
+    const archetype = caster.kind === 'archetype'
+    const which = level === (archetype ? caster.since : 1) ? 'starting spells' : 'new spells'
     build.addSlot({
-      id: spellsSlotId(caster.key, level), kind: 'spells', phase: PHASE.spells, source: caster.key, caster,
-      label: `${LABELS[caster.type]}: ${level === 1 ? 'starting spells' : 'new spells'}`,
+      id: spellsSlotId(caster.key, level), kind: 'spells', phase: archetype ? PHASE.archetypeSpells : PHASE.spells, source: caster.key, caster,
+      label: `${archetype ? `${caster.name} ${LABELS[caster.type].toLowerCase()}` : LABELS[caster.type]}: ${which}`,
     })
   }
 }

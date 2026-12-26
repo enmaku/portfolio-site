@@ -1,0 +1,37 @@
+{
+  "id": "table:spellcasting-archetype",
+  "name": "Spellcasting archetype benefits",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Archetypes, Spellcasting Archetypes, from pg. 215: Basic, Expert and Master Spellcasting Benefits; Wizard Dedication, Basic, Expert and Master Wizard Spellcasting and Arcane Breadth; Pathfinder Player Core 2: Sorcerer Dedication, Basic, Expert and Master Sorcerer Spellcasting and Bloodline Breadth",
+  "casting": "archetype",
+  "rows": [
+    { "benefit": "basic", "rank": 1, "slots": { "1": 1, "2": 6, "3": 8 }, "signatureAt": 6 },
+    { "benefit": "expert", "rank": 2, "slots": { "4": 12, "5": 14, "6": 16 }, "signatureAt": 12 },
+    { "benefit": "master", "rank": 3, "slots": { "7": 18, "8": 20 }, "signatureAt": 18 }
+  ],
+  "archetypes": [
+    {
+      "slug": "wizard",
+      "dedication": "feat:wizard-dedication",
+      "benefits": { "basic": "feat:basic-wizard-spellcasting", "expert": "feat:expert-wizard-spellcasting", "master": "feat:master-wizard-spellcasting" },
+      "breadth": "feat:arcane-breadth",
+      "casting": "prepared",
+      "tradition": "arcane",
+      "ability": "int",
+      "cantrips": 2,
+      "book": { "cantrips": 4, "perRank": 2 }
+    },
+    {
+      "slug": "sorcerer",
+      "dedication": "feat:sorcerer-dedication",
+      "benefits": { "basic": "feat:basic-sorcerer-spellcasting", "expert": "feat:expert-sorcerer-spellcasting", "master": "feat:master-sorcerer-spellcasting" },
+      "breadth": "feat:bloodline-breadth",
+      "casting": "spontaneous",
+      "ability": "cha",
+      "cantrips": 2,
+      "bloodline": "sorcerer-bloodline"
+    }
+  ]
+}

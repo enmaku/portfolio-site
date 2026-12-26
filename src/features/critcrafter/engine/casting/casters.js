@@ -1,17 +1,20 @@
 // Who casts from spellcasting sources. A caster is found through a hand-authored table (scripts/critcrafter-hand-authored/tables,
 // `casting` set) that names the class or feat giving it; to add one (another class, an archetype), write its table.
-//   { key, kind: 'class', home, type: 'prepared' | 'spontaneous', tradition, ability, name, table,
+//   { key, kind: 'class' | 'archetype', home, type: 'prepared' | 'spontaneous', tradition, ability, name, table,
 //     school, curriculum,               prepared, with an arcane school
 //     bloodline, gifts, signature }     spontaneous: `gifts` is { rank: spell id }, `signature` { extra, maxRank } or null
+//     since, rank, rankFrom, also        archetype: the dedication's level, the proficiency its feats give and from which,
+//                                       and the bloodline's spells, which are open to it though off the list
 // `key` names the source everywhere: choices.spellcasting.sources, stat keys, table state and its plan steps.
 import { curriculumOf, spellRank } from './spells.js'
 import { bloodlineOf } from './bloodline.js'
+import { archetypeCasters } from './archetype.js'
 
 export function castersOf(build, level = build.level) {
   const out = []
   const inPlay = build.inPlay(level)
   const find = (id) => inPlay.find((e) => e.entry.id === id)
-  for (const table of build.book.list('table').filter((t) => t.casting)) {
+  for (const table of build.book.list('table').filter((t) => t.casting && t.casting !== 'archetype')) {
     const given = find(table.class)
     if (!given) continue
     const caster = { key: table.class, kind: 'class', home: given.home, type: table.casting, tradition: table.tradition ?? null, ability: table.ability, name: given.entry.name, table }
@@ -30,7 +33,7 @@ export function castersOf(build, level = build.level) {
     }
     out.push(caster)
   }
-  return out
+  return [...out, ...archetypeCasters(build, level)]
 }
 
 /**
@@ -62,6 +65,7 @@ function repertoireAt(caster, level) {
 /** How many spells a level's step adds: { cantrips, spells, curriculum, cap }. `curriculum` of them are on top of `spells`,
  * from the school's curriculum. `cap` is the highest rank that level has slots for. */
 export function wantedAt(caster, level) {
+  if (caster.kind === 'archetype') return archetypeAt(caster, level)
   if (caster.type === 'spontaneous') return repertoireAt(caster, level)
   const { book, school } = caster.table
   const cap = perDay(caster, level).maxRank
@@ -70,6 +74,22 @@ export function wantedAt(caster, level) {
   const curriculum = !school || !caster.curriculum ? 0 : first ? school.start : newRank ? school.perNewRank : 0
   const plain = caster.school && !caster.curriculum ? school.withoutCurriculum.start : 0
   return { cantrips: first ? book.start.cantrips : 0, spells: first ? book.start.spells + plain : book.perLevel, curriculum, cap }
+}
+
+/** An archetype's step: the dedication's cantrips, and for each slot rank gained its spells for the book, or one for the
+ * repertoire. When a repertoire gains spells of several ranks at once (`mixed`), none is learned heightened. */
+function archetypeAt(caster, level) {
+  if (level < caster.since) return { cantrips: 0, spells: 0, curriculum: 0, cap: 0 }
+  const now = perDay(caster, level)
+  const before = level > caster.since ? perDay(caster, level - 1) : { repertoire: {}, slots: {} }
+  const first = level === caster.since
+  if (caster.type === 'prepared') {
+    const gained = Object.keys(now.slots).filter((r) => !before.slots[r]).length
+    return { cantrips: first ? caster.table.book.cantrips : 0, spells: gained * caster.table.book.perRank, curriculum: 0, cap: now.maxRank }
+  }
+  const gained = Object.entries(now.repertoire).flatMap(([r, n]) => Array(Math.max(0, n - (before.repertoire[r] || 0))).fill(Number(r)))
+  const mixed = new Set(gained).size > 1
+  return { cantrips: first ? caster.table.cantrips : 0, spells: gained.length, curriculum: 0, cap: gained.length ? Math.max(...gained) : now.maxRank, ...(mixed && { mixed }) }
 }
 
 export const spellsSlotId = (key, level) => `spells:${key}:${level}`

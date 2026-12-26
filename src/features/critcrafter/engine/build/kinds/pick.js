@@ -2,6 +2,7 @@
 // { id, name, selections? }.
 import { test } from '../../rules/predicate.js'
 import { checkPrerequisites } from '../../prerequisites/check.js'
+import { checkDedication } from '../../prerequisites/dedication.js'
 
 const FEATS = {
   // A class feat slot also takes archetype feats; a general feat slot also takes skill feats (Player Core, "Feats").
@@ -51,7 +52,7 @@ const overLimit = (entry, slot, had, build) => build.character.variants.freeArch
 const CLOSED = 'Not open to this character'
 /** What stands against an entry in a slot: { status, why, checks }. */
 function judge({ entry, fits, why, predicate }, slot, had, build) {
-  const checks = checkPrerequisites(build, entry, slot)
+  const checks = [...checkPrerequisites(build, entry, slot), ...checkDedication(build, entry, slot)]
   if (!fits) return { status: 'other', why, checks }
   if (slot.kind === 'feat' && levelOf(entry) > slot.level) return { status: 'high', why: `Level ${levelOf(entry)}, above this slot`, checks }
   if (entry.category === 'feat' && (had.get(entry.id) || 0) >= limit(entry)) return { status: 'taken', why: 'Already taken', checks }

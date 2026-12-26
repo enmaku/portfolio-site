@@ -35,7 +35,7 @@ export function castingOf(view) {
       return { ...source, issues: repertoireIssues(build.book, source) }
     }
     Object.assign(source, {
-      cantrips: record?.cantrips || [], spellbook: spellbookOf(character, caster.key, level), prepared: record?.prepared || {},
+      also: caster.also || [], cantrips: record?.cantrips || [], spellbook: spellbookOf(character, caster.key, level), prepared: record?.prepared || {},
       curriculum: Object.values(caster.curriculum || {}).flat(),
     })
     return { ...source, issues: issuesOf(build.book, source) }
@@ -52,14 +52,14 @@ function repertoire({ build, character, level }, caster, record, day) {
   return {
     cantrips: known.filter((r) => !r.rank), repertoire: by,
     repSize: Object.fromEntries(Object.entries(day.repertoire).map(([r, n]) => [r, n + extra])),
-    signature: record?.signature || {}, signing: caster.signature,
+    signature: record?.signature || {}, signing: caster.signature, also: caster.also || [],
   }
 }
 
 /** Off the tradition's list, unless the bloodline grants it. */
 function offList(book, c, ref) {
   const entry = book.get(ref.id)
-  return entry && c.tradition && ref.from !== 'granted' && !traditionsOf(entry).includes(c.tradition) ? [`${entry.name} is not on the ${c.tradition} list`] : []
+  return entry && c.tradition && ref.from !== 'granted' && !c.also.includes(ref.id) && !traditionsOf(entry).includes(c.tradition) ? [`${entry.name} is not on the ${c.tradition} list`] : []
 }
 
 /** What a repertoire is short of, or holds that the rules don't give. */
@@ -79,6 +79,12 @@ function repertoireIssues(book, c) {
     }
   }
   if (!c.signing) return [...new Set(out)]
+  // An archetype gives a number of signature spells, whatever their ranks.
+  if (c.signing.total) {
+    const marked = Object.entries(c.signature).flatMap(([rank, ids]) => ids.filter((id) => c.repertoire[rank]?.some((r) => r.id === id)))
+    if (marked.length > c.signing.total) out.push(`${plural(marked.length, 'signature spell')}, only ${c.signing.total} allowed`)
+    return [...new Set(out)]
+  }
   // One signature spell a rank, and the extra ones a feat gives, which are of a low base rank.
   let extra = 0
   for (const [rank, ids] of Object.entries(c.signature)) {

@@ -26,6 +26,8 @@ A table with `casting` is a spellcasting source the engine builds (`engine/casti
 - `prepared`: `tradition`, `book` (spells learned as plan steps: `start`, `perLevel`) and, for a school with a curriculum, `school` (`spellcasting-wizard.json`).
 - `spontaneous`: `rows[].repertoire` (spells per rank, the granted ones among them), `tradition` or `bloodline` (the tag of the entry whose text names tradition and granted spells), `gifts` (the highest rank granted), `signature` and `repertoireFeat` (`spellcasting-sorcerer.json`).
 
+A table with `casting: "archetype"` holds what a spellcasting archetype's feats give (`spellcasting-archetype.json`): `rows`, one per benefit (`basic`, `expert`, `master`) with the proficiency `rank`, the character level each slot rank comes at, and `signatureAt`; and `archetypes`, one per dedication (`slug`, `dedication`, `benefits`, `breadth`, `casting`, `ability`, `cantrips`, `tradition` or `bloodline`, and `book` for a spellbook). To add an archetype, add its row there.
+
 A reference in a correction or table (`uuid`, a choice's `value`) is a bundle entry id, and must be in the bundle.
 
 ## `boundary.json`

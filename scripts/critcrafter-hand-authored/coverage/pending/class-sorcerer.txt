@@ -27,7 +27,6 @@ feat:advanced-bloodline
 feat:anoint-ally
 feat:arcane-evolution
 feat:basic-bloodline-spell
-feat:basic-sorcerer-spellcasting
 feat:bleed-out
 feat:blood-ascendancy
 feat:bloodline-focus
