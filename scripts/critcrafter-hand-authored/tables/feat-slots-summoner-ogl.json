@@ -1,0 +1,25 @@
+{
+  "id": "table:feat-slots-summoner-ogl",
+  "name": "Feat slots: summoner (Secrets of Magic)",
+  "license": "OGL",
+  "remaster": false,
+  "title": "Pathfinder Secrets of Magic",
+  "source": "Signature Synergy, pg. 77",
+  "rows": [
+    {
+      "from": "feat:signature-synergy",
+      "trait": "summoner",
+      "also": "evolution",
+      "only": [
+        "feat:airborne-form",
+        "feat:burrowing-form",
+        "feat:ever-vigilant-senses",
+        "feat:hulking-size"
+      ],
+      "maxLevel": {
+        "below": 4
+      },
+      "label": "Signature Synergy feat"
+    }
+  ]
+}

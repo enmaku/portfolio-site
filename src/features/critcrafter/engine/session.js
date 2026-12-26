@@ -3,6 +3,7 @@ import { ACTIONS } from './actions/index.js'
 import { View } from './view.js'
 import { repairsFor } from './prerequisites/repairs.js'
 import { writeDocument } from './document/write.js'
+import { writePathbuilder } from './pathbuilder/write.js'
 import { blankTable } from './table.js'
 
 const BAD = new Set(['unmet', 'unchecked', 'shaky', 'orphan-empty'])
@@ -30,6 +31,8 @@ export class Session {
     const view = same(saved, character) ? this.view : new View(saved, this.#book)
     return writeDocument(view, id === this.#envelope.id ? this.#envelope : { ...this.#envelope, id, createdAt: now }, now)
   }
+  /** The character as a Pathbuilder export, and what that format loses: see pathbuilder/write.js. Table state is in neither. */
+  pathbuilder() { return writePathbuilder(new View({ ...this.view.character, table: blankTable() }, this.#book)) }
   /** This session is now the character of that document: `write` keeps its id and creation date. */
   saved({ id, meta }) { this.#envelope = { ...this.#envelope, id, createdAt: meta.createdAt } }
 

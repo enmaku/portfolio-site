@@ -37,7 +37,7 @@ async function safeJson(res) {
 }
 
 /** @returns {Promise<{ ok: true, body: string } | { ok: false, failure: LoadFailure }>} */
-async function fetchPathbuilderBody(id, fetchImpl) {
+export async function fetchPathbuilderBody(id, fetchImpl) {
   let body
   try {
     const res = await fetchImpl(pathbuilderJsonUrl(id))

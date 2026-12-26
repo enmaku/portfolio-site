@@ -9,6 +9,7 @@ import FeatPicker from './FeatPicker.vue'
 import PickerModal from './PickerModal.vue'
 import PetChoiceDialog from '../pets/PetChoiceDialog.vue'
 import ChoicePanel from './ChoicePanel.vue' // #669
+import UnsupportedPanel from './UnsupportedPanel.vue' // #797
 
 const walk = startWalk() // one history entry, however many steps
 
@@ -21,7 +22,7 @@ const items = computed(() => [...state.slots.filter((s) => s.level === level.val
 const index = computed(() => items.value.findIndex((x) => keyOf(x) === keyOf(current.value)))
 const slot = computed(() => !state.petChoice && state.slots.find((s) => s.id === state.picking))
 const row = computed(() => state.petChoice && choicesFor(state.petChoice.pet).find((r) => r.key === state.petChoice.key))
-const panelType = computed(() => (state.petChoice ? PetChoiceDialog : ['feat', 'pick'].includes(slot.value?.kind) ? FeatPicker : ['spells', 'runes', 'sub', 'details'].includes(slot.value?.kind) ? ChoicePanel : PickerModal))
+const panelType = computed(() => (state.petChoice ? PetChoiceDialog : slot.value?.unsupported ? UnsupportedPanel : ['feat', 'pick'].includes(slot.value?.kind) ? FeatPicker : ['spells', 'runes', 'sub', 'details'].includes(slot.value?.kind) ? ChoicePanel : PickerModal))
 const title = computed(() => {
   if (row.value) return `${row.value.level > 1 ? 'Level ' + row.value.level + ' · ' : ''}${petName(row.value.pet)} · ${row.value.label}`
   return slot.value ? `Level ${slot.value.level} · ${slot.value.label}` : ''
@@ -76,7 +77,18 @@ function finishLevel() {
   const added = items.value.slice(index.value + 1)[0]
   if (added) { walk.step(); goTo(added) } else finish()
 }
-function clear() { panel.value.clear(); rev.value++ }
+function clear() {
+  const at = index.value
+  const list = items.value
+  panel.value.clear()
+  // Deleting an entry kept beside the plan takes its step with it.
+  if (!state.petChoice && !state.slots.some((s) => s.id === state.picking)) {
+    const to = [list[at + 1], list[at - 1]].find((x) => x && (x.pet || state.slots.some((s) => s.id === x.id)))
+    if (to) goTo(to)
+    else finish()
+  }
+  rev.value++
+}
 function fix(f) {
   const at = index.value
   const list = items.value
@@ -98,7 +110,7 @@ function fix(f) {
         <q-btn flat round dense icon="close" aria-label="Close" @click="cancel" />
       </q-card-section>
       <div class="col" style="min-height:0">
-        <component :is="panelType" v-bind="panelProps" :key="keyOf(current) + ':' + rev" ref="panel" @accept="accept" @next="step(1)" @fix="fix" @changed="rev++" />
+        <component :is="panelType" v-bind="panelProps" :key="keyOf(current) + ':' + rev + (slot?.unsupported ? ':unsupported' : '')" ref="panel" @accept="accept" @next="step(1)" @fix="fix" @changed="rev++" />
       </div>
       <q-separator />
       <q-card-actions class="row no-wrap items-center">

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "feat:reinforce-eidolon",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Impossible Magic",
+    "source": "Reinforce Eidolon: the link cantrip its text names",
+    "reason": "Foundry only links the spell in the text; the sheet needs it as data.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FocusSpell",
+          "as": "summoner",
+          "uuid": "spell:reinforce-eidolon"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:link-focus",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Impossible Magic",
+    "source": "Link Focus",
+    "reason": "Foundry has nothing for it.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ActiveEffectLike",
+          "mode": "override",
+          "path": "flags.system.refocusAll",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:dual-studies",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Impossible Magic",
+    "source": "Dual Studies",
+    "reason": "Foundry has nothing for it.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "dualStudiesYours",
+          "choices": {
+            "config": "skills"
+          },
+          "prompt": "dualStudiesYours"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "dualStudiesEidolon",
+          "choices": {
+            "config": "skills"
+          },
+          "prompt": "dualStudiesEidolon"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ActiveEffectLike",
+          "mode": "upgrade",
+          "path": "system.skills.{item|flags.system.rulesSelections.dualStudiesYours}.rank",
+          "value": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ActiveEffectLike",
+          "mode": "upgrade",
+          "path": "system.skills.{item|flags.system.rulesSelections.dualStudiesYours}.rank",
+          "value": 2,
+          "predicate": [
+            {
+              "gte": [
+                "self:level",
+                7
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "classFeature:ooze-eidolon",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Impossible Magic",
+    "source": "Ooze Eidolon: Tradition arcane",
+    "reason": "Foundry gives occult; the book's entry says arcane.",
+    "changes": [
+      {
+        "path": "/system/rules/2/value",
+        "from": "occult",
+        "to": "arcane"
+      }
+    ]
+  }
+]

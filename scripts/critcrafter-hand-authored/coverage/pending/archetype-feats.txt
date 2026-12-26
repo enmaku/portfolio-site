@@ -8,7 +8,6 @@ feat:advanced-field-training
 feat:advanced-hunters-trick
 feat:advanced-martial-magic
 feat:advanced-mysteries
-feat:advanced-synergy
 feat:advanced-thoughtform
 feat:advanced-trickery
 feat:advanced-wilding
@@ -63,7 +62,6 @@ feat:expert-magus-spellcasting
 feat:expert-necromancer-spellcasting
 feat:expert-psychic-spellcasting
 feat:expert-scroll-cache
-feat:expert-summoner-spellcasting
 feat:expert-witch-spellcasting
 feat:familiar-conduit
 feat:familiar-mascot
@@ -101,7 +99,6 @@ feat:master-magus-spellcasting
 feat:master-necromancer-spellcasting
 feat:master-psychic-spellcasting
 feat:master-scroll-cache
-feat:master-summoner-spellcasting
 feat:master-witch-spellcasting
 feat:mature-beastmaster-companion
 feat:medic-dedication
@@ -136,7 +133,6 @@ feat:second-shield
 feat:selfless-parry
 feat:shattering-strike-weapon-improviser
 feat:shoving-sweep
-feat:signature-synergy
 feat:skim-scroll
 feat:snap-out-of-it-marshal
 feat:snarecrafter-dedication

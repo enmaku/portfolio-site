@@ -4,7 +4,7 @@
    "content": "The export uses content outside the rules bundle (a heritage, background or feat), which the research read from all of Foundry. Its grants are unknown here (Unsupported entries: #797).",
    "cleared": "A feat's prerequisite doesn't hold at its level (skills the export never assigned, or a grant not modelled yet). The research ignored prerequisites; the import takes the feat out, with what it gave.",
    "bloodline": "The engine doesn't apply a sorcerer bloodline's skills yet (#781).",
-   "eidolon": "The engine doesn't apply the eidolon's tradition skills yet (#795).",
+   "eidolon": "A summoner's eidolon trains its type's two skills; the research solver counted them otherwise.",
    "fewer-grants": "The research counts a pick (a Lore or skill named only in text) that the engine has no slot for, so nothing is left empty.",
    "prerequisites": "Increases are ordered so each feat's skill prerequisite holds at its level; the research didn't look at prerequisites. Without them these read exactly as the research's.",
    "slots": "The engine's choices at a level are not the same as the research's events, so the tie-break lands differently."
@@ -29,7 +29,6 @@
   "pathmuncher/exports/generated/animist-04.json": {"plan":"illegal","why":"boosts","increases":"boosts"},
   "pathmuncher/exports/generated/barbarian-01.json": {"increases":"prerequisites"},
   "pathmuncher/exports/generated/barbarian-02.json": {"increases":"prerequisites"},
-  "pathmuncher/exports/generated/barbarian-03.json": {"plan":"illegal","why":"eidolon"},
   "pathmuncher/exports/generated/barbarian-04.json": {"increases":"prerequisites"},
   "pathmuncher/exports/generated/barbarian-05.json": {"increases":"prerequisites"},
   "pathmuncher/exports/generated/barbarian-06.json": {"plan":"illegal","why":"cleared","increases":"cleared"},

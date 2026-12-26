@@ -36,6 +36,7 @@ export function castersOf(build, level = build.level) {
       const { tradition, gifts } = own ? bloodlineOf(build.book, own.entry, own.selected) : { tradition: null, gifts: {} }
       Object.assign(caster, { bloodline: own?.entry || null, tradition: tradition ?? table.tradition ?? null, gifts })
     }
+    if (table.traditionFrom === 'eidolon') caster.tradition = eidolonTradition(build, level)
     if (table.muses) {
       // The muse's spell; a muse taken by another feat or a dedication gives none.
       const spell = Object.entries(table.muses).find(([muse]) => find(muse))?.[1]
@@ -68,6 +69,9 @@ export function castersOf(build, level = build.level) {
   const archetypes = archetypeCasters(build, level).map((c) => Object.assign(c, extrasOf(build, c, c.table, find, level)))
   return [...out, ...archetypes, ...customCasters(build)]
 }
+
+/** The eidolon's tradition, which is the summoner's and the Summoner archetype's. */
+export const eidolonTradition = (build, level) => build.at(level).data.flags.system.eidolon?.tradition || null
 
 /** "Your deity also adds spells to your spell list": the spells, by the rank the deity gives each at, and open though off it. */
 export function deitySpells(build, level) {

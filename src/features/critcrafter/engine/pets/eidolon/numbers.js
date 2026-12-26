@@ -100,9 +100,15 @@ export function numbers({ build, level, master, attributes, preset, dedication, 
     vigilant && { label: 'Ever-Vigilant Senses', value: 2, type: 'circumstance' }, ...shared(master.perception, invested)],
   ['perception', 'wis-based', 'all', 'check'], { rank: ranks.perception, attribute: 'wis' })
   // Its skill proficiencies are the character's (p. 69); its attributes are its own.
-  for (const [key, own] of Object.entries(master)) {
+  // Dual Studies' two skills are not shared: the eidolon has its own training in one, and none from the one that is yours.
+  const studies = build.entries.find((e) => e.entry.id === 'feat:dual-studies' && e.level <= level)?.selected
+  const studied = level >= 7 ? 2 : 1
+  for (const [key, mine] of Object.entries(master)) {
     if (!key.startsWith('skill:')) continue
     const id = key.slice(6)
+    let own = mine
+    if (studies?.dualStudiesEidolon === id) own = { ...mine, rank: Math.max(mine.rank, studied) }
+    else if (studies?.dualStudiesYours === id && mine.rank <= studied) own = { ...mine, rank: 0 }
     const a = own.attribute || skillAttribute(id)
     add(key, skillName(id), [ability(a), ...ranked(own.rank), abpLine('Skill', potencies[id]), ...shared(own, invested)],
       [id, 'skill-check', `${a}-based`, 'all', 'check'], { rank: own.rank, attribute: a })

@@ -1,59 +1,35 @@
 // #699: getting a character out: the CritCrafter file, the Pathbuilder JSON, the viewer link, and a backup.
 // One Export dialog with a format choice; a separate Viewer link dialog; Back up all is a button under the folders.
-// The Pathbuilder file is still a stub with the list's fields (marked `stub`). The backup is library/backup.js.
+// The Pathbuilder file and what it loses are worked out from the last saved version (library/files.js). The backup is library/backup.js.
 import { reactive, computed } from 'vue'
 import { copyToClipboard } from 'quasar'
-import { state } from '../store/index.js'
-import { isDormant } from '../plan/variants.js'
 import { lib, nav, locked, move, viewerUrl, save, newLink, entryOf, STORAGE_TEXT } from '../library/library.js'
-import { savedFile, fileNameFor } from '../library/files.js'
+import { savedFile, savedPathbuilder, fileNameFor } from '../library/files.js'
 import { backupFile } from '../library/backup.js'
+import { rules } from '../rules/rules.js'
 
 export const exp = reactive({
   dlg: null, // { id } the export dialog
   fmt: 'native', // the chosen format
+  pb: null, // the dialog's Pathbuilder file: { losses }, { unsaved } or { failed }; null while it is worked out
   link: null, // the character id whose viewer link dialog is open
   renew: null, // the character id whose link is about to be replaced
 })
 export const charOf = (id) => entryOf(id)
 
-/* ---------- what Pathbuilder's format can't hold ---------- */
-// `out`: not in the file at all. `alt`: in the file, but simpler than in CritCrafter.
-const out = (name, note) => ({ kind: 'out', name, note })
-const alt = (name, note) => ({ kind: 'alt', name, note })
-const CANNED = {
-  'Ysolde Vane': [out('Wasp swarm', 'Swarm companion'), alt("Whiskers' Skilled ability", 'Without its skill, Stealth')],
-  'Brakka Ironsong': [],
-  'Pip Thistledown': [alt('Belt pouch in Backpack', 'As two separate containers')],
-  'Ash-in-Winter': [out('Initiative +1', 'Custom modifier')],
-  'Marisol of the Tides': [out('No bulk tracking', 'House rule'), out('Horde of crabs', 'Horde companion'), out('“Old Faithful”', 'Nickname of a rope'), alt('Sea pouch in Backpack', 'As two separate containers'), alt("Pebble's Skilled ability", 'Without its skill, Nature'), alt('Spells on a coral wand', 'Under Other Spells, not on the wand')],
-}
-export function losses(c) {
-  if (!c) return []
-  const rows = [...(CANNED[c.name] || [])]
-  if (c.id !== lib.openId) return rows
-  // The open character: whatever is really set in the editor right now.
-  if (state.variants.noBulk) rows.push(out('No bulk tracking', 'House rule'))
-  if (state.variants.weightlessCoins) rows.push(out('Weightless coins', 'House rule'))
-  for (const s of state.slots) if (isDormant(s) && s.value) rows.push(out(String(s.value), 'Dormant pick'))
-  if (state.overrides.some((o) => o.stat === 'initiative')) rows.push(out('Initiative', 'Custom modifier'))
-  return rows
-}
-
 /* ---------- files ---------- */
-const STUB = 'Not the real format yet'
-const pbDoc = (c) => ({ success: true, stub: STUB, build: { name: c.name, class: c.cls, level: c.level, ancestry: c.ancestry, heritage: c.heritage } })
 export const fileName = (c, fmt) => fileNameFor(c.name, fmt === 'pb' ? 'pathbuilder' : 'critcrafter')
 function download(name, text) {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
   a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
-// The CritCrafter file is the last saved version, read from the store.
+const whyNot = (error) => STORAGE_TEXT[error.code] || (console.error(error), STORAGE_TEXT.unavailable)
+// Both files are of the last saved version, read from the store.
 export async function exportFile(id, fmt) {
   const c = charOf(id); if (!c) return
   let file
-  try { file = fmt === 'pb' ? { name: fileName(c, fmt), text: JSON.stringify(pbDoc(c), null, 2) } : await savedFile(id) } catch (error) { nav.notify(`Not exported. ${STORAGE_TEXT[error.code] || STORAGE_TEXT.unavailable}`, 'info'); return }
+  try { file = fmt === 'pb' ? await savedPathbuilder(id, rules.bundle.value) : await savedFile(id) } catch (error) { nav.notify(`Not exported. ${whyNot(error)}`, 'info'); return }
   if (!file) { nav.notify(`Save “${c.name}” first, then export it.`, 'info'); return }
   download(file.name, file.text)
   nav.notify(`Exported “${c.name}”`)
@@ -72,7 +48,17 @@ export async function backUp() {
 }
 
 /* ---------- opening ---------- */
-export function openExport(id) { exp.fmt = 'native'; exp.dlg = { id } }
+export async function openExport(id) {
+  exp.fmt = 'native'; exp.pb = null
+  const dlg = exp.dlg = { id }
+  let found
+  try {
+    const file = await savedPathbuilder(id, rules.bundle.value)
+    found = file ? { losses: file.losses } : { unsaved: true }
+  } catch (error) { found = { failed: whyNot(error) } }
+  // Closed, or opened for another character, meanwhile.
+  if (exp.dlg && exp.dlg.id === dlg.id) exp.pb = found
+}
 export function openLink(id) { exp.link = id }
 
 /* ---------- viewer link ---------- */

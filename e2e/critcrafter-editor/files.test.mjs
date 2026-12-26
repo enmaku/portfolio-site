@@ -37,6 +37,32 @@ async function saveAs(p, name) {
   await p.getByRole('dialog').waitFor({ state: 'detached' })
 }
 
+test('the Pathbuilder JSON export lists what that format loses, then downloads it', async () => {
+  const { context, page: p } = await computer()
+  await button(p, 'New character').click()
+  await sheet(p)
+  await button(p, /^Class/).click()
+  await p.getByRole('dialog').getByRole('option', { name: /^Wizard/ }).first().click()
+  await p.getByRole('dialog').getByRole('button', { name: 'Accept' }).click()
+  await p.getByRole('dialog').waitFor({ state: 'detached' })
+  await p.keyboard.press('Control+s')
+  await saveAs(p, 'Ezren')
+  await p.goto(APP + EDIT)
+  await button(p, 'Ezren: more actions').click()
+  await p.getByRole('menuitem', { name: /Export/ }).click()
+  const dialog = p.getByRole('dialog')
+  await dialog.getByRole('radio', { name: 'Pathbuilder JSON' }).click()
+  await dialog.getByText(/^Left out/).waitFor()
+  await dialog.getByText('Spellcasting, focus, innate and item spells').waitFor()
+  await dialog.getByText('1 left out or simplified').waitFor()
+  if (process.env.E2E_SHOT) await p.screenshot({ path: process.env.E2E_SHOT })
+  const [download] = await Promise.all([p.waitForEvent('download'), dialog.getByRole('button', { name: 'Export' }).click()])
+  assert.equal(download.suggestedFilename(), 'Ezren.pathbuilder.json')
+  const file = JSON.parse(readFileSync(await download.path(), 'utf8'))
+  assert.deepEqual([file.success, file.build.class, file.build.name], [true, 'Wizard', 'Ezren'])
+  await context.close()
+})
+
 test('a character exported here opens in another browser with the same numbers', async () => {
   const here = await computer()
   let p = here.page
