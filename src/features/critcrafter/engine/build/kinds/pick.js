@@ -72,6 +72,8 @@ function judge({ entry, fits, why, predicate }, slot, had, build) {
   if (!fits) return { status: 'other', why, checks }
   if (slot.kind === 'feat' && levelOf(entry) > (slot.maxLevel ?? slot.level)) return { status: 'high', why: `Level ${levelOf(entry)}, above this slot`, checks }
   if (entry.category === 'feat' && (had.get(entry.id) || 0) >= limit(entry)) return { status: 'taken', why: 'Already taken', checks }
+  const from = entry.category === 'feat' && build.book.takeLevels.get(entry.id)?.[had.get(entry.id) || 0]
+  if (from > slot.level) return { status: 'unmet', bar: { code: 'take-level', text: `Level ${from}` }, why: `Taking it this time needs level ${from}`, checks }
   if (overLimit(entry, slot, had, build)) return { status: 'unmet', bar: { code: 'resiliency-limit', text: 'Resiliency limit' }, why: `More Resiliency feats than half of level ${slot.level}`, checks }
   const barred = dedicationBar(build, entry, slot)
   if (barred) return { status: 'unmet', bar: barred, why: barred.why, checks }
