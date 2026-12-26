@@ -5,12 +5,12 @@ import { state, apply, view, petName, petKind, ABILS } from '../store/index.js'
 import { toRecord, TOY_KINDS } from '../store/toy/petRecords.js'
 import { EIDOLON_TYPES, FOLLOWER_TYPES, EVOLUTION_FEATS } from './petData.js'
 
-export const PET_ORDER = ['eidolon', 'companion', 'follower', 'familiar']
+export const PET_ORDER = ['eidolon', 'companion', 'construct', 'follower', 'familiar']
 const rank = (id) => PET_ORDER.indexOf(petKind(id))
 export const petIds = () => Object.keys(state.pets).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
-const ICON = { companion: 'pets', familiar: 'bolt', eidolon: 'auto_awesome', follower: 'shield' }
+const ICON = { companion: 'pets', construct: 'precision_manufacturing', familiar: 'bolt', eidolon: 'auto_awesome', follower: 'shield' }
 // Kind colours (the familiar's is the prepared-spell bolt's amber); the follower's is deep purple.
-const TINT = { companion: 'text-green-5', familiar: 'text-amber ep-kind-bolt', eidolon: 'text-blue-5', follower: 'text-deep-purple-4' }
+const TINT = { companion: 'text-green-5', construct: 'text-cyan-5', familiar: 'text-amber ep-kind-bolt', eidolon: 'text-blue-5', follower: 'text-deep-purple-4' }
 export const iconOf = (id) => ICON[petKind(id)]
 export const iconTint = (id) => TINT[petKind(id)] || ''
 

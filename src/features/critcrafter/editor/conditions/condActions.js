@@ -18,13 +18,15 @@ export function hpOf(who) {
   const hp = playHp(ownHp(who) ? { who, max: petMax(who) } : {})
   return { cur: hp.current, max: hp.max, temp: hp.temp }
 }
+/** What a creature is immune to (a construct companion), and whether a night's rest heals it. */
+export const cardOf = (who) => engine.value.pets.find((p) => p.id === who)
 const poolKey = (who) => (ownHp(who) ? who : undefined)
 
 /** A creature's new conditions, as one history entry. */
 const changeConds = (who, label, list) => apply({ type: 'conditions', who, list, label })
 /** Offer dying, or waking, where a change took HP to 0 or back from it. */
 function offerFor(who, before) {
-  const offer = hpOffer(state.conds[who], before, hpOf(who).cur)
+  const offer = hpOffer(state.conds[who], before, hpOf(who).cur, cardOf(who)?.immune)
   if (offer) state.offer = { ...offer, who }
 }
 
@@ -54,7 +56,9 @@ export function removeCond(who, c) {
 /** HP change from the keypad, then the 0 HP offer (dying is offered, never applied by itself). */
 export function applyHp(who, mode, n) {
   const { cur: before, max } = hpOf(who)
-  changeHp(mode, n, { who: poolKey(who), max, label: `${whoName(who)}: ${mode} ${n}` })
+  // A construct is Repaired, not healed: the same arithmetic.
+  const word = mode === 'heal' && cardOf(who)?.repairOnly ? 'repair' : mode
+  changeHp(mode, n, { who: poolKey(who), max, label: `${whoName(who)}: ${word} ${n}` })
   state.offer = null
   offerFor(who, before)
 }
@@ -67,8 +71,7 @@ export function takeOffer(opt) {
 /** A rest, one undo entry: HP, temp HP, slots, focus, and what the rules say a rest does to conditions, all in one toast. */
 export function restAll(r) {
   const hp0 = curHp()
-  // A construct isn't healed by rest.
-  const pets = WHO.filter((w) => ownHp(w.id) && !engine.value.pets.find((p) => p.id === w.id)?.repairOnly).map((w) => ({ who: w.id, max: petMax(w.id), con: engine.value.pets.find((p) => p.id === w.id)?.mods?.Con ?? 0 }))
+  const pets = WHO.filter((w) => ownHp(w.id)).map((w) => ({ who: w.id, max: petMax(w.id), con: cardOf(w.id)?.mods?.Con ?? 0, repairOnly: !!cardOf(w.id)?.repairOnly }))
   const done = doRest(r.kind, { pets })
   state.offer = null
   offerFor('self', hp0)

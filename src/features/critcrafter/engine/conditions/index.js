@@ -25,6 +25,9 @@ export function setCondition(applied, id, value, detail) {
   const list = d.replaces ? applied.filter((c) => c.id === id || !d.replaces.includes(c.id)) : applied
   return list.some((c) => keyOf(c) === keyOf(next)) ? list.map((c) => (keyOf(c) === keyOf(next) ? next : c)) : [...list, next]
 }
+/** Whether a creature with these immunities can't have the condition. A persistent damage one is "persistent:<type>". */
+export const immuneTo = (immune, c) => !!immune && (immune.includes(c.id) || (!!BY_ID[c.id]?.detail && immune.includes(keyOf(c))))
+
 export const removeCondition = (applied, c) => applied.filter((x) => !(x.id === c.id && (c.detail === undefined || x.detail === c.detail)))
 
 /**

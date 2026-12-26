@@ -3,10 +3,11 @@
 import { ref, watch, onBeforeUnmount } from 'vue'
 import { computed } from 'vue'
 import { state, inspect } from '../store/index.js'
-import { applyHp, hpOf, whoName } from '../conditions/condActions.js'
+import { applyHp, cardOf, hpOf, whoName } from '../conditions/condActions.js'
 // #666: the dialog serves the character or the companion (state.hpWho), and offers dying when HP reaches 0.
 const hp = computed(() => hpOf(state.hpWho))
 const mode = ref('damage'); const entry = ref('')
+const healWord = computed(() => (cardOf(state.hpWho)?.repairOnly ? 'Repair' : 'Heal'))
 const key = (k) => { if (k === '⌫') entry.value = entry.value.slice(0, -1); else if (entry.value.length < 3) entry.value += k }
 function apply() {
   const n = parseInt(entry.value || '0', 10)
@@ -35,7 +36,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
       <q-card-section>
         <div class="row items-baseline"><div class="cc-label col">Hit points · {{ whoName(state.hpWho) }}</div><q-btn flat dense no-caps size="sm" style="min-height:24px" label="Max HP breakdown" @click="state.hpDialog = false; inspect(state.hpWho === 'self' ? 'hp' : `pet:${state.hpWho}:hp`)" /></div>
         <div class="text-h5 q-mb-sm">{{ hp.cur }} / {{ hp.max }}<span v-if="hp.temp" class="text-info"> +{{ hp.temp }} temp</span></div>
-        <q-btn-toggle v-model="mode" role="group" aria-label="What to apply" no-caps unelevated spread toggle-color="primary" color="dark" :options="[{ label: 'Damage', value: 'damage' }, { label: 'Heal', value: 'heal' }, { label: 'Temp HP', value: 'temp' }]" />
+        <q-btn-toggle v-model="mode" role="group" aria-label="What to apply" no-caps unelevated spread toggle-color="primary" color="dark" :options="[{ label: 'Damage', value: 'damage' }, { label: healWord, value: 'heal' }, { label: 'Temp HP', value: 'temp' }]" />
         <div class="text-h3 text-center q-my-sm" style="min-height:56px" role="status">{{ entry || '0' }}</div>
         <div class="row q-col-gutter-xs">
           <div v-for="k in ['1','2','3','4','5','6','7','8','9','⌫','0']" :key="k" class="col-4"><q-btn class="full-width cc-key" unelevated :label="k" :aria-label="k === '⌫' ? 'Backspace' : k" @click="key(k)" /></div>

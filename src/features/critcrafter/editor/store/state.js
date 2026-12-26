@@ -39,4 +39,4 @@ export function editMod(key) { state.editing = key }
 
 // A pet's key is its kind of pet, numbered from the second on: "companion", "companion-2".
 export const petKind = (id) => id.replace(/-\d+$/, '')
-export const petName = (id) => state.pets[id]?.name || { companion: 'Animal companion', familiar: 'Familiar', eidolon: 'Eidolon', follower: 'Follower' }[petKind(id)] || id
+export const petName = (id) => state.pets[id]?.name || { companion: 'Animal companion', construct: 'Construct companion', familiar: 'Familiar', eidolon: 'Eidolon', follower: 'Follower' }[petKind(id)] || id
