@@ -75,7 +75,7 @@ function compute(build, level, without) {
     if (term.startsWith('attribute:')) return actor.attributes[term.slice(10)]?.modifier ?? null
     if (term === 'languages') return languages.length
     if (term === 'class-hp') return have.find((e) => e.entry.category === 'class')?.entry.system.hp ?? null
-    if (term === 'kinetic-elements') return [...options].filter((o) => o.startsWith('kinetic-gate:')).length
+    if (term === 'kinetic-elements') return [...options].filter((o) => /^kinetic-gate:(air|earth|fire|metal|water|wood)$/.test(o)).length
     if (term === 'sneak-attack-dice') return actor.data.flags?.system?.sneakAttackDamage?.number || 0
     if (term === 'familiar-abilities') return actor.data.system.attributes.familiarAbilities?.value || 0
     const traits = term.match(/^with-trait:(.+)$/)?.[1].split('+')
@@ -109,7 +109,9 @@ function rankOf(key, actor, book) {
   if (group === 'proficiency') return (system.proficiencies.attacks[id] || system.proficiencies.defenses[id])?.rank ?? null
   if (key === 'skill:lore') return Math.max(0, ...Object.entries(actor.skills).filter(([k]) => k.startsWith('lore:')).map(([, r]) => r))
   if (group === 'skill') {
+    const stand = actor.data.flags.system.skillSubstitutions?.[id]
     const own = actor.skills[id]
+    if (stand) return Math.max(own || 0, actor.skills[stand] || 0)
     return own ?? (Object.entries(actor.skills).find(([k]) => k.toLowerCase() === id.toLowerCase())?.[1] || 0) // a Lore typed in other letters
   }
   if (group !== 'weapon') return null

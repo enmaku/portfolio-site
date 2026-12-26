@@ -51,6 +51,103 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // CritCrafter cloud characters (desktop editor, src/features/critcrafter/editor/storage/cloudStore.js).
+    // The account is shared with other projects, so it takes a confirmed email and a non-anonymous sign-in.
+    function isCritcrafterOwner(ownerUid) {
+      return request.auth != null
+        && request.auth.uid == ownerUid
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    // critcrafterOwners/{uid} is the counter behind the 100-character cap: { count, last }. It moves by one, in the
+    // same batch that creates or deletes the character named by `last`, so one batch can create or delete only one.
+    match /critcrafterOwners/{ownerUid} {
+      function ownerPath() {
+        return /databases/$(database)/documents/critcrafterOwners/$(ownerUid);
+      }
+
+      function characterPath(id) {
+        return /databases/$(database)/documents/critcrafterOwners/$(ownerUid)/characters/$(id);
+      }
+
+      function countBefore() {
+        return exists(ownerPath()) ? get(ownerPath()).data.count : 0;
+      }
+
+      function countedBy(id, step) {
+        return getAfter(ownerPath()).data.last == id
+          && getAfter(ownerPath()).data.count == countBefore() + step;
+      }
+
+      function isCounterStep() {
+        let next = request.resource.data;
+        let before = resource == null ? 0 : resource.data.count;
+        return next.keys().hasOnly(['count', 'last'])
+          && next.count is int && next.count >= 0 && next.count <= 100
+          && next.last is string
+          && ((next.count == before + 1 && !exists(characterPath(next.last)) && existsAfter(characterPath(next.last)))
+            || (next.count == before - 1 && exists(characterPath(next.last)) && !existsAfter(characterPath(next.last))));
+      }
+
+      allow read: if isCritcrafterOwner(ownerUid);
+      allow create, update: if isCritcrafterOwner(ownerUid) && isCounterStep();
+      allow delete: if false;
+
+      // The character document as JSON text, so that its size in bytes can be capped at 256 KB.
+      match /characters/{characterId} {
+        function isDocument() {
+          return request.resource.data.keys().hasOnly(['json'])
+            && request.resource.data.json is string
+            && request.resource.data.json.toUtf8().size() <= 262144;
+        }
+
+        allow read: if isCritcrafterOwner(ownerUid);
+        allow create: if isCritcrafterOwner(ownerUid) && isDocument() && countedBy(characterId, 1);
+        allow update: if isCritcrafterOwner(ownerUid) && isDocument();
+        allow delete: if isCritcrafterOwner(ownerUid) && countedBy(characterId, -1);
+      }
+
+      // What belongs to the owner and not to the character. Never read by anyone else.
+      match /characterMeta/{characterId} {
+        function isMeta() {
+          let data = request.resource.data;
+          return data.keys().hasOnly(['revision', 'savedAt', 'summary', 'folder', 'autosave', 'pathbuilderId', 'shareKey'])
+            && data.revision is string && data.revision.size() <= 64
+            && data.savedAt is string && data.savedAt.size() <= 64
+            && data.summary.keys().hasOnly(['name', 'level', 'class', 'ancestry', 'heritage'])
+            && data.summary.name is string && data.summary.name.size() <= 10000
+            && data.summary.level is int
+            && data.summary.class is string && data.summary.class.size() <= 500
+            && data.summary.ancestry is string && data.summary.ancestry.size() <= 500
+            && data.summary.heritage is string && data.summary.heritage.size() <= 500
+            && data.get('folder', '') is string && data.get('folder', '').size() <= 1000
+            && data.get('autosave', true) is bool
+            && data.get('pathbuilderId', '') is string && data.get('pathbuilderId', '').size() <= 64
+            && data.get('shareKey', '') is string && data.get('shareKey', '').size() <= 128;
+        }
+
+        allow read: if isCritcrafterOwner(ownerUid);
+        allow create, update: if isCritcrafterOwner(ownerUid) && existsAfter(characterPath(characterId)) && isMeta();
+        allow delete: if isCritcrafterOwner(ownerUid) && !existsAfter(characterPath(characterId));
+      }
+
+      // Table state (HP, conditions, slots): last write wins.
+      match /tables/{characterId} {
+        function isTable() {
+          let data = request.resource.data;
+          return data.keys().hasOnly(['play', 'toy'])
+            && data.get('play', '') is string
+            && data.get('toy', '') is string
+            && data.get('play', '').toUtf8().size() + data.get('toy', '').toUtf8().size() <= 262144;
+        }
+
+        allow read: if isCritcrafterOwner(ownerUid);
+        allow create, update: if isCritcrafterOwner(ownerUid) && existsAfter(characterPath(characterId)) && isTable();
+        allow delete: if isCritcrafterOwner(ownerUid) && !existsAfter(characterPath(characterId));
+      }
+    }
+
     match /gameManagerOwners/{ownerUid} {
       allow read, write: if request.auth != null && request.auth.uid == ownerUid;
 

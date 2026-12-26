@@ -3,9 +3,7 @@ feat:additional-companion
 feat:advanced-arcana
 feat:advanced-blood-potency
 feat:advanced-breakthrough
-feat:advanced-concoction
 feat:advanced-death-dealing
-feat:advanced-defender
 feat:advanced-devotion
 feat:advanced-dogma
 feat:advanced-element-control
@@ -17,7 +15,6 @@ feat:advanced-martial-magic
 feat:advanced-muses-whispers
 feat:advanced-mysteries
 feat:advanced-rune-magic
-feat:advanced-shooting
 feat:advanced-synergy
 feat:advanced-thaumaturgy
 feat:advanced-thoughtform

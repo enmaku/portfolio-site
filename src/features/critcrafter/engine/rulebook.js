@@ -4,6 +4,8 @@ import { loreId, words } from './text/labels.js'
 import { deityEntries } from './deities.js'
 
 const books = new WeakMap()
+const VALUED = /^(deadly|fatal|fatal-aim|jousting|reload|scatter|thrown|two-hand|versatile|volley)-(?:d?\d+|[bps])$/
+
 export function rulebookOf(bundle) {
   if (!books.has(bundle)) books.set(bundle, new Rulebook(bundle))
   return books.get(bundle)
@@ -29,6 +31,8 @@ class Rulebook {
     }
     for (const list of this.lists.values()) list.sort((a, b) => a.name.localeCompare(b.name))
     this.options = new WeakMap()
+    /** Ids this release renamed, old to new. */
+    this.moved = new Map((bundle.aliases || []).filter((a) => a.kind === 'id' && a.to.length === 1).map((a) => [a.from, a.to[0]]))
     for (const e of deityEntries(this.get('table:deities'), this)) {
       this.byId.set(e.id, e)
       if (!this.lists.has('deity')) this.lists.set('deity', [])
@@ -38,8 +42,11 @@ class Rulebook {
     /** Prerequisites written by hand, by their published text in lower case. */
     this.prerequisites = new Map(this.list('table').filter((t) => t.id.startsWith('table:prerequisites')).flatMap((t) => t.rows.map((r) => [r.text.toLowerCase(), r.predicate])))
     this.featSlots = this.list('table').filter((t) => t.id.startsWith('table:feat-slots-')).flatMap((t) => t.rows)
+    this.formulas = this.list('table').filter((t) => t.id.startsWith('table:formulas-')).flatMap((t) => t.rows)
+    /** The level each time a feat is taken needs, where taking it again waits for one. */
+    this.takeLevels = new Map(this.list('table').filter((t) => t.id.startsWith('table:take-levels-')).flatMap((t) => t.rows.map((r) => [r.from, r.levels])))
     this.grantedKeys = this.list('table').filter((t) => t.id.startsWith('table:key-attributes-')).flatMap((t) => t.rows)
-    this.criticalSpecializations = new Map(this.get('table:critical-specializations')?.rows.map((r) => [r.group, r.text]))
+    this.criticalSpecializations = new Map(this.list('table').filter((t) => t.id.startsWith('table:critical-specializations')).flatMap((t) => t.rows.map((r) => [r.group, r.text])))
   }
   get(id) { return this.byId.get(id) || null }
   /** The ids a Pathbuilder display name stands for by the alias table, by its name key (pathbuilder/names.js). */
@@ -66,7 +73,8 @@ class Rulebook {
       const s = entry.system
       const slug = entry.id.split(':')[1]
       const own = [`item:${slug}`, `item:slug:${slug}`, `item:type:${{ classFeature: 'feature', ancestryFeature: 'feature' }[entry.category] || entry.category}`,
-        ...(s.traits?.value || []).map((t) => `item:trait:${t}`), ...(s.traits?.otherTags || []).map((t) => `item:tag:${t}`), ...(s.traits?.traditions || []).map((t) => `item:tradition:${t}`),
+        // A trait with a value ("fatal-d10", "scatter-10") also answers to its name, as in Foundry.
+        ...(s.traits?.value || []).flatMap((t) => [`item:trait:${t}`, ...(VALUED.test(t) ? [`item:trait:${t.replace(VALUED, '$1')}`] : [])]), ...(s.traits?.otherTags || []).map((t) => `item:tag:${t}`), ...(s.traits?.traditions || []).map((t) => `item:tradition:${t}`),
         `item:category:${typeof s.category === 'string' ? s.category : entry.category.toLowerCase()}`, `item:rarity:${s.traits?.rarity || 'common'}`,
         ...(entry.category === 'equipment' ? gearOptions(entry) : []), ...(entry.category === 'spell' && Object.keys(s.damage || {}).length ? ['item:damaging'] : []), ...(s.ancestry?.slug ? [`item:ancestry:${s.ancestry.slug}`] : [])]
       const level = s.level?.value ?? s.level ?? 0

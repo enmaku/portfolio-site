@@ -1,0 +1,19 @@
+{
+  "id": "table:prerequisites-gunslinger",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Guns & Gears",
+  "source": "Guns & Gears (Remastered) pg. 105-119: every way's initial deed lets you Interact to draw a weapon; an archetype gets it from Slinger's Readiness",
+  "name": "Gunslinger prerequisites",
+  "rows": [
+    {
+      "text": "initial deed that allows you to Interact to draw a weapon",
+      "predicate": {
+        "or": [
+          "class:gunslinger",
+          "feat:slingers-readiness"
+        ]
+      }
+    }
+  ]
+}

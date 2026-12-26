@@ -4,11 +4,13 @@ import { blankCharacter } from './character.js'
 import { Session } from './session.js'
 import { readDocument } from './document/read.js'
 import { readTable } from './table.js'
+import { isOutdated, moveDocument, upgradeReport } from './document/upgrade.js'
 import { readPathbuilder } from './pathbuilder/read.js'
 
 export { DocumentError, isFresh, copyOf, summaryOf } from './document/index.js'
 export { STAT_KEY, isStatKey, parseStatKey, petStat } from './statKeys.js'
 export { readDocument }
+export { bundleVersion } from './document/upgrade.js'
 export { damageText } from './text/damage.js'
 export { MAX_HANDS, newUid } from './gear/inventory.js'
 export { isStackable, isSpecific } from './gear/items.js'
@@ -25,6 +27,7 @@ export { skillName, skillId, ATTRIBUTES, ATTRIBUTE_LABEL } from './text/labels.j
  * Or a `pathbuilder` export (`{ success, build }`): `session.importReport` then says what was guessed or left out (pathbuilder/read.js).
  * `table` is the table state kept beside the document (`session.table`).
  * Throws a DocumentError (its `reason` says why) for a document that can't be opened. `session.write` gives the document to save.
+ * A document saved on an older bundle is opened on this one, and `session.upgrade` says what that changed (document/upgrade.js).
  */
 export function openSession({ bundle, document, pathbuilder, table, actions = [] }) {
   const book = rulebookOf(bundle)
@@ -34,8 +37,13 @@ export function openSession({ bundle, document, pathbuilder, table, actions = []
     session.importReport = report
     return session
   }
-  const { character, envelope } = document === undefined ? { character: blankCharacter(), envelope: {} } : readDocument(document)
+  const moved = isOutdated(document, book) ? moveDocument(document, book) : null
+  const { character, envelope } = document === undefined ? { character: blankCharacter(), envelope: {} } : readDocument(moved ? moved.document : document)
   if (table) character.table = readTable(table)
-  if (!actions.length) return new Session(book, character, envelope)
+  if (!actions.length) {
+    const session = new Session(book, character, envelope)
+    if (moved) session.upgrade = upgradeReport(document, moved.renamed, session, document.meta.updatedAt || document.meta.createdAt)
+    return session
+  }
   return new Session(book, new Session(book, character).draft(...actions).character, envelope)
 }

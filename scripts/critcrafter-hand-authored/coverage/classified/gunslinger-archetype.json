@@ -1,0 +1,17 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The dedication's way grants its initial deed or slinger's reload through these feats.",
+    "ids": [
+      "feat:practiced-reloads",
+      "feat:slingers-readiness"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The plan adds a gunslinger feat slot capped at half the level (tables/feat-slots-gunslinger.json).",
+    "ids": [
+      "feat:advanced-shooting"
+    ]
+  }
+]

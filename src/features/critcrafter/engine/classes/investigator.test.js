@@ -117,9 +117,9 @@ test('Investigator Dedication gives On the Case, Society and another skill', asy
   assert.ok(has(s, 'action:pursue-a-lead') && has(s, 'action:clue-in'))
   assert.ok(!has(s, 'classFeature:strategic-strike'))
   assert.equal(stat(s, 'skill:society').rank, 1)
-  choose(s, { 'class-2#otherSkill': 'stealth' })
+  choose(s, { 'class-2#extraSkill': 'stealth' })
   assert.equal(stat(s, 'skill:stealth').rank, 1)
-  assert.equal(s.view.choice('class-2#extraSkill'), null)
+  assert.equal(s.view.slot('granted:class-2:trained'), null)
 })
 
 test('a character already trained in Society gets a second skill from the dedication', async () => {
@@ -128,7 +128,7 @@ test('a character already trained in Society gets a second skill from the dedica
   choose(s, { 'skills:class': ['society', 'occultism'] })
   s.apply({ type: 'setLevel', level: 2 })
   choose(s, { 'class-2': 'Investigator Dedication' })
-  choose(s, { 'class-2#otherSkill': 'stealth', 'class-2#extraSkill': 'survival' })
+  choose(s, { 'class-2#extraSkill': 'stealth', 'granted:class-2:trained': ['survival'] })
   assert.equal(stat(s, 'skill:survival').rank, 1)
 })
 

@@ -13,6 +13,9 @@ export class Session {
   #present; #past = []; #future = []
   #envelope // what a document holds beside the character: { id, createdAt, extensions, import }
 
+  /** What opening on a newer bundle changed, or null: see openSession. */
+  upgrade = null
+
   constructor(book, character, envelope = {}) { this.#book = book; this.#present = character; this.#envelope = envelope }
 
   /**

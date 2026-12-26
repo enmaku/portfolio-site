@@ -1,15 +1,17 @@
 // #697, #751: who is signed in, and what waits for a sign-in. Sign-in is the site's shared one (features/account-owner), so
-// signing in or out here does the same in Time Tracker and Game Manager. The cloud itself is still a toy (`acct.net`).
+// signing in or out here does the same in Time Tracker and Game Manager. Being offline is still a toy (`acct.net`, #753).
 import { reactive, computed, watch } from 'vue'
 import {
-  createAccountWithEmailPassword, isAccountOwnerUser, isPortfolioFirebaseConfigured, refreshAccountOwner, sendConfirmationEmail,
+  createAccountWithEmailPassword, getPortfolioAuth, isAccountOwnerUser, isPortfolioFirebaseConfigured, refreshAccountOwner, sendConfirmationEmail,
   sendPasswordReset, signInWithEmailPassword, signInWithGooglePopup, signOutAccountOwner, subscribeAccountOwnerAuthState,
 } from '../../../account-owner/firebase/auth.js'
+import { getPortfolioFirestore } from '../../../account-owner/firebase/firestore.js'
+import { cloudStore, CAP } from '../storage/cloudStore.js'
 import { signInMessage } from '../../../account-owner/signInMessages.js'
 import { state } from '../store/index.js'
-import { lib, nav, save, current, move, erase } from '../library/library.js'
+import { lib, nav, save, current, move, erase, useCloud } from '../library/library.js'
 
-export const CAP = 100 // cloud characters per account (#694)
+export { CAP }
 export const acct = reactive({
   ready: false, // whether we know yet if someone is signed in
   user: null, // { uid, email, name, provider: google | password, verified }
@@ -33,6 +35,14 @@ function setUser(u) {
   if (acct.user && !known) { acct.dlg = null; acct.settings = false; acct.then = null }
   acct.user = known ? { uid: u.uid, email: u.email || '', name: u.displayName || '', provider: u.providerData.some((p) => p.providerId === 'google.com') ? 'google' : 'password', verified: u.emailVerified } : null
   lib.signedIn = known
+  openCloud(acct.user?.verified ? acct.user.uid : null)
+}
+let cloudOf = null // whose cloud is open
+function openCloud(uid) {
+  if (uid && uid === cloudOf) return
+  cloudOf = uid
+  const db = uid && getPortfolioFirestore()
+  useCloud(db ? cloudStore(db, uid, { renew: () => getPortfolioAuth().currentUser?.getIdToken(true) }) : null, uid)
 }
 /** Follow the shared session: this tab, another tab, or another project on the site. Started by the editor root. */
 export function startAccount() {
@@ -92,8 +102,9 @@ export async function deleteCloudChars() {
 }
 export function moveMany(ids) {
   const go = () => {
-    for (const id of ids) move(id, 'cloud', { quiet: true })
-    acct.dlg = null; nav.notify(`Moved ${ids.length} character${ids.length === 1 ? '' : 's'} to the cloud`)
+    const moved = ids.filter((id) => move(id, 'cloud', { quiet: true })).length
+    acct.dlg = null
+    if (moved) nav.notify(`Moved ${moved} character${moved === 1 ? '' : 's'} to the cloud`)
   }
   if (nav.cloudGate(go)) go()
 }

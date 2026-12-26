@@ -1,0 +1,219 @@
+[
+  {
+    "id": "feat:guardian-dedication",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Pathfinder Battlecry!, Guardian Dedication: \"If you already were trained in light armor and medium armor, you gain training in heavy armor as well\"",
+    "reason": "Foundry asks the player which armor training applies. The skill instead of Athletics is build/overlap.js.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.guardianDedicationCount",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.athletics.rank",
+            "value": 1
+          },
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.Actor.Character.Proficiency.Defense.LightShort",
+                "predicate": [
+                  {
+                    "or": [
+                      "defense:light:rank:0",
+                      "defense:medium:rank:0"
+                    ]
+                  }
+                ],
+                "value": "light-and-medium"
+              },
+              {
+                "label": "PF2E.Actor.Character.Proficiency.Defense.HeavyShort",
+                "predicate": [
+                  {
+                    "nor": [
+                      "defense:light:rank:0",
+                      "defense:medium:rank:0"
+                    ]
+                  }
+                ],
+                "value": "heavy"
+              }
+            ],
+            "key": "ChoiceSet",
+            "rollOption": "guardian-dedication"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.proficiencies.defenses.light.rank",
+            "predicate": [
+              "guardian-dedication:light-and-medium"
+            ],
+            "value": "max(@actor.system.proficiencies.defenses.medium.rank,ternary(gte(@actor.level,13),min(@actor.system.proficiencies.defenses.unarmored.rank,2),1))"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.proficiencies.defenses.medium.rank",
+            "predicate": [
+              "guardian-dedication:light-and-medium"
+            ],
+            "value": "max(@actor.system.proficiencies.defenses.light.rank,ternary(gte(@actor.level,13),min(@actor.system.proficiencies.defenses.unarmored.rank,2),1))"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.proficiencies.defenses.heavy.rank",
+            "predicate": [
+              "guardian-dedication:heavy"
+            ],
+            "value": "max(@actor.system.proficiencies.defenses.light.rank,@actor.system.proficiencies.defenses.medium.rank,ternary(gte(@actor.level,13),min(@actor.system.proficiencies.defenses.unarmored.rank,2),1))"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "action:taunt"
+          }
+        ],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "add",
+            "path": "flags.system.guardianDedicationCount",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.athletics.rank",
+            "value": 1
+          },
+          {
+            "key": "RollOption",
+            "option": "feat:guardian-dedication:heavy",
+            "predicate": [
+              {
+                "and": [
+                  {
+                    "gte": [
+                      "elsewhere:defense:light:rank",
+                      1
+                    ]
+                  },
+                  {
+                    "gte": [
+                      "elsewhere:defense:medium:rank",
+                      1
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "RollOption",
+            "option": "feat:guardian-dedication:light-and-medium",
+            "predicate": [
+              {
+                "not": {
+                  "and": [
+                    {
+                      "gte": [
+                        "elsewhere:defense:light:rank",
+                        1
+                      ]
+                    },
+                    {
+                      "gte": [
+                        "elsewhere:defense:medium:rank",
+                        1
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.proficiencies.defenses.light.rank",
+            "predicate": [
+              "feat:guardian-dedication:light-and-medium"
+            ],
+            "value": "max(@actor.system.proficiencies.defenses.medium.rank,ternary(gte(@actor.level,13),min(@actor.system.proficiencies.defenses.unarmored.rank,2),1))"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.proficiencies.defenses.medium.rank",
+            "predicate": [
+              "feat:guardian-dedication:light-and-medium"
+            ],
+            "value": "max(@actor.system.proficiencies.defenses.light.rank,ternary(gte(@actor.level,13),min(@actor.system.proficiencies.defenses.unarmored.rank,2),1))"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.proficiencies.defenses.heavy.rank",
+            "predicate": [
+              "feat:guardian-dedication:heavy"
+            ],
+            "value": "max(@actor.system.proficiencies.defenses.light.rank,@actor.system.proficiencies.defenses.medium.rank,ternary(gte(@actor.level,13),min(@actor.system.proficiencies.defenses.unarmored.rank,2),1))"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "action:taunt"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:sure-footed",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Pathfinder Battlecry!, Sure-Footed: \"You don't take a penalty to AC from the clumsy condition if you're wearing medium or heavy armor\"",
+    "reason": "Foundry suppresses the penalty in any armor.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "AdjustModifier",
+            "selector": "ac",
+            "slug": "clumsy",
+            "suppress": true
+          }
+        ],
+        "to": [
+          {
+            "key": "AdjustModifier",
+            "selector": "ac",
+            "slug": "clumsy",
+            "suppress": true,
+            "predicate": [
+              {
+                "or": [
+                  "armor:category:medium",
+                  "armor:category:heavy"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

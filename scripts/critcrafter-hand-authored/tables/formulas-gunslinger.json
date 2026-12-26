@@ -1,0 +1,14 @@
+{
+  "id": "table:formulas-gunslinger",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Guns & Gears",
+  "source": "Guns & Gears (Remastered) pg. 112, Munitions Crafter: black powder and four 1st-level ammunition or bombs",
+  "name": "Munitions Crafter formulas",
+  "rows": [
+    {
+      "from": "feat:munitions-crafter",
+      "count": 5
+    }
+  ]
+}

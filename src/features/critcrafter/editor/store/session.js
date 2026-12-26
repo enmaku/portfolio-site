@@ -55,6 +55,7 @@ export function openCharacter(bundle, from) {
   walk = null
   toy.past = []; toy.future = []
   publish()
+  return session
 }
 
 /** The engine's session and what goes with it, to come back to; and going back to it, after the toy state has been restored. */

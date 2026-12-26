@@ -100,13 +100,13 @@ test('Barbarian Dedication gives Rage, an instinct without its abilities, Athlet
   assert.equal(stat(s, 'skill:athletics').rank, 1)
   assert.ok(stat(s, 'ac').situational.some((m) => m.value === -1))
   // Farmhand had Athletics already.
-  choose(s, { 'class-2#otherSkill': 'stealth' })
+  choose(s, { 'granted:class-2:trained': ['stealth'] })
   assert.equal(stat(s, 'skill:stealth').rank, 1)
   // Someone who wasn't trained in it gets no second skill.
   const scholar = choose(await open(), { ...WIZARD, background: 'Scholar' })
   scholar.apply({ type: 'setLevel', level: 2 })
   choose(scholar, { 'class-2': 'Barbarian Dedication' })
-  assert.equal(scholar.view.choice('class-2#otherSkill'), null)
+  assert.equal(scholar.view.slot('granted:class-2:trained'), null)
   give(s, { sword: 'equipment:greatsword' })
   assert.deepEqual(rage(s), [2]) // fury's 3 is the instinct ability
   assert.deepEqual(s.view.plan.filter((x) => x.id.startsWith('granted:granted:class-2')), [])
