@@ -34,6 +34,8 @@ export class Build {
   }
   /** The numbers at a level as they are without one choice of an entry: what its options are measured against. */
   atWithout(level, inst, flag) { return computeActor(this, level, level > 1 ? this.at(level - 1) : null, { inst, rules: dueTo(inst.entry, flag) }) }
+  /** A skill's rank at this level with nothing from one entry: whether that entry finds it trained already. */
+  rankElsewhere(inst, skill) { return computeActor(this, this.level, this.level > 1 ? this.at(this.level - 1) : null, null, new Set([inst])).skills[skill] || 0 }
   /** Something the numbers from this level on read has been added. */
   changed(level = this.level) { for (const l of [...this.actors.keys()]) if (l >= level) this.actors.delete(l) }
 

@@ -1,0 +1,9 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The engine reads it: Skillful Lessons' restricted slots and the Advanced Deduction feat slot.",
+    "ids": [
+      "table:feat-slots-investigator"
+    ]
+  }
+]
