@@ -11,7 +11,7 @@ import { applyHp } from '../conditions/condActions.js'
 import { characterStore, STORES } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
 import { lib, nav, useStore, newChar, firstSave, openedToy, hold, shelve } from './library.js'
-import { savedFile, openedFile } from './files.js'
+import { savedFile, savedPathbuilder, openedFile } from './files.js'
 
 const schema = JSON.parse(readFileSync(new URL('../../../../../public/critcrafter/schema/character/v1.json', import.meta.url), 'utf8'))
 const ajv = new Ajv2020({ strict: false })
@@ -93,4 +93,17 @@ test('a damaged file, another file and a newer format each say what is wrong', a
 test('the files other importers read are passed on', () => {
   assert.equal(openedFile('{"success":true,"build":{"name":"Sorrel"}}').json.build.name, 'Sorrel')
   assert.equal(openedFile('{"format":"critcrafter-backup","schemaVersion":1}').json.format, 'critcrafter-backup')
+})
+
+test('the Pathbuilder file is of the last saved version too, with what it loses', async () => {
+  const id = await fighter()
+  applyHp('self', 'damage', 4)
+  lib.chars[0].autosave = false
+  setModifier('ac', 3, 'Armor Class', 'Not saved')
+  const file = await savedPathbuilder(id, rules.bundle.value)
+  assert.equal(file.name, 'Brakka the Bold.pathbuilder.json')
+  const { success, build } = JSON.parse(file.text)
+  assert.deepEqual([success, build.class, build.mods.Unarmored], [true, 'Fighter', { 'Untyped Bonus': 1 }])
+  assert.deepEqual(file.losses, [])
+  assert.equal(await savedPathbuilder('new-9', rules.bundle.value), null)
 })
