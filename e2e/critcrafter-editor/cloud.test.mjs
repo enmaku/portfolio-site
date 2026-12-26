@@ -4,6 +4,7 @@
  */
 import test, { after, before, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { launchBrowser, PROJECT, servers } from './harness.mjs'
 
 const EDIT = '/projects/critcrafter/edit'
@@ -494,4 +495,60 @@ test('a dead link, a newer format and no connection are full pages with a way to
   await visitor.getByText('Reload to see this character').waitFor()
   await button(visitor, 'Reload').waitFor()
   await leave()
+})
+
+test('the whole library is backed up, and restored on another computer without replacing anything', async () => {
+  const first = await computer()
+  const save = async (name, where) => {
+    await button(first, 'New character').click()
+    await sheet(first)
+    await first.keyboard.press('Control+s')
+    await first.getByRole('dialog').getByLabel('Name').fill(name)
+    await first.getByRole('button', { name: where }).click()
+    await first.waitForURL(ONE)
+    await first.getByRole('dialog').waitFor({ state: 'detached' })
+    await button(first, 'Library').click()
+  }
+  await signIn(first)
+  await save('Brakka', /Save to cloud/)
+  await save('Pip', /Save in this browser/)
+  const backUp = async (act) => {
+    const [download] = await Promise.all([first.waitForEvent('download'), act()])
+    assert.match(download.suggestedFilename(), /^CritCrafter backup \d{4}-\d\d-\d\d\.json$/)
+    return { text: readFileSync(await download.path(), 'utf8'), names: JSON.parse(readFileSync(await download.path(), 'utf8')).characters.map((c) => c.character.meta.name).sort() }
+  }
+  const ask = first.getByRole('dialog', { name: 'Back up all characters' })
+  await button(first, 'Account').click()
+  await first.getByRole('menuitem', { name: 'Sign out' }).click()
+  await button(first, 'Sign in').waitFor()
+  await button(first, 'Back up all characters').click()
+  await ask.getByText('1 in the cloud would be missing').waitFor()
+  await ask.getByRole('button', { name: 'Cancel' }).click()
+  await ask.waitFor({ state: 'detached' })
+  await button(first, 'Back up all characters').click()
+  assert.deepEqual((await backUp(() => ask.getByRole('button', { name: 'Back up 1' }).click())).names, ['Pip'])
+  await button(first, 'Back up all characters').click()
+  await ask.getByRole('button', { name: 'Sign in' }).click()
+  const whole = await backUp(() => fillSignIn(first))
+  assert.deepEqual(whole.names, ['Brakka', 'Pip'])
+
+  await fetch(`${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })
+  const second = await computer()
+  await second.getByText('No characters yet').waitFor()
+  await signIn(second)
+  const open = async () => {
+    const [chooser] = await Promise.all([second.waitForEvent('filechooser'), button(second, 'Import from disk').click()])
+    await chooser.setFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(whole.text) })
+    return second.getByRole('dialog', { name: 'Restore a backup' })
+  }
+  let dialog = await open()
+  await dialog.getByRole('button', { name: 'To the cloud' }).click()
+  await dialog.getByRole('button', { name: 'Restore 2' }).click()
+  await dialog.waitFor({ state: 'detached' })
+  await row(second, 'Brakka').getByText('Cloud').waitFor()
+  await row(second, 'Pip').getByText('Cloud').waitFor()
+  assert.equal((await documents('characters')).length, 2)
+  dialog = await open()
+  await dialog.getByText('Skipped, same as yours').waitFor()
+  assert.equal(await dialog.getByRole('button', { name: 'Restore', exact: true }).isDisabled(), true)
 })

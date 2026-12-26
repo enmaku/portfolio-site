@@ -11,10 +11,19 @@ export async function savedFile(id) {
   return found && { name: fileNameFor(found.document.meta.name, 'critcrafter'), text: JSON.stringify(found.document, null, 2) }
 }
 
+export const BACKUP_FORMAT = 'critcrafter-backup'
+export const BACKUP_VERSION = 1
+
 const NOT_OURS = "That file isn't a CritCrafter or Pathbuilder character."
-const DAMAGED = "That file is damaged, so it can't be opened."
+export const DAMAGED = "That file is damaged, so it can't be opened."
 const NEWER = 'This file is from a newer version of CritCrafter. Reload the page, then try again.'
 const SAYS = { 'not-a-character': NOT_OURS, damaged: DAMAGED, 'newer-version': NEWER }
+const WHY = { 'not-a-character': "It isn't a CritCrafter character.", damaged: 'It is damaged.', 'newer-version': 'It is from a newer version of CritCrafter. Reload the page, then try again.' }
+/** Why one character of a backup can't be read, in words for the user. */
+export function unreadable(error) {
+  if (!(error instanceof DocumentError)) console.error(error)
+  return WHY[error.reason] || WHY.damaged
+}
 
 /**
  * What the text of a file is: { document } a CritCrafter character that can be opened, { json } a backup or a Pathbuilder export
@@ -24,7 +33,7 @@ export function openedFile(text) {
   let json
   // Text that starts like JSON and doesn't parse was cut off or altered.
   try { json = JSON.parse(text) } catch { return { problem: text.trimStart().startsWith('{') ? DAMAGED : NOT_OURS } }
-  if (json?.format === 'critcrafter-backup') return json.schemaVersion > 1 ? { problem: NEWER } : { json }
+  if (json?.format === BACKUP_FORMAT) return json.schemaVersion > BACKUP_VERSION ? { problem: NEWER } : { json }
   if (json?.build) return { json }
   try { readDocument(json) } catch (error) {
     if (!(error instanceof DocumentError)) console.error(error)

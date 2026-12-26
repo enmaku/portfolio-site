@@ -4,7 +4,7 @@ import { ref } from 'vue'
 import { nav } from '../library/library.js'
 import { canBackUp, lockedCount, backUp } from './exp.js'
 const ask = ref(false)
-const go = () => { ask.value = false; backUp(canBackUp.value.map((c) => c.id)) }
+const go = () => { ask.value = false; backUp() }
 const signIn = () => { ask.value = false; if (nav.cloudGate(go, 'Sign in to back up your cloud characters too.')) go() }
 </script>
 <template>
