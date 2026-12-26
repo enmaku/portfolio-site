@@ -18,9 +18,11 @@ import { runeContext } from './numbers/stats/index.js'
 import { weigh, coinTenths } from './gear/bulk.js'
 import { planOf } from './plan.js'
 import { castingOf } from './casting/view.js'
+import { itemCasting } from './casting/items.js'
 import { focusOf } from './casting/focus.js'
 import { withUses } from './casting/innate.js'
 import { poolOf, hpUnder } from './table.js'
+import { omit } from './omit.js'
 import { predicatesOf } from './prerequisites/check.js'
 import { optionOf } from './rulebook.js'
 import { deityOf } from './deities.js'
@@ -50,7 +52,7 @@ function withRuneResistances(facts, gear) {
 }
 
 export class View {
-  #sheet; #plan; #build
+  #sheet; #plan; #build; #items
   constructor(character, book) { this.character = character; this.book = book }
 
   /** @internal The actions read it; the interface and tests use the getters below. */
@@ -98,6 +100,22 @@ export class View {
 
   /** The spellcasting sources: see casting/view.js. */
   get casting() { return castingOf(this) }
+
+  /**
+   * The sources that run on charges (casting/items.js): each staff, `wands` for all wands, and the player's own, with
+   * { max, used }; a wand's are on each of its spells.
+   */
+  get itemSources() {
+    const { stats } = this.sheet
+    const counted = (key) => {
+      const max = stats[`charges:${key}`]?.value ?? 0
+      return { max, used: Math.min(this.character.table.casting?.[key]?.charges || 0, max) }
+    }
+    return this.#itemCasting.sources.map((found) => omit(found, 'base')).map((s) => (s.kind === 'wands' ? { ...s, spells: s.spells.map((w) => ({ ...w, ...counted(w.key) })) } : { ...s, ...counted(s.key) }))
+  }
+  /** What an item casts, with why it is no source ('' when it is one); null for one that casts nothing. */
+  itemMagic(uid) { return this.#itemCasting.items[uid] || null }
+  get #itemCasting() { return (this.#items ??= itemCasting(this.build, this.level)) }
 
   /** { current, max, temp } HP in play, of the character, or of the pet `who` under its `max`. */
   hp({ who, max } = {}) { return hpUnder(poolOf(this.character.table, who), max ?? this.sheet.stats.hp.value) }

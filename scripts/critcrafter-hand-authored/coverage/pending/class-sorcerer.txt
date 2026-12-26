@@ -23,7 +23,6 @@ classFeature:majestic-will
 classFeature:sorcerer-spellcasting
 classFeature:sorcerous-potency
 feat:anoint-ally
-feat:basic-sorcerer-spellcasting
 feat:bleed-out
 feat:blood-ascendancy
 feat:bloodline-focus

@@ -96,8 +96,12 @@ function attackOf(w, attribute, proficiency) {
 /** The line a Strike's damage gets when something gives critical specialization with this weapon. */
 function critical(w, actor, book) {
   const text = book.criticalSpecializations.get(w.words.group)
-  const has = text && actor.facts.some((f) => f.kind === 'critical' && applies(actor, f, w.options, w.numbers) === true)
-  return has ? moment(`Critical specialization (${w.words.group}): ${text}`, 0, 'untyped') : null
+  if (!text) return null
+  const found = actor.facts.filter((f) => f.kind === 'critical').map((f) => [f, applies(actor, f, w.options, w.numbers)])
+  if (found.some(([, holds]) => holds === true)) return moment(`Critical specialization (${w.words.group}): ${text}`, 0, 'untyped')
+  // One that depends on play says whose it is: the barbarian's Brutality works while raging.
+  const [maybe] = found.find(([, holds]) => holds === null) || []
+  return maybe ? moment(`Critical specialization (${w.words.group}), when ${maybe.from} applies: ${text}`, 0, 'untyped') : null
 }
 
 function damageOf(w, actor, attribute, book) {

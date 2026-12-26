@@ -131,6 +131,18 @@ export function swapSpell(character, { source, spell: id, rank, to }, view) {
   return { character: reSign(next, from, known, id, to), label: `Swap ${old.name} for ${ref.name}` }
 }
 
+/** A star of an archetype's few: with none spare, the earliest mark (of that rank, else of any) moves here. */
+function starOneOf(character, from, rank, id) {
+  const marks = Object.entries(sourceOf(character, from.key)?.signature || {}).flatMap(([r, ids]) => ids.map((x) => [r, x]))
+  const drop = marks.length < from.signing.total ? null : marks.find(([r]) => r === String(rank)) || marks[0]
+  return withSource(character, from, (s) => {
+    const signature = { ...s.signature }
+    if (drop) signature[drop[0]] = signature[drop[0]].filter((x) => x !== drop[1])
+    signature[rank] = [...(signature[rank] || []), id]
+    return { ...s, signature }
+  })
+}
+
 export function setSignature(character, { source, spell: id, rank, on }, view) {
   const from = caster(view, source)
   const ref = spell(view, id)
@@ -139,6 +151,7 @@ export function setSignature(character, { source, spell: id, rank, on }, view) {
   if (on === list.includes(id)) return { character, label: '' }
   let next
   if (!on) next = list.filter((x) => x !== id)
+  else if (from.signing?.total) return { character: starOneOf(character, from, rank, id), label: `Make ${ref.name} a rank ${rank} signature spell` }
   else {
     // A second star in a rank takes a spare extra of a feat; otherwise it moves the rank's star.
     const spare = (from.signing?.extra || 0) - Object.values(had).reduce((sum, ids) => sum + Math.max(0, ids.length - 1), 0)

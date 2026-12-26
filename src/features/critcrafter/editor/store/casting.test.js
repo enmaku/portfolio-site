@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { openPreset, writeSaved, openSaved, undo, state, engine, apply } from './index.js'
-import { byKey, issuesOf, togglePrepared, setAdjust, setSpell, removeFromBook, slotCount, stats, removeSpell, toggleSignature, isSignature, isGranted, casterRanks } from '../spells/spells.js'
+import { byKey, issuesOf, togglePrepared, setAdjust, setSpell, removeFromBook, slotCount, stats, removeSpell, toggleSignature, isSignature, isGranted, casterRanks, sp, addSource, updateSource, deleteSource, cycleCharges, cycleWand } from '../spells/spells.js'
 
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
 const wizard = () => byKey('class:wizard')
@@ -55,4 +55,38 @@ test('a sorcerer’s repertoire, signature spells and slot modifiers go through 
   removeSpell(sorc(), 'rep', 2, sorc().rep[2].indexOf('Grease'))
   toggleSignature(sorc(), 1, 'Grease')
   assert.deepEqual([sorc().rep[1], sorc().rep[2], isSignature(sorc(), 1, 'Grease')], [['Force Barrage', 'Grease'], ['Dispel Magic'], false])
+})
+
+test('wizard and sorcerer dedications are sources of their own on the Spells tab', () => {
+  openPreset('new', 'Bram')
+  apply({ type: 'choose', slot: 'class', value: 'class:fighter' })
+  apply({ type: 'setLevel', level: 6 })
+  apply({ type: 'choose', slot: 'class-2', value: 'feat:wizard-dedication' })
+  apply({ type: 'choose', slot: 'class-4', value: 'feat:basic-wizard-spellcasting' })
+  apply({ type: 'choose', slot: 'class-6', value: 'feat:sorcerer-dedication' })
+  apply({ type: 'choose', slot: 'granted:class-6', value: 'classFeature:bloodline-imperial' })
+  const wiz = () => byKey('archetype:wizard')
+  const sorc = () => byKey('archetype:sorcerer')
+  assert.deepEqual([wiz().kind, wiz().type, casterRanks(wiz()), sorc().kind, sorc().type, casterRanks(sorc())], ['archetype', 'prepared', [1, 2], 'archetype', 'spontaneous', []])
+  setSpell({ key: 'archetype:wizard', list: 'book', rank: null }, 'Grease')
+  togglePrepared(wiz(), 'Grease')
+  setSpell({ key: 'archetype:sorcerer', list: 'cantrips' }, 'Light')
+  assert.deepEqual([wiz().prep[1], sorc().cantrips, wiz().cantrips], [['Grease'], ['Light'], []])
+})
+
+test('the sample’s wands make a section, and a source of your own is added, used, saved and deleted', () => {
+  openPreset('import', 'Ezren')
+  assert.deepEqual(byKey('wands').spells.map((x) => x.n).sort(), ['Force Barrage', 'Sure Strike'])
+  cycleWand(byKey('wands').spells[0])
+  assert.equal(byKey('wands').spells[0].used, 1)
+  addSource({ name: 'Scroll case', kind: 'uses', tradition: 'divine', abil: 'Wis', charges: 2 })
+  setSpell({ key: 'custom:1', list: 'item' }, 'Heal')
+  updateSource(byKey('custom:1'), { name: 'Case', tradition: 'divine', abil: 'Wis', charges: 3 })
+  cycleCharges(byKey('custom:1'))
+  openSaved(writeSaved({ id: '00000000-0000-4000-8000-000000000741', name: 'Ezren', now: '2026-12-26T00:00:00.000Z' }))
+  const mine = byKey('custom:1')
+  assert.deepEqual([mine.name, mine.charges, mine.spent, mine.spells.map((x) => x.n)], ['Case', 3, 1, ['Heal']])
+  assert.equal(sp.casters.filter((c) => c.key === 'custom:1').length, 1)
+  deleteSource(mine)
+  assert.equal(byKey('custom:1'), undefined)
 })
