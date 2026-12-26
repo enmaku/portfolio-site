@@ -9,8 +9,9 @@ export default function equip(character, { uid, on }, view) {
   if (kind === 'armor') {
     // Something is always worn: armor comes off by putting on another.
     if (!on) return { character }
-    for (const g of load.gear) if (g.kind === 'armor' && g.worn && g.uid !== uid) load.set(g.uid, { worn: false })
-    load.set(uid, { worn: true, in: null })
+    for (const g of load.gear) if (g.kind === 'armor' && g.worn && g.uid !== uid) load.set(g.uid, { worn: false, invested: false })
+    // Runed armor is put on to be used: it is invested with it (GM Core p. 224).
+    load.set(uid, { worn: true, in: null, ...(item.investable ? { invested: true } : {}) })
     return load.done(`Wore ${name}`)
   }
   if (kind === 'shield') {

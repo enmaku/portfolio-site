@@ -14,6 +14,7 @@ export class Build {
     this.book = book
     this.slots = [] // { id, level, kind, phase, label, ... }: see build/kinds
     this.entries = [] // what the character has: { entry, home, level, selected, parent, options }
+    this.increases = [] // skill increases entries give: see rules/elements/skillIncrease.js
     this.gained = [] // roll options and the entry that set each: see gain()
     this.flags = {} // choices other rules read as actor flags
     this.gear = gearOf(character, book) // the same at every level

@@ -46,7 +46,7 @@ export default function spellcasting({ build, actor, level, attribute, proficien
     }))
   }
 
-  function casters() { return castersOf(build).flatMap((caster) => {
+  function casters() { return castersOf(build, level).flatMap((caster) => {
     const day = perDay(caster, level)
     // A rank the table doesn't give can still be given by a custom modifier.
     const prefix = `spell-slots:${caster.key}:`

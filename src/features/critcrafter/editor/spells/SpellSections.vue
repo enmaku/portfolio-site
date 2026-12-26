@@ -4,7 +4,7 @@ import CritcrafterUsageBoxes from '../../components/CritcrafterUsageBoxes.vue'
 import CasterHead from './CasterHead.vue'
 import GrantedHead from './GrantedHead.vue'
 import { wandUsedKey } from '../gear/gear.js'
-import { sp, slotCount, usedAt, casterRanks, castSlot, cycleFocus, cycleInnate, removeSpell, toggleSignature, rl, isPrepared, chargesUsed, cycleCharges, togglePrepared, removeFromBook, preparedCount, extraPrepared, heightenOptions, unprepareAt, spellbookByRank } from './spells.js'
+import { sp, slotCount, usedAt, casterRanks, castSlot, cycleFocus, cycleInnate, removeSpell, toggleSignature, rl, isPrepared, chargesUsed, cycleCharges, togglePrepared, removeFromBook, preparedCount, extraPrepared, heightenOptions, unprepareAt, spellbookByRank, isGranted, isSignature } from './spells.js'
 defineProps({ edit: Boolean })
 const open = (key, list, rank, idx) => (sp.pickFor = { key, list, rank, idx })
 import HitButton from '../a11y/HitButton.vue'
@@ -39,7 +39,8 @@ import { vRoving } from '../a11y/roving.js'
         <q-expansion-item default-opened dark expand-separator dense header-class="text-weight-medium ep-hitcard">
           <template #header="{ expanded }"><q-item-section><HitButton :aria-expanded="expanded">Cantrips · {{ c.custom ? c.cantrips.length : c.cantrips.length + '/' + c.cantripSlots }}</HitButton></q-item-section><q-item-section v-if="edit" side @click.stop @keyup.stop><q-btn dense flat round icon="add" aria-label="Add a cantrip" @click="open(c.key, 'cantrips', 0)"><q-tooltip>Add a cantrip</q-tooltip></q-btn></q-item-section></template>
           <q-list dense><q-item v-for="(n, i) in c.cantrips" :key="n + i" :data-row="edit ? '' : null"><q-item-section>{{ n }}</q-item-section><q-item-section side><ReadButton :of="spell(n)" :name="n" /></q-item-section><q-item-section v-if="!edit" side class="text-grey-6">at will</q-item-section>
-            <q-item-section v-if="edit" side><q-btn dense flat round icon="swap_horiz" :aria-label="`Swap ${n}`" @click="open(c.key, 'cantrips', 0, i)"><q-tooltip>Swap</q-tooltip></q-btn></q-item-section><q-item-section v-if="edit" side><q-btn dense flat round icon="delete" color="negative" :aria-label="`Delete ${n}`" @click="removeSpell(c, 'cantrips', 0, i)"><q-tooltip>Delete</q-tooltip></q-btn></q-item-section></q-item></q-list>
+            <q-item-section v-if="isGranted(c, 0, n)" side><q-chip dense outline>granted</q-chip></q-item-section>
+            <q-item-section v-if="edit && !isGranted(c, 0, n)" side><q-btn dense flat round icon="swap_horiz" :aria-label="`Swap ${n}`" @click="open(c.key, 'cantrips', 0, i)"><q-tooltip>Swap</q-tooltip></q-btn></q-item-section><q-item-section v-if="edit && !isGranted(c, 0, n)" side><q-btn dense flat round icon="delete" color="negative" :aria-label="`Delete ${n}`" @click="removeSpell(c, 'cantrips', 0, i)"><q-tooltip>Delete</q-tooltip></q-btn></q-item-section></q-item></q-list>
         </q-expansion-item>
         <q-expansion-item v-for="r in casterRanks(c)" :key="r" default-opened dark expand-separator dense header-class="text-weight-medium cc-rank-head ep-hitcard">
           <template #header="{ expanded }"><q-item-section><HitButton :aria-expanded="expanded">{{ rl(r) }}</HitButton><q-item-label caption>{{ c.type === 'prepared' ? preparedCount(c, r) + '/' + slotCount(c, r) + ' prepared' : (c.rep[r] || []).length + (c.custom ? '' : '/' + (c.repSize[r] ?? 0)) + ' known' }}</q-item-label></q-item-section>
@@ -59,9 +60,10 @@ import { vRoving } from '../a11y/roving.js'
               <q-item-section side><div v-if="!edit" class="cc-bolt-box row flex-center" aria-hidden="true"><q-icon name="bolt" size="28px" class="cc-bolt cc-bolt--on" /><q-tooltip>Prepared in a rank {{ r }} slot: click to unprepare</q-tooltip></div></q-item-section></q-item>
             </q-list>
           <q-list v-else dense><q-item v-for="(n, i) in c.rep[r] || []" :key="n" :data-row="edit ? '' : null"><q-item-section>{{ n }}</q-item-section><q-item-section side><ReadButton :of="spell(n)" :name="n" /></q-item-section>
-            <q-item-section side><q-chip v-if="c.sig?.[r] === n" dense color="primary" text-color="white" icon="star">Signature<q-tooltip>Castable heightened at any rank</q-tooltip></q-chip></q-item-section>
-            <q-item-section v-if="edit" side><q-btn dense flat round :icon="c.sig?.[r] === n ? 'star' : 'star_border'" :aria-label="`${n}: signature spell`" :aria-pressed="c.sig?.[r] === n" @click="toggleSignature(c, r, n)"><q-tooltip>Signature spell</q-tooltip></q-btn></q-item-section>
-            <q-item-section v-if="edit" side><q-btn dense flat round icon="delete" color="negative" :aria-label="`Delete ${n}`" @click="removeSpell(c, 'rep', r, i)"><q-tooltip>Delete</q-tooltip></q-btn></q-item-section></q-item>
+            <q-item-section side><q-chip v-if="isSignature(c, r, n)" dense color="primary" text-color="white" icon="star">Signature<q-tooltip>Castable heightened at any rank</q-tooltip></q-chip></q-item-section>
+            <q-item-section v-if="isGranted(c, r, n)" side><q-chip dense outline>granted</q-chip></q-item-section>
+            <q-item-section v-if="edit && c.canSign !== false" side><q-btn dense flat round :icon="isSignature(c, r, n) ? 'star' : 'star_border'" :aria-label="`${n}: signature spell`" :aria-pressed="isSignature(c, r, n)" @click="toggleSignature(c, r, n)"><q-tooltip>Signature spell</q-tooltip></q-btn></q-item-section>
+            <q-item-section v-if="edit && !isGranted(c, r, n)" side><q-btn dense flat round icon="delete" color="negative" :aria-label="`Delete ${n}`" @click="removeSpell(c, 'rep', r, i)"><q-tooltip>Delete</q-tooltip></q-btn></q-item-section></q-item>
             </q-list>
         </q-expansion-item>
       </template>

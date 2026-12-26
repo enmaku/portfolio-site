@@ -3,7 +3,7 @@ import { coinTenths, weigh } from '../../gear/bulk.js'
 
 const SIZE = { tiny: [0.5, 'Tiny'], lg: [2, 'Large'], huge: [4, 'Huge'], grg: [8, 'Gargantuan'] }
 
-export default function bulk({ build, actor, attribute }) {
+export default function bulk({ build, actor, attribute, gear }) {
   const { variants, inventory } = build.character
   if (variants.noBulkTracking) return []
   const coins = variants.weightlessCoins ? 0 : coinTenths(inventory.money)
@@ -15,7 +15,7 @@ export default function bulk({ build, actor, attribute }) {
     return { key, label, base: lines, selectors: [] }
   }
   return [
-    { key: 'bulk', label: 'Bulk carried', selectors: [], base: [{ label: 'Items', value: weigh(build.gear).carried / 10, type: 'base' }, coins && { label: 'Coins', value: coins / 10, type: 'untyped' }] },
+    { key: 'bulk', label: 'Bulk carried', selectors: [], base: [{ label: 'Items', value: weigh(gear.filter((g) => !g.granted)).carried / 10, type: 'base' }, coins && { label: 'Coins', value: coins / 10, type: 'untyped' }] },
     limit('bulk-encumbered', 'Encumbered over', 5, 'encumberedAfterAddend'),
     limit('bulk-max', 'Maximum Bulk', 10, 'maxAddend'),
   ]

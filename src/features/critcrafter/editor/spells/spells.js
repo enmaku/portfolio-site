@@ -1,7 +1,7 @@
-// #662: what the Spells tab shows. A caster the rules give (today the wizard) is the engine's: a row here is made from
+// #662: what the Spells tab shows. A caster the rules give (the wizard, the sorcerer) is the engine's: a row here is made from
 // `view.casting` after every change (syncCasters), and what is done to it goes back as engine actions. Focus and innate spells
-// are the engine's too (`view.sheet`). The other kinds (spontaneous, unsupported, items, custom) are still illustrative data in
-// memory, until their tickets move them into the engine the same way: give the row `engine: true` and branch on it below.
+// are the engine's too (`view.sheet`). The other kinds (unsupported, items, custom) are still illustrative data in memory,
+// until their tickets move them into the engine the same way: give the row `engine: true` and branch on it below.
 import { reactive } from 'vue'
 import { rules } from '../rules/rules.js'
 import { spellRank, traditionsOf, isFocus } from '../../engine/casting/spells.js'
@@ -27,26 +27,19 @@ export const spellInfo = (n) => spells().byName.get(n)
 const idOf = (n) => spellInfo(n)?.id
 export const rl = (r) => (r === 0 ? 'Cantrips' : `Rank ${r}`)
 
-const sorcerer = () => ({
-  key: 'sorc', name: 'Sorcerer Dedication', type: 'spontaneous', tradition: 'divine', abil: 'Cha', rank: 1, archetype: true,
-  table: { label: 'Basic Sorcerer Spellcasting (archetype)', cite: 'Player Core 2, Sorcerer archetype: Basic Spellcasting, Expert Spellcasting', hand: true },
-  slots: { 1: 2, 2: 1 }, adj: {}, cantripSlots: 2, repSize: { 1: 2, 2: 1 },
-  cantrips: ['Light', 'Daze'],
-  rep: { 1: ['Heal', 'Fear'], 2: ['Faerie Fire'] }, sig: { 1: 'Heal' },
-})
 const unsupported = () => ({
   key: 'unk', name: 'Elementalist (Pathbuilder import)', type: 'unsupported', tradition: 'primal', abil: 'Wis', rank: 1,
   table: { label: 'No table in the rules bundle', cite: 'Imported as sent; the editor has no table for this caster', hand: false },
   slots: { 1: 2 }, adj: {}, readonly: ['Produce Flame', 'Burning Hands'],
 })
 
-const samples = () => ({ casters: [sorcerer(), unsupported()] })
+const samples = () => ({ casters: [unsupported()] })
 const none = () => ({ focus: { pool: 0, used: 0, sources: [] }, innate: [] })
 export const sp = reactive({
   ...samples(),
   ...none(),
   // table state of the casters that aren't the engine's
-  used: {}, // 'wiz:2:0': true (prepared slot cast) | 'sorc:1': 2 (spontaneous count)
+  used: {}, // 'custom-x:2:0': true (prepared slot cast) | 'custom-x:1': 2 (spontaneous count)
   pickFor: null, // { caster key, list: 'cantrips'|'prep'|'rep'|'book', rank, idx } while the spell picker is open
   adjust: null, // caster key while the slot-table dialog is open
   heighten: null,
@@ -81,17 +74,32 @@ function syncGranted(view) {
   sp.innate = [...groups.values()]
 }
 
+/** A spontaneous caster's lists by name. `granted`: "<rank>:<name>" of what the class gives, which can't be deleted. */
+function known(c) {
+  const name = (rank, id) => (rank ? c.repertoire[rank] : c.cantrips)?.find((r) => r.id === id)?.name
+  return {
+    rep: Object.fromEntries(Object.entries(c.repertoire).map(([r, list]) => [r, list.map((x) => x.name)])), repSize: { ...c.repSize },
+    sig: Object.fromEntries(Object.entries(c.signature).map(([r, ids]) => [r, ids.map((id) => name(Number(r), id)).filter(Boolean)])), canSign: !!c.signing,
+    granted: [...c.cantrips, ...Object.values(c.repertoire).flat()].filter((r) => r.from === 'granted').map((r) => `${r.rank}:${r.name}`),
+  }
+}
+export const isGranted = (c, rank, name) => !!c.granted?.includes(`${rank}:${name}`)
+export const isSignature = (c, rank, name) => c.canSign !== false && !!c.sig?.[rank]?.includes(name)
+/** Whether an engine repertoire already has a spell at a rank (0: among the cantrips). */
+export const isKnown = (c, rank, name) => c.engine && c.type === 'spontaneous' && !!(rank ? c.rep[rank] : c.cantrips)?.includes(name)
+
 /** The rows of the engine's casters, before the others. `view`: the engine's view of the open character. */
 export function syncCasters(view) {
   const names = (list) => list.map((r) => r.name)
   const rows = view.casting.map((c) => ({
-    engine: true, key: c.key, name: c.name, type: c.type, tradition: c.tradition, abil: c.ability[0].toUpperCase() + c.ability.slice(1),
+    engine: true, key: c.key, name: c.name, type: c.type, tradition: c.tradition || '', abil: c.ability[0].toUpperCase() + c.ability.slice(1),
     table: { label: c.table.name, cite: c.table.cite, hand: true },
     // `slots` as the table has them, the curriculum's among them; `adj` the custom modifiers.
     slots: Object.fromEntries(Object.entries(c.table.slots).map(([r, n]) => [r, n + (c.table.curriculum[r] || 0)])), adj: { ...c.modifiers }, curriculum: { ...c.table.curriculum },
-    cantripSlots: c.cantripSlots, cantrips: names(c.cantrips), book: names(c.spellbook),
-    prep: Object.fromEntries(Object.entries(c.prepared).map(([r, list]) => [r, names(list)])),
-    school: c.curriculum, issues: c.issues, used: { ...c.used },
+    cantripSlots: c.cantripSlots, cantrips: names(c.cantrips), issues: c.issues, used: { ...c.used },
+    ...(c.type === 'spontaneous' ? known(c) : {
+      book: names(c.spellbook), prep: Object.fromEntries(Object.entries(c.prepared).map(([r, list]) => [r, names(list)])), school: c.curriculum,
+    }),
   }))
   sp.casters.splice(0, sp.casters.length, ...rows, ...sp.casters.filter((c) => !c.engine))
   syncGranted(view)
@@ -108,9 +116,9 @@ export const spellsNow = () => JSON.stringify(Object.fromEntries(KEPT.map((k) =>
 export function restoreSpells(text) {
   if (!text) return
   const kept = JSON.parse(text)
-  // 'wiz' was the illustrative wizard, which characters saved before #737 carry.
+  // 'wiz' and 'sorc' were the illustrative wizard (before #737) and sorcerer (before #738), which saved characters carry.
   // Characters saved before #739 also carry illustrative focus and innate spells.
-  Object.assign(sp, { used: kept.used, casters: kept.casters.filter((c) => !c.engine && c.key !== 'wiz') })
+  Object.assign(sp, { used: kept.used, casters: kept.casters.filter((c) => !c.engine && !['wiz', 'sorc'].includes(c.key)) })
 }
 
 export const byKey = (k) => sp.casters.find((c) => c.key === k)
@@ -139,7 +147,10 @@ export function setSpell(pick0, name) {
   const c = byKey(pick.key)
   if (c.engine) {
     const spell = idOf(name)
-    if (pick.list === 'cantrips') engine.apply({ type: 'setCantrip', source: c.key, spell, index: pick.idx })
+    if (c.type === 'spontaneous') {
+      if (pick.list === 'cantrips' && pick.idx != null) engine.apply({ type: 'swapSpell', source: c.key, spell: idOf(c.cantrips[pick.idx]), rank: 0, to: spell })
+      else engine.apply({ type: 'learnSpell', source: c.key, spell, rank: pick.list === 'cantrips' ? 0 : pick.rank })
+    } else if (pick.list === 'cantrips') engine.apply({ type: 'setCantrip', source: c.key, spell, index: pick.idx })
     else if (pick.list === 'book') engine.apply({ type: 'learnSpell', source: c.key, spell })
     else engine.apply({ type: 'prepare', source: c.key, rank: pick.rank, spell })
     return
@@ -152,13 +163,20 @@ export function setSpell(pick0, name) {
   else if (pick.list === 'rep') { pick = { ...pick, rank: pick.rank ?? spellInfo(name)?.r ?? 1 }; (c.rep[pick.rank] ||= []); pick.idx == null ? c.rep[pick.rank].push(name) : (c.rep[pick.rank][pick.idx] = name) }
 }
 export function removeSpell(c, list, rank, idx) {
-  if (c.engine) return engine.apply({ type: 'setCantrip', source: c.key, spell: null, index: idx })
+  if (c.engine) {
+    if (c.type !== 'spontaneous') return engine.apply({ type: 'setCantrip', source: c.key, spell: null, index: idx })
+    const at = list === 'cantrips' ? 0 : rank
+    return engine.apply({ type: 'forgetSpell', source: c.key, spell: idOf((at ? c.rep[at] : c.cantrips)[idx]), rank: at })
+  }
   if (list === 'cantrips') c.cantrips.splice(idx, 1)
   else if (list === 'book') c.book.splice(idx, 1)
   else if (list === 'prep') c.prep[rank][idx] = null
-  else if (list === 'rep') { const n = c.rep[rank].splice(idx, 1)[0]; if (c.sig?.[rank] === n) delete c.sig[rank] }
+  else if (list === 'rep') { const n = c.rep[rank].splice(idx, 1)[0]; if (isSignature(c, rank, n)) delete c.sig[rank] }
 }
-export function toggleSignature(c, r, n) { c.sig ||= {}; c.sig[r] === n ? delete c.sig[r] : (c.sig[r] = n) }
+export function toggleSignature(c, r, n) {
+  if (c.engine) return engine.apply({ type: 'setSignature', source: c.key, spell: idOf(n), rank: r, on: !isSignature(c, r, n) })
+  c.sig ||= {}; isSignature(c, r, n) ? delete c.sig[r] : (c.sig[r] = [n])
+}
 export function setAdjust(c, r, d) {
   if (c.engine) return engine.apply({ type: 'setModifier', stat: `spell-slots:${c.key}:${r}`, amount: d, name: `${c.name} rank ${r} slots` })
   d ? (c.adj[r] = d) : delete c.adj[r]
@@ -209,9 +227,9 @@ export const eligible = (c, list, rank, name) => {
   if (s.s === 'focus') return ['Focus spell, granted by a feature, not chosen here']
   if (list === 'item') return s.t.includes(c.tradition) ? why : [`Not on the ${c.tradition} list`]
   const curriculum = c.school?.includes(s.id)
-  if (!s.t.includes(c.tradition) && !curriculum) why.push(`Not on the ${c.tradition} list`)
+  if (c.tradition && !s.t.includes(c.tradition) && !curriculum) why.push(`Not on the ${c.tradition} list`)
   if (list === 'cantrips' && s.r !== 0) why.push('Not a cantrip')
-  if (list === 'cantrips' && c.engine && !c.book.includes(name) && !curriculum) why.push('Not in your spellbook')
+  if (list === 'cantrips' && c.engine && c.type === 'prepared' && !c.book.includes(name) && !curriculum) why.push('Not in your spellbook')
   if (list !== 'cantrips' && list !== 'book' && s.r === 0) why.push('A cantrip')
   if (rank != null && s.r > rank) why.push(`Rank ${s.r}, above rank ${rank}`)
   if (rank == null && list !== 'cantrips' && s.r > topRank(c)) why.push(`Rank ${s.r}, above your highest slot rank (${topRank(c)})`)

@@ -23,7 +23,6 @@ classFeature:majestic-will
 classFeature:sorcerer-spellcasting
 classFeature:sorcerous-potency
 feat:anoint-ally
-feat:arcane-evolution
 feat:basic-sorcerer-spellcasting
 feat:bleed-out
 feat:blood-ascendancy
@@ -39,7 +38,6 @@ feat:greater-physical-evolution
 feat:greater-spiritual-evolution
 feat:greater-vital-evolution
 feat:interweave-dispel
-feat:occult-evolution
 feat:primal-evolution
 feat:reflect-spell
 feat:signature-spell-expansion

@@ -4,14 +4,14 @@
 // not counted; Pathbuilder's export writes the ABP values, #680).
 import { computed } from 'vue'
 import { state } from '../store/index.js'
-import { abpAt } from '../gear/gearData.js'
+import { abpAt } from '../../engine/index.js'
 import { kindOf, fundName } from './runeRules.js'
 const props = defineProps({ it: { type: Object, required: true } })
 const k = computed(() => kindOf(props.it))
 const a = computed(() => abpAt(state.level))
 const gives = computed(() => (k.value === 'weapon'
-  ? [a.value.atk ? `+${a.value.atk} attack potency` : 'no attack potency yet (level 2)', a.value.dice > 1 ? `${a.value.dice} damage dice` : 'no devastating attacks yet (level 4)']
-  : [a.value.def ? `+${a.value.def} defense potency` : 'no defense potency yet (level 5)', a.value.save ? `+${a.value.save} save potency` : 'no save potency yet (level 8)']))
+  ? [a.value.attack ? `+${a.value.attack} attack potency` : 'no attack potency yet (level 2)', a.value.dice > 1 ? `${a.value.dice} damage dice` : 'no devastating attacks yet (level 4)']
+  : [a.value.defense ? `+${a.value.defense} defense potency` : 'no defense potency yet (level 5)', a.value.save ? `+${a.value.save} save potency` : 'no save potency yet (level 8)']))
 const aside = computed(() => [['pot', props.it.runes?.pot], ['str', props.it.runes?.str]].filter(([, v]) => v).map(([s, v]) => fundName(k.value, s, v)))
 </script>
 <template>
