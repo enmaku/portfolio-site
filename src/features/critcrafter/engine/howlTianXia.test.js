@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, value, give, having, HUMAN_FIGHTER } from './testing.js'
 
-const { heritage: _, ancestry: __, ...FIGHTER } = HUMAN_FIGHTER
+const FIGHTER = Object.fromEntries(Object.entries(HUMAN_FIGHTER).filter(([slot]) => !['ancestry', 'heritage'].includes(slot)))
 const BOOSTS = { 'boosts-1': { free: ['str', 'dex', 'con', 'wis'], class: ['str'], background: ['con'], backgroundFree: ['str'] } }
 const build = async (ancestry, heritage, level = 1) => {
   const session = await open()
