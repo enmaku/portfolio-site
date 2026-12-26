@@ -69,15 +69,16 @@ function toyParts(preset) {
 export function renameCharacter(name) { if (view.value) apply({ type: 'setDetails', name }) }
 
 // #663: the pets a sample character owns, as actions. None has a feat that grants them: they stand for an import's pets, whose
-// choices the engine keeps (an animal companion) or the toy does (the others). The imported character's arrive marked imported.
+// choices the engine keeps (a companion, a familiar) or the toy does (the others). The imported character's arrive marked imported.
 function petPreset(name) {
   if (name === 'new') return []
   const imp = name === 'import'
   const companion = { key: 'companion', kind: 'animalCompanion', name: 'Ashfang', ...(imp ? { imported: true } : {}), animalCompanion: { animal: { id: 'animal:wolf', name: 'Wolf' } } }
+  const ability = (id, name, option) => ({ ability: { id: `familiarAbility:${id}`, name }, ...(option ? { option } : {}) })
+  const familiar = { key: 'familiar', kind: 'familiar', name: 'Whiskers', ...(imp ? { imported: true } : {}), familiar: { form: 'Cat', abilities: [ability('darkvision', 'Darkvision'), ability('skilled', 'Skilled', imp ? null : 'society'), ability('cantrip-connection', 'Cantrip Connection')] } }
   const toy = {
-    familiar: { name: 'Whiskers', form: 'Cat', abilities: ['Darkvision', 'Skilled', 'Cantrip Connection'], skilled: imp ? null : 'Stealth', fastSpeed: null, resist: [], imported: imp },
     eidolon: { name: '', type: 'Dragon', preset: 'Brazen', boosts: { 5: imp ? ['Str', 'Dex', 'Con', 'Wis'] : null, 10: null, 15: null, 20: null }, evolutions: ['Glider Form'], imported: imp },
     ...(imp ? { follower: { name: 'Brannoc', type: null, unsupported: 'Captain Dedication (Battlecry!)', tier: 'Novice' } } : {}),
   }
-  return [companion, ...Object.entries(toy).map(([key, p]) => toRecord(key, p))].map((record) => ({ type: 'petRecord', key: record.key, record }))
+  return [companion, familiar, ...Object.entries(toy).map(([key, p]) => toRecord(key, p))].map((record) => ({ type: 'petRecord', key: record.key, record }))
 }

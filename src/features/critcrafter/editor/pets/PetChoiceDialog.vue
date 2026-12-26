@@ -21,15 +21,18 @@ watch(row, (r) => {
   if (!r) return
   const p = state.pets[r.pet]
   q.value = ''
-  if (r.kind === 'multi') staged.value = [...(r.key === 'abilities' ? p.abilities : p.resist)]
+  if (r.kind === 'multi') staged.value = [...(r.selected || [])]
   else if (r.kind === 'boosts') staged.value = [...(p.boosts[r.key.slice(7)] || [])]
   else staged.value = r.value ?? (r.kind === 'name' ? '' : null)
   focus.value = r.kind === 'single' ? staged.value : null
   initial = JSON.stringify(staged.value)
 }, { immediate: true })
 // Ineligible ones are hidden until "Show ineligible" (site standard); the current answer is always listed.
-const opts = computed(() => (row.value?.options || []).filter((o) => o.name.toLowerCase().includes((q.value || '').toLowerCase()) && (showBad.value || !o.why || o.name === row.value.value)))
-const ineligible = computed(() => (row.value?.options || []).some((o) => o.why))
+const isStaged = (n) => (Array.isArray(staged.value) ? staged.value.includes(n) : staged.value === n)
+// Why an option doesn't fit; `needs` are options that have to be ticked beside it.
+const whyNot = (o) => o.why || (o.needs && !o.needs.every(isStaged) ? o.needsWhy : '')
+const opts = computed(() => (row.value?.options || []).filter((o) => o.name.toLowerCase().includes((q.value || '').toLowerCase()) && (showBad.value || !whyNot(o) || isStaged(o.name))))
+const ineligible = computed(() => (row.value?.options || []).some(whyNot))
 const cur = computed(() => (row.value?.options || []).find((o) => o.name === focus.value))
 const groups = computed(() => [...new Set(opts.value.map((o) => o.group || ''))])
 function toggle(n) {
@@ -71,7 +74,7 @@ defineExpose({ filled, apply, clear, canClear: computed(() => !!row.value && !['
               <q-item v-for="o in opts.filter((x) => (x.group || '') === g)" :key="o.name" clickable v-ripple role="option" :aria-selected="row.kind === 'multi' ? staged.includes(o.name) : staged === o.name" :active="row.kind === 'single' ? staged === o.name : focus === o.name" active-class="bg-primary text-white"
                 @click="row.kind === 'multi' ? toggle(o.name) : (staged = o.name, focus = o.name)">
                 <q-item-section v-if="row.kind === 'multi'" side><q-checkbox :model-value="staged.includes(o.name)" dense tabindex="-1" aria-hidden="true" style="pointer-events:none" /></q-item-section>
-                <q-item-section>{{ o.name }}<q-item-label v-if="o.why" caption class="text-warning">{{ o.why }}</q-item-label></q-item-section>
+                <q-item-section>{{ o.name }}<q-item-label v-if="whyNot(o)" caption class="text-warning">{{ whyNot(o) }}</q-item-label></q-item-section>
               </q-item>
             </template>
           </q-list></q-scroll-area>
