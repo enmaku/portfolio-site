@@ -134,6 +134,13 @@ test('two skill choices in one feat are told apart, and the second can\'t repeat
   assert.equal(why(s, 'ancestry-1#skillTwo', 'Stealth'), 'Already trained')
 })
 
+test('a skill choice that repeats an earlier one says so, and the earlier one stays ok (#937)', async () => {
+  const s = choose(await open(), { ...HUMAN_FIGHTER, 'ancestry-1': 'Natural Skill' })
+  choose(s, { 'ancestry-1#skillOne': 'Stealth', 'ancestry-1#skillTwo': 'Stealth' })
+  assert.equal(status(s, 'ancestry-1#skillOne'), 'ok')
+  assert.deepEqual(s.view.slot('ancestry-1#skillTwo').problems.map((p) => [p.code, p.why]), [['taken-twice', 'each skill takes a different one']])
+})
+
 test('a feat that trains any skill takes a Lore too', async () => {
   const s = choose(await open(), { ...HUMAN_FIGHTER, 'granted:heritage': 'Skill Training' })
   const inside = 'granted:heritage#skill'

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, openSaved, writeSaved, documentSaved, setPick, clearSlot, optionsFor, choiceFor, engine } from '../store/index.js'
+import { state, openSaved, writeSaved, documentSaved, setPick, clearSlot, optionsFor, choiceFor, engine, statusOf, attentionName } from '../store/index.js'
 import { characterStore, STORES } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
 import { lib, nav, useStore, hold, shelve, current, save } from '../library/library.js'
@@ -388,4 +388,12 @@ test('a Pathbuilder export with Free Archetype and Ancestry Paragon slots turns 
 test('a Pathbuilder export without those slots does not say the import turned them on', () => {
   imported(fixture('anya'))
   assert.deepEqual(state.variantsFromImport, [])
+})
+
+test('a skill picked twice names each choice in Needs attention and says why it is flagged (#937)', () => {
+  imported(fixture('anya'))
+  const flagged = state.slots.filter((s) => ['unmet', 'unchecked', 'shaky'].includes(statusOf(s)))
+  const doubled = flagged.filter((s) => s.id.startsWith('ancestry-1#'))
+  assert.deepEqual(doubled.map((s) => attentionName(s, flagged)), ['Natural Skill: skill one', 'Natural Skill: skill two'])
+  assert.deepEqual(doubled.map((s) => s.problems.map((p) => p.why).join('; ')), ['already trained', 'each skill takes a different one'])
 })

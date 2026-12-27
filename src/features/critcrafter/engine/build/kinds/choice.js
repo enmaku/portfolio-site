@@ -28,7 +28,12 @@ export default {
     const twice = slot.distinct && build.inPlay(slot.level).some((e) => e !== slot.inst && e.entry === slot.inst.entry && e.level <= slot.inst.level && e.selected[slot.flag] === used)
     if (twice) return [{ code: 'taken-twice', ok: false, text: o.label, why: `each ${slot.from} takes a different one` }]
     if (o.why) return [{ code: 'not-open', ok: false, text: o.label, why: o.why }]
-    return o.predicate && test(o.predicate, optionsAt(build, slot)) === false ? [{ code: 'not-open', ok: false, text: o.label, why: 'not open to this character' }] : []
+    const have = optionsAt(build, slot)
+    if (!o.predicate || test(o.predicate, have) !== false) return []
+    // A skill choice repeated by a later one of the same entry: the repeat is why it can't be taken.
+    if (slot.ranks && earlierAnswer(build, slot, used)) return [{ code: 'taken-twice', ok: false, text: o.label, why: 'each skill takes a different one' }]
+    const why = slot.ranks ? lack(o, String(idOf(o)), build.atWithout(slot.level, slot.inst, slot.flag).skills[String(idOf(o))] || 0, have).toLowerCase() : 'not open to this character'
+    return [{ code: 'not-open', ok: false, text: o.label, why }]
   },
   choice({ build, slot }) {
     const have = optionsAt(build, slot)
@@ -45,6 +50,17 @@ export default {
       options: shown.filter((o) => o === (shown.find((x) => x.name === o.name && !x.why) || shown.find((x) => x.name === o.name))),
     }
   },
+}
+/** Whether an earlier skill choice inside the same entry already takes this answer. */
+function earlierAnswer(build, slot, used) {
+  if (used === undefined) return false
+  const home = slot.id.slice(0, slot.id.indexOf('#'))
+  const at = build.slots.indexOf(slot)
+  return Object.entries(slot.inst.selected).some(([flag, answer]) => {
+    if (flag === slot.flag || answer !== used) return false
+    const other = build.bySlot.get(`${home}#${flag}`)
+    return !!other?.ranks && build.slots.indexOf(other) < at
+  })
 }
 /** Why a skill of this rank isn't an option: it has to be better first, or it is already past it. */
 function lack({ predicate }, id, rank, have) {
