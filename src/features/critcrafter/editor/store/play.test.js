@@ -2,7 +2,7 @@ import test, { before, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, openPreset, writeSaved, openSaved, curHp, maxHp, tempHp, undo, redo, changes, apply, setPick, slotById } from './index.js'
+import { state, openPreset, writeSaved, openSaved, curHp, maxHp, tempHp, undo, redo, changes, apply, setPick, slotById, shieldHp, changeShieldHp } from './index.js'
 import { applyHp, restAll, setCond, removeCond, takeOffer, hpOf } from '../conditions/condActions.js'
 import { highlight } from '../conditions/condPick.js'
 import { sp, castSlot, byKey } from '../spells/spells.js'
@@ -98,4 +98,26 @@ test('a saved character reopens with its table state', () => {
   openPreset('new', '')
   openSaved(JSON.parse(JSON.stringify(stored)))
   assert.equal(curHp(), hp)
+})
+
+test('a shield takes damage and repair to its maximum, breaks at BT, and both are kept when saved (#1053)', () => {
+  apply({ type: 'addItem', uid: 'steel', item: 'equipment:steel-shield' })
+  const steel = () => shieldHp('steel')
+  assert.deepEqual(steel(), { hp: 20, max: 20, bt: 10, hardness: 5, broken: false })
+  const { edit } = changes
+  changeShieldHp('steel', 'damage', 9)
+  assert.deepEqual([steel().hp, steel().broken], [11, false])
+  changeShieldHp('steel', 'damage', 1)
+  assert.deepEqual([steel().hp, steel().broken], [10, true])
+  assert.equal(changes.edit, edit, 'play is no edit')
+
+  const stored = writeSaved({ id: '33333333-3333-4333-8333-333333333333', now: '2027-01-01T00:00:00Z' })
+  openPreset('new', '')
+  openSaved(JSON.parse(JSON.stringify(stored)))
+  assert.deepEqual([steel().hp, steel().broken], [10, true])
+
+  changeShieldHp('steel', 'repair', 99)
+  assert.deepEqual([steel().hp, steel().broken], [20, false])
+  undo()
+  assert.equal(steel().hp, 10)
 })

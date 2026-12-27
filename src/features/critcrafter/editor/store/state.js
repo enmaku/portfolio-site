@@ -21,7 +21,7 @@ export const state = reactive({
   conds: { self: [], companion: [], eidolon: [], familiar: [] },
   curseboundMax: 0, // 0: no oracular curse
   // What is open on screen: a slot's picker, a pet's choice, a stat's breakdown, a stat's modifier dialog, and so on.
-  picking: null, petChoice: null, inspect: null, reading: null, editing: null, hpDialog: false, hpWho: 'self', hpVia: null, condPicker: null, condHover: null, settingsOpen: false,
+  picking: null, petChoice: null, inspect: null, reading: null, editing: null, hpDialog: false, hpWho: 'self', hpVia: null, hpShield: null, condPicker: null, condHover: null, settingsOpen: false,
   offer: null, // the 0 HP offer
   refTabReq: null, // a reference tab to switch to
   notice: '', // a toast to show

@@ -26,3 +26,17 @@ test('the browser can’t reach production Firebase', async () => {
     await browser.close()
   }
 })
+
+// #1060: with the font refused, each icon is its name in words, and "settings" covered the arrow beside it.
+test('the app serves its icon font', async () => {
+  const { APP } = await servers()
+  const browser = await launchBrowser()
+  try {
+    const page = await browser.newPage()
+    await page.goto(`${APP}/projects/critcrafter/edit`)
+    await page.locator('.material-icons').first().waitFor()
+    assert.equal(await page.evaluate(() => document.fonts.load('24px "Material Icons"').then((faces) => faces.length, () => 0)), 1)
+  } finally {
+    await browser.close()
+  }
+})

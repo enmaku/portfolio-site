@@ -1,6 +1,7 @@
 // Play: hit points and rests. The engine keeps them as table state (../../engine/table.js); the rules are its own.
 import { sp, spellsRest } from '../spells/spells.js'
 import { view, apply, play } from './session.js'
+import { state } from './state.js'
 import { engine } from './engine.js'
 
 export const maxHp = () => engine.value.byKey.hp?.value || 0
@@ -10,6 +11,15 @@ export const curHp = () => playHp().current
 export const tempHp = () => playHp().temp
 /** `mode` 'damage', 'heal' or 'temp': see the engine's hp action. */
 export const changeHp = (mode, amount, { who, max = maxHp(), label, via, kinds } = {}) => apply({ type: 'hp', mode, amount, who, max, label, via, kinds })
+
+/** { hp, max, bt, hardness, broken } of a carried shield: broken at or below its Broken Threshold. */
+export function shieldHp(uid) {
+  const { maxHp: max, bt, hardness } = view.value.shield(uid)
+  const hp = Math.max(0, max - (state.gear.find((g) => g.uid === uid)?.shieldDamage || 0))
+  return { hp, max, bt, hardness, broken: hp <= bt }
+}
+/** `mode` 'damage' or 'repair', by the exact HP change: see the engine's shieldHp action. */
+export const changeShieldHp = (uid, mode, amount) => apply({ type: 'shieldHp', uid, mode, amount, max: view.value.shield(uid).maxHp })
 
 export const RESTS = [
   { kind: 'refocus', label: 'Refocus', icon: 'self_improvement' },
