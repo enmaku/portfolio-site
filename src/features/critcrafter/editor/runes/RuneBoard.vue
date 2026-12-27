@@ -33,7 +33,7 @@ import { vRoving } from '../a11y/roving.js'
     <AbpBand v-if="state.abp && k !== 'shield'" :it="it" />
     <div v-else class="row q-col-gutter-sm">
       <div v-for="[slot, label] in FUND[k]" :key="slot" class="col-6">
-        <RuneTile v-if="it.runes[slot]" :title="runeName(k, slot, it.runes[slot])" :sub="fundSub(slot)" color="blue-grey" :menu="hasMenu(slot)" :still="!hasMenu(slot)" :aria-label="hasMenu(slot) ? runeName(k, slot, it.runes[slot]) + ': rune menu' : undefined">
+        <RuneTile v-if="it.runes[slot]" :title="runeName(k, slot, it.runes[slot])" :sub="fundSub(slot)" color="blue-grey" :menu="hasMenu(slot)" :still="!hasMenu(slot)" :aria-label="hasMenu(slot) ? runeName(k, slot, it.runes[slot]) + ': ' + fundSub(slot) + '. Rune menu' : undefined">
           <q-menu v-if="hasMenu(slot)" anchor="bottom left" self="top left"><q-list v-roving role="none" dense style="min-width:220px">
             <q-item v-if="acts(slot).upgrade" v-close-popup role="menuitem" clickable @click="pick(slot)"><q-item-section avatar><q-icon name="upgrade" /></q-item-section><q-item-section>Upgrade…</q-item-section></q-item>
             <q-item v-if="acts(slot).move" v-close-popup role="menuitem" clickable @click="move(slot)"><q-item-section avatar><q-icon name="swap_horiz" /></q-item-section><q-item-section>Move to another item or a runestone…</q-item-section></q-item>

@@ -68,7 +68,7 @@ function accept() {
         <q-item v-for="r in list" :key="r.value" :clickable="!r.current" :role="r.current ? 'note' : 'button'" :aria-pressed="r.current ? undefined : staged === r.value" :active="staged === r.value" active-class="bg-primary text-white" @click="!r.current && (staged = r.value, energy = null)" @dblclick="!r.current && (staged = r.value, !r.energy && accept())">
           <q-item-section><q-item-label><span :style="r.struck.name ? 'text-decoration:line-through' : ''">{{ r.name }}</span><RuneTags :r="r" /></q-item-label><q-item-label caption :class="staged === r.value ? 'text-white' : r.why ? 'text-warning' : 'text-grey-6'">{{ r.why || r.fx || '' }}</q-item-label></q-item-section>
           <q-item-section side :class="staged === r.value ? 'text-white' : ''"><div class="text-right"><span :style="free || r.struck.cost ? 'text-decoration:line-through' : ''">{{ money(r.cost) }}</span><div v-if="r.cost !== r.price" class="text-caption">upgrade, price {{ money(r.price) }}</div></div></q-item-section>
-          <q-item-section side><q-badge color="blue-grey-8" :label="r.lvl" :style="r.struck.level ? 'text-decoration:line-through' : ''" /></q-item-section>
+          <q-item-section side><q-badge aria-hidden="true" color="blue-grey-8" :label="r.lvl" :style="r.struck.level ? 'text-decoration:line-through' : ''" /><span class="ep-sr">Level {{ r.lvl }}</span></q-item-section>
         </q-item>
         <q-item v-if="!list.length && !stones.length" role="status"><q-item-section class="text-grey-6">
           {{ unaffordable ? `Nothing you can afford: you have ${money(coinsCp())}.` : 'Nothing eligible.' }}

@@ -1,17 +1,19 @@
 // #666 tweak: one colour per condition, themed where there is an obvious theme (sickened bilious yellow-green, not a
 // healthy green that reads as a buff; frightened violet,
 // fire orange-red ...). Persistent damage takes its damage type's colour. Placeholder palette, not a design system.
+// #1017: a colour that glows behind a number (condFx's glow) is also that number's background, so the four glow colours
+// that the sheet turns numbers with (dazzled, fascinated, frightened, sickened) are a step lighter than the rest.
 export const COND_COLOR = {
   // reds and pinks, spread by lightness and hue
   cursebound: '#b39ddb', dying: '#ff5252', wounded: '#ffa726', drained: '#f06292', stupefied: '#ea80fc', confused: '#f8bbd0', fleeing: '#ffcc80',
   // oranges and yellows
-  'off-guard': '#f4511e', clumsy: '#ffd54f', dazzled: '#fff59d', sickened: '#c6d03a',
+  'off-guard': '#f4511e', clumsy: '#ffd54f', dazzled: '#fff59d', sickened: '#ccd650',
   // browns and stones
   enfeebled: '#d4a373', prone: '#a1887f', encumbered: '#d7ccc8',
   // greens and teals
-  quickened: '#81c784', grabbed: '#4db6ac', restrained: '#80cbc4', fascinated: '#26c6da', immobilized: '#b2ebf2',
+  quickened: '#81c784', grabbed: '#4db6ac', restrained: '#80cbc4', fascinated: '#7fdfeb', immobilized: '#b2ebf2',
   // blues and violets
-  slowed: '#42a5f5', stunned: '#5c7cfa', blinded: '#8c9eff', paralyzed: '#a58ee0', frightened: '#b388ff', doomed: '#9fa8da', controlled: '#ce93d8',
+  slowed: '#42a5f5', stunned: '#5c7cfa', blinded: '#8c9eff', paralyzed: '#a58ee0', frightened: '#dcc8ff', doomed: '#9fa8da', controlled: '#ce93d8',
   // greys
   fatigued: '#a79bc2', deafened: '#90a4ae', unconscious: '#b0bec5', petrified: '#bdbdbd', concealed: '#78909c', hidden: '#9e9e9e',
   invisible: '#e1f5fe', undetected: '#cfd8dc', unnoticed: '#cfd8dc', observed: '#e0e0e0',

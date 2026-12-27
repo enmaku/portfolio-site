@@ -104,8 +104,8 @@
 .cc-editor :is(.text-grey-5, .text-grey-6, .text-grey-7) { color: var(--ep-grey) !important; }
 /* Quasar's caption grey is 3.3:1 on the editor's surface (#808). */
 .cc-editor .q-item__label--caption { color: var(--ep-grey); }
-/* On the slate header bars. */
-.cc-editor .q-header .text-negative { color: #ffb4ab !important; }
+/* On the dark bars: the header's slate and the Library selection bar's grey-9 (#1019: --ep-red is 3.62:1 on that bar). */
+.cc-editor :is(.q-header, .lp-selbar) .text-negative { color: #ffb4ab !important; }
 .cc-editor .q-header .text-grey-5 { color: #e0e0e0 !important; }
 .cc-editor .cc-prep-dd { min-height: 24px; }
 

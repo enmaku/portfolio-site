@@ -1,7 +1,7 @@
 <script setup>
 // #695: the Library tab, a full-page character list (Pathbuilder's Load Character, grown into a page). Folders on the left,
 // one table of browser and cloud characters, New / Import on top.
-import { computed } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { lib, visible, listed, locked, folders, sameFolder, entryOf, saveAsCopy, openChar, newChar, importChar, importFromDisk, setSearch, rel, classLine, whereLabel, whereIcon } from './library.js'
 import { LICENCES_PATH } from '../../licences/notices.js' // #804
 import RowActions from './RowActions.vue'
@@ -25,6 +25,10 @@ const duplicatePicked = () => { const ids = picked.value; lib.picked = []; saveA
 const SORTS = [{ label: 'Last edited', value: 'edited' }, { label: 'Name', value: 'name' }, { label: 'Level', value: 'level' }, { label: 'Class', value: 'cls' }]
 import HitButton from '../a11y/HitButton.vue'
 import { vRoving } from '../a11y/roving.js'
+import { tidySelectListbox } from '../a11y/selectListbox.js'
+const sortSel = ref(null)
+// #1018: Quasar names its menu the listbox, with a focusable wrapper before the options; the menu is in the DOM one tick after it opens.
+const tidySort = () => nextTick(() => tidySelectListbox(sortSel.value?.$el))
 </script>
 <template>
   <q-layout container view="hHh LpR fFf" class="absolute-full">
@@ -78,10 +82,10 @@ import { vRoving } from '../a11y/roving.js'
               <q-menu role="dialog" aria-label="Import from Pathbuilder" v-model="imp.start" no-parent-event anchor="bottom left" self="top left" :offset="[0, 6]"><div class="q-pa-md" style="width:440px"><ImpStart /></div></q-menu></q-btn>
             <q-space />
             <q-input :model-value="lib.view.search" @update:model-value="setSearch" dense outlined clearable placeholder="Search" aria-label="Search characters" style="width:240px"><template #prepend><q-icon name="search" /></template></q-input>
-            <q-select v-model="lib.view.sort" dense outlined emit-value map-options :options="SORTS" style="width:160px" label="Sort" />
+            <q-select ref="sortSel" v-model="lib.view.sort" dense outlined emit-value map-options :options="SORTS" style="width:160px" label="Sort" @popup-show="tidySort" />
           </div>
           </div>
-          <div v-if="picked.length" class="col-auto q-px-lg q-pb-md" style="max-width:1200px"><div class="row items-center no-wrap rounded-borders q-px-md q-py-sm bg-grey-9">
+          <div v-if="picked.length" class="col-auto q-px-lg q-pb-md" style="max-width:1200px"><div class="row items-center no-wrap rounded-borders q-px-md q-py-sm bg-grey-9 lp-selbar">
             <div>{{ picked.length }} selected</div><q-space />
             <q-btn flat no-caps icon="drive_file_move" label="Move to folder" @click="lib.dlg = { kind: 'folder', ids: picked }" />
             <q-btn v-if="pickedOutside('cloud').length" flat no-caps icon="cloud_upload" label="Move to cloud" @click="movePicked('cloud')" />

@@ -25,7 +25,7 @@ const showRo = (e) => { if (e.target.matches(':focus-visible')) roTip.value?.sho
   <q-header elevated>
     <q-toolbar>
       <q-btn flat dense round icon="checklist" :aria-label="!ro && open ? `Plan, ${open} need attention` : 'Plan'" @click="$emit('plan')">
-        <q-badge v-if="!ro && open" color="warning" text-color="black" floating>{{ open }}</q-badge>
+        <q-badge v-if="!ro && open" aria-hidden="true" color="warning" text-color="black" floating>{{ open }}</q-badge>
         <q-tooltip>Plan</q-tooltip>
       </q-btn>
       <q-toolbar-title class="text-subtitle1">{{ charName() }} <span class="text-grey-5">· {{ engine.className || 'Level' }} {{ state.level }}</span><ChipBtn v-if="ro" dense outline icon="visibility" color="grey-5" class="q-ml-sm" :aria-label="`Read-only: ${roText}`" @click="roTip?.show()" @focus="showRo" @blur="roTip?.hide()">Read-only<q-tooltip ref="roTip">{{ roText }}</q-tooltip></ChipBtn></q-toolbar-title>

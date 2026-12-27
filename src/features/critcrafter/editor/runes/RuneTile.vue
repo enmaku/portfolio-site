@@ -8,7 +8,8 @@ defineProps({ menu: Boolean, still: Boolean, title: { type: String, default: '' 
 <template>
   <component :is="still ? 'div' : 'button'" :type="still ? undefined : 'button'" class="rn-tile" :class="[still ? '' : 'ep-plain rn-tile--press', empty ? 'rn-tile--empty' : 'rn-tile--' + color, struck ? 'rn-tile--struck' : '']" :aria-haspopup="menu ? 'menu' : undefined" @keydown.enter="menu && $event.preventDefault()">
     <div class="row items-center no-wrap"><q-icon v-if="icon" :name="icon" size="16px" class="q-mr-xs" /><span class="text-weight-medium ellipsis" :class="{ 'ep-struck': struck }">{{ title }}</span></div>
-    <div v-if="sub" class="text-caption text-grey-5 ellipsis">{{ sub }}</div>
+    <!-- A space of its own: the visible text joins its text nodes with nothing, so blocks would read "hardnesshardness". -->
+    {{ ' ' }}<div v-if="sub" class="text-caption text-grey-5 ellipsis">{{ sub }}</div>
     <div v-if="note" class="text-caption text-amber-4">{{ note }}</div>
     <slot />
   </component>
