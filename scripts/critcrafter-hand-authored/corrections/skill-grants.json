@@ -1545,26 +1545,51 @@
   "license": "ORC",
   "remaster": true,
   "title": "Pathfinder Player Core 2",
-  "source": "Pathfinder Player Core 2, Consult the Spirits: \"Choose Nature, Occultism, or Religion when you select this feat.\"",
-  "reason": "The feat asks for a choice the pack does not offer.",
+  "source": "Pathfinder Player Core 2, Consult the Spirits: \"Choose Nature, Occultism, or Religion when you select this feat.\" Special: \"You can select this feat multiple times, each time picking a different skill in which you have the master proficiency rank.\"",
+  "reason": "The feat asks for a choice the pack does not offer: Nature, Occultism or Religion, each a different one in which the character is master.",
   "changes": [
    {
     "path": "/system/rules/-",
     "to": {
      "key": "ChoiceSet",
      "flag": "skill",
+     "distinct": true,
      "choices": [
       {
        "value": "nature",
-       "label": "Nature"
+       "label": "Nature",
+       "predicate": [
+        {
+         "gte": [
+          "skill:{choice|value}:rank",
+          3
+         ]
+        }
+       ]
       },
       {
        "value": "occultism",
-       "label": "Occultism"
+       "label": "Occultism",
+       "predicate": [
+        {
+         "gte": [
+          "skill:{choice|value}:rank",
+          3
+         ]
+        }
+       ]
       },
       {
        "value": "religion",
-       "label": "Religion"
+       "label": "Religion",
+       "predicate": [
+        {
+         "gte": [
+          "skill:{choice|value}:rank",
+          3
+         ]
+        }
+       ]
       }
      ]
     }
