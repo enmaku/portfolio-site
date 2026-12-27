@@ -28,6 +28,8 @@ or the deploy workflow.
 - Any `*.test.mjs` here is picked up. Get the addresses with `await servers()` and the browser with `launchBrowser()`,
   both from `harness.mjs`, so the test fails clearly without its servers and can't reach production.
 - A new emulator goes in `run.mjs` (port and `--only`), with the app's variable for it in `appEnv`.
+- A screen's accessibility is `await audit(page, 'the sheet')` from `axe.mjs`: axe-core's WCAG 2.2 A and AA rules on the
+  screen at rest. It waits for Quasar transitions to end first, since a dialog still scaling up fails the target size.
 
 ## Auth emulator notes
 

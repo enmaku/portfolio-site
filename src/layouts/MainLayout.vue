@@ -204,6 +204,12 @@ const projectSections = [
         navigateInTab: true,
       },
       {
+        to: '/projects/critcrafter/edit',
+        label: 'CritCrafter',
+        icon: CRITCRAFTER_ICON_NAME,
+        navigateInTab: true,
+      },
+      {
         // Separate site on its own domain (repo: github.com/enmaku/wayfinder-code-aquarium)
         href: 'https://codeaquarium.com/',
         label: 'Wayfinder Code Aquarium',

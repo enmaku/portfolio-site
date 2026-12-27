@@ -13,16 +13,16 @@ const otherWorn = computed(() => carriedGear().filter(isWearable))
 </script>
 <template>
   <div class="cc-label">Armor</div>
-  <div v-for="g in carriedGear().filter((x) => x.kind === 'armor')" :key="g.uid" :data-gear-uid="g.uid" class="cc-card ep-hitcard q-mb-sm row no-wrap items-center cursor-pointer" :class="flash(g.uid)" :style="g.on ? '' : 'opacity:.6'" @click="gs.detail = g.uid"><div class="col"><HitButton><b>{{ fullName(g) }}</b></HitButton><div class="text-caption text-grey-5">{{ g.sub || (g.ac ? 'Item +' + g.ac : 'No armor · Dex ' + fmt(e.mods.Dex)) }}</div><RuneChips :it="g" /></div>
+  <div v-for="g in carriedGear().filter((x) => x.kind === 'armor')" :key="g.uid" :data-gear-uid="g.uid" class="cc-card ep-hitcard q-mb-sm row no-wrap items-center cursor-pointer" :class="[flash(g.uid), g.on ? '' : 'ep-off']" @click="gs.detail = g.uid"><div class="col"><HitButton><b>{{ fullName(g) }}</b></HitButton><div class="text-caption text-grey-5">{{ g.sub || (g.ac ? 'Item +' + g.ac : 'No armor · Dex ' + fmt(e.mods.Dex)) }}</div><RuneChips :it="g" /></div>
     <EquipToggle :on="!!g.on" :icon="EQUIP_ICON.armor" :label="`${fullName(g)}: worn`" :tip="g.on ? 'Worn' : 'Tap to wear'" @toggle="toggleEquip(g)" /></div>
   <div class="cc-label q-mt-md">Shields · Hands {{ handsInUse() }}/{{ MAX_HANDS }}</div>
-  <div v-for="g in carriedGear().filter((x) => x.kind === 'shield')" :key="g.uid" :data-gear-uid="g.uid" class="cc-card ep-hitcard q-mb-sm cursor-pointer" :class="flash(g.uid)" :style="g.on ? '' : 'opacity:.6'" @click="gs.detail = g.uid">
+  <div v-for="g in carriedGear().filter((x) => x.kind === 'shield')" :key="g.uid" :data-gear-uid="g.uid" class="cc-card ep-hitcard q-mb-sm cursor-pointer" :class="[flash(g.uid), g.on ? '' : 'ep-off']" @click="gs.detail = g.uid">
     <div class="row no-wrap items-center"><div class="col"><HitButton><b>{{ fullName(g) }}</b></HitButton><div class="text-caption text-grey-5">{{ g.raised ? 'Raised, +' + g.ac + ' AC' : g.on ? 'Lowered' : 'Not equipped' }} · Hardness {{ shieldStats(g).hardness }} · HP {{ Math.max(0, shieldStats(g).maxHp - (g.shieldDamage || 0)) }}/{{ shieldStats(g).maxHp }} · BT {{ shieldStats(g).bt }}</div></div>
       <span role="img" aria-label="1 hand" class="cc-hands row no-wrap items-center" :class="{ 'cc-hands--dim': g.buckler && !g.raised }"><q-icon name="pan_tool" size="20px" /></span>
       <EquipToggle :on="!!g.raised" :locked="!g.on" :icon="RAISE_ICON" :label="`${fullName(g)}: raised`" :tip="g.raised ? 'Raised: tap to lower' : 'Tap to raise'" @toggle="toggleRaise(g)" />
       <EquipToggle :on="!!g.on" :icon="EQUIP_ICON.shield" :label="`${fullName(g)}: equipped`" :tip="g.on ? 'Equipped: tap to remove' : 'Tap to equip'" @toggle="toggleEquip(g)" /></div></div>
   <q-expansion-item v-if="otherWorn.length" v-model="gs.otherOpen.Defense" dense dark class="cc-card q-mt-md q-mb-sm" header-class="q-px-sm" :label="`Other worn items · ${otherWorn.length}`">
-    <q-list v-roving dense separator><q-item v-for="g in otherWorn" :key="g.uid" :data-gear-uid="g.uid" clickable tabindex="-1" class="q-px-sm ep-hitcard" :class="flash(g.uid)" :style="g.worn ? '' : 'opacity:.6'" @click="gs.detail = g.uid">
+    <q-list v-roving dense separator><q-item v-for="g in otherWorn" :key="g.uid" :data-gear-uid="g.uid" clickable tabindex="-1" class="q-px-sm ep-hitcard" :class="[flash(g.uid), g.worn ? '' : 'ep-off']" @click="gs.detail = g.uid">
       <q-item-section><q-item-label><HitButton>{{ fullName(g) }}</HitButton></q-item-label><q-item-label caption>{{ g.worn ? 'Worn' : 'Not worn' }}{{ g.invested ? ' · invested' : '' }}{{ cat(g).usage ? ' · ' + cat(g).usage : '' }}</q-item-label></q-item-section>
       <q-item-section side><EquipToggle :on="!!g.worn" :icon="cat(g).container ? 'backpack' : 'checkroom'" size="26px" :label="`${fullName(g)}: worn`" :tip="g.worn ? 'Worn: tap to take off' : 'Tap to wear'" @toggle="toggleWorn(g)" /></q-item-section>
     </q-item></q-list>
