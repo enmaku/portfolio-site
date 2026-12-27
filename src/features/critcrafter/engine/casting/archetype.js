@@ -35,8 +35,8 @@ export function archetypeCasters(build, level) {
     }
     if (archetype.traditionFrom === 'eidolon') caster.tradition = eidolonTradition(build, level)
     if (archetype.traditionFrom === 'patron') caster.tradition = patronTradition(build, level)
-    // The dedication's own choice of tradition (Eldritch Archer: "a tradition of your choice").
-    if (archetype.traditionFrom === 'choice') caster.tradition = given.selected?.[archetype.traditionFlag || 'tradition'] ?? null
+    // The dedication's own ChoiceSet of traditions (Eldritch Archer: "a tradition of your choice").
+    if (archetype.traditionFrom === 'choice') caster.tradition = given.selected?.tradition ?? null
     // A lesson teaches the familiar here too; the dedication's own patron teaches nothing.
     const taughtTable = archetype.taughtBy && build.book.get(archetype.taughtBy)
     if (taughtTable?.taught) {
