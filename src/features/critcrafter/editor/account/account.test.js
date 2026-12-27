@@ -55,7 +55,7 @@ mock.module('../../../account-owner/firebase/deleteAccount.js', { namedExports: 
 mock.module('../storage/cloudStore.js', { namedExports: { CAP: 100, cloudStore: () => ({ list: async () => [] }) } })
 
 const { acct, startAccount, signInGoogle, signInEmail, signUp, sendReset, sendLink, verified, signOut, askSignOut, askSignIn, closeSurface, startSaveRetry, confirmIdentity, deleteAccount } = await import('./account.js')
-const { lib, nav, addEntry } = await import('../library/library.js')
+const { lib, nav, addEntry, openChar } = await import('../library/library.js')
 
 let stop = () => {}
 let notes = []
@@ -115,6 +115,22 @@ test('cancelling drops the action, even if the sign-in still completes', async (
   assert.equal(acct.then, null)
   askSignIn()
   assert.equal(runs(), 0)
+})
+
+test('signing in with another account says the character asked for isn\'t in it (F-account-01, #979)', async (t) => {
+  t.after(() => Object.assign(lib, { chars: [], openTabs: [] }))
+  users.set('ann@example.com', { u: person('ann@example.com', 'password', true), password: 'right one' })
+  assert.equal(await signInEmail('ann@example.com', 'right one'), '')
+  const row = addEntry({ name: 'Ash', where: 'cloud' })
+  await signOut()
+  notes = []
+  openChar(row.id)
+  assert.equal(acct.open, true)
+  assert.equal(acct.why, 'Sign in to open “Ash”.')
+  assert.equal(await signInGoogle(), '')
+  assert.equal(acct.user.email, 'robin@example.com')
+  assert.deepEqual(lib.chars, [])
+  assert.deepEqual(notes, ['Signed in as robin@example.com', '“Ash” isn\'t in the account you signed in with.'])
 })
 
 test('closing the Google window is not an error', async () => {

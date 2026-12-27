@@ -328,9 +328,14 @@ export function guard(then) {
 export function openChar(id) {
   const c = lib.chars.find((x) => x.id === id)
   // #697: a cloud character needs sign-in and a connection, unless its tab is already open.
-  if (c && c.where === 'cloud' && !lib.openTabs.includes(id) && !nav.cloudGate(() => openChar(id), `Sign in to open “${c.name}”.`)) return
+  if (c && c.where === 'cloud' && !lib.openTabs.includes(id) && !nav.cloudGate(() => openAfterSignIn(id, c.name), `Sign in to open “${c.name}”.`)) return
   lib.closing = null
   afterSave(() => nav.open(id))
+}
+/** #979: signing in with another account drops its rows, so the one asked for is gone: say so instead of opening nothing. */
+function openAfterSignIn(id, name) {
+  if (!lib.chars.some((x) => x.id === id)) { nav.notify(`“${name}” isn't in the account you signed in with.`, 'info'); return }
+  openChar(id)
 }
 // Library is a tab too.
 export function goHome() { afterSave(() => nav.home()) }
