@@ -51,3 +51,20 @@ test('the switches describe themselves with that caption, so a screen reader hea
   assert.match(helper, /locked\(r\)/)
   assert.match(helper, /'noBulk'/)
 })
+
+test('a Viewer link with no variant rule on says so, not a sentence above an empty list (#996)', () => {
+  // The heading and "The rules this character uses." used to be followed by nothing at all.
+  const line = nodes.find((n) => /^No variant rules\.$/.test(text(n).trim()))
+  assert.ok(line, 'the section has a line for no rules')
+  assert.ok(!inside(line, 'q-tooltip'), 'it is visible text, not a tooltip')
+  assert.match(when(line), /\bro\b/, 'a Viewer link is the case that shows it')
+  assert.match(when(line), /!visible\.length/, 'it shows when the list would have no row')
+  // The sentence describing the rules is the other branch, so a reader never sees the two together.
+  const described = body.split('\n').find((l) => l.includes("'The rules this character uses.'"))
+  assert.ok(described, 'the describing sentence is still there')
+  assert.match(described, /v-else/, 'it is the else branch of the no-rules line')
+  // And the list itself renders nothing when there is nothing to list.
+  const list = nodes.filter((n) => n.tag === 'q-list')
+  assert.equal(list.length, 1, 'one list of rules')
+  assert.match(when(list[0]), /visible\.length/)
+})

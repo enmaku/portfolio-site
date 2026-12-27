@@ -3,6 +3,7 @@
 // character (Pathbuilder exports each as a flag on the build), so turning one on is an undo step like any other edit.
 // Editor options below them are preferences
 // for the user, not per character and not undo steps.
+import { computed } from 'vue'
 import { state } from '../store/index.js'
 import NoPbPill from './NoPbPill.vue'
 import OptionsList from '../account/OptionsList.vue'
@@ -19,6 +20,9 @@ const locked = (r) => r.key === 'weightlessCoins' && !!state.variants.noBulk
 const describedBy = (r) => (locked(r) || (r.key === 'noBulk' && on(r)) ? 'settings-bulk-lock' : undefined)
 const fromImport = (k) => (state.variantsFromImport || []).includes(k)
 import { ro } from '../viewerLink/view.js' // #709
+// #996: a Viewer link lists only the rules that are on. With none on it says so, rather than leaving the sentence above
+// an empty list.
+const visible = computed(() => (ro.value ? RULES.filter(on) : RULES))
 </script>
 <template>
   <q-dialog aria-label="Settings" v-model="state.settingsOpen" position="right" full-height>
@@ -31,9 +35,10 @@ import { ro } from '../viewerLink/view.js' // #709
       <q-scroll-area class="col">
         <q-card-section>
           <div class="cc-label">Variant rules</div>
-          <div class="text-caption text-grey-5 q-mb-sm">{{ ro ? 'The rules this character uses.' : 'For this character. Saved with it and in its Pathbuilder export.' }}</div>
-          <q-list dark separator>
-            <q-item v-for="r in RULES.filter((x) => !ro || on(x))" :key="r.key" :tag="ro ? 'div' : 'label'" tabindex="-1">
+          <div v-if="ro && !visible.length" class="text-caption text-grey-6 q-mb-sm">No variant rules.</div>
+          <div v-else class="text-caption text-grey-5 q-mb-sm">{{ ro ? 'The rules this character uses.' : 'For this character. Saved with it and in its Pathbuilder export.' }}</div>
+          <q-list v-if="visible.length" dark separator>
+            <q-item v-for="r in visible" :key="r.key" :tag="ro ? 'div' : 'label'" tabindex="-1">
               <q-item-section>
                 <q-item-label class="row items-center no-wrap"><span v-if="VR[r.key]" class="q-mr-sm" :style="{ width: '14px', height: '14px', borderRadius: '3px', background: VR[r.key].color + '80', display: 'inline-block' }" />{{ r.name }}<NoPbPill v-if="r.flag === null" /></q-item-label>
                 <q-item-label caption class="text-grey-5">{{ r.text }}</q-item-label>
