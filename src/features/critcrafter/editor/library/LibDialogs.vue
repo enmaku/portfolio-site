@@ -16,6 +16,7 @@ watch(kind, (k) => { if (k === 'firstSave') name.value = charName() === 'Unnamed
 const folderErr = computed(() => (folderTaken(newFolder.value.trim(), lib.dlg?.old) ? 'There is already a folder with this name' : ''))
 const folderCount = computed(() => lib.chars.filter((c) => sameFolder(c.folder, lib.dlg?.name || '')).length)
 function submitFolder() { if (!newFolder.value.trim() || folderErr.value) return; if (lib.dlg.old) renameFolder(lib.dlg.old, newFolder.value); else createFolder(newFolder.value) }
+const moveToNewFolder = () => { const name = newFolder.value.trim(); if (name) setFolder(ids(), name) }
 async function leave(saveFirst) {
   const then = lib.dlg.then
   if (saveFirst && isDraft(lib.openId)) { lib.dlg = { kind: 'firstSave' }; return }
@@ -100,8 +101,8 @@ import { vRoving } from '../a11y/roving.js'
         <q-item v-for="f in folders" :key="f" clickable role="button" :aria-pressed="inFolder(f)" :active="inFolder(f)" @click="setFolder(ids(), f)"><q-item-section avatar><q-icon name="folder" /></q-item-section><q-item-section>{{ f }}</q-item-section></q-item>
       </q-list>
       <q-card-section class="row no-wrap q-gutter-sm items-center">
-        <q-input v-model="newFolder" dense outlined class="col" label="New folder" @keyup.enter="newFolder && setFolder(ids(), newFolder)" />
-        <q-btn unelevated no-caps color="primary" icon="create_new_folder" label="Create" :disable="!newFolder" @click="setFolder(ids(), newFolder)" />
+        <q-input v-model="newFolder" dense outlined class="col" label="New folder" @keyup.enter="moveToNewFolder" />
+        <q-btn unelevated no-caps color="primary" icon="create_new_folder" label="Create" :disable="!newFolder.trim()" @click="moveToNewFolder" />
       </q-card-section>
     </q-card>
   </q-dialog>

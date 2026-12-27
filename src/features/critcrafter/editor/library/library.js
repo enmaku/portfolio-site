@@ -599,12 +599,14 @@ export async function move(id, where, o = {}) {
 
 /** `id`: one tab or row id, or several. */
 export function setFolder(id, folder) {
+  const name = (folder || '').trim()
+  if (folder && !name) return // spaces alone make no folder: the dialogs keep Create disabled
   const found = [id].flat().map(entryOf).filter(Boolean)
   if (!found.length) return
   // Read before the characters move: once they are in it, they are what lists it, and it goes when they leave (#841).
-  const fresh = !!folder && !folders.value.some((f) => sameFolder(f, folder))
-  for (const c of found) setMeta(c, { folder })
-  if (fresh) keepFolders([...lib.extraFolders, folder])
+  const fresh = !!name && !folders.value.some((f) => sameFolder(f, name))
+  for (const c of found) setMeta(c, { folder: name })
+  if (fresh) keepFolders([...lib.extraFolders, name])
   lib.dlg = null
 }
 function keepFolders(names) { lib.extraFolders = names; storeFolders(names) }

@@ -611,6 +611,14 @@ test('the table shows All characters when the folder it was showing goes away (#
   assert.deepEqual([lib.view.folder, listed.value.map((c) => c.name)], ['*', []])
 })
 
+test('a folder name typed while moving a character is trimmed, and spaces alone make no folder', async () => {
+  const id = await fighter()
+  setFolder(id, '   ')
+  assert.deepEqual([lib.chars[0].folder, folders.value], ['', []])
+  setFolder(id, '  Vaults  ')
+  assert.deepEqual([lib.chars[0].folder, folders.value], ['Vaults', ['Vaults']])
+})
+
 /* ---------- #759: rules updates ---------- */
 /** Put a stored character under another bundle stamp, as an older or newer editor would have left it. */
 async function stamp(id, bundle, change = (d) => d) {
