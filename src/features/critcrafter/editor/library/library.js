@@ -112,6 +112,12 @@ export const listed = computed(() => {
   return [...xs].sort(by[v.sort])
 })
 
+// A folder can go while the table shows it (its last character deleted in another tab): show All characters instead.
+watch(folders, (now) => {
+  const v = lib.view.folder
+  if (v !== '*' && v !== '' && !now.some((f) => sameFolder(f, v))) lib.view.folder = '*'
+})
+
 /* ---------- hooks set by the editor root, account.js, imp.js and exp.js: open a character in the editor, or leave it ---------- */
 export const nav = { checkRelease: () => {}, newerRules: () => false, open: () => {}, home: () => {}, notify: () => {}, write: () => null, table: () => null, saved: () => {}, cloudGate: () => true, cloudDown: () => false, importStart: () => {}, keep: () => null, resume: () => {}, importFile: () => {}, share: () => {}, unfinished: () => 0, importing: () => false }
 // #698: an import can't be saved until everything in its report is settled and nothing is flagged. The number of items left, or 0.
@@ -595,8 +601,10 @@ export async function move(id, where, o = {}) {
 export function setFolder(id, folder) {
   const found = [id].flat().map(entryOf).filter(Boolean)
   if (!found.length) return
+  // Read before the characters move: once they are in it, they are what lists it, and it goes when they leave (#841).
+  const fresh = !!folder && !folders.value.some((f) => sameFolder(f, folder))
   for (const c of found) setMeta(c, { folder })
-  if (folder && !folders.value.includes(folder)) keepFolders([...lib.extraFolders, folder])
+  if (fresh) keepFolders([...lib.extraFolders, folder])
   lib.dlg = null
 }
 function keepFolders(names) { lib.extraFolders = names; storeFolders(names) }

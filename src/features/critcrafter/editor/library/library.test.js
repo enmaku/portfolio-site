@@ -11,7 +11,8 @@ import { applyHp, setCond } from '../conditions/condActions.js'
 import { sp } from '../spells/spells.js'
 import { characterStore, STORES, StorageError } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
-import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, setSearch, shelve, hold, unshelve, isDraft } from './library.js'
+import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, createFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, setSearch, shelve, hold, unshelve, isDraft } from './library.js'
+import { storedFolders } from './local.js'
 
 let store, said
 before(async () => {
@@ -568,6 +569,46 @@ test('clearing the search empties it, and every character is listed, sorted and 
   assert.deepEqual(listed.value, [])
   lib.view.where = '*'
   assert.equal(listed.value.length, 3)
+})
+
+test('a folder made by moving a character into it stays after the character leaves it (#841)', async (t) => {
+  const kept = new Map()
+  globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) }
+  t.after(() => { delete globalThis.localStorage })
+  const id = await fighter()
+  // "Move to folder…", a new name under New folder, Create.
+  setFolder(id, 'Vaults')
+  assert.deepEqual(folders.value, ['Vaults'])
+  assert.deepEqual(JSON.parse(kept.get('critcrafter-folders')), ['Vaults'], 'the folder is kept, as "New folder" keeps one')
+  // The character leaves it, as "Move to folder" → No folder does.
+  setFolder(id, '')
+  assert.deepEqual(lib.chars.map((c) => c.folder), [''])
+  assert.deepEqual(folders.value, ['Vaults'], 'the folder stays, empty')
+  // A reload reads the kept folders again.
+  Object.assign(lib, { chars: [], extraFolders: storedFolders() })
+  assert.deepEqual(folders.value, ['Vaults'])
+})
+
+test('a folder made with New folder is kept once, and a character moving into it changes nothing (#841)', async (t) => {
+  const kept = new Map()
+  globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) }
+  t.after(() => { delete globalThis.localStorage })
+  assert.equal(createFolder('Vaults'), true)
+  assert.equal(createFolder('vaults'), false, 'the same name, case ignored')
+  const id = await fighter()
+  setFolder(id, 'vaults')
+  assert.deepEqual(JSON.parse(kept.get('critcrafter-folders')), ['Vaults'], 'not kept twice')
+  setFolder(id, '')
+  assert.deepEqual(folders.value, ['Vaults'])
+})
+
+test('the table shows All characters when the folder it was showing goes away (#841)', async () => {
+  const a = addEntry({ name: 'Here', folder: 'Vaults' })
+  lib.view.folder = 'Vaults'
+  assert.deepEqual(listed.value.map((c) => c.name), ['Here'])
+  lib.chars = lib.chars.filter((c) => c !== a) // another tab deleted it
+  await tick()
+  assert.deepEqual([lib.view.folder, listed.value.map((c) => c.name)], ['*', []])
 })
 
 /* ---------- #759: rules updates ---------- */
