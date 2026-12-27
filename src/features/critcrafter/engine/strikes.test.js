@@ -60,6 +60,16 @@ test('traits that depend on the moment are listed, not added', async () => {
   assert.deepEqual(maybe(s, 'strike-damage:scimitar'), [['Forceful (second attack this turn)', 1], ['Forceful (third attack or later this turn)', 2]])
 })
 
+test('Gloom Blade says it is +2 striking in dim light or darkness, once on the Strike (#1039)', async () => {
+  const s = await fighter({ gloom: 'equipment:gloom-blade' }, {}, 20)
+  s.apply({ type: 'equip', uid: 'gloom', on: true })
+  const said = [['Works as a +2 striking weapon in dim light or darkness', 0]]
+  assert.deepEqual(maybe(s, 'strike:gloom').filter(([l]) => /dim light/.test(l)), said)
+  // The Strike's breakdown lists the damage's lines too, so it is not repeated there.
+  assert.deepEqual(maybe(s, 'strike-damage:gloom').filter(([l]) => /dim light/.test(l)), [])
+  assert.match(strike(s, 'gloom').text, /^1d6/)
+})
+
 test('the multiple attack penalty is smaller with an agile weapon', async () => {
   const s = await fighter({ sword: 'equipment:longsword', dagger: 'equipment:dagger' })
   assert.deepEqual([strike(s, 'sword').map, strike(s, 'dagger').map], [[-5, -10], [-4, -8]])
