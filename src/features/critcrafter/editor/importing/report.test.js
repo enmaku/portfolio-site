@@ -10,7 +10,7 @@ import { memoryDatabase } from '../storage/database.js'
 import { lib, nav, useStore, hold, shelve, current, save } from '../library/library.js'
 import { readExport } from './pathbuilder.js'
 import { choicesFor, petTodos, setChoice } from '../pets/pets.js'
-import { cat, contents } from '../gear/gear.js'
+import { cat, contents, moveItem } from '../gear/gear.js'
 import { imp, submitId, finish, openReport, rep, items, left, flags, matchPb, ok, okAll, must, inGroup, goTo } from './imp.js'
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../../../../../docs/critcrafter/fixtures/pathbuilder-exports/${name}.json`, import.meta.url), 'utf8'))
@@ -211,6 +211,10 @@ test('a container the rules do not have is a container on the Gear tab, with wha
   // The screens read a container from the catalogue entry or, for an item the rules lack, from the row itself (#799).
   assert.equal(cat(bag).container.extradimensional, true)
   assert.ok(contents(bag).length > 0)
+  // Moving it keeps it a container with its contents: what the import said of it is stored with it.
+  moveItem(bag, 'stash')
+  const moved = state.gear.find((g) => g.uid === bag.uid)
+  assert.deepEqual([cat(moved).container.extradimensional, moved.in, contents(moved).length], [true, 'stash', contents(bag).length])
 })
 
 test('a character under Proficiency without Level is guessed, and the row opens Settings', () => {

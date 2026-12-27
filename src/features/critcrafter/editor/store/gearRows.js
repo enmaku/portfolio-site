@@ -98,7 +98,9 @@ export function storedItem(row, item = {}) {
   for (const k of ['held', 'worn', 'invested', 'nickname', 'runes']) delete rest[k]
   const runes = storedRunes(row, item.runes)
   return {
-    ...rest, uid: row.uid, item: row.id ? { id: row.id, name: itemInfo(row.id)?.name || row.name } : { name: row.name, unsupported: { kind: 'item' } },
+    ...rest, uid: row.uid,
+    // An item the rules don't have keeps what the import said of it (a container, #799), under its name as the row shows it.
+    item: row.id ? { id: row.id, name: itemInfo(row.id)?.name || row.name } : { name: row.name, unsupported: item.item?.unsupported || { kind: 'item' } },
     qty: row.qty, in: row.in === STASH ? NOT_CARRIED : row.in ?? null,
     ...(held ? { held } : {}), ...(equipped || row.worn ? { worn: true } : {}), ...(row.invested ? { invested: true } : {}), ...(row.nick ? { nickname: row.nick } : {}), ...(runes ? { runes } : {}),
   }
