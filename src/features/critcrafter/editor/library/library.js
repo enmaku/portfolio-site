@@ -78,6 +78,10 @@ export const visible = computed(() => lib.chars)
 /** The open character can't be changed: it was saved by newer rules (release/release.js). */
 const frozen = () => !!lib.locks[lib.openId]
 export const locked = (c) => c.where === 'cloud' && !lib.signedIn
+// #848: a ticked row that can no longer be selected (signed out, the cloud ones greyed) keeps no tick: a disabled tick with no
+// selection bar over it says something is picked while nothing is.
+const unpickable = computed(() => lib.picked.filter((id) => lib.chars.some((c) => c.id === id && locked(c))))
+watch(unpickable, (gone) => { if (gone.length) lib.picked = lib.picked.filter((id) => !gone.includes(id)) }, { flush: 'sync' })
 // Folders with the same name are one folder, case ignored: two computers may each have made it (#695).
 export const sameFolder = (a, b) => a.toLowerCase() === b.toLowerCase()
 export const folders = computed(() => {

@@ -569,6 +569,15 @@ test('cloud rows are kept as summaries, and listed again signed out', async (t) 
   assert.deepEqual([lib.chars, JSON.parse(kept.get('critcrafter-cloud-rows'))], [[], { uid: 'bob', rows: [] }])
 })
 
+test('signing out unticks the cloud rows that can no longer be selected (#848)', () => {
+  const here = addEntry({ name: 'Here', cls: 'Fighter' })
+  const there = addEntry({ name: 'There', cls: 'Wizard', where: 'cloud' })
+  lib.signedIn = true
+  lib.picked = [here.id, there.id]
+  lib.signedIn = false
+  assert.deepEqual(lib.picked, [here.id], 'the greyed cloud row is let go, so no disabled tick and no selection bar outlive the sign-out')
+})
+
 test('folders with the same name are one, and signed out its cloud characters stay put', async () => {
   const a = addEntry({ name: 'Here', folder: 'vaults' })
   const b = addEntry({ name: 'There', folder: 'Vaults', where: 'cloud' })
