@@ -83,6 +83,9 @@ export async function saveCopy(where) {
 }
 export function editOwn(o = {}) { const c = ownEntry(); closeNow('shared'); nav.open(c.id, o) }
 
+/** #997: "Go to my Library" on a link that shows nothing takes its tab with it, rather than leaving an empty "Shared character" behind. */
+export function leaveLink() { closeNow('shared'); nav.home() }
+
 /** Started by the editor root: the body class that hides editing controls, in menus and dialogs too. */
 export function startReadOnly() {
   const set = (on) => document.body.classList.toggle('cc-readonly', on)

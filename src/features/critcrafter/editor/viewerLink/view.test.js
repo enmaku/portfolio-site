@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { lib, nav, viewerUrl, addEntry, useStore, keepPlay, markChanged } from '../library/library.js'
 import { characterStore, STORES } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
-import { view, ro, isOwn, problem, setLink, askCopy, saveCopy, useShareReader } from './view.js'
+import { view, ro, isOwn, problem, setLink, askCopy, saveCopy, leaveLink, useShareReader } from './view.js'
 
 const theirs = 'a'.repeat(40)
 const shared = { id: 's1', meta: { name: 'Wren Ashdown' }, choices: { level: 5, slots: [] } }
@@ -62,6 +62,18 @@ test('a link that leads nowhere, or that nothing answers for, says which', async
   shares.set('c'.repeat(40), new Error('offline'))
   await setLink('c'.repeat(40))
   assert.deepEqual([view.link, problem.value], ['offline', true])
+})
+
+test('"Go to my Library" on a link that shows nothing closes its tab (#997)', async () => {
+  await setLink('b'.repeat(40))
+  lib.openTabs = ['shared']
+  lib.locks = { shared: 'reload' }
+  let home = 0
+  const was = nav.home
+  nav.home = () => { home++ }
+  leaveLink()
+  nav.home = was
+  assert.deepEqual([lib.openTabs, lib.locks, home], [[], {}, 1])
 })
 
 test('the link a character is shared with is the address of the viewer', () => {
