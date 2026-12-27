@@ -42,7 +42,7 @@ const knownKey = (slot, entry, ref, cap) => (spontaneous(slot) ? `${entry.id}@${
 function taken(known, slot, key) {
   const at = known.get(key)
   if (at === 'granted') return 'your bloodline already grants it'
-  if (at === 'taught') return 'your familiar knows it already'
+  if (at === 'taught') return slot.caster.taughtNote || 'your familiar knows it already'
   if (at === 'added' && spontaneous(slot)) return 'already in your repertoire'
   return typeof at === 'number' && at < slot.level ? `already learned at level ${at}` : null
 }

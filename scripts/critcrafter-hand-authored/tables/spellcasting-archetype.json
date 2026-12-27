@@ -1,64 +1,192 @@
 {
-  "id": "table:spellcasting-archetype",
-  "name": "Spellcasting archetype benefits",
-  "license": "ORC",
-  "remaster": true,
-  "title": "Pathfinder Player Core",
-  "source": "Archetypes, Spellcasting Archetypes, from pg. 215: Basic, Expert and Master Spellcasting Benefits; Wizard Dedication, Basic, Expert and Master Wizard Spellcasting and Arcane Breadth; Cleric Dedication, Basic, Expert and Master Cleric Spellcasting and Divine Breadth; Bard Dedication, Basic, Expert and Master Bard Spellcasting and Occult Breadth; Witch Dedication, Basic, Expert and Master Witch Spellcasting, Patron's Breadth; Pathfinder Player Core 2: Sorcerer Dedication, Basic, Expert and Master Sorcerer Spellcasting and Bloodline Breadth; Oracle Dedication, Basic, Expert and Master Oracle Spellcasting and Mysterious Breadth; Pathfinder Impossible Magic: Summoner Dedication, Basic, Expert and Master Summoner Spellcasting",
-  "casting": "archetype",
-  "rows": [
-    { "benefit": "basic", "rank": 1, "slots": { "1": 1, "2": 6, "3": 8 }, "signatureAt": 6 },
-    { "benefit": "expert", "rank": 2, "slots": { "4": 12, "5": 14, "6": 16 }, "signatureAt": 12 },
-    { "benefit": "master", "rank": 3, "slots": { "7": 18, "8": 20 }, "signatureAt": 18 }
-  ],
-  "archetypes": [
-    { "slug": "witch", "dedication": "feat:witch-dedication", "benefits": { "basic": "feat:basic-witch-spellcasting", "expert": "feat:expert-witch-spellcasting", "master": "feat:master-witch-spellcasting" }, "breadth": "feat:patrons-breadth", "more": [{ "feat": "feat:cantrip-expansion", "cantrips": 2 }], "casting": "prepared", "traditionFrom": "patron", "taughtBy": "table:spellcasting-witch", "ability": "int", "cantrips": 1, "book": { "cantrips": 2, "perRank": 2 } },
-    { "slug": "summoner", "dedication": "feat:summoner-dedication", "benefits": { "basic": "feat:basic-summoner-spellcasting", "expert": "feat:expert-summoner-spellcasting", "master": "feat:master-summoner-spellcasting" }, "casting": "spontaneous", "traditionFrom": "eidolon", "ability": "cha", "cantrips": 2, "startsWith": "basic" },
+ "id": "table:spellcasting-archetype",
+ "name": "Spellcasting archetype benefits",
+ "license": "ORC",
+ "remaster": true,
+ "title": "Pathfinder Player Core",
+ "source": "Archetypes, Spellcasting Archetypes, from pg. 215: Basic, Expert and Master Spellcasting Benefits; Wizard Dedication, Basic, Expert and Master Wizard Spellcasting and Arcane Breadth; Cleric Dedication, Basic, Expert and Master Cleric Spellcasting and Divine Breadth; Bard Dedication, Basic, Expert and Master Bard Spellcasting and Occult Breadth; Witch Dedication, Basic, Expert and Master Witch Spellcasting, Patron's Breadth; Pathfinder Player Core 2: Sorcerer Dedication, Basic, Expert and Master Sorcerer Spellcasting and Bloodline Breadth; Oracle Dedication, Basic, Expert and Master Oracle Spellcasting and Mysterious Breadth; Pathfinder Impossible Magic: Summoner Dedication, Basic, Expert and Master Summoner Spellcasting; Pathfinder Impossible Magic: Necromancer Dedication, Basic, Expert and Master Necromancer Spellcasting",
+ "casting": "archetype",
+ "rows": [
+  {
+   "benefit": "basic",
+   "rank": 1,
+   "slots": {
+    "1": 1,
+    "2": 6,
+    "3": 8
+   },
+   "signatureAt": 6
+  },
+  {
+   "benefit": "expert",
+   "rank": 2,
+   "slots": {
+    "4": 12,
+    "5": 14,
+    "6": 16
+   },
+   "signatureAt": 12
+  },
+  {
+   "benefit": "master",
+   "rank": 3,
+   "slots": {
+    "7": 18,
+    "8": 20
+   },
+   "signatureAt": 18
+  }
+ ],
+ "archetypes": [
+  {
+   "slug": "witch",
+   "dedication": "feat:witch-dedication",
+   "benefits": {
+    "basic": "feat:basic-witch-spellcasting",
+    "expert": "feat:expert-witch-spellcasting",
+    "master": "feat:master-witch-spellcasting"
+   },
+   "breadth": "feat:patrons-breadth",
+   "more": [
     {
-      "slug": "wizard",
-      "dedication": "feat:wizard-dedication",
-      "benefits": { "basic": "feat:basic-wizard-spellcasting", "expert": "feat:expert-wizard-spellcasting", "master": "feat:master-wizard-spellcasting" },
-      "breadth": "feat:arcane-breadth",
-      "more": [{ "feat": "feat:cantrip-expansion", "cantrips": 2 }],
-      "casting": "prepared",
-      "tradition": "arcane",
-      "ability": "int",
-      "cantrips": 2,
-      "book": { "cantrips": 4, "perRank": 2 }
-    },
-    { "slug": "oracle", "dedication": "feat:oracle-dedication", "benefits": { "basic": "feat:basic-oracle-spellcasting", "expert": "feat:expert-oracle-spellcasting", "master": "feat:master-oracle-spellcasting" }, "breadth": "feat:mysterious-breadth", "casting": "spontaneous", "tradition": "divine", "ability": "cha", "cantrips": 2, "bloodline": "oracle-mystery" },
-    {
-      "slug": "sorcerer",
-      "dedication": "feat:sorcerer-dedication",
-      "benefits": { "basic": "feat:basic-sorcerer-spellcasting", "expert": "feat:expert-sorcerer-spellcasting", "master": "feat:master-sorcerer-spellcasting" },
-      "breadth": "feat:bloodline-breadth",
-      "casting": "spontaneous",
-      "ability": "cha",
-      "cantrips": 2,
-      "more": [{ "feat": "feat:cantrip-expansion", "cantrips": 2 }],
-      "bloodline": "sorcerer-bloodline"
-    },
-    {
-      "slug": "cleric",
-      "dedication": "feat:cleric-dedication",
-      "benefits": { "basic": "feat:basic-cleric-spellcasting", "expert": "feat:expert-cleric-spellcasting", "master": "feat:master-cleric-spellcasting" },
-      "breadth": "feat:divine-breadth",
-      "casting": "prepared",
-      "tradition": "divine",
-      "ability": "wis",
-      "cantrips": 2,
-      "deity": true
-    },
-    {
-      "slug": "bard",
-      "dedication": "feat:bard-dedication",
-      "benefits": { "basic": "feat:basic-bard-spellcasting", "expert": "feat:expert-bard-spellcasting", "master": "feat:master-bard-spellcasting" },
-      "breadth": "feat:occult-breadth",
-      "more": [{ "feat": "feat:cantrip-expansion", "cantrips": 2 }],
-      "casting": "spontaneous",
-      "ability": "cha",
-      "tradition": "occult",
-      "cantrips": 2
+     "feat": "feat:cantrip-expansion",
+     "cantrips": 2
     }
-  ]
+   ],
+   "casting": "prepared",
+   "traditionFrom": "patron",
+   "taughtBy": "table:spellcasting-witch",
+   "ability": "int",
+   "cantrips": 1,
+   "book": {
+    "cantrips": 2,
+    "perRank": 2
+   }
+  },
+  {
+   "slug": "summoner",
+   "dedication": "feat:summoner-dedication",
+   "benefits": {
+    "basic": "feat:basic-summoner-spellcasting",
+    "expert": "feat:expert-summoner-spellcasting",
+    "master": "feat:master-summoner-spellcasting"
+   },
+   "casting": "spontaneous",
+   "traditionFrom": "eidolon",
+   "ability": "cha",
+   "cantrips": 2,
+   "startsWith": "basic"
+  },
+  {
+   "slug": "wizard",
+   "dedication": "feat:wizard-dedication",
+   "benefits": {
+    "basic": "feat:basic-wizard-spellcasting",
+    "expert": "feat:expert-wizard-spellcasting",
+    "master": "feat:master-wizard-spellcasting"
+   },
+   "breadth": "feat:arcane-breadth",
+   "more": [
+    {
+     "feat": "feat:cantrip-expansion",
+     "cantrips": 2
+    }
+   ],
+   "casting": "prepared",
+   "tradition": "arcane",
+   "ability": "int",
+   "cantrips": 2,
+   "book": {
+    "cantrips": 4,
+    "perRank": 2
+   }
+  },
+  {
+   "slug": "oracle",
+   "dedication": "feat:oracle-dedication",
+   "benefits": {
+    "basic": "feat:basic-oracle-spellcasting",
+    "expert": "feat:expert-oracle-spellcasting",
+    "master": "feat:master-oracle-spellcasting"
+   },
+   "breadth": "feat:mysterious-breadth",
+   "casting": "spontaneous",
+   "tradition": "divine",
+   "ability": "cha",
+   "cantrips": 2,
+   "bloodline": "oracle-mystery"
+  },
+  {
+   "slug": "sorcerer",
+   "dedication": "feat:sorcerer-dedication",
+   "benefits": {
+    "basic": "feat:basic-sorcerer-spellcasting",
+    "expert": "feat:expert-sorcerer-spellcasting",
+    "master": "feat:master-sorcerer-spellcasting"
+   },
+   "breadth": "feat:bloodline-breadth",
+   "casting": "spontaneous",
+   "ability": "cha",
+   "cantrips": 2,
+   "more": [
+    {
+     "feat": "feat:cantrip-expansion",
+     "cantrips": 2
+    }
+   ],
+   "bloodline": "sorcerer-bloodline"
+  },
+  {
+   "slug": "cleric",
+   "dedication": "feat:cleric-dedication",
+   "benefits": {
+    "basic": "feat:basic-cleric-spellcasting",
+    "expert": "feat:expert-cleric-spellcasting",
+    "master": "feat:master-cleric-spellcasting"
+   },
+   "breadth": "feat:divine-breadth",
+   "casting": "prepared",
+   "tradition": "divine",
+   "ability": "wis",
+   "cantrips": 2,
+   "deity": true
+  },
+  {
+   "slug": "bard",
+   "dedication": "feat:bard-dedication",
+   "benefits": {
+    "basic": "feat:basic-bard-spellcasting",
+    "expert": "feat:expert-bard-spellcasting",
+    "master": "feat:master-bard-spellcasting"
+   },
+   "breadth": "feat:occult-breadth",
+   "more": [
+    {
+     "feat": "feat:cantrip-expansion",
+     "cantrips": 2
+    }
+   ],
+   "casting": "spontaneous",
+   "ability": "cha",
+   "tradition": "occult",
+   "cantrips": 2
+  },
+  {
+   "slug": "necromancer",
+   "dedication": "feat:necromancer-dedication",
+   "benefits": {
+    "basic": "feat:basic-necromancer-spellcasting",
+    "expert": "feat:expert-necromancer-spellcasting",
+    "master": "feat:master-necromancer-spellcasting"
+   },
+   "casting": "prepared",
+   "tradition": "occult",
+   "ability": "int",
+   "cantrips": 2,
+   "book": {
+    "cantrips": 4,
+    "perRank": 2
+   }
+  }
+ ]
 }

@@ -37,7 +37,7 @@ export function archetypeCasters(build, level) {
     if (archetype.traditionFrom === 'patron') caster.tradition = patronTradition(build, level)
     // A lesson teaches the familiar here too; the dedication's own patron teaches nothing.
     const taught = archetype.taughtBy && build.book.get(archetype.taughtBy)?.taught
-    if (taught) Object.assign(caster, taughtSpells(build, taught, inPlay.filter((e) => e.parent !== given)))
+    if (taught) Object.assign(caster, taughtSpells(build, taught, inPlay.filter((e) => e.parent !== given), level))
     if (archetype.bloodline) {
       const own = inPlay.find((e) => e.parent === given && e.entry.system.traits?.otherTags?.includes(archetype.bloodline))
       const { tradition, gifts } = own ? bloodlineOf(build.book, own.entry, own.selected) : { tradition: null, gifts: {} }

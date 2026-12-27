@@ -23,6 +23,7 @@ import { weigh, coinTenths } from './gear/bulk.js'
 import { itemChoices } from './gear/itemRules.js'
 import { planOf } from './plan.js'
 import { petsOf } from './pets/index.js'
+import { thrallsOf } from './thralls.js'
 import { castingOf } from './casting/view.js'
 import { itemCasting } from './casting/items.js'
 import { focusOf } from './casting/focus.js'
@@ -115,6 +116,15 @@ export class View {
 
   /** The spellcasting sources: see casting/view.js. */
   get casting() { return castingOf(this) }
+
+  /**
+   * The necromancer's thralls, which are not pets (thralls.js): each source's stat block and creation limit, with the
+   * Strike's attack worked out from the spell attack modifier it names.
+   */
+  get thralls() {
+    const { stats } = this.sheet
+    return thrallsOf(this.build, this.level).map((t) => ({ ...t, attack: stats[t.attack]?.value ?? null }))
+  }
 
   /**
    * The sources that run on charges (casting/items.js): each staff, `wands` for all wands, and the player's own, with
