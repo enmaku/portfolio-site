@@ -1,7 +1,7 @@
 // Skills, Lores, languages, details, and the choices some entries carry inside them. Rules: Player Core, unless a test says otherwise.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { open, choose, ids, status, value, stat, HUMAN_FIGHTER, withoutSkill } from './testing.js'
+import { open, choose, ids, status, value, stat, having, HUMAN_FIGHTER, withoutSkill } from './testing.js'
 
 const languages = (s) => s.view.sheet.languages.map((l) => l.name)
 const why = (s, slot, name) => s.view.choice(slot).options.find((o) => o.name === name)?.why
@@ -167,6 +167,19 @@ test('options that read the same are one, and follow the character', async () =>
   choose(s, { 'skills:class': ['deception', 'stealth', 'arcana'] })
   assert.equal(status(s, inside), 'ok')
   assert.equal(stat(s, 'skill:deception').rank, 2)
+})
+
+test('a listed choice whose predicates name a skill is not a skill-rank choice', async () => {
+  // Dandy and Linguist Dedication list numeric ranks of a fixed skill; the runesmith feats list traditions whose skill must be trained.
+  const dandy = choose(await open(), { ...HUMAN_FIGHTER, 'class-2': 'Dandy Dedication' })
+  assert.deepEqual(dandy.view.choice('class-2#deceptionRank').options.map((o) => [o.rank, o.why]), [[undefined, '']])
+  const linguist = choose(await open(), { ...HUMAN_FIGHTER, 'class-2': 'Linguist Dedication' })
+  const ranks = linguist.view.choice('class-2#rank').options
+  assert.deepEqual(ranks.map((o) => [o.name, o.rank]), [['Trained', undefined], ['Expert', undefined]])
+  assert.equal(ranks.some((o) => /untrained/i.test(o.why)), false)
+  const { view } = having(await open(), ['feat:backup-runic-enhancement', 'feat:maze-of-runes', 'feat:writing-on-the-wall'])
+  const traditions = view.build.slots.filter((x) => x.kind === 'choice' && x.id.endsWith('#tradition'))
+  assert.deepEqual(traditions.map((x) => x.ranks), [false, false, false])
 })
 
 test('options have readable names', async () => {

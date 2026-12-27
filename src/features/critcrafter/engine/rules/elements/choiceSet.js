@@ -127,10 +127,13 @@ const listable = (build, rule) => {
 }
 
 const atoms = (p) => (typeof p === 'string' ? [p] : Array.isArray(p) ? p.flatMap(atoms) : p && typeof p === 'object' ? Object.entries(p).flatMap(([k, v]) => (k === 'nor' || k === 'not' ? [] : atoms(v))) : [])
-/** Whether the choice asks about skill ranks: the skills list, or listed options that test the skill's rank. */
+/** Whether the choice asks about skill ranks: the skills list, or listed options whose predicate tests that option's own value as a skill's rank. */
 const asksSkillRank = (rule) => {
   const c = rule.choices
-  return c?.config === 'skills' || c === 'skills' || (Array.isArray(c) && c.some((o) => atoms(o?.predicate).some((t) => /^skill:(?:\{choice\|value\}|[^:]+):rank$/.test(t))))
+  return c?.config === 'skills' || c === 'skills' || (Array.isArray(c) && c.some((o) => {
+    const own = `skill:${o?.value}:rank`
+    return atoms(o?.predicate).some((t) => t === 'skill:{choice|value}:rank' || (typeof t === 'string' && t === own))
+  }))
 }
 /** What the choice asks for: { kind: 'feat' | 'pick', category } of the entries it grants. */
 function granted(rule) {
