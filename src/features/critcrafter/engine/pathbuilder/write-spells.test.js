@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { open, choose, give, having, HUMAN_FIGHTER, withoutSkill } from '../testing.js'
 import { writePathbuilder } from './write.js'
+import { readExport } from './all-exports.js'
 
 const { deriveStats } = createRequire(import.meta.url)('../../../../../functions/critcrafter/derived/index.js')
 const real = (name) => { const file = JSON.parse(readFileSync(new URL(`../../../../../docs/critcrafter/fixtures/pathbuilder-exports/${name}.json`, import.meta.url))); return file.build || file }
@@ -159,4 +160,29 @@ test('an eidolon’s innate spells are its own caster, and its other choices are
   assert.deepEqual(b.feats.filter((f) => f[0] === 'Magical Understudy').length, 1)
   assert.ok(b.specials.includes('Beast Eidolon'))
   assert.deepEqual(names(losses, 'out').filter((l) => l.startsWith('Eidolon')), ['Eidolon: Pet: its attribute spread'])
+})
+
+test('an imported pet keeps its Pathbuilder name, and a familiar keeps every ability it came with', async () => {
+  const oracle = real('many-pets-oracle')
+  const s = await open({ pathbuilder: { build: structuredClone(oracle) } })
+  assert.deepEqual(exported(s).b.pets.map((p) => p.name), oracle.pets.map((p) => p.name))
+  assert.deepEqual(exported(s).b.familiars.map((f) => f.name), oracle.familiars.map((f) => f.name))
+  const taraan = real('taraan-skyseeker')
+  const t = await open({ pathbuilder: { build: structuredClone(taraan) } })
+  assert.deepEqual(exported(t).b.familiars[0].abilities.sort(), taraan.familiars[0].abilities.sort())
+})
+
+test('focus spells, innate rows and rituals the rules do not grant are written back', async () => {
+  const magus = readExport('pathmuncher/exports/315329-magus9.json').build
+  const s = await open({ pathbuilder: { build: structuredClone(magus) } })
+  assert.deepEqual(exported(s).b.focus.occult.int.focusCantrips, ['Shield (Archetype)'])
+
+  const priest = readExport('pathmuncher/exports/generated/magus-04.json').build
+  const p = await open({ pathbuilder: { build: structuredClone(priest) } })
+  const innate = exported(p).b.spellCasters.find((c) => c.name === 'False Priest Form')
+  assert.deepEqual([innate.innate, innate.spells], [true, [{ spellLevel: 0, list: ['Divine Lance', 'Haunting Hymn'] }]])
+
+  const ritual = readExport('pathbuilder-exports/cy-an-copperbottom.json').build
+  const r = await open({ pathbuilder: { build: structuredClone(ritual) } })
+  assert.deepEqual(exported(r).b.rituals, ritual.rituals)
 })

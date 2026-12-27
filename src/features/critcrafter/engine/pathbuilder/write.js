@@ -353,6 +353,15 @@ function lost(view, weapons, written, stats) {
 
 // --- the file -------------------------------------------------------------------
 
+/** Pathbuilder writes a background's chosen skill or Lore in its parentheses ("Scholar (Arcana)", "Noble (Genealogy)"). */
+function backgroundLabel(character, name) {
+  const chosen = character.slots.background?.value?.selections || {}
+  const pick = chosen.skill || Object.entries(chosen).find(([k]) => k === 'lore')?.[1] || Object.values(chosen).find((v) => typeof v === 'string' && v)
+  if (!name || typeof pick !== 'string' || !pick) return name
+  const label = pick.startsWith('lore:') ? pick.slice(5) : skillName(pick)
+  return `${name} (${capital(label.replaceAll('-', ' '))})`
+}
+
 /**
  * @param {View} view a character without table state
  * @returns {{ file: { success: true, build: object }, losses: { kind: 'out'|'alt', name: string, note: string }[] }}
@@ -377,9 +386,10 @@ export function writePathbuilder(view) {
   const classSlug = character.slots.class?.value?.id?.split(':')[1]
   const build = {
     name: character.name, class: named('class'), dualClass: null, level, xp: Number(details.xp) || 0,
-    ancestry: named('ancestry'), heritage: named('heritage'), background: named('background'),
+    ancestry: named('ancestry'), heritage: named('heritage'), background: backgroundLabel(character, named('background')),
     alignment: 'N', gender: details.gender || 'Not set', age: details.age ? String(details.age) : 'Not set', deity: deity || 'Not set',
-    size, sizeName, keyability: sheet.keyAttribute, languages: languages.length ? languages : ['None selected'], rituals: [],
+    size, sizeName, keyability: sheet.keyAttribute, languages: languages.length ? languages : ['None selected'],
+    rituals: [...(character.spellcasting?.kept?.rituals || [])],
     resistances: resistances(view), inventorMods: [...inventorMods(view), ...animals.inventorMods], abilities: abilities(view, actor),
     attributes: { ...hitPoints(view, actor, stats), ...speeds(view, stats) },
     proficiencies: {

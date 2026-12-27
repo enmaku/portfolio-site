@@ -38,6 +38,9 @@ export function readSpells(reading) {
   readFont(reading)
   readInnate(reading)
   readFocus(reading)
+  // Rituals have no place in the character model: kept as sent, so the export repeats them.
+  const rituals = list(reading.build.rituals).map((r) => text(typeof r === 'string' ? r : r && r.name)).filter(Boolean)
+  if (rituals.length) keepSpellcasting(reading, { rituals })
   // The slot counts are compared last: a choice the focus spells gave (a school, a mystery) changes what the rules give.
   for (const [caster, entry] of paired) compareSlots(reading, caster, entry)
 }
@@ -371,6 +374,7 @@ function readInnate(reading) {
   const rows = list(reading.build.spellCasters).filter((e) => e && e.innate)
   if (!rows.length) return
   const have = () => new Set(reading.view.sheet.innate.map((r) => r.name))
+  const kept = []
   for (const entry of rows) {
     const name = text(entry.name)
     // The grantor's name: the entry's own, or the slot label the export writes instead of the feat's name.
@@ -395,7 +399,30 @@ function readInnate(reading) {
       if (offer) reading.choose(offer.slot.id, offer.id)
       if (!have().has(spell.name)) reading.spellKept.push({ key: null, name: spell.name, from: name, kind: 'spell', level: row.rank })
     }
+    // What no grant here gives is kept as Pathbuilder wrote it, so the export can repeat the row.
+    const keptRows = (groups) => list(groups)
+      .map((g) => ({ spellLevel: g?.spellLevel, list: list(g?.list).map(text).filter(Boolean).filter((n) => {
+        const spell = spellOf(reading, n)
+        return !have().has(spell ? spell.name : n)
+      }) }))
+      .filter((g) => g.list.length)
+    const spells = keptRows(list(entry.spells))
+    const prepared = keptRows(list(entry.prepared))
+    if (spells.length || prepared.length) {
+      kept.push({
+        name, magicTradition: entry.magicTradition || null, spellcastingType: entry.spellcastingType || 'prepared',
+        ability: entry.ability || null, proficiency: Number(entry.proficiency) || 0, focusPoints: Number(entry.focusPoints) || 0,
+        innate: true, perDay: list(entry.perDay).map((n) => Number(n) || 0), spells, prepared, blendedSpells: list(entry.blendedSpells),
+      })
+    }
   }
+  if (kept.length) keepSpellcasting(reading, { innate: kept })
+}
+
+/** Pathbuilder content the character model doesn't hold: the export repeats it so an import and export lose nothing. */
+function keepSpellcasting(reading, more) {
+  const kept = { ...(reading.c.spellcasting.kept || {}), ...more }
+  reading.c = { ...reading.c, spellcasting: { ...reading.c.spellcasting, kept } }
 }
 
 /** The focus spells the file names: a check on the choices, and evidence for one left open (a school, a mystery, a domain). */
@@ -403,7 +430,8 @@ function readFocus(reading) {
   const named = []
   for (const [tradition, byAbility] of Object.entries(reading.build.focus || {})) {
     for (const [ability, block] of Object.entries(byAbility || {})) {
-      for (const name of [...list(block?.focusCantrips), ...list(block?.focusSpells)]) named.push({ name: text(name), tradition, ability })
+      for (const name of list(block?.focusCantrips)) named.push({ name: text(name), tradition, ability, block, cantrip: true })
+      for (const name of list(block?.focusSpells)) named.push({ name: text(name), tradition, ability, block, cantrip: false })
     }
   }
   if (!named.length) return
@@ -419,6 +447,39 @@ function readFocus(reading) {
     const offer = keys.map((key) => offerOf(reading, key, () => true)).find(Boolean)
     if (offer) reading.choose(offer.slot.id, offer.id)
     if (!reading.view.sheet.focus.spells.some((s) => s.name === spell.name)) reading.spellKept.push({ key: null, name: spell.name, from: 'Focus', kind: 'spell' })
+  }
+  keepFocus(reading, named)
+}
+
+/** Focus spells and blocks the rules don't grant are kept as Pathbuilder wrote them, and a source's own tradition when it has none. */
+function keepFocus(reading, named) {
+  const { spells, sources } = reading.view.sheet.focus
+  const blocks = new Map()
+  const overrides = {}
+  for (const row of named) {
+    if (!row.name) continue
+    const spell = spellOf(reading, row.name)
+    // A psychic's psi cantrips are listed with the focus spells; its conscious mind grants them as cantrips.
+    if (spell && castersOf(reading.view.build, reading.c.level).some((c) => (c.psiCantrips || []).some((p) => p.id === spell.id))) continue
+    const hit = spells.find((s) => nameKey(s.name) === nameKey(row.name) || (spell && nameKey(s.name) === nameKey(spell.name)))
+    if (hit) {
+      const source = sources[hit.as]
+      if (source && !source.tradition && row.tradition) overrides[hit.as] = { tradition: row.tradition, ability: row.ability }
+      else if (source && source.tradition && source.attribute && (source.tradition !== row.tradition || source.attribute !== row.ability)) overrides[hit.as] = { tradition: row.tradition, ability: row.ability }
+      continue
+    }
+    const key = `${row.tradition}|${row.ability}`
+    const block = blocks.get(key) || {
+      tradition: row.tradition, ability: row.ability,
+      abilityBonus: Number(row.block?.abilityBonus) || 0, proficiency: Number(row.block?.proficiency) || 0, itemBonus: Number(row.block?.itemBonus) || 0,
+      focusCantrips: [], focusSpells: [],
+    }
+    const into = row.cantrip ? block.focusCantrips : block.focusSpells
+    if (!into.includes(row.name)) into.push(row.name)
+    blocks.set(key, block)
+  }
+  if (blocks.size || Object.keys(overrides).length) {
+    keepSpellcasting(reading, { ...(blocks.size && { focus: [...blocks.values()] }), ...(Object.keys(overrides).length && { focusSources: overrides }) })
   }
 }
 

@@ -4,6 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { readExport as readAnyExport } from './all-exports.js'
 import { open, choose, give, HUMAN_FIGHTER } from '../testing.js'
 
 const { deriveStats } = createRequire(import.meta.url)('../../../../../functions/critcrafter/derived/index.js')
@@ -205,4 +206,13 @@ test('the sheet function reads the numbers the engine shows', async () => {
   assert.equal(d.perception.value, stats.perception.value)
   for (const save of d.saves) assert.equal(save.bonus.value, stats[`save:${save.id}`].value, save.id)
   assert.equal(d.weapons.find((w) => w.name === 'Longsword').attack.value, stats['strike:sword'].value)
+})
+
+test('a background’s chosen skill comes back in its Pathbuilder label, and the character’s details too', async () => {
+  const original = readAnyExport('pathmuncher/exports/142926-wizard20.json').build
+  const s = await open({ pathbuilder: { build: structuredClone(original) } })
+  const b = built(s)
+  assert.equal(b.background, original.background)
+  assert.equal(b.gender, original.gender)
+  assert.equal(b.age, original.age)
 })

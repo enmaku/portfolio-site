@@ -44,7 +44,12 @@ class Reading {
     const variants = readVariants(build)
     if (labels.some((l) => /^Free Archetype \d+$/.test(l))) variants.freeArchetype = true
     if (labels.some((l) => /^Ancestry Paragon \d+$/.test(l))) variants.ancestryParagon = true
-    this.c = { ...blankCharacter(), name: build.name || '', variants }
+    // The descriptive lines Pathbuilder keeps in the build (gender, age, experience) come back as they were.
+    const details = {}
+    if (build.gender && build.gender !== 'Not set') details.gender = String(build.gender)
+    if (build.age && build.age !== 'Not set') details.age = String(build.age)
+    if (Number(build.xp)) details.xp = String(Number(build.xp))
+    this.c = { ...blankCharacter(), name: build.name || '', variants, ...(Object.keys(details).length && { details }) }
     this.items = featsOf(build)
     this.specials = (build.specials || []).map((name) => ({ name, used: false }))
     this.marks = {} // slot id -> 'guessed'; a filled slot without one is as the export says
