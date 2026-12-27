@@ -1,6 +1,5 @@
 /**
- * Every entry of the rules bundle is modelled, has no numeric effect, or is an activity that stays as prose (spec #714). Until the
- * content tickets are done, an entry may instead be listed as pending, in a list that only shrinks.
+ * Every entry of the rules bundle is modelled, has no numeric effect, or is an activity that stays as prose (spec #714).
  */
 import { openSession } from '../src/features/critcrafter/engine/index.js'
 import { View } from '../src/features/critcrafter/engine/view.js'
@@ -55,42 +54,13 @@ export function automaticallyModelled(bundle) {
   }).map((e) => e.id))
 }
 
-const slugOf = (entry) => entry.id.split(':')[1]
-const CATEGORY_GROUPS = { background: 'backgrounds', equipment: 'items', spell: 'spells', action: 'actions', condition: 'conditions', creature: 'creatures', familiarAbility: 'familiar-abilities', table: 'tables', classFeature: 'class-features', ancestryFeature: 'ancestry-features' }
-
-/** The group an entry is pending in, after the content ticket that will classify it: a class, an ancestry or a category. */
-export function groupsOf(entries) {
-  const of = (category) => entries.filter((e) => e.category === category)
-  const classes = new Map(of('class').map((e) => [slugOf(e), e]))
-  const ancestries = new Set([...of('ancestry'), ...of('heritage').filter((h) => !h.system.ancestry)].map(slugOf))
-  const ownerOf = new Map([...classes].flatMap(([slug, c]) => Object.values(c.system.items || {}).map((i) => [i.uuid, slug])))
-  return (entry) => {
-    const slug = slugOf(entry)
-    const s = entry.system || {}
-    if (entry.category === 'class') return `class-${slug}`
-    if (entry.category === 'ancestry') return `ancestry-${slug}`
-    if (entry.category === 'heritage') return `ancestry-${s.ancestry?.uuid?.split(':')[1] ?? slug}`
-    const traits = s.traits?.value || []
-    if (['feat', 'classFeature', 'ancestryFeature', 'spell', 'action'].includes(entry.category)) {
-      const asks = (s.prerequisites?.value || []).map((p) => p.value).join(' ')
-      const dedicated = [...classes.keys()].find((c) => slug === `${c}-dedication` || (traits.includes('archetype') && new RegExp(`${c} dedication`, 'i').test(asks)))
-      const own = traits.find((t) => classes.has(t)) ?? dedicated ?? ownerOf.get(entry.id) ?? (s.traits?.otherTags || []).map((t) => t.split('-')[0]).find((t) => classes.has(t))
-      if (own) return `class-${own}`
-      const kin = traits.find((t) => ancestries.has(t))
-      if (kin) return `ancestry-${kin}`
-    }
-    if (entry.category === 'feat') return ['general', 'skill'].includes(s.category) ? 'general-and-skill-feats' : traits.includes('archetype') ? 'archetype-feats' : 'other-feats'
-    return CATEGORY_GROUPS[entry.category] ?? entry.category
-  }
-}
-
 const isActivity = (e) => e.category === 'spell' || ['action', 'reaction', 'free'].includes(e.system?.actionType?.value)
 
 /**
- * `classified` is [{ file, list: [{ as, reason, ids }] }], `pending` { group: ids }, `baseline` every id that was ever pending.
- * Returns { problems, report: { group: pending }, byHand }.
+ * `classified` is [{ file, list: [{ as, reason, ids }] }].
+ * Returns { problems, byHand }.
  */
-export function checkCoverage({ entries, auto, classified, pending, baseline }) {
+export function checkCoverage({ entries, auto, classified }) {
   const problems = []
   const byId = new Map(entries.map((e) => [e.id, e]))
   const byHand = new Map()
@@ -107,17 +77,6 @@ export function checkCoverage({ entries, auto, classified, pending, baseline }) 
       }
     }
   }
-  const done = (id) => auto.has(id) || byHand.has(id)
-  const listed = new Set()
-  for (const [group, ids] of Object.entries(pending)) {
-    for (const id of ids) {
-      listed.add(id)
-      if (!byId.has(id)) problems.push(`${id} is pending in ${group} but is not in the rules bundle`)
-      else if (done(id)) problems.push(`${id} is pending in ${group} but already classified`)
-      else if (!baseline.has(id)) problems.push(`${id} was added to the pending list (${group}), which may only shrink`)
-    }
-  }
-  for (const { id } of entries) if (!done(id) && !listed.has(id)) problems.push(`${id} is not classified: ${KINDS[0]}, ${KINDS[1]} or ${KINDS[2]}`)
-  const report = Object.fromEntries(Object.entries(pending).filter(([, ids]) => ids.length).map(([group, ids]) => [group, ids.length]))
-  return { problems, report, byHand }
+  for (const { id } of entries) if (!auto.has(id) && !byHand.has(id)) problems.push(`${id} is not classified: ${KINDS[0]}, ${KINDS[1]} or ${KINDS[2]}`)
+  return { problems, byHand }
 }

@@ -999,5 +999,13 @@
       "spell:zenith-star",
       "spell:zombie-horde"
     ]
+  },
+  {
+    "as": "prose",
+    "reason": "A spell whose extra damage against holy or unholy targets happens in play; the editor doesn’t track damage.",
+    "ids": [
+      "spell:chilling-darkness",
+      "spell:holy-light"
+    ]
   }
 ]
