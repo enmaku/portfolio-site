@@ -129,6 +129,7 @@ test('Spellstrike and Arcane Cascade are granted, and Double Spellstrike comes a
   assert.ok(!has(s, 'action:double-spellstrike'))
   s.apply({ type: 'setLevel', level: 19 })
   assert.ok(has(s, 'action:double-spellstrike'))
+  assert.match(s.view.entry('spell:dimensional-assault').added.map((a) => a.text).join(' '), /recharge your Spellstrike/)
 })
 
 const member = async (level, feats = {}) => {
