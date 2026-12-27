@@ -16,9 +16,11 @@ export default function conditions(character, { who = 'self', list, label }, vie
   // Encumbered from Bulk isn't stored. Taking it away by hand is.
   if (who === 'self') {
     const has = (l) => l.some((c) => c.id === 'encumbered')
-    table.unburdened = !has(list) && (table.unburdened || now.some((c) => c.auto))
+    const encumbered = now.some((c) => c.id === 'encumbered' && c.auto)
+    table.unburdened = !has(list) && (table.unburdened || encumbered)
   }
-  const back = who === 'eidolon' || pet?.sharedHp ? 0 : drainedLoss(now, character.level) - drainedLoss(kept, character.level)
+  // What is worked out rather than stored (an item's Drained, Bulk's Encumbered) is in neither list a change makes.
+  const back = who === 'eidolon' || pet?.sharedHp ? 0 : drainedLoss(now.filter((c) => !c.auto), character.level) - drainedLoss(kept, character.level)
   if (back > 0) {
     const key = who === 'self' ? undefined : who
     const pool = poolOf(table, key)

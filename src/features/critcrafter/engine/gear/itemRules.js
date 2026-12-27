@@ -1,8 +1,9 @@
 // What an item in use adds besides its numbers' rule elements: the choices it asks its owner for, the roll options it sets,
-// and, for an apex item, a higher attribute (GM Core, "Apex Items").
+// the conditions it brings its wearer (Unholy Plate), and, for an apex item, a higher attribute (GM Core, "Apex Items").
 import { isEquipmentInUse } from './inUse.js'
 import { shownName } from './inventory.js'
 import { hasTrait } from './items.js'
+import { test } from '../rules/predicate.js'
 import { SKILLS, skillName, optionLabel, words } from '../text/labels.js'
 
 /** An activated or consumed effect is read on the item, not worked into the sheet. */
@@ -11,6 +12,25 @@ const spent = (g) => g.entry.foundry.type !== 'weapon' && (g.entry.foundry.type 
 /** The items in use as the rule elements see them: under the name shown, with the choices made on them. */
 export const itemInstances = (gear) => gear.filter((g) => isEquipmentInUse(g) && !spent(g))
   .map((g) => ({ entry: g.nickname ? { ...g.entry, name: shownName(g) } : g.entry, uid: g.uid, level: 1, selected: { ...g.selections }, labels: {}, selections: {} }))
+
+/** A condition an item grants ("you're Drained 2 while holding a chalice of justice"): { id, value?, auto } — `auto` names the item. */
+const granted = (rule, item) => {
+  const badge = rule.alterations?.find((a) => a.property === 'badge-value')?.value
+  return { id: rule.uuid.slice(10), ...(badge ? { value: Number(badge) } : {}), auto: item }
+}
+
+/**
+ * The conditions applied, and those the items in use bring besides (Unholy Plate drains a holy wearer): a grant of a condition
+ * entry whose predicate the character meets. Each condition is listed once; what an item brings is worked out, never stored.
+ */
+export function withItemConditions(applied, gear, actor) {
+  // A trait of the character is a roll option: a champion's sanctification is what "self:trait:unholy" asks about.
+  const options = actor.options.with([...actor.traits].map((t) => `self:trait:${t}`))
+  const brought = itemInstances(gear).flatMap(({ entry }) => (entry.system.rules || [])
+    .filter((r) => r.key === 'GrantItem' && r.uuid?.startsWith('condition:') && test(r.predicate, options) === true)
+    .map((r) => granted(r, entry.name)))
+  return brought.length ? [...applied, ...brought.filter((c) => !applied.some((x) => x.id === c.id))] : applied
+}
 
 /** Roll options items set for good (a thaumaturge's implement, a religious symbol carried). Toggles are play. */
 export function itemOptions(gear) {

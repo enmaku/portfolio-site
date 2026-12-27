@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import Ajv from 'ajv/dist/2020.js'
 import { open, choose, give, item, value, stat, HUMAN_FIGHTER } from './testing.js'
+import { setCondition } from './conditions/index.js'
 
 const validate = new Ajv({ strict: false, validateFormats: false }).compile(JSON.parse(readFileSync(new URL('../../../../public/critcrafter/schema/character/v1.json', import.meta.url), 'utf8')))
 
@@ -14,6 +15,19 @@ async function fighter(items, level = 17) {
   return give(session, items)
 }
 const wear = (s, uid) => s.apply({ type: 'invest', uid, on: true })
+const equip = (s, uid, on = true) => s.apply({ type: 'equip', uid, on })
+
+// A Champion of Sarenrae, holy, or of Asmodeus, unholy: the sanctification is a trait of the character.
+async function champion({ deity = 'Sarenrae', sanctification = 'holy', cause = 'Justice', devotion = 'Lay on Hands', level = 20 } = {}) {
+  const s = choose(await open(), {
+    ancestry: 'Human', heritage: 'Versatile Human', background: 'Farmhand', class: 'Champion',
+    'granted:class:deity-champion': deity, 'class:deity-champion#sanctification': sanctification, 'granted:class:cause': cause,
+    'class:devotion-spells#devotionSpell': devotion,
+    'boosts-1': { ancestry: ['str', 'con'], background: ['con'], backgroundFree: ['str'], class: ['str'], free: ['str', 'con', 'wis', 'cha'] },
+  })
+  s.apply({ type: 'setLevel', level })
+  return s
+}
 
 test('an invested apex item raises its attribute to +4, or by 1 from there, and the attribute names it', async () => {
   const s = await fighter({ crown: 'equipment:crown-of-intellect' })
@@ -117,4 +131,42 @@ test('choices and what they give survive save and reopen', async () => {
   const again = await open({ document })
   assert.equal(again.view.itemChoices('charm')[0].value, 'cold')
   assert.deepEqual(again.view.sheet.defences.resistances.map((r) => r.type), ['cold'])
+})
+
+test('Unholy Plate, Holy Chain and Chalice of Justice drain a wearer sanctified against them, and only in use (F-gear-12)', async () => {
+  // Unholy Plate: "If you're holy, you're Drained 2 and can't recover from this condition while wearing unholy plate."
+  const holy = await champion()
+  const most = value(holy, 'hp')
+  give(holy, { plate: 'equipment:unholy-plate', chain: 'equipment:holy-chain', chalice: 'equipment:chalice-of-justice', cloth: 'equipment:explorers-clothing' })
+  assert.deepEqual([holy.view.conditions(), most], [[], most])
+  equip(holy, 'plate')
+  assert.deepEqual(holy.view.conditions(), [{ id: 'drained', value: 2, auto: 'Unholy Plate' }])
+  assert.equal(value(holy, 'hp'), most - 2 * 20)
+  // "You can't recover from this condition while wearing" it: lowering it by hand leaves what the plate brings.
+  holy.apply({ type: 'conditions', list: setCondition(holy.view.conditions(), 'drained', 1), label: 'x' })
+  assert.deepEqual(holy.view.conditions(), [{ id: 'drained', value: 2, auto: 'Unholy Plate' }])
+  equip(holy, 'cloth')
+  assert.deepEqual([holy.view.conditions(), value(holy, 'hp')], [[], most])
+  // The holy chain and the chalice drain an unholy wearer, not a holy one.
+  equip(holy, 'chain')
+  equip(holy, 'chalice')
+  assert.deepEqual(holy.view.conditions(), [])
+  // Nor is one who took no sanctification drained.
+  const plain = await champion({ sanctification: 'none' })
+  give(plain, { plate: 'equipment:unholy-plate' })
+  equip(plain, 'plate')
+  assert.deepEqual(plain.view.conditions(), [])
+
+  const unholy = await champion({ deity: 'Asmodeus', sanctification: 'unholy', cause: 'Iniquity', devotion: 'Touch of the Void' })
+  const before = value(unholy, 'hp')
+  give(unholy, { chain: 'equipment:holy-chain', chalice: 'equipment:chalice-of-justice', cloth: 'equipment:explorers-clothing' })
+  equip(unholy, 'chain')
+  assert.deepEqual(unholy.view.conditions(), [{ id: 'drained', value: 2, auto: 'Holy Chain' }])
+  assert.equal(value(unholy, 'hp'), before - 2 * 20)
+  // Two items that drain are still one condition.
+  equip(unholy, 'chalice')
+  equip(unholy, 'cloth')
+  assert.deepEqual([unholy.view.conditions(), value(unholy, 'hp')], [[{ id: 'drained', value: 2, auto: 'Chalice of Justice' }], before - 2 * 20])
+  equip(unholy, 'chalice', false)
+  assert.deepEqual([unholy.view.conditions(), value(unholy, 'hp')], [[], before])
 })

@@ -21,6 +21,9 @@ const keyOf = ({ id, detail }) => (BY_ID[id].detail ? `${id}:${(detail || '').sp
 export function setCondition(applied, id, value, detail) {
   const d = BY_ID[id]
   const next = { id, ...(d.valued ? { value: Math.min(d.max, Math.max(1, value || 1)) } : {}), ...(d.detail ? { detail } : {}) }
+  // What brought the condition along (a worn item, Bulk) still does: the mark stays on it as its value changes.
+  const prev = applied.find((c) => keyOf(c) === keyOf(next))
+  if (prev?.auto) next.auto = prev.auto
   if (d.valued && value === 0) return applied.filter((c) => keyOf(c) !== keyOf(next))
   const list = d.replaces ? applied.filter((c) => c.id === id || !d.replaces.includes(c.id)) : applied
   return list.some((c) => keyOf(c) === keyOf(next)) ? list.map((c) => (keyOf(c) === keyOf(next) ? next : c)) : [...list, next]
