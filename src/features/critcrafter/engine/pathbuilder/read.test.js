@@ -31,6 +31,33 @@ test('a background that boosts one attribute twice keeps the legal boost and rep
   assert.ok(s.importReport.left.some((l) => l.slot === 'boosts-1'))
 })
 
+test('an unsupported ancestry and background leave the Level 1 boosts to the class and free boosts', () => {
+  const s = read(load('pathbuilder-exports/many-pets-oracle'))
+  assert.equal(s.view.slot('ancestry').status, 'unsupported')
+  assert.equal(s.view.slot('background').status, 'unsupported')
+  const choice = s.view.choice('boosts-1')
+  const ancestry = choice.groups.find((g) => g.key === 'ancestry')
+  const background = choice.groups.find((g) => g.key === 'background')
+  assert.equal(ancestry.label, 'Ancestry: Anadi')
+  assert.match(ancestry.missing, /Unsupported ancestry/)
+  assert.equal(background.label, 'Background: Academic (Nature)')
+  assert.match(background.missing, /Unsupported background/)
+  assert.equal(choice.groups.find((g) => g.key === 'free').taken.length, 4)
+  assert.equal(choice.filled, true)
+  assert.equal(s.view.slot('boosts-1').status, 'ok')
+  const languages = s.view.choice('languages:start')
+  assert.equal(languages.filled, true)
+  assert.match(languages.notes[0], /Unsupported ancestry/)
+  assert.equal(s.view.slot('languages:start').status, 'ok')
+})
+
+test('a supported ancestry and background still have boosts to choose', () => {
+  const s = read(load('pathbuilder-exports/dwarf-fighter-toughness'))
+  const groups = s.view.choice('boosts-1').groups
+  assert.deepEqual([groups.find((g) => g.key === 'ancestry').label, groups.find((g) => g.key === 'ancestry').missing], ['Ancestry: Dwarf', null])
+  assert.deepEqual([groups.find((g) => g.key === 'background').label, groups.find((g) => g.key === 'background').missing], ['Background: Barkeep', null])
+})
+
 test('empty picks stay empty and nothing above the level is filled or listed', () => {
   const s = read(load('pathbuilder-exports/solanum-calabash'))
   assert.ok(s.importReport.empty.every((id) => s.view.slot(id).level <= s.view.level))

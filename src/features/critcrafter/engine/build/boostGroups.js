@@ -3,17 +3,26 @@
 import { valueOf } from '../character.js'
 import { ATTRIBUTES, ATTRIBUTE_LABEL } from '../text/labels.js'
 
-const group = (key, label, extra) => ({ key, label, fixed: [], flaws: [], count: 0, options: [], not: null, missing: null, note: null, canAlternate: false, ...extra })
+const group = (key, label, extra) => ({ key, label, fixed: [], flaws: [], count: 0, options: [], not: null, missing: null, note: null, canAlternate: false, kept: false, ...extra })
 const isFree = (list) => list.length === ATTRIBUTES.length
+/** An origin the rules bundle has no entry for is kept by name only: its boosts are not applied, so its group asks for none. */
+function unsupportedOrigin(build, category) {
+  const value = valueOf(build.character, category)
+  return value?.unsupported ? value : null
+}
 
-/** @returns groups { key, label, fixed, flaws, count, options, not?, missing?, note?, canAlternate } */
+/** @returns groups { key, label, fixed, flaws, count, options, not?, missing?, note?, canAlternate, kept } */
 export function boostGroups(build, slot, value = {}) {
   if (slot.id !== 'boosts-1') return [group('free', 'Free boosts', { count: 4, options: ATTRIBUTES })]
   const origin = (category) => build.entries.find((e) => e.entry.category === category)?.entry
   const [ancestry, background, cls] = ['ancestry', 'background', 'class'].map(origin)
   const out = []
 
-  if (!ancestry) out.push(group('ancestry', 'Ancestry', { missing: 'Choose an ancestry first' }))
+  if (!ancestry) {
+    const kept = unsupportedOrigin(build, 'ancestry')
+    out.push(kept ? group('ancestry', `Ancestry: ${kept.name}`, { missing: "Unsupported ancestry: its boosts aren't applied.", kept: true })
+      : group('ancestry', 'Ancestry', { missing: 'Choose an ancestry first' }))
+  }
   else {
     const sets = Object.values(ancestry.system.boosts || {}).map((b) => b.value).filter((v) => v.length)
     const swap = build.entries.flatMap((e) => e.entry.system.rules || []).find((r) => r.key === 'AncestryBoostSwap')
@@ -27,7 +36,11 @@ export function boostGroups(build, slot, value = {}) {
       : { fixed, flaws, count: sets.length - fixed.length, options: ATTRIBUTES.filter((a) => !fixed.includes(a)), canAlternate }))
   }
 
-  if (!background) out.push(group('background', 'Background', { missing: 'Choose a background first' }))
+  if (!background) {
+    const kept = unsupportedOrigin(build, 'background')
+    out.push(kept ? group('background', `Background: ${kept.name}`, { missing: "Unsupported background: its boosts aren't applied.", kept: true })
+      : group('background', 'Background', { missing: 'Choose a background first' }))
+  }
   else {
     const sets = Object.values(background.system.boosts || {}).map((b) => b.value).filter((v) => v.length)
     const limited = sets.filter((v) => !isFree(v))
@@ -36,7 +49,11 @@ export function boostGroups(build, slot, value = {}) {
     if (free) out.push(group('backgroundFree', `Background: ${background.name} (free)`, { count: free, options: ATTRIBUTES, not: limited.length ? 'background' : null, note: limited.length ? 'Different from the one above' : null }))
   }
 
-  if (!cls) out.push(group('class', 'Class', { missing: 'Choose a class first' }))
+  if (!cls) {
+    const kept = unsupportedOrigin(build, 'class')
+    out.push(kept ? group('class', `Class: ${kept.name}`, { missing: "Unsupported class: its boosts aren't applied.", kept: true })
+      : group('class', 'Class', { missing: 'Choose a class first' }))
+  }
   else {
     // Some choices add key attributes by what they grant (the eldritch trickster's dedication): table:key-attributes-*.
     const granted = build.book.grantedKeys.filter((r) => build.entries.some((e) => e.entry.id === r.granted && e.parent?.entry.id === r.from)).flatMap((r) => r.keys)

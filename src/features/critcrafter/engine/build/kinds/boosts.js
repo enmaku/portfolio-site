@@ -16,7 +16,7 @@ export default {
     const all = groupsOf(ctx).flatMap((g) => [...g.fixed, ...g.taken])
     return ATTRIBUTES.map((a) => [a, all.filter((x) => x === a).length]).filter(([, n]) => n).map(([a, n]) => ATTRIBUTE_LABEL[a] + (n > 1 ? ` ×${n}` : '')).join(', ')
   },
-  filled: (ctx) => groupsOf(ctx).every((g) => !g.missing && g.taken.length === g.count),
+  filled: (ctx) => groupsOf(ctx).every((g) => g.taken.length === g.count && (g.kept || !g.missing)),
   choice(ctx) {
     const attributes = ctx.build.at(ctx.slot.level).attributes
     return { groups: groupsOf(ctx), attributes: Object.fromEntries(ATTRIBUTES.map((a) => [a, attributes[a].modifier])) }

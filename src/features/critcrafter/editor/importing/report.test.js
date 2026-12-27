@@ -105,6 +105,36 @@ test('Finish and Save wait until all is settled and Needs attention is empty', a
   assert.equal(lib.dlg?.kind, 'firstSave')
 })
 
+test('a Pathbuilder character whose ancestry and background are unsupported can finish its Level 1 boosts and be saved', async () => {
+  imported(fixture('many-pets-oracle'))
+  // The ancestry and background stay as imported, unsupported; their boosts are explained, not asked for.
+  assert.equal(state.slots.find((s) => s.id === 'ancestry').unsupported, 'Anadi')
+  assert.equal(state.slots.find((s) => s.id === 'background').unsupported, 'Academic (Nature)')
+  const boosts = state.slots.find((s) => s.id === 'boosts-1')
+  assert.equal(boosts.status, 'ok')
+  assert.equal(items.value.some((i) => ['boosts-1', 'languages:start'].includes(i.id) || ['boosts-1', 'languages:start'].includes(i.slot)), false)
+  const choice = choiceFor(boosts, boosts.value)
+  assert.equal(choice.filled, true)
+  assert.match(choice.groups.find((g) => g.key === 'ancestry').missing, /Unsupported ancestry/)
+  assert.match(choice.groups.find((g) => g.key === 'background').missing, /Unsupported background/)
+  // Everything else left can still be settled, and the character saved.
+  for (let round = 0; round < 60; round++) {
+    const s = state.slots.find((x) => x.level <= state.level && ['todo', 'unmet', 'unchecked', 'shaky'].includes(x.status))
+    if (!s) break
+    fill(s)
+  }
+  for (let round = 0; round < 40 && petTodos.value.length; round++) {
+    const row = petTodos.value[0]
+    const pet = Object.keys(state.pets).find((id) => choicesFor(id).includes(row))
+    setChoice(pet, row.key, fillPet(row))
+  }
+  okAll()
+  assert.deepEqual(items.value.filter((i) => !i.done).map((i) => i.id), [])
+  assert.equal(flags.value, 0)
+  await save()
+  assert.equal(lib.dlg?.kind, 'firstSave')
+})
+
 test('signature spells are one row a source, and can be accepted empty', () => {
   const json = fixture('anya')
   Object.assign(json.build, { class: 'Sorcerer', level: 3, feats: [], specials: ['Imperial'], keyability: 'cha' })

@@ -7,6 +7,9 @@ const nameOf = (x) => x.name || x.custom
 const keyOf = (x) => nameOf(x).trim().toLowerCase()
 const COMMON = { id: 'language:common', name: 'Common' }
 const ancestryOf = (build) => build.entries.find((e) => e.entry.category === 'ancestry')?.entry
+/** An imported ancestry outside the rules bundle is kept by name only: it grants no languages the editor knows. */
+const unsupportedAncestry = (build) => valueOf(build.character, 'ancestry')?.unsupported || null
+const ancestryChosen = (build) => !!ancestryOf(build) || !!unsupportedAncestry(build)
 
 export function countOf(build, slot) {
   if (slot.count) return slot.count
@@ -44,7 +47,7 @@ export default {
   text: ({ value }) => (value || []).map(nameOf).join(', '),
   filled(ctx) {
     const { build, slot, value } = ctx
-    return (slot.level > 1 || !!slot.count || !!ancestryOf(build)) && (value || []).length - repeats(ctx).length >= countOf(build, slot)
+    return (slot.level > 1 || !!slot.count || ancestryChosen(build)) && (value || []).length - repeats(ctx).length >= countOf(build, slot)
   },
   problems(ctx) {
     const { build, slot, value } = ctx
@@ -60,7 +63,8 @@ export default {
     const has = new Set(known.map(keyOf))
     const extra = (value || []).filter((x) => x.custom && !has.has(keyOf(x))).map((x) => ({ id: x.custom, name: x.custom, why: '' }))
     return {
-      count: countOf(build, slot), notes: slot.level > 1 || slot.count || ancestryOf(build) ? [] : ['Choose an ancestry first.'],
+      count: countOf(build, slot),
+      notes: slot.level > 1 || slot.count || ancestryOf(build) ? [] : unsupportedAncestry(build) ? ["Unsupported ancestry: its languages aren't applied."] : ['Choose an ancestry first.'],
       options: [...known.map((x) => ({ id: x.id || x.custom, name: nameOf(x), why: 'Already known' })), ...build.book.languages.filter((l) => !has.has(keyOf(l))).map((l) => ({ ...l, why: '' })), ...extra],
     }
   },
