@@ -12,6 +12,8 @@ export default function saves({ build, actor, armor, attribute, proficiency }) {
   const against = (armor?.runes || []).filter((r) => r.saves).map((r) => ({ label: r.saves, value: 0, type: 'untyped' }))
   return Object.entries(SAVES).map(([id, [label, a]]) => {
     const { rank } = actor.data.system.saves[id]
-    return { key: `save:${id}`, label, rank, attribute: a, selectors: [id, 'saving-throw', `${a}-based`, 'all', 'check'], options: ['check:type:saving-throw', `check:statistic:${id}`], moment: [id === 'reflex' && more > 0 && bulwark, ...against], base: [attribute(a), ...proficiency(rank, actor.rankFrom[`system.saves.${id}.rank`]), resilient] }
+    // The sheet has no save DCs, so a modifier to one (Wrestler Dedication's Fortitude and Reflex DCs) is listed as
+    // situational on the save it defends (#871).
+    return { key: `save:${id}`, label, rank, attribute: a, selectors: [id, `${id}-dc`, 'saving-throw', `${a}-based`, 'all', 'check'], options: ['check:type:saving-throw', `check:statistic:${id}`], moment: [id === 'reflex' && more > 0 && bulwark, ...against], base: [attribute(a), ...proficiency(rank, actor.rankFrom[`system.saves.${id}.rank`]), resilient] }
   })
 }

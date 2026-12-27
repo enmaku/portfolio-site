@@ -62,6 +62,21 @@ test('a predicate that depends on play is listed as situational, never applied',
   assert.ok(sheet(s).situational.some((x) => x.from === 'Swamp Gas Form'))
 })
 
+// #871: Wrestler Dedication and Earthbond give a +2 circumstance bonus to Fortitude and Reflex DCs, but the sheet has no
+// save DCs, so the bonus is listed as situational on the saves it defends, as Rock Dwarf's is.
+test('a bonus to a save DC is listed as situational on that save, never counted', async () => {
+  const base = await fighter()
+  const lines = (s, key, label) => (stat(s, key).situational || []).filter((l) => l.label === label).map((l) => [l.label, l.value, l.type])
+  for (const [id, label] of [['feat:wrestler-dedication', 'Wrestler Dedication'], ['feat:earthbond', 'Earthbond']]) {
+    const s = having(base, [id])
+    for (const key of ['save:fortitude', 'save:reflex']) {
+      assert.deepEqual(lines(s, key, label), [[label, 2, 'circumstance']], `${label} ${key}`)
+      assert.equal(value(s, key), value(base, key), `${label} ${key}`)
+    }
+    assert.deepEqual(lines(s, 'save:will', label), [], `${label} save:will`)
+  }
+})
+
 test('resistances keep the highest of a type and follow the level', async () => {
   const s = having(await fighter(), ['heritage:fadrim', 'feat:fey-skin', 'feat:dragonet-immunities'])
   const { resistances, weaknesses, immunities } = sheet(s).defences
