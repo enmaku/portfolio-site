@@ -1,0 +1,980 @@
+{
+  "ticket": 814,
+  "title": "Engine slot sources — code paths and UI surfaces the sweep must cover",
+  "branch": "research/ui-sweep-tables",
+  "head": "0cf7735d",
+  "generated": "2026-12-26",
+  "related": {
+    "parent": 812,
+    "map": 811,
+    "spec": 714,
+    "decisions": 639,
+    "priorCatalog": "docs/research/ui-sweep-code-paths.md (branch research/ui-sweep-code-paths)"
+  },
+  "summary": {
+    "buildSourceFiles": 18,
+    "buildSlotEmitters": 18,
+    "engineKinds": 12,
+    "routedKinds": 12,
+    "editorKindRemaps": 5,
+    "petKinds": 7,
+    "nonSlotEngineModules": 23,
+    "sharedPetModules": 4,
+    "note": "engine/build/sources/ has 18 files (index.js + 17 emitting sources); build/overlap.js is an 18th emitter, called from build/entries.js. All 12 engine slot kinds have a StepDialog route. UnsupportedPanel is reached only by imported unsupported entries, not by engine slot sources. Non-slot modules: gear 5 + pet kinds 7 + runesmith 1 + thralls 1 + deities 1 + casting 7 + actions 1 = 23 (27 with pet shared index/archetype/collective/finish)."
+  },
+  "slotIdGrammar": {
+    "choiceId": "${home}#${flag}",
+    "spellsSlotId": "spells:${key}:${level}",
+    "pickSlotId": "${pick.id}:${key}",
+    "origin": ["ancestry", "heritage", "background", "class"],
+    "boosts": "boosts-<1|5|10|15|20>",
+    "featSlots": ["<ancestry|class|skill|general>-<level>"],
+    "variantSlots": ["archetype-<even level>", "ancestry-paragon-<1|3|7|11|15|19>"],
+    "skillSlots": ["skills:class", "skills:int-<level>", "skill-increase-<level>", "granted:<home>:increase-<level>"],
+    "languageSlots": ["languages:start", "languages:int-<level>", "languages:<home>:<slug>"],
+    "abpSlots": ["abp-skill-<level>[-up|-up2]", "abp-apex"],
+    "granted": ["daily:<slug>", "granted:<home>:feat"],
+    "tactics": ["daily:tactic-<n>"],
+    "apparitions": ["daily:apparition-<n>", "daily:apparition-primary"],
+    "runes": ["runes:class:<level>", "runes:<home>"],
+    "armament": ["daily:armament", "daily:armament-rune"],
+    "dualForm": "<home>#second:<initialModification|modification|breakthroughModification|revolutionaryModification>",
+    "lightMortar": "<home>#<initialModification|breakthroughModification|revolutionaryModification|manifoldModification>",
+    "overlap": "granted:<home>:trained",
+    "ruleElement": ["granted:<home>", "<home>#<flag>"]
+  },
+  "buildSources": [
+    {
+      "file": "src/features/critcrafter/engine/build/sources/index.js",
+      "symbol": "SOURCES",
+      "role": "registry, no slots",
+      "slotIds": [],
+      "kinds": [],
+      "triggers": [],
+      "dataRead": "none",
+      "uiSurface": "none",
+      "reachable": true,
+      "source": "sources/index.js:21"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/sources/details.js",
+      "symbol": "details",
+      "slotIds": ["details"],
+      "kinds": ["details"],
+      "triggers": ["level === 1 (always)"],
+      "dataRead": "none",
+      "uiSurface": "StepDialog -> ChoicePanel -> DetailsForm.vue; DetailsTab read-only; setDetails action",
+      "reachable": true,
+      "source": "details.js:3-5"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/sources/origin.js",
+      "symbol": "origin / features",
+      "slotIds": ["ancestry", "heritage", "background", "class"],
+      "kinds": ["pick"],
+      "triggers": ["level === 1 (always); categories ancestry, heritage, background, class", "class features: class.system.items item.level === level, added under home class:<slug> (no slot of its own)"],
+      "dataRead": "bundle entries (ancestry, heritage, background, class, class features); entry.system.items; handOut(build, entry, home, phase) for system.items grants",
+      "uiSurface": "StepDialog -> FeatPicker (pick); deeper rule-element slots; FeatsTab; DetailsTab",
+      "reachable": true,
+      "source": "origin.js:9-37; handOut.js:5-13; entries.js"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/sources/boosts.js",
+      "symbol": "boosts",
+      "slotIds": ["boosts-1", "boosts-5", "boosts-10", "boosts-15", "boosts-20"],
+      "kinds": ["boosts"],
+      "triggers": ["level in [1,5,10,15,20] (always)"],
+      "dataRead": "none",
+      "uiSurface": "StepDialog -> PickerModal -> BoostGroups.vue (editor kind boost); SheetHeader latest boost; InspectorPanel Breakdown",
+      "reachable": true,
+      "source": "boosts.js:4-9; editor/store/slots.js:5; editor/plan/PickerModal.vue:22-25"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/sources/skills.js",
+      "symbol": "skills / skill increase slots",
+      "slotIds": ["skills:class", "skills:int-<level>", "skill-increase-<level>", "granted:<home>:increase-<level>"],
+      "kinds": ["skills", "skill"],
+      "triggers": [
+        "skills:class at level 1 always (count includes doubled(build))",
+        "skills:int-<level> when class present and intelligence rises from previous level",
+        "skill-increase-<level> when class.system.skillIncreaseLevels.value includes level",
+        "granted:<home>:increase-<level> from build.increases (SkillIncrease rule element), at rule.levels (>= inst.level) or inst.level; among = rule.skills + alsoTrainedBy entries"
+      ],
+      "dataRead": "class entry skillIncreaseLevels / skills; build.increases; character attributes; bundle entries tagged alsoTrainedBy",
+      "uiSurface": "StepDialog -> PickerModal -> SkillList.vue (skills multi, skill single)",
+      "reachable": true,
+      "source": "skills.js:6-33; rules/elements/skillIncrease.js:4-6; editor/plan/SkillList.vue:12,17"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/sources/languages.js",
+      "symbol": "languages / languageSlot",
+      "slotIds": ["languages:start", "languages:int-<level>", "languages:<home>:<slug>"],
+      "kinds": ["languages"],
+      "triggers": [
+        "languages:start at level 1 always",
+        "languages:int-<level> when extraLanguages rises (Int mod or entry system.build.languages.max)",
+        "languages:<home>:<slug> from addEntry for every entry with system.subfeatures.languages.slots (8 bundle entries per #812)"
+      ],
+      "dataRead": "character Intelligence; entries; entry.system.subfeatures.languages.slots",
+      "uiSurface": "StepDialog -> PickerModal -> LangPicker.vue (editor kind langs); FeatsTab lists languages slots under feat; DetailsTab lists languages",
+      "reachable": true,
+      "source": "languages.js:6-19; entries.js:13-26; ui-sweep-code-paths.md (language-step, 8 entries)"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/sources/feats.js",
+      "symbol": "feats / featSlot / limit",
+      "slotIds": ["ancestry-<level>", "class-<level>", "skill-<level>", "general-<level>"],
+      "kinds": ["feat"],
+      "triggers": [
+        "class.system.<category>FeatLevels.value includes level",
+        "before class chosen: ancestry-1 only",
+        "limit rows (feat-slots-investigator classFeature:skillful-lessons; feat-slots-swashbuckler classFeature:stylish-tricks) with levels restrict the class skill slot"
+      ],
+      "dataRead": "class system arrays; book.featSlots limiter rows; answered feat refs",
+      "uiSurface": "StepDialog -> FeatPicker (feat); FeatsTab; PlanList; deeper rule-element steps when filled",
+      "reachable": true,
+      "source": "feats.js:6-31"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/sources/variants.js",
+      "symbol": "variants",
+      "slotIds": ["archetype-<even level>", "ancestry-paragon-<1|3|7|11|15|19>"],
+      "kinds": ["feat"],
+      "triggers": [
+        "archetype-<level> at even levels when character.variants.freeArchetype (dormant if off and stored pick exists)",
+        "ancestry-paragon-<level> at [1,3,7,11,15,19] when character.variants.ancestryParagon (dormant if off and stored pick exists)"
+      ],
+      "dataRead": "character.variants.freeArchetype / ancestryParagon; stored slots",
+      "uiSurface": "StepDialog -> FeatPicker; PlanList/FeatsTab dormant rows; SettingsPanel toggles; plan/variants.js toast; VARIANT_CAT categories",
+      "reachable": true,
+      "source": "variants.js:7-18; editor/plan/variants.js:10-69; editor/shell/SettingsPanel.vue:15-16,27-28; editor/store/slots.js:7-8"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/sources/abp.js",
+      "symbol": "abp",
+      "slotIds": ["abp-skill-3", "abp-skill-6", "abp-skill-9-up", "abp-skill-13-up", "abp-skill-13", "abp-skill-15-up", "abp-skill-15", "abp-skill-17-up", "abp-skill-17", "abp-skill-20-up", "abp-skill-20-up2", "abp-skill-20", "abp-apex"],
+      "kinds": ["potency", "apex"],
+      "triggers": ["character.variants.abp; SKILL_POTENCY levels; abp-apex at level 17"],
+      "dataRead": "character.variants.abp; SKILL_POTENCY in engine/abp.js:21-22; APEX_SLOT engine/abp.js:18",
+      "uiSurface": "StepDialog -> ChoicePanel -> SubChoice.vue (potency/apex remapped to sub); SettingsPanel abp toggle -> editor/gear/gear.js setAbp -> setVariant; AbpBand.vue; Breakdown",
+      "reachable": true,
+      "source": "abp.js:9-18; engine/abp.js:18-33; editor/store/slots.js:5"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/sources/granted.js",
+      "symbol": "granted",
+      "slotIds": ["daily:cutting-without-blade", "daily:combat-flexibility", "daily:improved-flexibility", "daily:ultimate-flexibility", "daily:flexible-transmogrification", "daily:experimental-spellshaping", "granted:<home>:feat"],
+      "kinds": ["feat"],
+      "triggers": [
+        "daily rows from feat-slots-*: only at build.level === character.level, level >= since||1, row.from in build.entries",
+        "grant rows (29): at entry level when row.from === entry.id and row has no daily/levels"
+      ],
+      "dataRead": "book.featSlots loaded from 29 feat-slots-*.json (rulebook.js:50); build.entries",
+      "uiSurface": "StepDialog -> FeatPicker (feat, maxLevel filter); PlanList; FeatsTab",
+      "reachable": true,
+      "source": "granted.js:12-30; engine/rulebook.js:50; scripts/critcrafter-hand-authored/tables/feat-slots-*.json"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/sources/tactics.js",
+      "symbol": "tactics / preparedTactics / isTactic",
+      "slotIds": ["daily:tactic-1..N"],
+      "kinds": ["pick"],
+      "triggers": [
+        "only at build.level === character.level",
+        "preparedTactics(book, entries) sums row.prepared from table:tactics-commander.json rows whose from is in build.entries",
+        "options = in-play entries with system.traits.value containing 'tactic' (folio), excluding already-chosen"
+      ],
+      "dataRead": "build.book.tactics (table:tactics-commander.json, 8 rows); build.entries; character slots",
+      "uiSurface": "StepDialog -> FeatPicker (kind pick, category action, label 'Prepared tactic'); PlanList",
+      "reachable": "conditional (daily; commander or commander-dedication)",
+      "source": "tactics.js:7-22; scripts/critcrafter-hand-authored/tables/tactics-commander.json"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/sources/attunement.js",
+      "symbol": "attunement / PRIMARY",
+      "slotIds": ["daily:apparition-1..N", "daily:apparition-primary"],
+      "kinds": ["pick"],
+      "triggers": [
+        "table:apparitions exists and build.level === character.level",
+        "count = max row.attuned among rows whose from is in play: class:animist 2, classFeature:third-apparition 3, classFeature:fourth-apparition 4",
+        "daily:apparition-primary when more than one attuned",
+        "options = the 15 table.apparitions entries; chosen apparitions added under their slot home, parent holder; sets flags.apparition.primary/key"
+      ],
+      "dataRead": "book.get('table:apparitions') (scripts/critcrafter-hand-authored/tables/apparitions.json); build.inPlay; character slots",
+      "uiSurface": "StepDialog -> FeatPicker (kind pick, category classFeature); chosen apparitions feed skills and vessel focus spell via rules/elements/apparition.js -> SpellsTab focus section",
+      "reachable": "conditional (daily; animist)",
+      "source": "attunement.js:10-34; scripts/critcrafter-hand-authored/tables/apparitions.json; rules/elements/apparition.js"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/sources/later.js",
+      "symbol": "later",
+      "slotIds": ["granted:<inst.home>:<slug> (entry home, not a slot kind)"],
+      "kinds": [],
+      "triggers": ["build.later entries from GrantItem rules with a predicate false at grant time (rules/elements/grantItem.js:28); evaluated each level; added when predicate becomes true"],
+      "dataRead": "build.later; rule predicates; rules/inject.js injection; character selections",
+      "uiSurface": "Whatever the granted entry opens (FeatPicker / SubChoice / LangPicker); PlanList row; no dedicated panel",
+      "reachable": "conditional (data-driven; set not enumerated here)",
+      "notes": "Example in header: shaman Enhanced Familiar at 2nd and Incredible Familiar at 9th from a 1st-level practice.",
+      "source": "later.js:1-24; rules/elements/grantItem.js:22-56"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/sources/spells.js",
+      "symbol": "spells",
+      "slotIds": ["spells:<key>:<level>", "staff:class:wizard", "mastery:class:wizard"],
+      "kinds": ["spells"],
+      "triggers": [
+        "class casting tables: table.casting set, table.class in play (12 classes, 13 tables incl. class:animist-apparition)",
+        "archetype casters: table:spellcasting-archetype dedication feats (12), since = dedication level or Basic benefit level",
+        "slot only when wantedAt has cantrips/spells/curriculum",
+        "pick slots at the level of pick.feature (classFeature:staff-nexus -> staff:class:wizard; feat:spell-mastery -> mastery:class:wizard)",
+        "custom casters skipped"
+      ],
+      "dataRead": "castersOf(build) from casting/casters.js; casting/archetype.js; scripts/critcrafter-hand-authored/tables/spellcasting-*.json; character slots and entries",
+      "uiSurface": "StepDialog -> ChoicePanel -> SpellLearn.vue; RefTabs -> SpellsTab / SpellSections / SlotTableDialog for preparing and casting",
+      "reachable": true,
+      "source": "spells.js:7-33; casting/casters.js:23-363; casting/archetype.js:10-102"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/sources/runes.js",
+      "symbol": "runes / step",
+      "slotIds": ["runes:class:1", "runes:class:5", "runes:class:9", "runes:class:13", "runes:class:17", "runes:<home>"],
+      "kinds": ["runes"],
+      "triggers": [
+        "class row from repertoire-runesmith.json: from class:runesmith with learns at 1,5,9,13,17 (counts 4,2,2,2,2)",
+        "feat rows at feat level: feat:runesmith-dedication (2, maxLevel 1), feat:expanded-repertoire (2, max 5), feat:greater-expanded-repertoire (2, max 9), feat:expanded-glossary (2, max 9), feat:living-lexicon (1), feat:runic-tattoo (1, known)"
+      ],
+      "dataRead": "build.book.repertoire (= table:runic-repertoire); character.slots answers; rune entries generated from table:runesmith-runes",
+      "uiSurface": "StepDialog -> ChoicePanel -> RuneLearn.vue; RefTabs -> ActionsTab runic repertoire list",
+      "reachable": true,
+      "source": "runes.js:5-32; engine/runesmith.js:10-50; scripts/critcrafter-hand-authored/tables/repertoire-runesmith.json"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/sources/armament.js",
+      "symbol": "armament",
+      "slotIds": ["daily:armament", "daily:armament-rune"],
+      "kinds": ["choice"],
+      "triggers": [
+        "classFeature:blessed-armament in build.entries",
+        "only at build.level === character.level",
+        "options from build.gear.filter(canBeArmament) and armamentRunes(has, traits) (feat:radiant-armament, feat:armament-paragon, holy/unholy)"
+      ],
+      "dataRead": "gear/blessings.js; build.gear (weapons, handwraps); writer traits; answered armamentItem",
+      "uiSurface": "StepDialog -> ChoicePanel -> SubChoice.vue; WeaponsTab RuneChips/Breakdown (numbers/stats/strikes.js:106,141); DefenseTab shield numbers",
+      "reachable": "conditional (needs classFeature:blessed-armament and a weapon or handwraps item)",
+      "source": "armament.js:9-23; gear/blessings.js:6-65"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/sources/dualForm.js",
+      "symbol": "dualForm",
+      "slotIds": ["<home>#second:initialModification", "<home>#second:modification", "<home>#second:breakthroughModification", "<home>#second:revolutionaryModification"],
+      "kinds": ["choice"],
+      "triggers": [
+        "feat:dual-form-weapon in play and dual.selected.secondConfiguration resolved to a book weapon",
+        "per-set trigger entries: classFeature:weapon-innovation, feat:manifold-modifications, classFeature:breakthrough-innovation, classFeature:revolutionary-innovation"
+      ],
+      "dataRead": "gear/innovation.js DUAL_FORM/SETS/secondFormOptions; trigger entries' ChoiceSet rules filtered trait tag weapon-innovation-modification; character slots selections",
+      "uiSurface": "StepDialog -> ChoicePanel -> SubChoice.vue; ItemDialog configuration choice (chooseForItem); gear rows reshaped via gear/innovation.js configured; WeaponsTab/DefenseTab/GearTab; gearRows.js formId",
+      "reachable": "conditional (needs feat:dual-form-weapon + weapon innovation + secondConfiguration)",
+      "source": "dualForm.js:10-51; gear/innovation.js:12-73; actions/chooseForItem.js:6-17; editor/gear/ItemDialog.vue:44"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/sources/lightMortar.js",
+      "symbol": "lightMortar",
+      "slotIds": ["classFeature:light-mortar-innovation#initialModification", "classFeature:light-mortar-innovation#breakthroughModification", "classFeature:light-mortar-innovation#revolutionaryModification", "classFeature:light-mortar-innovation#manifoldModification"],
+      "kinds": ["choice"],
+      "triggers": [
+        "classFeature:light-mortar-innovation in play and table:light-mortar present",
+        "initialModification: class:inventor present && inst.level === build.level",
+        "breakthroughModification: classFeature:breakthrough-innovation at build.level",
+        "revolutionaryModification: classFeature:revolutionary-innovation at build.level",
+        "manifoldModification: feat:manifold-modifications at build.level"
+      ],
+      "dataRead": "table:light-mortar (9 rows, grade 1-3); character slots; inst.phase",
+      "uiSurface": "StepDialog -> ChoicePanel -> SubChoice.vue; WeaponsTab granted Launch row (editor/store/strikes.js:36; engine/numbers/stats/lightMortar.js); ChoicePanel answer read by gear/lightMortar.js",
+      "reachable": "conditional (inventor light mortar innovation + trigger entries at matching level)",
+      "source": "lightMortar.js:11-42; gear/lightMortar.js:8-64; scripts/critcrafter-hand-authored/tables/light-mortar.json"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/overlap.js",
+      "symbol": "overlapSlot / grantedOverlapSlot",
+      "slotIds": ["granted:<home>:trained"],
+      "kinds": ["skills"],
+      "triggers": [
+        "overlapSlot: level !== 1, description matches SAYS_SO (/already (be )?trained|would (automatically )?become trained/i), literalSkills non-empty and already trained (count > 0); loreOnly if /another Lore/i and all lore",
+        "grantedOverlapSlot: class feature granted by a dedication whose description matches SAYS_SO, counts skills trained elsewhere; called after walk"
+      ],
+      "dataRead": "entry.description; entry.system.trainedSkills/rules; character skill ranks; rankElsewhere",
+      "uiSurface": "StepDialog -> PickerModal -> SkillList.vue (skills multi); PlanList row 'Trained instead: <entry>'",
+      "reachable": "conditional (needs already-trained skill at level > 1 or dedication feature)",
+      "source": "overlap.js:9-56; entries.js:14,24"
+    }
+  ],
+  "buildHelpers": [
+    {
+      "file": "src/features/critcrafter/engine/build/handOut.js",
+      "symbol": "handOut",
+      "role": "adds entries from an entry's system.items (ancestry/background grants) under granted:<home>:<slug>; entries then walk their own rules (ChoiceSet/GrantItem/languageSlot/overlap)",
+      "slotIds": [],
+      "source": "handOut.js:5-13"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/entries.js",
+      "symbol": "addEntry",
+      "role": "overlapSlot before push; walks rule elements (WALK); grantedOverlapSlot; languageSlot after walk",
+      "slotIds": [],
+      "source": "entries.js:13-26"
+    },
+    {
+      "file": "src/features/critcrafter/engine/build/levels.js",
+      "symbol": "PHASE",
+      "role": "slot order within a level: details 0, origin 1, boosts 2, skills 3, languages 4, spells 4.5, feats 5, variants 6, archetypeSpells 7",
+      "slotIds": [],
+      "source": "levels.js:6"
+    }
+  ],
+  "engineSources": {
+    "gear": [
+      {
+        "file": "src/features/critcrafter/engine/gear/innovation.js",
+        "symbol": "INNOVATIONS / DUAL_FORM / configured / innovationItem / inForm / secondFormOptions / weaponInnovationOptions",
+        "slotIds": [],
+        "kinds": [],
+        "triggers": ["classFeature:weapon-innovation", "classFeature:armor-innovation", "feat:dual-form-weapon", "classFeature:light-mortar-innovation (via LIGHT_MORTAR)"],
+        "dataRead": "character slots selections (weaponInnovation/armorInnovation/secondConfiguration/configuration), gear list, book entries",
+        "uiSurface": "Gear rows via gearRows.js formId; ItemDialog configuration select; StepDialog options for weapon/armor innovation ChoiceSets and dualForm slots; Weapons/Defense/Gear tabs",
+        "reachable": true,
+        "slotSource": false,
+        "source": "gear/innovation.js:6-73"
+      },
+      {
+        "file": "src/features/critcrafter/engine/gear/blessings.js",
+        "symbol": "ARMAMENT_ITEM / ARMAMENT_RUNE / armamentRunes / canBeArmament / blessedShield / blessed",
+        "slotIds": [],
+        "kinds": [],
+        "triggers": ["classFeature:blessed-armament", "classFeature:blessed-shield", "feat:shield-paragon", "feat:radiant-armament", "feat:armament-paragon"],
+        "dataRead": "inPlay entry ids; character traits; gear items; blessed armament slot answers",
+        "uiSurface": "SubChoice options via armament.js; WeaponsTab strike lines; DefenseTab shield numbers; Breakdown",
+        "reachable": true,
+        "slotSource": false,
+        "source": "gear/blessings.js:6-65"
+      },
+      {
+        "file": "src/features/critcrafter/engine/gear/lightMortar.js",
+        "symbol": "LIGHT_MORTAR / MORTAR_UID / MODIFICATION_SLOTS / mortarModifications / lightMortarOf",
+        "slotIds": [],
+        "kinds": [],
+        "triggers": ["classFeature:light-mortar-innovation"],
+        "dataRead": "table:light-mortar; lightMortar slot answers; character attributes/proficiencies; variants",
+        "uiSurface": "WeaponsTab granted Launch row; Breakdown; stats from numbers/stats/lightMortar.js",
+        "reachable": true,
+        "slotSource": false,
+        "source": "gear/lightMortar.js:8-64"
+      },
+      {
+        "file": "src/features/critcrafter/engine/gear/runes.js",
+        "symbol": "FUNDAMENTAL / PROPERTY / usageProblem / gradeProblem / runeName / runesOn / shieldNumbers / runeLines / ownRunes / activeOnce",
+        "slotIds": [],
+        "kinds": [],
+        "triggers": ["gear items with runes; feat:rune-capacity; equipment:runestone; handwraps; specific items"],
+        "dataRead": "bundle rune entries; item.runes/material/invested; abp context",
+        "uiSurface": "editor/runes dialogs (RunesDialog, RuneBoard, RuneSlotPicker, TransferDialog) via engine actions etchRune/removeRune/swapRunes/transferRune; RuneChips; Breakdown rune lines",
+        "reachable": true,
+        "slotSource": false,
+        "source": "gear/runes.js:8-218; editor/runes/runes.js:1-65"
+      },
+      {
+        "file": "src/features/critcrafter/engine/gear/materials.js",
+        "symbol": "MATERIALS",
+        "slotIds": [],
+        "kinds": [],
+        "triggers": ["item.material present on stored inventory item (weapon/armor/shield/buckler/towerShield)"],
+        "dataRead": "hand-authored MATERIALS table; item.material.grade and item.material.material.id",
+        "uiSurface": "none: no editor control sets material; no Pathbuilder reader sets it (write.js:330-332 only exports it); read by gear/value.js materialOf and gear/runes.js gradeProblem",
+        "reachable": false,
+        "reachableNote": "only reachable from pre-existing stored character data containing item.material",
+        "slotSource": false,
+        "source": "gear/materials.js:4-78; gear/value.js:13-26; gear/runes.js:41-47; pathbuilder/write.js:330-332"
+      }
+    ],
+    "pets": {
+      "slotSource": false,
+      "shared": [
+        {
+          "file": "src/features/critcrafter/engine/pets/index.js",
+          "symbol": "KINDS / petsOf / chooseFor / PET_REFS",
+          "role": "types pets; matched grants; prepends universal name choice at pets/index.js:72; kinds keyed animalCompanion, familiar, construct, eidolon, follower, swarm, horde",
+          "uiSurface": "PlanList pet rows; StepDialog pet rows; PetsTab/PetBuildList; PetChoiceDialog",
+          "source": "pets/index.js:25-120"
+        },
+        {
+          "file": "src/features/critcrafter/engine/pets/archetype.js",
+          "symbol": "outsideFeats / heldFeats",
+          "role": "reads outside-boundary unsupported feats from character.slots by name/slug (follower, swarm, horde grants)",
+          "source": "pets/archetype.js:9-22"
+        },
+        {
+          "file": "src/features/critcrafter/engine/pets/collective.js",
+          "symbol": "grantedBy / defences / dcOf / assault / speedDefs",
+          "role": "swarm and horde share character defences/HP; grantedBy matches dedication slug from outsideFeats",
+          "source": "pets/collective.js:5-49"
+        },
+        {
+          "file": "src/features/critcrafter/engine/pets/finish.js",
+          "symbol": "finishStats",
+          "role": "turns pet stat defs into pet:<key>:<id> stats with conditions and custom modifiers",
+          "source": "pets/finish.js:12-28"
+        }
+      ],
+      "kinds": [
+        {
+          "file": "src/features/critcrafter/engine/pets/companion/index.js",
+          "kind": "animalCompanion",
+          "key": "companion",
+          "grantTriggers": ["feat:animal-companion", "feat:animal-companion-ranger", "feat:faithful-steed", "feat:commanders-companion", "feat:beastmaster-dedication", "feat:additional-companion (extra)"],
+          "advanceTriggers": {
+            "MATURE": ["feat:mature-animal-companion-druid", "feat:mature-animal-companion-ranger", "feat:mature-beastmaster-companion", "feat:loyal-warhorse", "feat:impressive-mount", "feat:battle-tested-companion"],
+            "INCREDIBLE_FEATS": ["feat:incredible-companion-druid", "feat:incredible-companion-ranger", "feat:incredible-beastmaster-companion", "feat:incredible-mount", "feat:imposing-destrier", "feat:battle-hardened-companion"],
+            "SPECIALIZED": ["feat:specialized-companion-druid", "feat:specialized-companion-ranger", "feat:specialized-beastmaster-companion", "feat:specialized-mount", "feat:auspicious-mount", "feat:peerless-mascot-companion"],
+            "CHANGES": ["feat:fell-rider", "feat:chorus-companion", "feat:stealthy-companion", "feat:chiardmar-steed", "feat:faithful-steed", "classFeature:blessed-swiftness"]
+          },
+          "choices": [
+            {"key": "name", "kind": "name"},
+            {"key": "animal", "kind": "single", "options": "106 rows functions/critcrafter/data/pets/animal-companions.json"},
+            {"key": "mature", "kind": "info"},
+            {"key": "incredible", "kind": "single", "options": "INCREDIBLE 8 types"},
+            {"key": "spec:0..2", "kind": "single", "options": "SPECIALIZATIONS 14, max 3"},
+            {"key": "barding", "kind": "single", "sub": true, "optional": true, "options": "3 barding items + Unarmored"}
+          ],
+          "dataRead": "bundle entries; functions/critcrafter/data/pets/animal-companions.json (106 rows); companion/data.js",
+          "uiSurface": "PetChoiceDialog.vue; PetsTab card/numbers; PlanList pet rows",
+          "reachable": true,
+          "source": "pets/companion/index.js:15-127; companion/data.js:6-85"
+        },
+        {
+          "file": "src/features/critcrafter/engine/pets/familiar/index.js",
+          "kind": "familiar",
+          "key": "familiar",
+          "grantTriggers": ["classFeature:familiar-witch", "feat:familiar", "feat:alchemical-familiar", "feat:animal-accomplice", "feat:bonded-companion", "feat:bug-friends", "feat:corgi-mount", "feat:crocodiles-twin", "feat:elemental-familiar-kineticist", "feat:familiar-master-dedication", "feat:glyph-familiar", "feat:hyena-familiar", "feat:leshy-familiar", "feat:rat-familiar", "feat:spirit-familiar-animist", "feat:undead-familiar", "feat:pet (separate pet record)"],
+          "choices": [
+            {"key": "name", "kind": "name"},
+            {"key": "specific", "kind": "single", "optional": true, "options": "7 SPECIFIC + None"},
+            {"key": "form", "kind": "single|info", "options": "7 forms or fixed by corgi-mount/rat-familiar/crocodiles-twin/hyena-familiar"},
+            {"key": "movement", "kind": "single", "sub": true, "optional": true},
+            {"key": "bonus", "kind": "single", "options": "FREE_CHOICE (e.g. feat:leshy-familiar)"},
+            {"key": "abilities", "kind": "multi", "daily": true, "options": "bundle familiarAbility:* (master and familiar groups); count varies (class value or 2; 4 familiar-master-dedication with >=2 sources; 6 incredible-familiar-animist; feat:pet 2; feat:elver-pet 0)"},
+            {"key": "resist etc.", "kind": "multi", "sub": true, "note": "option rows carried by abilities (e.g. resistance)"}
+          ],
+          "dataRead": "bundle familiarAbility entries; familiar/data.js; familiar/specific.js; character entries; castersOf for slots check",
+          "uiSurface": "PetChoiceDialog.vue (multi checklist, search, Show ineligible, groups Familiar/Master); PetsTab",
+          "reachable": true,
+          "source": "pets/familiar/index.js:19-299; familiar/data.js:5-66; familiar/specific.js"
+        },
+        {
+          "file": "src/features/critcrafter/engine/pets/construct/index.js",
+          "kind": "construct",
+          "key": "construct",
+          "grantTriggers": ["classFeature:construct-innovation", "feat:prototype-companion"],
+          "advanceTriggers": ["feat:advanced-construct-companion", "feat:incredible-construct-companion", "feat:paragon-companion"],
+          "choices": [
+            {"key": "name", "kind": "name"},
+            {"key": "mod:initial", "kind": "single", "triggers": ["class:inventor + classFeature:construct-innovation", "or feat:basic-modification"]},
+            {"key": "mod:manifold", "kind": "single", "triggers": ["feat:manifold-modifications"]},
+            {"key": "mod:breakthrough", "kind": "single", "triggers": ["classFeature:breakthrough-innovation"]},
+            {"key": "mod:revolutionary", "kind": "single", "triggers": ["classFeature:revolutionary-innovation"]},
+            {"key": "gearSkills", "kind": "multi", "count": 2, "trigger": "Miracle Gears modification"}
+          ],
+          "dataRead": "MODIFICATIONS 19 rows grade 1-3; construct/data.js; function data construct.json",
+          "uiSurface": "PetChoiceDialog.vue; PetsTab; PlanList",
+          "reachable": true,
+          "source": "pets/construct/index.js:20-151; construct/data.js:6-47"
+        },
+        {
+          "file": "src/features/critcrafter/engine/pets/eidolon/index.js",
+          "kind": "eidolon",
+          "key": "eidolon",
+          "grantTriggers": ["classFeature:eidolon", "any of 15 eidolon type rows classFeature:<key>-eidolon"],
+          "advanceTriggers": ["classFeature:eidolon-symbiosis", "classFeature:eidolon-transcendence", "feat:energy-heart", "feat:resilient-shell", "evolution feats (trait evolution)"],
+          "choices": [
+            {"key": "name", "kind": "name"},
+            {"key": "type", "kind": "info"},
+            {"key": "preset", "kind": "single"},
+            {"key": "size", "kind": "single", "sub": true, "optional": true},
+            {"key": "attack:primary", "kind": "single"},
+            {"key": "form:primary", "kind": "text", "sub": true, "optional": true},
+            {"key": "form:secondary", "kind": "text", "sub": true, "optional": true},
+            {"key": "damage:primary", "kind": "single", "sub": true},
+            {"key": "damage:secondary", "kind": "single", "sub": true},
+            {"key": "boosts:5", "kind": "boosts", "count": 4},
+            {"key": "boosts:10", "kind": "boosts", "count": 4},
+            {"key": "boosts:15", "kind": "boosts", "count": 4},
+            {"key": "boosts:20", "kind": "boosts", "count": 4},
+            {"key": "transcendence", "kind": "single", "trigger": "classFeature:eidolon-transcendence"},
+            {"key": "evolutions", "kind": "info"}
+          ],
+          "dataRead": "functions/critcrafter/data/pets/eidolons.json (15 rows); eidolon/data.js BOOST_LEVELS [5,10,15,20]; evolutions.js",
+          "uiSurface": "PetChoiceDialog.vue (boosts mode); PetsTab; PlanList",
+          "reachable": true,
+          "source": "pets/eidolon/index.js:10-201; eidolon/data.js:20; eidolon/evolutions.js"
+        },
+        {
+          "file": "src/features/critcrafter/engine/pets/follower/index.js",
+          "kind": "follower",
+          "key": "follower",
+          "grantTriggers": ["captain-dedication (outside boundary, unsupported feat, DEDICATION)", "additional-follower (ADDITIONAL, max 4)"],
+          "advanceTriggers": ["experienced-follower", "veteran-follower", "exceptional-follower", "leader-of-all"],
+          "choices": [
+            {"key": "name", "kind": "name"},
+            {"key": "type", "kind": "single", "options": "6 TYPES"},
+            {"key": "ancestry", "kind": "single", "optional": true, "trigger": "leader-of-all"},
+            {"key": "lore keys", "kind": "text"},
+            {"key": "skill", "kind": "single", "options": "MAGIC_SKILLS"},
+            {"key": "damage", "kind": "multi", "count": 2},
+            {"key": "damage:veteran", "kind": "single", "trigger": "veteran-follower"},
+            {"key": "tier", "kind": "info"}
+          ],
+          "dataRead": "follower/data.js TYPES, TIER_FEATS, DEDICATION, ADDITIONAL, LEADER; outsideFeats",
+          "uiSurface": "PetChoiceDialog.vue; PetsTab; PlanList; needs imported unsupported feats (fixtures captain-followers.json)",
+          "reachable": "conditional (requires imported unsupported feat)",
+          "source": "pets/follower/index.js:15-115; follower/data.js:11-17; pets/archetype.js"
+        },
+        {
+          "file": "src/features/critcrafter/engine/pets/swarm/index.js",
+          "kind": "swarm",
+          "key": "swarm",
+          "grantTriggers": ["swarmkeeper-dedication (outside boundary, unsupported feat)"],
+          "choices": [
+            {"key": "name", "kind": "name"},
+            {"key": "form", "kind": "text", "optional": true}
+          ],
+          "dataRead": "collective.js grantedBy; bundle entries",
+          "uiSurface": "PetChoiceDialog.vue; PetsTab; PlanList; needs imported unsupported feat (fixture swarmkeeper-swarm.json)",
+          "reachable": "conditional (requires imported unsupported feat)",
+          "source": "pets/swarm/index.js:29-67; pets/collective.js:5-6"
+        },
+        {
+          "file": "src/features/critcrafter/engine/pets/horde/index.js",
+          "kind": "horde",
+          "key": "horde",
+          "grantTriggers": ["necrologist-dedication (outside boundary, unsupported feat)"],
+          "choices": [
+            {"key": "name", "kind": "name"},
+            {"key": "form", "kind": "single", "optional": true, "options": ["skeletons", "zombies", "spirits (needs ghostsong)"]}
+          ],
+          "dataRead": "horde FORMS; collective.js grantedBy; outsideFeats",
+          "uiSurface": "PetChoiceDialog.vue; PetsTab; PlanList; needs imported unsupported feat (fixture necrologist-horde.json)",
+          "reachable": "conditional (requires imported unsupported feat)",
+          "source": "pets/horde/index.js:14-73; pets/collective.js:5-6"
+        }
+      ]
+    },
+    "runesmith": [
+      {
+        "file": "src/features/critcrafter/engine/runesmith.js",
+        "symbol": "RUNE / runeEntries / isDiacritic / runeSlots / repertoireAt",
+        "slotIds": [],
+        "kinds": [],
+        "triggers": ["table:runesmith-runes rows -> runesmithRune entries", "table:runic-repertoire rows for repertoireAt"],
+        "dataRead": "table:runesmith-runes; table:runic-repertoire; runes slots; feat:forge-new-word selected forgedRune",
+        "uiSurface": "RuneLearn.vue (options); RefTabs -> ActionsTab runic repertoire list; ReadButton",
+        "reachable": true,
+        "slotSource": false,
+        "source": "engine/runesmith.js:10-50; editor/shell/ActionsTab.vue:10-28"
+      }
+    ],
+    "thralls": [
+      {
+        "file": "src/features/critcrafter/engine/thralls.js",
+        "symbol": "thrallsOf",
+        "slotIds": [],
+        "kinds": [],
+        "triggers": ["table:thralls-necromancer sources: class:necromancer, feat:necromancer-dedication", "enhancements: classFeature:blood|bone|flesh|spirit", "notes: feat:mobile-thralls"],
+        "dataRead": "table:thralls-necromancer (hand-authored tables/thralls-necromancer.json)",
+        "uiSurface": "RefTabs -> SpellsTab -> SpellSections.vue:94-96 Thralls card; sp.thralls in editor/spells/spells.js:75-76; no pet card, no plan slot",
+        "reachable": true,
+        "slotSource": false,
+        "source": "engine/thralls.js:9-36; editor/spells/SpellSections.vue:94-96"
+      }
+    ],
+    "deities": [
+      {
+        "file": "src/features/critcrafter/engine/deities.js",
+        "symbol": "deityEntries / deityOptions / namedDeity / deityOf / weaponsOf / favoredOptions",
+        "slotIds": ["<deity home>#skill"],
+        "kinds": ["choice"],
+        "triggers": ["table:deities rows with skill.length > 1 (only deity:shelyn of 20 rows) get a generated ChoiceSet skill rule", "predicate limits skill choice to cleric/champion (feature:deity-cleric / feature:deity-champion)"],
+        "dataRead": "table:deities (scripts/critcrafter-hand-authored/tables/deities.json, 20 rows); book spells/equipment",
+        "uiSurface": "Generated ChoiceSet -> StepDialog -> ChoicePanel -> SubChoice.vue (skill chips); deity itself picked by class-feature ChoiceSets (FeatPicker) in rule-element catalog; details deity named via DetailsForm/namedDeity",
+        "reachable": "conditional (only Shelyn + cleric/champion opens the skill choice)",
+        "slotSource": "via generated ChoiceSet rule (rulebook.js:38-43)",
+        "source": "engine/deities.js:7,11-69; engine/rulebook.js:38-43; rules/elements/choiceSet.js:140-185"
+      }
+    ],
+    "casting": [
+      {
+        "file": "src/features/critcrafter/engine/casting/casters.js",
+        "symbol": "castersOf / extrasOf / perDay / wantedAt / repertoireAt / archetypeAt / repertoireOf / spellbookOf / stepsOf / sourceOf / pickSlotId / spellsSlotId / customCasters",
+        "slotIds": [],
+        "kinds": [],
+        "triggers": ["class casting tables (12 classes, 13 tables incl key class:animist-apparition)", "archetypeCasters", "customCasters from character.spellcasting.sources"],
+        "dataRead": "table entries with casting; table:apparitions; table:spellcasting-archetype; class/feat entries; character slots and sources",
+        "uiSurface": "feeds build/sources/spells.js -> ChoicePanel/SpellLearn; SpellsTab/SpellSections/SlotTableDialog/CasterHead/GrantedHead",
+        "reachable": true,
+        "slotSource": false,
+        "source": "casting/casters.js:23-363"
+      },
+      {
+        "file": "src/features/critcrafter/engine/casting/archetype.js",
+        "symbol": "archetypeCasters / slotsAt / qualificationAbility",
+        "slotIds": [],
+        "kinds": [],
+        "triggers": ["table:spellcasting-archetype.archetypes dedication feats: feat:witch-dedication, feat:magus-dedication, feat:summoner-dedication, feat:wizard-dedication, feat:oracle-dedication, feat:sorcerer-dedication, feat:cleric-dedication, feat:bard-dedication, feat:psychic-dedication, feat:druid-dedication, feat:animist-dedication, feat:necromancer-dedication", "benefits basic/expert/master spellcasting feats; breadth if present; startsWith for Summoner"],
+        "dataRead": "table:spellcasting-archetype; entries; attributes; key attribute",
+        "uiSurface": "spells:archetype:<slug>:<level> steps -> SpellLearn; SpellsTab archetype source",
+        "reachable": true,
+        "slotSource": false,
+        "source": "casting/archetype.js:10-102; scripts/critcrafter-hand-authored/tables/spellcasting-archetype.json"
+      },
+      {
+        "file": "src/features/critcrafter/engine/casting/spells.js",
+        "symbol": "isCantrip / spellRank / traditionsOf / isFocus / spellRef / curriculumOf",
+        "slotIds": [],
+        "kinds": [],
+        "triggers": ["spell entries; school entries with Curriculum text"],
+        "dataRead": "bundle spell and school entries",
+        "uiSurface": "SpellLearn options/counters; SpellsTab; SpellPicker.vue",
+        "reachable": true,
+        "slotSource": false,
+        "source": "casting/spells.js:1-32"
+      },
+      {
+        "file": "src/features/critcrafter/engine/casting/bloodline.js",
+        "symbol": "bloodlineOf",
+        "slotIds": [],
+        "kinds": [],
+        "triggers": ["sorcerer/oracle bloodline/mystery entries with Sorcerous Gifts / Granted Spells text; selected choice variants"],
+        "dataRead": "entry.description HTML; book spell names",
+        "uiSurface": "Spells tab granted spells; SpellLearn gift counts",
+        "reachable": true,
+        "slotSource": false,
+        "source": "casting/bloodline.js:1-43"
+      },
+      {
+        "file": "src/features/critcrafter/engine/casting/focus.js",
+        "symbol": "focusOf / CANTRIP_RANK / focusSource / rowsOf / traditionOf / proficiencyOf / POOL_MAX",
+        "slotIds": [],
+        "kinds": [],
+        "triggers": ["actor.facts kind 'focus' from rules/elements/focusSpell.js (hand-authored corrections); tables with focusLines (table:focus-spells-orc, table:focus-spells-ogl; 133 lines / 15 sources per #812)"],
+        "dataRead": "focus facts; table focusLines/sources; class feature ranks; feat:expert-<as>-spellcasting / feat:master-<as>-spellcasting",
+        "uiSurface": "SpellsTab -> SpellSections.vue:109-112 Focus card (pool, GrantedHead per source); no plan slot; SpellPicker excludes focus spells",
+        "reachable": true,
+        "slotSource": false,
+        "source": "casting/focus.js:11-87; rules/elements/focusSpell.js:1-30; editor/spells/SpellSections.vue:109-112"
+      },
+      {
+        "file": "src/features/critcrafter/engine/casting/innate.js",
+        "symbol": "innateRank / isInnate / withUses / INNATE_ATTRIBUTE",
+        "slotIds": [],
+        "kinds": [],
+        "triggers": ["actor.facts kind 'innate' from rules/elements/innateSpell.js (InnateSpell elements/corrections)"],
+        "dataRead": "innate facts; character level/rank",
+        "uiSurface": "SpellsTab Innate section (SpellSections.vue), uses boxes; no plan slot",
+        "reachable": true,
+        "slotSource": false,
+        "source": "casting/innate.js:1-20; rules/elements/innateSpell.js:1-18"
+      },
+      {
+        "file": "src/features/critcrafter/engine/casting/items.js",
+        "symbol": "staffSpells / magicOf / itemCasting / castingPower",
+        "slotIds": [],
+        "kinds": [],
+        "triggers": ["carried staff/wand items; stored item.spells; Staff Nexus pick staff:class:wizard; custom charges/uses sources"],
+        "dataRead": "bundle equipment spell/staff text; character.inventory.items; castersOf/perDay; character.spellcasting.sources",
+        "uiSurface": "SpellsTab item sources (staff/wands/Staff Nexus/custom), AttachSpells.vue via setItemSpells, Staff Nexus extra charges field",
+        "reachable": true,
+        "slotSource": false,
+        "source": "casting/items.js:13-143; editor/gear/AttachSpells.vue; editor/spells/spells.js:194,215,301-303"
+      }
+    ],
+    "actions": [
+      {
+        "file": "src/features/critcrafter/engine/actions/sources.js",
+        "symbol": "addSource / updateSource / deleteSource / addSourceSpell / removeSourceSpell / setSourceSlots / setItemSpells / setStaffExtra / useCharges",
+        "slotIds": [],
+        "kinds": [],
+        "triggers": ["UI actions only; custom sources require kind 'custom'"],
+        "dataRead": "character.spellcasting.sources; inventory items; table.casting; sheet stats",
+        "uiSurface": "SpellsTab.vue custom source dialog + edit mode; AttachSpells.vue; GearTab item menu; charges cycle on staff/wand rows",
+        "reachable": true,
+        "slotSource": false,
+        "source": "actions/sources.js:32-119; editor/spells/SpellsTab.vue; editor/spells/spells.js:292-303"
+      }
+    ]
+  },
+  "slotKinds": {
+    "details": {"editorKind": "details", "panel": "StepDialog -> ChoicePanel -> DetailsForm.vue", "producedBy": ["build/sources/details.js"], "slotIds": ["details"], "covered": true},
+    "pick": {"editorKind": "pick", "panel": "StepDialog -> FeatPicker.vue", "producedBy": ["build/sources/origin.js", "build/sources/tactics.js", "build/sources/attunement.js", "rules/elements/choiceSet.js (grants)"], "slotIds": ["ancestry", "heritage", "background", "class", "daily:tactic-*", "daily:apparition-*", "daily:apparition-primary", "granted:<home>"], "covered": true},
+    "feat": {"editorKind": "feat", "panel": "StepDialog -> FeatPicker.vue", "producedBy": ["build/sources/feats.js", "build/sources/granted.js", "build/sources/variants.js", "rules/elements/choiceSet.js (grants)"], "slotIds": ["ancestry-<level>", "class-<level>", "skill-<level>", "general-<level>", "granted:<home>:feat", "daily:<slug>", "archetype-<level>", "ancestry-paragon-<level>"], "covered": true},
+    "choice": {"editorKind": "sub", "panel": "StepDialog -> ChoicePanel -> SubChoice.vue", "producedBy": ["build/sources/armament.js", "build/sources/dualForm.js", "build/sources/lightMortar.js", "engine/deities.js (generated ChoiceSet)", "rules/elements/choiceSet.js"], "slotIds": ["daily:armament", "daily:armament-rune", "<home>#second:<flag>", "<home>#<flag>", "<deity home>#skill"], "covered": true},
+    "potency": {"editorKind": "sub", "panel": "StepDialog -> ChoicePanel -> SubChoice.vue", "producedBy": ["build/sources/abp.js"], "slotIds": ["abp-skill-<level>[-up|-up2]"], "covered": true, "note": "deliberately uses SubChoice, not SkillList"},
+    "apex": {"editorKind": "sub", "panel": "StepDialog -> ChoicePanel -> SubChoice.vue", "producedBy": ["build/sources/abp.js"], "slotIds": ["abp-apex"], "covered": true},
+    "boosts": {"editorKind": "boost", "panel": "StepDialog -> PickerModal -> BoostGroups.vue", "producedBy": ["build/sources/boosts.js"], "slotIds": ["boosts-1", "boosts-5", "boosts-10", "boosts-15", "boosts-20"], "covered": true},
+    "skills": {"editorKind": "skills", "panel": "StepDialog -> PickerModal -> SkillList.vue (multi)", "producedBy": ["build/sources/skills.js", "build/overlap.js"], "slotIds": ["skills:class", "skills:int-<level>", "granted:<home>:trained"], "covered": true},
+    "skill": {"editorKind": "skill", "panel": "StepDialog -> PickerModal -> SkillList.vue (single)", "producedBy": ["build/sources/skills.js"], "slotIds": ["skill-increase-<level>", "granted:<home>:increase-<level>"], "covered": true},
+    "languages": {"editorKind": "langs", "panel": "StepDialog -> PickerModal -> LangPicker.vue", "producedBy": ["build/sources/languages.js"], "slotIds": ["languages:start", "languages:int-<level>", "languages:<home>:<slug>"], "covered": true},
+    "spells": {"editorKind": "spells", "panel": "StepDialog -> ChoicePanel -> SpellLearn.vue", "producedBy": ["build/sources/spells.js"], "slotIds": ["spells:<key>:<level>", "<pick.id>:<key>"], "covered": true},
+    "runes": {"editorKind": "runes", "panel": "StepDialog -> ChoicePanel -> RuneLearn.vue", "producedBy": ["build/sources/runes.js"], "slotIds": ["runes:class:<level>", "runes:<home>"], "covered": true}
+  },
+  "petChoiceKinds": {
+    "name": "PetChoiceDialog name input",
+    "text": "PetChoiceDialog text input",
+    "single": "PetChoiceDialog single list",
+    "multi": "PetChoiceDialog multi checklist with count",
+    "boosts": "PetChoiceDialog boosts buttons (4 of 6)",
+    "info": "PetChoiceDialog read-only info",
+    "panel": "PetChoiceDialog.vue (routed by StepDialog.vue:25 when state.petChoice; opened by PlanList pet rows, StepDialog pet rows, PetBuildList.vue:12)",
+    "kindsList": ["animalCompanion", "familiar", "construct", "eidolon", "follower", "swarm", "horde"]
+  },
+  "editorSurfaces": {
+    "slotsStore": {
+      "file": "editor/store/slots.js",
+      "KIND": {"boosts": "boost", "languages": "langs", "choice": "sub", "potency": "sub", "apex": "sub"},
+      "VARIANT_CAT": {"freeArchetype": "free-archetype", "ancestryParagon": "ancestry-paragon"},
+      "slotViews": "maps engine plan to screen slots; valueOf formats boost map, langs/skills names, else text; surfaces status unresolved->unmet, dormant offBy, unsupported, imported, guessed"
+    },
+    "stepDialogRouting": {
+      "file": "editor/plan/StepDialog.vue:25",
+      "petChoice": "PetChoiceDialog.vue",
+      "unsupported": "UnsupportedPanel.vue (only when slot.value?.unsupported; import-only)",
+      "kinds feat/pick": "FeatPicker.vue",
+      "kinds spells/runes/sub/details": "ChoicePanel.vue (SubChoice / SpellLearn / RuneLearn / DetailsForm)",
+      "other kinds": "PickerModal.vue (BoostGroups for boost; LangPicker for langs; SkillList otherwise: skills, skill)"
+    },
+    "variants": {
+      "file": "editor/plan/variants.js",
+      "RULES": ["freeArchetype", "ancestryParagon"],
+      "setRule": "calls setVariant and reports added/kept slots; pwl/weightlessCoins/noBulk change numbers only (no slots); deleteDormant removes dormant picks"
+    },
+    "settingsPanel": {
+      "file": "editor/shell/SettingsPanel.vue",
+      "toggles": [
+        {"key": "abp", "engineKey": "abp", "opensSlots": true, "via": "setAbp in editor/gear/gear.js:132 -> setVariant"},
+        {"key": "freeArchetype", "engineKey": "freeArchetype", "opensSlots": true},
+        {"key": "ancestryParagon", "engineKey": "ancestryParagon", "opensSlots": true},
+        {"key": "pwl", "engineKey": "proficiencyWithoutLevel", "opensSlots": false, "note": "also untrained penalty -2/+0"},
+        {"key": "weightlessCoins", "engineKey": "weightlessCoins", "opensSlots": false},
+        {"key": "noBulk", "engineKey": "noBulkTracking", "opensSlots": false}
+      ]
+    },
+    "refTabs": {
+      "file": "editor/shell/RefTabs.vue; EditorLayout.vue:28-29",
+      "left": ["Weapons", "Defense", "Gear", "Pets"],
+      "right": ["Spells", "Feats", "Actions", "Details"],
+      "components": ["WeaponsTab", "DefenseTab", "GearTab", "PetsTab", "SpellsTab", "FeatsTab", "ActionsTab", "DetailsTab", "ReviewPanel"]
+    },
+    "otherPanels": ["UnsupportedPanel.vue (import-only)", "PetChoiceDialog.vue", "SlotTableDialog.vue", "AttachSpells.vue", "RunesDialog.vue", "RuneBoard.vue", "RuneSlotPicker.vue", "TransferDialog.vue", "ItemDialog.vue", "HpDialog.vue"]
+  },
+  "unreachable": [
+    {
+      "item": "engine/gear/materials.js MATERIALS",
+      "reason": "No editor control sets item.material and no Pathbuilder reader reads material (only pathbuilder/write.js:330-332 exports it); read only from stored item.material in gear/value.js:13-26 and gear/runes.js:44-47.",
+      "reachableFromBlank": false,
+      "ticket": null,
+      "source": "gear/materials.js; gear/value.js; gear/runes.js; pathbuilder/write.js"
+    },
+    {
+      "item": "Custom spellcasting sources in plan",
+      "reason": "build/sources/spells.js:11 skips caster.kind === 'custom'; customCasters (casters.js:204-214) only feed SpellsTab/sheet, no plan slot.",
+      "reachableFromBlank": true,
+      "notes": "Reachable in SpellsTab, not as a plan step; sources.test.js:123-150 asserts plan is empty for a custom caster."
+    },
+    {
+      "item": "UnsupportedPanel.vue",
+      "reason": "Reached only by slot.value?.unsupported from imported unsupported entries (engine/plan.js:37-45; build/kinds/pick.js:128); no build/sources/* source produces it.",
+      "reachableFromBlank": false,
+      "notes": "Reachable by importing an unsupported-character document or sample (editor/store/samples.js:48)."
+    },
+    {
+      "item": "Followers, swarms, hordes pet grants",
+      "reason": "Trigger feats are outside the content boundary and arrive as imported unsupported entries read by name in engine/pets/archetype.js; need fixtures captain-followers.json, swarmkeeper-swarm.json, necrologist-horde.json.",
+      "reachableFromBlank": false,
+      "ticket": null
+    },
+    {
+      "item": "Feed of grantItem later entries",
+      "reason": "later.js only fires for GrantItem rules with a predicate false at grant time; exact entry set is data-driven and not enumerated here.",
+      "reachableFromBlank": null,
+      "notes": "Header example: shaman Enhanced Familiar (2nd) / Incredible Familiar (9th) from a 1st-level practice."
+    }
+  ],
+  "deadUI": [
+    {
+      "surface": "UnsupportedPanel.vue",
+      "reachedByEngineSlotSource": false,
+      "reachedByAnything": "imported unsupported entries / orphaned slots",
+      "source": "editor/plan/StepDialog.vue:25; engine/plan.js:37-45; build/kinds/pick.js:128"
+    },
+    {
+      "surface": "ReviewPanel.vue (Details tab)",
+      "reachedByEngineSlotSource": false,
+      "reachedByAnything": "import review",
+      "source": "editor/shell/RefTabs.vue:42"
+    },
+    {
+      "surface": "Non-plan engine surfaces (rune dialogs, AttachSpells, ItemDialog, HpDialog, conditions)",
+      "reachedByEngineSlotSource": false,
+      "reachedByAnything": "engine actions / sheet play",
+      "source": "editor/runes/*; editor/gear/*; editor/conditions/*"
+    }
+  ],
+  "gaps": [
+    "Daily / current-level-only slots: tactics.js:13, attunement.js:12, armament.js:10 and the six daily feat-slots-* rows in granted.js:14 only add slots when build.level === build.character.level.",
+    "Daily slot ids: granted.js uses daily:<from-slug>; tactics.js uses daily:tactic-<n>; attunement.js uses daily:apparition-<n> and daily:apparition-primary; armament.js uses daily:armament and daily:armament-rune.",
+    "dualForm.js requires feat:dual-form-weapon + weapon innovation + selected.secondConfiguration; slots open per trigger entry (classFeature:weapon-innovation, feat:manifold-modifications, classFeature:breakthrough-innovation, classFeature:revolutionary-innovation); chosen modification has form:2 only active in second configuration.",
+    "armament.js requires classFeature:blessed-armament and a weapon or handwraps; armamentRunes extends with feat:radiant-armament and feat:armament-paragon (plus holy/unholy traits).",
+    "attunement.js requires table:apparitions; third/fourth apparition rows (classFeature:third-apparition, classFeature:fourth-apparition) and primary slot only after >1 attuned.",
+    "overlap.js is state-dependent (level > 1, description regex, literalSkills already trained, or dedication classFeature).",
+    "deities.js generated skill ChoiceSet only for deity:shelyn (1 of 20 deity rows), only for cleric/champion.",
+    "Focus and innate spells open no plan step; exercise them on Spells tab (focusLines tables focus-spells-*.json).",
+    "Thralls open no slot and no pet card; only Spells tab Thralls card.",
+    "Custom casting sources open no plan slot.",
+    "engine/gear/materials.js has no setter and no Pathbuilder reader.",
+    "spells.js pick slots only for wizard: staff:class:wizard (classFeature:staff-nexus), mastery:class:wizard (feat:spell-mastery).",
+    "No engine slot kind lacks a panel route; no slot kind is missing coverage. 5 kinds are remapped by editor/store/slots.js: boosts->boost, languages->langs, choice->sub, potency->sub, apex->sub."
+  ],
+  "openTickets": [
+    {"number": 765, "state": "CLOSED", "title": "CritCrafter editor: complete the Player Core archetypes that aren't multiclass", "touches": ["casting/archetype.js (archetype casters)", "pet GRANTS/FAMILIAR_SOURCES via dedications", "archetype feat rules"], "note": "merged 05444adf, in branch; #812 listed open, now closed"},
+    {"number": 799, "state": "CLOSED", "title": "CritCrafter editor: import gear, runes, money and variant rules from Pathbuilder", "touches": ["build/sources/variants.js via read.js:43-44", "gear runes input"], "note": "merge 0cf7735d at HEAD; no material reader added"},
+    {"number": 800, "state": "OPEN", "title": "CritCrafter editor: import spells from Pathbuilder", "touches": ["casting/casters.js", "build/sources/spells.js", "casting/archetype.js", "casting/focus.js", "casting/innate.js", "actions/sources.js"], "note": "no spellCasters reader in engine/pathbuilder; imported casters unsupported; no imported spellbook/prepared/focus/innate"},
+    {"number": 806, "state": "OPEN", "title": "CritCrafter editor: import every committed export with no unexplained difference", "touches": ["all engine import diffs"], "note": "will re-run imports across committed exports; engine diffs fixed there"},
+    {"number": 807, "state": "OPEN", "title": "CritCrafter editor: check exported files against the sheet function", "touches": ["pathbuilder/write.js (material, variants, pets/spells)"], "note": "names open bugs #679/#688"},
+    {"number": 808, "state": "OPEN", "title": "CritCrafter editor: complete the browser and accessibility checks", "touches": ["all UI surfaces named in §3"], "note": "the UI sweep itself"},
+    {"number": 809, "state": "OPEN", "title": "CritCrafter editor: sign off the Desktop editor for release", "touches": [], "note": "owner sign-off"}
+  ],
+  "tablesRead": {
+    "featSlots": {
+      "files": 29,
+      "rows": 37,
+      "grantRows": {
+        "count": 29,
+        "byFile": {
+          "feat-slots-alchemist.json": {"from": "feat:advanced-concoction", "trait": "alchemist", "maxLevel": "half"},
+          "feat-slots-animist.json": {"from": "feat:animists-power", "trait": "animist", "maxLevel": "half"},
+          "feat-slots-barbarian.json": {"from": "feat:advanced-fury", "trait": "barbarian", "maxLevel": "half"},
+          "feat-slots-bard.json": {"from": "feat:advanced-muses-whispers", "trait": "bard", "maxLevel": "half"},
+          "feat-slots-champion.json": {"from": "feat:advanced-devotion", "trait": "champion", "maxLevel": "half"},
+          "feat-slots-cleric.json": {"from": "feat:advanced-dogma", "trait": "cleric", "maxLevel": "half"},
+          "feat-slots-commander.json": {"from": "feat:advanced-field-training", "trait": "commander", "maxLevel": "half"},
+          "feat-slots-druid.json": {"from": "feat:advanced-wilding", "trait": "druid", "maxLevel": "half"},
+          "feat-slots-exemplar.json": {"from": "feat:advanced-glory", "trait": "exemplar", "maxLevel": "half"},
+          "feat-slots-fighter.json": {"from": "feat:advanced-maneuver", "trait": "fighter", "maxLevel": "half"},
+          "feat-slots-guardian.json": {"from": "feat:advanced-defender", "trait": "guardian", "maxLevel": "half"},
+          "feat-slots-gunslinger.json": {"from": "feat:advanced-shooting", "trait": "gunslinger", "maxLevel": "half"},
+          "feat-slots-inventor.json": {"from": "feat:advanced-breakthrough", "trait": "inventor", "maxLevel": "half"},
+          "feat-slots-investigator.json": {"from": "feat:advanced-deduction", "trait": "investigator", "maxLevel": "half"},
+          "feat-slots-kineticist.json": {"from": "feat:advanced-element-control", "trait": "kineticist", "maxLevel": "half"},
+          "feat-slots-magus.json": {"from": "feat:advanced-martial-magic", "trait": "magus", "maxLevel": "half"},
+          "feat-slots-monk.json": {"from": "feat:advanced-kata", "trait": "monk", "maxLevel": "half"},
+          "feat-slots-necromancer.json": {"from": "feat:advanced-death-dealing", "trait": "necromancer", "maxLevel": "half"},
+          "feat-slots-psychic.json": {"from": "feat:advanced-thoughtform", "trait": "psychic", "maxLevel": "half"},
+          "feat-slots-ranger.json": {"from": "feat:advanced-hunters-trick", "trait": "ranger", "maxLevel": "half"},
+          "feat-slots-rogue.json": {"from": "feat:advanced-trickery", "trait": "rogue", "maxLevel": "half"},
+          "feat-slots-runesmith.json": {"from": "feat:advanced-rune-magic", "trait": "runesmith", "maxLevel": "half"},
+          "feat-slots-sorcerer.json": {"from": "feat:advanced-blood-potency", "trait": "sorcerer", "maxLevel": "half"},
+          "feat-slots-summoner.json": {"from": "feat:advanced-synergy", "trait": "summoner", "maxLevel": "half"},
+          "feat-slots-summoner-ogl.json": {"from": "feat:signature-synergy", "trait": "summoner", "maxLevel": {"below": 4}},
+          "feat-slots-swashbuckler.json": {"from": "feat:advanced-flair", "trait": "swashbuckler", "maxLevel": "half"},
+          "feat-slots-thaumaturge.json": {"from": "feat:advanced-thaumaturgy", "trait": "thaumaturge", "maxLevel": "half"},
+          "feat-slots-witch.json": {"from": "feat:advanced-witchcraft", "trait": "witch", "maxLevel": "half"},
+          "feat-slots-wizard.json": {"from": "feat:advanced-arcana", "trait": "wizard", "maxLevel": "half"}
+        }
+      },
+      "dailyRows": [
+        {"file": "feat-slots-exemplar.json", "from": "feat:cutting-without-blade", "trait": "ikon", "maxLevel": 16, "slotId": "daily:cutting-without-blade"},
+        {"file": "feat-slots-fighter.json", "from": "classFeature:combat-flexibility", "trait": "fighter", "maxLevel": 8, "slotId": "daily:combat-flexibility"},
+        {"file": "feat-slots-fighter.json", "from": "classFeature:improved-flexibility", "trait": "fighter", "maxLevel": 14, "slotId": "daily:improved-flexibility"},
+        {"file": "feat-slots-fighter.json", "from": "feat:ultimate-flexibility", "trait": "fighter", "maxLevel": 18, "slotId": "daily:ultimate-flexibility"},
+        {"file": "feat-slots-summoner.json", "from": "feat:flexible-transmogrification", "label": "Daily evolution feat", "trait": "summoner", "maxLevel": 6, "slotId": "daily:flexible-transmogrification"},
+        {"file": "feat-slots-wizard.json", "from": "classFeature:experimental-spellshaping", "since": 4, "label": "Daily spellshape feat", "trait": "wizard", "maxLevel": "half", "slotId": "daily:experimental-spellshaping"}
+      ],
+      "limiterRows": [
+        {"file": "feat-slots-investigator.json", "from": "classFeature:skillful-lessons", "category": "skill", "levels": [3, 5, 7, 9, 11, 13, 15, 17, 19]},
+        {"file": "feat-slots-swashbuckler.json", "from": "classFeature:stylish-tricks", "category": "skill", "levels": [3, 7, 15]}
+      ]
+    },
+    "tacticsCommander": {
+      "file": "tactics-commander.json",
+      "rows": [
+        {"from": "class:commander", "folio": 5, "prepared": 3},
+        {"from": "classFeature:expert-tactician", "folio": 2, "prepared": 1},
+        {"from": "classFeature:master-tactician", "folio": 2, "prepared": 1},
+        {"from": "classFeature:legendary-tactician", "folio": 2, "prepared": 1},
+        {"from": "feat:efficient-preparation", "prepared": 1},
+        {"from": "feat:tactical-expansion", "folio": 2},
+        {"from": "feat:commander-dedication", "folio": 2, "prepared": 1},
+        {"from": "feat:tactical-excellence", "folio": 2, "prepared": 1}
+      ],
+      "slotIds": ["daily:tactic-1..preparedCount"],
+      "ui": "FeatPicker (pick, category action)"
+    },
+    "apparitions": {
+      "file": "apparitions.json",
+      "rows": [
+        {"from": "class:animist", "attuned": 2},
+        {"from": "classFeature:third-apparition", "attuned": 3},
+        {"from": "classFeature:fourth-apparition", "attuned": 4}
+      ],
+      "apparitionCount": 15,
+      "slotIds": ["daily:apparition-1..N", "daily:apparition-primary"],
+      "ui": "FeatPicker (pick, category classFeature)"
+    },
+    "runicRepertoire": {
+      "file": "repertoire-runesmith.json",
+      "rows": [
+        {"from": "class:runesmith", "learns": {"1": 4, "5": 2, "9": 2, "13": 2, "17": 2}, "etched": {"1": 2, "5": 3, "9": 4, "13": 5, "17": 6}},
+        {"from": "feat:runesmith-dedication", "count": 2, "maxLevel": 1, "etched": {"1": 1, "9": 2, "17": 3}},
+        {"from": "feat:expanded-repertoire", "count": 2, "maxLevel": 5},
+        {"from": "feat:greater-expanded-repertoire", "count": 2, "maxLevel": 9},
+        {"from": "feat:expanded-glossary", "count": 2, "maxLevel": 9},
+        {"from": "feat:living-lexicon", "count": 1},
+        {"from": "feat:runic-tattoo", "count": 1, "known": true}
+      ],
+      "slotIds": ["runes:class:1", "runes:class:5", "runes:class:9", "runes:class:13", "runes:class:17", "runes:<feat home>"],
+      "ui": "RuneLearn (runes)"
+    },
+    "lightMortar": {
+      "file": "light-mortar.json",
+      "rows": 9,
+      "grades": [1, 2, 3],
+      "slotIds": ["classFeature:light-mortar-innovation#initialModification", "classFeature:light-mortar-innovation#breakthroughModification", "classFeature:light-mortar-innovation#revolutionaryModification", "classFeature:light-mortar-innovation#manifoldModification"],
+      "ui": "SubChoice + WeaponsTab granted Launch row"
+    },
+    "casting": {
+      "classTables": 13,
+      "classes": 12,
+      "keys": ["class:animist", "class:animist-apparition", "class:bard", "class:cleric", "class:druid", "class:magus", "class:necromancer", "class:oracle", "class:psychic", "class:sorcerer", "class:summoner", "class:witch", "class:wizard"],
+      "archetypes": 12,
+      "archetypeDedications": ["feat:witch-dedication", "feat:magus-dedication", "feat:summoner-dedication", "feat:wizard-dedication", "feat:oracle-dedication", "feat:sorcerer-dedication", "feat:cleric-dedication", "feat:bard-dedication", "feat:psychic-dedication", "feat:druid-dedication", "feat:animist-dedication", "feat:necromancer-dedication"],
+      "wizardPicks": [
+        {"pick": "staff", "feature": "classFeature:staff-nexus", "label": "Makeshift staff", "slotId": "staff:class:wizard"},
+        {"pick": "mastery", "feature": "feat:spell-mastery", "label": "Spell Mastery", "slotId": "mastery:class:wizard"}
+      ],
+      "slotId": "spells:<key>:<level>",
+      "ui": "SpellLearn (spells) + SpellsTab"
+    },
+    "thralls": {
+      "file": "thralls-necromancer.json",
+      "sources": ["class:necromancer", "feat:necromancer-dedication"],
+      "enhancements": ["classFeature:blood", "classFeature:bone", "classFeature:flesh", "classFeature:spirit"],
+      "notes": ["feat:mobile-thralls"],
+      "ui": "SpellsTab Thralls card"
+    },
+    "deities": {
+      "file": "deities.json",
+      "rows": 20,
+      "rowsWithSkillChoice": 1,
+      "skillChoiceDeities": ["deity:shelyn (crafting/performance)"],
+      "classFeaturesGrantingSkill": ["classFeature:deity-cleric", "classFeature:deity-champion"],
+      "ui": "SubChoice via generated ChoiceSet; deity pick by rule-element ChoiceSet"
+    }
+  }
+}
