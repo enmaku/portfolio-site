@@ -59,8 +59,9 @@ const slugOf = (entry) => entry.id.split(':')[1]
 
 function optionsFor(actor, book, entry, state) {
   const die = entry.system.damage?.die
+  const castActions = Number(entry.system.time?.value)
   return actor.options.with([...book.itemOptions(entry).set, ...favoredOptions(actor, entry), ...state, `item:id:${slugOf(entry)}`, ...(entry.givenBy ? [`item:id:${entry.givenBy}`] : []), ...(die ? [`item:damage:die:faces:${die.slice(1)}`] : []), ...(entry.system.damage?.damageType ? [`item:damage:type:${entry.system.damage.damageType}`] : [])],
-    (t) => (t === 'item:level' || t === 'item:rank' ? entry.system.level?.value ?? 0 : null))
+    (t) => (t === 'item:level' || t === 'item:rank' ? entry.system.level?.value ?? 0 : t === 'item:cast:actions' ? (Number.isFinite(castActions) ? castActions : null) : null))
 }
 
 // The id Foundry gives the fist every character has.
