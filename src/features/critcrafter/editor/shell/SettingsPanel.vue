@@ -51,7 +51,8 @@ const visible = computed(() => (ro.value ? RULES.filter(on) : RULES))
                 <div v-if="r.key === 'pwl' && on(r)" class="row items-center no-wrap q-mt-xs" role="presentation" @click.stop.prevent @keyup.stop>
                   <span class="text-caption text-grey-5 q-mr-sm">Untrained<NoPbPill v-if="untrained === -2" tip="Pathbuilder has no −2 for untrained. Its Pathbuilder-compatible exports can't include it." /></span>
                   <span v-if="ro" class="text-caption">{{ untrained === -2 ? '−2 (GM Core)' : '+0 (as Pathbuilder)' }}</span>
-                  <q-btn-toggle v-else v-model="untrained" role="group" aria-label="Untrained" dense no-caps unelevated size="sm" toggle-color="teal" color="grey-9" :options="[{ label: '−2 (GM Core)', value: -2 }, { label: '+0 (as Pathbuilder)', value: 0 }]" />
+                  <!-- #982: the row is a <label>, so each button names itself; otherwise the −2 button takes the whole row's text. -->
+                  <q-btn-toggle v-else v-model="untrained" role="group" aria-label="Untrained" dense no-caps unelevated size="sm" toggle-color="teal" color="grey-9" :options="[{ label: '−2 (GM Core)', value: -2 }, { label: '+0 (as Pathbuilder)', value: 0 }].map((o) => ({ ...o, attrs: { 'aria-label': o.label } }))" />
                 </div>
               </q-item-section>
               <q-item-section v-if="!ro" side top>

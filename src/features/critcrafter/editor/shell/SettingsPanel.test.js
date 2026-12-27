@@ -68,3 +68,14 @@ test('a Viewer link with no variant rule on says so, not a sentence above an emp
   assert.equal(list.length, 1, 'one list of rules')
   assert.match(when(list[0]), /visible\.length/)
 })
+
+test('the Untrained buttons are named after themselves, not the row label around them (#982)', () => {
+  const toggles = nodes.filter((n) => n.tag === 'q-btn-toggle')
+  assert.equal(toggles.length, 1, 'one Untrained toggle')
+  // The row is a <label>, so the browser names its first labelable control (the −2 button) with the whole row's text.
+  const row = nodes.find((n) => n.tag === 'q-item' && /label/.test(value(n, 'tag') || ''))
+  assert.ok(row && inside(row, 'q-btn-toggle'), 'the toggle sits inside the label-wrapped row')
+  const options = new Function(`return ${value(toggles[0], 'options')}`)()
+  assert.deepEqual(options.map((o) => o.label), ['−2 (GM Core)', '+0 (as Pathbuilder)'])
+  for (const o of options) assert.equal(o.attrs?.['aria-label'], o.label, `${o.label} names its own button`)
+})
