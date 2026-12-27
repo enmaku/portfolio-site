@@ -2,7 +2,7 @@
 // #695: the Library tab, a full-page character list (Pathbuilder's Load Character, grown into a page). Folders on the left,
 // one table of browser and cloud characters, New / Import on top.
 import { computed, nextTick, ref } from 'vue'
-import { lib, visible, listed, locked, folders, sameFolder, entryOf, saveAsCopy, openChar, newChar, importChar, importFromDisk, setSearch, rel, classLine, whereLabel, whereIcon } from './library.js'
+import { lib, visible, listed, locked, folders, sameFolder, entryOf, saveAsCopy, label, openChar, newChar, importChar, importFromDisk, setSearch, rel, classLine, whereLabel, whereIcon } from './library.js'
 import { LICENCES_PATH } from '../../licences/notices.js' // #804
 import RowActions from './RowActions.vue'
 import EmptyState from './EmptyState.vue'
@@ -100,9 +100,9 @@ const tidySort = () => nextTick(() => tidySelectListbox(sortSel.value?.$el))
                 <thead><tr><th style="width:1%"><q-checkbox :model-value="allPicked" dense aria-label="Select all" :disable="!tickable.length" @update:model-value="pickAll" /></th><th class="text-left">Name</th><th class="text-left">Class</th><th class="text-left">Ancestry</th><th v-if="lib.view.folder === '*'" class="text-left">Folder</th><th class="text-left">Saved</th><th class="text-left">Last edited</th><th><span class="ep-sr">Actions</span></th></tr></thead>
                 <tbody v-roving>
                   <tr v-for="c in listed" :key="c.id" data-row class="cursor-pointer ep-hitcard" :class="{ 'lp-locked': locked(c) }" @click="openChar(c.id)">
-                    <td @click.stop @keyup.stop><q-checkbox v-model="lib.picked" :val="c.id" dense :disable="locked(c)" :aria-label="`Select ${c.name}`" /></td>
+                    <td @click.stop @keyup.stop><q-checkbox v-model="lib.picked" :val="c.id" dense :disable="locked(c)" :aria-label="`Select ${label(c)}`" /></td>
                     <!-- #849: a name has no length limit; capped and short with an ellipsis, as a long folder name is, the other columns stay in view. -->
-                    <td class="text-weight-medium"><HitButton class="ellipsis" style="max-width:320px">{{ c.name }}</HitButton><q-badge v-if="lib.openTabs.includes(c.id)" color="grey-7" label="open" class="q-ml-sm" /><q-tooltip v-if="c.name.length > 40">{{ c.name }}</q-tooltip></td>
+                    <td class="text-weight-medium"><HitButton class="ellipsis" style="max-width:320px">{{ label(c) }}</HitButton><q-badge v-if="lib.openTabs.includes(c.id)" color="grey-7" label="open" class="q-ml-sm" /><q-tooltip v-if="label(c).length > 40">{{ label(c) }}</q-tooltip></td>
                     <td>{{ classLine(c) }}</td>
                     <td>{{ c.ancestry || '—' }} <span v-if="c.heritage" class="text-grey-5">· {{ c.heritage }}</span></td>
                     <td v-if="lib.view.folder === '*'" class="text-grey-5"><div class="ellipsis" style="max-width:200px">{{ c.folder || '—' }}<q-tooltip v-if="c.folder.length > 24">{{ c.folder }}</q-tooltip></div></td>

@@ -10,7 +10,7 @@ import { getPortfolioFirestore } from '../../../account-owner/firebase/firestore
 import { cloudStore, CAP } from '../storage/cloudStore.js'
 import { signInMessage } from '../../../account-owner/signInMessages.js'
 import { state } from '../store/index.js'
-import { lib, nav, save, current, move, eraseCloud, dropCloud, settle, useCloud, saveAway, canSaveAway, closeNow, entryOf, unfinished, retryFailed } from '../library/library.js'
+import { lib, nav, save, current, move, eraseCloud, dropCloud, settle, useCloud, saveAway, canSaveAway, closeNow, entryOf, unfinished, retryFailed, displayName } from '../library/library.js'
 
 export { CAP }
 export const acct = reactive({
@@ -101,7 +101,7 @@ export async function saveAllAndSignOut() {
   for (const id of unsavedCloud()) {
     // A save of the one on screen that fails shows why itself (the save button, the conflict dialog).
     if (id === lib.openId) { if (!await save()) return }
-    else if (!await saveAway(id)) { nav.notify(`Still signed in: “${entryOf(id).name}” couldn't be saved. Open it and save it.`, 'info'); return }
+    else if (!await saveAway(id)) { nav.notify(`Still signed in: “${displayName(id)}” couldn't be saved. Open it and save it.`, 'info'); return }
   }
   await signOut()
 }

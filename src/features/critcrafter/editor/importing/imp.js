@@ -9,7 +9,7 @@ import { state, engine, slotText, slotById, petName, statusOf, setModifier, todo
 import { choicesFor, openChoice, petTodos } from '../pets/pets.js'
 import { sp } from '../spells/spells.js'
 import { whyDiffers } from '../../engine/pathbuilder/numbers.js'
-import { lib, nav, current, guard, openDraft, forget, isDraft, freeName, save, STORAGE_TEXT } from '../library/library.js'
+import { lib, nav, current, guard, openDraft, forget, isDraft, freeName, save, STORAGE_TEXT, label } from '../library/library.js'
 import { openedFile, BACKUP_FORMAT } from '../library/files.js'
 import { rememberRecent } from '../../viewer/recent.js'
 import { createPetAnswerStorage } from '../../viewer/petAnswers.js'
@@ -110,12 +110,12 @@ export function finish(src, { replace = null, pets = false } = {}) {
 }
 
 // The Finish import button: the same as the save button, which works too once nothing is left.
-export async function finishImport() { const old = !isDraft(lib.openId); if (await save() && old) nav.notify(`Replaced “${current.value.name}”`) }
+export async function finishImport() { const old = !isDraft(lib.openId); if (await save() && old) nav.notify(`Replaced “${label(current.value)}”`) }
 // A CritCrafter file has nothing to settle, so this runs as soon as it is on screen (useOpenCharacter.js): a new character asks where to save; one that replaced yours already has a place, so with Autosave on it just saves there.
 export function finishSave() {
   if (!lib.dirty) return
   if (isDraft(lib.openId)) lib.dlg = { kind: 'firstSave', imported: true }
-  else if (current.value?.autosave) save().then((ok) => { if (ok) nav.notify(`Replaced “${current.value.name}”`) })
+  else if (current.value?.autosave) save().then((ok) => { if (ok) nav.notify(`Replaced “${label(current.value)}”`) })
 }
 
 /* ---------- the report ---------- */

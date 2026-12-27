@@ -1,5 +1,9 @@
 // The character details the forms show, in order.
 import { state } from '../store/index.js'
+import { current, label, UNNAMED } from '../library/library.js'
 
 export const DETAIL_FIELDS = [['name', 'Name'], ['player', 'Player'], ['pronouns', 'Pronouns'], ['age', 'Age'], ['height', 'Height'], ['weight', 'Weight'], ['deity', 'Deity'], ['ethnicity', 'Ethnicity'], ['nationality', 'Nationality'], ['birthplace', 'Birthplace'], ['appearance', 'Appearance'], ['personality', 'Personality'], ['notes', 'Notes']]
-export const charName = () => state.ch?.details.name || 'Unnamed character'
+export function charName() {
+  const name = state.ch?.details.name
+  return name && name !== UNNAMED ? name : current.value ? label(current.value) : UNNAMED // #1055
+}

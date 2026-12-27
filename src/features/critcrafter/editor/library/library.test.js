@@ -12,8 +12,9 @@ import { applyHp, setCond } from '../conditions/condActions.js'
 import { sp } from '../spells/spells.js'
 import { characterStore, STORES, StorageError } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
-import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, createFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, setSearch, shelve, hold, unshelve, isDraft, TABLE_STATE_KEPT, saveUnsaved, discardUnsaved, opensAddress } from './library.js'
+import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, createFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, setSearch, shelve, hold, unshelve, isDraft, displayName, TABLE_STATE_KEPT, saveUnsaved, discardUnsaved, opensAddress } from './library.js'
 import { storedFolders } from './local.js'
+import { charName } from '../plan/details.js'
 
 let store, said
 before(async () => {
@@ -25,6 +26,7 @@ before(async () => {
   nav.resume = reopenKept
   nav.notify = (m) => said.push(m)
   nav.write = writeSaved
+  nav.name = () => state.ch?.details.name ?? null
   nav.table = tableNow
   nav.saved = (d) => { documentSaved(d); if (view.value.character.name !== d.meta.name) renameCharacter(d.meta.name) }
 })
@@ -864,7 +866,7 @@ test('a long character name is shortened in the Library table, so the other colu
   const still = (n, name) => n.props.find((x) => x.type === 6 && x.name === name)?.value?.content
   const says = (n, exp) => n.children.some((c) => c.type === 5 && c.content.content.trim() === exp)
   const under = (n, x) => n === x || (n.children || []).some((c) => c.type === 1 && under(c, x))
-  const name = inner.find((n) => n.tag === 'HitButton' && says(n, 'c.name'))
+  const name = inner.find((n) => n.tag === 'HitButton' && says(n, 'label(c)'))
   assert.ok(name, 'the name cell keeps its HitButton, the keyboard way into the row')
   const cell = inner.find((n) => n.tag === 'td' && under(n, name))
   assert.ok((still(name, 'class') || '').split(/\s+/).includes('ellipsis'), 'the name says it is shortened with an ellipsis')
@@ -872,7 +874,7 @@ test('a long character name is shortened in the Library table, so the other colu
   assert.ok(cap, 'a bounded width, or the cell grows to the whole name and takes the other columns with it')
   assert.ok(Number(cap[1]) <= 480, `the cap leaves the Class, Saved, Last edited and action columns in a 1,150px card (got ${cap[1]}px)`)
   const tip = cell.children.find((c) => c.type === 1 && c.tag === 'q-tooltip')
-  assert.ok(tip && says(tip, 'c.name'), 'the whole name is in a tooltip, which is where the shortened part is read')
+  assert.ok(tip && says(tip, 'label(c)'), 'the whole name is in a tooltip, which is where the shortened part is read')
   const conditional = tip.props.some((p) => p.type === 7 && p.name === 'if')
   assert.ok(conditional, 'only a name too long for the cell needs the tooltip')
 })
@@ -1015,4 +1017,30 @@ test('the changed-elsewhere prompt says Save as copy starts fresh, without the t
   const collect = (n) => { for (const c of n.children || []) if (c.type === 1) { if (still(c, 'label')) buttons.push(still(c, 'label')); collect(c) } }
   collect(question)
   assert.deepEqual(buttons, ['Cancel', 'Save as copy', 'Overwrite'], 'the three ways out are unchanged')
+})
+
+test('#1055: an unnamed character is "Unnamed character", numbered when there are several', async () => {
+  newOnScreen()
+  assert.equal(displayName('new'), 'Unnamed character')
+  assert.equal(charName(), 'Unnamed character')
+  newOnScreen()
+  assert.deepEqual(lib.openTabs.map(displayName), ['Unnamed character 1', 'Unnamed character 2'])
+  assert.equal(charName(), 'Unnamed character 2') // the sheet and the dialogs, as the tab
+  lib.dirty = false
+  closeTab('new-2')
+  assert.equal(displayName('new'), 'Unnamed character')
+})
+
+test('#1055: a character keeps its number when it is first saved, and a name typed in the plan is its tab\'s', async () => {
+  newOnScreen()
+  newOnScreen()
+  await show('new')
+  await firstSave('browser', '')
+  const saved = lib.openId
+  assert.deepEqual([saved, 'new-2'].map(displayName), ['Unnamed character 1', 'Unnamed character 2'])
+  await show('new-2')
+  renameCharacter('Brakka')
+  await show(saved)
+  assert.deepEqual([saved, 'new-2'].map(displayName), ['Unnamed character', 'Brakka'])
+  assert.equal(charName(), 'Unnamed character')
 })
