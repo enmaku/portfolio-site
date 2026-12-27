@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { state, apply, view, openPreset, engine } from '../store/index.js'
-import { etch, choices, swapProps, transfer, toStone, find, removeRune, stonePlan, targets, fundActions } from './runes.js'
+import { etch, choices, swapProps, transfer, toStone, find, removeRune, stonePlan, targets, fundActions, transferWhat } from './runes.js'
 import { propStatus, builtInProps, offersPropSlot, slotCount, takesRunes, isBuiltInFund } from './runeRules.js'
 import { RUNES } from './runeData.js'
 
@@ -99,4 +99,13 @@ test('a built-in fundamental rune is marked built in and offers no Move or Remov
   // A higher tier etched over a built-in rune is the character's own, so it can still be moved or removed.
   etch(find('hw'), 'pot', 2, 'free')
   assert.deepEqual([isBuiltInFund(find('hw'), 'pot'), fundActions(find('hw'), 'pot')], [false, { upgrade: true, move: true, remove: true }])
+})
+
+test('the Move dialog says a specific weapon already has its built-in rune, and an empty slot still reads empty', () => {
+  for (const [uid, item] of [['major', 'equipment:longsword'], ['searing', 'equipment:searing-blade'], ['plain3', 'equipment:longsword']]) apply({ type: 'addItem', uid, item })
+  etch(find('major'), 'str', 3, 'free')
+  const rows = targets(find('major'), 'str', null)
+  const row = (uid) => rows.find((r) => r.uid === uid)
+  assert.equal(transferWhat(row('searing'), 'str'), 'Replaces its built-in Greater striking')
+  assert.equal(transferWhat(row('plain3'), 'str'), 'Its slot is empty')
 })

@@ -44,6 +44,12 @@ export function swapProps(it, a, b) {
 /** The engine's action for the rune in one place of an item (`idx`: of a property rune). */
 const transferOf = (from, slot, idx) => ({ uid: from.uid, slot: engineSlot(kindOf(from), slot), ...indexOf(idx) })
 
+/** What the Move dialog says a target holds: its rune (a swap), its own built-in rune (replaced), or nothing. */
+export function transferWhat(r, slot) {
+  if (slot === 'props') return r.used < r.slots ? `Goes into a free slot (${r.used} of ${r.slots} used)` : `No free slot (${r.used} of ${r.slots} used): it would be dormant, or swap it`
+  return r.back ? `Swaps with its ${r.back}` : r.builtin ? `Replaces its built-in ${r.builtin}` : 'Its slot is empty'
+}
+
 /** What moving it into a new runestone would cost: { cp, fee } in copper. */
 export const stonePlan = (from, slot, idx, { free = false } = {}) => view.value?.transferPlan({ ...transferOf(from, slot, idx), free })
 /** Every item it could move to, with its cost and why not. `swaps`: by item uid, the property rune asked for in return. */

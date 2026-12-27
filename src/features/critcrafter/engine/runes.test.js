@@ -237,3 +237,12 @@ test('low-grade materials hold runes up to 8th level and standard-grade up to 15
   graded(s, 'sword', 'low')
   assert.deepEqual(s.view.runeTargets('b', 'potency')[0].whys.map((w) => w.text), ['Low-grade material holds runes up to level 8'])
 })
+
+test('a transfer target names the fundamental rune it has built in, so moving over it is not called empty', async () => {
+  const s = give(await fighter(20), { sword: 'equipment:longsword', blade: 'equipment:searing-blade', plain: 'equipment:longsword' })
+  etch(s, 'sword', 'striking', 3, { free: true })
+  const rows = s.view.runeTargets('sword', 'striking')
+  const row = (uid) => rows.find((t) => t.uid === uid)
+  assert.deepEqual([row('blade').back, row('blade').builtin], [null, 'Greater striking'])
+  assert.deepEqual([row('plain').back, row('plain').builtin], [null, null])
+})
