@@ -44,6 +44,9 @@ export const deity = computed(() => ({
 export const shownDetails = computed(() => ({ ...state.ch.details, ...(deity.value.fromClass ? { deity: deity.value.fromClass } : {}) }))
 export const STATUS_TEXT = { unmet: 'Prerequisite not met', unchecked: 'Prerequisite not checked', shaky: 'Leans on a flagged pick', unsupported: 'Unsupported (kept as imported)', todo: 'Choose' }
 export const explain = (s) => s.problems.map((p) => `${p.text}: ${p.why}`).join('; ')
+// What Needs attention calls a row: its answer ("Intimidation") when no other flagged row has that name, else the choice's own label ("Natural Skill: skill one").
+const shortName = (s) => (['pick', 'feat', 'sub', 'skill'].includes(s.kind) && s.text) || s.label
+export const attentionName = (s, all) => (all.some((x) => x !== s && shortName(x) === shortName(s)) ? s.label : shortName(s))
 /* ---------- repairs ---------- */
 /** The repairs for a slot's pick, or for an entry staged there, as buttons: `run` changes the character, `open` shows another step. */
 function fixesFor(s, entry) {

@@ -3,11 +3,11 @@
 // at the top of the planner, one short line per flagged row. The row itself says why and opens its repairs; a click here
 // opens that choice's dialog directly, like the import report's rows (#698; it used to scroll to the row and flash it).
 import { computed } from 'vue'
-import { state, statusOf } from '../store/index.js'
+import { state, statusOf, attentionName } from '../store/index.js'
 const ICON = { unmet: 'warning', unchecked: 'help', shaky: 'link' }
 const items = computed(() => state.slots.filter((s) => ['unmet', 'unchecked', 'shaky'].includes(statusOf(s))))
-// One name fits on the line; a step with several answers goes by its own name.
-const nameOf = (s) => (['pick', 'feat', 'sub', 'skill'].includes(s.kind) && s.text) || s.label
+// One name fits on the line; a row whose name another flagged row shares goes by its choice's own label (#937).
+const nameOf = (s) => attentionName(s, items.value)
 import { vRoving } from '../a11y/roving.js'
 </script>
 <template>

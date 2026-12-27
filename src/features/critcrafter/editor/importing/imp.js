@@ -15,6 +15,7 @@ import { rememberRecent } from '../../viewer/recent.js'
 import { createPetAnswerStorage } from '../../viewer/petAnswers.js'
 import { rules } from '../rules/rules.js'
 import { readId, fetchExport, readExport, importedAs } from './pathbuilder.js'
+import { isLore, skillName, titleCase } from '../../engine/text/labels.js'
 
 export const imp = reactive({
   start: false, // the popover on the Import button
@@ -60,6 +61,12 @@ export async function submitId(text = imp.text) {
   if (read.problem) { imp.err = read.problem; return }
   rememberRecent(typed.id, read.src.name)
   ask(read.src)
+}
+// What the confirm asks (#931): the library character Replace mine would overwrite, and, when the two are called different
+// things, the incoming import by its own name too. A first import just names itself.
+export const confirmTitle = (dup, src) => {
+  if (!dup) return `Import “${src.name}”`
+  return dup.name === src.name ? `You already have “${dup.name}”` : `You already have “${dup.name}” (this import is “${src.name}”)`
 }
 // Something to ask? Only when you already have this character, or the viewer holds pet choices for it.
 function ask(src) {
@@ -133,6 +140,9 @@ export const GROUPS = {
 export const must = (i) => (i.group === 'enter' || i.group === 'choose') && !i.optional
 const sg = (n) => (n >= 0 ? '+' : '') + n
 const slotTitle = (s) => (s.level > 1 ? `${s.label}, level ${s.level}` : s.label)
+// A skill named as a player reads it: the export writes some Lores in lowercase ("ancient mwangi expanse") and others
+// with capitals of their own ("Fey"), which are kept, and its core skills are lowercase ids (#935).
+const skillTitle = (id) => (isLore(id) ? `${titleCase(id.slice(5))} Lore` : skillName(id))
 
 // What the export had that the rules don't allow: one row a slot, or a row of its own for what has no slot here.
 function enterRows(r, push) {
@@ -145,7 +155,7 @@ function enterRows(r, push) {
   }
   for (const [id, names] of bySlot) { const s = slotById(id); push({ id: `left:${id}`, group: 'enter', title: slotTitle(s), pb: names.join(', '), slot: id, fixed: statusOf(s) !== 'todo' }) }
   for (const u of r.unplaced) loose(`${u.name}:${u.level}`, u.name, `${u.type}, level ${u.level}: no place for it here`)
-  for (const s of r.short) if (!engine.value.byKey[`skill:${s.skill}`]) loose(s.skill, s.skill.replace(/^lore:(.*)/, '$1 Lore'), 'Ranks the rules don\'t give')
+  for (const s of r.short) if (!engine.value.byKey[`skill:${s.skill}`]) loose(s.skill, skillTitle(s.skill), 'Ranks the rules don\'t give')
 }
 // The custom modifiers on a number — the user's own and the one matching Pathbuilder — as the row's total adds them.
 // Conditions are worked out apart (condDelta), so theirs are left out here.
@@ -170,7 +180,8 @@ function spellRows(r, push, missing) {
     const on = d.mods.length > 0 && d.mods.every((m) => pbMod(m.stat)?.delta === m.amount)
     const why = ranks.map((k) => `rank ${k}: the rules give ${d.slots[k].rules}, Pathbuilder has ${d.slots[k].pb}`).join('; ')
     push({
-      id: `spellslots:${d.key}`, group: 'differ', title: d.title, stat: null, label: d.title, wait: missing && !on, on,
+      // No stat of its own to inspect: the row opens the Spells tab, where the slots are (#933).
+      id: `spellslots:${d.key}`, group: 'differ', title: d.title, stat: null, tab: 'Spells', label: d.title, wait: missing && !on, on,
       slots: d.slots, mods: d.mods, ...(d.cantrips && { cantrips: d.cantrips }),
       why: why || (d.cantrips ? `Cantrips: the rules give ${d.cantrips.rules}, Pathbuilder has ${d.cantrips.pb}` : ''),
     })
@@ -215,9 +226,18 @@ export const items = computed(() => {
   // A rune the rules lack on an item they have is no item of the character's: the row names the item it was on (#917).
   for (const k of r.runesLost || []) push({ id: `kept:rune:${k.item}:${k.name}`, group: 'kept', title: k.name, pb: `Rune on the ${k.item}, not brought over`, cc: 'Not brought over', tab: 'Gear' })
   for (const g of r.spells?.guessed || []) push({ id: `spellguess:${g.key}`, group: 'guess', title: g.title, pb: 'Not recorded', cc: g.why.join('; '), tab: 'Spells' })
-  ;(r.spells?.kept || []).forEach((k, i) => push({
-    id: `kept:${k.kind}:${k.key || i}`, group: 'kept', title: k.name, pb: k.kind === 'caster' ? 'Caster, kept as imported' : k.from || 'Focus', cc: 'Kept', tab: 'Spells',
-  }))
+  const keptKeys = new Map()
+  const keptId = (base) => {
+    const n = (keptKeys.get(base) || 0) + 1
+    keptKeys.set(base, n)
+    return n === 1 ? base : `${base}:${n}`
+  }
+  ;(r.spells?.kept || []).forEach((k, i) => {
+    const base = k.kind === 'caster' ? `kept:${k.kind}:${k.key || i}` : `kept:${k.kind}:${k.key || i}:${k.name}`
+    push({
+      id: keptId(base), group: 'kept', title: k.name, pb: k.kind === 'caster' ? 'Caster, kept as imported' : k.from || 'Focus', cc: 'Kept', tab: 'Spells',
+    })
+  })
   return out
 })
 export const left = computed(() => items.value.filter((i) => !i.done).length)
@@ -225,12 +245,17 @@ export const tickable = computed(() => items.value.some((i) => !i.done && !i.wai
 // Flagged picks sit in Needs attention (every level of it), and hold the import back like the report's own items.
 export const flags = computed(() => (rep.value ? state.slots.filter((s) => ['unmet', 'unchecked', 'shaky'].includes(statusOf(s))).length : 0))
 export const inGroup = (g) => items.value.filter((i) => i.group === g)
+// What a report row shows under its name: the one thing that tells two rows of one name apart (#936).
+export const rowCaption = (i) => (i.group === 'differ' ? '' : i.group === 'guess' ? i.cc : i.group === 'choose' && i.done ? `${i.pb}: ${i.cc}` : i.pb)
+const titleCounts = computed(() => { const n = new Map(); for (const i of items.value) n.set(i.title, (n.get(i.title) || 0) + 1); return n })
+/** The accept button's accessible name: the row's own name, with its caption when another row has the same name. */
+export const acceptName = (i) => (titleCounts.value.get(i.title) > 1 && rowCaption(i) ? `Accept ${i.title}, ${rowCaption(i)}` : `Accept ${i.title}`)
 export const ok = (i) => { rep.value.ok[i.id] = !rep.value.ok[i.id] }
 export const okAll = () => { for (const i of items.value) if (!must(i) && !i.wait) rep.value.ok[i.id] = true }
 // Matching Pathbuilder is a custom modifier labelled as such, the difference from the rules; taking it off restores the user's own.
 const PB_LINE = 'Custom modifier, to match Pathbuilder'
 /** The variant rules the import can only guess at, as the Settings panel names them. */
-const VARIANT_NAMES = { proficiencyWithoutLevel: 'Proficiency without level' }
+const VARIANT_NAMES = { abp: 'Automatic bonus progression', proficiencyWithoutLevel: 'Proficiency without level' }
 const pbMod = (stat) => state.overrides.find((o) => o.stat === stat && o.label === PB_LINE)
 export const sgn = sg
 export function matchPb(i, on) {

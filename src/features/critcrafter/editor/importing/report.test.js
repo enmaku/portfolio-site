@@ -4,18 +4,20 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, openSaved, writeSaved, documentSaved, setPick, clearSlot, optionsFor, choiceFor, engine, setModifier, view } from '../store/index.js'
+import { state, openSaved, writeSaved, documentSaved, setPick, clearSlot, optionsFor, choiceFor, engine, setModifier, view, statusOf, attentionName } from '../store/index.js'
 import { characterStore, STORES } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
 import { lib, nav, useStore, hold, shelve, current, save } from '../library/library.js'
 import { readExport } from './pathbuilder.js'
 import { choicesFor, petTodos, setChoice } from '../pets/pets.js'
 import { cat, contents, moveItem, isWearable, inUse, carriedGear, homeOf, toggleWorn, containerIgnores, bulkOf } from '../gear/gear.js'
-import { imp, submitId, finish, openReport, rep, items, left, flags, matchPb, ok, okAll, must, inGroup, goTo } from './imp.js'
+import { imp, submitId, finish, openReport, rep, items, left, flags, matchPb, ok, okAll, must, inGroup, goTo, confirmTitle, acceptName } from './imp.js'
 import { sp, deletable } from '../spells/spells.js'
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../../../../../docs/critcrafter/fixtures/pathbuilder-exports/${name}.json`, import.meta.url), 'utf8'))
 const anyExport = (name) => JSON.parse(readFileSync(new URL(`../../../../../docs/critcrafter/fixtures/${name}.json`, import.meta.url), 'utf8'))
+// The Pathmuncher exports hold one character under automatic bonus progression (jack-necromancer9).
+const pathmuncher = (name) => JSON.parse(readFileSync(new URL(`../../../../../docs/critcrafter/fixtures/pathmuncher/exports/${name}.json`, import.meta.url), 'utf8'))
 let bundle
 
 before(async () => {
@@ -218,6 +220,25 @@ test('viewer answers for the Pathbuilder id are offered, and copied only when ti
   }
 })
 
+test('a repeated Pathbuilder id asks about the library character, not the export\'s own name (#931)', async (t) => {
+  const id = '204815'
+  // Saved under a name of the user's own, as importing and saving it first would.
+  lib.chars.push({ id: 'lib-1', name: 'Lithrei import y3o1', pathbuilderId: id, edited: Date.now() })
+  const had = globalThis.fetch
+  globalThis.fetch = async () => new Response(JSON.stringify(fixture('summoner-eidolon-level5')), { status: 200 })
+  t.after(() => { globalThis.fetch = had })
+  await submitId(id)
+  assert.equal(imp.err, '')
+  assert.equal(imp.confirm.dup, 'lib-1')
+  const mine = lib.chars.find((c) => c.id === 'lib-1')
+  assert.equal(confirmTitle(mine, imp.confirm.src), 'You already have “Lithrei import y3o1” (this import is “Fixture”)')
+  // Called the same thing, both names are one: the prompt says it once.
+  mine.name = imp.confirm.src.name
+  assert.equal(confirmTitle(mine, imp.confirm.src), 'You already have “Fixture”')
+  // A first import keeps its own wording.
+  assert.equal(confirmTitle(null, imp.confirm.src), 'Import “Fixture”')
+})
+
 test('every kind of pet is in the report: what is not chosen, and what is kept by name', () => {
   imported(fixture('many-pets-oracle'))
   assert.ok(inGroup('kept').some((i) => i.title === 'Hosteling Statuette'))
@@ -242,6 +263,28 @@ test('spell slots that differ are listed with a switch that sets the slot modifi
   assert.equal(state.overrides.length, 0)
 })
 
+test('a spell-slot row that differs opens the Spells tab, as a number row opens its breakdown (#933)', () => {
+  imported(fixture('anya'))
+  const row = byId('spellslots:class:summoner')
+  // No stat of its own to inspect: the slots it is about live on the Spells tab.
+  assert.equal(row.stat, null)
+  assert.equal(row.tab, 'Spells')
+  goTo(row)
+  assert.equal(state.refTabReq, 'Spells')
+})
+
+test('a Lore the rules do not grant is named as a player reads it (#935)', () => {
+  imported(fixture('taraan-skyseeker'))
+  const titles = Object.fromEntries(inGroup('enter').map((i) => [i.id, i.title]))
+  // The export writes this one in lowercase, unlike its other Lores.
+  assert.equal(titles['left:lore:ancient mwangi expanse'], 'Ancient Mwangi Expanse Lore')
+  // A Lore the export capitalises keeps its own capitals.
+  assert.deepEqual(
+    ['Architecture', 'Fey', 'Magambya'].map((name) => titles[`left:lore:${name}`]),
+    ['Architecture Lore', 'Fey Lore', 'Magambya Lore'],
+  )
+})
+
 test('an unsupported caster and spells outside the rules are listed as Unsupported', () => {
   imported(fixture('taraan-skyseeker'))
   const kept = inGroup('kept')
@@ -250,6 +293,39 @@ test('an unsupported caster and spells outside the rules are listed as Unsupport
   // A spell the rules bundle has no entry for, in the Cleric's own list.
   assert.ok(kept.some((i) => i.title === 'Dancing Lights' && i.pb === 'Cleric'))
   assert.equal(must(kept.find((i) => i.title === 'Witch')), false)
+})
+
+test('an accept button names the row apart when two rows share a name (#936)', () => {
+  imported(fixture('taraan-skyseeker'))
+  const witches = inGroup('kept').filter((i) => i.title === 'Witch')
+  assert.deepEqual(witches.map((i) => acceptName(i)), ['Accept Witch, Second class, level 1', 'Accept Witch, Caster, kept as imported'])
+  const lores = inGroup('kept').filter((i) => i.title === 'Additional Lore')
+  assert.deepEqual(lores.map((i) => acceptName(i)), ['Accept Additional Lore, General Feat, level 1', 'Accept Additional Lore, Skill Feat, level 1'])
+  // A row whose name is its own keeps the short name.
+  assert.equal(acceptName(byId('kept:background')), 'Accept Archaeologist')
+})
+
+test('each kept spell has its own accept key, so ticking one leaves the rest waiting', () => {
+  imported(fixture('taraan-skyseeker'))
+  const titles = ['Torturous Trauma', 'Dancing Lights', 'Admonishing Ray', 'Helpful Steps']
+  const rows = inGroup('kept').filter((i) => titles.includes(i.title))
+  const ids = rows.map((i) => i.id)
+  assert.equal(ids.length, 4)
+  assert.equal(new Set(ids).size, 4)
+  ok(rows[0])
+  assert.deepEqual(ids.map((id) => byId(id).done), [true, false, false, false])
+  ok(byId(rows[0].id))
+  assert.deepEqual(ids.map((id) => byId(id).done), [false, false, false, false])
+})
+
+test('kept spells with the same name get distinct keys and are ticked separately', () => {
+  imported(fixture('many-pets-oracle'))
+  const flense = inGroup('kept').filter((i) => i.title === 'Flense')
+  assert.equal(flense.length, 2)
+  const ids = flense.map((i) => i.id)
+  assert.equal(new Set(ids).size, 2)
+  ok(flense[0])
+  assert.deepEqual(ids.map((id) => byId(id).done), [true, false])
 })
 
 test('the level a spell was learned at is one Guessed row a source', () => {
@@ -389,6 +465,24 @@ test('a character under Proficiency without Level is guessed, and the row opens 
   assert.equal(state.settingsOpen, true)
 })
 
+test('a character under Automatic bonus progression is guessed, and the row opens Settings', () => {
+  imported(pathmuncher('jack-necromancer9'))
+  assert.equal(state.abp, true)
+  const row = byId('guess:abp')
+  assert.equal(row.group, 'guess')
+  assert.equal(row.title, 'Automatic bonus progression')
+  assert.equal(row.cc, 'On')
+  assert.equal(row.done, false)
+  goTo(row)
+  assert.equal(state.settingsOpen, true)
+})
+
+test('an export without Automatic bonus progression does not list it as guessed', () => {
+  imported(fixture('anya'))
+  assert.equal(state.abp, false)
+  assert.equal(byId('guess:abp'), undefined)
+})
+
 test('a Pathbuilder export with Free Archetype and Ancestry Paragon slots turns them on and says the import did', () => {
   imported(fixture('taraan-skyseeker'))
   assert.equal(state.variants.freeArchetype, true)
@@ -400,4 +494,12 @@ test('a Pathbuilder export with Free Archetype and Ancestry Paragon slots turns 
 test('a Pathbuilder export without those slots does not say the import turned them on', () => {
   imported(fixture('anya'))
   assert.deepEqual(state.variantsFromImport, [])
+})
+
+test('a skill picked twice names each choice in Needs attention and says why it is flagged (#937)', () => {
+  imported(fixture('anya'))
+  const flagged = state.slots.filter((s) => ['unmet', 'unchecked', 'shaky'].includes(statusOf(s)))
+  const doubled = flagged.filter((s) => s.id.startsWith('ancestry-1#'))
+  assert.deepEqual(doubled.map((s) => attentionName(s, flagged)), ['Natural Skill: skill one', 'Natural Skill: skill two'])
+  assert.deepEqual(doubled.map((s) => s.problems.map((p) => p.why).join('; ')), ['already trained', 'each skill takes a different one'])
 })
