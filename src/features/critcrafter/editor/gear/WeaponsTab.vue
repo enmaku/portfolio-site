@@ -18,7 +18,7 @@ const otherHeld = computed(() => carriedGear().filter(isHeldItem))
 </script>
 <template>
   <div class="cc-label">Weapons · Hands {{ handsInUse() }}/{{ MAX_HANDS }}</div>
-  <div v-for="w in e.weapons.filter((x) => !x.granted)" :key="w.key" :data-gear-uid="w.item.uid" class="cc-card ep-hitcard q-mb-sm cursor-pointer" :class="flash(w.item.uid)" :style="w.item.on ? '' : 'opacity:.6'" @click="gs.detail = w.item.uid">
+  <div v-for="w in e.weapons.filter((x) => !x.granted)" :key="w.key" :data-gear-uid="w.item.uid" class="cc-card ep-hitcard q-mb-sm cursor-pointer" :class="[flash(w.item.uid), w.item.on ? '' : 'ep-off']" @click="gs.detail = w.item.uid">
     <div class="row items-center no-wrap"><div class="col text-weight-bold"><HitButton>{{ fullName(w.item) }}</HitButton></div><ChipBtn dense :color="engine.byKey[w.key].condDelta ? 'grey-10' : 'primary'" text-color="white" @click.stop="inspect(w.key)">Strike&nbsp;<CondNum :row="engine.byKey[w.key]">{{ fmt(w.atk) }}</CondNum></ChipBtn>
       <GripHands :it="w.item" />
       <EquipToggle :on="!!w.item.on" :icon="EQUIP_ICON.weapon" :label="`${fullName(w.item)}: held`" :tip="w.item.on ? 'Held: tap to put away' : 'Tap to hold'" @toggle="toggleEquip(w.item)" /></div>
@@ -27,7 +27,7 @@ const otherHeld = computed(() => carriedGear().filter(isHeldItem))
     <div class="row items-center no-wrap"><div class="col text-weight-bold">{{ w.name }}</div><ChipBtn dense :color="engine.byKey[w.key].condDelta ? 'grey-10' : 'primary'" text-color="white" @click="inspect(w.key)">{{ w.dc ? 'DC' : 'Strike' }}&nbsp;<CondNum :row="engine.byKey[w.key]">{{ w.dc ? w.atk : fmt(w.atk) }}</CondNum></ChipBtn></div>
     <div>Damage {{ w.dmg }}</div><div class="text-caption text-grey-5">{{ [w.rank, ...w.traits, ...(w.situational ? ['only in some situations'] : [])].join(', ') }}</div></div>
   <q-expansion-item v-if="otherHeld.length" v-model="gs.otherOpen.Weapons" dense dark class="cc-card q-mb-sm" header-class="q-px-sm" :label="`Other held items · ${otherHeld.length}`">
-    <q-list v-roving dense separator><q-item v-for="g in otherHeld" :key="g.uid" :data-gear-uid="g.uid" clickable tabindex="-1" class="q-px-sm ep-hitcard" :class="flash(g.uid)" :style="g.on ? '' : 'opacity:.6'" @click="gs.detail = g.uid">
+    <q-list v-roving dense separator><q-item v-for="g in otherHeld" :key="g.uid" :data-gear-uid="g.uid" clickable tabindex="-1" class="q-px-sm ep-hitcard" :class="[flash(g.uid), g.on ? '' : 'ep-off']" @click="gs.detail = g.uid">
       <q-item-section><q-item-label><HitButton>{{ fullName(g) }}</HitButton></q-item-label><q-item-label caption>{{ g.on ? 'Held' : 'Not held' }} · <BulkVal :v="bulkOf(g)" /></q-item-label></q-item-section>
       <q-item-section side><span class="row no-wrap items-center" @click.stop><GripHands :it="g" /><EquipToggle :on="!!g.on" icon="back_hand" size="26px" :label="`${fullName(g)}: held`" :tip="g.on ? 'Held: tap to put away' : 'Tap to hold'" @toggle="toggleEquip(g)" /></span></q-item-section>
     </q-item></q-list>
