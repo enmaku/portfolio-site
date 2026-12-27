@@ -1,6 +1,7 @@
 // Every number on the sheet, by stat key (the keys of the native format). A stat group is a function (ctx) returning
 // definitions { key, label, base, selectors, options?, moment?, attribute?, rank?, min? }: `base` are the lines the rules always give,
 // `selectors` the names rule elements know it by,
+// `also` a stat whose custom and imported amounts count here too,
 // `moment` the lines that hold only in some situation, `numbers` and `lookup` what predicates and formulas ask besides the character. To add one: write its file, add it here.
 import blasts, { blastsOf } from './blasts.js'
 import lightMortar, { mortarOf } from './lightMortar.js'
@@ -83,7 +84,7 @@ export function statsOf(build, actor, character) {
   return out
 }
 
-function finish({ base, selectors, options = [], numbers = () => null, lookup, moment = [], min = null, ...def }, actor, character, applied) {
+function finish({ base, selectors, options = [], numbers = () => null, lookup, moment = [], min = null, also = null, ...def }, actor, character, applied) {
   const { lines: modifiers, situational, extra } = modifiersFor(actor, {
     selectors, lookup, damageType: def.damage?.type,
     options: [...options, ...(def.rank === undefined ? [] : [`proficiency:${['untrained', 'trained', 'expert', 'master', 'legendary'][def.rank]}`])],
@@ -94,8 +95,8 @@ function finish({ base, selectors, options = [], numbers = () => null, lookup, m
   const counted = (more, mine) => {
     const lines = stacked(more, mine).map((l) => omit(l, 'modifier', 'slug'))
     // What an Unsupported entry gives, kept as it was imported.
-    for (const { value } of Object.values(character.slots)) for (const p of value?.unsupported?.pinned || []) if (p.stat === def.key) lines.push({ label: `${value.name}, from import (unverified)`, value: p.amount, type: p.type })
-    for (const c of character.modifiers) if (c.stat === def.key) lines.push({ label: c.label || 'Custom modifier', value: c.amount, type: 'untyped', custom: true, ...(c.note ? { note: c.note } : {}) })
+    for (const { value } of Object.values(character.slots)) for (const p of value?.unsupported?.pinned || []) if (p.stat === def.key || (also && p.stat === also)) lines.push({ label: `${value.name}, from import (unverified)`, value: p.amount, type: p.type })
+    for (const c of character.modifiers) if (c.stat === def.key || (also && c.stat === also)) lines.push({ label: c.label || 'Custom modifier', value: c.amount, type: 'untyped', custom: true, ...(c.note ? { note: c.note } : {}) })
     const value = total(lines)
     if (min !== null && value < min) lines.push({ label: `Never below ${min}`, value: min - value, type: 'untyped' })
     return lines

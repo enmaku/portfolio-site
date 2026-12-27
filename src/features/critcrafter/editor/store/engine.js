@@ -26,12 +26,12 @@ function supplies({ resources, crafting, formulas, repertoire }) {
   ].filter(Boolean)
 }
 
-/** The vitals list under Perception: the class's spell DC and attack, then its class DC and any archetype's, statistic and Speed (#874). */
+/** The vitals list under Perception: the class's spell DC and attack, then its class DC and any archetype's, statistic and Speed (#874). Travel speed is in the header. */
 function dcsOf(rows) {
   const keys = rows.map((r) => r.key)
   const present = new Set(keys)
   const casters = keys.filter((k) => k.startsWith('spell-dc:class:')).flatMap((k) => [k, k.replace('spell-dc:', 'spell-attack:')])
-  return ['perception', 'initiative', ...casters, 'class-dc', ...keys.filter((k) => /^(class-dc|statistic|speed):/.test(k))].filter((k) => present.has(k))
+  return ['perception', 'initiative', ...casters, 'class-dc', ...keys.filter((k) => k !== 'speed:travel' && /^(class-dc|statistic|speed):/.test(k))].filter((k) => present.has(k))
 }
 
 const EMPTY = { weaknesses: [], immunities: [], senses: [], conditional: [], mods: Object.fromEntries(ABILS.map((a) => [a, 0])), rows: [], byKey: {}, dcs: [], skills: [], lores: [], weapons: [], basic: BASIC_ACTIONS, featList: [], L: 1, pets: [], resist: [], supplies: [], languages: [], size: '', className: '' }
