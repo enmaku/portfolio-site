@@ -38,14 +38,26 @@ export function blessedShield(level, entry, reinforcing = 0) {
 
 const inPlay = (build, level) => new Set(build.inPlay(level).map((e) => e.entry.id))
 
-function armed(build, has, g) {
-  if (!has.has('classFeature:blessed-armament') || !g.etched || valueOf(build.character, ARMAMENT_ITEM) !== g.uid) return g
+function armamentRune(build, has, uid) {
+  if (!has.has('classFeature:blessed-armament') || valueOf(build.character, ARMAMENT_ITEM) !== uid) return null
   const id = valueOf(build.character, ARMAMENT_RUNE)
   const entry = id && armamentRunes(has, ['holy', 'unholy']).includes(id) ? build.book.get(id) : null
+  return entry && { ref: { id, name: entry.name }, index: null, name: `${runeName(entry)} (blessed)`, entry, status: 'active', blessed: true }
+}
+
+function armed(build, has, g) {
+  if (!has.has('classFeature:blessed-armament') || !g.etched || valueOf(build.character, ARMAMENT_ITEM) !== g.uid) return g
   // It doesn't count toward the item's property runes, so it works whatever the slots hold.
-  const rune = entry && { ref: { id, name: entry.name }, index: null, name: `${runeName(entry)} (blessed)`, entry, status: 'active', blessed: true }
+  const rune = armamentRune(build, has, g.uid)
   const property = rune ? activeOnce([...g.etched.property, rune]) : g.etched.property
   return { ...g, etched: { ...g.etched, property, armament: { critical: true, rune: rune?.name || null, label: LABEL } } }
+}
+
+/** The armament's rune beside an item's runes as runesOn gives them (the rune screens); null for an item that takes none. */
+export function armamentOn(build, level, g, runes) {
+  if (!runes || valueOf(build.character, ARMAMENT_ITEM) !== g.uid) return runes
+  const rune = armamentRune(build, inPlay(build, level), g.uid)
+  return rune ? { ...runes, property: activeOnce([...runes.property, rune]) } : runes
 }
 
 function shielded(build, has, level, g) {

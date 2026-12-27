@@ -37,7 +37,13 @@ export const activeProps = (it) => propStatus(it).filter((x) => x.status === 'ac
 /** The property runes the item comes with (a specific magic item's own, #896): `builtin`, so never moved or removed. */
 export function builtInProps(it) {
   const k = kindOf(it)
-  return (onItem(it)?.property || []).filter((r) => r.index === null).map((r) => ({ name: r.name, i: null, builtin: true, def: runeDef(k, r.name), status: r.status }))
+  return (onItem(it)?.property || []).filter((r) => r.index === null && !r.blessed).map((r) => ({ name: r.name, i: null, builtin: true, def: runeDef(k, r.name), status: r.status }))
+}
+
+/** The blessed armament's rune (#925): a daily blessing beside the item's property runes, taking no slot. */
+export function armamentProps(it) {
+  const k = kindOf(it)
+  return (onItem(it)?.property || []).filter((r) => r.blessed).map((r) => ({ name: r.name.replace(/ \(blessed\)$/, ''), i: null, def: runeDef(k, r.name), status: r.status, ...(r.by ? { by: r.by.replace(/ \(blessed\)$/, '') } : {}) }))
 }
 
 /** Whether an empty property-rune slot is offered. A specific magic item can't take property runes (GM Core p. 225), so not beside its own. */

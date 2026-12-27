@@ -3,9 +3,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, apply, view, openPreset, engine } from '../store/index.js'
+import { state, apply, view, openPreset, engine, setPick, slotById, setLevel } from '../store/index.js'
 import { etch, choices, swapProps, transfer, toStone, find, removeRune, stonePlan, targets, fundActions, transferWhat } from './runes.js'
-import { propStatus, builtInProps, offersPropSlot, slotCount, takesRunes, isBuiltInFund } from './runeRules.js'
+import { propStatus, builtInProps, armamentProps, offersPropSlot, slotCount, takesRunes, isBuiltInFund } from './runeRules.js'
 import { RUNES } from './runeData.js'
 
 rules.bundle.value = await loadBundleFromDisk()
@@ -108,4 +108,33 @@ test('the Move dialog says a specific weapon already has its built-in rune, and 
   const row = (uid) => rows.find((r) => r.uid === uid)
   assert.equal(transferWhat(row('searing'), 'str'), 'Replaces its built-in Greater striking')
   assert.equal(transferWhat(row('plain3'), 'str'), 'Its slot is empty')
+})
+
+test('a champion’s blessed armament rune shows on the weapon, beside its property runes and without hiding their slots', () => {
+  openPreset('new', '')
+  for (const [slot, value] of [['ancestry', 'Human'], ['heritage', 'Versatile Human'], ['background', 'Farmhand'], ['class', 'Champion']]) setPick(slotById(slot), value)
+  for (const [slot, value] of [
+    ['granted:class:deity-champion', 'Sarenrae'], ['class:deity-champion#sanctification', 'holy'], ['granted:class:cause', 'Justice'],
+    ['class:devotion-spells#devotionSpell', 'Lay on Hands'],
+    ['boosts-1', { ancestry: ['str', 'con'], background: ['con'], backgroundFree: ['str'], class: ['str'], free: ['str', 'con', 'wis', 'cha'] }],
+  ]) setPick(slotById(slot), value)
+  setLevel(5)
+  setPick(slotById('granted:class:blessing-of-the-devoted'), 'Blessed Armament')
+  for (const [uid, item] of [['sword', 'equipment:longsword'], ['plain', 'equipment:longsword']]) apply({ type: 'addItem', uid, item })
+  setPick(slotById('daily:armament'), 'sword')
+  setPick(slotById('daily:armament-rune'), 'equipment:ghost-touch')
+
+  const sword = find('sword')
+  assert.equal(armamentProps(sword).map((x) => x.name).join(), 'Ghost touch')
+  assert.deepEqual(builtInProps(sword), [])
+  assert.equal(offersPropSlot(sword), true)
+  assert.deepEqual([slotCount(sword), propStatus(sword)], [0, []])
+  // The plain longsword is unchanged.
+  assert.deepEqual(armamentProps(find('plain')), [])
+  etch(sword, 'pot', 1, 'free')
+  etch(sword, 'props', 'Flaming', 'free')
+  assert.deepEqual(propStatus(sword).map((x) => x.name), ['Flaming'])
+  assert.deepEqual(state.gear.find((g) => g.uid === 'sword').runes.props, ['Flaming'])
+  assert.deepEqual(stored('sword').property.map((r) => r.id), ['equipment:flaming'])
+  assert.equal(armamentProps(sword).map((x) => x.name).join(), 'Ghost touch')
 })
