@@ -32,7 +32,7 @@ test('spells outside the boundary are kept by name in their source and listed as
   const oracle = s.view.casting.find((c) => c.key === 'class:oracle')
   const kept = [...oracle.cantrips, ...Object.values(oracle.repertoire).flat()].filter((r) => r.unsupported).map((r) => r.name)
   assert.deepEqual(kept.sort(), ['Defended by Spirits', 'Glamorize', 'Read the Air', 'Spirit Ward', 'Wash Your Luck'])
-  assert.deepEqual(s.importReport.spells.kept.filter((k) => k.kind === 'spell').map((k) => k.name).sort(), kept.sort())
+  assert.deepEqual(s.importReport.spells.kept.filter((k) => k.kind === 'spell' && k.from === 'Oracle').map((k) => k.name).sort(), kept.sort())
   assert.deepEqual(s.importReport.spells.kept.find((k) => k.name === 'Defended by Spirits'), { key: 'class:oracle', name: 'Defended by Spirits', from: 'Oracle', kind: 'spell', level: 1 })
 })
 
@@ -108,4 +108,49 @@ test('a focus spell the file names is evidence for the choice that grants it; on
   // taraan-skyseeker's focus spells are the unsupported Witch's: nothing here grants them.
   const t = read(load('pathbuilder-exports/taraan-skyseeker'))
   assert.deepEqual(t.importReport.spells.kept.filter((k) => k.from === 'Focus').map((k) => k.name).sort(), ['Discern Secrets', 'Elemental Betrayal', 'Phase Familiar'])
+})
+
+test('item spells come in as one source of their own, with its kind and tradition guessed', () => {
+  // lithrei-woeborn lists Daze (a cantrip) and Cycle of Retribution under Other Spells (Staves etc).
+  const s = read(load('pathbuilder-exports/lithrei-woeborn'))
+  const [items] = s.view.itemSources.filter((x) => x.kind === 'custom')
+  assert.equal(items.name, 'Other Spells')
+  assert.equal(items.type, 'charges')
+  assert.equal(items.tradition, 'arcane')
+  assert.deepEqual(items.spells.map((x) => [x.name, x.rank]), [['Daze', 0], ['Cycle of Retribution', 1]])
+  assert.deepEqual(s.importReport.spells.guessed.find((g) => g.title === 'Other Spells'), { key: items.key, title: 'Other Spells', why: ['Its kind and tradition'] })
+  assert.ok(s.importReport.spells.kept.some((k) => k.name === 'Cycle of Retribution' && k.from === 'Other Spells'))
+})
+
+// The cases below are not seen in any committed export. They follow the exporter's code as
+// research/spellcasting-export-projection (sections 3 and 5) describes it, and say so here.
+test('a spell written below its own rank, or a cantrip in a rank group, is left for Enter again (not seen in an export)', () => {
+  const json = load('pathbuilder-exports/lithrei-woeborn')
+  json.build.spellCasters[0].spells = [
+    { spellLevel: 0, list: ['Bullhorn', 'Message'] },
+    { spellLevel: 1, list: ['Resist Energy', 'Command'] },
+    { spellLevel: 2, list: ['Light'] },
+  ]
+  const s = read(json)
+  const left = s.importReport.left.map((l) => [l.name, l.why])
+  assert.ok(left.some(([n, why]) => n === 'Resist Energy' && /below its own rank 2/.test(why)))
+  assert.ok(left.some(([n, why]) => n === 'Light' && /a cantrip in a rank group/.test(why)))
+  // What is legal still goes in.
+  assert.deepEqual(names(value(s, 'spells:class:oracle:1')).sort(), ['Bullhorn', 'Command', 'Message'])
+})
+
+test('an animist\'s two Pathbuilder casters are casters the editor has no source for: kept as sent (no export seen)', () => {
+  const s = read(load('pathmuncher/exports/generated/animist-02'))
+  const kept = s.view.casting.filter((c) => c.unsupported)
+  assert.deepEqual(kept.map((c) => c.name).sort(), ['Animist Apparition', 'Animist Prepared'])
+  const [prepared] = kept.filter((c) => c.name === 'Animist Prepared')
+  const record = s.view.character.spellcasting.sources.find((x) => x.key === prepared.key)
+  assert.equal(record.type, 'prepared')
+  assert.ok(record.spellbook.some((r) => r.name === 'Sanctuary' && r.rank === 1))
+  const apparition = kept.find((c) => c.name === 'Animist Apparition')
+  const other = s.view.character.spellcasting.sources.find((x) => x.key === apparition.key)
+  assert.equal(other.type, 'spontaneous')
+  assert.deepEqual(Object.keys(other.repertoire).slice(0, 2), ['1', '2'])
+  // Ill Omen twice at rank 1 is kept twice: the file said so.
+  assert.deepEqual(other.repertoire[1].map((r) => r.name), ['Grim Tendrils', 'Ill Omen', 'Sure Strike', 'Ill Omen'])
 })

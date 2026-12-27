@@ -9,8 +9,8 @@ import { castersOf, wantedAt, perDay } from '../casting/casters.js'
 import { spellRank, isCantrip, spellRef } from '../casting/spells.js'
 import { matching, nameKey } from './names.js'
 
-/** Pathbuilder's own casters that belong to a source the character has, or to another ticket's. */
-const PSEUDO = { 'cleric font': 'font', 'animist prepared': 'animist', 'animist apparition': 'animist', eidolon: 'eidolon', 'focus spells': 'focus' }
+/** Pathbuilder's own casters that belong to a source the character already has: the Cleric Font is the cleric's choice. */
+const PSEUDO = { 'cleric font': 'font' }
 
 const list = (v) => (Array.isArray(v) ? v : [])
 const text = (v) => String(v ?? '').trim()
@@ -52,8 +52,8 @@ function readCaster(reading, entry, casters) {
   if (!name || entry.innate) return // innate spells come from the picks that grant them: see readInnate
   const pseudo = PSEUDO[nameKey(name)]
   if (pseudo) return // the font is evidence for the cleric's own choice; the animist's and the eidolon's are other tickets'
-  // Item spells (#676: all under one pseudo-caster) are the gear import's: a staff's or wand's spells come with the item.
-  if (/^other spells/i.test(name)) return
+  // Item spells: Pathbuilder writes them all under one pseudo-caster, so they become one source of the player's own.
+  if (/^other spells/i.test(name)) return readItems(reading, entry)
   const caster = sourceOf(name, casters)
   if (!caster) return keepCaster(reading, entry, name)
   readLists(reading, caster, entry)
@@ -117,11 +117,17 @@ function readSpontaneous(reading, caster, rows) {
   for (const row of rows) {
     const entry = spellOf(reading, row.name)
     if (!entry) { keepSpell(reading, caster, row); continue }
-    const rank = isCantrip(entry) ? 0 : row.rank || spellRank(entry)
+    const base = spellRank(entry)
+    // A cantrip in a ranked group, or a spell below its own rank: illegal, so left for the player to enter again.
+    if (isCantrip(entry) && row.rank) { reading.spellLeft.push({ name: entry.name, why: 'a cantrip in a rank group' }); continue }
+    if (row.rank && row.rank < base) { reading.spellLeft.push({ name: entry.name, why: `rank ${row.rank}, below its own rank ${base}` }); continue }
+    const rank = isCantrip(entry) ? 0 : row.rank || base
     // A spell the rules grant is in the repertoire already: one copy of it is not a pick.
     const gift = `${rank}|${entry.id}`
     if (gifts.has(gift)) { gifts.delete(gift); continue }
-    pool.push({ id: entry.id, name: entry.name, rank, base: spellRank(entry) })
+    // The same spell twice at one rank is kept once: a repertoire can't hold it twice.
+    if (pool.some((p) => p.id === entry.id && p.rank === rank)) { guess(reading, caster, 'The same spell twice at one rank'); continue }
+    pool.push({ id: entry.id, name: entry.name, rank, base })
   }
   const spare = fillSteps(reading, caster, pool)
   for (const p of spare) addTo(reading, caster, p.rank ? 'repertoire' : 'cantrips', { id: p.id, name: p.name }, p.rank)
@@ -172,6 +178,7 @@ function readPrepared(reading, caster, spells, prepared) {
 function addPrepared(reading, caster, entry, rank) {
   const highest = Math.max(0, ...(reading.view.casting.find((c) => c.key === caster.key)?.ranks || [0]))
   if (rank > highest) { reading.spellLeft.push({ name: entry.name, why: `rank ${rank}, above the highest rank this source has` }); return }
+  if (rank < spellRank(entry)) { reading.spellLeft.push({ name: entry.name, why: `rank ${rank}, below its own rank ${spellRank(entry)}` }); return }
   addTo(reading, caster, 'prepared', spellRef(entry), rank)
 }
 
@@ -196,7 +203,8 @@ function fillSteps(reading, caster, pool) {
       return true
     }
     for (let n = 0; n < want.cantrips; n++) if (!take((p) => !p.rank)) break
-    const fitting = (p) => p.rank > 0 && want.cap <= p.rank && p.base <= want.cap
+    // A step that gains several ranks at once (`mixed`) learns none of them heightened.
+    const fitting = (p) => p.rank > 0 && want.cap <= p.rank && p.base <= want.cap && (!want.mixed || p.rank === p.base)
     // The new rank first, then a heightened pick, then one of a lower rank this step can still learn.
     for (let n = 0; n < want.spells + want.curriculum; n++) {
       if (!(take((p) => fitting(p) && p.rank === want.cap) || take((p) => fitting(p) && p.rank > p.base) || take(fitting))) break
@@ -256,7 +264,7 @@ function keepCaster(reading, entry, name) {
   const n = Array.from({ length: 999 }, (_, i) => i + 1).find((i) => !used.has(`custom:${i}`))
   const cantripRows = [...rowsOf(entry.spells), ...rowsOf(entry.prepared)].filter((r) => !r.rank)
   const cantrips = cantripRows.filter((r, i) => cantripRows.findIndex((x) => nameKey(x.name) === nameKey(r.name)) === i).map((r) => knownRef(reading, r))
-  const book = rowsOf(entry.spells).filter((r) => r.rank).map((r) => knownRef(reading, r))
+  const book = rowsOf(entry.spells).filter((r) => r.rank).map((r) => ({ ...knownRef(reading, r), rank: r.rank }))
   const prepared = rowsOf(entry.prepared).filter((r) => r.rank).map((r) => ({ ...knownRef(reading, r), rank: r.rank }))
   const record = {
     key: `custom:${n}`, kind: 'custom', name, type, tradition: entry.magicTradition || 'arcane', ability: entry.ability || 'cha',
@@ -283,6 +291,26 @@ function readFont(reading) {
     const [found] = matching(reading.book, options, font)
     if (found) reading.choose(slot.id, found.id)
   }
+}
+
+/**
+ * `Other Spells (Staves etc)`: one item source of the player's own, a staff-like source with its charges, holding the spells
+ * the file puts there. Its kind and tradition are guessed: Pathbuilder keeps no such thing as an item source (#676).
+ */
+function readItems(reading, entry) {
+  const spells = rowsOf(entry.spells).filter((r) => r.name)
+  if (!spells.length) return
+  const tradition = ['arcane', 'divine', 'occult', 'primal'].includes(entry.magicTradition) ? entry.magicTradition : 'arcane'
+  const used = new Set(reading.c.spellcasting.sources.map((s) => s.key))
+  const n = Array.from({ length: 999 }, (_, i) => i + 1).find((i) => !used.has(`custom:${i}`))
+  const record = {
+    key: `custom:${n}`, kind: 'custom', name: 'Other Spells', type: 'charges', tradition, ability: entry.ability || 'cha',
+    charges: Math.max(1, ...list(entry.perDay).slice(1).map((x) => Number(x) || 0)),
+    spells: spells.map((r) => ({ spell: knownRef(reading, r), rank: r.rank })),
+  }
+  for (const r of spells) if (!spellOf(reading, r.name)) reading.spellKept.push({ key: record.key, name: r.name, from: 'Other Spells', kind: 'spell', level: r.rank })
+  reading.c = { ...reading.c, spellcasting: { ...reading.c.spellcasting, sources: [...reading.c.spellcasting.sources, record].sort((a, b) => (a.key < b.key ? -1 : 1)) } }
+  reading.spellGuess.push({ key: record.key, title: 'Other Spells', why: ['Its kind and tradition'] })
 }
 
 /** A spell the file names that the rules give through a choice: the unfilled choice or pick that offers it. */
@@ -317,7 +345,9 @@ function readInnate(reading) {
       if (!spell) { reading.spellKept.push({ key: null, name: row.name, from: name, kind: 'spell', level: row.rank }); continue }
       // The grantor's name: the entry's own, or the slot label the export writes instead of the feat's name.
       const names = [name, ...list(reading.build.feats).filter((f) => text(f[4]) === name).map((f) => text(f[0]))].filter(Boolean)
-      const offer = offerOf(reading, spell.id, (slot) => names.some((n) => nameKey(slot.from) === nameKey(n))) || offerOf(reading, spell.id, () => true)
+      const offer = offerOf(reading, spell.id, (slot) => names.some((n) => nameKey(slot.from) === nameKey(n)))
+        // A slot label or a variation table names the feat another way: fall back to a grant that itself gives innate spells.
+        || offerOf(reading, spell.id, (slot) => (slot.inst?.entry.system.rules || []).some((r) => r.key === 'InnateSpell'))
       if (offer) reading.choose(offer.slot.id, offer.id)
       if (!have().has(spell.name)) reading.spellKept.push({ key: null, name: spell.name, from: name, kind: 'spell', level: row.rank })
     }

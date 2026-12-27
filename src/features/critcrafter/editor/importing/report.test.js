@@ -223,7 +223,7 @@ test('an unsupported caster and spells outside the rules are listed as Unsupport
 test('the level a spell was learned at is one Guessed row a source', () => {
   imported(fixture('lithrei-woeborn'))
   const rows = inGroup('guess').filter((i) => i.id.startsWith('spellguess:'))
-  assert.equal(rows.length, 1) // one row a source that has spells
+  assert.equal(rows.length, 2) // one row a source that has spells: the Oracle, and Other Spells (its kind and tradition)
   const oracle = rows.find((i) => i.id === 'spellguess:class:oracle')
   assert.equal(oracle.title, 'Oracle spells')
   assert.equal(must(oracle), false)

@@ -1,7 +1,7 @@
 // #662: what the Spells tab shows. Every source the rules or the player give is the engine's: a row here is made from
 // `view.casting` and `view.itemSources` after every change (syncCasters), and what is done to it goes back as engine actions.
-// Focus and innate spells are the engine's too (`view.sheet`). Only an imported unsupported caster is still illustrative data in
-// memory, until import keeps one.
+// Focus and innate spells are the engine's too (`view.sheet`), and so is a caster the rules don't have that an import kept
+// (#800): it shows read-only with its spells.
 import { reactive } from 'vue'
 import { rules } from '../rules/rules.js'
 import { spellRank, traditionsOf, isFocus } from '../../engine/casting/spells.js'
@@ -35,7 +35,7 @@ function unsupportedRow(c) {
   return {
     engine: true, key: c.key, kind: c.kind, name: c.name, type: 'unsupported', tradition: c.tradition || '', abil: short(c.ability),
     table: { label: 'Unsupported caster', cite: 'Kept as imported; the editor has no rules for this caster' },
-    slots: { ...c.table.slots, ...c.table.curriculum }, adj: { ...c.modifiers }, used: { ...c.used }, spells, spellsAt: 'Unsupported caster',
+    slots: { ...c.table.slots, ...c.table.curriculum }, adj: { ...c.modifiers }, used: { ...c.used }, spells,
   }
 }
 
