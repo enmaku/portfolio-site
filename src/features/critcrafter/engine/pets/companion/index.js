@@ -48,10 +48,11 @@ function barred(build, type) {
   return only ? `${feats[0].entry.name}: nimble or savage` : ''
 }
 
-function choices({ build, record }) {
+function choices({ build, record, grant }) {
   const own = record?.animalCompanion || {}
   const out = []
-  const granted = grants(build)[0]
+  // This pet's own grant: the second companion comes from Additional Companion, not the first companion's feat.
+  const granted = grant ?? grants(build)[0]
   const row = ROWS.get(own.animal?.id)
   const speeds = row?.speeds || {}
   out.push({ key: 'animal', level: granted?.level ?? 1, label: 'Animal', kind: 'single', value: own.animal?.name || null, source: granted && fromFeat(granted), options: ANIMALS })
@@ -102,8 +103,8 @@ function choose(record, key, option) {
   return { animalCompanion: own }
 }
 
-function card({ build, record, key, level }) {
-  const list = choices({ build, record })
+function card({ build, record, key, level, grant }) {
+  const list = choices({ build, record, grant })
   const own = record?.animalCompanion || {}
   const row = ROWS.get(own.animal?.id)
   const advanced = advancement(build, level)

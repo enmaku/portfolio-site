@@ -160,3 +160,15 @@ test('the Cavalier Dedication gives the mount, and its feats advance it', async 
   set(s, 'incredible', 'incredible:savage')
   assert.equal(pet(s).sub, 'Savage Horse')
 })
+
+// #963 (F-pets-04): the second companion's Animal choice names the feat that gives it (Player Core 2, Additional Companion),
+// not the first companion's Animal Companion at level 1.
+test('a second companion names the feat that gives it', async () => {
+  const s = await open()
+  s.apply({ type: 'setLevel', level: 6 })
+  choose(s, { class: 'Druid', 'granted:class:druidic-order': 'classFeature:animal-order', 'class-2': 'feat:beastmaster-dedication', 'class-6': 'feat:additional-companion' })
+  assert.deepEqual(s.view.pets.map((p) => p.key), ['companion', 'companion-2'])
+  const animal = (key) => pet(s, key).choices.find((c) => c.key === 'animal')
+  assert.deepEqual([animal('companion').source, animal('companion').level], ['Animal Companion (level 1)', 1])
+  assert.deepEqual([animal('companion-2').source, animal('companion-2').level], ['Additional Companion (level 6)', 6])
+})
