@@ -3,10 +3,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { choose, stat, value } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 
 const summoner = async (type = 'Beast', level = 1, choices = {}) => {
-  const s = await hero({ class: 'Summoner', key: 'cha', choices: { 'granted:class:eidolon': `${type} Eidolon` } })
+  const s = await character({ class: 'Summoner', key: 'cha', choices: { 'granted:class:eidolon': `${type} Eidolon` } })
   s.apply({ type: 'setLevel', level })
   return choose(s, choices)
 }
@@ -122,7 +122,7 @@ test('prerequisites that name the eidolon are checked, or marked as not checked'
 
 // The archetype: a fighter with Charisma, dedicated at 2.
 const dedicated = async (level = 2, choices = {}) => {
-  const s = await hero({ class: 'Fighter', key: 'str', choices: { 'class#fighterSkill': 'acrobatics' } })
+  const s = await character({ class: 'Fighter', key: 'str', choices: { 'class#fighterSkill': 'acrobatics' } })
   s.apply({ type: 'setLevel', level })
   choose(s, { 'boosts-1': { ancestry: ['str', 'cha'], background: ['con'], backgroundFree: ['str'], class: ['str'], free: ['str', 'con', 'cha', 'dex'] } })
   return choose(s, { 'class-2': 'Summoner Dedication', 'granted:granted:class-2:eidolon': 'Beast Eidolon', ...choices })
@@ -135,7 +135,7 @@ test('the dedication gives an eidolon, its skills and no tandem actions', async 
   assert.equal(stat(s, 'skill:nature').rank, 1)
   assert.equal(casting(s, 'archetype:summoner'), undefined)
   // Intimidation and Nature: one trained already is traded for another skill.
-  const again = await hero({ class: 'Fighter', key: 'str', choices: { 'class#fighterSkill': 'acrobatics', 'skills:class': ['nature'] } })
+  const again = await character({ class: 'Fighter', key: 'str', choices: { 'class#fighterSkill': 'acrobatics', 'skills:class': ['nature'] } })
   again.apply({ type: 'setLevel', level: 2 })
   choose(again, { 'boosts-1': { ancestry: ['str', 'cha'], background: ['con'], backgroundFree: ['str'], class: ['str'], free: ['str', 'con', 'cha', 'dex'] }, 'class-2': 'Summoner Dedication', 'granted:granted:class-2:eidolon': 'Beast Eidolon' })
   assert.ok(again.view.plan.some((p) => p.id.endsWith(':trained') && p.kind === 'skills'))

@@ -4,12 +4,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, value, stat, status } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 
 const KEY = 'class:sorcerer'
 const BLOODLINE = 'granted:class:bloodline'
 const sorcerer = async (bloodline = 'imperial', level = 1, choices = {}) => {
-  const s = await hero({ class: 'Sorcerer', key: 'cha', choices: { [BLOODLINE]: `classFeature:bloodline-${bloodline}` } })
+  const s = await character({ class: 'Sorcerer', key: 'cha', choices: { [BLOODLINE]: `classFeature:bloodline-${bloodline}` } })
   s.apply({ type: 'setLevel', level })
   return choose(s, choices)
 }
@@ -64,7 +64,7 @@ test('all eighteen bloodlines give their tradition, skills, granted spells and f
 })
 
 test('a bloodline skill trained already gives another at 1st level', async () => {
-  const s = await hero({ class: 'Sorcerer', key: 'cha', choices: { [BLOODLINE]: 'classFeature:bloodline-imperial' } })
+  const s = await character({ class: 'Sorcerer', key: 'cha', choices: { [BLOODLINE]: 'classFeature:bloodline-imperial' } })
   const before = s.view.choice('skills:class').count
   // Scholar trains Arcana, which the bloodline does too.
   choose(s, { background: 'Scholar' })

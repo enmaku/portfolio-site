@@ -30,7 +30,7 @@ export function modifiers(key, level) {
 }
 
 /** The ladder's character: `choices` are answers the class needs, by slot id, as in testing.js. */
-export async function hero({ class: name, key, choices = {} }) {
+export async function character({ class: name, key, choices = {} }) {
   const four = attributesFor(key)
   const [, second, third] = four // the third is Constitution or Wisdom, one of which Farmhand boosts
   const s = choose(await open(), { ancestry: 'Human', heritage: 'Versatile Human', background: 'Farmhand', class: name, ...choices })
@@ -79,7 +79,7 @@ export function ladder(book) {
   const title = (what) => `${name}: ${what} (${book.source})`
   for (const k of Object.keys(book.ranks)) if (!NAMES.includes(k)) throw new Error(`${name}: no statistic "${k}"; one of ${NAMES.join(', ')}`)
   const at = async (levels, check) => {
-    const s = await hero(book)
+    const s = await character(book)
     for (const level of levels) { s.apply({ type: 'setLevel', level }); check(s.view, level) }
   }
 
@@ -108,14 +108,14 @@ export function ladder(book) {
   }))
 
   test(title('class features at their levels'), async () => {
-    const s = await hero(book)
+    const s = await character(book)
     s.apply({ type: 'setLevel', level: 20 })
     const own = s.view.sheet.entries.filter((e) => e.slot.startsWith('class:'))
     for (const level of LEVELS) assert.deepEqual(lower(own.filter((e) => e.level === level).map((e) => e.entry.name)), lower(book.features[level]), `level ${level}`)
   })
 
   test(title('feats, skill increases and boosts at their levels'), async () => {
-    const { plan } = (await hero(book)).view
+    const { plan } = (await character(book)).view
     const levels = (prefix) => plan.filter((x) => x.id.match(/^(.+)-\d+$/)?.[1] === prefix).map((x) => x.level)
     assert.deepEqual(
       { classFeats: levels('class'), ancestryFeats: levels('ancestry'), generalFeats: levels('general'), skillFeats: levels('skill'), skillIncreases: levels('skill-increase'), boosts: levels('boosts') },
@@ -124,7 +124,7 @@ export function ladder(book) {
   })
 
   test(title('trained skills'), async () => {
-    const { view } = await hero(book)
+    const { view } = await character(book)
     const { fixed = [], additional } = book.skills
     for (const id of fixed) assert.ok(view.sheet.stats[`skill:${id}`].rank >= 1, id)
     // Farmhand trains Athletics: a class that does too gives another skill instead.

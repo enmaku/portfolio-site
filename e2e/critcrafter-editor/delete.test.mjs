@@ -4,7 +4,7 @@
  */
 import test, { after, before, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { launchBrowser, PROJECT, servers } from './harness.mjs'
+import { launchBrowser, PROJECT, servers, createAccount, queryAccounts, wipeEmulators } from './harness.mjs'
 
 const EDIT = '/projects/critcrafter/edit'
 const ONE = /\/edit\/[0-9a-f-]{36}$/
@@ -16,8 +16,7 @@ let APP, AUTH, FIRESTORE, browser, context, page, errors
 before(async () => { ({ APP, AUTH, FIRESTORE } = await servers()); browser = await launchBrowser() })
 after(() => browser?.close())
 beforeEach(async () => {
-  await fetch(`${AUTH}/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' })
-  await fetch(`${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })
+  await wipeEmulators(AUTH, FIRESTORE)
   errors = []
   context = await browser.newContext({ viewport: { width: 1500, height: 950 } })
   page = await context.newPage()
@@ -26,9 +25,6 @@ beforeEach(async () => {
 })
 afterEach(async () => { await context.close(); assert.deepEqual(errors, []) })
 
-const accounts = `identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts`
-const makeAccount = (email) => fetch(`${AUTH}/${accounts}`, { method: 'POST', headers: OWNER, body: JSON.stringify({ email, password: PW, emailVerified: true }) })
-const users = async () => (await (await fetch(`${AUTH}/${accounts}:query`, { method: 'POST', headers: OWNER, body: '{}' })).json()).userInfo ?? []
 const at = (path) => `${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/${path}`
 const put = (path, strings) => fetch(at(path), { method: 'PATCH', headers: OWNER, body: JSON.stringify({ fields: Object.fromEntries(Object.entries(strings).map(([k, v]) => [k, { stringValue: v }])) }) })
 const found = async (path) => (await (await fetch(at(path), { headers: OWNER })).json())
@@ -50,7 +46,7 @@ async function make(name, where) {
 }
 /** Signed in, with a browser character and two cloud ones. */
 async function settledIn() {
-  await makeAccount(ROBIN)
+  await createAccount(AUTH, ROBIN, PW)
   await page.goto(APP + EDIT)
   await button('Sign in').click()
   const form = page.getByRole('dialog').last()
@@ -61,7 +57,7 @@ async function settledIn() {
   await make('Pip', /Save in this browser/)
   await make('Brakka', /Save to cloud/)
   await make('Ysolde', /Save to cloud/)
-  return (await users())[0].localId
+  return (await queryAccounts(AUTH))[0].localId
 }
 async function accountDialog(action) {
   await button('Account').click()
@@ -79,7 +75,7 @@ test('deleting the cloud characters leaves nothing of them, the account, and the
   for (const path of ['characters', 'characterMeta', 'tables']) assert.deepEqual(await list(`critcrafterOwners/${uid}/${path}`), [], path)
   for (const path of ['critcrafterShares', 'critcrafterShareOwners']) assert.deepEqual(await list(path), [], path)
   assert.equal((await found(`critcrafterOwners/${uid}`)).fields.count.integerValue, '0')
-  assert.equal((await users()).length, 1)
+  assert.equal((await queryAccounts(AUTH)).length, 1)
   await dialog('Account').getByRole('button', { name: 'Close' }).click()
   await row('Pip').getByText('This browser').waitFor()
   assert.equal(await row('Brakka').count() + await row('Ysolde').count(), 0)
@@ -110,7 +106,7 @@ test('deleting the account takes the password, then removes everything of it and
   await go.click()
   await page.getByRole('alert').filter({ hasText: 'Account deleted' }).waitFor({ timeout: 90000 })
   await button('Sign in').waitFor()
-  assert.deepEqual(await users(), [])
+  assert.deepEqual(await queryAccounts(AUTH), [])
   for (const path of [`critcrafterOwners/${uid}/characters`, `critcrafterOwners/${uid}/characterMeta`, `timeTrackerOwners/${uid}/clients`, `gameManagerOwners/${uid}/people`, 'critcrafterShares', 'critcrafterShareOwners']) {
     assert.deepEqual(await list(path), [], path)
   }
@@ -149,5 +145,5 @@ test('a Google account confirms with Google before it can be deleted', async () 
   await ask.getByRole('button', { name: 'Confirmed with Google' }).waitFor()
   await go.click()
   await page.getByRole('alert').filter({ hasText: 'Account deleted' }).waitFor({ timeout: 90000 })
-  assert.deepEqual(await users(), [])
+  assert.deepEqual(await queryAccounts(AUTH), [])
 })

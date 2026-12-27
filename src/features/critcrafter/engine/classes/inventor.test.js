@@ -3,7 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, give, stat, HUMAN_FIGHTER } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 
 const INNOVATION = 'granted:class:innovation'
 const INITIAL = `granted:${INNOVATION}:initialModification`
@@ -14,7 +14,7 @@ const REVOLUTIONARY = 'granted:class:revolutionary-innovation'
 const BOOST = 'class:offensive-boost#offensiveBoostDamage'
 
 const inventor = async (kind, level = 1, choices = {}) => {
-  const s = await hero({ class: 'Inventor', key: 'int', choices: { [INNOVATION]: `${kind} Innovation` } })
+  const s = await character({ class: 'Inventor', key: 'int', choices: { [INNOVATION]: `${kind} Innovation` } })
   s.apply({ type: 'setLevel', level })
   return choose(s, choices)
 }

@@ -3,12 +3,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, value, stat, status } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 import { prerequisiteOf } from '../prerequisites/parse.js'
 
 const SCHOOL = 'classFeature:school-of-battle-magic'
 const wizard = async (level = 1, { school = SCHOOL, thesis = 'Spell Blending', choices = {} } = {}) => {
-  const s = await hero({ class: 'Wizard', key: 'int' })
+  const s = await character({ class: 'Wizard', key: 'int' })
   const slot = (re) => s.view.plan.find((x) => re.test(x.label))?.id
   choose(s, { [slot(/arcane school/i)]: school, [slot(/thesis/i)]: thesis })
   s.apply({ type: 'setLevel', level })

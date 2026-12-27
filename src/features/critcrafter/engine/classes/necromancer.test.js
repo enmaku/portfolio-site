@@ -3,7 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { choose, status, value } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 import { prerequisiteOf } from '../prerequisites/parse.js'
 
 const GRIM = 'granted:class:grim-fascination'
@@ -11,7 +11,7 @@ const FATAL = 'granted:class:fatal-method'
 
 /** The ladder's necromancer with its two choices answered. */
 const necromancer = async (level = 1, { grim = 'Bone', fatal = 'Puppeteer', choices = {} } = {}) => {
-  const s = await hero({ class: 'Necromancer', key: 'int' })
+  const s = await character({ class: 'Necromancer', key: 'int' })
   choose(s, { [GRIM]: grim, [FATAL]: fatal })
   s.apply({ type: 'setLevel', level })
   choose(s, choices)
@@ -78,7 +78,7 @@ test('each grim fascination gives its own grave spell; a grave spell feat adds a
 })
 
 test('Necrotic Bomber and Thrall Charger give the archetype its grave spells and its pool', async () => {
-  const s = await hero({ class: 'Wizard', key: 'int' })
+  const s = await character({ class: 'Wizard', key: 'int' })
   choose(s, { [slot(s, /arcane school/i)]: 'classFeature:school-of-battle-magic' })
   s.apply({ type: 'setLevel', level: 2 })
   choose(s, { 'class-2': 'Necromancer Dedication' })
@@ -94,7 +94,7 @@ test('Necrotic Bomber and Thrall Charger give the archetype its grave spells and
 })
 
 test('the archetype: four dirge cantrips, two prepared a day, a slot a rank from Basic, Expert and Master', async () => {
-  const s = await hero({ class: 'Wizard', key: 'int' })
+  const s = await character({ class: 'Wizard', key: 'int' })
   choose(s, { [slot(s, /arcane school/i)]: 'classFeature:school-of-battle-magic', 'class-2': 'Necromancer Dedication' })
   s.apply({ type: 'setLevel', level: 2 })
   const c = () => s.view.casting.find((x) => x.kind === 'archetype')
@@ -145,7 +145,7 @@ test('a thrall’s Strike grows at 5th, 9th, 13th and 17th; the fascination chan
 })
 
 test('the dedication’s thrall limit is one action a turn for one thrall, with the dedication’s own spell attack', async () => {
-  const s = await hero({ class: 'Wizard', key: 'int' })
+  const s = await character({ class: 'Wizard', key: 'int' })
   choose(s, { [slot(s, /arcane school/i)]: 'classFeature:school-of-battle-magic' })
   s.apply({ type: 'setLevel', level: 2 })
   choose(s, { 'class-2': 'Necromancer Dedication' })
@@ -203,7 +203,7 @@ test('the reaper is trained in martial weapons and medium armor', async () => {
 })
 
 test('Basic Death Dealing gives a 1st- or 2nd-level necromancer feat, Advanced Death Dealing one of up to half the level', async () => {
-  const s = await hero({ class: 'Wizard', key: 'int' })
+  const s = await character({ class: 'Wizard', key: 'int' })
   choose(s, { [slot(s, /arcane school/i)]: 'classFeature:school-of-battle-magic', 'class-2': 'Necromancer Dedication' })
   s.apply({ type: 'setLevel', level: 4 })
   choose(s, { 'class-4': 'Basic Death Dealing' })
@@ -226,7 +226,7 @@ test('Mobile Thralls adds the thrall’s extra Speeds to its card', async () => 
 })
 
 test('the dedication trains Occultism, and another skill for a character already trained in it', async () => {
-  const s = await hero({ class: 'Wizard', key: 'int' })
+  const s = await character({ class: 'Wizard', key: 'int' })
   const skills = s.view.plan.find((x) => x.label === 'Trained skills').id
   choose(s, { [slot(s, /arcane school/i)]: 'classFeature:school-of-battle-magic', [skills]: ['occultism', 'society', 'diplomacy', 'nature'] })
   assert.notEqual(s.view.sheet.stats['skill:occultism'].rank, 0, 'already trained')

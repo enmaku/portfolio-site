@@ -36,3 +36,30 @@ export async function servers(env = process.env) {
   await answers(app, 'The app', app)
   return { APP: app.replace(/\/$/, ''), AUTH: `http://${auth}`, FIRESTORE: `http://${firestore}` }
 }
+
+/** Emulator admin calls, past the security rules. Only the browser tests use these, against the emulators. */
+export const OWNER = { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }
+const ACCOUNTS = `identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts`
+
+/** Remove every account from the Auth emulator. */
+export const wipeAccounts = (auth) => fetch(`${auth}/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' })
+/** Remove every document from the Firestore emulator. */
+export const wipeFirestore = (firestore) => fetch(`${firestore}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })
+/** Reset both emulators between tests. */
+export async function wipeEmulators(auth, firestore) {
+  await wipeAccounts(auth)
+  await wipeFirestore(firestore)
+}
+/** Create an account in the Auth emulator. */
+export const createAccount = (auth, email, password, verified = true) =>
+  fetch(`${auth}/${ACCOUNTS}`, { method: 'POST', headers: OWNER, body: JSON.stringify({ email, password, emailVerified: verified }) })
+/** Every account in the Auth emulator, read past the rules. */
+export async function queryAccounts(auth) {
+  const res = await fetch(`${auth}/${ACCOUNTS}:query`, { method: 'POST', headers: OWNER, body: '{}' })
+  return (await res.json()).userInfo ?? []
+}
+/** The Auth emulator's admin API, as JSON. */
+export async function authAdmin(auth, path, init = {}) {
+  const res = await fetch(`${auth}${path}`, { ...init, headers: OWNER })
+  return res.json()
+}

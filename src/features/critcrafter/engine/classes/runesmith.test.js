@@ -3,10 +3,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, give, stat, status, HUMAN_FIGHTER } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 
 const runesmith = async (level = 1, choices = {}) => {
-  const s = await hero({ class: 'Runesmith', key: 'int', choices: { 'class#runesmithSkill': 'arcana' } })
+  const s = await character({ class: 'Runesmith', key: 'int', choices: { 'class#runesmithSkill': 'arcana' } })
   s.apply({ type: 'setLevel', level })
   return choose(s, choices)
 }

@@ -3,12 +3,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, give, stat } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 
 const KEY = 'class:magus'
 const STUDY = 'granted:class:hybrid-study'
 const magus = async (study = 'Laughing Shadow', level = 1, choices = {}) => {
-  const s = await hero({ class: 'Magus', key: 'str', choices: { [STUDY]: study } })
+  const s = await character({ class: 'Magus', key: 'str', choices: { [STUDY]: study } })
   s.apply({ type: 'setLevel', level })
   return choose(s, choices)
 }

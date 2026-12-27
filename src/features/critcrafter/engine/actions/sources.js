@@ -11,6 +11,7 @@
 import { spellRef, spellRank } from '../casting/spells.js'
 import { sourceOf } from '../casting/casters.js'
 import { omit } from '../omit.js'
+import { within, changeCasting } from './casting.js'
 
 const KINDS = ['prepared', 'spontaneous', 'charges', 'uses']
 const charged = (type) => type === 'charges' || type === 'uses'
@@ -103,17 +104,24 @@ export function setStaffExtra(character, { source, extra }, view) {
   const stat = view.sheet.stats[`charges:${source}`]
   if (!stat) throw new Error(`No charges on "${source}"`)
   const n = Math.max(0, Math.trunc(Number(extra)) || 0)
-  const casting = { ...character.table.casting, [source]: { ...omit(character.table.casting?.[source] || {}, 'extra'), ...(n && { extra: n }) } }
-  if (!Object.keys(casting[source]).length) delete casting[source]
-  return { character: { ...character, table: { ...character.table, casting } }, label: `${stat.label}: ${n} from expended spells` }
+  return {
+    character: changeCasting(character, source, (had) => {
+      const next = { ...omit(had || {}, 'extra'), ...(n && { extra: n }) }
+      return Object.keys(next).length ? next : null
+    }),
+    label: `${stat.label}: ${n} from expended spells`,
+  }
 }
 
 export function useCharges(character, { source, used }, view) {
   const stat = view.sheet.stats[`charges:${source}`]
   if (!stat) throw new Error(`No charges on "${source}"`)
-  const n = Math.max(0, Math.min(Math.trunc(used) || 0, stat.value))
-  const rest = omit(character.table.casting?.[source] || {}, 'charges')
-  const casting = { ...character.table.casting, [source]: { ...rest, ...(n && { charges: n }) } }
-  if (!Object.keys(casting[source]).length) delete casting[source]
-  return { character: { ...character, table: { ...character.table, casting } }, label: `${stat.label}: ${n} used` }
+  const n = within(used, stat.value)
+  return {
+    character: changeCasting(character, source, (had) => {
+      const next = { ...omit(had || {}, 'charges'), ...(n && { charges: n }) }
+      return Object.keys(next).length ? next : null
+    }),
+    label: `${stat.label}: ${n} used`,
+  }
 }
