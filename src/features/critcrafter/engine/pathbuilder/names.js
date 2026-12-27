@@ -12,9 +12,6 @@ export const nameKey = once((name) => String(name ?? '').normalize('NFKD').repla
 const words = once((name) => nameKey(name).split(' ').sort().join(' '))
 const bare = once((name) => name.replace(/\s*\([^()]*\)$/, ''))
 
-// "Thief Racket" is the Thief: the word Pathbuilder adds is what the option is a kind of ("rogue-racket").
-const kindOf = (name, o) => (o.system?.traits?.otherTags || []).some((tag) => nameKey(name) === `${nameKey(o.name)} ${tag.split('-').pop()}`)
-
 // Options are filtered on several keys for every name: index an option list once (the lists are the book's own arrays).
 const indexed = new WeakMap()
 const push = (map, key, o) => {
