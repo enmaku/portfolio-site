@@ -5,6 +5,7 @@
 import { reactive } from 'vue'
 import { rules } from '../rules/rules.js'
 import { spellRank, traditionsOf, isFocus } from '../../engine/casting/spells.js'
+import { ro } from '../viewerLink/view.js' // #974: a read-only character's prepared spells are not the visitor's to change
 
 /** Set by the store (session.js), which this module must not import: `apply(action)` does an engine action. */
 export const engine = { apply: null }
@@ -265,6 +266,7 @@ export const eligible = (c, list, rank, name) => {
 // Spellbook (what a prepared caster knows) vs prepared (what is checked today). Prepared is kept per rank of the spell.
 export const isPrepared = (c, name) => (c.prep[spellInfo(name)?.r ?? 1] || []).includes(name)
 export function togglePrepared(c, name) {
+  if (!canPrepare()) return
   const r = spellInfo(name)?.r ?? 1
   const i = (c.prep[r] || []).indexOf(name)
   if (i >= 0) unprepareAt(c, r, i)
@@ -279,8 +281,10 @@ export function extraPrepared(c, r) {
   return out
 }
 export const heightenOptions = (c, r) => c.book.map((n) => ({ n, base: spellInfo(n)?.r ?? 1 })).filter((x) => x.base > 0 && x.base <= r).sort((a, b) => b.base - a.base || a.n.localeCompare(b.n))
-export const prepareAt = (c, r, name) => engine.apply({ type: 'prepare', source: c.key, rank: r, spell: idOf(name) })
-export const unprepareAt = (c, r, i) => engine.apply({ type: 'unprepare', source: c.key, rank: r, index: i })
+/** `#974`: preparing is build data (CONTEXT.md), so a read-only character refuses it: its bolts are a picture. */
+const canPrepare = () => !ro.value
+export const prepareAt = (c, r, name) => canPrepare() && engine.apply({ type: 'prepare', source: c.key, rank: r, spell: idOf(name) })
+export const unprepareAt = (c, r, i) => canPrepare() && engine.apply({ type: 'unprepare', source: c.key, rank: r, index: i })
 export const preparedCount = (c, r) => (c.prep[r] || []).length
 export const spellbookByRank = (c) => [...new Set(c.book.map((n) => spellInfo(n)?.r ?? 1))].sort().map((rank) => ({ rank, names: c.book.filter((n) => (spellInfo(n)?.r ?? 1) === rank) }))
 
