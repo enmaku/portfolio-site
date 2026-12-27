@@ -1,0 +1,536 @@
+{
+  "id": "table:spellcasting-psychic",
+  "name": "Psychic spells per day",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Psychic class, from pg. 9: Psychic Spells per Day table, Psychic Spellcasting, Spell Repertoire, Signature Spells, Psi Cantrips and Amps, Unleash Psyche, Subconscious Mind, Conscious Mind, Infinite Mind, Clarity of Focus and the six conscious minds (pg. 16-23); Amp Focus, Cantrip Expansion, Conscious Spell Specialization, Mind Over Matter, Parallel Breakthrough, Psi Development and Signature Spell Expansion feats",
+  "class": "class:psychic",
+  "casting": "spontaneous",
+  "tradition": "occult",
+  "ability": "int",
+  "abilityFrom": "key",
+  "bloodline": "psychic-conscious-mind",
+  "gifts": {
+    "maxRank": 9,
+    "extra": true,
+    "cantrips": 0
+  },
+  "signature": {
+    "from": "classFeature:signature-spells",
+    "more": {
+      "feat": "feat:signature-spell-expansion-psychic",
+      "count": 2,
+      "maxRank": 3
+    }
+  },
+  "refocusAll": "feat:amp-focus",
+  "more": [
+    {
+      "feat": "feat:cantrip-expansion",
+      "cantrips": 2
+    }
+  ],
+  "extras": [
+    {
+      "feat": "feat:conscious-spell-specialization",
+      "kind": "slots",
+      "rank": 1,
+      "count": 1
+    },
+    {
+      "feat": "feat:conscious-spell-specialization",
+      "kind": "slots",
+      "rank": 2,
+      "count": 1
+    },
+    {
+      "feat": "feat:conscious-spell-specialization",
+      "kind": "slots",
+      "rank": 3,
+      "count": 1
+    },
+    {
+      "feat": "feat:conscious-spell-specialization",
+      "kind": "slots",
+      "rank": 4,
+      "count": 1
+    },
+    {
+      "feat": "feat:conscious-spell-specialization",
+      "kind": "slots",
+      "rank": 5,
+      "count": 1,
+      "since": 18
+    },
+    {
+      "feat": "feat:mind-over-matter",
+      "kind": "slots",
+      "rank": 10,
+      "count": 1
+    }
+  ],
+  "psiCantrips": {
+    "minds": {
+      "classFeature:the-distant-grasp": {
+        "standard": [
+          "spell:telekinetic-hand",
+          "spell:telekinetic-projectile"
+        ],
+        "unique": {
+          "1": "spell:telekinetic-rend",
+          "6": "spell:vector-screen",
+          "10": "spell:dancing-blade"
+        }
+      },
+      "classFeature:the-infinite-eye": {
+        "standard": [
+          "spell:detect-magic",
+          "spell:guidance"
+        ],
+        "unique": {
+          "1": "spell:glimpse-weakness",
+          "6": "spell:omnidirectional-scan",
+          "10": "spell:foresee-the-path"
+        }
+      },
+      "classFeature:the-oscillating-wave": {
+        "standard": [
+          "spell:frostbite",
+          "spell:ignition"
+        ],
+        "unique": {
+          "1": "spell:thermal-stasis",
+          "6": "spell:entropic-wheel",
+          "10": "spell:redistribute-potential"
+        }
+      },
+      "classFeature:the-silent-whisper": {
+        "standard": [
+          "spell:daze",
+          "spell:message"
+        ],
+        "unique": {
+          "1": "spell:forbidden-thought",
+          "6": "spell:shatter-mind",
+          "10": "spell:contagious-idea"
+        }
+      },
+      "classFeature:the-tangible-dream": {
+        "standard": [
+          "spell:figment",
+          "spell:shield"
+        ],
+        "unique": {
+          "1": "spell:imaginary-weapon",
+          "6": "spell:astral-rain",
+          "10": "spell:hologram-cage"
+        }
+      },
+      "classFeature:the-unbound-step": {
+        "standard": [
+          "spell:phase-bolt",
+          "spell:warp-step"
+        ],
+        "unique": {
+          "1": "spell:distortion-lens",
+          "6": "spell:ghostly-shift",
+          "10": "spell:tesseract-tunnel"
+        }
+      }
+    },
+    "mindChoice": "dedicationCantrip",
+    "feats": [
+      {
+        "feat": "feat:parallel-breakthrough",
+        "flag": "spell"
+      },
+      {
+        "feat": "feat:psi-development",
+        "flag": "dedicationCantrip"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "level": 1,
+      "cantrips": 3,
+      "slots": [
+        1
+      ],
+      "repertoire": [
+        1
+      ]
+    },
+    {
+      "level": 2,
+      "cantrips": 3,
+      "slots": [
+        2
+      ],
+      "repertoire": [
+        2
+      ]
+    },
+    {
+      "level": 3,
+      "cantrips": 3,
+      "slots": [
+        2,
+        1
+      ],
+      "repertoire": [
+        2,
+        1
+      ]
+    },
+    {
+      "level": 4,
+      "cantrips": 3,
+      "slots": [
+        2,
+        2
+      ],
+      "repertoire": [
+        2,
+        2
+      ]
+    },
+    {
+      "level": 5,
+      "cantrips": 3,
+      "slots": [
+        2,
+        2,
+        1
+      ],
+      "repertoire": [
+        2,
+        2,
+        1
+      ]
+    },
+    {
+      "level": 6,
+      "cantrips": 3,
+      "slots": [
+        2,
+        2,
+        2
+      ],
+      "repertoire": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "level": 7,
+      "cantrips": 3,
+      "slots": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "repertoire": [
+        2,
+        2,
+        2,
+        1
+      ]
+    },
+    {
+      "level": 8,
+      "cantrips": 3,
+      "slots": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "repertoire": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "level": 9,
+      "cantrips": 3,
+      "slots": [
+        2,
+        2,
+        2,
+        2,
+        1
+      ],
+      "repertoire": [
+        2,
+        2,
+        2,
+        2,
+        1
+      ]
+    },
+    {
+      "level": 10,
+      "cantrips": 3,
+      "slots": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "repertoire": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "level": 11,
+      "cantrips": 3,
+      "slots": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        1
+      ],
+      "repertoire": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        1
+      ]
+    },
+    {
+      "level": 12,
+      "cantrips": 3,
+      "slots": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "repertoire": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "level": 13,
+      "cantrips": 3,
+      "slots": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1
+      ],
+      "repertoire": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1
+      ]
+    },
+    {
+      "level": 14,
+      "cantrips": 3,
+      "slots": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "repertoire": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "level": 15,
+      "cantrips": 3,
+      "slots": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1
+      ],
+      "repertoire": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1
+      ]
+    },
+    {
+      "level": 16,
+      "cantrips": 3,
+      "slots": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "repertoire": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "level": 17,
+      "cantrips": 3,
+      "slots": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1
+      ],
+      "repertoire": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1
+      ]
+    },
+    {
+      "level": 18,
+      "cantrips": 3,
+      "slots": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "repertoire": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "level": 19,
+      "cantrips": 3,
+      "slots": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1
+      ],
+      "repertoire": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "level": 20,
+      "cantrips": 3,
+      "slots": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1
+      ],
+      "repertoire": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  ]
+}

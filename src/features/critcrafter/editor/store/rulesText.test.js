@@ -15,6 +15,14 @@ test('class activities are listed with their rules text', async () => {
   assert.match(strike.text, /Trigger/)
 })
 
+test('the psychic’s activities are listed with their rules text', async () => {
+  const s = choose(await open(), { ancestry: 'Human', heritage: 'Versatile Human', background: 'Farmhand', class: 'Psychic',
+    'granted:class:conscious-mind': 'classFeature:the-distant-grasp', 'granted:class:subconscious-mind': 'classFeature:emotional-acceptance' })
+  const list = activities(s.view)
+  assert.match(list.find((a) => a.name === 'Unleash Psyche')?.text || '', /psyche/i)
+  assert.match(list.find((a) => a.name === 'Restore the Mind')?.text || '', /ally/i)
+})
+
 test('rules text is found by id or by name, with what alterations add to it', async () => {
   const s = await open()
   assert.match(rulesText(s.view, 'feat:toughness').text, /Hit Points/)
