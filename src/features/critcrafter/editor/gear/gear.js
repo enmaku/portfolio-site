@@ -143,6 +143,8 @@ export const noSourceWhy = (it) => itemMagic(it)?.why ?? 'No spells yet'
 
 // Where the item is, for a picker's caption: "held", "worn", "in your Backpack", "carried".
 export const whereText = (it) => (it.on ? 'held' : it.worn ? 'worn' : it.in ? `in your ${destName(it.in)}` : 'carried')
+/** A Gear tab section header's line: the count in the singular or plural, then its note (#890). */
+export const headerText = (n, note) => `${n} item${n === 1 ? '' : 's'}${note ? ' · ' + note : ''}`
 
 /* ---------- attach spells to any item ---------- */
 /** The action that sets an item's spells: { kind, attached, tradition, charges, spells: [{ n, r }] }, or null to take them off. */
