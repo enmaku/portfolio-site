@@ -37,7 +37,7 @@ export function castingOf(view) {
     const source = {
       key: caster.key, kind: caster.kind, type: caster.type, name: caster.name, tradition: caster.tradition, ability: caster.ability,
       table: { name: caster.table.name, cite: `${caster.table.title}, ${caster.table.source}`, slots: day.slots, curriculum: day.curriculum },
-      ranks, slots, modifiers, used, cantripSlots: day.cantrips, adapted: mine.map((r) => r.id), ...(own && { custom: true }),
+      ranks, slots, modifiers, used, cantripSlots: day.cantrips, adapted: mine.map((r) => r.id), ...(own && { custom: true }), ...(record?.unsupported && { unsupported: record.unsupported }),
     }
     if (caster.type === 'spontaneous') {
       Object.assign(source, repertoire(view, caster, record, day, mine))

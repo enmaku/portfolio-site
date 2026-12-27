@@ -13,6 +13,7 @@ import { keepUnsupported } from './unsupported.js'
 import { readLanguages } from './languages.js'
 import { skillPlan } from './skills.js'
 import { readPets } from './pets.js'
+import { readSpells } from './spell-import.js'
 import { readGear } from './gear.js'
 import { readVariants } from './variants.js'
 import { isSkillChoice } from './choices.js'
@@ -225,6 +226,9 @@ class Reading {
     if (dualClass) this.outside.push({ name: dualClass, level: 1, kind: 'class', category: 'Second class' })
   }
 
+  /** The export's spells, into the sources the picks give (spell-import.js). */
+  spells() { readSpells(this) }
+
   skills() {
     const plan = skillPlan(this)
     this.short = plan.short
@@ -250,6 +254,7 @@ class Reading {
   }
 
   report() {
+    this.left.push(...this.spellLeft)
     const unplaced = keepUnsupported(this)
     const petKept = readPets(this)
     const gearKept = readGear(this)
@@ -264,6 +269,7 @@ class Reading {
     return {
       status, guessed: Object.keys(this.marks), left: this.left, unsupported: this.outside.map(({ name, level }) => ({ name, level })), unplaced, empty, short,
       differs: this.differs, petKept, gearKept: gearKept.map((name) => ({ name })), guessedVariants,
+      spells: { differs: this.spellDiffers, guessed: this.spellGuess, kept: this.spellKept },
     }
   }
 }
@@ -299,6 +305,9 @@ export function readPathbuilder(json, book) {
   readLanguages(reading)
   reading.skills()
   reading.c = prune(reading.c, book)
+  reading.judge()
+  // Spells need every pick in place: a source is found through the class, dedication or choice that gives it.
+  reading.spells()
   reading.judge()
   const report = reading.report()
   return { character: reading.c, report }
