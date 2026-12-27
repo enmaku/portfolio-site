@@ -22,6 +22,7 @@ import { runeContext } from './numbers/stats/index.js'
 import { weigh, coinTenths } from './gear/bulk.js'
 import { itemChoices, withItemConditions } from './gear/itemRules.js'
 import { lightMortarOf } from './gear/lightMortar.js'
+import { snareDc } from './gear/snares.js'
 import { planOf } from './plan.js'
 import { petsOf } from './pets/index.js'
 import { thrallsOf } from './thralls.js'
@@ -167,6 +168,8 @@ export class View {
   /** Everything the character owns, in its order, as it is in play: see gear/inventory.js. */
   get gear() { return this.build.gear }
   itemChoices(uid) { return itemChoices(this.gear.find((g) => g.uid === uid)) }
+  /** The DC to announce on setting a snare the character owns, or null (gear/snares.js). */
+  snareDc(uid) { return snareDc(this.gear.find((g) => g.uid === uid), this.build.inPlay(this.level), this.sheet.stats['class-dc']?.value) }
   get hands() { return { used: handsInUse(this.gear), max: MAX_HANDS } }
 
   /** The runes on an item and what they do there (gear/runes.js), or null for one that takes none. */
