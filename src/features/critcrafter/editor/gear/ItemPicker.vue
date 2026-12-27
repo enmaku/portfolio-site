@@ -91,9 +91,9 @@ onMounted(() => nextTick(() => search.value?.focus()))
                 <q-item-label caption lines="1" :class="staged === item.id ? 'text-white' : item.st.s === 'poor' ? 'text-warning' : 'text-grey-6'">{{ item.st.why || [item.cat, ...item.traits.slice(0, 3)].join(' · ') }}</q-item-label>
               </q-item-section>
               <q-item-section side class="row no-wrap items-center q-gutter-xs">
-                <q-badge v-if="BADGE[item.st.s]" :color="BADGE[item.st.s][0]" :text-color="BADGE[item.st.s][1]" :label="BADGE[item.st.s][2]" />
+                <q-badge v-if="BADGE[item.st.s]" aria-hidden="true" :color="BADGE[item.st.s][0]" :text-color="BADGE[item.st.s][1]" :label="BADGE[item.st.s][2]" />
                 <span class="text-caption" :class="staged === item.id ? 'text-white' : 'text-grey-5'" style="min-width:64px;text-align:right">{{ money(item.price) }}</span>
-                <q-badge color="blue-grey-8" :label="item.lvl" />
+                <q-badge aria-hidden="true" color="blue-grey-8" :label="item.lvl" /><span class="ep-sr">Level {{ item.lvl }}</span>
               </q-item-section>
             </q-item>
           </q-virtual-scroll>
