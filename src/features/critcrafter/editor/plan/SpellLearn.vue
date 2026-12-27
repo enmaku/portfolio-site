@@ -46,7 +46,7 @@ const intro = computed(() => {
   if (w.value.mixed) return 'This level adds spells of several ranks to your repertoire, one for each new slot. Each is known at its own rank.'
   return starting.value ? 'A new repertoire starts with cantrips and rank 1 spells, besides those your bloodline grants.' : `This level adds rank ${w.value.cap} spells to your repertoire. A lower-rank spell is learned heightened to rank ${w.value.cap}.`
 })
-const knownAt = (c) => (c.known === 'granted' ? 'from your bloodline' : c.known === 'taught' ? 'your familiar knows it already' : c.known === 'added' ? `already in your ${repertoire.value ? 'repertoire' : 'spellbook'}` : `learned at level ${c.known}`)
+const knownAt = (c) => (c.known === 'granted' ? 'from your bloodline' : c.known === 'taught' ? (w.value.taughtNote || 'your familiar knows it already') : c.known === 'added' ? `already in your ${repertoire.value ? 'repertoire' : 'spellbook'}` : `learned at level ${c.known}`)
 const caption = (c) => [c.curriculum ? 'curriculum' : '', repertoire.value && !w.value.mixed && c.rank > 0 && c.rank < w.value.cap ? `heightened to rank ${w.value.cap}` : '',
   c.entry.system.traits.rarity !== 'common' ? c.entry.system.traits.rarity : '', (c.entry.system.traits.traditions || []).join(', ')].filter(Boolean).join(' · ')
 const counts = computed(() => [['Cantrips', 'cantrips'], ['Spells', 'spells'], ['Curriculum spells', 'curriculum']].filter(([, k]) => w.value[k]))

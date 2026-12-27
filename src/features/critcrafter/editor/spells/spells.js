@@ -76,7 +76,7 @@ function syncGranted(view) {
   sp.thralls = view.thralls.map((t) => ({
     key: t.key, kind: t.kind, name: t.name, attack: t.attack, dice: t.dice, limit: t.limit, also: t.also, notes: t.notes, enhancement: t.enhancement,
     level: t.stats.level, hp: t.stats.hp, speed: t.stats.speed, size: t.stats.size, duration: t.stats.duration, note: t.stats.note,
-    traits: t.stats.traits.join(', '), immunities: t.stats.immunities.join(', '), damage: t.stats.damage.join(' or '),
+    traits: t.stats.traits.join(', '), immunities: t.stats.immunities.join(', '), damage: t.stats.damage.length > 1 ? `${t.stats.damage.slice(0, -1).join(', ')} or ${t.stats.damage.at(-1)}` : t.stats.damage[0],
   }))
 }
 

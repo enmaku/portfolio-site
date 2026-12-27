@@ -134,6 +134,6 @@ export default {
         const found = against(entry, slot, want.cap)
         return { id: entry.id, name: entry.name, entry, rank: spellRank(entry), curriculum: onCurriculum(slot.caster, entry.id), known: known.get(knownKey(slot, entry, null, heightenTo(want))) ?? null, status: found ? found.code : 'ok', why: found?.why || '' }
       })
-    return { ...want, type: slot.caster.type, count: want.cantrips + want.spells + want.curriculum, options }
+    return { ...want, type: slot.caster.type, count: want.cantrips + want.spells + want.curriculum, options, ...(slot.caster.taughtNote && { taughtNote: slot.caster.taughtNote }) }
   },
 }

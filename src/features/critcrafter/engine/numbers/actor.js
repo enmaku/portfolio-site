@@ -123,6 +123,12 @@ export function computeActor(build, level, before, skip = null, out = new Set())
   const ancestry = entries.find((e) => e.entry.category === 'ancestry')?.entry
   const classSlug = cls?.id.split(':')[1] || null
   sys.details.class.trait = classSlug
+  // What a spell alteration asks about a class's spellcasting ("spellcasting:category:prepared", "spellcasting:tradition:arcane").
+  const casting = cls && build.book.list('table').find((t) => t.casting && t.casting !== 'archetype' && t.class === cls.id)
+  if (casting) {
+    actor.options.add(`spellcasting:category:${casting.casting}`)
+    if (casting.tradition) actor.options.add(`spellcasting:tradition:${casting.tradition}`)
+  }
   sys.details.ancestry.trait = ancestry?.id.split(':')[1] || null
   const heritage = entries.find((e) => e.entry.category === 'heritage')?.entry
   sys.details.heritage = { trait: heritage?.id.split(':')[1] || null }
