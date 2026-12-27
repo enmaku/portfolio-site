@@ -22,7 +22,9 @@ export function gearOf({ inventory, table, slots, level }, book) {
   // What of an item follows its entry.
   const shape = (entry, it) => ({
     entry, name: entry?.name || it.item.name, kind: kindOf(entry), grip: it.held || table.grips[it.uid] || handsFor(entry), canRegrip: canRegrip(entry), buckler: isBuckler(entry),
-    stackable: isStackable(entry), investable: isInvestable(entry) || ((kindOf(entry) === 'armor' || (eidolon && kindOf(entry) === 'weapon')) && hasRunes(it.runes)), wearable: isWearable(entry), container: containerOf(entry),
+    stackable: isStackable(entry), investable: isInvestable(entry) || ((kindOf(entry) === 'armor' || (eidolon && kindOf(entry) === 'weapon')) && hasRunes(it.runes)), wearable: isWearable(entry),
+    // A container the rules don't have is kept with the export's own reading (#799): it still holds what was in it.
+    container: containerOf(entry) || it.item.unsupported?.container || null,
   })
   const read = items.map((it) => {
     const entry = it.item.id ? book.get(it.item.id) : null

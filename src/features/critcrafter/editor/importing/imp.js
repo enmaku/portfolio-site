@@ -197,8 +197,15 @@ export const items = computed(() => {
     const s = slotById(id)
     if (s && !entered.has(id)) push({ id: `guess:${id}`, group: 'guess', title: slotTitle(s), pb: 'Not recorded', cc: slotText(s) || 'Empty', slot: id, fixed: !s.guessed })
   }
+  // A variant rule the export only gives away (#674): recognised from Pathbuilder's totals, so a guess.
+  for (const id of r.guessedVariants || []) {
+    const v = VARIANT_NAMES[id]
+    if (v) push({ id: `guess:${id}`, group: 'guess', title: v, pb: 'Guessed from the totals', cc: 'On', settings: true })
+  }
   for (const s of state.slots.filter((x) => x.unsupported)) push({ id: `kept:${s.id}`, group: 'kept', title: s.unsupported, pb: `${s.label}, level ${s.level}`, cc: 'Kept', slot: s.id })
   for (const k of r.petKept || []) push({ id: `kept:${k.pet}:${k.name}`, group: 'kept', title: k.name, pb: petName(k.pet), cc: 'Kept', tab: 'Pets' })
+  // Gear the rules don't have, a container among it (#676, #799): kept as it came, in the Gear tab.
+  for (const k of r.gearKept || []) push({ id: `kept:item:${k.name}`, group: 'kept', title: k.name, pb: 'Gear', cc: 'Kept', tab: 'Gear' })
   for (const g of r.spells?.guessed || []) push({ id: `spellguess:${g.key}`, group: 'guess', title: g.title, pb: 'Not recorded', cc: g.why.join('; '), tab: 'Spells' })
   ;(r.spells?.kept || []).forEach((k, i) => push({
     id: `kept:${k.kind}:${k.key || i}`, group: 'kept', title: k.name, pb: k.kind === 'caster' ? 'Caster, kept as imported' : k.from || 'Focus', cc: 'Kept', tab: 'Spells',
@@ -214,6 +221,8 @@ export const ok = (i) => { rep.value.ok[i.id] = !rep.value.ok[i.id] }
 export const okAll = () => { for (const i of items.value) if (!must(i) && !i.wait) rep.value.ok[i.id] = true }
 // Matching Pathbuilder is a custom modifier labelled as such, on top of any the user already had; taking it off restores theirs.
 const PB_LINE = 'Custom modifier, to match Pathbuilder'
+/** The variant rules the import can only guess at, as the Settings panel names them. */
+const VARIANT_NAMES = { proficiencyWithoutLevel: 'Proficiency without level' }
 const pbMod = (stat) => state.overrides.find((o) => o.stat === stat && o.label === PB_LINE)
 export const sgn = sg
 export function matchPb(i, on) {
@@ -237,6 +246,7 @@ export function matchPb(i, on) {
 export function goTo(i) {
   if (i.stat) state.inspect = i.stat
   else if (i.pet) openChoice(i.pet, i.key)
+  else if (i.settings) state.settingsOpen = true
   else if (i.tab) state.refTabReq = i.tab
   else if (i.slot) state.picking = i.slot
 }
