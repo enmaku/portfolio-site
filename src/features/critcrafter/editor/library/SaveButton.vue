@@ -7,7 +7,7 @@
 import { computed } from 'vue'
 import { symOutlinedSave, symOutlinedSaveClock, symOutlinedLink, symOutlinedAutorenew } from '@quasar/extras/material-symbols-outlined'
 import { netText } from '../account/account.js' // #697
-import { lib, current, save, share, saveCopyInBrowser, setAutosave, unfinished, importing, isDraft, STORAGE_TEXT } from './library.js'
+import { lib, current, save, share, saveCopyInBrowser, setAutosave, unfinished, importing, isDraft, STORAGE_TEXT, TABLE_STATE_KEPT } from './library.js'
 const isNew = computed(() => isDraft(lib.openId))
 const auto = computed(() => !isNew.value && current.value?.autosave)
 const where = computed(() => (current.value?.where === 'cloud' ? 'to the cloud' : 'in this browser'))
@@ -21,7 +21,7 @@ const look = computed(() => {
   if (importing.value) return { icon: symOutlinedSave, color: 'warning', tip: 'The import is ready to save.' }
   if (lib.dirty && !lib.busy) return { icon: symOutlinedSave, color: 'warning', tip: `Unsaved changes${auto.value ? '' : ' (Autosave is off)'}. Last saved ${where.value}.` }
   if (auto.value) return { icon: symOutlinedSaveClock, color: 'positive', tip: `Autosave is on. Saved ${where.value}.` }
-  return { icon: symOutlinedSave, color: undefined, tip: `Saved ${where.value}. Autosave is off.` }
+  return { icon: symOutlinedSave, color: undefined, tip: `Saved ${where.value}. Autosave is off; ${TABLE_STATE_KEPT}.` }
 })
 function toggleAuto() { if (current.value && !isNew.value) setAutosave(current.value, !current.value.autosave) }
 import { vRoving } from '../a11y/roving.js'
@@ -40,7 +40,7 @@ import { vRoving } from '../a11y/roving.js'
       <q-item v-close-popup role="menuitem" clickable @click="share(lib.openId)"><q-item-section avatar><q-icon :name="symOutlinedLink" /></q-item-section><q-item-section>Viewer link…</q-item-section></q-item>
       <q-item clickable role="menuitemcheckbox" :aria-checked="!!auto" :disable="isNew" @click="toggleAuto">
         <q-item-section avatar><q-icon :name="symOutlinedAutorenew" /></q-item-section>
-        <q-item-section>Autosave<q-item-label v-if="isNew" caption>After the first save</q-item-label></q-item-section>
+        <q-item-section>Autosave<q-item-label v-if="isNew" caption>After the first save</q-item-label><q-item-label v-else caption>Character only: {{ TABLE_STATE_KEPT }}.</q-item-label></q-item-section>
         <q-item-section side inert><q-toggle :model-value="!!auto" dense :disable="isNew" /></q-item-section>
       </q-item>
     </q-list>

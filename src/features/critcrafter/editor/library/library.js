@@ -144,6 +144,9 @@ export const STORAGE_TEXT = {
   unavailable: "This browser doesn't let CritCrafter store anything here. A private window can do that.",
 }
 const storageText = (error) => STORAGE_TEXT[error?.code] || STORAGE_TEXT.unavailable
+// #970: Autosave stores the character's own changes; table state (keepPlay) is kept beside it as it happens, whatever
+// Autosave says. The setting and the save button say so, so turning Autosave off is not read as freezing the session.
+export const TABLE_STATE_KEPT = 'table state (HP, conditions, slots) is kept as it happens'
 
 /** Bring the list up to date with what is stored: when the editor opens, and when the tab comes back into view. */
 export async function refresh() {

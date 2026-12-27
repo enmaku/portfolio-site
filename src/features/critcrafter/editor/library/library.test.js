@@ -12,7 +12,7 @@ import { applyHp, setCond } from '../conditions/condActions.js'
 import { sp } from '../spells/spells.js'
 import { characterStore, STORES, StorageError } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
-import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, createFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, setSearch, shelve, hold, unshelve, isDraft } from './library.js'
+import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, createFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, setSearch, shelve, hold, unshelve, isDraft, TABLE_STATE_KEPT } from './library.js'
 import { storedFolders } from './local.js'
 
 let store, said
@@ -849,4 +849,26 @@ test('the empty Library does not ask a signed-in user to sign in', () => {
   assert.match(text(signedIn), /cloud/i, 'cloud saving is still named for them')
   assert.match(text(signedOut), /once you sign in/i, 'signed out, the cloud waits for a sign-in')
   assert.match(text(signedOut), /cloud/i)
+})
+
+// #970: with Autosave off, hit points, conditions, rests and slot marks were still written as they happened (keepPlay keeps
+// table state beside the character), and neither the Save menu nor the button's tooltip said so. A player who turned
+// Autosave off to keep a session out of the saved character got it saved anyway, and the button still read "Saved".
+// Table state is kept beside the character by design, so the setting says which changes it covers.
+test('the Autosave setting says it covers the character, not the table state kept as it happens', () => {
+  const src = readFileSync(new URL('./SaveButton.vue', import.meta.url), 'utf8')
+  const roots = parse(src.slice(src.indexOf('<template>') + 10, src.lastIndexOf('</template>'))).children
+  const inner = []
+  const collect = (n) => { for (const c of n.children || []) if (c.type === 1) { inner.push(c); collect(c) } }
+  roots.forEach(collect)
+  const still = (n, name) => n.props.find((x) => x.type === 6 && x.name === name)?.value?.content
+  const words = []
+  const say = (n) => { for (const c of n.children || []) { if (c.type === 2) words.push(c.content.trim()); else if (c.type === 5) words.push(c.content.content.trim()); else if (c.type === 1) say(c) } }
+  const toggle = inner.find((n) => still(n, 'role') === 'menuitemcheckbox')
+  assert.ok(toggle, 'Autosave is the Save menu row with a checkbox role')
+  say(toggle)
+  assert.ok(words.includes('TABLE_STATE_KEPT'), `the Autosave row says what it covers (got "${words.join(' | ')}")`)
+  assert.match(words.join(' '), /character only/i, 'Autosave covers the character')
+  assert.match(TABLE_STATE_KEPT, /^table state \(HP, conditions, slots\) is kept as it happens$/, 'and the play kept beside it is named, not left to be guessed')
+  assert.match(src, /Autosave is off; \$\{TABLE_STATE_KEPT\}/, 'the tooltip, where the button reads "Saved" and the player looks, says the same')
 })

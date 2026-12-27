@@ -40,6 +40,12 @@ An **Editor character** saved to the signed-in user's account. Always has a **Sh
 
 _Avoid_: "Synced copy" (there is no local working copy behind it).
 
+### Autosave
+
+A **Desktop editor** setting, per character: with it on, a change to the **Editor character** is stored as soon as it is made; with it off, the change waits for Save and the tab shows an unsaved dot. It covers the character and not **table state**, which is kept beside it as it happens: turning Autosave off holds the build still, and the session played on it is still stored.
+
+_Avoid_: Reading it as a freeze on the whole character for a session; expecting it to hold **table state** back.
+
 ### Custom modifier
 
 A number the user adds to one stat of an **Editor character** (a weapon's attack and its damage are separate stats), with an optional note, applied after the engine and shown as its own line in the **Breakdown**. One per stat. Never silently dropped.
