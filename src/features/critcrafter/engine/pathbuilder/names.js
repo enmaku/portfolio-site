@@ -11,6 +11,8 @@ export const nameKey = once((name) => String(name ?? '').normalize('NFKD').repla
 // Pathbuilder writes some feature names in another word order ("Tome Adept Benefit").
 const words = once((name) => nameKey(name).split(' ').sort().join(' '))
 const bare = once((name) => name.replace(/\s*\([^()]*\)$/, ''))
+// Where a name's own qualifier ends it: "Cold-Weather" for "Clothing (Cold-Weather)", null for "Daze".
+const qualifier = once((name) => (/\(([^()]*)\)\s*$/.exec(String(name ?? '')) || [])[1] ?? null)
 
 // Options are filtered on several keys for every name: index an option list once (the lists are the book's own arrays).
 const indexed = new WeakMap()
@@ -34,7 +36,7 @@ function indexOf(options) {
   return at
 }
 
-/** The options that `name` can mean, best first: exact name, the name without its "(Orc)" suffix, the alias table, the same words. */
+/** The options that `name` can mean, best first: exact name, the name without a qualifier the rules' own name doesn't have, the alias table, the same words. */
 export function matching(book, options, name) {
   // Pathbuilder names an element where the rules name its gate, and may add a variant in brackets ("Draconic (Divine)").
   const names = [name, bare(name), name.replace(/^(Air|Earth|Fire|Metal|Water|Wood) Element$/, '$1 Gate')]
@@ -49,10 +51,17 @@ export function matching(book, options, name) {
   for (const n of [...names]) { const short = n.replace(/\s+Junction$/i, ''); if (short !== n) names.push(short) }
   const found = new Set()
   const at = indexOf(options)
+  // A qualifier the export's name has is not exchanged for another of the rules' qualified names: "Clothing (Desert)" is not
+  // Clothing (Cold-Weather) (#911). The rules' plain name still answers ("Daze (Amped)" is Daze), and so do their qualified
+  // ones for an unqualified name ("Animal Companion" is the class's own Animal Companion (Ranger)).
+  const wanted = qualifier(name)
   for (const said of new Set(names)) {
     const key = nameKey(said)
     const aliased = book.aliasIds(key)
-    for (const list of [at.name.get(key), at.bare.get(key)]) if (list) for (const o of list) found.add(o)
+    const exact = at.name.get(key)
+    if (exact) for (const o of exact) found.add(o)
+    const bareNames = at.bare.get(key)
+    if (bareNames) for (const o of bareNames) if (!wanted || !qualifier(o.name) || qualifier(o.name) === wanted) found.add(o)
     if (aliased.length) for (const o of options) if (aliased.includes(o.id)) found.add(o)
     const sameWords = at.words.get(words(said))
     if (sameWords) for (const o of sameWords) found.add(o)

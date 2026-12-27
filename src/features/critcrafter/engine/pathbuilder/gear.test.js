@@ -111,6 +111,23 @@ test('"Invested" is read on an item that can be invested, and on no other', asyn
   assert.deepEqual(named(s, 'Rope').map((g) => g.invested), [false])
 })
 
+test('a qualifier in the rules\' name is part of it: the export\'s "Clothing (Desert)" keeps its own name', async () => {
+  const s = await read(real(ABP))
+  // The rules list cold-weather, fine, high-fashion fine and ordinary clothing; desert clothing is not any of them, so the
+  // export's item is kept as it is named rather than swapped for another kind of clothing (#911).
+  assert.deepEqual(named(s, 'Clothing (Cold-Weather)'), [])
+  const desert = one(s, 'Clothing (Desert)')
+  assert.deepEqual([desert.entry, desert.unsupported], [null, { kind: 'item' }])
+  assert.ok(keptNames(s).includes('Clothing (Desert)'))
+  // Clothing the export does name with a rules qualifier is still that item.
+  const build = copy(ANYA)
+  build.weapons = []
+  build.armor = []
+  build.equipment = [['Clothing (Cold-Weather)', 1, 'Invested']]
+  build.equipmentContainers = {}
+  assert.equal(one(await read(build), 'Clothing (Cold-Weather)').entry.id, 'equipment:clothing-cold-weather')
+})
+
 test('a container the rules do not have still holds what was in it', async () => {
   const build = copy(ANYA)
   build.weapons = []
