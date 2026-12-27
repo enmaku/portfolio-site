@@ -155,6 +155,29 @@ test('an empty container the export names is left out', async () => {
   assert.deepEqual(keptNames(s), [])
 })
 
+test('a container the export marks a backpack arrives worn, so it ignores its first 2 Bulk (#914)', async () => {
+  const s = await read(real(ABP))
+  const pack = one(s, 'Backpack')
+  // Pathbuilder's container says it is worn on the back (`backpack`), which is what lets it ignore Bulk (Player Core, "Bulk").
+  assert.deepEqual([pack.worn, pack.container.ignored], [true, 2])
+  assert.deepEqual(s.view.bulk.containers[pack.uid].ignored, 2)
+  // A worn backpack weighs nothing itself, and its contents are inside the 2 Bulk it ignores: it adds none of the carried load.
+  assert.equal(s.view.bulk.of[pack.uid], 0)
+  assert.equal(s.view.bulk.total, 8.6)
+  // Wearing is saved with the character, as a worn item's wearing is.
+  assert.equal(s.view.character.inventory.items.find((it) => it.uid === pack.uid).worn, true)
+})
+
+test('a container the export does not mark a backpack arrives carried, and ignores nothing (#914)', async () => {
+  const build = copy(ABP)
+  build.equipmentContainers = Object.fromEntries(Object.entries(build.equipmentContainers).map(([id, c]) => [id, { ...c, backpack: false }]))
+  const s = await read(build)
+  const pack = one(s, 'Backpack')
+  assert.deepEqual([pack.worn, s.view.bulk.containers[pack.uid].ignored], [false, 0])
+  // Carried, it weighs what is stowed on it and hides nothing (Player Core, "Bulk").
+  assert.equal(s.view.bulk.of[pack.uid], 1.4)
+})
+
 test('Proficiency without Level is recognised from the armor totals, and listed as guessed', async () => {
   const build = copy(ABP)
   // The rules' +2 for a trained proficiency, with no level added: the totals Pathbuilder precomputes without it.

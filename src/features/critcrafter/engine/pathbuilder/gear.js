@@ -173,7 +173,7 @@ export function readGear(reading) {
   }
 
   /* ---------- everything else, and its containers ---------- */
-  const buckets = Object.entries(build.equipmentContainers || {}).map(([id, c]) => ({ id, name: text(c?.containerName), extradimensional: !!c?.bagOfHolding }))
+  const buckets = Object.entries(build.equipmentContainers || {}).map(([id, c]) => ({ id, name: text(c?.containerName), extradimensional: !!c?.bagOfHolding, backpack: !!c?.backpack }))
   const bucketNames = new Set(buckets.map((b) => nameKey(b.name)))
   const others = list(build.equipment).filter(Array.isArray).map((row) => {
     const t = tuple(row)
@@ -213,6 +213,12 @@ export function readGear(reading) {
     keep(row.ref.name)
   }
   for (const row of rows) if (row.bucket && pairs.has(row.bucket)) row.in = pairs.get(row.bucket)
+  // The container says whether it is worn on the back (`backpack`): worn, it ignores its first Bulk (Player Core, "Bulk", #914).
+  for (const b of buckets) {
+    if (!b.backpack) continue
+    const row = rows.find((x) => x.uid === pairs.get(b.id))
+    if (row) row.worn = true
+  }
   // A container the export names and the rules don't have still holds what was in it.
   for (const b of buckets) {
     const row = rows.find((x) => x.uid === pairs.get(b.id))
