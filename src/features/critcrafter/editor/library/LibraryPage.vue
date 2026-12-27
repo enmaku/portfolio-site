@@ -85,7 +85,7 @@ const tidySort = () => nextTick(() => tidySelectListbox(sortSel.value?.$el))
             <q-select ref="sortSel" v-model="lib.view.sort" dense outlined emit-value map-options :options="SORTS" style="width:160px" label="Sort" @popup-show="tidySort" />
           </div>
           </div>
-          <div v-if="picked.length" class="col-auto q-px-lg q-pb-md" style="max-width:1200px"><div class="row items-center no-wrap rounded-borders q-px-md q-py-sm bg-grey-9">
+          <div v-if="picked.length" class="col-auto q-px-lg q-pb-md" style="max-width:1200px"><div class="row items-center no-wrap rounded-borders q-px-md q-py-sm bg-grey-9 lp-selbar">
             <div>{{ picked.length }} selected</div><q-space />
             <q-btn flat no-caps icon="drive_file_move" label="Move to folder" @click="lib.dlg = { kind: 'folder', ids: picked }" />
             <q-btn v-if="pickedOutside('cloud').length" flat no-caps icon="cloud_upload" label="Move to cloud" @click="movePicked('cloud')" />
