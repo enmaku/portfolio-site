@@ -109,6 +109,19 @@ export function runeLabel(it) {
 }
 export { shown }
 export const fullName = (it) => it.nick || (runeLabel(it) ? `${runeLabel(it).replace(/^./, (c) => c.toUpperCase())} ${it.name.toLowerCase()}` : it.name)
+
+/* ---------- flags (#918) ---------- */
+// The item picker tells the player an item above their level, or one needing their GM's access, "can still be added; it will be
+// flagged". These are the phrases it says, and the flag itself: the Gear row's mark, the item dialog's line, and nothing to store.
+export const levelWhy = (lvl) => `Item ${lvl}, above your level`
+export const rarityWhy = (rarity) => `${rarity[0].toUpperCase() + rarity.slice(1)}: needs access from your GM`
+/** Why this item is flagged: above the character's level, not common, both, or '' for neither. An item the rules don't have has
+ * no level or rarity to read, so it is never flagged. */
+export function flagWhy(it) {
+  const c = cat(it)
+  if (!it.id) return ''
+  return [c.lvl > state.level ? levelWhy(c.lvl) : '', c.rarity && c.rarity !== 'common' ? rarityWhy(c.rarity) : ''].filter(Boolean).join(' · ')
+}
 /* ---------- actions (each one undo entry), all the engine's ---------- */
 const place = (dest) => (dest === 'stash' ? 'not-carried' : dest)
 /** What `qty` of a catalogue entry costs. */

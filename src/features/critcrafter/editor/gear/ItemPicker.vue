@@ -9,7 +9,7 @@ import { money } from './gearData.js'
 import { catalog, itemInfo, CATS } from './catalog.js'
 import BulkVal from './BulkVal.vue'
 import { usePickerKeys } from '../a11y/usePickerKeys.js'
-import { gs, addItem, coinsCp, containers, priceOf, shown } from './gear.js'
+import { gs, addItem, coinsCp, containers, priceOf, shown, levelWhy, rarityWhy } from './gear.js'
 
 const CATALOG = catalog()
 const tab = ref(gs.picker?.cat || 'All')
@@ -22,9 +22,10 @@ const qty = ref(1)
 const into = ref(gs.picker?.into ?? null)
 const staged = ref(null)
 // Status per entry, worked out once per open (level and coins don't change while it is open, except by buying here).
+// The level and access phrases are the flag's (#918), so the promise the banner makes is the mark the row gets.
 const statusOf = (e) => {
-  if (e.lvl > state.level) return { s: 'high', why: `Item ${e.lvl}, above your level` }
-  if (e.rarity !== 'common') return { s: 'access', why: `${e.rarity[0].toUpperCase() + e.rarity.slice(1)}: needs access from your GM` }
+  if (e.lvl > state.level) return { s: 'high', why: levelWhy(e.lvl) }
+  if (e.rarity !== 'common') return { s: 'access', why: rarityWhy(e.rarity) }
   if (mode.value === 'buy' && e.price > left()) return { s: 'poor', why: `Costs ${money(e.price)}; you have ${money(left())}` }
   return { s: 'ok', why: '' }
 }

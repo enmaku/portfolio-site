@@ -6,7 +6,7 @@ import { useQuasar } from 'quasar'
 import { state } from '../store/index.js'
 import { money } from './gearData.js'
 import BulkVal from './BulkVal.vue'
-import { gs, cat, fullName, setQty, moveItem, contents, sellItem, removeItem, itemMagic, noSourceWhy, bulkOf, containerLoad, setNick, valueOf, sellPrice, shown, choicesOf, chooseForItem, whereOf, whereOptions, whereName } from './gear.js'
+import { gs, cat, fullName, setQty, moveItem, contents, sellItem, removeItem, itemMagic, noSourceWhy, bulkOf, containerLoad, setNick, valueOf, sellPrice, shown, choicesOf, chooseForItem, whereOf, whereOptions, whereName, flagWhy } from './gear.js'
 import EquipControls from './EquipControls.vue'
 import { takesRunes } from '../runes/runeRules.js' // #673
 const $q = useQuasar()
@@ -16,6 +16,7 @@ const showQty = computed(() => !!it.value.stackable)
 const val = computed(() => (it.value ? valueOf(it.value) : { cp: 0, level: 0, lines: [] }))
 const dests = computed(() => (it.value ? whereOptions(it.value) : []))
 const choices = computed(() => (it.value ? choicesOf(it.value) : []))
+const flag = computed(() => (it.value ? flagWhy(it.value) : ''))
 const where = computed({ get: () => (it.value ? whereOf(it.value) : null), set: (v) => { if (v !== 'in-use') moveItem(it.value, v) } })
 function sell() { const n = it.value.qty; $q.dialog({ title: 'Sell', message: `Sell ${n > 1 ? n + ' × ' : ''}${shown(it.value)} for ${money(sellPrice(it.value))} (half its value)?`, cancel: true, ok: { label: 'Sell', flat: true }, dark: true }).onOk(() => sellItem(it.value)) }
 function del() { $q.dialog({ title: 'Delete item', message: `Delete ${shown(it.value)}${contents(it.value).length ? '? What is inside stays, loose' : ''}? No coins come back.`, cancel: true, ok: { label: 'Delete', color: 'negative', flat: true }, dark: true }).onOk(() => removeItem(it.value)) }
@@ -39,6 +40,7 @@ import { vRoving } from '../a11y/roving.js'
       <q-card-section class="q-pt-none">
         <div data-edit><q-input :model-value="it.nick || ''" dense outlined clearable debounce="600" label="Nickname" :placeholder="it.name" :hint="it.nick ? `Shown everywhere in place of ${it.name}` : 'Optional. Shown everywhere in place of the item\'s name.'" class="q-mb-md" @update:model-value="setNick(it, $event)" /></div>
         <q-banner v-if="it.unsupported" dense rounded class="bg-grey-9 text-info q-mb-sm"><template #avatar><q-icon name="extension" /></template>{{ it.unsupported }} is outside the rules bundle. It is kept as Pathbuilder sent it and written back on export; the editor has no numbers for it.</q-banner>
+        <div v-if="flag" class="text-caption text-warning q-mb-sm"><q-icon name="flag" size="16px" class="q-mr-xs" />{{ flag }}</div>
         <div v-if="c.traits?.length" class="q-mb-xs"><q-chip v-for="t in c.traits" :key="t" dense outline size="sm">{{ t }}</q-chip></div>
         <div v-if="c.fx" class="text-grey-4 q-mb-md" style="white-space:pre-line">{{ c.fx }}</div>
         <div v-for="ch in choices" :key="ch.flag" data-edit><q-select :model-value="ch.value" :options="ch.options" emit-value map-options dense outlined clearable :label="ch.label" class="q-mb-md" @update:model-value="chooseForItem(it, ch.flag, $event)" /></div>

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { state, engine, view, openPreset, apply, proficiencyText, undo, redo, toggleEquip, toggleGrip, toggleRaise, handsInUse, isHeldItem, tableState } from '../store/index.js'
-import { addItem, removeItem, sellItem, sellPrice, valueOf, coinsCp, moveItem, toggleWorn, setNick, contents, homeOf, setCoins, setCoin, containers, containerIgnores, whereOf, whereOptions, whereName } from './gear.js'
+import { addItem, removeItem, sellItem, sellPrice, valueOf, coinsCp, moveItem, toggleWorn, setNick, contents, homeOf, setCoins, setCoin, containers, containerIgnores, whereOf, whereOptions, whereName, flagWhy } from './gear.js'
 import { catalog, itemNamed } from './catalog.js'
 import { etch, toStone, transfer } from '../runes/runes.js'
 
@@ -232,4 +232,31 @@ test('a runed item sells for half its runes, and a kit is bought as what is in i
   assert.equal(coinsCp(), coins + 1750)
   assert.equal(addItem(itemNamed("Adventurer's Pack").id, { buy: true }), true)
   assert.deepEqual([coinsCp(), row('Flint and Steel').qty], [coins + 1750 - 150, 1])
+})
+
+test('an item the picker promised to flag is flagged on its row and in its dialog (#918)', () => {
+  // The picker says an above-level or uncommon item "can still be added; it will be flagged". Genius Diadem (item 18,
+  // rare) on this level-5 character is both.
+  const diadem = add('Genius Diadem')
+  assert.equal(flagWhy(diadem), 'Item 18, above your level · Rare: needs access from your GM')
+  // Ordinary items are flagged for nothing.
+  const sword = add('Longsword')
+  assert.deepEqual([flagWhy(sword), flagWhy(row('Staff'))], ['', ''])
+  // The level half of the flag lifts when the character reaches the item's level; the access half stays.
+  apply({ type: 'setLevel', level: 18 })
+  assert.equal(flagWhy(diadem), 'Rare: needs access from your GM')
+  assert.equal(flagWhy(sword), '')
+  // An item the rules don't have is never flagged for its level or rarity: there are none to read.
+  const horn = { uid: 'x', id: null, name: 'Gunpowder horn (Guns & Gears)', unsupported: 'Gunpowder horn (Guns & Gears)' }
+  assert.equal(flagWhy(horn), '')
+})
+
+test('the row mark, the item dialog and the picker all say the flag the same way', () => {
+  const src = (name) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8')
+  assert.match(src('GearMarks.vue'), /flagWhy\(/)
+  assert.match(src('ItemDialog.vue'), /flagWhy\(/)
+  // The picker's banner promises the flag with the same phrases the flag itself uses.
+  const picker = src('ItemPicker.vue')
+  assert.match(picker, /levelWhy\(/)
+  assert.match(picker, /rarityWhy\(/)
 })
