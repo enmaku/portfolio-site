@@ -449,7 +449,7 @@ function sheetReason(item, context) {
   if (item.kind === 'focus-missing-engine') return 'sheet-kept-content'
   if (item.kind === 'weapon-missing-engine') return 'sheet-kept-content'
   // #679: a "Potency Bonus" in the file the sheet function drops.
-  const label = statLabel(item.key)
+  const label = item.kind === 'save' ? capital(item.key) : item.kind === 'perception' ? 'Perception' : statLabel(item.key)
   if (label) {
     const potency = Number((context.exported.build.mods || {})[label]?.['Potency Bonus']) || 0
     if (potency && Number(item.engine) - Number(item.sheet) === potency) return 'sheet-abp-679'

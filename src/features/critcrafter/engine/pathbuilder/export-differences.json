@@ -5414,9 +5414,6 @@
         "roundtrip .feats.[\"Sturdy Skeleton\",null] 1/null",
         "roundtrip .spellCasters.{\"name\":\"Necromancer\",\"magicTradition\":\"occult\",\"spellcastingType\":\"prepared\",\"ability\":\"int\",\"innate\":false,\"spells\":[\"Bless\",\"Blister\",\"Bonewall Bulwark\",\"Bullhorn\",\"Calm\",\"Dispel Magic\",\"Fear\",\"Figment\",\"Fly\",\"Force Barrage\",\"Guidance\",\"Haste\",\"Invisibility\",\"Light\",\"Loose Time's Arrow\",\"Lose the Path\",\"Needle Darts\",\"Prestidigitation\",\"Protection\",\"Rouse Skeletons\",\"Schadenfreude\",\"Shield\",\"Slow\",\"Suggestion\",\"Summon Undead\",\"Synesthesia\",\"Telekinetic Hand\",\"Veil\",\"Vision of Death\"],\"prepared\":[\"Bless\",\"Bonewall Bulwark\",\"Fear\",\"Figment\",\"Guidance\",\"Invisibility\",\"Loose Time's Arrow\",\"Loose Time's Arrow\",\"Lose the Path\",\"Needle Darts\",\"Shield\",\"Suggestion\",\"Summon Undead\",\"Synesthesia\",\"Telekinetic Hand\"]} 1/null"
       ],
-      "pathbuilder-mods": [
-        "sheet save will 15/16"
-      ],
       "prerequisite": [
         "roundtrip .feats.[\"Contortionist\",null] 1/null",
         "roundtrip .feats.[\"Dodge Away\",null] 1/null"
@@ -5426,7 +5423,10 @@
         "roundtrip .feats.[\"Kip Up\",null] 1/null"
       ],
       "sheet-abp-679": [
-        "sheet perception perception 15/16"
+        "sheet perception perception 15/16",
+        "sheet save fortitude 15/16",
+        "sheet save reflex 14/15",
+        "sheet save will 15/16"
       ],
       "sheet-kept-content": [
         "sheet caster-missing-engine Arcane Sense:attack 13/null",
@@ -5436,8 +5436,6 @@
         "roundtrip .spellCasters.{\"name\":\"Caster Arcane Sense\",\"magicTradition\":\"arcane\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":true,\"spells\":[\"Detect Magic\"],\"prepared\":[]} 1/null"
       ],
       "unsupported-boosts": [
-        "sheet save fortitude 15/16",
-        "sheet save reflex 14/15",
         "sheet skill Acrobatics 1/10",
         "sheet skill Crafting 3/12",
         "sheet skill Stealth 1/10",
