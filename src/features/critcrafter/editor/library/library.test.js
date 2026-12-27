@@ -2,6 +2,7 @@
 import test, { before, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { parse } from '@vue/compiler-dom'
 import Ajv2020 from 'ajv/dist/2020.js'
 import addFormats from 'ajv-formats'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
@@ -723,4 +724,24 @@ test('a cloud save checks for an update, and never overwrites newer rules in the
   assert.deepEqual([(await cloud.load(id)).document.rules.bundle, checks], ['999-new', 1])
   nav.checkRelease = () => {}
   nav.newerRules = () => false
+})
+
+// #846: the editor's dialogs close on Escape through their hide handler. Quasar's `persistent` swallows Escape
+// (the dialog only shakes), so the unsaved-changes question keeps the guards it needs and nothing more.
+test('Escape cancels the unsaved-changes question, as its Cancel button does', () => {
+  const src = readFileSync(new URL('./LibDialogs.vue', import.meta.url), 'utf8')
+  const roots = parse(src.slice(src.indexOf('<template>') + 10, src.lastIndexOf('</template>'))).children
+  const inner = []
+  const collect = (n) => { for (const c of n.children || []) if (c.type === 1) { inner.push(c); collect(c) } }
+  const has = (n, name) => n.props.some((x) => x.type === 6 && x.name === name)
+  const still = (n, name) => n.props.find((x) => x.type === 6 && x.name === name)?.value?.content
+  const on = (n, arg) => n.props.find((p) => p.type === 7 && p.name === 'on' && p.arg?.content === arg)?.exp?.content
+  const question = roots.find((n) => n.tag === 'q-dialog' && still(n, 'aria-label') === 'Unsaved changes')
+  assert.ok(question, 'the unsaved-changes dialog is in LibDialogs.vue')
+  collect(question)
+  const cancel = inner.find((n) => n.tag === 'q-btn' && still(n, 'label') === 'Cancel')
+  assert.ok(cancel, 'the question has a Cancel button')
+  assert.ok(!has(question, 'persistent'), 'persistent swallows Escape: guard the backdrop and the route instead')
+  assert.ok(has(question, 'no-backdrop-dismiss'), 'a stray backdrop click must not throw the question away')
+  assert.equal(on(question, 'update:model-value'), on(cancel, 'click'), 'Escape hides the dialog, so it must take the Cancel path')
 })

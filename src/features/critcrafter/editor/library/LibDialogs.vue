@@ -50,8 +50,9 @@ import { vRoving } from '../a11y/roving.js'
     </q-card>
   </q-dialog>
 
-  <!-- Unsaved changes when closing, switching or starting a new character -->
-  <q-dialog aria-label="Unsaved changes" :model-value="kind === 'unsaved'" persistent>
+  <!-- Unsaved changes when closing, switching or starting a new character. Escape cancels, as Cancel does (#846);
+       `persistent` would swallow it, so the backdrop and the route are guarded on their own. -->
+  <q-dialog aria-label="Unsaved changes" :model-value="kind === 'unsaved'" no-backdrop-dismiss no-route-dismiss @update:model-value="close">
     <q-card class="tt-dialog-card" style="width:440px">
       <q-card-section class="text-h6">{{ unfinished ? `Discard the import of “${charName()}”?` : `Save changes to “${charName()}”?` }}</q-card-section>
       <q-card-section v-if="unfinished" class="q-pt-none">It isn't finished, so it can't be saved yet. If you leave now, the import is lost{{ isDraft(lib.openId) ? '' : ' and your saved character stays as it was' }}.</q-card-section>
