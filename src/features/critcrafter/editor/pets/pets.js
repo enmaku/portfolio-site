@@ -18,6 +18,25 @@ export const iconTint = (id) => TINT[petKind(id)] || ''
 export const choicesFor = (id) => view.value?.pets.find((p) => p.key === id)?.choices || []
 export const petTodos = computed(() => petIds().flatMap((id) => choicesFor(id).filter((r) => r.status === 'todo')))
 export const STATUS_ICON = { ok: 'check', todo: 'radio_button_unchecked', planned: 'schedule' }
+/**
+ * A choice row still waiting for an answer: a required one (status todo), or an optional or name row with nothing chosen.
+ * Info rows and planned rows are not choices yet; optional rows stay out of `petTodos`, so they never block.
+ */
+export const unanswered = (r) => r.kind !== 'info' && (r.status === 'todo' || (r.status === 'ok' && !r.value))
+export const rowIcon = (r) => (r.kind === 'info' ? 'info' : unanswered(r) ? STATUS_ICON.todo : r.status === 'planned' ? STATUS_ICON.planned : STATUS_ICON.ok)
+export const rowColor = (r) => (unanswered(r) ? 'warning' : r.status === 'ok' && r.kind !== 'info' ? 'positive' : 'grey-6')
+/**
+ * What a row's answer reads. A row with more picked than its `count` allows asks which to keep ("choose 2 of 3"): the
+ * player has to remove one, so "choose more" would point the wrong way (a specific familiar can leave 3 of 2).
+ */
+export const choiceText = (r) => {
+  if (!r.value) return r.status === 'planned' ? 'Not chosen yet' : 'Not chosen'
+  const over = (r.selected?.length ?? 0) - (r.count ?? 0) > 0
+  if (over) return `${r.value} · choose ${r.count} of ${r.selected.length}`
+  return r.short ? `${r.value} · choose more` : r.value
+}
+/** How many choice rows of a pet have no answer yet, for the Choices header and its default-open state. */
+export const petUnansweredCount = (id) => choicesFor(id).filter(unanswered).length
 
 /** Set one choice. An option is named as the screens show it. */
 export function setChoice(id, key, value) {

@@ -102,6 +102,29 @@ test('the attacks are written to the record as the character format has them', a
   assert.deepEqual(s.view.unresolved, [])
 })
 
+test('each primary attack profile is named and told apart in words, not by its traits alone', async () => {
+  // Impossible Magic p. 70 names none of the seven statistics ("1d8 damage (choose one of disarm, nonlethal, shove, or
+  // trip)"); it leaves the form (claw, jaws, horn…) to the player. So each leads with its trait and the details pane says
+  // what that trait does: four share "1d8" and must not read alike, and the form is not asked until afterwards.
+  const s = spread(await summoner())
+  const row = () => pet(s).choices.find((c) => c.key === 'attack:primary')
+  const options = row().options
+  assert.equal(new Set(options.map((o) => o.name)).size, 7)
+  assert.deepEqual(options.map((o) => o.name), ['Disarm (1d8)', 'Nonlethal (1d8)', 'Shove (1d8)', 'Trip (1d8)', 'Fatal d10 (1d6)', 'Forceful sweep (1d6)', 'Deadly finesse (1d6)'])
+  for (const o of options) {
+    assert.match(o.fx, /A primary unarmed attack dealing 1d\d damage\. /, o.name)
+    assert.match(o.fx, /Its form \(claw, jaws, horn…\) is chosen below\.$/, o.name)
+  }
+  // The names are the only change: the dice and traits the engine deals with stay as the rules give them.
+  const rules = [[8, ['disarm']], [8, ['nonlethal']], [8, ['shove']], [8, ['trip']], [6, ['fatal d10']], [6, ['forceful', 'sweep']], [6, ['deadly d8', 'finesse']]]
+  for (const [i, o] of options.entries()) {
+    set(s, 'attack:primary', o.id)
+    assert.equal(row().value, o.name)
+    const attack = pet(s).attacks[0]
+    assert.deepEqual([attack.dice.faces, attack.traits], rules[i], o.name)
+  }
+})
+
 test('skills use the character’s proficiency with the eidolon’s attributes', async () => {
   const s = spread(await summoner(3))
   // Nature is not trained by a Dragon eidolon of no chosen tradition; Intimidation is, and it uses the eidolon's Cha +1.

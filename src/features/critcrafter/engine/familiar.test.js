@@ -147,6 +147,22 @@ test('specific familiars: given abilities count, and their numbers apply', async
   assert.deepEqual(values(s, ['ac', 'hp']), [16, 42])
 })
 
+// #969 (F-pets-10): the ability a specific familiar is given comes out of the day's count, so 3 picks become 3 of 2.
+// The picks are kept (nothing is dropped behind the player's back) and the row stays short, which is what says one has
+// to go; the wording for that is the editor's (editor/pets/pets.js, choiceText).
+test('a specific familiar can leave more abilities picked than fit: 3 of 2, still short', async () => {
+  const s = await at(1, { class: 'Witch' })
+  take(s, ['skilled', 'resistance', 'fast-movement'])
+  assert.equal(row(s, 'abilities').count, 3)
+  set(s, 'specific', 'specific:poppet')
+  const r = row(s, 'abilities')
+  assert.equal(r.label, 'Abilities today (3 of 2)')
+  assert.equal(r.count, 2)
+  assert.deepEqual(r.selected, ['Skilled', 'Resistance', 'Fast Movement'])
+  assert.equal(r.status, 'todo')
+  assert.equal(r.short, true)
+})
+
 test('a specific familiar from outside the boundary that came with a character keeps its numbers', async () => {
   const s = await witch(5)
   const kept = async (name) => {

@@ -8,9 +8,9 @@ import CondStrip from '../conditions/CondStrip.vue'
 import PetStatRow from './PetStatRow.vue'
 import PetNumbers from './PetNumbers.vue'
 import PetBuildList from './PetBuildList.vue'
-import { choicesFor, petIds, iconOf, iconTint } from './pets.js'
+import { petIds, iconOf, iconTint, petUnansweredCount } from './pets.js'
 const pets = computed(() => petIds().map((id) => engine.value.pets.find((p) => p.id === id)).filter(Boolean))
-const todo = (id) => choicesFor(id).filter((r) => r.status === 'todo').length
+const todo = petUnansweredCount
 </script>
 <template>
   <div class="column q-gutter-sm">

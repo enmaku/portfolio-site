@@ -18,6 +18,17 @@ test('a companion feat gives a pet with its choices, and no numbers until an ani
   assert.deepEqual(pet(s).choices.map((c) => [c.key, c.level, c.status]), [['name', 1, 'ok'], ['animal', 1, 'todo'], ['barding', 1, 'ok']])
 })
 
+// #962 (F-pets-03): a companion with no animal chosen says what its numbers wait on, as the follower card does, so the card
+// doesn't read as broken; the note goes once an animal is chosen, and a different one says an animal isn't known here.
+test('a companion with no animal chosen says what its numbers wait on', async () => {
+  const s = await ranger()
+  assert.equal(pet(s).note, 'Choose an animal to see its numbers.')
+  set(s, 'animal', 'animal:wolf')
+  assert.equal(pet(s).note, null)
+  set(s, 'animal', null)
+  assert.equal(pet(s).note, 'Choose an animal to see its numbers.')
+})
+
 test('a young wolf has its Player Core numbers, each with a Breakdown', async () => {
   const s = await ranger()
   set(s, 'animal', 'animal:wolf')
@@ -77,7 +88,11 @@ test('an option that cannot be taken says why', async () => {
   const why = (id) => pet(s).choices.find((c) => c.key === 'spec:0').options.find((o) => o.id === id)?.why
   assert.equal(why('specialization:racer'), '')
   assert.equal(why('specialization:racer-flying'), 'Needs a fly Speed')
+  // The article follows the sound: an efreeti, a djinni, a marid, a shaitan.
   assert.equal(why('specialization:deep-diver'), 'Only a marid-touched companion')
+  assert.equal(why('specialization:steadfast-strider'), 'Only a shaitan-touched companion')
+  assert.equal(why('specialization:wildfire-scorcher'), 'Only an efreeti-touched companion')
+  assert.equal(why('specialization:wind-chaser'), 'Only a djinni-touched companion')
   assert.equal(why('specialization:auspice'), undefined) // only Auspicious Mount offers it
 })
 
@@ -155,4 +170,16 @@ test('the Cavalier Dedication gives the mount, and its feats advance it', async 
   set(s, 'animal', 'animal:horse')
   set(s, 'incredible', 'incredible:savage')
   assert.equal(pet(s).sub, 'Savage Horse')
+})
+
+// #963 (F-pets-04): the second companion's Animal choice names the feat that gives it (Player Core 2, Additional Companion),
+// not the first companion's Animal Companion at level 1.
+test('a second companion names the feat that gives it', async () => {
+  const s = await open()
+  s.apply({ type: 'setLevel', level: 6 })
+  choose(s, { class: 'Druid', 'granted:class:druidic-order': 'classFeature:animal-order', 'class-2': 'feat:beastmaster-dedication', 'class-6': 'feat:additional-companion' })
+  assert.deepEqual(s.view.pets.map((p) => p.key), ['companion', 'companion-2'])
+  const animal = (key) => pet(s, key).choices.find((c) => c.key === 'animal')
+  assert.deepEqual([animal('companion').source, animal('companion').level], ['Animal Companion (level 1)', 1])
+  assert.deepEqual([animal('companion-2').source, animal('companion-2').level], ['Additional Companion (level 6)', 6])
 })

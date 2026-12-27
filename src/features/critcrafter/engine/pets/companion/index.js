@@ -4,6 +4,8 @@ import { BARDING, CHANGES, GRANTS, INCREDIBLE, INCREDIBLE_FEATS, INCREDIBLE_ONLY
 import { numbers } from './numbers.js'
 
 const ROWS = new Map(table.rows.map((r) => [`animal:${r.key}`, r]))
+/** "an" before a vowel sound: an efreeti, but a djinni, a marid and a shaitan. */
+const article = (word) => (/^[aeiou]/i.test(word) ? 'an' : 'a')
 const incredibleId = (key) => `incredible:${key}`
 const specId = (key) => `specialization:${key}`
 const slug = (id) => id.slice(id.indexOf(':') + 1)
@@ -46,10 +48,11 @@ function barred(build, type) {
   return only ? `${feats[0].entry.name}: nimble or savage` : ''
 }
 
-function choices({ build, record }) {
+function choices({ build, record, grant }) {
   const own = record?.animalCompanion || {}
   const out = []
-  const granted = grants(build)[0]
+  // This pet's own grant: the second companion comes from Additional Companion, not the first companion's feat.
+  const granted = grant ?? grants(build)[0]
   const row = ROWS.get(own.animal?.id)
   const speeds = row?.speeds || {}
   out.push({ key: 'animal', level: granted?.level ?? 1, label: 'Animal', kind: 'single', value: own.animal?.name || null, source: granted && fromFeat(granted), options: ANIMALS })
@@ -65,7 +68,7 @@ function choices({ build, record }) {
     const value = own.specializations?.[i]
     const why = (k, x) => {
       if (taken.includes(specId(k)) && taken[i] !== specId(k)) return 'Already chosen'
-      if (x.genie && x.genie !== type?.genie) return `Only a ${x.genie}-touched companion`
+      if (x.genie && x.genie !== type?.genie) return `Only ${article(x.genie)} ${x.genie}-touched companion`
       if (x.speed && !speeds[x.speed]) return `Needs a ${x.speed} Speed`
       return ''
     }
@@ -100,8 +103,8 @@ function choose(record, key, option) {
   return { animalCompanion: own }
 }
 
-function card({ build, record, key, level }) {
-  const list = choices({ build, record })
+function card({ build, record, key, level, grant }) {
+  const list = choices({ build, record, grant })
   const own = record?.animalCompanion || {}
   const row = ROWS.get(own.animal?.id)
   const advanced = advancement(build, level)
@@ -112,7 +115,8 @@ function card({ build, record, key, level }) {
   const sub = `${age} ${own.animal?.name || 'companion'}${specs.length ? ` · ${specs.map((s) => SPECIALIZATIONS[s]?.name || s).join(', ')}` : ''}`
   // An animal, type or specialization this editor doesn't know: the choice is kept, and no numbers are made up.
   const unknown = !row || (advanced.incredible && own.incredible && !incredible) || specs.some((s) => !SPECIALIZATIONS[s])
-  const note = own.animal && unknown ? 'Numbers not available' : null
+  // No animal chosen yet: the card says so, as the follower's does, rather than show no numbers and no reason (#962).
+  const note = !own.animal ? 'Choose an animal to see its numbers.' : unknown ? 'Numbers not available' : null
   const advances = { mature, incredible: incredible?.name || null, specializations: specs.map((s) => SPECIALIZATIONS[s]?.name).filter(Boolean) }
   if (unknown) return { choices: list, sub, advances, note, stats: null, abilities: [], attacks: [], speeds: [], senses: [], size: '', mods: {}, credit: null }
   const armor = bardingOf(record)
