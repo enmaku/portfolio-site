@@ -24,9 +24,8 @@ const row = computed(() => engine.value.byKey[state.inspect])
         <!-- #666: condition lines in red with their bonus type; a penalty that doesn't stack is struck through and not summed; situational lines are listed apart. -->
         <div v-for="(l, i) in row.lines" :key="i" class="row no-wrap items-baseline" :class="[l.override ? 'text-info' : '', l.struck ? 'text-grey-7' : '']" :style="l.cond && !l.struck ? { color: l.color } : {}">
           <span class="ep-num" :style="l.struck ? 'text-decoration:line-through' : ''">{{ fmt(l.v) }}</span>
-          <span class="q-ml-sm" :class="l.cond ? '' : 'text-grey-5'" :style="l.struck ? 'text-decoration:line-through' : ''">{{ l.label }}</span>
-          <span v-if="l.type && l.type !== 'untyped'" class="q-ml-xs text-caption text-grey-6">{{ l.type }}</span>
-          <span v-if="l.note" class="q-ml-xs text-caption text-grey-6">· {{ l.note }}</span>
+          <!-- #883: the type and the "doesn't stack" note are words in the label's sentence, so they stay inside its span; as flex children they wrapped beside it as a second column. -->
+          <span class="q-ml-sm" :class="l.cond ? '' : 'text-grey-5'" :style="l.struck ? 'text-decoration:line-through' : ''">{{ l.label }}<span v-if="l.type && l.type !== 'untyped'" class="q-ml-xs text-caption text-grey-6">{{ l.type }}</span><span v-if="l.note" class="q-ml-xs text-caption text-grey-6">· {{ l.note }}</span></span>
           <template v-if="l.override"><q-space /><q-btn data-edit flat round dense size="sm" icon="delete" color="negative" aria-label="Remove modifier" @click="dropMod"><q-tooltip>Remove modifier</q-tooltip></q-btn></template>
         </div>
         <div class="row no-wrap text-weight-bold q-mt-xs" style="border-top:1px solid rgba(142,141,139,.3)"><span class="ep-num">{{ totalText(row) }}</span><span class="q-ml-sm">Total</span></div>
