@@ -1,7 +1,7 @@
 // Skills, Lores, languages, details, and the choices some entries carry inside them. Rules: Player Core, unless a test says otherwise.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { open, choose, ids, status, value, stat, HUMAN_FIGHTER } from './testing.js'
+import { open, choose, ids, status, value, stat, having, HUMAN_FIGHTER, withoutSkill } from './testing.js'
 
 const languages = (s) => s.view.sheet.languages.map((l) => l.name)
 const why = (s, slot, name) => s.view.choice(slot).options.find((o) => o.name === name)?.why
@@ -169,6 +169,19 @@ test('options that read the same are one, and follow the character', async () =>
   assert.equal(stat(s, 'skill:deception').rank, 2)
 })
 
+test('a listed choice whose predicates name a skill is not a skill-rank choice', async () => {
+  // Dandy and Linguist Dedication list numeric ranks of a fixed skill; the runesmith feats list traditions whose skill must be trained.
+  const dandy = choose(await open(), { ...HUMAN_FIGHTER, 'class-2': 'Dandy Dedication' })
+  assert.deepEqual(dandy.view.choice('class-2#deceptionRank').options.map((o) => [o.rank, o.why]), [[undefined, '']])
+  const linguist = choose(await open(), { ...HUMAN_FIGHTER, 'class-2': 'Linguist Dedication' })
+  const ranks = linguist.view.choice('class-2#rank').options
+  assert.deepEqual(ranks.map((o) => [o.name, o.rank]), [['Trained', undefined], ['Expert', undefined]])
+  assert.equal(ranks.some((o) => /untrained/i.test(o.why)), false)
+  const { view } = having(await open(), ['feat:backup-runic-enhancement', 'feat:maze-of-runes', 'feat:writing-on-the-wall'])
+  const traditions = view.build.slots.filter((x) => x.kind === 'choice' && x.id.endsWith('#tradition'))
+  assert.deepEqual(traditions.map((x) => x.ranks), [false, false, false])
+})
+
 test('options have readable names', async () => {
   const s = choose(await open(), { ancestry: 'Human', class: 'Wizard', 'class-2': 'Fighter Dedication', 'general-3': 'Armor Proficiency' })
   assert.deepEqual(s.view.choice('class-2#attribute').options.map((o) => o.name), ['Strength', 'Dexterity'])
@@ -183,6 +196,22 @@ test('Adopted Ancestry offers every ancestry but your own', async () => {
   const s = choose(await open(), { ...HUMAN_FIGHTER, 'general-3': 'Adopted Ancestry' })
   const names = s.view.choice('general-3#ancestry').options.map((o) => o.name)
   assert.ok(names.includes('Elf') && !names.includes('Human'))
+})
+
+test('Adapted Cantrip offers every tradition but the character’s own', async () => {
+  for (const [cls, own] of [['Wizard', 'Arcane'], ['Cleric', 'Divine'], ['Bard', 'Occult'], ['Druid', 'Primal']]) {
+    const s = choose(await open(), { ...withoutSkill(HUMAN_FIGHTER), class: cls, 'ancestry-1': 'Adapted Cantrip' })
+    const slot = 'ancestry-1#adaptedCantripTradition'
+    assert.deepEqual(s.view.choice(slot).options.map((o) => [o.name, !!o.why]), [
+      ['Arcane', own === 'Arcane'], ['Divine', own === 'Divine'], ['Occult', own === 'Occult'], ['Primal', own === 'Primal'],
+    ], cls)
+    choose(s, { [slot]: own.toLowerCase() })
+    assert.deepEqual(s.view.slot(slot).problems.map((p) => [p.code, p.text]), [['not-open', own]], cls)
+    assert.equal(status(s, slot), 'unmet', cls)
+    const other = own === 'Arcane' ? 'divine' : 'arcane'
+    choose(s, { [slot]: other })
+    assert.deepEqual([status(s, slot), s.view.slot(slot).problems], ['ok', []], cls)
+  }
 })
 
 test('a variant rule switched off keeps the answers inside its picks', async () => {
@@ -253,4 +282,20 @@ test('every answer to a choice inside a feat can be taken', async () => {
       }
     }
   }
+})
+
+test('a stored answer the rules no longer offer can be chosen again as it is, and its picker lists the new options', async () => {
+  const s = choose(await open(), { ancestry: 'Human', class: 'Wizard' })
+  level(s, 2)
+  choose(s, { 'class-2': 'Adapted Cantrip', 'class-2#adaptedCantripTradition': 'Divine', 'class-2#cantrip': 'Divine Lance' })
+  choose(s, { 'class-2#adaptedCantripTradition': 'Occult' })
+  const slot = s.view.slot('class-2#cantrip')
+  assert.deepEqual([slot.text, slot.status, slot.problems[0]?.code], ['spell:divine-lance', 'unmet', 'not-an-option'])
+  const d = s.draft({ type: 'choose', slot: slot.id, value: slot.value })
+  assert.equal(d.slot(slot.id).status, 'unmet', 'still flagged until it is replaced')
+  assert.ok(d.choice(slot.id).options.some((o) => o.name === 'Daze'))
+  assert.ok(!d.choice(slot.id).options.some((o) => o.name === 'Divine Lance'))
+  assert.throws(() => s.draft({ type: 'choose', slot: slot.id, value: 'spell:not-a-cantrip' }), /is not one of its options/)
+  choose(s, { 'class-2#cantrip': 'Daze' })
+  assert.equal(status(s, 'class-2#cantrip'), 'ok')
 })

@@ -145,6 +145,12 @@ export function computeActor(build, level, before, skip = null, out = new Set())
     sys.attributes.reach.base = ancestry.system.reach ?? 5
     for (const t of [ancestry.id.split(':')[1], ...(ancestry.system.traits?.value || [])]) actor.traits.add(t)
   }
+  // A heritage gives the character its traits too (a versatile heritage's ardande, talos; a heritage's fey, plant...),
+  // and a versatile heritage's own name (hungerseed, whose granted trait is oni) is the trait its feat family uses.
+  if (heritage) {
+    if (!heritage.system.ancestry) actor.traits.add(heritage.id.split(':')[1])
+    for (const t of heritage.system.traits?.value || []) actor.traits.add(t)
+  }
   if (cls) {
     const c = cls.system
     const inst = { entry: cls, level: 1 }

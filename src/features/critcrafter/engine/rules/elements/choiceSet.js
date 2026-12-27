@@ -127,6 +127,14 @@ const listable = (build, rule) => {
 }
 
 const atoms = (p) => (typeof p === 'string' ? [p] : Array.isArray(p) ? p.flatMap(atoms) : p && typeof p === 'object' ? Object.entries(p).flatMap(([k, v]) => (k === 'nor' || k === 'not' ? [] : atoms(v))) : [])
+/** Whether the choice asks about skill ranks: the skills list, or listed options whose predicate tests that option's own value as a skill's rank. */
+const asksSkillRank = (rule) => {
+  const c = rule.choices
+  return c?.config === 'skills' || c === 'skills' || (Array.isArray(c) && c.some((o) => {
+    const own = `skill:${o?.value}:rank`
+    return atoms(o?.predicate).some((t) => t === 'skill:{choice|value}:rank' || (typeof t === 'string' && t === own))
+  }))
+}
 /** What the choice asks for: { kind: 'feat' | 'pick', category } of the entries it grants. */
 function granted(rule) {
   const c = rule.choices
@@ -170,7 +178,7 @@ export default {
         value = inst.selections[flag]
         if (value !== undefined && Array.isArray(rule.choices)) value = fitting(options(), value, (o) => test(o.predicate, build.options) === true)
         build.addSlot({ id: choiceId(home, flag), level, inst, flag, rollOption: rule.rollOption, kind: 'choice', phase: inst.phase, grantedBy: home, from: entry.name, options, custom: rule.allowCustom ? CONFIG[rule.choices.config]?.custom || 'text' : null,
-          distinct: rule.distinct, ranks: rule.choices?.config === 'skills' || rule.choices === 'skills', trains: rule.choices?.config === 'skills' && atoms(rule.choices.predicate || []).includes('skill:{choice|value}:rank:0'), label: label(entry, flag, rule) })
+          distinct: rule.distinct, ranks: asksSkillRank(rule), trains: rule.choices?.config === 'skills' && atoms(rule.choices.predicate || []).includes('skill:{choice|value}:rank:0'), label: label(entry, flag, rule) })
       }
     }
     if (value === undefined || value === null) return

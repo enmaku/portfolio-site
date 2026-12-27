@@ -3,6 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, give, ids, status, value, having, HUMAN_FIGHTER } from './testing.js'
+import { character } from './ladders/ladder.js'
 
 const level = (s, n) => s.apply({ type: 'setLevel', level: n })
 const ranks = (s, l = 1) => Object.fromEntries(Object.entries(s.view.build.at(l).skills).filter(([, r]) => r))
@@ -136,6 +137,42 @@ test('Free Heart gives a second common background’s skills and feat', async ()
 test('Automatic Knowledge and Consult the Spirits ask what they are used with', async () => {
   const { view } = having(await open(), ['feat:automatic-knowledge', 'feat:consult-the-spirits'])
   assert.deepEqual(view.build.slots.filter((x) => x.id.startsWith('test:')).map((x) => x.id), ['test:0#skill', 'test:1#skill'])
+})
+
+test('Consult the Spirits asks for a master skill, and each selection takes a different one', async () => {
+  // A human wizard trained in Nature but only master in Occultism.
+  const s = await character({ class: 'Wizard', key: 'int' })
+  choose(s, { 'skills:class': ['nature', 'occultism', 'arcana', 'athletics', 'stealth', 'medicine'] })
+  level(s, 12)
+  choose(s, { 'skill-increase-3': 'occultism', 'skill-increase-9': 'occultism' })
+  choose(s, { 'skill-12': 'Consult the Spirits' })
+  const options = s.view.choice('skill-12#skill').options
+  assert.deepEqual(options.map((o) => [o.name, o.why]), [['Nature', 'Not master'], ['Occultism', ''], ['Religion', 'Not trained']])
+  choose(s, { 'skill-12#skill': 'Nature' })
+  assert.equal(status(s, 'skill-12#skill'), 'unmet')
+  assert.equal(s.view.slot('skill-12#skill').problems[0].code, 'not-open')
+  choose(s, { 'skill-12#skill': 'Occultism' })
+  assert.equal(status(s, 'skill-12#skill'), 'ok')
+  choose(s, { 'skill-14': 'Consult the Spirits' })
+  choose(s, { 'skill-14#skill': 'Occultism' })
+  assert.deepEqual(s.view.slot('skill-14#skill').problems.map((p) => p.code), ['taken-twice'])
+  choose(s, { 'skill-16': 'Consult the Spirits' })
+  choose(s, { 'skill-16#skill': 'Nature' })
+  assert.equal(s.view.slot('skill-16#skill').problems[0].code, 'not-open')
+})
+
+test('an Animist’s Consult the Spirits asks the same rank rule and allows each skill once', async () => {
+  const s = await character({ class: 'Animist', key: 'wis' })
+  choose(s, { 'class#natureOrOccultism': 'Nature' })
+  level(s, 12)
+  choose(s, { 'skill-increase-3': 'nature', 'skill-increase-7': 'nature' })
+  choose(s, { 'skill-12': 'Consult the Spirits' })
+  assert.deepEqual(s.view.choice('skill-12#skill').options.map((o) => [o.name, o.why]), [['Nature', ''], ['Occultism', 'Not trained'], ['Religion', 'Not master']])
+  choose(s, { 'skill-12#skill': 'Nature' })
+  assert.equal(status(s, 'skill-12#skill'), 'ok')
+  choose(s, { 'skill-14': 'Consult the Spirits' })
+  choose(s, { 'skill-14#skill': 'Nature' })
+  assert.deepEqual(s.view.slot('skill-14#skill').problems.map((p) => p.code), ['taken-twice'])
 })
 
 test('Cultivation and Spore Order still train their skill for a druid who explores the Leaf Order', async () => {

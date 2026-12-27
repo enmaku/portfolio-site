@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { readExport } from '../importing/pathbuilder.js'
-import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS, openSaved, writeSaved, commitGear, proficiencyText, problemsOf, checksOf, neededBy, totalText } from './index.js'
+import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS, openSaved, writeSaved, commitGear, proficiencyText, problemsOf, checksOf, neededBy, totalText, view } from './index.js'
 
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
 beforeEach(() => openPreset('levelup', 'Pip'))
@@ -313,3 +313,41 @@ async function documentValidator() {
   addFormats(ajv)
   return ajv.compile(JSON.parse(readFileSync(new URL('../../../../../public/critcrafter/schema/character/v1.json', import.meta.url), 'utf8')))
 }
+
+test('a domain the new deity no longer offers opens its step with the new options, and replacing it swaps the focus spell', () => {
+  openPreset('new', 'Cleric')
+  setPick(slotById('class'), 'Cleric')
+  setPick(slotById('granted:class:deity-cleric'), 'Abadar')
+  setPick(slotById('granted:class:doctrine'), 'Cloistered Cleric')
+  const id = state.slots.find((s) => s.id.endsWith('#domainInitiate')).id
+  setPick(slotById(id), 'Cities')
+  const focus = () => view.value.sheet.focus.spells.map((s) => s.name)
+  assert.deepEqual(focus(), ['Face in the Crowd'])
+  setPick(slotById('granted:class:deity-cleric'), 'Arazni')
+  const row = slotById(id)
+  assert.equal(slotStatus(row), 'unmet')
+  const { options, filled: isFilled } = choiceFor(row, row.value)
+  assert.deepEqual(options.filter((o) => !o.why).map((o) => o.name), ['Confidence', 'Freedom', 'Pain', 'Protection'])
+  assert.equal(isFilled, true, 'the stale pick is still shown until it is replaced')
+  setPick(row, 'Confidence')
+  assert.equal(slotStatus(slotById(id)), 'ok')
+  assert.deepEqual(focus(), ['Veil of Confidence'])
+})
+
+test('an adapted cantrip the new tradition no longer offers opens its step with the new options', () => {
+  openPreset('new', 'Wizard')
+  setPick(slotById('class'), 'Wizard')
+  setLevel(2)
+  setPick(slotById('class-2'), 'Adapted Cantrip')
+  setPick(slotById('class-2#adaptedCantripTradition'), 'Divine')
+  setPick(slotById('class-2#cantrip'), 'Divine Lance')
+  setPick(slotById('class-2#adaptedCantripTradition'), 'Occult')
+  const row = slotById('class-2#cantrip')
+  assert.equal(slotStatus(row), 'unmet')
+  const { options, filled: isFilled } = choiceFor(row, row.value)
+  assert.ok(options.some((o) => o.name === 'Daze' && !o.why))
+  assert.ok(!options.some((o) => o.name === 'Divine Lance'))
+  assert.equal(isFilled, true)
+  setPick(row, 'Daze')
+  assert.equal(slotStatus(slotById('class-2#cantrip')), 'ok')
+})
