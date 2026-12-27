@@ -4,7 +4,7 @@ import { isEquipmentInUse } from './inUse.js'
 import { shownName } from './inventory.js'
 import { hasTrait } from './items.js'
 import { test } from '../rules/predicate.js'
-import { SKILLS, skillName, optionLabel, words } from '../text/labels.js'
+import { ATTRIBUTE_NAME, SKILLS, skillName, optionLabel, words } from '../text/labels.js'
 
 /** An activated or consumed effect is read on the item, not worked into the sheet. */
 const spent = (g) => g.entry.foundry.type !== 'weapon' && (g.entry.foundry.type === 'consumable' || g.entry.foundry.type === 'ammo' || hasTrait(g.entry, 'consumable'))
@@ -63,12 +63,23 @@ export function itemChoices(g) {
   return [...forms, ...found.map((c, i) => ({ ...c, label: labels.filter((l) => l === labels[i]).length > 1 ? `${labels[i]} ${labels.slice(0, i + 1).filter((l) => l === labels[i]).length}` : labels[i], value: g.selections?.[c.flag] ?? null }))]
 }
 
-/** The attribute an invested apex item raises: to +4, or by 1, whichever is higher. Only one works at a time. */
+/** The invested apex items the character could use, in inventory order. Only the first one works. */
+const apexItems = (gear, level) => gear.filter((x) => x.entry?.system.apex && x.carried && x.invested && (x.worn || x.held > 0) && level >= x.entry.system.level.value)
+
+/** The attribute an invested apex item raises: to +4, or by 1, whichever is higher. */
 export function applyApex(gear, level, attributes) {
-  const g = gear.find((x) => x.entry?.system.apex && x.carried && x.invested && (x.worn || x.held > 0) && level >= x.entry.system.level.value)
+  const [g] = apexItems(gear, level)
   if (!g) return
   const attribute = attributes[g.entry.system.apex.attribute]
   const value = Math.max(attribute.modifier + 1, 4) - attribute.modifier
   attribute.modifier += value
   attribute.from = [...attribute.from, { label: shownName(g), value }]
+}
+
+/** With two or more apex items invested, where one of them stands: { attribute, applying, applier }. Otherwise null. */
+export function apexOf(gear, level, uid) {
+  const all = apexItems(gear, level)
+  const g = all.find((x) => x.uid === uid)
+  if (!g || all.length < 2) return null
+  return { attribute: ATTRIBUTE_NAME[g.entry.system.apex.attribute], applying: g === all[0], applier: shownName(all[0]) }
 }
