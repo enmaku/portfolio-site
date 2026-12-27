@@ -212,4 +212,4 @@ The landing row of the last three successfully loaded ids, labelled with the cha
 
 ### Failure states
 
-Four distinct load failures: network or CORS (Retry), Pathbuilder HTTP error (Retry), build not found, including a 200 without JSON or a `build` (try another id), and **sheet function** failure (Retry, hidden for `invalid_build`).
+Every load failure offers a way back to the landing (the id box and **Recent**): network or CORS (Retry), Pathbuilder HTTP error (Retry), build not found, including a 200 without JSON or a `build` (no Retry), **sheet function** failure (Retry, hidden for `invalid_build`), unknown `schemaVersion` (no Retry), and the SoT hero source failures (unreachable: Retry; not found: Back, no Retry).
