@@ -14,7 +14,7 @@ import StatNumber from '../detail/StatNumber.vue'
 import { openDetail } from '../detail/sheetStack.js'
 import { EQUIP_ICON, RAISE_ICON } from '../components/critcrafterIcons.js'
 import { armorControl, consumableUsage, handsLabel, shieldControl, weaponControl } from '../table/tableView.js'
-import { bulkLine, damageText, gearGroupsView, signed, weaponChipTargets } from '../viewer/screenModel.js'
+import { bulkView, damageText, gearGroupsView, signed, weaponChipTargets } from '../viewer/screenModel.js'
 
 const props = defineProps({ sheet: { type: Object, required: true } })
 
@@ -22,6 +22,7 @@ const $q = useQuasar()
 const table = useCritcrafterTableStore()
 const viewer = useCritcrafterViewerStore()
 const groups = computed(() => gearGroupsView(props.sheet.gear))
+const bulk = computed(() => bulkView(props.sheet.gear.bulk))
 const state = computed(() => table.table)
 const ready = computed(() => table.sheet === props.sheet && state.value !== null)
 
@@ -48,8 +49,11 @@ function statText(group, e) {
 
 <template>
   <div data-testid="cc-screen-gear">
-    <div class="row items-center no-wrap q-mb-xs text-grey-5" data-testid="cc-bulk">
-      <StatNumber :target="{ label: 'Bulk', stat: sheet.gear.bulk, signed: false }">{{ bulkLine(sheet.gear.bulk) }}</StatNumber>
+    <div class="q-mb-xs" data-testid="cc-bulk">
+      <div class="row items-center no-wrap" :class="bulk.over ? 'text-amber-3' : 'text-grey-5'">
+        <StatNumber :target="{ label: 'Bulk', stat: sheet.gear.bulk, signed: false, note: bulk.note }">{{ bulk.line }}</StatNumber>
+      </div>
+      <div v-if="bulk.note" class="text-caption text-amber-3" data-testid="cc-bulk-note">{{ bulk.note }}</div>
     </div>
     <div v-if="groups.length === 0" class="text-body2 cc-muted" data-testid="cc-empty">No gear in this build</div>
     <q-expansion-item v-for="g in groups" :key="g.id" v-bind="viewer.expand(`gear:${g.id}`, true)" dark expand-separator class="cc-exp" header-class="cc-exp-head" :label="g.label" :caption="caption(g)" data-testid="cc-gear-group">

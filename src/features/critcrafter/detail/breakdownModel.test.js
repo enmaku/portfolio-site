@@ -74,3 +74,10 @@ test('linked actions pass through for the sheet to list', () => {
   assert.deepEqual(breakdownView('Athletics', { ...fort, actions: [grapple] }).actions, [grapple])
   assert.deepEqual(breakdownView('Fortitude', fort).actions, [])
 })
+
+test('a note carries what the rows cannot say, such as the Bulk limit (#1015)', () => {
+  const stat = { value: 9, breakdown: [{ label: 'Rope', amount: 9, type: 'base' }] }
+  const note = 'Over the Bulk limit of 5: encumbered'
+  assert.equal(breakdownView('Bulk', stat, { signed: false, note }).note, note)
+  assert.equal(breakdownView('Fortitude', fort).note, null)
+})

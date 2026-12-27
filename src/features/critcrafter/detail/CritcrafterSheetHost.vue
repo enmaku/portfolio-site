@@ -47,6 +47,7 @@ const AON_LINK = 'Search Archives of Nethys'
           <div class="col">Total</div>
           <div class="cc-amt text-right">{{ top.view.total }}</div>
         </div>
+        <div v-if="top.view.note" class="text-caption q-mt-sm" data-testid="cc-sheet-note">{{ top.view.note }}</div>
         <div v-if="top.view.actions.length" class="q-mt-md">
           <div class="cc-label" data-testid="cc-sheet-actions-label">Actions</div>
           <div

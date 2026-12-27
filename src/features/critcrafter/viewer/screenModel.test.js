@@ -7,7 +7,7 @@ import {
   costSortKey,
   actionGroupsView,
   gearGroupsView,
-  bulkLine,
+  bulkView,
   damageText,
   weaponChipTargets,
   spellsView,
@@ -113,9 +113,23 @@ test('gearGroupsView puts Shields between Weapons and Armor', () => {
   assert.deepEqual(gearGroupsView(gear).map((g) => g.id), ['weapons', 'shields', 'armor', 'gear'])
 })
 
-test('bulkLine reads "Bulk n / limit" against the encumbered threshold', () => {
-  assert.equal(bulkLine({ value: 6, encumberedAt: 9, max: 14 }), 'Bulk 6 / 9')
-  assert.equal(bulkLine({ value: 0, encumberedAt: 9, max: 14 }), 'Bulk 0 / 9')
+test('bulkView reads "Bulk n / limit" against the encumbered threshold', () => {
+  assert.deepEqual(bulkView({ value: 6, encumberedAt: 9, max: 14 }), { line: 'Bulk 6 / 9', over: false, note: null })
+  assert.deepEqual(bulkView({ value: 0, encumberedAt: 9, max: 14 }), { line: 'Bulk 0 / 9', over: false, note: null })
+})
+
+test('bulkView says the character is over the Bulk limit and encumbered (#1015)', () => {
+  assert.deepEqual(bulkView({ value: 9, encumberedAt: 5, max: 10 }), {
+    line: 'Bulk 9 / 5',
+    over: true,
+    note: 'Over the Bulk limit of 5: encumbered',
+  })
+})
+
+test('bulkView counts a fraction as under the limit, as the limits round down', () => {
+  assert.equal(bulkView({ value: 5, encumberedAt: 5, max: 10 }).over, false)
+  assert.equal(bulkView({ value: 5.5, encumberedAt: 5, max: 10 }).over, false)
+  assert.equal(bulkView({ value: 6, encumberedAt: 5, max: 10 }).over, true)
 })
 
 test('damageText shows dice with the signed bonus, omitting a zero bonus', () => {

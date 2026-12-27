@@ -78,9 +78,20 @@ export function gearGroupsView(gear) {
     .map((g) => ({ ...g, count: g.entries.length }))
 }
 
-/** "Bulk n / limit": the limit is where the character becomes encumbered. @param {{ value: number, encumberedAt: number }} bulk */
-export function bulkLine(bulk) {
-  return `Bulk ${bulk.value} / ${bulk.encumberedAt}`
+/**
+ * "Bulk n / limit": the limit is where the character becomes encumbered. Over it, the screen says so —
+ * the sheet's own breakdown rows only sum to the total, so the limit and the encumbered state ride as
+ * `note` (shown under the line and again under the breakdown's Total). A leftover fraction rounds down
+ * against the limits, as the limits themselves do.
+ * @param {{ value: number, encumberedAt: number }} bulk
+ */
+export function bulkView(bulk) {
+  const over = Math.floor(bulk.value) > bulk.encumberedAt
+  return {
+    line: `Bulk ${bulk.value} / ${bulk.encumberedAt}`,
+    over,
+    note: over ? `Over the Bulk limit of ${bulk.encumberedAt}: encumbered` : null,
+  }
 }
 
 /** Weapon damage chip text, e.g. "1d8+4". @param {any} w */
