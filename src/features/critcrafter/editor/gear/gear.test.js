@@ -25,7 +25,13 @@ test('the item list is the published one, without rune entries and kits', () => 
 test('item rules text reads Foundry action glyphs as words, not letters', () => {
   assert.match(itemNamed('Sanguine Pendant').fx, /Activate—Blood's Call Free action \(concentrate\)/)
   assert.match(itemNamed('Bracers of Strength').fx, /Activate—Bear Hug 1 action \(manipulate\)/)
-  assert.doesNotMatch(itemNamed('Helm Of Zeal').fx, /action-glyph|<span|Activate—Rally to the Cause f\b/)
+  assert.doesNotMatch(itemNamed('Helm of Zeal').fx, /action-glyph|<span|Activate—Rally to the Cause f\b/)
+})
+
+test('the book spells "Helm of Zeal" with a small "of", and the row takes that name (#898)', () => {
+  assert.deepEqual(['Helm of Zeal', 'Helm of Zeal (Greater)'].map((n) => itemNamed(n)?.name), ['Helm of Zeal', 'Helm of Zeal (Greater)'])
+  assert.equal(itemNamed('Helm Of Zeal'), undefined)
+  assert.equal(add('Helm of Zeal').name, 'Helm of Zeal')
 })
 
 test('taking a weapon in hand puts away what no longer fits, says so, and is table state', () => {

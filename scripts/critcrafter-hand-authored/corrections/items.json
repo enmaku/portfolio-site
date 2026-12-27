@@ -86,5 +86,35 @@
         }
       }
     ]
+  },
+  {
+    "id": "equipment:helm-of-zeal",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Helm of Zeal: the item's heading prints \"of\" in lower case",
+    "reason": "Foundry capitalises the word after \"Helm\" (#898). The book's heading is \"Helm of Zeal\".",
+    "changes": [
+      {
+        "path": "/name",
+        "from": "Helm Of Zeal",
+        "to": "Helm of Zeal"
+      }
+    ]
+  },
+  {
+    "id": "equipment:helm-of-zeal-greater",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Helm of Zeal (Greater): the item's heading prints \"of\" in lower case",
+    "reason": "Foundry capitalises the word after \"Helm\" (#898). The book's heading is \"Helm of Zeal (Greater)\".",
+    "changes": [
+      {
+        "path": "/name",
+        "from": "Helm Of Zeal (Greater)",
+        "to": "Helm of Zeal (Greater)"
+      }
+    ]
   }
 ]
