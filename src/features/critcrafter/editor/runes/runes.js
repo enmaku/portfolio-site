@@ -65,7 +65,8 @@ export const transfer = (from, slot, idx, to, { swapIdx = null, free = false } =
 export const toStone = (from, slot, idx, { free = false } = {}) => move({ ...transferOf(from, slot, idx), to: null, free })
 
 /** Pick list for one slot, with every reason a rune would be refused (the engine's), each with the part of the row it strikes;
- * `why` joins them for the caption. "On it now" is not a refusal: `current` marks the rune already in the slot. */
+ * `why` joins them. `caption` is the row's second line: a fundamental rune's bonus and any reasons, or a property rune's
+ * reasons, else what it does. "On it now" is not a refusal: `current` marks the rune already in the slot. */
 export function choices(it, slot, idx, how) {
   const k = kindOf(it)
   const found = view.value?.runeChoices(it.uid, engineSlot(k, slot), idx ?? undefined, how === 'free') || []
@@ -77,7 +78,7 @@ export function choices(it, slot, idx, how) {
     if (was) { was.current ||= c.current; continue }
     const def = slot === 'props' ? runeDef(k, value) : RUNES[k][slot][value]
     const whys = c.whys.map((w) => (w.k === 'cost' ? { k: 'cost', text: `Costs ${money(w.cp)}; you have ${money(coinsCp())}` } : w))
-    rows.set(value, { name: def.name, lvl: c.lvl, price: c.price, rarity: c.rarity, usage: def.usage, energy: def.energy, get fx() { return def.fx }, value, cost: c.cost, current: c.current, whys, struck: Object.fromEntries(whys.map((w) => [w.k, true])), why: whys.map((w) => w.text).join(' · ') })
+    rows.set(value, { name: def.name, lvl: c.lvl, price: c.price, rarity: c.rarity, usage: def.usage, energy: def.energy, get fx() { return def.fx }, value, cost: c.cost, current: c.current, whys, struck: Object.fromEntries(whys.map((w) => [w.k, true])), why: whys.map((w) => w.text).join(' · '), get caption() { return slot === 'props' ? this.why || def.fx || '' : [fundFx(k, slot, value), this.why].filter(Boolean).join(' · ') } })
   }
   return [...rows.values()]
 }
