@@ -16,8 +16,8 @@ export function withConditions(parts, selectors, applied, level) {
   return { lines: done.lines.map((l) => (l.cond ? line(l) : (({ value, ...p }) => ({ ...p, v: value }))(l))), situational: done.situational.map(situational), condDelta: done.delta }
 }
 
-/** A Speed, the land one or another kind, is a distance in feet: it reads unsigned and with its unit. */
-const SPEED = /^speed(:|$)/
+/** A Speed, the land one or another kind, a character's or a pet's, is a distance in feet: it reads unsigned and with its unit. */
+const SPEED = /(^|:)speed(:|$)/
 /** The other flat numbers: AC, HP, DCs. A bonus (saves, Perception) is signed. */
 const FLAT = /(^|:)(ac|hp|class-dc)$|^spell-dc:/
 

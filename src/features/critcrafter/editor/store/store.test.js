@@ -195,6 +195,16 @@ test('a Speed that is not the land Speed reads as a distance, with its feet, lik
   assert.equal(totalText(row()), '35 ft')
 })
 
+// #873 review: a pet's land Speed is `pet:<pet>:speed`, and reads as a distance too.
+test('a pet’s land Speed reads flat, with its feet, in the rows its card and the Breakdown share', () => {
+  const row = () => engine.value.byKey['pet:companion:speed']
+  assert.equal(row().label, 'Ashfang Speed')
+  assert.equal(engine.value.pets.find((p) => p.id === 'companion').speeds[0].row.key, 'pet:companion:speed')
+  assert.equal(row().flat, true)
+  assert.equal(totalText(row()), '40 ft')
+  assert.equal(String(row().value), '40')
+})
+
 test('an unarmed attack a feature gives is listed with the Strikes, and goes with it', () => {
   setPick(slotById('class'), 'Barbarian')
   setPick(slotById('granted:class:instinct'), 'Animal Instinct')
