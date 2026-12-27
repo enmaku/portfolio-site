@@ -85,10 +85,24 @@ test('the blessed armament’s rune is beside the property runes, and gives crit
   choose(s, { [RUNE]: 'equipment:vitalizing' })
   const damage = () => JSON.stringify(stat(s, 'strike-damage:sword'))
   assert.equal(s.view.runesOn('sword').slots, 1)
-  assert.deepEqual(s.view.runesOn('sword').property.map((r) => r.status), ['active'])
+  assert.deepEqual(s.view.runesOn('sword').property.map((r) => [r.name, r.status, !!r.blessed]), [['Flaming', 'active', false], ['Vitalizing (blessed)', 'active', true]])
   assert.match(damage(), /persistent vitality to undead/)
   assert.match(damage(), /Flaming/)
   assert.match(damage(), /Critical specialization \(sword\)/)
+})
+
+test('the blessed armament’s rune shows on the weapon without taking a slot or counting its damage twice', async () => {
+  const s = give(await champion({ level: 5, blessing: 'Blessed Armament' }), { sword: 'equipment:longsword', plain: 'equipment:longsword' })
+  choose(s, { [ARMAMENT]: 'sword' })
+  choose(s, { [RUNE]: 'equipment:ghost-touch' })
+  const sword = s.view.runesOn('sword')
+  assert.deepEqual(sword.property.map((r) => [r.name, r.index, r.status, !!r.blessed]), [['Ghost touch (blessed)', null, 'active', true]])
+  assert.equal(sword.slots, 0)
+  assert.equal(s.view.runesOn('plain').property.length, 0)
+  // The Strike keeps it as a situational line beside the property runes; it adds no damage lines.
+  const damage = stat(s, 'strike-damage:sword')
+  assert.deepEqual(damage.damage.extra, [])
+  assert.ok(damage.situational.some((l) => l.label === 'Blessed armament: Ghost touch rune, beside its property runes'))
 })
 
 test('Radiant Armament and Armament Paragon add runes to the list', async () => {

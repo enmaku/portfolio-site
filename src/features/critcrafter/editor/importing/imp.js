@@ -210,7 +210,10 @@ export const items = computed(() => {
   for (const s of state.slots.filter((x) => x.unsupported)) push({ id: `kept:${s.id}`, group: 'kept', title: s.unsupported, pb: `${s.label}, level ${s.level}`, cc: 'Kept', slot: s.id })
   for (const k of r.petKept || []) push({ id: `kept:${k.pet}:${k.name}`, group: 'kept', title: k.name, pb: petName(k.pet), cc: 'Kept', tab: 'Pets' })
   // Gear the rules don't have, a container among it (#676, #799): kept as it came, in the Gear tab.
-  for (const k of r.gearKept || []) push({ id: `kept:item:${k.name}`, group: 'kept', title: k.name, pb: 'Gear', cc: 'Kept', tab: 'Gear' })
+  // Runes the export put on one are named, since a kept item holds none (#909).
+  for (const k of r.gearKept || []) push({ id: `kept:item:${k.name}`, group: 'kept', title: k.name, pb: k.runes ? `Gear, runes not brought over: ${k.runes}` : 'Gear', cc: 'Kept', tab: 'Gear' })
+  // A rune the rules lack on an item they have is no item of the character's: the row names the item it was on (#917).
+  for (const k of r.runesLost || []) push({ id: `kept:rune:${k.item}:${k.name}`, group: 'kept', title: k.name, pb: `Rune on the ${k.item}, not brought over`, cc: 'Not brought over', tab: 'Gear' })
   for (const g of r.spells?.guessed || []) push({ id: `spellguess:${g.key}`, group: 'guess', title: g.title, pb: 'Not recorded', cc: g.why.join('; '), tab: 'Spells' })
   ;(r.spells?.kept || []).forEach((k, i) => push({
     id: `kept:${k.kind}:${k.key || i}`, group: 'kept', title: k.name, pb: k.kind === 'caster' ? 'Caster, kept as imported' : k.from || 'Focus', cc: 'Kept', tab: 'Spells',

@@ -2,28 +2,23 @@
 // (#704, owner: yes). When a change leaves more runes dormant than before (automatic bonus progression, a potency
 // swap, a level change under it), a notice names the items and runes. Show runes opens the Runes dialog, with a tab per item
 // when there are several. It stays until closed or used, and goes away on undo. Not shown when the only item affected is
-// the one whose Runes dialog is open.
+// the one whose Runes dialog is open. #905: later items join the open notice.
 import { watch, onBeforeUnmount } from 'vue'
 import { useQuasar } from 'quasar'
-import { state } from '../store/index.js'
-import { gs } from '../gear/gear.js'
-import { propStatus } from './runeRules.js'
-import { dorm } from './dorm.js'
+import { dorm, dormItems, dormWords, showDormRunes } from './dorm.js'
 const $q = useQuasar()
-let close = null
-const drop = () => { close?.(); close = null }
+let current = null
+const drop = () => { const previous = current; current = null; previous?.() }
 watch(() => dorm.notice, (uids) => {
   drop(); if (!uids) return
-  const items = state.gear.filter((g) => uids.includes(g.uid)); if (!items.length) return
-  const line = (g) => `${g.nick || g.name}: ${propStatus(g, state).filter((x) => x.status === 'dormant').map((x) => x.name).join(', ')}`
-  close = $q.notify({
-    message: items.length === 1 ? `Runes went dormant on your ${items[0].nick || items[0].name.toLowerCase()}` : `Runes went dormant on ${items.length} items`,
-    caption: items.length === 1 ? line(items[0]).replace(/^.*?: /, '') : items.map(line).join(' · '),
-    icon: 'bedtime', color: 'grey-9', position: 'top', timeout: 0, group: false,
-    actions: [{ label: 'Show runes', color: 'amber', noCaps: true, handler: () => { dorm.queue = [...uids]; gs.runes = uids[0] } }, { icon: 'close', color: 'white', round: true, dense: true, 'aria-label': 'Close' }],
-    onDismiss: () => { dorm.notice = null },
+  const items = dormItems(uids); if (!items.length) return
+  const handle = $q.notify({
+    ...dormWords(items), icon: 'bedtime', color: 'grey-9', position: 'top', timeout: 0, group: false,
+    actions: [{ label: 'Show runes', color: 'amber', noCaps: true, handler: () => showDormRunes(items.map((g) => g.uid)) }, { icon: 'close', color: 'white', round: true, dense: true, 'aria-label': 'Close' }],
+    onDismiss: () => { if (current === handle) dorm.notice = null },
   })
+  current = handle
 })
-onBeforeUnmount(drop)
+onBeforeUnmount(() => { drop(); dorm.notice = null })
 </script>
 <template><span hidden /></template>

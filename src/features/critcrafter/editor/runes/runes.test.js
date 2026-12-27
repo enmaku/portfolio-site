@@ -3,9 +3,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, apply, view, openPreset, engine } from '../store/index.js'
-import { etch, choices, swapProps, transfer, toStone, find, removeRune, stonePlan, targets } from './runes.js'
-import { propStatus, takesRunes } from './runeRules.js'
+import { state, apply, view, openPreset, engine, setPick, slotById, setLevel } from '../store/index.js'
+import { etch, choices, swapProps, transfer, toStone, find, removeRune, stonePlan, targets, fundActions, transferWhat } from './runes.js'
+import { propStatus, builtInProps, armamentProps, offersPropSlot, slotCount, takesRunes, isBuiltInFund } from './runeRules.js'
 import { RUNES } from './runeData.js'
 
 rules.bundle.value = await loadBundleFromDisk()
@@ -71,4 +71,70 @@ test('the rune screens take handwraps of mighty blows as a weapon, and keep only
   etch(find('w'), 'str', 1, 'free')
   etch(find('w'), 'props', 'Flaming', 'free')
   assert.deepEqual(stored('w'), { striking: 1, property: [{ id: 'equipment:flaming', name: 'Flaming' }] })
+})
+
+test('a specific magic item lists the property rune it comes with as built in, and offers no empty slot beside it', () => {
+  for (const [uid, item] of [['blade', 'equipment:searing-blade'], ['flash', 'equipment:storm-flash'], ['bow', 'equipment:spiritsight-crossbow'], ['hammer', 'equipment:sky-hammer'], ['plain', 'equipment:longsword']]) apply({ type: 'addItem', uid, item })
+  assert.deepEqual(builtInProps(find('blade')).map((x) => [x.name, x.builtin, x.status]), [['Flaming', true, 'active']])
+  assert.deepEqual(builtInProps(find('flash')).map((x) => x.name), ['Shock'])
+  assert.deepEqual(builtInProps(find('bow')).map((x) => x.name), ['Ghost touch'])
+  assert.deepEqual(builtInProps(find('hammer')).map((x) => x.name), ['Flaming', 'Shock'])
+  assert.match(builtInProps(find('blade'))[0].def.fx, /1d6 fire damage/)
+  // The rune is part of the item, not the character's to move or remove.
+  assert.deepEqual(propStatus(find('blade')), [])
+  assert.equal(offersPropSlot(find('blade')), false)
+  // An ordinary item keeps its empty slots, and has nothing built in.
+  etch(find('plain'), 'pot', 1, 'free')
+  assert.deepEqual([slotCount(find('plain')), builtInProps(find('plain')), offersPropSlot(find('plain'))], [1, [], true])
+})
+
+test('a built-in fundamental rune is marked built in and offers no Move or Remove; an etched one keeps its menu', () => {
+  for (const [uid, item] of [['sb', 'equipment:searing-blade'], ['hw', 'equipment:handwraps-of-mighty-blows'], ['plain2', 'equipment:longsword']]) apply({ type: 'addItem', uid, item })
+  assert.deepEqual([isBuiltInFund(find('sb'), 'pot'), isBuiltInFund(find('sb'), 'str')], [true, true])
+  assert.deepEqual(fundActions(find('sb'), 'pot'), { upgrade: true, move: false, remove: false })
+  assert.deepEqual([isBuiltInFund(find('hw'), 'pot'), fundActions(find('hw'), 'pot')], [true, { upgrade: true, move: false, remove: false }])
+  // A rune etched on an ordinary item keeps the whole menu.
+  etch(find('plain2'), 'pot', 1, 'free')
+  assert.deepEqual([isBuiltInFund(find('plain2'), 'pot'), fundActions(find('plain2'), 'pot')], [false, { upgrade: true, move: true, remove: true }])
+  // A higher tier etched over a built-in rune is the character's own, so it can still be moved or removed.
+  etch(find('hw'), 'pot', 2, 'free')
+  assert.deepEqual([isBuiltInFund(find('hw'), 'pot'), fundActions(find('hw'), 'pot')], [false, { upgrade: true, move: true, remove: true }])
+})
+
+test('the Move dialog says a specific weapon already has its built-in rune, and an empty slot still reads empty', () => {
+  for (const [uid, item] of [['major', 'equipment:longsword'], ['searing', 'equipment:searing-blade'], ['plain3', 'equipment:longsword']]) apply({ type: 'addItem', uid, item })
+  etch(find('major'), 'str', 3, 'free')
+  const rows = targets(find('major'), 'str', null)
+  const row = (uid) => rows.find((r) => r.uid === uid)
+  assert.equal(transferWhat(row('searing'), 'str'), 'Replaces its built-in Greater striking')
+  assert.equal(transferWhat(row('plain3'), 'str'), 'Its slot is empty')
+})
+
+test('a champion’s blessed armament rune shows on the weapon, beside its property runes and without hiding their slots', () => {
+  openPreset('new', '')
+  for (const [slot, value] of [['ancestry', 'Human'], ['heritage', 'Versatile Human'], ['background', 'Farmhand'], ['class', 'Champion']]) setPick(slotById(slot), value)
+  for (const [slot, value] of [
+    ['granted:class:deity-champion', 'Sarenrae'], ['class:deity-champion#sanctification', 'holy'], ['granted:class:cause', 'Justice'],
+    ['class:devotion-spells#devotionSpell', 'Lay on Hands'],
+    ['boosts-1', { ancestry: ['str', 'con'], background: ['con'], backgroundFree: ['str'], class: ['str'], free: ['str', 'con', 'wis', 'cha'] }],
+  ]) setPick(slotById(slot), value)
+  setLevel(5)
+  setPick(slotById('granted:class:blessing-of-the-devoted'), 'Blessed Armament')
+  for (const [uid, item] of [['sword', 'equipment:longsword'], ['plain', 'equipment:longsword']]) apply({ type: 'addItem', uid, item })
+  setPick(slotById('daily:armament'), 'sword')
+  setPick(slotById('daily:armament-rune'), 'equipment:ghost-touch')
+
+  const sword = find('sword')
+  assert.equal(armamentProps(sword).map((x) => x.name).join(), 'Ghost touch')
+  assert.deepEqual(builtInProps(sword), [])
+  assert.equal(offersPropSlot(sword), true)
+  assert.deepEqual([slotCount(sword), propStatus(sword)], [0, []])
+  // The plain longsword is unchanged.
+  assert.deepEqual(armamentProps(find('plain')), [])
+  etch(sword, 'pot', 1, 'free')
+  etch(sword, 'props', 'Flaming', 'free')
+  assert.deepEqual(propStatus(sword).map((x) => x.name), ['Flaming'])
+  assert.deepEqual(state.gear.find((g) => g.uid === 'sword').runes.props, ['Flaming'])
+  assert.deepEqual(stored('sword').property.map((r) => r.id), ['equipment:flaming'])
+  assert.equal(armamentProps(sword).map((x) => x.name).join(), 'Ghost touch')
 })

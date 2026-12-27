@@ -59,6 +59,44 @@ test('the gear export: runes on their items, the worn armor invested, and the un
   assert.ok(keptNames(s).includes('Wasp Guard'))
 })
 
+test('runes on an item the rules lack are reported, not silently dropped', async () => {
+  const s = await read(real(GEAR))
+  const kept = Object.fromEntries(s.importReport.gearKept.map((k) => [k.name, k.runes]))
+  assert.deepEqual(kept['Exquisite Sword Cane'], '+1 Merciful')
+  assert.deepEqual(kept['Exquisite Sword Cane Sheath'], '+1 Pacifying')
+  assert.deepEqual(kept['Wasp Guard'], '+1 Ready')
+  assert.equal(kept['Spacious Satchel'], undefined)
+  // A weapon's striking and property runes read as Pathbuilder's label does, without the item name.
+  const build = copy(ANYA)
+  build.weapons = [weapon({ name: 'Corset Knife', pot: 2, str: 'greaterStriking', runes: ['Flaming', 'Frost'], display: '+2 Striking Corset Knife' })]
+  build.armor = [armorRow({ worn: true })]
+  build.equipment = []
+  const t = await read(build)
+  assert.equal(t.importReport.gearKept.find((k) => k.name === 'Corset Knife').runes, '+2 Striking (Greater) Flaming Frost')
+})
+
+test('under ABP a kept item does not report the rule\'s potency or striking as dropped runes', async () => {
+  const s = await read(real(ABP))
+  const knife = s.importReport.gearKept.find((k) => k.name === 'Corset Knife')
+  assert.ok(knife)
+  assert.equal(knife.runes, undefined)
+})
+
+test('a rune the rules lack on an item they have is reported on that item, not kept as gear', async () => {
+  const build = copy(ANYA)
+  build.weapons = [weapon({ pot: 1, runes: ['Flaming', 'Frost', 'Gleaming'] })]
+  build.armor = [armorRow({ worn: true })]
+  build.equipment = []
+  const s = await read(build)
+  // The longsword is the rules': it arrives, with the runes they have.
+  const sword = one(s, 'Longsword')
+  assert.equal(sword.runes.potency, 1)
+  assert.deepEqual(sword.runes.property.map((r) => r.name), ['Flaming', 'Frost'])
+  // The rune they lack is no item on the character, and the report says what it was a rune on.
+  assert.deepEqual(s.importReport.runesLost, [{ name: 'Gleaming', item: 'Longsword' }])
+  assert.equal(keptNames(s).includes('Gleaming'), false)
+})
+
 test('property runes keep the export order, and those past the slots are dormant', async () => {
   const build = copy(ANYA)
   const runes = ['Flaming', 'Frost', 'Shock']

@@ -1,6 +1,7 @@
 // Moving a rune off an item: onto another of its kind, like for like, or into a runestone (GM Core p. 225; owner rulings #672).
 // A transfer costs 10% of the rune's Price and a day, a swap 10% of the dearer one; a rune comes out of a runestone for free.
-import { FUNDAMENTAL, RUNESTONE, hostOf, runeHost, runeName, usageProblem, gradeProblem } from './runes.js'
+import { FUNDAMENTAL, RUNESTONE, hostOf, runeHost, runeName, fundamentalName, usageProblem, gradeProblem } from './runes.js'
+import { isSpecific } from './items.js'
 import { costOf } from './value.js'
 import { copperOf } from './money.js'
 
@@ -37,7 +38,8 @@ function runeAt(view, g, slot, index) {
 function problems(g, rune) {
   const usage = rune.slot === 'property' ? usageProblem(g.entry, rune.entry) : ''
   const grade = gradeProblem(g, rune.entry)
-  return [...(usage ? [{ k: 'usage', text: usage }] : []), ...(grade ? [{ k: 'grade', text: grade }] : [])]
+  const specific = rune.slot === 'property' && isSpecific(g.entry) ? "Specific magic item: it can't take property runes (GM Core p. 225)" : ''
+  return [...(usage ? [{ k: 'usage', text: usage }] : []), ...(specific ? [{ k: 'specific', text: specific }] : []), ...(grade ? [{ k: 'grade', text: grade }] : [])]
 }
 
 /**
@@ -74,8 +76,11 @@ export function runeTargets(view, uid, slot, index, { free = false, swaps = {} }
     const plan = transferPlan(view, { uid, slot, index, to: g.uid, swap: swaps[g.uid] ?? null, free })
     if (!plan) return []
     const runes = view.runesOn(g.uid)
+    // A specific magic item's own fundamental rune is part of it, not stored: say so, so the row doesn't read as empty.
+    const own = plan.rune.slot === 'property' ? 0 : runes.own[plan.rune.slot] || 0
     return [{
-      uid: g.uid, cp: plan.cp, back: plan.back?.name || null, slots: runes.slots, used: g.runes?.property?.length || 0,
+      uid: g.uid, cp: plan.cp, back: plan.back?.name || null, builtin: own ? fundamentalName(view.book, runes.host, plan.rune.slot, own) : null,
+      slots: runes.slots, used: g.runes?.property?.length || 0,
       whys: [...plan.whys, ...(plan.cp > money ? [{ k: 'cost', text: 'Not enough coins', cp: plan.cp }] : [])],
     }]
   })

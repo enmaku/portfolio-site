@@ -337,7 +337,7 @@ function lost(view, weapons, written, stats) {
   }
   const wraps = view.gear.find((g) => isHandwraps(g.entry))
   const onWraps = wraps && view.runesOn(wraps.uid)
-  if (onWraps && (onWraps.potency || onWraps.striking || onWraps.property.length) && !weapons.some((w) => w.prof === 'unarmed' && (w.pot || w.str || w.runes.length))) found.push(out(shownName(wraps), 'Its runes'))
+  if (onWraps && (onWraps.potency || onWraps.striking || onWraps.property.some((r) => r.index !== null)) && !weapons.some((w) => w.prof === 'unarmed' && (w.pot || w.str || w.runes.length))) found.push(out(shownName(wraps), 'Its runes'))
 
   for (const m of character.modifiers) {
     const key = parseStatKey(m.stat)

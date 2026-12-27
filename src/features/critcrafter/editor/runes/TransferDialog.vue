@@ -6,7 +6,7 @@ import { ref, computed } from 'vue'
 import { money } from '../gear/gearData.js'
 import { fullName, whereText, coinsCp } from '../gear/gear.js'
 import { kindOf } from './runeRules.js'
-import { rs, find, targets, transfer, toStone, stonePlan, runeName } from './runes.js'
+import { rs, find, targets, transfer, toStone, stonePlan, runeName, transferWhat } from './runes.js'
 const t = rs.transfer
 const it = computed(() => find(t.uid))
 const k = kindOf(it.value)
@@ -16,12 +16,8 @@ const free = ref(false)
 const showBad = ref(false)
 const swapWith = ref({})
 const noted = (w) => (w.k === 'cost' ? `Costs ${money(w.cp)}; you have ${money(coinsCp())}` : w.k === 'usage' ? `${w.text}: transferring onto it is an automatic critical failure` : w.text)
-const whatOf = (r) => {
-  if (t.slot === 'props') return r.used < r.slots ? `Goes into a free slot (${r.used} of ${r.slots} used)` : `No free slot (${r.used} of ${r.slots} used): it would be dormant, or swap it`
-  return r.back ? `Swaps with its ${r.back}` : 'Its slot is empty'
-}
 const rows = computed(() => targets(it.value, t.slot, t.idx, { free: free.value, swaps: swapWith.value })
-  .map((r) => ({ ...r, g: find(r.uid), why: r.whys.map(noted).join(' · '), stop: r.whys.some((w) => w.k === 'cost' || w.k === 'name'), what: whatOf(r) }))
+  .map((r) => ({ ...r, g: find(r.uid), why: r.whys.map(noted).join(' · '), stop: r.whys.some((w) => w.k === 'cost' || w.k === 'name'), what: transferWhat(r, t.slot) }))
   .filter((r) => showBad.value || !r.why))
 const plan = computed(() => stonePlan(it.value, t.slot, t.idx, { free: free.value }))
 const stoneCost = computed(() => plan.value?.cp || 0)

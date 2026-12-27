@@ -277,12 +277,36 @@ test('an unsupported caster shows in the Spells tab read-only, with its spells a
 
 test('gear the rules don\'t have is kept as it came, in the Gear tab', () => {
   imported(fixture('many-pets-oracle'))
-  const rows = inGroup('kept').filter((i) => i.pb === 'Gear')
+  const rows = inGroup('kept').filter((i) => i.id.startsWith('kept:item:'))
   assert.ok(rows.some((i) => i.title === 'Wasp Guard'))
   const row = rows.find((i) => i.title === 'Wasp Guard')
   assert.deepEqual([must(row), row.done], [false, false])
   goTo(row)
   assert.equal(state.refTabReq, 'Gear')
+})
+
+test('runes the rules can\'t hold on a kept item are named in its report row', () => {
+  imported(fixture('many-pets-oracle'))
+  const rows = inGroup('kept').filter((i) => i.id.startsWith('kept:item:'))
+  const row = (name) => rows.find((i) => i.title === name)
+  const said = (name) => [row(name).group, row(name).pb, must(row(name))]
+  assert.deepEqual(said('Exquisite Sword Cane'), ['kept', 'Gear, runes not brought over: +1 Merciful', false])
+  assert.deepEqual(said('Exquisite Sword Cane Sheath'), ['kept', 'Gear, runes not brought over: +1 Pacifying', false])
+  assert.deepEqual(said('Wasp Guard'), ['kept', 'Gear, runes not brought over: +1 Ready', false])
+  // An item the rules lack with no runes is listed as Gear alone.
+  assert.equal(row('Spacious Satchel').pb, 'Gear')
+})
+
+test('a rune the rules lack on an item they have is named with its item, and is no gear on the character', () => {
+  const json = fixture('many-pets-oracle')
+  json.build.weapons.push({ ...json.build.weapons[0], name: 'Longsword', die: 'd8', pot: 1, damageType: 'S', display: 'Longsword', runes: ['Flaming', 'Frost', 'Gleaming'] })
+  imported(json)
+  const rows = inGroup('kept')
+  // A rune the rules don't have is not an item of its own: the row says what it was a rune on.
+  assert.deepEqual(rows.filter((i) => i.title === 'Gleaming').map((i) => [i.id, i.pb, must(i)]), [['kept:rune:Longsword:Gleaming', 'Rune on the Longsword, not brought over', false]])
+  assert.equal(rows.filter((i) => i.id.startsWith('kept:item:')).some((i) => i.title === 'Gleaming'), false)
+  // The longsword is on the character, with only the runes the rules have.
+  assert.deepEqual(state.gear.filter((g) => g.name === 'Longsword').map((g) => [g.runes.pot, g.runes.props]), [[1, ['Flaming', 'Frost']]])
 })
 
 test('a container the rules do not have is a container on the Gear tab, with what was in it', () => {

@@ -6,7 +6,7 @@ import { view } from '../store/session.js'
 import { money } from '../gear/gearData.js'
 import { RUNES, engineSlot } from './runeData.js'
 import { coinsCp } from '../gear/gear.js'
-import { kindOf, runeDef, baseName, energyOf, slotCount } from './runeRules.js'
+import { kindOf, runeDef, baseName, energyOf, slotCount, isBuiltInFund } from './runeRules.js'
 
 // pick: the slot picker ({ uid, slot, idx }). transfer: the transfer dialog ({ uid, slot, idx }).
 export const rs = reactive({ pick: null, transfer: null })
@@ -43,6 +43,12 @@ export function swapProps(it, a, b) {
 
 /** The engine's action for the rune in one place of an item (`idx`: of a property rune). */
 const transferOf = (from, slot, idx) => ({ uid: from.uid, slot: engineSlot(kindOf(from), slot), ...indexOf(idx) })
+
+/** What the Move dialog says a target holds: its rune (a swap), its own built-in rune (replaced), or nothing. */
+export function transferWhat(r, slot) {
+  if (slot === 'props') return r.used < r.slots ? `Goes into a free slot (${r.used} of ${r.slots} used)` : `No free slot (${r.used} of ${r.slots} used): it would be dormant, or swap it`
+  return r.back ? `Swaps with its ${r.back}` : r.builtin ? `Replaces its built-in ${r.builtin}` : 'Its slot is empty'
+}
 
 /** What moving it into a new runestone would cost: { cp, fee } in copper. */
 export const stonePlan = (from, slot, idx, { free = false } = {}) => view.value?.transferPlan({ ...transferOf(from, slot, idx), free })
@@ -92,4 +98,12 @@ export function fundFx(k, slot, v) {
 export function hasUpgrade(k, slot, v) {
   if (slot !== 'props') return !!RUNES[k]?.[slot]?.[(v || 0) + 1]
   return RUNES[k].props.some((x) => x.base === baseName(v))
+}
+
+/** What a filled fundamental-rune tile's menu offers. A rune the item comes with is built in (#902): it can be upgraded, never moved or removed. */
+export function fundActions(it, slot) {
+  const value = it.runes[slot] || 0
+  if (!value) return { upgrade: false, move: false, remove: false }
+  const builtin = isBuiltInFund(it, slot)
+  return { upgrade: hasUpgrade(kindOf(it), slot, value), move: !builtin, remove: !builtin }
 }
