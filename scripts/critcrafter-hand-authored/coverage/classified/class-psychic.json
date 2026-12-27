@@ -36,7 +36,9 @@
       "feat:mind-over-matter",
       "feat:parallel-breakthrough",
       "feat:psi-development",
-      "feat:signature-spell-expansion-psychic"
+      "feat:signature-spell-expansion-psychic",
+      "feat:expert-psychic-spellcasting",
+      "feat:master-psychic-spellcasting"
     ]
   },
   {
@@ -82,6 +84,14 @@
       "feat:psi-strikes",
       "feat:scour-the-library",
       "feat:wandering-thoughts"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The plan adds a psychic feat slot capped at half the level, for Advanced Thoughtform (table:feat-slots-psychic).",
+    "ids": [
+      "feat:advanced-thoughtform",
+      "table:feat-slots-psychic"
     ]
   }
 ]

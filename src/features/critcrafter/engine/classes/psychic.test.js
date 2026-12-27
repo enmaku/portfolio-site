@@ -200,11 +200,17 @@ test('Expert and Master Psychic Spellcasting need the Occultism rank', async () 
   assert.equal(option(s, 'class-12', 'Expert Psychic Spellcasting').checks.some((c) => c.ok === false && /Occultism/i.test(c.text)), true)
 })
 
-test('Basic Thoughtform gives a 1st- or 2nd-level psychic feat', async () => {
-  const s = await multiclass(6, { 'class-4': 'Basic Thoughtform' })
-  const options = s.view.choice('granted:class-4').options.map((o) => o.name)
-  assert.ok(options.includes('Mental Buffer'))
-  assert.ok(!options.includes('Parallel Breakthrough'))
+test('Basic and Advanced Thoughtform give psychic feats', async () => {
+  const s = await multiclass(8, { 'class-4': 'Basic Thoughtform', 'class-6': 'Advanced Thoughtform' })
+  const basic = s.view.choice('granted:class-4').options.map((o) => o.name)
+  assert.ok(basic.includes('Mental Buffer'))
+  assert.ok(!basic.includes('Parallel Breakthrough'))
   choose(s, { 'granted:class-4': 'feat:mental-buffer' })
   assert.ok(s.view.plan.some((p) => p.id === 'granted:class-4' && p.value?.id === 'feat:mental-buffer'))
+  assert.equal(s.view.plan.find((p) => p.id === 'granted:class-6:feat').label, 'Advanced Thoughtform feat')
+  const advanced = s.view.choice('granted:class-6:feat').options
+  const status = (name) => advanced.find((o) => o.name === name)?.status
+  assert.equal(status('Psi Burst'), 'ok') // 2nd level, at most half the 8th level
+  assert.equal(status('Parallel Breakthrough'), 'high') // 6th level
+  assert.equal(status('Toughness'), 'other')
 })

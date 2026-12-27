@@ -8,7 +8,6 @@ feat:advanced-field-training
 feat:advanced-hunters-trick
 feat:advanced-martial-magic
 feat:advanced-mysteries
-feat:advanced-thoughtform
 feat:advanced-trickery
 feat:advanced-wilding
 feat:advanced-witchcraft
@@ -60,7 +59,6 @@ feat:expert-druid-spellcasting
 feat:expert-eldritch-archer-spellcasting
 feat:expert-magus-spellcasting
 feat:expert-necromancer-spellcasting
-feat:expert-psychic-spellcasting
 feat:expert-scroll-cache
 feat:expert-witch-spellcasting
 feat:familiar-conduit
@@ -97,7 +95,6 @@ feat:master-druid-spellcasting
 feat:master-eldritch-archer-spellcasting
 feat:master-magus-spellcasting
 feat:master-necromancer-spellcasting
-feat:master-psychic-spellcasting
 feat:master-scroll-cache
 feat:master-witch-spellcasting
 feat:mature-beastmaster-companion

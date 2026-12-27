@@ -21,6 +21,7 @@ test('the psychic’s activities are listed with their rules text', async () => 
   const list = activities(s.view)
   assert.match(list.find((a) => a.name === 'Unleash Psyche')?.text || '', /psyche/i)
   assert.match(list.find((a) => a.name === 'Restore the Mind')?.text || '', /ally/i)
+  assert.match(rulesText(s.view, { category: 'spell', name: 'Telekinetic Hand' }).text, /multitude of telekinetic hands/i)
 })
 
 test('rules text is found by id or by name, with what alterations add to it', async () => {
