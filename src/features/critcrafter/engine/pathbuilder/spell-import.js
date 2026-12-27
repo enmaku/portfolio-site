@@ -28,9 +28,16 @@ export function readSpells(reading) {
   reading.spellGuess = []
   reading.spellKept = []
   reading.spellLeft = []
-  for (const entry of list(reading.build.spellCasters).filter((e) => e && typeof e === 'object')) readCaster(reading, entry, casters)
+  const paired = []
+  for (const entry of list(reading.build.spellCasters).filter((e) => e && typeof e === 'object')) {
+    const caster = readCaster(reading, entry, casters)
+    if (caster) paired.push([caster, entry])
+  }
   readFont(reading)
   readInnate(reading)
+  readFocus(reading)
+  // The slot counts are compared last: a choice the focus spells gave (a school, a mystery) changes what the rules give.
+  for (const [caster, entry] of paired) compareSlots(reading, caster, entry)
 }
 
 /** A spell by the name the export gives it, or null when the rules have none by that name. */
@@ -50,6 +57,33 @@ function readCaster(reading, entry, casters) {
   const caster = sourceOf(name, casters)
   if (!caster) return keepCaster(reading, entry, name)
   readLists(reading, caster, entry)
+  return caster
+}
+
+/**
+ * The slots Pathbuilder has against the rules': one row for a source whose slots differ. Its switch adds the slot modifiers
+ * that match Pathbuilder (a Bonus Spells setting the file can't tell from a change of the player's).
+ */
+function compareSlots(reading, caster, entry) {
+  // A choice the file gave as evidence may have changed what the rules give: read the source again.
+  const now = castersOf(reading.view.build, reading.c.level).find((c) => c.key === caster.key) || caster
+  const day = perDay(now, reading.c.level)
+  const sent = list(entry.perDay).map((n) => Number(n) || 0)
+  const ranks = new Set([...Object.keys(day.slots), ...Object.keys(day.curriculum), ...sent.map((n, i) => (i && n ? i : 0))].map(Number).filter(Boolean))
+  const slots = {}
+  const mods = []
+  for (const rank of [...ranks].sort((a, b) => a - b)) {
+    const rules = (day.slots[rank] || 0) + (day.curriculum[rank] || 0)
+    const pb = sent[rank] || 0
+    if (pb === rules) continue
+    slots[rank] = { rules, pb }
+    mods.push({ stat: `spell-slots:${caster.key}:${rank}`, amount: pb - rules })
+  }
+  // Pathbuilder's cantrips are the ones picked: a bloodline's or a mystery's gift is not among its slots.
+  const picked = day.cantrips - (now.onTop || []).filter((x) => !x.rank).length
+  const cantrips = picked === (sent[0] || 0) ? null : { rules: picked, pb: sent[0] || 0 }
+  if (!mods.length && !cantrips) return
+  reading.spellDiffers.push({ key: caster.key, title: `${caster.name} spell slots`, slots, mods, ...(cantrips && { cantrips }) })
 }
 
 /** The source an entry's name means: the class's own, or the dedication's. */
@@ -97,34 +131,48 @@ function readSpontaneous(reading, caster, rows) {
 /** A prepared caster: the book into the level steps, and what is prepared on the source's record. */
 function readPrepared(reading, caster, spells, prepared) {
   const fromList = !caster.table.book
-  // A caster without a spellbook (a cleric) has its prepared spells in `spells`; `prepared` is empty.
-  const ranked = []
-  const seen = new Set()
-  for (const row of fromList ? spells : [...spells, ...prepared]) {
+  // The book holds every book spell, and any prepared spell the export leaves out of it (real exports often do).
+  const known = new Map()
+  const kept = new Set()
+  const addKnown = (row) => {
     const entry = spellOf(reading, row.name)
-    if (!entry) { keepSpell(reading, caster, row); continue }
-    if (seen.has(entry.id)) continue
-    seen.add(entry.id)
-    ranked.push({ id: entry.id, name: entry.name, rank: spellRank(entry), base: spellRank(entry) })
+    if (!entry) {
+      if (!kept.has(nameKey(row.name))) { kept.add(nameKey(row.name)); keepSpell(reading, caster, row) }
+      return null
+    }
+    const spell = { id: entry.id, name: entry.name, rank: spellRank(entry), base: spellRank(entry) }
+    if (!known.has(entry.id)) known.set(entry.id, spell)
+    return entry
   }
-  if (!fromList) {
-    const spare = fillSteps(reading, caster, ranked)
-    for (const p of spare) addTo(reading, caster, p.rank ? 'spellbook' : 'cantrips', { id: p.id, name: p.name }, p.rank)
-    if (ranked.length) guess(reading, caster, 'Level learned')
-    // A spell prepared but not in the book is added to it: real exports are often written with an empty book.
-    if (prepared.some((row) => !spells.some((s) => nameKey(s.name) === nameKey(row.name)))) guess(reading, caster, 'Added to the spellbook')
+  if (fromList) {
+    for (const row of spells) {
+      const entry = addKnown(row)
+      if (!entry) continue
+      if (isCantrip(entry)) addTo(reading, caster, 'cantrips', spellRef(entry), 0)
+      else if (row.rank) addPrepared(reading, caster, entry, row.rank)
+    }
+    return
   }
+  for (const row of spells) addKnown(row)
+  let added = 0
+  for (const row of prepared) if (addKnown(row) && !spells.some((s) => nameKey(s.name) === nameKey(row.name))) added++
+  const pool = [...known.values()]
+  const spare = fillSteps(reading, caster, pool)
+  for (const p of spare) addTo(reading, caster, p.rank ? 'spellbook' : 'cantrips', { id: p.id, name: p.name }, p.rank)
+  if (pool.length) guess(reading, caster, 'Level learned')
+  // A spell prepared but not in the book is added to it: the spellbook it was prepared from is empty in many real exports.
+  if (added) guess(reading, caster, 'Prepared from a spellbook that was empty')
+  for (const row of prepared) {
+    const entry = addKnown(row)
+    if (entry && row.rank) addPrepared(reading, caster, entry, row.rank)
+  }
+}
+
+/** A prepared spell on the source's record, at the rank it is prepared at. Above the source's highest rank it is left open. */
+function addPrepared(reading, caster, entry, rank) {
   const highest = Math.max(0, ...(reading.view.casting.find((c) => c.key === caster.key)?.ranks || [0]))
-  const byRank = {}
-  for (const row of fromList ? spells : prepared) {
-    const entry = spellOf(reading, row.name)
-    if (!entry) continue
-    if (isCantrip(entry)) { addTo(reading, caster, 'cantrips', spellRef(entry), 0); continue }
-    const rank = row.rank || spellRank(entry)
-    if (rank > highest) { reading.spellLeft.push({ name: entry.name, why: `rank ${rank}, above the highest rank this source has` }); continue }
-    ;(byRank[rank] ||= []).push(spellRef(entry))
-  }
-  for (const [rank, refs] of Object.entries(byRank)) addTo(reading, caster, 'prepared', null, Number(rank), refs)
+  if (rank > highest) { reading.spellLeft.push({ name: entry.name, why: `rank ${rank}, above the highest rank this source has` }); return }
+  addTo(reading, caster, 'prepared', spellRef(entry), rank)
 }
 
 /**
@@ -185,9 +233,12 @@ function addTo(reading, caster, where, ref, rank = 0, all = null) {
 /** A spell the rules have no entry for: kept by name in its source, and listed as Unsupported. */
 function keepSpell(reading, caster, row) {
   const ref = { name: row.name, unsupported: { kind: 'spell', level: row.rank } }
-  if (caster.type === 'spontaneous') addTo(reading, caster, row.rank ? 'repertoire' : 'cantrips', ref, row.rank)
+  const rank = row.rank || 0
+  if (!rank) addTo(reading, caster, 'cantrips', ref, 0)
+  else if (caster.type === 'spontaneous') addTo(reading, caster, 'repertoire', ref, rank)
+  else if (!caster.table.book) addTo(reading, caster, 'prepared', ref, rank)
   else addTo(reading, caster, 'spellbook', ref)
-  reading.spellKept.push({ name: row.name, from: caster.name, kind: 'spell', level: row.rank })
+  reading.spellKept.push({ key: caster.key, name: row.name, from: caster.name, kind: 'spell', level: row.rank })
 }
 
 const knownRef = (reading, row) => {
@@ -203,9 +254,10 @@ function keepCaster(reading, entry, name) {
   list(entry.perDay).forEach((n, rank) => { if (rank && Number(n) > 0) slots[rank] = Number(n) })
   const used = new Set(reading.c.spellcasting.sources.map((s) => s.key))
   const n = Array.from({ length: 999 }, (_, i) => i + 1).find((i) => !used.has(`custom:${i}`))
-  const cantrips = rowsOf(entry.spells).filter((r) => !r.rank).map((r) => knownRef(reading, r))
+  const cantripRows = [...rowsOf(entry.spells), ...rowsOf(entry.prepared)].filter((r) => !r.rank)
+  const cantrips = cantripRows.filter((r, i) => cantripRows.findIndex((x) => nameKey(x.name) === nameKey(r.name)) === i).map((r) => knownRef(reading, r))
   const book = rowsOf(entry.spells).filter((r) => r.rank).map((r) => knownRef(reading, r))
-  const prepared = rowsOf(entry.prepared).map((r) => ({ ...knownRef(reading, r), rank: r.rank }))
+  const prepared = rowsOf(entry.prepared).filter((r) => r.rank).map((r) => ({ ...knownRef(reading, r), rank: r.rank }))
   const record = {
     key: `custom:${n}`, kind: 'custom', name, type, tradition: entry.magicTradition || 'arcane', ability: entry.ability || 'cha',
     ...(Object.keys(slots).length && { slots }),
@@ -214,30 +266,89 @@ function keepCaster(reading, entry, name) {
     unsupported: { type: entry.spellcastingType || 'prepared', tradition: entry.magicTradition || null, ability: entry.ability || null, rank: Number(entry.proficiency) || 0, cantrips: Number(list(entry.perDay)[0]) || 0 },
   }
   reading.c = { ...reading.c, spellcasting: { ...reading.c.spellcasting, sources: [...reading.c.spellcasting.sources, record].sort((a, b) => (a.key < b.key ? -1 : 1)) } }
-  reading.spellKept.push({ name, kind: 'caster' })
+  reading.spellKept.push({ key: record.key, name, kind: 'caster' })
 }
 
-/** The Cleric Font: the font the cleric has, from the spell it repeats. */
+/** The Cleric Font: the font the cleric has, from the spell it repeats. The deity still has to allow it. */
 function readFont(reading) {
   const entry = list(reading.build.spellCasters).find((e) => e && nameKey(e.name) === 'cleric font')
   if (!entry) return
-  const cleric = castersOf(reading.view.build, reading.c.level).find((c) => c.kind === 'class' && c.table.font)
-  if (!cleric?.home) return
-  const said = new Set(rowsOf(entry.spells).map((r) => nameKey(r.name)))
-  const features = reading.view.build.slots.filter((s) => s.kind === 'choice' && s.id.startsWith(`${cleric.home}#`) && !reading.c.slots[s.id])
-  for (const slot of features) {
+  const said = rowsOf(entry.spells).map((r) => nameKey(r.name))
+  const font = said.includes('heal') ? 'healing' : said.includes('harm') ? 'harmful' : null
+  if (!font) return
+  for (const slot of reading.view.build.slots.filter((s) => s.kind === 'choice' && !reading.c.slots[s.id])) {
     const options = slot.options().map((o) => ({ id: o.id ?? o.value, name: o.label }))
-    const found = matching(reading.book, options, [...said][0] || '')
-    if (found.length) reading.choose(slot.id, found[0].id)
+    // The font's own choice is the one that offers the two fonts.
+    if (!options.some((o) => ['healing', 'harmful'].includes(nameKey(o.name)))) continue
+    const [found] = matching(reading.book, options, font)
+    if (found) reading.choose(slot.id, found.id)
   }
 }
 
-/** The innate spells the file names: a check on the picks that grant them, and evidence for a choice left open. */
+/** A spell the file names that the rules give through a choice: the unfilled choice or pick that offers it. */
+function offerOf(reading, id, by) {
+  const slots = reading.view.build.slots.filter((s) => !reading.c.slots[s.id] && (s.kind === 'choice' || s.kind === 'pick') && s.options)
+  const offers = (slot) => {
+    for (const o of slot.options()) {
+      const entry = o.entry || reading.book.get(o.id ?? o.value)
+      if (entry?.id === id || o.id === id || o.value === id) {
+        // A choice keeps the option's own value (a spell's slug); a pick keeps the entry's id.
+        return { id: slot.kind === 'choice' ? (o.id ?? o.value) : entry?.id || o.id || o.value, slot }
+      }
+    }
+    return null
+  }
+  return slots.filter(by).map(offers).find(Boolean) || null
+}
+
+/**
+ * The innate spells the file names. Each belongs to the feat, heritage or feature that grants it, and the spell is that
+ * grant's choice; a spell nothing here grants is kept by name.
+ */
 function readInnate(reading) {
-  reading.innateNamed = list(reading.build.spellCasters).filter((e) => e && e.innate)
+  const rows = list(reading.build.spellCasters).filter((e) => e && e.innate)
+  if (!rows.length) return
+  const have = () => new Set(reading.view.sheet.innate.map((r) => r.name))
+  for (const entry of rows) {
+    const name = text(entry.name)
+    for (const row of rowsOf(entry.spells)) {
+      if (have().has(row.name)) continue
+      const spell = spellOf(reading, row.name)
+      if (!spell) { reading.spellKept.push({ key: null, name: row.name, from: name, kind: 'spell', level: row.rank }); continue }
+      // The grantor's name: the entry's own, or the slot label the export writes instead of the feat's name.
+      const names = [name, ...list(reading.build.feats).filter((f) => text(f[4]) === name).map((f) => text(f[0]))].filter(Boolean)
+      const offer = offerOf(reading, spell.id, (slot) => names.some((n) => nameKey(slot.from) === nameKey(n))) || offerOf(reading, spell.id, () => true)
+      if (offer) reading.choose(offer.slot.id, offer.id)
+      if (!have().has(spell.name)) reading.spellKept.push({ key: null, name: spell.name, from: name, kind: 'spell', level: row.rank })
+    }
+  }
+}
+
+/** The focus spells the file names: a check on the choices, and evidence for one left open (a school, a mystery, a domain). */
+function readFocus(reading) {
+  const named = []
+  for (const [tradition, byAbility] of Object.entries(reading.build.focus || {})) {
+    for (const [ability, block] of Object.entries(byAbility || {})) {
+      for (const name of [...list(block?.focusCantrips), ...list(block?.focusSpells)]) named.push({ name: text(name), tradition, ability })
+    }
+  }
+  if (!named.length) return
+  const tables = reading.book.list('table').filter((t) => t.focusLines)
+  const rows = tables.flatMap((t) => t.focusLines)
+  for (const row of named.filter((r) => r.name)) {
+    if (reading.view.sheet.focus.spells.some((s) => s.name === row.name)) continue
+    const spell = spellOf(reading, row.name)
+    if (!spell) { reading.spellKept.push({ key: null, name: row.name, from: 'Focus', kind: 'spell' }); continue }
+    const keys = rows.filter((r) => [r.initial, r.advanced, r.greater, r.spell, r.step].includes(spell.id)).map((r) => r.key).filter(Boolean)
+    const offer = keys.map((key) => offerOf(reading, key, () => true)).find(Boolean)
+    if (offer) reading.choose(offer.slot.id, offer.id)
+    if (!reading.view.sheet.focus.spells.some((s) => s.name === spell.name)) reading.spellKept.push({ key: null, name: spell.name, from: 'Focus', kind: 'spell' })
+  }
 }
 
 /** A guess: the level a spell of a source was learned at, or that a book was given spells. */
 function guess(reading, caster, cc) {
-  reading.spellGuess.push({ key: caster.key, title: `${caster.name} spells`, cc })
+  const had = reading.spellGuess.find((g) => g.key === caster.key)
+  if (had) { if (!had.why.includes(cc)) had.why.push(cc); return }
+  reading.spellGuess.push({ key: caster.key, title: `${caster.name} spells`, why: [cc] })
 }

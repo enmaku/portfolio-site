@@ -192,3 +192,41 @@ test('every kind of pet is in the report: what is not chosen, and what is kept b
   imported(fixture('animal-companions-incredible'))
   assert.ok(inGroup('choose').some((i) => i.id === 'companion/spec:0'))
 })
+
+test('spell slots that differ are listed with a switch that sets the slot modifiers', () => {
+  // anya: a level 2 summoner whose file has 1 rank 1 slot where the table gives 2.
+  imported(fixture('anya'))
+  const row = byId('spellslots:class:summoner')
+  assert.equal(row.group, 'differ')
+  assert.deepEqual(row.slots, { 1: { rules: 2, pb: 1 } })
+  assert.equal(engine.value.byKey['spell-slots:class:summoner:1'].value, 2)
+  matchPb(row, true)
+  assert.equal(engine.value.byKey['spell-slots:class:summoner:1'].value, 1)
+  assert.equal(state.overrides[0].stat, 'spell-slots:class:summoner:1')
+  assert.equal(state.overrides[0].label, 'Custom modifier, to match Pathbuilder')
+  assert.equal(byId('spellslots:class:summoner').on, true)
+  matchPb(byId('spellslots:class:summoner'), false)
+  assert.equal(engine.value.byKey['spell-slots:class:summoner:1'].value, 2)
+  assert.equal(state.overrides.length, 0)
+})
+
+test('an unsupported caster and spells outside the rules are listed as Unsupported', () => {
+  imported(fixture('taraan-skyseeker'))
+  const kept = inGroup('kept')
+  // The dual class's Witch, kept as it came.
+  assert.ok(kept.some((i) => i.id === 'kept:caster:custom:1' && i.title === 'Witch'))
+  // A spell the rules bundle has no entry for, in the Cleric's own list.
+  assert.ok(kept.some((i) => i.title === 'Dancing Lights' && i.pb === 'Cleric'))
+  assert.equal(must(kept.find((i) => i.title === 'Witch')), false)
+})
+
+test('the level a spell was learned at is one Guessed row a source', () => {
+  imported(fixture('lithrei-woeborn'))
+  const rows = inGroup('guess').filter((i) => i.id.startsWith('spellguess:'))
+  assert.equal(rows.length, 1) // one row a source that has spells
+  const oracle = rows.find((i) => i.id === 'spellguess:class:oracle')
+  assert.equal(oracle.title, 'Oracle spells')
+  assert.equal(must(oracle), false)
+  ok(oracle)
+  assert.equal(byId('spellguess:class:oracle').done, true)
+})

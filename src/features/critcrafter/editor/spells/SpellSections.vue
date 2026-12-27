@@ -15,9 +15,9 @@ import { vRoving } from '../a11y/roving.js'
   <div v-roving role="group" aria-label="Spells" class="column q-gutter-y-sm">
     <q-expansion-item v-for="c in sp.casters" :key="c.key" default-opened dark class="cc-card cc-caster" header-class="text-subtitle1 ep-hitcard">
       <template #header="{ expanded }"><q-item-section><CasterHead :c="c" :edit="edit" :expanded="expanded" /></q-item-section></template>
-      <div v-if="c.type === 'unsupported'" class="q-pa-sm"><q-banner dense rounded class="bg-grey-9">Unsupported caster, kept as imported. Spells show read-only; slots follow the import ({{ c.slots[1] }} at rank 1) and can take a custom modifier.</q-banner>
-        <div class="cc-label q-mt-sm">Spells (imported)</div><div>{{ c.readonly.join(', ') }}</div>
-        <div class="row items-center q-mt-sm"><span class="col">Rank 1</span><CritcrafterUsageBoxes data-play :style="edit ? 'visibility:hidden' : ''" :used="sp.used['unk:1'] || 0" :max="slotCount(c, 1)" label="slots" @cycle="castSlot(c, 1)" /></div></div>
+      <div v-if="c.type === 'unsupported'" class="q-pa-sm"><q-banner dense rounded class="bg-grey-9">Unsupported caster, kept as imported. Spells show read-only; slots follow the import and can take a custom modifier.</q-banner>
+        <div class="cc-label q-mt-sm">Spells (imported)</div><div>{{ c.spells.map((x) => x.n + (x.r ? ' (rank ' + x.r + ')' : '')).join(', ') || 'None' }}</div>
+        <div v-for="r in casterRanks(c)" :key="r" class="row items-center q-mt-sm"><span class="col">{{ rl(r) }}</span><CritcrafterUsageBoxes data-play :style="edit ? 'visibility:hidden' : ''" :used="usedAt(c, r)" :max="slotCount(c, r)" label="slots" @cycle="castSlot(c, r)" /></div></div>
       <div v-else-if="c.fromWands" class="q-pa-sm">
         <q-list dense><q-item v-for="x in c.spells" :key="x.key">
           <q-item-section><q-item-label>{{ x.n }}</q-item-label><q-item-label caption class="text-grey-5">from your {{ x.wand.name }}, {{ x.wand.where }}</q-item-label></q-item-section>

@@ -33,6 +33,79 @@ test('spells outside the boundary are kept by name in their source and listed as
   const kept = [...oracle.cantrips, ...Object.values(oracle.repertoire).flat()].filter((r) => r.unsupported).map((r) => r.name)
   assert.deepEqual(kept.sort(), ['Defended by Spirits', 'Glamorize', 'Read the Air', 'Spirit Ward', 'Wash Your Luck'])
   assert.deepEqual(s.importReport.spells.kept.filter((k) => k.kind === 'spell').map((k) => k.name).sort(), kept.sort())
-  assert.deepEqual(s.importReport.spells.kept.find((k) => k.name === 'Defended by Spirits'), { name: 'Defended by Spirits', from: 'Oracle', kind: 'spell', level: 1 })
+  assert.deepEqual(s.importReport.spells.kept.find((k) => k.name === 'Defended by Spirits'), { key: 'class:oracle', name: 'Defended by Spirits', from: 'Oracle', kind: 'spell', level: 1 })
 })
 
+
+test('a prepared caster without a spellbook keeps what is prepared, and the Cleric Font gives the font', () => {
+  // taraan-skyseeker: Cleric 2 with the Witch as a dual class. The file's `spells` are the prepared spells.
+  const s = read(load('pathbuilder-exports/taraan-skyseeker'))
+  const cleric = s.view.casting.find((c) => c.key === 'class:cleric')
+  assert.equal(cleric.type, 'prepared')
+  assert.equal(cleric.font, 'Heal font')
+  assert.equal(value(s, 'class:divine-font#divineFont'), 'heal')
+  assert.deepEqual(names(cleric.prepared[1]), ['Summon Construct', 'Admonishing Ray', 'Helpful Steps'])
+  assert.deepEqual(names(cleric.cantrips).sort(), ['Dancing Lights', 'Detect Magic', 'Divine Lance', 'Forbidding Ward', 'Stabilize', 'Torturous Trauma'].sort())
+  // The font's slots are the cleric's own: 3 at rank 1, and 4 more from the font.
+  assert.deepEqual(cleric.table.curriculum, { 1: 4 })
+})
+
+test('a caster the editor has no source for is kept as sent: a dual class\'s second class', () => {
+  const s = read(load('pathbuilder-exports/taraan-skyseeker'))
+  const witch = s.view.casting.find((c) => c.name === 'Witch')
+  assert.equal(witch.unsupported.type, 'prepared')
+  const record = s.view.character.spellcasting.sources.find((x) => x.name === 'Witch')
+  assert.equal(record.kind, 'custom')
+  assert.deepEqual(record.slots, { 1: 3 })
+  assert.equal(record.tradition, 'arcane')
+  assert.equal(record.ability, 'int')
+  assert.deepEqual(record.prepared[1].map((r) => r.name).sort(), ['Pocket Library', 'Shattering Gem', 'True Strike'])
+  assert.ok(record.spellbook.some((r) => r.name === 'Charm'))
+  assert.deepEqual(s.importReport.spells.kept.find((k) => k.kind === 'caster'), { key: record.key, name: 'Witch', kind: 'caster' })
+})
+
+test('an archetype caster with no dedication here is kept as sent, not guessed', () => {
+  // cy-an-copperbottom: an Inventor whose Wizard Dedication is an awarded feat the plan has no slot for.
+  const s = read(load('pathbuilder-exports/cy-an-copperbottom'))
+  const source = s.view.casting.find((c) => c.unsupported)
+  assert.equal(source.name, 'Archetype Wizard')
+  const record = s.view.character.spellcasting.sources.find((x) => x.key === source.key)
+  // Both are in the file's rank 0 prepared group: kept where it put them.
+  assert.deepEqual(record.cantrips.map((r) => r.name), ['Prestidigitation', 'Eat Fire'])
+  assert.equal(s.importReport.spells.kept[0].name, 'Archetype Wizard')
+})
+
+test('a prepared caster keeps its book in the level steps and its prepared spells at the rank prepared', () => {
+  // wizard-04: Wizard 20. Its school is chosen from the focus spell the file names (Earthworks).
+  const s = read(load('pathmuncher/exports/generated/wizard-04'))
+  const wizard = s.view.casting.find((c) => c.key === 'class:wizard')
+  assert.ok(wizard.curriculum.length, 'the school the file names gives its curriculum')
+  assert.ok(wizard.prepared[2].some((r) => r.name === 'Phantom Crowd'))
+  assert.ok(wizard.prepared[1].some((r) => r.name === 'Breathe Fire'))
+  // The steps hold what the level plan gives; the rest of the book is added beside them.
+  const steps = Object.entries(s.view.character.slots).filter(([id]) => id.startsWith('spells:class:wizard:'))
+  assert.ok(steps.length > 10)
+  assert.ok(steps.some(([, v]) => v.value.some((r) => r.name === 'Hydraulic Push')))
+  // The rest of the book is added to the source itself, out of the level steps.
+  const record = s.view.character.spellcasting.sources.find((x) => x.key === 'class:wizard')
+  assert.ok(record.spellbook.length > 0)
+  assert.deepEqual(s.importReport.spells.differs, [])
+  assert.deepEqual(s.importReport.spells.guessed, [{ key: 'class:wizard', title: 'Wizard spells', why: ['Level learned'] }])
+})
+
+test('an innate spell the file names fills the choice of the feat that grants it; one outside the rules is kept', () => {
+  // wizard-08: Otherworldly Magic grants Shield; Otherworldly Acumen's Floating Harness is outside the boundary.
+  const s = read(load('pathmuncher/exports/generated/wizard-08'))
+  assert.equal(value(s, 'ancestry-1').selections.cantrip, 'spell:shield')
+  assert.ok(s.view.sheet.innate.some((r) => r.name === 'Shield'))
+  assert.ok(s.importReport.spells.kept.some((k) => k.kind === 'spell' && k.name === 'Floating Harness' && k.from === 'Otherworldly Acumen'))
+})
+
+test('a focus spell the file names is evidence for the choice that grants it; one nothing grants is kept', () => {
+  const s = read(load('pathmuncher/exports/generated/wizard-04'))
+  assert.ok(s.view.sheet.focus.spells.some((x) => x.name === 'Earthworks'))
+  assert.equal(s.importReport.spells.kept.filter((k) => k.from === 'Focus').length, 0)
+  // taraan-skyseeker's focus spells are the unsupported Witch's: nothing here grants them.
+  const t = read(load('pathbuilder-exports/taraan-skyseeker'))
+  assert.deepEqual(t.importReport.spells.kept.filter((k) => k.from === 'Focus').map((k) => k.name).sort(), ['Discern Secrets', 'Elemental Betrayal', 'Phase Familiar'])
+})

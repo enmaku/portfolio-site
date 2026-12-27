@@ -158,13 +158,28 @@ function differRows(r, push, missing) {
     push({ id: k, group: 'differ', title: e.label, why, stat: k, label: e.label, wait: missing && !o, on: !!o, base: f(base), delta: o ? add : fact.value - base, pb: f(fact.value) })
   }
 }
+// A source's spell slots that differ: its switch adds the slot modifiers that give Pathbuilder's counts.
+function spellRows(r, push, missing) {
+  for (const d of r.spells?.differs || []) {
+    const ranks = Object.keys(d.slots).map(Number).sort((a, b) => a - b)
+    const on = d.mods.length > 0 && d.mods.every((m) => pbMod(m.stat)?.delta === m.amount)
+    const why = ranks.map((k) => `rank ${k}: the rules give ${d.slots[k].rules}, Pathbuilder has ${d.slots[k].pb}`).join('; ')
+    push({
+      id: `spellslots:${d.key}`, group: 'differ', title: d.title, stat: null, label: d.title, wait: missing && !on, on,
+      slots: d.slots, mods: d.mods, ...(d.cantrips && { cantrips: d.cantrips }),
+      why: why || (d.cantrips ? `Cantrips: the rules give ${d.cantrips.rules}, Pathbuilder has ${d.cantrips.pb}` : ''),
+    })
+  }
+}
 export const items = computed(() => {
   const r = rep.value; if (!r?.blank || !state.slots.length) return []
   const out = []
   const push = (o) => out.push({ ...o, done: !!o.fixed || (!must(o) && !!r.ok[o.id]) })
   enterRows(r, push)
   // While a choice is still missing, a difference may only be that gap: a custom modifier made now would be wrong once it is entered.
-  differRows(r, push, out.some((i) => must(i) && !i.done))
+  const locked = out.some((i) => must(i) && !i.done)
+  differRows(r, push, locked)
+  spellRows(r, push, locked)
   const entered = new Set(out.filter((i) => i.group === 'enter').map((i) => i.slot))
   // What the import left open, plus anything a choice made since has opened, until the import is finished.
   for (const k of new Set([...r.blank, ...(r.finished ? [] : blanks())])) {
@@ -184,6 +199,10 @@ export const items = computed(() => {
   }
   for (const s of state.slots.filter((x) => x.unsupported)) push({ id: `kept:${s.id}`, group: 'kept', title: s.unsupported, pb: `${s.label}, level ${s.level}`, cc: 'Kept', slot: s.id })
   for (const k of r.petKept || []) push({ id: `kept:${k.pet}:${k.name}`, group: 'kept', title: k.name, pb: petName(k.pet), cc: 'Kept', tab: 'Pets' })
+  for (const g of r.spells?.guessed || []) push({ id: `spellguess:${g.key}`, group: 'guess', title: g.title, pb: 'Not recorded', cc: g.why.join('; '), tab: 'Spells' })
+  ;(r.spells?.kept || []).forEach((k, i) => push({
+    id: `kept:${k.kind}:${k.key || i}`, group: 'kept', title: k.name, pb: k.kind === 'caster' ? 'Caster, kept as imported' : k.from || 'Focus', cc: 'Kept', tab: 'Spells',
+  }))
   return out
 })
 export const left = computed(() => items.value.filter((i) => !i.done).length)
@@ -199,6 +218,16 @@ const pbMod = (stat) => state.overrides.find((o) => o.stat === stat && o.label =
 export const sgn = sg
 export function matchPb(i, on) {
   if (on === i.on || (on && i.wait)) return
+  // A source's slots: one modifier for each rank that differs.
+  if (i.mods) {
+    for (const m of i.mods) {
+      const rank = m.stat.split(':').pop()
+      const had = pbMod(m.stat) ? rep.value.before[m.stat] || 0 : state.overrides.find((o) => o.stat === m.stat)?.delta ?? 0
+      rep.value.before[m.stat] = had
+      setModifier(m.stat, on ? had + m.amount : had, `${i.title} rank ${rank}`, PB_LINE)
+    }
+    return
+  }
   const had = pbMod(i.stat) ? rep.value.before[i.stat] || 0 : state.overrides.find((o) => o.stat === i.stat)?.delta ?? 0
   rep.value.before[i.stat] = had
   if (on) setModifier(i.stat, had + i.delta, i.title, PB_LINE)
