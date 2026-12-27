@@ -3,17 +3,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { choose, give, value, stat, status } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 
 const made = async (cls, key, level, choices = {}) => {
-  const s = await hero({ class: cls, key })
+  const s = await character({ class: cls, key })
   s.apply({ type: 'setLevel', level })
   return choose(s, choices)
 }
 const commander = (level = 1, choices = {}) => made('Commander', 'int', level, choices)
 // A fighter with Intelligence +2 for the dedication: Strength and Intelligence from the ancestry, both kept up.
 async function fighter(level, choices = {}) {
-  const s = await hero({ class: 'Fighter', key: 'str' })
+  const s = await character({ class: 'Fighter', key: 'str' })
   const free = ['str', 'int', 'con', 'wis']
   choose(s, { 'boosts-1': { ancestry: ['str', 'int'], background: ['con'], backgroundFree: ['str'], class: ['str'], free }, ...Object.fromEntries([5, 10, 15, 20].map((l) => [`boosts-${l}`, { free }])) })
   s.apply({ type: 'setLevel', level })

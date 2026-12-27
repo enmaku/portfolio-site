@@ -3,13 +3,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, give, stat, status } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 import { prerequisiteOf } from '../prerequisites/parse.js'
 import { itemRank } from '../numbers/itemRank.js'
 
 const WAY = 'granted:class:gunslingers-way'
 const gunslinger = async (way = 'Sniper', level = 1, choices = {}) => {
-  const s = await hero({ class: 'Gunslinger', key: 'dex', choices: { [WAY]: `Way of the ${way}` } })
+  const s = await character({ class: 'Gunslinger', key: 'dex', choices: { [WAY]: `Way of the ${way}` } })
   s.apply({ type: 'setLevel', level })
   choose(s, choices)
   return give(s, { crossbow: 'equipment:crossbow', arbalest: 'equipment:arbalest', heavy: 'equipment:heavy-crossbow', pistol: 'equipment:clan-pistol', rapier: 'equipment:rapier' })

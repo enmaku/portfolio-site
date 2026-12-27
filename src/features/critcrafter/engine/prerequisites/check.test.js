@@ -4,10 +4,10 @@ import assert from 'node:assert/strict'
 import { open, choose, status, HUMAN_FIGHTER } from '../testing.js'
 
 const option = (s, slot, name) => s.view.choice(slot).options.find((o) => o.name === name)
-const hero = async (more = {}) => choose(await open(), { ...HUMAN_FIGHTER, 'skills:class': ['medicine', 'stealth', 'society'], ...more })
+const character = async (more = {}) => choose(await open(), { ...HUMAN_FIGHTER, 'skills:class': ['medicine', 'stealth', 'society'], ...more })
 
 test('a skill rank is measured at the slot\'s level, and the published text stays', async () => {
-  const s = await hero()
+  const s = await character()
   const o = option(s, 'skill-2', 'Battle Medicine')
   assert.equal(o.status, 'ok')
   assert.deepEqual(o.checks, [{ ok: true, text: 'trained in Medicine', why: 'Trained in Medicine at level 2' }])
@@ -17,7 +17,7 @@ test('a skill rank is measured at the slot\'s level, and the published text stay
 })
 
 test('what comes at a later level is too late', async () => {
-  const s = await hero({ 'skill-increase-3': 'intimidation', 'skill-4': 'Battle Medicine' })
+  const s = await character({ 'skill-increase-3': 'intimidation', 'skill-4': 'Battle Medicine' })
   assert.equal(option(s, 'skill-2', 'Intimidating Glare').why, 'trained in Intimidation: Untrained in Intimidation at level 2; Skill increase (level 3) raises it too late')
   assert.equal(option(s, 'skill-4', 'Intimidating Glare').status, 'ok')
   assert.equal(option(s, 'class-2', 'Medic Dedication').why, 'Battle Medicine: Battle Medicine comes at Skill feat (level 4), after this level 2 choice')
@@ -33,7 +33,7 @@ test('a pick doesn\'t meet its own prerequisite', async () => {
 })
 
 test('an ineligible feat can be taken: flagged with its reason, until it is accepted or fits', async () => {
-  const s = await hero({ 'skill-2': 'Intimidating Glare' })
+  const s = await character({ 'skill-2': 'Intimidating Glare' })
   assert.deepEqual(s.view.slot('skill-2').problems, [{ code: 'prerequisite-unmet:1', ok: false, text: 'trained in Intimidation', why: 'Untrained in Intimidation at level 2' }])
   s.apply({ type: 'acknowledge', slot: 'skill-2' })
   assert.equal(status(s, 'skill-2'), 'acked')
@@ -42,7 +42,7 @@ test('an ineligible feat can be taken: flagged with its reason, until it is acce
 })
 
 test('what can\'t be read is never passed over', async () => {
-  const s = await hero({ 'general-3': 'Diehard', 'general-7': 'Numb to Death' })
+  const s = await character({ 'general-3': 'Diehard', 'general-7': 'Numb to Death' })
   const o = option(s, 'general-7', 'Numb to Death')
   assert.equal(o.status, 'unchecked')
   assert.equal(o.why, 'Prerequisite not checked')
@@ -59,7 +59,7 @@ test('class features, archetypes and Multifarious Muse meet what they are named 
 })
 
 test('attributes, senses and heritage', async () => {
-  const s = await hero()
+  const s = await character()
   assert.equal(option(s, 'class-2', 'Wizard Dedication').why, 'Intelligence +2: Int +0 at level 2')
   assert.equal(option(s, 'class-2', 'Barbarian Dedication').status, 'ok')
 })

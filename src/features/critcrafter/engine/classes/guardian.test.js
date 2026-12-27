@@ -3,13 +3,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, give, value, stat, status } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 import { prerequisiteOf } from '../prerequisites/parse.js'
 import { gearAt } from '../numbers/stats/index.js'
 
 const equip = (s, uid) => s.apply({ type: 'equip', uid, on: true })
 const guardian = async (level = 1, choices = {}) => {
-  const s = await hero({ class: 'Guardian', key: 'str' })
+  const s = await character({ class: 'Guardian', key: 'str' })
   s.apply({ type: 'setLevel', level })
   choose(s, choices)
   return give(s, { plate: 'equipment:full-plate', half: 'equipment:half-plate', mail: 'equipment:breastplate', boss: 'equipment:shield-boss', sword: 'equipment:greatsword' })

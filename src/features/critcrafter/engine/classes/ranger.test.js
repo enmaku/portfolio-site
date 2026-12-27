@@ -3,17 +3,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { choose, give, value, stat, status } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 
 const EDGE = 'granted:class:hunters-edge'
 async function ranger(level = 1, choices = {}, edge = 'Precision') {
-  const s = await hero({ class: 'Ranger', key: 'dex', choices: { [EDGE]: edge } })
+  const s = await character({ class: 'Ranger', key: 'dex', choices: { [EDGE]: edge } })
   s.apply({ type: 'setLevel', level })
   return choose(s, choices)
 }
 // A fighter with Dexterity +2 for the dedication.
 async function fighter(level, choices = {}) {
-  const s = await hero({ class: 'Fighter', key: 'str' })
+  const s = await character({ class: 'Fighter', key: 'str' })
   const free = ['str', 'dex', 'con', 'wis']
   choose(s, { 'boosts-1': { ancestry: ['str', 'dex'], background: ['con'], backgroundFree: ['str'], class: ['str'], free }, ...Object.fromEntries([5, 10, 15, 20].map((l) => [`boosts-${l}`, { free }])) })
   s.apply({ type: 'setLevel', level })
@@ -171,7 +171,7 @@ test('Ranger Resiliency: 3 HP for each ranger archetype feat; Master Spotter: ma
   choose(s, { 'class-12': 'Master Spotter (Ranger)' })
   assert.equal(stat(s, 'perception').rank, 3)
   assert.equal(value(s, 'hp'), before)
-  const wizard = await hero({ class: 'Wizard', key: 'int' })
+  const wizard = await character({ class: 'Wizard', key: 'int' })
   choose(wizard, { 'boosts-1': { ancestry: ['int', 'dex'], background: ['con'], backgroundFree: ['int'], class: ['int'], free: ['int', 'dex', 'con', 'wis'] } })
   wizard.apply({ type: 'setLevel', level: 4 })
   choose(wizard, { 'class-2': 'Ranger Dedication', 'class-2#attribute': 'Dexterity' })

@@ -4,26 +4,23 @@
  */
 import test, { after, before, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { launchBrowser, PROJECT, servers } from './harness.mjs'
+import { launchBrowser, PROJECT, servers, authAdmin, createAccount, queryAccounts, wipeEmulators } from './harness.mjs'
 
 const EDIT = '/projects/critcrafter/edit'
 const PW = 'correct horse battery'
 
-const admin = (path, init = {}) =>
-  fetch(`${AUTH}${path}`, { ...init, headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' } }).then((r) => r.json())
+const admin = (path, init = {}) => authAdmin(AUTH, path, init)
 const codes = async (email, type) => (await admin(`/emulator/v1/projects/${PROJECT}/oobCodes`)).oobCodes.filter((c) => c.email === email && c.requestType === type)
-const account = async (email) => (await admin(`/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:query`, { method: 'POST', body: '{}' })).userInfo?.find((u) => u.email === email)
-const makeAccount = (email, verified = true) =>
-  admin(`/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts`, { method: 'POST', body: JSON.stringify({ email, password: PW, emailVerified: verified }) })
+const account = async (email) => (await queryAccounts(AUTH)).find((u) => u.email === email)
+const makeAccount = (email, verified = true) => createAccount(AUTH, email, PW, verified)
 
 let APP, AUTH, FIRESTORE, browser, context, page, live
 before(async () => { ({ APP, AUTH, FIRESTORE } = await servers()); browser = await launchBrowser() })
 after(() => browser?.close())
 beforeEach(async () => {
-  await admin(`/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' })
+  await wipeEmulators(AUTH, FIRESTORE)
   // As in production: Firebase doesn't say whether an address has an account.
   await admin(`/emulator/v1/projects/${PROJECT}/config`, { method: 'PATCH', body: JSON.stringify({ emailPrivacyConfig: { enableImprovedEmailPrivacy: true } }) })
-  await fetch(`${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })
   context = await browser.newContext()
   live = []
   context.on('request', (r) => { if (/^https:\/\/(identitytoolkit|securetoken)\.googleapis\.com/.test(r.url())) live.push(r.url()) })

@@ -3,7 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, stat, status } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 import { prerequisiteOf } from '../prerequisites/parse.js'
 
 const GATE = 'granted:class:kinetic-gate'
@@ -12,13 +12,13 @@ const SECOND = 'class:second-gates-threshold'
 const junction = (threshold) => `granted:${threshold}:gate-junction`
 
 async function kineticist(elements = ['Fire'], level = 1, choices = {}) {
-  const s = await hero({ class: 'Kineticist', key: 'con', choices: { 'class:kinetic-gate#kineticGate': elements.length > 1 ? 'dual-gate' : 'single-gate' } })
+  const s = await character({ class: 'Kineticist', key: 'con', choices: { 'class:kinetic-gate#kineticGate': elements.length > 1 ? 'dual-gate' : 'single-gate' } })
   s.apply({ type: 'setLevel', level })
   choose(s, { [`${GATE}:elementOne`]: `${elements[0]} Gate`, ...(elements[1] ? { [`${GATE}:elementTwo`]: `${elements[1]} Gate` } : {}), ...choices })
   return s
 }
 async function fighter(level, choices = {}) {
-  const s = await hero({ class: 'Fighter', key: 'str', choices: { 'class#fighterSkill': 'Acrobatics' } })
+  const s = await character({ class: 'Fighter', key: 'str', choices: { 'class#fighterSkill': 'Acrobatics' } })
   s.apply({ type: 'setLevel', level })
   return choose(s, choices)
 }

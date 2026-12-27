@@ -3,12 +3,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, give, value, stat, status } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 import { prerequisiteOf } from '../prerequisites/parse.js'
 
 const METHOD = 'granted:class:methodology'
 const investigator = async (method = 'Forensic Medicine', level = 1, choices = {}) => {
-  const s = await hero({ class: 'Investigator', key: 'int', choices: { [METHOD]: `${method} Methodology` } })
+  const s = await character({ class: 'Investigator', key: 'int', choices: { [METHOD]: `${method} Methodology` } })
   s.apply({ type: 'setLevel', level })
   choose(s, choices)
   return give(s, { rapier: 'equipment:rapier', sword: 'equipment:greatsword', staff: 'equipment:staff', javelin: 'equipment:javelin', bow: 'equipment:shortbow' })

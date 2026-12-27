@@ -2,7 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, value, stat, status, HUMAN_FIGHTER } from './testing.js'
-import { hero } from './ladders/ladder.js'
+import { character } from './ladders/ladder.js'
 
 test('a level 1 human fighter has the published numbers', async () => {
   const s = choose(await open(), HUMAN_FIGHTER)
@@ -25,7 +25,7 @@ test('a level 1 human fighter has the published numbers', async () => {
 
 // The ladder works its numbers out from the ranks; these are added up by hand, so they check the ladder's own arithmetic too.
 test('a sword fighter has the published numbers at 1, 5, 10, 15 and 20', async () => {
-  const s = await hero({ class: 'Fighter', key: 'str' }) // Str 4, 4, 5, 5, 6; Con and Wis 2, 3, 4, 4, 5; Dex 1, 2, 3, 4, 4
+  const s = await character({ class: 'Fighter', key: 'str' }) // Str 4, 4, 5, 5, 6; Con and Wis 2, 3, 4, 4, 5; Dex 1, 2, 3, 4, 4
   const found = {}
   for (const level of [1, 5, 10, 15, 20]) {
     s.apply({ type: 'setLevel', level })
@@ -41,7 +41,7 @@ test('a sword fighter has the published numbers at 1, 5, 10, 15 and 20', async (
 })
 
 test('Fighter Weapon Mastery asks for a weapon group, and only its weapons get better', async () => {
-  const s = await hero({ class: 'Fighter', key: 'str' })
+  const s = await character({ class: 'Fighter', key: 'str' })
   s.apply({ type: 'setLevel', level: 5 })
   const slot = 'class:fighter-weapon-mastery#fighterWeaponMastery'
   assert.equal(s.view.slot(slot).level, 5)

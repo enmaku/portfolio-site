@@ -3,11 +3,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { choose, give, stat } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 
 const MUSE = 'granted:class:muses'
 const bard = async (level = 1, { muse = 'Maestro', choices = {} } = {}) => {
-  const s = await hero({ class: 'Bard', key: 'cha', choices: { [MUSE]: muse } })
+  const s = await character({ class: 'Bard', key: 'cha', choices: { [MUSE]: muse } })
   s.apply({ type: 'setLevel', level })
   choose(s, choices)
   return s
@@ -88,7 +88,7 @@ test('class feats: refocus, spiritsense, extra spells and signature spells', asy
 })
 
 const dedicated = async (level, muse = 'Enigma', choices = {}) => {
-  const s = await hero({ class: 'Fighter', key: 'cha' })
+  const s = await character({ class: 'Fighter', key: 'cha' })
   s.apply({ type: 'setLevel', level })
   choose(s, { 'class-2': 'feat:bard-dedication' })
   const slot = s.view.plan.find((x) => /muse/i.test(x.label))?.id

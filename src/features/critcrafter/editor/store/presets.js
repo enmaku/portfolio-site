@@ -25,12 +25,15 @@ export function openPreset(preset, name = null) {
  * Table state is the engine's, kept as `play`. The toy parts (runes, spells, conditions) aren't in the document either: until their
  * tickets move them into it, or into `play`, they are kept as `toy` beside it, so that a character reopens as it was left.
  */
-export function openSaved({ document, table }) {
+export function openSaved({ document, table, variantsFromImport }) {
   toyParts('new')
   const toy = table?.toy
-  if (toy) { toyRestore(toy.state); restoreSpells(toy.spells); state.variantsFromImport = toy.variantsFromImport }
+  if (toy) { toyRestore(toy.state); restoreSpells(toy.spells); state.variantsFromImport = variantsFromImport ?? toy.variantsFromImport }
   // The document's items are the engine's. A row kept here by uid only adds the toy parts, so without any, no row may be left over.
-  else Object.assign(state, { gear: [], money: { ...document.choices.inventory?.money } })
+  else {
+    Object.assign(state, { gear: [], money: { ...document.choices.inventory?.money } })
+    state.variantsFromImport = [...(variantsFromImport || [])]
+  }
   const { upgrade } = openCharacter(rules.bundle.value, { document, table: table?.play })
   state.upgrade = affects(upgrade) ? upgrade : null
   return !!upgrade
