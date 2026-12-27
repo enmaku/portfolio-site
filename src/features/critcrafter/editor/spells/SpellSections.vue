@@ -97,7 +97,7 @@ import { vRoving } from '../a11y/roving.js'
           <q-item-section>
             <q-item-label>{{ t.name }}</q-item-label>
             <q-item-label caption class="text-grey-5">Level {{ t.level }} · {{ t.hp }} HP · Speed {{ t.speed }} feet · {{ t.size }} · {{ t.traits }} · immune to {{ t.immunities }}</q-item-label>
-            <q-item-label caption class="text-grey-5">Strike {{ t.attack >= 0 ? '+' : '' }}{{ t.attack }} · {{ t.dice }}d6 {{ t.damage }} · lasts {{ t.duration }}</q-item-label>
+            <q-item-label caption class="text-grey-5">Strike {{ t.attack === null ? '—' : (t.attack >= 0 ? '+' : '') + t.attack }} · {{ t.dice }}d6 {{ t.damage }} · lasts {{ t.duration }}</q-item-label>
             <q-item-label caption>{{ t.limit }}<template v-for="a in t.also" :key="a"> {{ a }}</template></q-item-label>
             <q-item-label v-if="t.enhancement" caption class="text-grey-5">{{ t.enhancement.name }}: {{ t.enhancement.text }}</q-item-label>
             <q-item-label v-for="n in t.notes" :key="n" caption class="text-grey-5">{{ n }}</q-item-label>

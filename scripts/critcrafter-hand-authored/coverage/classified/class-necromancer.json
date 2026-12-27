@@ -57,8 +57,8 @@
   ]
  },
  {
-  "as": "modelled",
-  "reason": "Read at the table: its choice of void or vitality damage is a spellshape-like toggle, and the sheet's spell damage isn't computed.",
+  "as": "no-numeric-effect",
+  "reason": "Changes no number of the sheet: the void-or-vitality choice is a toggle, and the sheet doesn't compute spell damage.",
   "ids": [
    "classFeature:mastery-of-life-and-death"
   ]

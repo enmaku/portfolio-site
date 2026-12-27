@@ -2,7 +2,7 @@
 // the archetype and its thrall limits): spells a day and the dirge, focus spells, thralls and the class feats.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { open, choose, status, value } from '../testing.js'
+import { choose, status, value } from '../testing.js'
 import { hero } from '../ladders/ladder.js'
 import { prerequisiteOf } from '../prerequisites/parse.js'
 
@@ -41,6 +41,16 @@ test('the dirge: eight cantrips, harm and four spells at 1st, then two spells a 
   assert.deepEqual(caster(s).also, ['spell:harm'])
   const options = s.view.choice('spells:class:necromancer:1').options
   assert.ok(options.some((o) => o.name === 'Harm' && o.status === 'ok'))
+})
+
+test('Undead Lore is trained at 1st, expert at 3rd, master at 7th and legendary at 15th, on Intelligence', async () => {
+  const s = await necromancer(1)
+  const lore = () => s.view.sheet.stats['skill:lore:Undead']
+  assert.deepEqual([lore().rank, lore().attribute, lore().from], [1, 'int', 'Undead Lore'])
+  for (const [level, rank] of [[3, 2], [7, 3], [15, 4], [20, 4]]) {
+    s.apply({ type: 'setLevel', level })
+    assert.equal(lore().rank, rank, `level ${level}`)
+  }
 })
 
 test('the two 1st-level choices: four grim fascinations, two fatal methods', async () => {
