@@ -334,6 +334,18 @@ export function openChar(id) {
 }
 // Library is a tab too.
 export function goHome() { afterSave(() => nav.home()) }
+/**
+ * The address decides what is open: the character's tab, or the Library. False for an address the editor can't stay on: an id
+ * this browser doesn't have, which is said as it lands on the Library (#998), or a viewer link with nothing readable in it yet.
+ */
+export function opensAddress(id) {
+  const c = entryOf(id)
+  lib.openId = c ? id : null
+  if (c && !lib.openTabs.includes(id)) lib.openTabs.push(id)
+  if (!id || c) return true
+  if (id !== 'shared') nav.notify("Couldn't open this character. It isn't in this browser.", 'info')
+  return false
+}
 /** A tab for a character that has never been saved. */
 export function openDraft(o) {
   afterSave(() => {

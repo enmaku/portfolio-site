@@ -11,7 +11,7 @@ import { applyHp, setCond } from '../conditions/condActions.js'
 import { sp } from '../spells/spells.js'
 import { characterStore, STORES, StorageError } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
-import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, shelve, hold, unshelve, isDraft } from './library.js'
+import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, shelve, hold, unshelve, isDraft, opensAddress } from './library.js'
 
 let store, said
 before(async () => {
@@ -237,6 +237,24 @@ test('each tab keeps its own undo and unsaved changes while another is on screen
   assert.deepEqual(amounts(), [3])
   undo()
   assert.deepEqual(amounts(), [1])
+})
+
+test('an address for a character this browser does not have lands on the Library and says so (F-shell-04)', async () => {
+  // What session/useOpenCharacter.js does with the route, without a router.
+  const id = await fighter()
+  said.length = 0
+  assert.deepEqual([opensAddress(id), lib.openId, lib.openTabs], [true, id, [id]])
+  assert.deepEqual(said, [])
+  nav.home()
+  assert.deepEqual([opensAddress(''), lib.openId], [true, null], 'the Library is an address of its own')
+  assert.deepEqual(said, [])
+  // A bookmark of a character deleted long ago, or another computer's character address.
+  assert.deepEqual([opensAddress('0c3f9a71-3b84-4c0e-b1f5-0e8a7c3d2b44'), lib.openId], [false, null])
+  assert.deepEqual(said, ["Couldn't open this character. It isn't in this browser."])
+  // A viewer link still being read is not a character this browser should have: nothing is said of it.
+  nav.home()
+  assert.deepEqual([opensAddress('shared'), lib.openId], [false, null])
+  assert.equal(said.length, 1)
 })
 
 test('a tab whose stored copy moved on is read again, unless it has unsaved changes', async () => {
