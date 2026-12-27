@@ -123,6 +123,24 @@ test('a blessed armament rune the feats no longer offer stays flagged, and openi
   assert.equal(s.view.slot(RUNE).status, 'ok')
 })
 
+test('a blessed armament rune no longer offered is named as the rune list names it', async () => {
+  const s = give(await champion({ level: 20, blessing: 'Blessed Armament' }), { sword: 'equipment:longsword' })
+  choose(s, { [ARMAMENT]: 'sword' })
+  choose(s, { 'class-10': 'Radiant Armament' })
+  choose(s, { [RUNE]: 'equipment:astral' })
+  choose(s, { 'class-10': 'Shield Warden' })
+  const stale = s.view.slot(RUNE)
+  assert.deepEqual([stale.text, stale.problems[0]?.text], ['Astral', 'Astral'])
+  // A rune of a tier reads as the list reads it: the greater astral needs Armament Paragon too.
+  const t = give(await champion({ level: 20, blessing: 'Blessed Armament' }), { sword: 'equipment:longsword' })
+  choose(t, { [ARMAMENT]: 'sword' })
+  choose(t, { 'class-10': 'Radiant Armament' })
+  choose(t, { 'class-20': 'Armament Paragon' })
+  choose(t, { [RUNE]: 'equipment:astral-greater' })
+  choose(t, { 'class-20': 'Shield Paragon' })
+  assert.deepEqual([t.view.slot(RUNE).text, t.view.slot(RUNE).problems[0]?.text], ['Greater astral', 'Greater astral'])
+})
+
 test('the blessed shield has the reinforcing rune of the level, or +1 Hardness when it has one', async () => {
   const s = give(await champion({ level: 3, blessing: 'Blessed Shield' }), { shield: 'equipment:steel-shield', sturdy: 'equipment:sturdy-shield-lesser' })
   const hardness = (level, uid = 'shield') => { s.apply({ type: 'setLevel', level }); return s.view.shield(uid).hardness }

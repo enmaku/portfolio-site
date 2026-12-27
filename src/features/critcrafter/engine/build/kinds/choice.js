@@ -4,10 +4,17 @@ import { test } from '../../rules/predicate.js'
 import { rolled, answerId } from '../../rules/elements/choiceSet.js'
 import { isLore, skillName, RANKS } from '../../text/labels.js'
 import { answerOf } from '../../character.js'
+import { runeHost, runeName } from '../../gear/runes.js'
 import { loreNamed } from '../lores.js'
 
 const idOf = (o) => o.id ?? answerId(o)
 const find = (slot, id) => slot.options().find((o) => String(idOf(o)) === String(id))
+/** What an answer the rules no longer offer is called: the entry's name, or a rune's by the words the rune list uses ("Greater astral"). */
+const nameOf = (build, value) => {
+  const entry = typeof value === 'string' ? build.book.get(value) : null
+  if (!entry) return String(value)
+  return runeHost(entry) ? runeName(entry) : entry.name
+}
 
 export default {
   store(value, { build, slot }) {
@@ -22,13 +29,13 @@ export default {
     if (!slot.custom) throw new Error(`${slot.id}: "${value}" is not one of its options`)
     return value
   },
-  text: ({ slot, value }) => (value === undefined || value === null ? '' : typeof value === 'string' && isLore(value) ? skillName(value) : find(slot, value)?.label || String(value)),
+  text: ({ build, slot, value }) => (value === undefined || value === null ? '' : typeof value === 'string' && isLore(value) ? skillName(value) : find(slot, value)?.label || nameOf(build, value)),
   filled: ({ value }) => value !== undefined && value !== null,
   problems({ build, slot, value }) {
     // The rules may have swapped the answer for its twin that fits (see `fitting` in choiceSet.js).
     const used = slot.inst.selected[slot.flag]
     const o = find(slot, used === undefined || typeof used === 'object' ? value : used)
-    if (!o) return slot.custom ? [] : [{ code: 'not-an-option', ok: false, text: String(value), why: 'no longer one of the options' }]
+    if (!o) return slot.custom ? [] : [{ code: 'not-an-option', ok: false, text: nameOf(build, value), why: 'no longer one of the options' }]
     const twice = slot.distinct && build.inPlay(slot.level).some((e) => e !== slot.inst && e.entry === slot.inst.entry && e.level <= slot.inst.level && e.selected[slot.flag] === used)
     if (twice) return [{ code: 'taken-twice', ok: false, text: o.label, why: `each ${slot.from} takes a different one` }]
     if (o.why) return [{ code: 'not-open', ok: false, text: o.label, why: o.why }]
