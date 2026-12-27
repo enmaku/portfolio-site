@@ -1,7 +1,7 @@
 // #662: what the Spells tab shows. Every source the rules or the player give is the engine's: a row here is made from
 // `view.casting` and `view.itemSources` after every change (syncCasters), and what is done to it goes back as engine actions.
-// Focus and innate spells are the engine's too (`view.sheet`). Only an imported unsupported caster is still illustrative data in
-// memory, until import keeps one.
+// Focus and innate spells are the engine's too (`view.sheet`), and so is a caster the rules don't have that an import kept
+// (#800): it shows read-only with its spells.
 import { reactive } from 'vue'
 import { rules } from '../rules/rules.js'
 import { spellRank, traditionsOf, isFocus } from '../../engine/casting/spells.js'
@@ -27,16 +27,21 @@ export const spellInfo = (n) => spells().byName.get(n)
 const idOf = (n) => spellInfo(n)?.id
 export const rl = (r) => (r === 0 ? 'Cantrips' : `Rank ${r}`)
 
-const unsupported = () => ({
-  key: 'unk', name: 'Elementalist (Pathbuilder import)', type: 'unsupported', tradition: 'primal', abil: 'Wis', rank: 1,
-  table: { label: 'No table in the rules bundle', cite: 'Imported as sent; the editor has no table for this caster', hand: false },
-  slots: { 1: 2 }, adj: {}, readonly: ['Produce Flame', 'Burning Hands'],
-})
+/** A caster the rules don't have, kept as the import sent it (#800): its spells by rank, read-only. */
+function unsupportedRow(c) {
+  const refs = [...(c.cantrips || []), ...Object.values(c.repertoire || {}).flat(), ...(c.spellbook || []), ...Object.values(c.prepared || {}).flat()]
+  const seen = new Set()
+  const spells = refs.filter((r) => !seen.has(r.name) && seen.add(r.name)).map((r) => ({ n: r.name, r: r.rank || 0 })).sort((a, b) => a.r - b.r || a.n.localeCompare(b.n))
+  return {
+    engine: true, key: c.key, kind: c.kind, name: c.name, type: 'unsupported', tradition: c.tradition || '', abil: short(c.ability),
+    table: { label: 'Unsupported caster', cite: 'Kept as imported; the editor has no rules for this caster' },
+    slots: { ...c.table.slots, ...c.table.curriculum }, adj: { ...c.modifiers }, used: { ...c.used }, spells,
+  }
+}
 
-const samples = () => ({ casters: [unsupported()] })
 const none = () => ({ focus: { pool: 0, used: 0, sources: [] }, innate: [], thralls: [] })
 export const sp = reactive({
-  ...samples(),
+  casters: [],
   ...none(),
   // table state of the casters that aren't the engine's
   used: {}, // 'unk:1': 2 (slots spent)
@@ -130,7 +135,7 @@ function chargedRow(s, gear) {
 /** The rows of the engine's sources, before the others. `view`: the engine's view of the open character. */
 export function syncCasters(view) {
   const names = (list) => list.map((r) => r.name)
-  const rows = view.casting.map((c) => ({
+  const rows = view.casting.map((c) => c.unsupported ? unsupportedRow(c) : {
     engine: true, key: c.key, kind: c.kind, name: c.name, type: c.type, tradition: c.tradition || '', abil: short(c.ability),
     ...(c.custom && { custom: true, sourceKind: c.type }),
     table: { label: c.table.name, cite: c.table.cite, hand: true },
@@ -145,15 +150,15 @@ export function syncCasters(view) {
       ...(c.taught && { fixed: c.taught.map((id) => c.spellbook.find((r) => r.id === id)?.name) }),
       ...(c.fromList && { fromList: true, fixed: [...c.granted.map((s) => s.id), ...(c.font ? c.curriculum : [])].map((id) => c.spellbook.find((r) => r.id === id)?.name) }),
     }),
-  }))
+  })
   const items = view.itemSources.map((s) => chargedRow(s, view.gear))
   sp.casters.splice(0, sp.casters.length, ...rows, ...items, ...sp.casters.filter((c) => !c.engine))
   syncGranted(view)
 }
 
 /** Toy: a sample character's spellcasting; a blank character has none. */
-export function openSpells(preset) {
-  Object.assign(sp, preset === 'new' ? { casters: [] } : samples(), none(), { used: {} })
+export function openSpells() {
+  Object.assign(sp, { casters: [] }, none(), { used: {} })
 }
 
 const KEPT = ['casters', 'used']

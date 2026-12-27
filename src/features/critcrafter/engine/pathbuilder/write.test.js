@@ -43,14 +43,9 @@ test('a real Dwarf Fighter is written as Pathbuilder wrote it', async () => {
 
 test('gear rows match a real export: its weapons, clothing and backpack, with "Invested" only where something is invested', async () => {
   const original = real('anya').build
-  const s = await open({ pathbuilder: { build: original } })
-  // The export's numbers are those of level 1.
+  // Read from the export (#799), the gear is written back as Pathbuilder wrote it. Its numbers are those of level 1.
+  const s = await open({ pathbuilder: { build: structuredClone(original) } })
   apply(s, { type: 'setLevel', level: 1 })
-  give(s, { dagger: 'equipment:dagger', blowgun: 'equipment:blowgun', bola: 'equipment:bola', hatchet: 'equipment:hatchet', sling: 'equipment:sling', clothes: 'equipment:explorers-clothing', pack: 'equipment:backpack' })
-  const inPack = { bedroll: ['bedroll', 1], chalk: ['chalk', 10], flint: ['flint-and-steel', 1], rope: ['rope', 1], rations: ['rations', 2], torch: ['torch', 5], water: ['waterskin', 1], soap: ['soap', 1] }
-  for (const [uid, [id, qty]] of Object.entries(inPack)) apply(s, { type: 'addItem', uid, item: `equipment:${id}`, qty, in: 'pack' })
-  give(s, { crowbar: 'equipment:crowbar' })
-  apply(s, { type: 'equip', uid: 'clothes', on: true }, { type: 'setMoney', money: { pp: 0, gp: 15, sp: 0, cp: 0 } })
   const b = built(s)
 
   assert.deepEqual(b.weapons, original.weapons)

@@ -101,3 +101,27 @@ test('Adapted Cantrip’s pick joins the class’s spells, not the innate ones',
   assert.ok(!session.view.casting[0].issues.some((t) => t.includes('Guidance')))
   assert.equal(session.view.sheet.stats['spell-dc:innate:divine'], undefined)
 })
+
+// Player Core 2, Archaeologist: Magical Scholastics and Greater Magical Scholastics (#765).
+test('the Archaeologist’s scholastics are occult innate spells, as each feat prints them', async () => {
+  assert.deepEqual(await spells(['feat:archaeologist-dedication', 'feat:magical-scholastics'], { level: 4, setup: (c) => ({ ...c, level: 4 }) }), [
+    { spell: 'detect-magic', rank: 2, tradition: 'occult', uses: null, per: null },
+    { spell: 'guidance', rank: 2, tradition: 'occult', uses: null, per: null },
+    { spell: 'read-aura', rank: 2, tradition: 'occult', uses: null, per: null },
+  ])
+})
+
+test('Greater Magical Scholastics’ veil is heightened to half the level rounded up', async () => {
+  const ids = ['feat:archaeologist-dedication', 'feat:greater-magical-scholastics']
+  const listed = (level) => spells(ids, { level, setup: (c) => ({ ...c, level }) }).then((list) => list.map(({ spell, rank, uses, per }) => ({ spell, rank, uses, per })))
+  assert.deepEqual(await listed(10), [
+    { spell: 'augury', rank: 2, uses: 1, per: 'day' },
+    { spell: 'locate', rank: 3, uses: 1, per: 'day' },
+    { spell: 'veil-of-privacy', rank: 5, uses: 1, per: 'day' },
+  ])
+  assert.deepEqual(await listed(20), [
+    { spell: 'augury', rank: 2, uses: 1, per: 'day' },
+    { spell: 'locate', rank: 3, uses: 1, per: 'day' },
+    { spell: 'veil-of-privacy', rank: 10, uses: 1, per: 'day' },
+  ])
+})

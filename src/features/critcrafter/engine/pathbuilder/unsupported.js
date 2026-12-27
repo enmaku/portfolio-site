@@ -35,7 +35,7 @@ function keep(reading, build, at, { name, level, kind, category, option }) {
   let id = at
   for (let n = 1; !id; n++) if (!reading.c.slots[`unsupported:${n}`]) id = `unsupported:${n}`
   const slot = build.bySlot.get(id)
-  const pinned = kind === 'ancestry' || (kind === 'class' && !category) ? pinnedOf(reading.build, kind, Boolean(reading.c.variants.pwl)) : []
+  const pinned = kind === 'ancestry' || (kind === 'class' && !category) ? pinnedOf(reading.build, kind, Boolean(reading.c.variants.proficiencyWithoutLevel)) : []
   const value = { name, unsupported: { kind, ...(category ? { category } : {}), level, ...(option ? { option } : {}), ...(pinned.length ? { pinned } : {}) } }
   reading.c = withSlot(reading.c, id, { level: slot?.level ?? level, kind: slot?.kind ?? (kind === 'feat' ? 'feat' : 'pick'), ...(slot?.category ? { category: slot.category } : {}), value })
 }

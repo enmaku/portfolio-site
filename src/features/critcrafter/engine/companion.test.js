@@ -142,3 +142,17 @@ test('a feat planned above the level gives only the choices', async () => {
   assert.deepEqual(s.view.pets.map((p) => [p.planned, p.stats]), [[true, null]])
   assert.equal(pet(s).choices.find((c) => c.key === 'animal').status, 'planned')
 })
+
+// Player Core 2, Cavalier: the dedication's mount, and what Impressive Mount and Incredible Mount do to it (#765).
+test('the Cavalier Dedication gives the mount, and its feats advance it', async () => {
+  const s = await open()
+  s.apply({ type: 'setLevel', level: 8 })
+  choose(s, { class: 'Fighter', 'class-2': 'feat:cavalier-dedication', 'class-4': 'feat:impressive-mount', 'class-8': 'feat:incredible-mount' })
+  assert.deepEqual(s.view.pets.map((p) => p.kind), ['animalCompanion'])
+  assert.deepEqual(pet(s).choices.map((c) => [c.key, c.level, c.status]), [
+    ['name', 2, 'ok'], ['animal', 2, 'todo'], ['mature', 4, 'ok'], ['incredible', 8, 'todo'], ['barding', 2, 'ok'],
+  ])
+  set(s, 'animal', 'animal:horse')
+  set(s, 'incredible', 'incredible:savage')
+  assert.equal(pet(s).sub, 'Savage Horse')
+})

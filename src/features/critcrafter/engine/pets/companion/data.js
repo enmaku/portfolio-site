@@ -9,6 +9,7 @@ export const GRANTS = {
   'feat:faithful-steed': {},
   'feat:commanders-companion': {},
   'feat:beastmaster-dedication': {},
+  'feat:cavalier-dedication': {},
   'feat:additional-companion': { extra: true },
 }
 /** Feats that make it a mature companion. */

@@ -13,6 +13,9 @@ import { keepUnsupported } from './unsupported.js'
 import { readLanguages } from './languages.js'
 import { skillPlan } from './skills.js'
 import { readPets } from './pets.js'
+import { readSpells } from './spell-import.js'
+import { readGear } from './gear.js'
+import { readVariants } from './variants.js'
 import { isSkillChoice } from './choices.js'
 
 export const FEAT_SLOTS = { 'Class Feat': 'class', 'Skill Feat': 'skill', 'General Feat': 'general', 'Ancestry Feat': 'ancestry' }
@@ -37,7 +40,7 @@ class Reading {
     this.build = build
     this.book = book
     const labels = (build.feats || []).map((f) => String(f[4] || ''))
-    const variants = {}
+    const variants = readVariants(build)
     if (labels.some((l) => /^Free Archetype \d+$/.test(l))) variants.freeArchetype = true
     if (labels.some((l) => /^Ancestry Paragon \d+$/.test(l))) variants.ancestryParagon = true
     this.c = { ...blankCharacter(), name: build.name || '', variants }
@@ -223,6 +226,9 @@ class Reading {
     if (dualClass) this.outside.push({ name: dualClass, level: 1, kind: 'class', category: 'Second class' })
   }
 
+  /** The export's spells, into the sources the picks give (spell-import.js). */
+  spells() { readSpells(this) }
+
   skills() {
     const plan = skillPlan(this)
     this.short = plan.short
@@ -248,15 +254,23 @@ class Reading {
   }
 
   report() {
+    this.left.push(...this.spellLeft)
     const unplaced = keepUnsupported(this)
     const petKept = readPets(this)
+    const gearKept = readGear(this)
     const slots = Object.fromEntries(Object.entries(this.c.slots).map(([id, s]) => [id, { ...s, imported: this.marks[id] ? { confidence: this.marks[id] } : true }]))
     this.c = { ...this.c, slots }
     const empty = this.view.plan.filter((s) => s.level <= this.c.level && s.status === 'todo' && ['boosts', 'skills', 'skill', 'feat', 'pick', 'choice'].includes(s.kind)).map((s) => s.id)
     const short = Object.entries(this.short).map(([skill, ranks]) => ({ skill, ranks }))
     // Ranks no legal plan reaches are the export's fault only when nothing was simply left unchosen in it.
     const status = this.left.length || (short.length && !this.spare) ? 'illegal' : empty.some((id) => /^(boosts|skills|skill-increase)|:increase|:trained/.test(id)) ? 'unfinished' : 'legal'
-    return { status, guessed: Object.keys(this.marks), left: this.left, unsupported: this.outside.map(({ name, level }) => ({ name, level })), unplaced, empty, short, differs: this.differs, petKept }
+    // A variant the export only gives away is a guess of the import's: the report lists it.
+    const guessedVariants = this.c.variants.proficiencyWithoutLevel ? ['proficiencyWithoutLevel'] : []
+    return {
+      status, guessed: Object.keys(this.marks), left: this.left, unsupported: this.outside.map(({ name, level }) => ({ name, level })), unplaced, empty, short,
+      differs: this.differs, petKept, gearKept: gearKept.map((name) => ({ name })), guessedVariants,
+      spells: { differs: this.spellDiffers, guessed: this.spellGuess, kept: this.spellKept },
+    }
   }
 }
 
@@ -291,6 +305,9 @@ export function readPathbuilder(json, book) {
   readLanguages(reading)
   reading.skills()
   reading.c = prune(reading.c, book)
+  reading.judge()
+  // Spells need every pick in place: a source is found through the class, dedication or choice that gives it.
+  reading.spells()
   reading.judge()
   const report = reading.report()
   return { character: reading.c, report }

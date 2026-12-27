@@ -12,7 +12,6 @@ const { deriveStats } = createRequire(import.meta.url)('../../../../../functions
 const real = (name) => { const file = JSON.parse(readFileSync(new URL(`../../../../../docs/critcrafter/fixtures/pathbuilder-exports/${name}.json`, import.meta.url))); return file.build || file }
 
 const apply = (session, ...actions) => { for (const a of actions) session.apply(a); return session }
-const id = (session, name) => session.view.book.list('spell').find((x) => x.name === name).id
 const names = (losses, kind) => losses.filter((l) => l.kind === kind).map((l) => `${l.name}: ${l.note}`)
 const exported = (s) => { const { file, losses } = s.pathbuilder(); return { b: file.build, losses } }
 const list = (entry, rank, key = 'spells') => entry[key].find((g) => g.spellLevel === rank)?.list
@@ -21,12 +20,10 @@ const sorted = (entry) => ({ ...entry, spells: entry.spells.map((g) => ({ ...g, 
 
 test('a Summoner’s repertoire and focus spells are written as Pathbuilder wrote anya’s', async () => {
   const original = real('anya')
+  // #800: her spells come in by the import, the ones from books the rules bundle doesn't carry among them.
   const s = await open({ pathbuilder: { build: original } })
-  // Her spells from books the rules bundle doesn't carry are left out of the comparison.
-  const known = new Set(s.view.book.list('spell').map((x) => x.name))
   const [anyas] = original.spellCasters
-  const theirs = { ...anyas, spells: anyas.spells.map((g) => ({ ...g, list: g.list.filter((n) => known.has(n)) })) }
-  for (const { spellLevel, list: spells } of theirs.spells) for (const name of spells) apply(s, { type: 'learnSpell', source: 'class:summoner', spell: id(s, name), ...(spellLevel && { rank: spellLevel }) })
+  const theirs = anyas
   const { b } = exported(s)
   assert.equal(b.spellCasters.length, 1)
   // Impossible Magic gives a 2nd-level summoner two slots; the export of the time has one.

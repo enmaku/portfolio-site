@@ -70,6 +70,9 @@ export function gearRows(view, rows) {
       on: equipment && (g.held > 0 || g.worn), worn: !equipment && g.worn, invested: g.invested, raised: g.raised, shieldDamage: g.shieldDamage, grip: g.grip, versatile: g.canRegrip, buckler: g.buckler,
       material: g.material, stackable: g.stackable, investable: g.investable, wearable: g.wearable,
     })
+    // A container the rules don't have (#799): its capacity is unknown, so the screens show no maximum.
+    if (g.container && !info.container) row.container = { wornIgnores: g.container.ignored, extradimensional: g.container.extradimensional }
+    else delete row.container
     // A dual-form weapon's details are those of the configuration it is in.
     if (g.forms) row.formId = g.entry.id
     else delete row.formId
@@ -95,7 +98,9 @@ export function storedItem(row, item = {}) {
   for (const k of ['held', 'worn', 'invested', 'nickname', 'runes']) delete rest[k]
   const runes = storedRunes(row, item.runes)
   return {
-    ...rest, uid: row.uid, item: row.id ? { id: row.id, name: itemInfo(row.id)?.name || row.name } : { name: row.name, unsupported: { kind: 'item' } },
+    ...rest, uid: row.uid,
+    // An item the rules don't have keeps what the import said of it (a container, #799), under its name as the row shows it.
+    item: row.id ? { id: row.id, name: itemInfo(row.id)?.name || row.name } : { name: row.name, unsupported: item.item?.unsupported || { kind: 'item' } },
     qty: row.qty, in: row.in === STASH ? NOT_CARRIED : row.in ?? null,
     ...(held ? { held } : {}), ...(equipped || row.worn ? { worn: true } : {}), ...(row.invested ? { invested: true } : {}), ...(row.nick ? { nickname: row.nick } : {}), ...(runes ? { runes } : {}),
   }

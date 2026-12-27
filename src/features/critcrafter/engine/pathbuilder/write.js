@@ -43,8 +43,8 @@ const activeFirst = (runes) => [...runes].sort((a, b) => (b.status === 'active')
 /** The stored property runes, active first. A specific item's own come with its name. */
 const writtenRunes = (runes) => activeFirst((runes?.property || []).filter((r) => r.index !== null || runes.via)).map(runeLabel)
 
-/** The label Pathbuilder makes for a weapon or armor without a nickname. */
-function label(g, runes, host) {
+/** The label Pathbuilder makes for a weapon or armor without a nickname. Read back on import to tell a nickname apart. */
+export function pathbuilderLabel(g, runes, host) {
   const { potency = 0, striking = 0, resilient = 0 } = runes?.counts || {}
   const named = (runes?.property || []).filter((r) => r.status === 'active' && r.index !== null).map(runeLabel)
   const parts = [potency && `+${potency}`, host === 'weapon' ? STRIKING_LABEL[striking] : RESILIENT_LABEL[resilient], ...named, g.material?.material?.name, g.name]
@@ -77,7 +77,7 @@ function weaponRows(view, numbers, innovation, written) {
       return {
         name: g.name, qty: g.qty ?? 1, prof: category, die: dealt?.damage.faces ? `d${dealt.damage.faces}` : damage.die || `d${damage.dice || 1}`,
         pot: potency, str: STRIKING[striking] || '', mat: null,
-        display: g.nickname || label({ ...g, qty: g.qty ?? 1 }, runes, 'weapon'), runes: writtenRunes(runes),
+        display: g.nickname || pathbuilderLabel({ ...g, qty: g.qty ?? 1 }, runes, 'weapon'), runes: writtenRunes(runes),
         damageType: (damage.damageType || '').charAt(0).toUpperCase(),
         attack: stats[`strike:${g.uid}`].value,
         // A blowgun's plain 1 is its die ("d1"), not a bonus.
@@ -97,7 +97,7 @@ function armorRows(view) {
     return {
       name: g.name, qty: g.qty, prof: shield ? 'shield' : g.entry.system.category, pot: shield ? 0 : runes?.counts.potency || 0,
       res: shield ? '' : RESILIENT[runes?.counts.resilient || 0], mat: null,
-      display: shield ? '' : label(g, runes, 'armor'), worn: shield ? isEquipped(g) : g.worn,
+      display: shield ? '' : pathbuilderLabel(g, runes, 'armor'), worn: shield ? isEquipped(g) : g.worn,
       runes: [...(reinforcing ? [`Reinforcing (${['Minor', 'Lesser', 'Moderate', 'Greater', 'Major', 'Supreme'][reinforcing - 1]})`] : []), ...(shield ? [] : writtenRunes(runes))],
       grade: '',
     }
