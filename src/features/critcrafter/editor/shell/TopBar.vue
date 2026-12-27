@@ -20,7 +20,7 @@ defineEmits(['plan'])
   <q-header elevated>
     <q-toolbar>
       <q-btn flat dense round icon="checklist" :aria-label="!ro && open ? `Plan, ${open} need attention` : 'Plan'" @click="$emit('plan')">
-        <q-badge v-if="!ro && open" color="warning" text-color="black" floating>{{ open }}</q-badge>
+        <q-badge v-if="!ro && open" aria-hidden="true" color="warning" text-color="black" floating>{{ open }}</q-badge>
         <q-tooltip>Plan</q-tooltip>
       </q-btn>
       <q-toolbar-title class="text-subtitle1">{{ charName() }} <span class="text-grey-5">· {{ engine.className || 'Level' }} {{ state.level }}</span><q-chip v-if="ro" dense outline icon="visibility" color="grey-5" class="q-ml-sm">Read-only<q-tooltip>HP, conditions and slots you change here are gone when you close the tab.</q-tooltip></q-chip></q-toolbar-title>

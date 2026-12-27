@@ -83,3 +83,36 @@ test('library/LibraryPage.vue: the Sort select hands its listbox to the options'
   assert.ok(sort.props.some((p) => p.type === 7 && p.name === 'on' && p.arg?.content === 'popup-show'), `${file}:${sort.loc.start.line}: <q-select> Sort does not tidy its listbox on popup-show`)
   assert.match(src, /from '\.\.\/a11y\/selectListbox\.js'/, `${file}: selectListbox.js is not imported`)
 })
+
+// #1020 (F-a11y-04): Quasar's QBadge hardcodes role="status", so a static badge that shows a number is a live region of its
+// own: the Add-an-item rows ended in a bare "2", and the Plan count was read twice. A number-only badge is drawn, not
+// written: keep it out of the accessibility tree, and name a level in an ep-sr span, as RefTabs' count badge does.
+const walk = (n) => kids(n).flatMap((c) => [{ n: c, parent: n }, ...walk(c)])
+const exp = (n, name) => { const a = attr(n, name); return a?.type === 7 ? a.exp?.content : undefined }
+const textOf = (b) => (b.children || []).map((c) => (c.type === TEXT ? c.content : c.type === INTERPOLATION ? `{{ ${c.content.content} }}` : '')).join('')
+// Its words are a number alone: no label prop, and nothing but `${...}` between the tags.
+const numberOnly = (b) => {
+  const said = (b.children || []).filter((c) => (c.type === TEXT ? !!c.content.trim() : c.type === INTERPOLATION ? true : false))
+  return said.length ? said.every((c) => c.type === INTERPOLATION) : exp(b, 'label') !== undefined
+}
+const levelBadge = (b) => /\blvl\b/.test(exp(b, 'label') || '') || /\blvl\b/.test(textOf(b))
+const srLevel = (parent) => kids(parent).some((c) => (value(c, 'class') || '').split(/\s+/).includes('ep-sr') && /\bLevel\b/.test(textOf(c)))
+
+const badges = files.flatMap((file) => {
+  const src = readFileSync(ROOT + file, 'utf8')
+  const body = src.replace(/<(script|style)[\s\S]*?<\/\1>/g, (x) => x.replace(/[^\n]/g, ' '))
+  return parse(body).children.filter((c) => c.type === ELEMENT)
+    .flatMap((c) => [{ n: c, parent: null }, ...walk(c)])
+    .filter((x) => x.n.tag === 'q-badge')
+    .map((x) => ({ ...x, where: `${file}:${x.n.loc.start.line}` }))
+})
+
+test('there are number badges to check', () => assert.ok(badges.filter((b) => numberOnly(b.n)).length >= 4))
+test('a badge that shows only a number is out of the accessibility tree', () => {
+  const found = badges.filter((b) => numberOnly(b.n) && !hidden(b.n)).map((b) => `${b.where}: <q-badge> shows a number: aria-hidden="true"`)
+  assert.deepEqual(found, [], `\n${found.join('\n')}\n`)
+})
+test('a level badge names its level for assistive tech', () => {
+  const found = badges.filter((b) => levelBadge(b.n) && hidden(b.n) && !srLevel(b.parent)).map((b) => `${b.where}: <q-badge> is the bare level: add <span class="ep-sr">Level …</span> beside it`)
+  assert.deepEqual(found, [], `\n${found.join('\n')}\n`)
+})

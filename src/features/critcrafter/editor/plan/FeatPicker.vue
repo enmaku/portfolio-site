@@ -83,8 +83,8 @@ const statusIcon = (c) => (c.ok === true ? 'check_circle' : c.ok === false ? 'wa
                 <q-item-label caption :class="staged === item.name ? 'text-white' : item.status === 'unmet' ? 'text-warning' : 'text-grey-6'" lines="1">{{ item.why || item.traits.slice(0, 4).join(' · ') }}</q-item-label>
               </q-item-section>
               <q-item-section side class="row no-wrap items-center q-gutter-xs">
-                <q-badge v-if="BADGE[item.status]" :color="BADGE[item.status][0]" :text-color="BADGE[item.status][1]" :label="BADGE[item.status][2]" />
-                <q-badge v-if="isFeat" color="blue-grey-8" :label="item.lvl" />
+                <q-badge v-if="BADGE[item.status]" aria-hidden="true" :color="BADGE[item.status][0]" :text-color="BADGE[item.status][1]" :label="BADGE[item.status][2]" />
+                <q-badge v-if="isFeat" aria-hidden="true" color="blue-grey-8" :label="item.lvl" /><span v-if="isFeat" class="ep-sr">Level {{ item.lvl }}</span>
               </q-item-section>
             </q-item>
           </q-virtual-scroll>
