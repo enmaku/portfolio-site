@@ -267,6 +267,17 @@ test('a new character asks before closing once something was done to it', async 
   assert.deepEqual([lib.openTabs, lib.openId], [[], null])
 })
 
+test('a new character with only a play change has something to lose, so closing it asks', async () => {
+  newChar(); openedToy(); openPreset('new', ''); hold(lib.openId)
+  const id = lib.openId
+  setCond('self', 'frightened', 1); keepPlay() // play, as the editor's play watcher keeps it
+  assert.equal(lib.dirty, true, 'a condition on it is something to lose')
+  closeTab(id)
+  assert.equal(lib.dlg.kind, 'unsaved')
+  lib.dirty = false; lib.dlg.then(); lib.dlg = null // "Don't save"
+  assert.deepEqual([lib.openTabs, lib.openId], [[], null])
+})
+
 test('several never-saved characters can be open, and closing one with changes asks', async () => {
   newChar(); openedToy(); openPreset('new', 'One'); hold(lib.openId)
   setPick(slotById('ancestry'), 'Human'); markChanged() // One has something to lose

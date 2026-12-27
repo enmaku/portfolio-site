@@ -378,11 +378,14 @@ export function markChanged() {
 
 /**
  * Keep the table state of the open character, which isn't part of what Save saves: a stored one gets it at once. With edits unsaved, only
- * what play changed is written, so that no edit slips in beside the document. One that was never saved keeps it with its first save.
+ * what play changed is written, so that no edit slips in beside the document. One that was never saved keeps it with its first save, so
+ * play marks it as having something to lose (#844).
  */
 export function keepPlay() {
   const c = current.value
-  if (!c || c.preset || isDraft(lib.openId) || lib.openId === 'shared' || frozen()) return
+  if (!c || lib.openId === 'shared' || frozen()) return
+  if (isDraft(lib.openId)) { markChanged(); return }
+  if (c.preset) return
   const table = nav.table()
   if (!table) return
   storeFor(c.where).setTable(c.id, lib.dirty ? { play: table.play } : table).catch((error) => nav.notify(storageText(error), 'info'))
