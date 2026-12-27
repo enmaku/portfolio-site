@@ -342,7 +342,7 @@ export function openDraft(o) {
     while (lib.drafts[next()]) n++
     shelve()
     lib.drafts[next()] = entry(o)
-    lib.dirty = true
+    // Unsaved once it is on screen (session/useOpenCharacter.js loads it): one whose rules never loaded has nothing to lose (#987).
     nav.open(next())
   })
 }
@@ -390,7 +390,11 @@ export async function save({ force = false } = {}) {
   if (!c || lib.openId === 'shared' || frozen()) return false
   if (running) { await running; return current.value === c && lib.dirty && !lib.dlg ? save({ force }) : !lib.dirty }
   if (unfinished.value) { refuse(); return false }
-  if (isDraft(lib.openId)) { lib.dlg = { kind: 'firstSave' }; return false }
+  if (isDraft(lib.openId)) {
+    // Nothing is loaded to write: asking where to save a character that never arrived goes nowhere (#987).
+    if (held !== lib.openId) { nav.notify("This character hasn't loaded, so there is nothing to save.", 'info'); return false }
+    lib.dlg = { kind: 'firstSave' }; return false
+  }
   if (c.rep) c.rep.finished = true
   return during(async () => {
     let stored

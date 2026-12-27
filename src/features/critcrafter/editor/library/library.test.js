@@ -33,6 +33,10 @@ beforeEach(() => {
   Object.assign(lib, { chars: [], extraFolders: [], openId: null, openTabs: [], drafts: {}, unsaved: [], picked: [], dirty: false, dlg: null, saveFailed: '', ready: false })
 })
 async function reopen(id) { nav.open(id); openSaved(await read(id)); hold(id); lib.dirty = false }
+/** A new character on screen, loaded as session/useOpenCharacter.js loads it: that, and not its tab, is what makes it unsaved. */
+function newOnScreen(name = '') {
+  newChar(); openedToy(); openPreset('new', name); hold(lib.openId); lib.dirty = true
+}
 /** Switch to an open tab, loading it as session/useOpenCharacter.js does. */
 async function show(id) {
   openChar(id)
@@ -245,9 +249,30 @@ test('a tab whose stored copy moved on is read again, unless it has unsaved chan
   assert.equal(state.history.length, 0)
 })
 
+test('a new character whose rules never loaded closes at once, with nothing to save (F-shell-01)', async () => {
+  // The download failed, so session/useOpenCharacter.js never loads the character into the store: there is nothing to lose.
+  newChar()
+  assert.deepEqual([lib.dirty, lib.openId], [false, 'new'])
+  assert.equal(await save(), false)
+  assert.equal(lib.dlg, null, 'no Save character dialog')
+  assert.match(said.at(-1), /hasn't loaded/)
+  closeTab(lib.openId)
+  assert.deepEqual([lib.openId, lib.openTabs, lib.drafts, lib.dlg], [null, [], {}, null])
+})
+
+test('a new character that is loaded has unsaved changes, and closing it asks', async () => {
+  newOnScreen()
+  assert.equal(lib.dirty, true)
+  assert.equal(await save(), false)
+  assert.equal(lib.dlg.kind, 'firstSave')
+  lib.dlg = null
+  closeTab(lib.openId)
+  assert.equal(lib.dlg.kind, 'unsaved')
+})
+
 test('several never-saved characters can be open, and closing one with changes asks', async () => {
-  newChar(); openedToy(); openPreset('new', 'One'); hold(lib.openId)
-  newChar(); openedToy(); openPreset('new', 'Two'); hold(lib.openId)
+  newOnScreen('One')
+  newOnScreen('Two')
   const [one, two] = lib.openTabs
   assert.ok(isDraft(one) && isDraft(two) && one !== two)
   closeTab(one)
@@ -366,7 +391,7 @@ test('a cloud that refuses a save says why, and nothing is lost', async () => {
   let refusal = 'limit'
   const inner = withCloud()
   useStore(store, { ...inner, save: async (...args) => { if (refusal) throw new StorageError(refusal); return inner.save(...args) } })
-  newChar(); openedToy(); openPreset('new', ''); hold(lib.openId)
+  newOnScreen()
   await save()
   await firstSave('cloud', 'Brakka')
   assert.deepEqual([lib.openId, lib.chars, lib.dlg.kind, lib.dirty], ['new', [], 'firstSave', true])
