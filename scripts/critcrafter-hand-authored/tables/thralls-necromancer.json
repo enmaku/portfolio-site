@@ -1,0 +1,95 @@
+{
+ "id": "table:thralls-necromancer",
+ "name": "Necromancer thralls",
+ "license": "ORC",
+ "remaster": true,
+ "title": "Pathfinder Impossible Magic",
+ "source": "Necromancer class, \"Thralls\" and \"Command a Thrall\", pg. 27-28; Grim Fascination and its four thrall enhancements, pg. 28-31; Create Thrall, pg. 28; Puppeteer, pg. 28; Necromancer Dedication, pg. 89; Mobile Thralls, pg. 30",
+ "thrall": {
+  "level": -1,
+  "hp": 1,
+  "speed": 15,
+  "size": "Small or Medium",
+  "traits": [
+   "mindless",
+   "undead"
+  ],
+  "immunities": [
+   "bleed",
+   "death effects",
+   "disease",
+   "mental",
+   "poison"
+  ],
+  "duration": "1 minute",
+  "damage": [
+   "bludgeoning",
+   "piercing",
+   "slashing"
+  ],
+  "dice": 1,
+  "diceAt": [
+   5,
+   9,
+   13,
+   17
+  ],
+  "note": "Not a minion and not summoned. It fails every check it makes and a check against it succeeds. It can flank, its space is difficult terrain, and a creature can move through it."
+ },
+ "sources": [
+  {
+   "key": "class:necromancer",
+   "from": "class:necromancer",
+   "attack": "spell-attack:class:necromancer",
+   "limit": "Create Thrall: two thralls within 30 feet, or one and Command it.",
+   "also": [
+    {
+     "from": "classFeature:puppeteer",
+     "limit": "Puppeteer: one more once a round, when you cast Create Thrall."
+    }
+   ]
+  },
+  {
+   "key": "archetype:necromancer",
+   "from": "feat:necromancer-dedication",
+   "attack": "spell-attack:archetype:necromancer",
+   "limit": "One action, once a turn: one thrall within 30 feet."
+  }
+ ],
+ "enhancements": [
+  {
+   "from": "classFeature:blood",
+   "name": "Blood",
+   "speed": 0,
+   "text": "Destroyed: you regain 1 Hit Point, and one more at 5th level and every 4 levels after."
+  },
+  {
+   "from": "classFeature:bone",
+   "name": "Bone",
+   "speed": 5,
+   "text": "Each thrall's Speed is 5 feet faster."
+  },
+  {
+   "from": "classFeature:flesh",
+   "name": "Flesh",
+   "speed": 0,
+   "text": "A destroyed thrall leaves difficult terrain in its space for 10 minutes."
+  },
+  {
+   "from": "classFeature:spirit",
+   "name": "Spirit",
+   "speed": 0,
+   "damage": [
+    "spirit",
+    "void"
+   ],
+   "text": "Its Strike deals spirit or void damage instead of physical."
+  }
+ ],
+ "notes": [
+  {
+   "from": "feat:mobile-thralls",
+   "text": "It can have a climb or swim Speed equal to its land Speed, and from 8th level a fly Speed instead."
+  }
+ ]
+}

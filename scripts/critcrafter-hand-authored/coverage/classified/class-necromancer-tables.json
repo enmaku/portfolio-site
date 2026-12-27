@@ -1,0 +1,11 @@
+[
+ {
+  "as": "modelled",
+  "reason": "Read by the engine: the class's spells per day and dirge, the dedication's casting, the thrall statistics and the Advanced Death Dealing feat slot.",
+  "ids": [
+   "table:spellcasting-necromancer",
+   "table:feat-slots-necromancer",
+   "table:thralls-necromancer"
+  ]
+ }
+]

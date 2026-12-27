@@ -91,6 +91,21 @@ import { vRoving } from '../a11y/roving.js'
         </div>
       </template>
     </q-expansion-item>
+    <div v-if="sp.thralls.length" class="cc-card"><div class="cc-label">Thralls · not pets</div>
+      <q-list dense>
+        <q-item v-for="t in sp.thralls" :key="t.key">
+          <q-item-section>
+            <q-item-label>{{ t.name }}</q-item-label>
+            <q-item-label caption class="text-grey-5">Level {{ t.level }} · {{ t.hp }} HP · Speed {{ t.speed }} feet · {{ t.size }} · {{ t.traits }} · immune to {{ t.immunities }}</q-item-label>
+            <q-item-label caption class="text-grey-5">Strike {{ t.attack === null ? '—' : (t.attack >= 0 ? '+' : '') + t.attack }} · {{ t.dice }}d6 {{ t.damage }} · lasts {{ t.duration }}</q-item-label>
+            <q-item-label caption>{{ t.limit }}</q-item-label>
+            <q-item-label v-for="a in t.also" :key="a" caption>{{ a }}</q-item-label>
+            <q-item-label v-if="t.enhancement" caption class="text-grey-5">{{ t.enhancement.name }}: {{ t.enhancement.text }}</q-item-label>
+            <q-item-label v-for="n in t.notes" :key="n" caption class="text-grey-5">{{ n }}</q-item-label>
+            <q-item-label caption class="text-grey-6">{{ t.note }}</q-item-label>
+          </q-item-section>
+        </q-item>
+      </q-list></div>
     <div class="cc-card"><div class="cc-label row items-center"><span class="col">Focus · pool {{ sp.focus.pool }}</span><CritcrafterUsageBoxes v-if="sp.focus.pool" data-play :style="edit ? 'visibility:hidden' : ''" :used="sp.focus.used" :max="sp.focus.pool" label="focus points" @cycle="cycleFocus()" /></div>
       <template v-for="g in sp.focus.sources" :key="g.key"><GrantedHead :g="g" :edit="edit" />
         <q-list dense><q-item v-for="s in g.spells" :key="s.id"><q-item-section>{{ s.n }}<q-item-label caption>{{ s.from }} · {{ s.cantrip ? 'cantrip, rank' : 'rank' }} {{ s.rank }}</q-item-label></q-item-section><q-item-section side><ReadButton :of="spell(s.n)" :name="s.n" /></q-item-section><q-item-section side><q-chip dense outline>granted</q-chip></q-item-section></q-item></q-list></template>

@@ -1,0 +1,47 @@
+[
+ {
+  "id": "classFeature:reaper",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Impossible Magic",
+  "source": "Reaper, Reaper's Edge: \"You become trained in martial weapons and medium armor\" (Foundry has only the increases)",
+  "reason": "Foundry raises the ranks at 11th and 13th but never trains them at 1st.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.proficiencies.attacks.martial.rank",
+     "value": 1
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.proficiencies.defenses.medium.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:necromancer-dedication",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Impossible Magic",
+  "source": "Necromancer Dedication: \"You can use the Command a Thrall action as described in the thrall trait\"",
+  "reason": "Foundry trains Occultism only; the action belongs on the sheet.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "GrantItem",
+     "uuid": "action:command-a-thrall"
+    }
+   }
+  ]
+ }
+]

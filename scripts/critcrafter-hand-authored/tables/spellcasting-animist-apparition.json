@@ -1,0 +1,280 @@
+{
+ "id": "table:spellcasting-animist-apparition",
+ "name": "Apparition spells per day",
+ "license": "ORC",
+ "remaster": true,
+ "title": "Pathfinder War of Immortals",
+ "source": "Animist class, pg. 14-16: Animist Spells per Day (the number after the plus sign: two apparition cantrips and one 1st-rank apparition spell at 1st level, and the apparition slots by rank), Apparition Spellcasting (a repertoire of the attuned apparitions' spells, all of them signature spells), Supreme Incarnation (a 10th-rank apparition slot, Avatar among its spells) pg. 24; Apparitions pg. 17-24",
+ "class": "class:animist",
+ "key": "class:animist-apparition",
+ "casting": "spontaneous",
+ "tradition": "divine",
+ "ability": "wis",
+ "label": "Apparition spells",
+ "apparitions": "table:apparitions",
+ "added": [
+  {
+   "feat": "feat:embodiment-of-the-balance",
+   "spells": [
+    "spell:heal",
+    "spell:harm"
+   ]
+  },
+  {
+   "feat": "feat:walk-the-wilds",
+   "spells": [
+    "spell:animal-form"
+   ]
+  },
+  {
+   "feat": "feat:wind-seeker",
+   "spells": [
+    "spell:aerial-form"
+   ]
+  },
+  {
+   "feat": "feat:monstrous-inclinations",
+   "spells": [
+    "spell:monstrosity-form"
+   ]
+  },
+  {
+   "feat": "classFeature:supreme-incarnation",
+   "spells": [
+    "spell:avatar"
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "level": 1,
+   "cantrips": 2,
+   "slots": [
+    1
+   ]
+  },
+  {
+   "level": 2,
+   "cantrips": 2,
+   "slots": [
+    1
+   ]
+  },
+  {
+   "level": 3,
+   "cantrips": 2,
+   "slots": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 4,
+   "cantrips": 2,
+   "slots": [
+    1,
+    1
+   ]
+  },
+  {
+   "level": 5,
+   "cantrips": 2,
+   "slots": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "level": 6,
+   "cantrips": 2,
+   "slots": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "level": 7,
+   "cantrips": 3,
+   "slots": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "level": 8,
+   "cantrips": 3,
+   "slots": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "level": 9,
+   "cantrips": 3,
+   "slots": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "level": 10,
+   "cantrips": 3,
+   "slots": [
+    2,
+    2,
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "level": 11,
+   "cantrips": 3,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "level": 12,
+   "cantrips": 3,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "level": 13,
+   "cantrips": 3,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "level": 14,
+   "cantrips": 3,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "level": 15,
+   "cantrips": 4,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "level": 16,
+   "cantrips": 4,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "level": 17,
+   "cantrips": 4,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "level": 18,
+   "cantrips": 4,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "level": 19,
+   "cantrips": 4,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "level": 20,
+   "cantrips": 4,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1
+   ]
+  }
+ ]
+}

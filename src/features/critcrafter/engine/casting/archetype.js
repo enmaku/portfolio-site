@@ -53,6 +53,23 @@ export function archetypeCasters(build, level) {
     }
     const psi = typeof archetype.psiCantrips === 'string' ? build.book.get(archetype.psiCantrips)?.psiCantrips : archetype.psiCantrips
     if (psi) caster.psiCantrips = psiCantripsOf(build, psi, level, { mind, own: false })
+    // The bonded apparition: its spells can be prepared though off the list, and Apparition Magic adds a slot of each rank
+    // but the two highest that takes only them.
+    if (archetype.apparition) {
+      const rows = build.book.get(archetype.apparition)?.apparitions || []
+      const bonded = inPlay.find((e) => rows.some((r) => r.from === e.entry.id))
+      const row = bonded && rows.find((r) => r.from === bonded.entry.id)
+      if (row) {
+        const spells = Object.entries(row.spells || {}).map(([rank, id]) => ({ rank: Number(rank), id }))
+        Object.assign(caster, { granted: spells, also: spells.map((s) => s.id), apparition: bonded.entry })
+        const withSlots = slotsAt(table, archetype, at, level).map((n, i) => [i + 1, n]).filter(([, n]) => n).map(([r]) => r)
+        if (archetype.apparitionSlots && at(archetype.apparitionSlots, level) && withSlots) {
+          const ranks = withSlots.slice(0, -2)
+          caster.curriculum = Object.fromEntries(ranks.map((r) => [r, [row.spells?.[r]]]).filter(([, ids]) => ids[0]))
+          caster.apparitionSlots = true
+        }
+      }
+    }
     if (caster.type === 'prepared' && !archetype.book) caster.fromList = true
     // The deity's spells can be prepared once there are slots of the archetype's to hold them (Basic Cleric Spellcasting).
     if (archetype.deity && benefits.length) Object.assign(caster, deitySpells(build, level))

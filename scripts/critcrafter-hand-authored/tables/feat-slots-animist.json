@@ -1,0 +1,17 @@
+{
+ "id": "table:feat-slots-animist",
+ "license": "ORC",
+ "remaster": true,
+ "title": "Pathfinder War of Immortals",
+ "source": "Animist archetype, Animist's Power: \"You gain one animist feat. For the purpose of meeting its prerequisites, your animist level is equal to half your character level. You can't use this feat to gain animist feats with the wandering trait. Special You can select this feat more than once. Each time you select it, you gain another animist feat.\"",
+ "name": "Feat slots: animist",
+ "rows": [
+  {
+   "from": "feat:animists-power",
+   "trait": "animist",
+   "not": "wandering",
+   "maxLevel": "half",
+   "label": "Animist's Power feat"
+  }
+ ]
+}
