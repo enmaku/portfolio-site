@@ -29,6 +29,9 @@ const set = (r, v) => { if (r.key === 'abp') setAbp(v); else setRule(r.key, v) }
 const kept = (k) => state.slots.filter((s) => s.offBy === k).length
 // #673: Weightless coins can't be on while No bulk tracking is (turning that on turns it off).
 const locked = (r) => r.key === 'weightlessCoins' && !!state.variants.noBulk
+// #981: the row is a label, and the browser would forward a click on its text to the first control inside it (under
+// Proficiency without level, the Untrained −2 button). So the row toggles its rule itself. The toggle stops its own clicks.
+const onRowClick = (e, r) => { e.preventDefault(); if (!ro.value && !locked(r)) set(r, !on(r)) }
 const fromImport = (k) => (state.variantsFromImport || []).includes(k)
 import { ro } from '../viewerLink/view.js' // #709
 </script>
@@ -45,7 +48,7 @@ import { ro } from '../viewerLink/view.js' // #709
           <div class="cc-label">Variant rules</div>
           <div class="text-caption text-grey-5 q-mb-sm">{{ ro ? 'The rules this character uses.' : 'For this character. Saved with it and in its Pathbuilder export.' }}</div>
           <q-list dark separator>
-            <q-item v-for="r in RULES.filter((x) => !ro || on(x))" :key="r.key" :tag="ro ? 'div' : 'label'" tabindex="-1">
+            <q-item v-for="r in RULES.filter((x) => !ro || on(x))" :key="r.key" :tag="ro ? 'div' : 'label'" tabindex="-1" @click="onRowClick($event, r)">
               <q-item-section>
                 <q-item-label class="row items-center no-wrap"><span v-if="VR[r.key]" class="q-mr-sm" :style="{ width: '14px', height: '14px', borderRadius: '3px', background: VR[r.key].color + '80', display: 'inline-block' }" />{{ r.name }}<NoPbPill v-if="r.flag === null" /></q-item-label>
                 <q-item-label caption class="text-grey-5">{{ r.text }}</q-item-label>
