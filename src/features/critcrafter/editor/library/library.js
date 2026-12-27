@@ -132,7 +132,7 @@ export function setSearch(text) { lib.view.search = typeof text === 'string' ? t
 export const listed = computed(() => {
   const v = lib.view; const q = (v.search || '').trim().toLowerCase()
   let xs = visible.value.filter((c) => (v.folder === '*' || sameFolder(c.folder, v.folder)) && (v.where === '*' || c.where === v.where) &&
-    (!q || [label(c), c.cls, c.ancestry, c.heritage, c.folder].join(' ').toLowerCase().includes(q)))
+    (!q || [label(c), classLine(c), `Level ${c.level}`, c.ancestry, c.heritage, c.folder].join(' ').toLowerCase().includes(q)))
   const by = { edited: (a, b) => b.edited - a.edited, name: (a, b) => label(a).localeCompare(label(b)), level: (a, b) => b.level - a.level || label(a).localeCompare(label(b)), cls: (a, b) => a.cls.localeCompare(b.cls) || label(a).localeCompare(label(b)) }
   return [...xs].sort(by[v.sort])
 })
