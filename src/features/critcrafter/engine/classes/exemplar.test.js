@@ -149,3 +149,23 @@ test('the archetype feats: glory, a second ikon, expertise, resiliency', async (
   choose(s, { 'class-8': 'Exemplar Resiliency' })
   assert.equal(status(s, 'class-8'), 'unmet') // a fighter has 10 Hit Points a level
 })
+
+// #1044: with nothing to put it in, the ikon's "your item" choice still says what it needs.
+test('an ikon with no item to go into says what it needs', async () => {
+  const s = await character({ class: 'Exemplar', key: 'str' })
+  choose(s, { [ikon('first')]: 'Bands of Imprisonment', [ikon('second')]: "Barrow's Edge", [ikon('third')]: 'Fetching Bangles' })
+  const needs = (slot) => [offered(s, slot), s.view.choice(slot).needs]
+  assert.deepEqual(needs(`${ikon('first')}#bandsOfImprisonmentItem`), [[], { from: 'Bands of Imprisonment', text: 'worn anklets, bracers, or circlet (often a headband)', types: ['equipment'] }])
+  assert.deepEqual(needs(`${ikon('second')}#barrowsEdgeItem`), [[], { from: "Barrow's Edge", text: 'melee weapon that deals slashing or piercing damage', types: ['weapon'] }])
+  assert.equal(needs(`${ikon('third')}#fetchingBanglesItem`)[1].types[0], 'equipment')
+  assert.match(needs(`${ikon('third')}#fetchingBanglesItem`)[1].text, /^worn /)
+  assert.equal(s.view.choice(ikon('first')).needs, undefined)
+})
+
+test('the Fetching Bangles of Additional Ikon say what they need too (#1044)', async () => {
+  const s = await exemplar(8, ["Barrow's Edge"], { 'class-8': 'Additional Ikon' })
+  const added = s.view.plan.map((p) => p.id).find((id) => id.startsWith('granted:') && id.includes("class-8"))
+  assert.ok(added, s.view.plan.filter((p) => p.level === 8).map((p) => p.id).join())
+  choose(s, { [added]: 'Fetching Bangles' })
+  assert.match(s.view.choice(`${added}#fetchingBanglesItem`).needs.text, /^worn /)
+})

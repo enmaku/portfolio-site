@@ -56,6 +56,7 @@ export default {
       return { id, name: o.label, rank, why: o.why ? o.why : fits ? '' : slot.ranks ? lack(o, id, rank, have) : 'Not open to this character' }
     })
     return {
+      ...(slot.needs && !shown.length ? { needs: slot.needs } : {}),
       count: 1, custom: slot.custom, ...(slot.trains ? { lores: build.book.lores.map(skillName) } : {}),
       // Of two that read the same, the one that fits (see `fitting` in choiceSet.js).
       options: shown.filter((o) => o === (shown.find((x) => x.name === o.name && !x.why) || shown.find((x) => x.name === o.name))),

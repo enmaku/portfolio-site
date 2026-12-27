@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, engine, view, openPreset, apply, proficiencyText, undo, redo, toggleEquip, toggleGrip, toggleRaise, handsInUse, isHeldItem, tableState, openSaved, writeSaved } from '../store/index.js'
+import { state, engine, view, openPreset, apply, proficiencyText, undo, redo, toggleEquip, toggleGrip, toggleRaise, handsInUse, isHeldItem, tableState, openSaved, writeSaved, startWalk } from '../store/index.js'
 import { addItem, removeItem, sellItem, sellPrice, valueOf, coinsCp, moveItem, toggleWorn, setNick, contents, homeOf, setCoins, setCoin, containers, containerIgnores, whereOf, whereOptions, whereName, flagWhy, deleteMessage } from './gear.js'
 import { catalog, itemNamed } from './catalog.js'
 import { etch, toStone, transfer } from '../runes/runes.js'
@@ -285,4 +285,16 @@ test('an item the rules bundle no longer has is marked unresolved where it lives
   const lantern = state.gear.find((g) => g.name === 'Sweep Lantern')
   assert.equal(lantern.unresolved, true)
   assert.equal(row('Dagger').unresolved, undefined)
+})
+
+test('an item added while the step dialog is open is kept when the step is cancelled (#1044)', () => {
+  const walk = startWalk()
+  const it = add('Longsword', { buy: true })
+  const coins = coinsCp()
+  walk.cancel()
+  walk.finish()
+  assert.equal(state.gear.some((g) => g.uid === it.uid), true)
+  assert.equal(coinsCp(), coins)
+  undo()
+  assert.equal(state.gear.some((g) => g.uid === it.uid), false)
 })
