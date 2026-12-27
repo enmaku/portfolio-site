@@ -14,6 +14,9 @@ const set = (r, v) => setRule(r.key, v)
 const kept = keptPicks
 // #673: Weightless coins can't be on while No bulk tracking is (turning that on turns it off).
 const locked = (r) => r.key === 'weightlessCoins' && !!state.variants.noBulk
+// #988: the sentence explaining the lock, in the No bulk tracking row's caption. A disabled switch is out of the tab order and
+// a tooltip needs a pointer, so the row that causes the lock and the switch it locks both point at it ('settings-bulk-lock').
+const describedBy = (r) => (locked(r) || (r.key === 'noBulk' && on(r)) ? 'settings-bulk-lock' : undefined)
 const fromImport = (k) => (state.variantsFromImport || []).includes(k)
 import { ro } from '../viewerLink/view.js' // #709
 </script>
@@ -36,6 +39,10 @@ import { ro } from '../viewerLink/view.js' // #709
                 <q-item-label caption class="text-grey-5">{{ r.text }}</q-item-label>
                 <q-item-label v-if="fromImport(r.key)" caption class="text-info">Turned on by the import: the Pathbuilder export has {{ VR[r.key].name }} slots.</q-item-label>
                 <q-item-label v-if="!on(r) && kept(r.key)" caption class="text-grey-4">{{ kept(r.key) }} pick{{ kept(r.key) > 1 ? 's' : '' }} dormant: turn it back on to use them again</q-item-label>
+                <!-- #988: why Weightless coins is locked, in visible text so the keyboard and a touch screen find it too. The
+                     locked switch points here with aria-describedby. It sits on this row, not the locked one, so that row's
+                     height stays put (#673). -->
+                <q-item-label v-if="r.key === 'noBulk' && on(r)" id="settings-bulk-lock" caption class="text-grey-4">Weightless coins is off while this is on.</q-item-label>
                 <div v-if="r.key === 'pwl' && on(r)" class="row items-center no-wrap q-mt-xs" role="presentation" @click.stop.prevent @keyup.stop>
                   <span class="text-caption text-grey-5 q-mr-sm">Untrained<NoPbPill v-if="untrained === -2" tip="Pathbuilder has no −2 for untrained. Its Pathbuilder-compatible exports can't include it." /></span>
                   <span v-if="ro" class="text-caption">{{ untrained === -2 ? '−2 (GM Core)' : '+0 (as Pathbuilder)' }}</span>
@@ -44,8 +51,9 @@ import { ro } from '../viewerLink/view.js' // #709
               </q-item-section>
               <q-item-section v-if="!ro" side top>
                 <!-- #673: the locked reason is a tooltip, not a caption line, so the row doesn't change height. The wrapper takes the
-                     hover, since a disabled toggle ignores the pointer. -->
-                <div><q-toggle data-edit :aria-label="r.name" :model-value="on(r)" :disable="locked(r)" color="teal" @update:model-value="(v) => set(r, v)" /><q-tooltip v-if="locked(r)">Off while No bulk tracking is on</q-tooltip></div>
+                     hover, since a disabled toggle ignores the pointer. #988: a tooltip needs a pointer, so the switch describes
+                     itself with the reason in the No bulk tracking row's caption. -->
+                <div><q-toggle data-edit :aria-label="r.name" :model-value="on(r)" :disable="locked(r)" :aria-describedby="describedBy(r)" color="teal" @update:model-value="(v) => set(r, v)" /><q-tooltip v-if="locked(r)">Off while No bulk tracking is on</q-tooltip></div>
               </q-item-section>
             </q-item>
           </q-list>
