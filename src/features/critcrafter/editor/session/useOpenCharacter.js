@@ -108,7 +108,6 @@ export function useOpenCharacter() {
         loaded.value = true
       })
       hold(id)
-      if (isDraft(id)) lib.dirty = true
     } else {
       try {
         const found = await read(e.id)

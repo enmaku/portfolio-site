@@ -246,8 +246,29 @@ test('a tab whose stored copy moved on is read again, unless it has unsaved chan
   assert.equal(state.history.length, 0)
 })
 
+test('a new character nothing was done to has no unsaved changes, and its tab closes at once', async () => {
+  newChar(); openedToy(); openPreset('new', ''); hold(lib.openId)
+  const id = lib.openId
+  assert.equal(lib.dirty, false, 'creating it is not an edit')
+  closeTab(id)
+  assert.equal(lib.dlg, null, 'there is nothing to lose, so nothing is asked')
+  assert.deepEqual([lib.openTabs, Object.keys(lib.drafts), lib.openId], [[], [], null])
+})
+
+test('a new character asks before closing once something was done to it', async () => {
+  newChar(); openedToy(); openPreset('new', ''); hold(lib.openId)
+  const id = lib.openId
+  setPick(slotById('ancestry'), 'Human'); markChanged() // an edit, as the editor's watcher marks it
+  assert.equal(lib.dirty, true)
+  closeTab(id)
+  assert.equal(lib.dlg.kind, 'unsaved')
+  lib.dirty = false; lib.dlg.then(); lib.dlg = null // "Don't save"
+  assert.deepEqual([lib.openTabs, lib.openId], [[], null])
+})
+
 test('several never-saved characters can be open, and closing one with changes asks', async () => {
   newChar(); openedToy(); openPreset('new', 'One'); hold(lib.openId)
+  setPick(slotById('ancestry'), 'Human'); markChanged() // One has something to lose
   newChar(); openedToy(); openPreset('new', 'Two'); hold(lib.openId)
   const [one, two] = lib.openTabs
   assert.ok(isDraft(one) && isDraft(two) && one !== two)
@@ -370,7 +391,7 @@ test('a cloud that refuses a save says why, and nothing is lost', async () => {
   newChar(); openedToy(); openPreset('new', ''); hold(lib.openId)
   await save()
   await firstSave('cloud', 'Brakka')
-  assert.deepEqual([lib.openId, lib.chars, lib.dlg.kind, lib.dirty], ['new', [], 'firstSave', true])
+  assert.deepEqual([lib.openId, lib.chars, lib.dlg.kind, lib.dirty], ['new', [], 'firstSave', false])
   assert.match(said.at(-1), /holds 100 characters/)
   refusal = ''
   await firstSave('cloud', 'Brakka')

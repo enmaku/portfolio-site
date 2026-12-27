@@ -57,7 +57,7 @@ export const lib = reactive({
   openId: null,
   drafts: {}, // the never-saved characters' entries (name, preset), by tab id
   shared: null, // #709: the character a viewer link shows, open as 'shared'; never in chars
-  dirty: false, // unsaved changes (Autosave off, or never saved)
+  dirty: false, // unsaved changes since the character was created or last saved: creating one is not a change (#844)
   busy: false, // a save is going on
   saving: false, // and takes long enough to show
   saveFailed: '', // why the last save failed: 'cloud' (#697: offline, or no answer), 'full' or 'unavailable' (this browser); dirty stays on
@@ -343,7 +343,7 @@ export function openChar(id) {
 }
 // Library is a tab too.
 export function goHome() { afterSave(() => nav.home()) }
-/** A tab for a character that has never been saved. */
+/** A tab for a character that has never been saved. Nothing was done to it yet, so it has no unsaved changes: `isDraft` asks where to save. */
 export function openDraft(o) {
   afterSave(() => {
     let n = 1
@@ -351,7 +351,6 @@ export function openDraft(o) {
     while (lib.drafts[next()]) n++
     shelve()
     lib.drafts[next()] = entry(o)
-    lib.dirty = true
     nav.open(next())
   })
 }
