@@ -187,7 +187,8 @@ export function perDay(caster, level) {
   const byRank = (list = []) => Object.fromEntries(list.map((n, i) => [i + 1, n]).filter(([, n]) => n))
   const slots = byRank(row.slots)
   const { extra, font } = caster
-  if (extra && slots[extra.rank]) slots[extra.rank] += extra.slots
+  // A feat's extra slot may be of a rank the table only opens with it (True Channel Spell's 10th).
+  if (extra && extra.rank <= row.slots.length) slots[extra.rank] = (slots[extra.rank] || 0) + extra.slots
   for (const [rank, n] of Object.entries(caster.more?.slots || {})) slots[rank] = (slots[rank] || 0) + n
   const repertoire = byRank(row.repertoire)
   // An apparition gives one spell of each rank it casts, and one cantrip (the table's cantrips are the apparitions').

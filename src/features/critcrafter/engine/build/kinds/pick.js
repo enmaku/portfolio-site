@@ -33,7 +33,9 @@ function pool(build, slot, only) {
   return (only ? [only] : build.book.list('feat')).map((entry) => {
     // A slot for one class's feats (Advanced Maneuver, daily feats) takes those, whatever the character's own class.
     const fits = !!FEATS[slot.category]?.(entry, traitsOf(entry), slot.trait ? { ...me, cls: slot.trait } : me) && (!slot.trait || entry.system.category === 'class' && traitsOf(entry).has(slot.trait)) && (!slot.also || traitsOf(entry).has(slot.also)) && !traitsOf(entry).has(slot.not) && (!slot.only || slot.only.includes(entry.id))
-    return { entry, fits, why: fits ? '' : `${traitsOf(entry).has('archetype') ? 'Archetype' : capital(entry.system.category)} feat` }
+    // A slot that takes no feat of a trait says so ("no wandering feat").
+    const why = slot.not && traitsOf(entry).has(slot.not) ? `${capital(slot.not)} feat` : `${traitsOf(entry).has('archetype') ? 'Archetype' : capital(entry.system.category)} feat`
+    return { entry, fits, why: fits ? '' : why }
   })
 }
 const capital = (s) => s[0].toUpperCase() + s.slice(1)
