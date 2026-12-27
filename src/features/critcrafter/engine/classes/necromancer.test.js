@@ -210,6 +210,11 @@ test('Basic Death Dealing gives a 1st- or 2nd-level necromancer feat, Advanced D
   assert.ok(!names.includes('Instant Army'), 'a 20th-level feat is beyond half the level')
 })
 
+test('Mobile Thralls adds the thrall’s extra Speeds to its card', async () => {
+  const s = await necromancer(8, { choices: { 'class-4': 'Mobile Thralls' } })
+  assert.deepEqual(s.view.thralls[0].notes, ['It can have a climb or swim Speed equal to its land Speed, and from 8th level a fly Speed instead.'])
+})
+
 test('the dedication trains Occultism, and another skill for a character already trained in it', async () => {
   const s = await hero({ class: 'Wizard', key: 'int' })
   const skills = s.view.plan.find((x) => x.label === 'Trained skills').id

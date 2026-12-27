@@ -4,18 +4,36 @@
  "license": "ORC",
  "remaster": true,
  "title": "Pathfinder Impossible Magic",
- "source": "Necromancer class, \"Thralls\" and \"Command a Thrall\", pg. 27-28; Grim Fascination and its four thrall enhancements, pg. 28-31; Create Thrall, pg. 28; Puppeteer, pg. 28; Necromancer Dedication, pg. 89",
+ "source": "Necromancer class, \"Thralls\" and \"Command a Thrall\", pg. 27-28; Grim Fascination and its four thrall enhancements, pg. 28-31; Create Thrall, pg. 28; Puppeteer, pg. 28; Necromancer Dedication, pg. 89; Mobile Thralls, pg. 30",
  "thrall": {
   "level": -1,
   "hp": 1,
   "speed": 15,
   "size": "Small or Medium",
-  "traits": ["mindless", "undead"],
-  "immunities": ["bleed", "death effects", "disease", "mental", "poison"],
+  "traits": [
+   "mindless",
+   "undead"
+  ],
+  "immunities": [
+   "bleed",
+   "death effects",
+   "disease",
+   "mental",
+   "poison"
+  ],
   "duration": "1 minute",
-  "damage": ["bludgeoning", "piercing", "slashing"],
+  "damage": [
+   "bludgeoning",
+   "piercing",
+   "slashing"
+  ],
   "dice": 1,
-  "diceAt": [5, 9, 13, 17],
+  "diceAt": [
+   5,
+   9,
+   13,
+   17
+  ],
   "note": "Not a minion and not summoned. It fails every check it makes and a check against it succeeds. It can flank, its space is difficult terrain, and a creature can move through it."
  },
  "sources": [
@@ -61,8 +79,17 @@
    "from": "classFeature:spirit",
    "name": "Spirit",
    "speed": 0,
-   "damage": ["spirit", "void"],
+   "damage": [
+    "spirit",
+    "void"
+   ],
    "text": "Its Strike deals spirit or void damage instead of physical."
+  }
+ ],
+ "notes": [
+  {
+   "from": "feat:mobile-thralls",
+   "text": "It can have a climb or swim Speed equal to its land Speed, and from 8th level a fly Speed instead."
   }
  ]
 }
