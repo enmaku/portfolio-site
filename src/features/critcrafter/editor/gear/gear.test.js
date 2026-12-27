@@ -22,6 +22,12 @@ test('the item list is the published one, without rune entries and kits', () => 
   assert.equal(catalog().some((x) => /etched/.test(x.usage) || x.name.startsWith('Flaming (')), false)
 })
 
+test('item rules text reads Foundry action glyphs as words, not letters', () => {
+  assert.match(itemNamed('Sanguine Pendant').fx, /Activate—Blood's Call Free action \(concentrate\)/)
+  assert.match(itemNamed('Bracers of Strength').fx, /Activate—Bear Hug 1 action \(manipulate\)/)
+  assert.doesNotMatch(itemNamed('Helm Of Zeal').fx, /action-glyph|<span|Activate—Rally to the Cause f\b/)
+})
+
 test('taking a weapon in hand puts away what no longer fits, says so, and is table state', () => {
   assert.equal(handsInUse(), 2) // the staff, in both hands
   const [staff, dagger] = [row('Staff'), row('Dagger')]
