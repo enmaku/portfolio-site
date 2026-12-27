@@ -7,7 +7,7 @@ import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vu
 import { useQuasar } from 'quasar'
 import { sp } from '../spells/spells.js'
 import { state, view, openPreset, openSaved, writeSaved, tableNow, documentSaved, renameCharacter, changes, keepOpen, reopenKept } from '../store/index.js'
-import { lib, nav, current, locked, markChanged, keepPlay, openChar, goHome, entryOf, isDraft, shelve, hold, unshelve, closeNow, read, openedToy, refresh, STORAGE_TEXT, opensAddress } from '../library/library.js'
+import { lib, nav, current, locked, markChanged, keepPlay, openChar, goHome, entryOf, isDraft, label, shelve, hold, unshelve, closeNow, read, openedToy, refresh, STORAGE_TEXT, opensAddress } from '../library/library.js'
 import { acct } from '../account/account.js'
 import { LIBRARY_PATH, editPath, viewPath } from '../library/paths.js'
 import { imp, openReport, finishSave } from '../importing/imp.js'
@@ -55,6 +55,7 @@ export function useOpenCharacter() {
   }
   nav.notify = (message, type) => $q.notify({ message, timeout: type === 'info' ? 4000 : 2000, position: 'top', color: type === 'info' ? 'blue-grey-8' : 'grey-9', icon: { info: 'info', lock: 'lock' }[type] || 'check' })
   // Until the character is loaded the store holds something else: nothing to write.
+  nav.name = () => (loaded.value ? state.ch.details.name : null)
   nav.table = () => (loaded.value ? tableNow() : null)
   nav.write = (as) => (loaded.value ? writeSaved(as) : null)
   nav.saved = (document) => {
@@ -143,7 +144,7 @@ export function useOpenCharacter() {
     lib.openId = null
     lib.dirty = false
     go('replace', LIBRARY_PATH)
-    nav.notify(`Couldn't open “${e.name}”. ${why || 'Something went wrong.'}`, 'info')
+    nav.notify(`Couldn't open “${label(e)}”. ${why || 'Something went wrong.'}`, 'info')
     if (error.reason === 'gone') refresh()
   }
   const listed = () => lib.ready && lib.cloudReady
