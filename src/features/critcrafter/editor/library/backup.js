@@ -40,8 +40,18 @@ const content = (d) => JSON.stringify(sorted([d.meta?.name, d.details ?? {}, d.c
 const isText = (v) => typeof v === 'string'
 const text = (v) => (isText(v) ? v.trim() : '')
 
-/** One character of the file against what is stored. */
-async function rowOf(item, key, stored, seen) {
+// #947: a list that couldn't be read names none of its characters (planRestore). Each is asked for by id instead, so that one it
+// holds is compared rather than called unreadable, and the row says which store it is in.
+async function foundById(id, among) {
+  for (const where of among) {
+    const found = await storedAt(where, id).catch((error) => { console.error(error); return null })
+    if (found) return { where, entry: found.entry }
+  }
+  return null
+}
+
+/** One character of the file against what is stored. `among`: the places to ask for one a list didn't name. */
+async function rowOf(item, key, stored, seen, among) {
   const document = item?.character
   const name = text(document?.meta?.name) || `Character ${key + 1}`
   const bad = (why) => ({ key, name, state: 'bad', why })
@@ -58,7 +68,7 @@ async function rowOf(item, key, stored, seen) {
   // Raw, so that a plan held in reactive state still hands out a document that can be cloned.
   const row = { key, name, summary, id, folder: text(item.folder), document: markRaw(document) }
   const theirs = Date.parse(document.meta.updatedAt)
-  const here = stored.get(id)
+  const here = stored.get(id) || await foundById(id, among)
   const kept = here ? null : lib.chars.find((c) => c.id === id && !c.preset)
   if (!here && !kept) return { ...row, state: 'new', on: true }
   let found = null
@@ -75,14 +85,15 @@ async function rowOf(item, key, stored, seen) {
  */
 export async function planRestore(json) {
   if (!Number.isInteger(json.schemaVersion) || json.schemaVersion < 1 || !Array.isArray(json.characters)) return { problem: DAMAGED }
-  const lists = await Promise.all(places().map(async (where) => {
-    // Without the cloud's list, its rows stand in (rowOf).
+  const among = places()
+  const lists = await Promise.all(among.map(async (where) => {
+    // Without the cloud's list, its characters are asked for by id (rowOf).
     try { return [where, await storedList(where)] } catch (error) { if (where === 'browser') throw error; console.error(error); return [where, []] }
   }))
   const stored = byId(lists)
   const seen = new Set()
   const rows = []
-  for (const [key, item] of json.characters.entries()) rows.push(await rowOf(item, key, stored, seen))
+  for (const [key, item] of json.characters.entries()) rows.push(await rowOf(item, key, stored, seen, among))
   return {
     made: Date.parse(json.made) || null,
     total: rows.length,
@@ -94,6 +105,27 @@ export async function planRestore(json) {
 /** Whether restoring this row stores anything. */
 export const restores = (r) => (r.state === 'new' && r.on) || (r.state === 'clash' && r.pick !== 'mine')
 export const newFolders = (plan) => plan.folders.filter((name) => !folders.value.some((f) => sameFolder(f, name)))
+
+const counted = (n, one, many) => `${n} ${n === 1 ? one : many}`
+/** What a restore adds, in words: "2 characters", "1 folder", "2 characters and 1 folder". Empty when it adds nothing. */
+export function additionsText(characters, folderCount) {
+  return [characters && counted(characters, 'character', 'characters'), folderCount && counted(folderCount, 'folder', 'folders')].filter(Boolean).join(' and ')
+}
+/**
+ * The dialog's line under its title: the file's characters, or, when it holds none (#945), the folders restoring it adds.
+ * Never counts zero characters.
+ */
+export const fileText = (plan) => additionsText(plan.total, plan.total ? 0 : newFolders(plan).length) || 'Nothing to restore'
+
+/**
+ * The signed-out backup prompt: what a backup made now can hold, and what stays in the cloud, plus whether it offers a
+ * backup at all. With nothing in this browser (#946) there is nothing to hold, so it says so and offers Sign in only.
+ */
+export function backUpPrompt(browser, cloud) {
+  if (browser) return { title: 'Back up without your cloud characters?', body: `You're signed out, so the backup can only hold the ${browser} saved in this browser. ${cloud} in the cloud would be missing.`, canBackUp: true }
+  const also = cloud ? ` Sign in to include the ${cloud} in the cloud.` : ''
+  return { title: 'Nothing in this browser to back up', body: `You're signed out, and there is nothing saved in this browser to back up.${also}`, canBackUp: false }
+}
 
 /**
  * Carry out a plan. Rows that are stored leave it; one that couldn't be stays, with `why`.

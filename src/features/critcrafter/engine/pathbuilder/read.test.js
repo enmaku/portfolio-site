@@ -37,6 +37,18 @@ test('a background that boosts one attribute twice keeps the legal boost and rep
   assert.ok(s.importReport.left.some((l) => l.slot === 'boosts-1'))
 })
 
+test('feats the rules data has but the character cannot take stay in Enter again with their reason', () => {
+  const s = read(load('pathbuilder-exports/many-pets-oracle'))
+  const phonetic = s.importReport.left.find((l) => l.slot === 'skill-6')
+  const linguist = s.importReport.left.find((l) => l.slot === 'archetype-6')
+  assert.equal(phonetic?.name, 'Phonetic Training')
+  assert.match(phonetic.why, /expert in Society: Trained in Society at level 6/)
+  assert.equal(linguist?.name, 'Linguist Dedication')
+  assert.match(linguist.why, /Finish Beastmaster Dedication first/)
+  // Both are in the rules data, so neither is an Unsupported entry.
+  for (const name of ['Phonetic Training', 'Linguist Dedication']) assert.equal(s.importReport.unsupported.some((u) => u.name === name), false)
+})
+
 test('empty picks stay empty and nothing above the level is filled or listed', () => {
   const s = read(load('pathbuilder-exports/solanum-calabash'))
   assert.ok(s.importReport.empty.every((id) => s.view.slot(id).level <= s.view.level))

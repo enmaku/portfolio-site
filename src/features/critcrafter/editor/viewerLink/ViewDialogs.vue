@@ -31,7 +31,7 @@ const close = () => { state.picking = null; state.petChoice = null }
   <q-dialog aria-label="Save a copy" v-model="view.copying"><q-card class="tt-dialog-card" style="width:480px">
     <q-card-section class="row items-center"><div class="text-h6">Save a copy</div><q-space /><q-btn flat round dense icon="close" aria-label="Close" @click="view.copying = false" /></q-card-section>
     <q-card-section class="q-pt-none">
-      <div class="q-mb-md">The copy is yours to edit. It doesn't follow later changes to the original.</div>
+      <div class="q-mb-md">The copy is yours to edit. It doesn't follow later changes to the original. It starts fresh: no table state (HP, conditions, slots), so it opens at full hit points, with no conditions or slot marks.</div>
       <q-input v-model="view.name" dense outlined autofocus label="Name" placeholder="Unnamed character" class="q-mb-md" />
       <div class="cc-label q-mb-xs">Where should it be saved?</div>
       <q-list role="group" aria-label="Where should it be saved?" bordered separator class="rounded-borders">

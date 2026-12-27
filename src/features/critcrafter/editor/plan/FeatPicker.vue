@@ -4,11 +4,13 @@
 // "Needed by" (later picks that lean on this one), virtual scrolling, keyboard (arrows, Enter, / for search).
 import { ref, computed, nextTick, onMounted } from 'vue'
 import { state, optionsFor, setPick, clearSlot, ackSlot, problemsOf, checksOf, neededBy } from '../store/index.js'
+import { leftFor } from '../importing/imp.js'
 import { usePickerKeys } from '../a11y/usePickerKeys.js'
 
 const props = defineProps({ id: { type: String, required: true } })
 const emit = defineEmits(['accept', 'next', 'fix', 'changed'])
 const sl = computed(() => state.slots.find((s) => s.id === props.id))
+const left = computed(() => leftFor(props.id))
 const isFeat = computed(() => sl.value?.kind === 'feat')
 const all = optionsFor(sl.value) // once per open: eligibility at the slot's level
 const tab = ref('slot')
@@ -35,6 +37,14 @@ const rows = computed(() => {
   return out
 })
 const inSlot = computed(() => all.filter((e) => e.status !== 'other').length)
+// Matches a search the filters hide, so "0 shown" can say when Show ineligible or Show higher-level would show some.
+const hidden = computed(() => {
+  const needle = q.value.trim().toLowerCase()
+  if (!needle) return 0
+  const shown = new Set(rows.value)
+  return all.filter((e) => (tab.value !== 'slot' || e.status !== 'other') && !shown.has(e)
+    && (e.name.toLowerCase().includes(needle) || e.traits.some((x) => x.toLowerCase() === needle) || e.text().toLowerCase().includes(needle))).length
+})
 const cur = computed(() => all.find((e) => e.name === staged.value))
 const problems = computed(() => (sl.value ? problemsOf(sl.value) : []))
 const checks = computed(() => (cur.value ? checksOf(sl.value, cur.value) : []))
@@ -62,6 +72,7 @@ const statusIcon = (c) => (c.ok === true ? 'check_circle' : c.ok === false ? 'wa
 <template>
   <div v-if="sl" class="column no-wrap" style="height:100%">
       <div class="q-px-md q-pb-xs text-caption text-grey-5">Now: {{ sl.value || 'not selected' }}</div>
+      <q-banner v-if="left" dense rounded class="bg-grey-9 q-mx-md q-mb-sm" role="status"><template #avatar><q-icon name="info" /></template>{{ left.name }} was left out: {{ left.why }}. Turn on Show ineligible to take it anyway; it will be flagged.</q-banner>
       <q-tabs v-if="isFeat" v-model="tab" dense no-caps align="left" active-color="primary" class="q-px-md">
           <q-tab name="slot" :label="sl.label + 's (' + inSlot.toLocaleString() + ')'" /><q-tab name="all" :label="'All feats (' + all.length.toLocaleString() + ')'" />
         </q-tabs>
@@ -72,7 +83,7 @@ const statusIcon = (c) => (c.ok === true ? 'check_circle' : c.ok === false ? 'wa
         <q-toggle v-model="showHigh" dense label="Show higher-level" />
         <q-btn-toggle v-model="sort" role="group" aria-label="Sort" dense no-caps unelevated toggle-color="primary" color="grey-9" :options="[{ label: 'Level ↓', value: 'level' }, { label: 'Level ↑', value: 'levelUp' }, { label: 'A–Z', value: 'name' }]" />
       </div>
-      <div class="q-px-md q-py-xs text-caption text-grey-6">{{ rows.length.toLocaleString() }} shown · ↑ ↓ to move, Enter to accept, Shift+Enter forward</div>
+      <div class="q-px-md q-py-xs text-caption text-grey-6">{{ rows.length.toLocaleString() }} shown<template v-if="hidden"> · {{ hidden.toLocaleString() }} hidden by filters (turn on Show ineligible or Show higher-level)</template> · ↑ ↓ to move, Enter to accept, Shift+Enter forward</div>
       <q-separator />
       <div class="row col no-wrap" style="min-height:0">
         <div class="col-6" style="height:100%">

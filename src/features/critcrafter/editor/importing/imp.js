@@ -4,7 +4,7 @@
 // (pathbuilder.js). The report is what the engine said of the export (`rep`, on the character's row until it is finished) read
 // against the character as it is now. It isn't stored: it lasts as long as the page.
 import { reactive, computed, markRaw, toRaw, watch } from 'vue'
-import { planRestore, restore, restores, newFolders } from '../library/backup.js'
+import { planRestore, restore, restores, newFolders, additionsText } from '../library/backup.js'
 import { state, engine, slotText, slotById, petName, statusOf, setModifier, todos as openSlots } from '../store/index.js'
 import { choicesFor, openChoice, petTodos } from '../pets/pets.js'
 import { sp } from '../spells/spells.js'
@@ -120,6 +120,13 @@ export function finishSave() {
 
 /* ---------- the report ---------- */
 export const rep = computed(() => current.value?.rep || null)
+/** What the import left out of a slot: `{ slot, name, why }`, or null when nothing was. */
+export const leftFor = (slotId) => rep.value?.left?.find((l) => l.slot === slotId) || null
+/** Why Accept with nothing chosen cannot settle an Enter-again slot, or null when Accept can close. */
+export function emptyAcceptMessage(slot) {
+  const left = slot?.id && !slot.value ? leftFor(slot.id) : null
+  return left ? `${left.name} can't be kept here: ${left.why}. Choose an entry first, or Cancel to leave it in Enter again.` : null
+}
 // Run once the imported character is on screen: what it had open then stays listed, with a check once it is settled.
 export function openReport() {
   const r = rep.value
@@ -151,9 +158,13 @@ function enterRows(r, push) {
   for (const l of r.left) {
     const s = l.slot && slotById(l.slot)
     if (!s) loose(l.name, l.name, 'No place for it here')
-    else bySlot.set(s.id, [...(bySlot.get(s.id) || []), l.name])
+    else bySlot.set(s.id, [...(bySlot.get(s.id) || []), l])
   }
-  for (const [id, names] of bySlot) { const s = slotById(id); push({ id: `left:${id}`, group: 'enter', title: slotTitle(s), pb: names.join(', '), slot: id, fixed: statusOf(s) !== 'todo' }) }
+  for (const [id, found] of bySlot) {
+    const s = slotById(id)
+    const why = found.map((l) => l.why).filter(Boolean).join('; ')
+    push({ id: `left:${id}`, group: 'enter', title: slotTitle(s), pb: found.map((l) => l.name).join(', '), ...(why && { why }), slot: id, fixed: statusOf(s) !== 'todo' })
+  }
   for (const u of r.unplaced) loose(`${u.name}:${u.level}`, u.name, `${u.type}, level ${u.level}: no place for it here`)
   for (const s of r.short) if (!engine.value.byKey[`skill:${s.skill}`]) loose(s.skill, skillTitle(s.skill), 'Ranks the rules don\'t give')
 }
@@ -309,6 +320,7 @@ export function doRestore() {
       if (imp.restore.rows.map((r) => `${r.key} ${r.state} ${!!r.unread}`).join() !== was) return
       doRestore(); return
     }
+    const addedFolders = newFolders(plan).length
     const { done, replaced } = await restore(plan)
     plan.busy = false
     // A replaced character that is on screen with nothing unsaved is loaded again; one with changes asks when it is saved.
@@ -316,7 +328,8 @@ export function doRestore() {
     const failed = plan.rows.filter((r) => r.why && r.state !== 'bad').length
     // What couldn't be stored stays in the dialog, with the reason.
     if (!failed && imp.restore === plan) imp.restore = null
-    const said = `Restored ${done} character${done === 1 ? '' : 's'}`
+    const words = additionsText(done, addedFolders)
+    const said = words ? `Restored ${words}` : 'Nothing restored'
     nav.notify(failed ? `${said}. ${failed} not restored.` : said, failed ? 'info' : undefined)
   }
   const toCloud = imp.restore.where === 'cloud' && imp.restore.rows.some((r) => restores(r) && r.pick !== 'theirs')
