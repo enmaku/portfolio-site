@@ -1,7 +1,7 @@
 // Spellcasting written as Pathbuilder keeps it: `spellCasters`, `focus`, `focusPoints` and the casting proficiencies
 // (research/spellcasting-export-projection, section 4). Rank groups say what is heightened and repeated; signature spells
 // and charges have no place in the file.
-import { castersOf } from '../casting/casters.js'
+import { castersOf, pickedCantrips } from '../casting/casters.js'
 import { focusOf } from '../casting/focus.js'
 import { isInnate, innateRank } from '../casting/innate.js'
 import { spellRank, isCantrip } from '../casting/spells.js'
@@ -29,8 +29,9 @@ const entry = (name, tradition, type, ability, rank, { slots, spells, prepared =
 })
 
 /** One source of slots, and the Cleric Font beside it when it has one. */
-function casterEntries(book, source, caster, name, rank) {
-  const slots = { 0: source.custom ? Math.max(source.cantripSlots, source.cantrips.length) : source.cantripSlots }
+function casterEntries(book, source, caster, name, rank, level) {
+  // Pathbuilder's per-day row counts the cantrips the player picks, not the gifts that come on top (a mystery's, a bloodline's).
+  const slots = { 0: source.custom ? Math.max(source.cantripSlots, source.cantrips.length) : pickedCantrips(caster, level) }
   for (const r of source.ranks) slots[r] = source.slots[r]
   const ranks = [0, ...source.ranks.filter((r) => source.slots[r] > 0)]
   const listed = {}
@@ -215,7 +216,7 @@ export function writeSpells(view) {
       const marked = Object.entries(source.signature).reduce((n, [r, ids]) => n + ids.filter((id) => source.repertoire[r]?.some((x) => x.id === id)).length, 0)
       if (marked) losses.push(out(`${marked} signature spell${marked === 1 ? '' : 's'}`, name))
     }
-    return casterEntries(view.build.book, source, caster, name, ranks[i])
+    return casterEntries(view.build.book, source, caster, name, ranks[i], view.level)
   })
   spellCasters.push(...eidolonEntries(view, casters, ranks), ...innateEntries(view, losses), ...itemEntries(view, proficiency, losses))
   const casting = Object.fromEntries(TRADITIONS.map((t) => [`casting${capital(t)}`, rankOf(proficiency[t])]))

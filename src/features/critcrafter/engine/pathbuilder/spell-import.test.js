@@ -37,6 +37,15 @@ test('spells outside the boundary are kept by name in their source and listed as
 })
 
 
+test('a cantrip count that genuinely differs is still reported', () => {
+  const json = load('pathbuilder-exports/lithrei-woeborn')
+  json.build.spellCasters[0].perDay[0] = 4
+  const s = read(json)
+  const oracle = s.importReport.spells.differs.find((d) => d.key === 'class:oracle')
+  assert.deepEqual(oracle.cantrips, { rules: 5, pb: 4 })
+  assert.deepEqual(oracle.slots, {})
+})
+
 test('a prepared caster without a spellbook keeps what is prepared, and the Cleric Font gives the font', () => {
   // taraan-skyseeker: Cleric 2 with the Witch as a dual class. The file's `spells` are the prepared spells.
   const s = read(load('pathbuilder-exports/taraan-skyseeker'))

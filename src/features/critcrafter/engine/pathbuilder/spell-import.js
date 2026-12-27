@@ -5,7 +5,7 @@
 // A source is found by its name: the class it is named for, `Archetype <class>` for a dedication's, Pathbuilder's own
 // pseudo-casters by name. A name that matches no source here is an Unsupported caster, kept as a source of the player's own
 // with its type, tradition, ability, slots and lists as sent.
-import { castersOf, wantedAt, perDay } from '../casting/casters.js'
+import { castersOf, wantedAt, perDay, pickedCantrips } from '../casting/casters.js'
 import { spellRank, isCantrip, spellRef } from '../casting/spells.js'
 import { matching, nameKey } from './names.js'
 
@@ -91,7 +91,7 @@ function compareSlots(reading, caster, entry) {
     mods.push({ stat: `spell-slots:${caster.key}:${rank}`, amount: pb - rules })
   }
   // Pathbuilder's cantrips are the ones picked: a bloodline's or a mystery's gift is not among its slots.
-  const picked = day.cantrips - (now.onTop || []).filter((x) => !x.rank).length
+  const picked = pickedCantrips(now, reading.c.level)
   const cantrips = picked === (sent[0] || 0) ? null : { rules: picked, pb: sent[0] || 0 }
   if (!mods.length && !cantrips) return
   reading.spellDiffers.push({ key: caster.key, title: `${caster.name} spell slots`, slots, mods, ...(cantrips && { cantrips }) })

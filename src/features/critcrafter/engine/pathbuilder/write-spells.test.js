@@ -19,6 +19,18 @@ const list = (entry, rank, key = 'spells') => entry[key].find((g) => g.spellLeve
 const origin = (class_) => ({ ...withoutSkill(HUMAN_FIGHTER), class: class_ })
 const sorted = (entry) => ({ ...entry, spells: entry.spells.map((g) => ({ ...g, list: [...g.list].sort() })) })
 
+test('a mystery-granted cantrip is in the repertoire but not counted in the Oracle’s cantrip slot row', async () => {
+  // lithrei-woeborn: Oracle 2 whose mystery grants Vitality Lash; Pathbuilder's per-day row counts only the picks.
+  const s = await open({ pathbuilder: { build: structuredClone(real('lithrei-woeborn')) } })
+  const { b } = exported(s)
+  const oracle = b.spellCasters.find((c) => c.name === 'Oracle')
+  assert.equal(oracle.perDay[0], 5)
+  assert.ok(list(oracle, 0).includes('Vitality Lash'))
+  // CritCrafter's own export re-imports with no spell slot difference for the Oracle.
+  const again = await open({ pathbuilder: { build: b } })
+  assert.deepEqual(again.importReport.spells.differs.filter((d) => d.key === 'class:oracle'), [])
+})
+
 test('a Summoner’s repertoire and focus spells are written as Pathbuilder wrote anya’s', async () => {
   const original = real('anya')
   // #800: her spells come in by the import, the ones from books the rules bundle doesn't carry among them.
