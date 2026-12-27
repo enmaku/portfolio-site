@@ -5,7 +5,7 @@ import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { state, apply, view, openPreset, engine } from '../store/index.js'
 import { etch, choices, swapProps, transfer, toStone, find, removeRune, stonePlan, targets } from './runes.js'
-import { propStatus, takesRunes } from './runeRules.js'
+import { propStatus, builtInProps, offersPropSlot, slotCount, takesRunes } from './runeRules.js'
 import { RUNES } from './runeData.js'
 
 rules.bundle.value = await loadBundleFromDisk()
@@ -71,4 +71,19 @@ test('the rune screens take handwraps of mighty blows as a weapon, and keep only
   etch(find('w'), 'str', 1, 'free')
   etch(find('w'), 'props', 'Flaming', 'free')
   assert.deepEqual(stored('w'), { striking: 1, property: [{ id: 'equipment:flaming', name: 'Flaming' }] })
+})
+
+test('a specific magic item lists the property rune it comes with as built in, and offers no empty slot beside it', () => {
+  for (const [uid, item] of [['blade', 'equipment:searing-blade'], ['flash', 'equipment:storm-flash'], ['bow', 'equipment:spiritsight-crossbow'], ['hammer', 'equipment:sky-hammer'], ['plain', 'equipment:longsword']]) apply({ type: 'addItem', uid, item })
+  assert.deepEqual(builtInProps(find('blade')).map((x) => [x.name, x.builtin, x.status]), [['Flaming', true, 'active']])
+  assert.deepEqual(builtInProps(find('flash')).map((x) => x.name), ['Shock'])
+  assert.deepEqual(builtInProps(find('bow')).map((x) => x.name), ['Ghost touch'])
+  assert.deepEqual(builtInProps(find('hammer')).map((x) => x.name), ['Flaming', 'Shock'])
+  assert.match(builtInProps(find('blade'))[0].def.fx, /1d6 fire damage/)
+  // The rune is part of the item, not the character's to move or remove.
+  assert.deepEqual(propStatus(find('blade')), [])
+  assert.equal(offersPropSlot(find('blade')), false)
+  // An ordinary item keeps its empty slots, and has nothing built in.
+  etch(find('plain'), 'pot', 1, 'free')
+  assert.deepEqual([slotCount(find('plain')), builtInProps(find('plain')), offersPropSlot(find('plain'))], [1, [], true])
 })

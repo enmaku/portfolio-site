@@ -4,7 +4,7 @@
 // Remove. Changes apply at once (one undo entry each), like the rest of the editor.
 import { computed } from 'vue'
 import { state } from '../store/index.js'
-import { kindOf, slotCount, propStatus, isSpecific, isInert, FUND, shieldStats } from './runeRules.js'
+import { kindOf, slotCount, propStatus, builtInProps, isSpecific, isInert, FUND, shieldStats } from './runeRules.js'
 import { rs, fundFx, hasUpgrade, removeRune, runeName, slotsText } from './runes.js'
 import RuneTile from './RuneTile.vue'
 import AbpBand from './AbpBand.vue'
@@ -13,6 +13,8 @@ const props = defineProps({ it: { type: Object, required: true } })
 const k = computed(() => kindOf(props.it))
 const n = computed(() => slotCount(props.it))
 const ps = computed(() => propStatus(props.it))
+// #896: the item's own property runes, so a specific magic item's Runes dialog has something to show.
+const own = computed(() => builtInProps(props.it))
 const pick = (slot, idx = null) => { rs.pick = { uid: props.it.uid, slot, idx } }
 const move = (slot, idx = null) => { rs.transfer = { uid: props.it.uid, slot, idx } }
 const sh = computed(() => (k.value === 'shield' ? shieldStats(props.it) : null))
@@ -41,7 +43,7 @@ import { vRoving } from '../a11y/roving.js'
     <template v-if="k !== 'shield'">
       <div class="cc-label q-mt-md row items-center">Property runes<span class="text-grey-6 text-weight-regular q-ml-xs">· {{ slotsText(it) }}</span></div>
       <q-banner v-if="isSpecific(it)" dense rounded class="bg-grey-9 text-amber-4 q-mb-sm"><template #avatar><q-icon name="warning" /></template>{{ it.nick || it.name }} is a specific magic item: it can't take property runes (GM Core p. 225).</q-banner>
-      <DormSockets v-if="n || ps.length" :it="it" />
+      <DormSockets v-if="n || ps.length || own.length" :it="it" />
       <div v-else class="row q-col-gutter-sm">
         <div class="col-4">
           <RuneTile v-if="!state.abp" empty title="+ Property rune" sub="Needs a potency rune first: one slot per +1" @click="pick('pot')" />

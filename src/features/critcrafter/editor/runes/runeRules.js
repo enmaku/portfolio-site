@@ -33,6 +33,15 @@ export function propStatus(it) {
   return (onItem(it)?.property || []).filter((r) => r.index !== null).map((r) => ({ name: r.name, i: r.index, def: runeDef(k, r.name), status: r.status, ...(r.by ? { by: r.by } : {}) }))
 }
 export const activeProps = (it) => propStatus(it).filter((x) => x.status === 'active')
+
+/** The property runes the item comes with (a specific magic item's own, #896): `builtin`, so never moved or removed. */
+export function builtInProps(it) {
+  const k = kindOf(it)
+  return (onItem(it)?.property || []).filter((r) => r.index === null).map((r) => ({ name: r.name, i: null, builtin: true, def: runeDef(k, r.name), status: r.status }))
+}
+
+/** Whether an empty property-rune slot is offered. A specific magic item can't take property runes (GM Core p. 225), so not beside its own. */
+export const offersPropSlot = (it) => !builtInProps(it).length
 export const statusNote = (x) => (x.status === 'dormant' ? 'Dormant: no property-rune slot' : x.status === 'outranked' ? (x.by === x.name ? 'Not counted: a second copy of the same rune' : `Not counted: ${x.by} applies`) : '')
 
 /** Why a property rune can't go on this item ('' when it can). */

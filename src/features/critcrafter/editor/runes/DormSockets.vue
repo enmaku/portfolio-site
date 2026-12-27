@@ -3,14 +3,19 @@
 // swap the two, or click it to pick it up and then click a socket (keyboard: Enter, then Enter on a slot; Escape puts it down). With one
 // socket there is nothing to aim at, so a click swaps at once.
 import { ref, computed, nextTick, watch } from 'vue'
-import { slotCount, propStatus, statusNote } from './runeRules.js'
+import { slotCount, propStatus, builtInProps, offersPropSlot, statusNote } from './runeRules.js'
 import { rs, swapProps } from './runes.js'
 import RuneMenu from './RuneMenu.vue'
+import RuneTile from './RuneTile.vue'
 import HitButton from '../a11y/HitButton.vue'
 const props = defineProps({ it: { type: Object, required: true } })
 const n = computed(() => slotCount(props.it))
 const ps = computed(() => propStatus(props.it))
 const sockets = computed(() => Array.from({ length: n.value }, (_, i) => ps.value[i] || null))
+// #896: the property runes the item comes with, shown beside the slots but not swappable: they are part of it. A specific
+// magic item can't take property runes (GM Core p. 225), so none of its empty slots is offered beside them.
+const own = computed(() => builtInProps(props.it))
+const slotsShown = computed(() => sockets.value.some(Boolean) || offersPropSlot(props.it))
 const shelf = computed(() => ps.value.slice(n.value))
 const held = ref(null) // index of the picked-up or dragged dormant rune
 const over = ref(null)
@@ -40,7 +45,12 @@ function esc(e) {
 </script>
 <template>
   <div @keydown.esc="esc">
-    <div class="row q-col-gutter-sm">
+    <div v-if="own.length" class="row q-col-gutter-sm q-mb-sm">
+      <div v-for="x in own" :key="'own-' + x.name" class="col-4">
+        <RuneTile still :title="x.name" :sub="x.def?.fx ? `Built in · ${x.def.fx}` : 'Built in'" />
+      </div>
+    </div>
+    <div v-if="slotsShown" class="row q-col-gutter-sm">
       <div v-for="(x, i) in sockets" :key="i" ref="slots" class="col-4">
         <div
           v-if="x" class="dm-sock" :class="{ 'dm-sock--aim': held != null, 'dm-sock--over': over === i }" :tabindex="held != null ? 0 : -1"
@@ -51,7 +61,7 @@ function esc(e) {
           <div class="text-caption ellipsis" :class="held != null ? 'text-light-blue-3' : 'text-grey-5'">{{ held != null ? `${ps[held]?.name} here instead` : x.def?.fx }}</div>
           <div v-if="x.status === 'outranked'" class="text-caption text-amber-4">{{ statusNote(x) }}</div>
         </div>
-        <button v-else type="button" class="ep-plain dm-sock dm-sock--empty" @click="add"><span><span class="dm-num">{{ i + 1 }}</span>+ Property rune</span></button>
+        <button v-else-if="offersPropSlot(it)" type="button" class="ep-plain dm-sock dm-sock--empty" @click="add"><span><span class="dm-num">{{ i + 1 }}</span>+ Property rune</span></button>
       </div>
     </div>
     <div v-if="shelf.length" ref="shelfEl" class="dm-shelf q-mt-md">
