@@ -829,3 +829,24 @@ test('with many characters open, only the character tabs scroll in the tab strip
     assert.ok(outer(n, strip), `the ${what} stays in the strip`)
   }
 })
+
+// #852: the empty Library told a signed-in user their characters reach the cloud "once you sign in", which they already had.
+// The words split on lib.signedIn, and only the signed-out half waits for a sign-in.
+test('the empty Library does not ask a signed-in user to sign in', () => {
+  const src = readFileSync(new URL('./EmptyState.vue', import.meta.url), 'utf8')
+  const roots = parse(src.slice(src.indexOf('<template>') + 10, src.lastIndexOf('</template>'))).children
+  const divs = []
+  const collect = (n) => { for (const c of n.children || []) if (c.type === 1) { divs.push(c); collect(c) } }
+  roots.forEach(collect)
+  const when = (n, name) => n.props.find((p) => p.type === 7 && p.name === name)
+  const text = (n) => (n.children || []).map((c) => (c.type === 2 ? c.content : c.type === 5 ? c.content.content : '')).join('')
+  const saved = divs.filter((n) => /Characters are saved/.test(text(n)))
+  const signedIn = saved.find((n) => when(n, 'if')?.exp?.content === 'lib.signedIn')
+  const signedOut = saved.find((n) => when(n, 'else'))
+  assert.ok(signedIn, 'the signed-in empty state says where its characters are saved')
+  assert.ok(signedOut, 'and the signed-out one has its own words too')
+  assert.doesNotMatch(text(signedIn), /once you sign in|sign in to/i, 'a signed-in user is not told to sign in')
+  assert.match(text(signedIn), /cloud/i, 'cloud saving is still named for them')
+  assert.match(text(signedOut), /once you sign in/i, 'signed out, the cloud waits for a sign-in')
+  assert.match(text(signedOut), /cloud/i)
+})

@@ -8,7 +8,10 @@ import ImpStart from '../importing/ImpStart.vue'
   <div class="column items-center text-center q-pa-xl q-mx-auto" style="max-width:560px">
     <q-icon name="badge" size="64px" color="grey-6" />
     <div class="text-h5 q-mt-md">No characters yet</div>
-    <div class="text-grey-5 q-mt-sm">Build a Pathfinder 2e character from level 1, or bring one in from a Pathbuilder export. Characters are saved in this browser or, once you sign in, in the cloud.</div>
+    <div class="text-grey-5 q-mt-sm">Build a Pathfinder 2e character from level 1, or bring one in from a Pathbuilder export.</div>
+    <!-- #852: a signed-in user is already past "once you sign in". -->
+    <div v-if="lib.signedIn" class="text-grey-5">Characters are saved in the cloud, on every device you sign in on, or in this browser.</div>
+    <div v-else class="text-grey-5">Characters are saved in this browser or, once you sign in, in the cloud.</div>
     <div class="row q-gutter-md q-mt-lg justify-center">
       <q-btn unelevated no-caps color="primary" size="lg" icon="note_add" label="New character" @click="newChar()" />
       <q-btn outline no-caps size="lg" icon="file_upload" label="Import from disk" @click="importFromDisk" />
