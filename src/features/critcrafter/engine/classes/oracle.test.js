@@ -182,3 +182,13 @@ test('a fighter takes the oracle archetype', async () => {
   curse(s, 2)
   assert.deepEqual(weak(s), [['vitality', 2], ['void', 2]])
 })
+
+test('Advanced Mysteries gives an oracle feat, at half the character’s level (#765)', async () => {
+  const s = choose(await open(), HUMAN_FIGHTER)
+  s.apply({ type: 'setLevel', level: 12 })
+  choose(s, { 'class-2': 'feat:oracle-dedication' })
+  choose(s, { 'granted:class-2': 'classFeature:bones', 'class-6': 'feat:advanced-mysteries' })
+  const slot = s.view.plan.find((x) => x.grantedBy === 'class-6' && x.kind === 'feat')
+  assert.ok(slot, 'Advanced Mysteries opens a feat slot')
+  assert.equal(s.view.choice(slot.id).options.find((o) => o.id === 'feat:divine-aegis').status, 'ok')
+})
