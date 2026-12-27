@@ -362,7 +362,7 @@ class Reading {
     const guessedVariants = this.c.variants.proficiencyWithoutLevel ? ['proficiencyWithoutLevel'] : []
     return {
       status, guessed: Object.keys(this.marks), left: this.left, unsupported: this.outside.map(({ name, level }) => ({ name, level })), unplaced, empty, short,
-      differs: this.differs, petKept, gearKept: gearKept.map((name) => ({ name, ...(gear.lost.has(name) ? { runes: gear.lost.get(name) } : {}) })), guessedVariants,
+      differs: this.differs, petKept, gearKept: gearKept.map((name) => ({ name, ...(gear.lost.has(name) ? { runes: gear.lost.get(name) } : {}) })), runesLost: gear.runesLost, guessedVariants,
       spells: { differs: this.spellDiffers, guessed: this.spellGuess, kept: this.spellKept },
     }
   }

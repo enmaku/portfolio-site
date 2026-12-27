@@ -1,6 +1,7 @@
 // The export's weapons, armor, shields, gear, containers and coins as the character's inventory (#799). Pathbuilder's rows are
 // labels rather than items, so each name is resolved against the rules; what the rules don't have is kept by name (an
-// `unsupported` ref), a container included, and the runes any such item had are reported as not brought over (#909). Four of the export's own ways are put right here:
+// `unsupported` ref), a container included, and the runes any such item had are reported as not brought over (#909). A rune
+// the rules lack on an item they do have is reported as not brought over, on that item (#917). Four of the export's own ways are put right here:
 //   - every armor row carries the worn armor's name, so an unworn row is read from its label (`display`) (#676);
 //   - "Invested" is written on items that can't be invested, so it is only read on one that can;
 //   - an unrecognised container still holds its contents, as a container of its own;
@@ -102,8 +103,9 @@ function tuple(row) {
 
 /**
  * The export's gear as the character's inventory.
- * @returns {{ kept: string[], lost: Map<string, string> }} what the rules don't have, kept by name (items, runes and containers),
- *   and the runes each kept item had that could not be brought over, by its name
+ * @returns {{ kept: string[], lost: Map<string, string>, runesLost: { name: string, item: string }[] }} what the rules don't
+ *   have, kept by name (items, runes and containers); the runes each kept item had that could not be brought over, by its
+ *   name; and the runes the rules lack on items they do have, each with the item it was on
  */
 export function readGear(reading) {
   const { book } = reading
@@ -111,7 +113,15 @@ export function readGear(reading) {
   const abp = Boolean(reading.c.variants.abp)
   const kept = []
   const lost = new Map()
+  const runesLost = []
   const keep = (name) => { if (name && !kept.includes(name)) kept.push(name) }
+  /** A rune the rules lack on an item they do have: nothing to put it on, so it is not brought over (#917). */
+  const lose = (item, said) => {
+    if (!text(said)) return
+    // A row that names no item leaves nothing to name the rune's host, so the rune is kept by name as before.
+    if (!item) { keep(text(said)); return }
+    if (!runesLost.some((x) => x.name === text(said) && x.item === item)) runesLost.push({ name: text(said), item })
+  }
   const rows = []
   let made = 0
   const nextUid = () => `i${++made}`
@@ -120,7 +130,7 @@ export function readGear(reading) {
   const itemOf = (entry, name) => (entry ? { id: entry.id, name: entry.name } : { name, unsupported: { kind: 'item' } })
 
   /** The runes of a weapon, armor or shield: the export's own, less those the item has built in, and none under ABP. */
-  const runesOf = ({ host, entry, row }) => {
+  const runesOf = ({ host, entry, row, item }) => {
     // An item the rules don't have keeps its name only: there is nothing to put a rune on.
     if (!entry) return null
     const own = ownRunes(entry, book)
@@ -136,12 +146,12 @@ export function readGear(reading) {
     for (const said of list(row.runes)) {
       if (host === 'shield') {
         const value = reinforcingOf(said)
-        if (!value) keep(text(said))
+        if (!value) lose(item, said)
         else if (value > (own.reinforcing || 0)) runes.reinforcing = value
         continue
       }
       const ref = propertyRune(book, host, said)
-      if (!ref) { keep(text(said)); continue }
+      if (!ref) { lose(item, said); continue }
       // A specific item's own runes come with the item.
       if ((own.property || []).some((r) => r.id === ref.id)) continue
       property.push(ref)
@@ -163,7 +173,7 @@ export function readGear(reading) {
       const runes = lostRunes('weapon', w, abp)
       if (runes) lost.set(text(w.name), runes)
     }
-    const runes = runesOf({ host: 'weapon', entry, row: w })
+    const runes = runesOf({ host: 'weapon', entry, row: w, item: text(w.name) })
     const display = text(w.display)
     for (const qty of rowEach(entry, Math.max(1, count(w.qty) || 1))) rows.push({ uid: nextUid(), entry, ref: itemOf(entry, text(w.name)), qty, runes, display })
   }
@@ -180,7 +190,7 @@ export function readGear(reading) {
       const runes = lostRunes(shield ? 'shield' : 'armor', a, abp)
       if (runes) lost.set(name, runes)
     }
-    const runes = runesOf({ host: shield ? 'shield' : 'armor', entry, row: a })
+    const runes = runesOf({ host: shield ? 'shield' : 'armor', entry, row: a, item: armorName(a) })
     // Something is always worn and one shield is held: a second row that says so is one Pathbuilder couldn't show otherwise.
     const worn = !!a.worn && !shield && !wore && (wore = true)
     const inHand = !!a.worn && shield && !held && (held = true)
@@ -259,5 +269,5 @@ export function readGear(reading) {
       reading.c = { ...reading.c, inventory: { ...reading.c.inventory, items: reading.c.inventory.items.map((it) => (it.uid === g.uid ? { ...it, nickname: shown } : it)) } }
     }
   }
-  return { kept, lost }
+  return { kept, lost, runesLost }
 }

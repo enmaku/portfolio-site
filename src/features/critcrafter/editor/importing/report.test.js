@@ -268,6 +268,18 @@ test('runes the rules can\'t hold on a kept item are named in its report row', (
   assert.equal(row('Spacious Satchel').pb, 'Gear')
 })
 
+test('a rune the rules lack on an item they have is named with its item, and is no gear on the character', () => {
+  const json = fixture('many-pets-oracle')
+  json.build.weapons.push({ ...json.build.weapons[0], name: 'Longsword', die: 'd8', pot: 1, damageType: 'S', display: 'Longsword', runes: ['Flaming', 'Frost', 'Gleaming'] })
+  imported(json)
+  const rows = inGroup('kept')
+  // A rune the rules don't have is not an item of its own: the row says what it was a rune on.
+  assert.deepEqual(rows.filter((i) => i.title === 'Gleaming').map((i) => [i.id, i.pb, must(i)]), [['kept:rune:Longsword:Gleaming', 'Rune on the Longsword, not brought over', false]])
+  assert.equal(rows.filter((i) => i.id.startsWith('kept:item:')).some((i) => i.title === 'Gleaming'), false)
+  // The longsword is on the character, with only the runes the rules have.
+  assert.deepEqual(state.gear.filter((g) => g.name === 'Longsword').map((g) => [g.runes.pot, g.runes.props]), [[1, ['Flaming', 'Frost']]])
+})
+
 test('a container the rules do not have is a container on the Gear tab, with what was in it', () => {
   imported(fixture('many-pets-oracle'))
   const bag = state.gear.find((g) => g.name === 'Spacious Satchel')

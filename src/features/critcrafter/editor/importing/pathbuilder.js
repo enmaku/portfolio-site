@@ -36,7 +36,7 @@ export function readExport(json, bundle, { now = new Date().toISOString(), id = 
     const name = String(json.build.name || '').trim() || 'Unnamed character'
     const session = openSession({ bundle, pathbuilder: json, now })
     const document = session.write({ id, name, now })
-    const { left, unplaced, guessed, short, petKept, gearKept, guessedVariants, spells } = session.importReport
+    const { left, unplaced, guessed, short, petKept, gearKept, runesLost, guessedVariants, spells } = session.importReport
     const numbers = pathbuilderNumbers(json.build, { pwl: Boolean(session.view.character.variants.proficiencyWithoutLevel) })
     let copied = null
     if (answers && Object.keys(answers).length) {
@@ -44,7 +44,7 @@ export function readExport(json, bundle, { now = new Date().toISOString(), id = 
       const pets = applyPetAnswers(answered, json.build, answers)
       if (pets.length) copied = { pets, document: answered.write({ id, name, now }) }
     }
-    return { name, document, report: { left, unplaced, guessed, short, petKept, gearKept, guessedVariants, numbers, spells }, ...(copied && { copied }) }
+    return { name, document, report: { left, unplaced, guessed, short, petKept, gearKept, runesLost, guessedVariants, numbers, spells }, ...(copied && { copied }) }
   } catch (error) {
     console.error(error)
     return { problem: DAMAGED }
