@@ -49,3 +49,42 @@ for (const file of FILES) {
     assert.deepEqual(found, [], `\n${found.map((x) => `${file}:${x}`).join('\n')}\n`)
   })
 }
+
+// F-secondary-06 (#1012): activating a row's own control with Enter or Space must not also open the row's
+// detail sheet. The card opens detail on click, so every control in the row's slots stops the click and the
+// Enter/Space keyup (a native button fires click on Enter keydown and Space keyup; Quasar rows answer keyup).
+const ROW_CONTROLS = { StatNumber: 'detail/StatNumber.vue', CritcrafterUsageBoxes: 'components/CritcrafterUsageBoxes.vue' }
+const handlers = (n, event) => n.props.filter((p) => p.type === 7 && p.name === 'on' && p.arg?.content === event)
+const modifiers = (p) => (p.modifiers || []).map((m) => m.content)
+const stops = (n, event, key) =>
+  handlers(n, event).some((p) => {
+    const m = modifiers(p)
+    const keyed = m.some((x) => x === 'enter' || x === 'space')
+    return m.includes('stop') && (!key || !keyed || m.includes(key))
+  })
+const elements = (file) => {
+  const body = readFileSync(ROOT + file, 'utf8').replace(/<(script|style)[\s\S]*?<\/\1>/g, (x) => x.replace(/[^\n]/g, ' '))
+  return parse(body).children.filter((c) => c.type === ELEMENT).flatMap((c) => [c, ...inside(c)])
+}
+const stopsRowOpen = (n, where) => {
+  assert.ok(stops(n, 'click'), `${where}: stop the click so it does not open the row`)
+  assert.ok(stops(n, 'keyup', 'enter'), `${where}: stop Enter keyup so it does not open the row`)
+  assert.ok(stops(n, 'keyup', 'space'), `${where}: stop Space keyup so it does not open the row`)
+}
+
+test('gear row controls stop click and Enter/Space keyup before the row', () => {
+  const row = elements('components/CritcrafterEntryRow.vue').find((n) => value(n, 'data-testid') === 'cc-entry-row')
+  assert.ok(row, 'the entry row has its card')
+  for (const event of ['keydown', 'keyup']) {
+    assert.equal(handlers(row, event).length, 0, `the row card has no ${event} handler; the name button is its keyboard way in`)
+  }
+  const rows = elements('screens/GearScreen.vue').filter((n) => n.tag === 'CritcrafterEntryRow')
+  assert.ok(rows.length > 0, 'the gear screen uses the entry row')
+  for (const n of rows.flatMap((r) => inside(r)).filter((c) => c.tag === 'button' || ROW_CONTROLS[c.tag])) {
+    if (ROW_CONTROLS[n.tag]) {
+      const buttons = elements(ROW_CONTROLS[n.tag]).filter((c) => c.tag === 'button')
+      assert.ok(buttons.length > 0, `${n.tag} renders a button`)
+      for (const b of buttons) stopsRowOpen(b, ROW_CONTROLS[n.tag])
+    } else stopsRowOpen(n, `GearScreen.vue:${n.loc.start.line}`)
+  }
+})

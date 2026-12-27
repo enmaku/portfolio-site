@@ -81,6 +81,8 @@ function statText(group, e) {
               :aria-label="`${e.name}: ${weapon(e).hands} hands, tap to switch grip`"
               data-testid="cc-grip"
               @click.stop="act(() => table.toggleGrip(e.key))"
+              @keyup.enter.stop
+              @keyup.space.stop
             >
               <q-icon name="swap_horiz" size="16px" class="q-mr-xs" />
               <q-icon v-for="i in weapon(e).hands" :key="i" name="pan_tool" size="20px" />
@@ -97,6 +99,8 @@ function statText(group, e) {
               :aria-label="`${weapon(e).held ? 'Put away' : 'Hold'} ${e.name}`"
               data-testid="cc-hold"
               @click.stop="act(() => table.toggleWeapon(e.key))"
+              @keyup.enter.stop
+              @keyup.space.stop
             ><q-icon :name="EQUIP_ICON.weapon" size="30px" /></button>
           </template>
           <template v-else-if="g.id === 'shields'">
@@ -112,6 +116,8 @@ function statText(group, e) {
               :aria-label="`${shield(e).raised ? 'Lower' : 'Raise'} ${e.name}`"
               data-testid="cc-raise"
               @click.stop="act(() => table.setShieldRaised(!shield(e).raised))"
+              @keyup.enter.stop
+              @keyup.space.stop
             ><q-icon :name="RAISE_ICON" size="30px" /></button>
             <button
               type="button"
@@ -121,6 +127,8 @@ function statText(group, e) {
               :aria-label="`${shield(e).equipped ? 'Unequip' : 'Equip'} ${e.name}`"
               data-testid="cc-equip-shield"
               @click.stop="act(() => table.toggleShield(e.key))"
+              @keyup.enter.stop
+              @keyup.space.stop
             ><q-icon :name="EQUIP_ICON.shield" size="30px" /></button>
           </template>
           <button
@@ -132,6 +140,8 @@ function statText(group, e) {
             :aria-label="`${armor(e).worn ? 'Take off' : 'Wear'} ${e.name}`"
             data-testid="cc-wear"
             @click.stop="act(() => table.toggleArmor(e.key))"
+            @keyup.enter.stop
+            @keyup.space.stop
           ><q-icon :name="EQUIP_ICON.armor" size="30px" /></button>
           <CritcrafterUsageBoxes
             v-else-if="g.id === 'consumables'"
