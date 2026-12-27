@@ -42,6 +42,16 @@ export function builtInProps(it) {
 
 /** Whether an empty property-rune slot is offered. A specific magic item can't take property runes (GM Core p. 225), so not beside its own. */
 export const offersPropSlot = (it) => !builtInProps(it).length
+
+/** The fundamental rune value the item comes with itself (a specific magic item's or handwraps' own, #902): built in, not etched. */
+export function builtInFund(it, slot) {
+  const own = onItem(it)?.own || {}
+  const k = kindOf(it)
+  return (slot === 'pot' ? own.potency : slot === 'reinf' ? own.reinforcing : k === 'armor' ? own.resilient : own.striking) || 0
+}
+
+/** Whether the fundamental rune on the tile is only the item's own (#902): part of it, so never moved or removed. */
+export const isBuiltInFund = (it, slot) => !!it.runes[slot] && it.runes[slot] === builtInFund(it, slot)
 export const statusNote = (x) => (x.status === 'dormant' ? 'Dormant: no property-rune slot' : x.status === 'outranked' ? (x.by === x.name ? 'Not counted: a second copy of the same rune' : `Not counted: ${x.by} applies`) : '')
 
 /** Why a property rune can't go on this item ('' when it can). */

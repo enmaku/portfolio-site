@@ -4,8 +4,8 @@ import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { state, apply, view, openPreset, engine } from '../store/index.js'
-import { etch, choices, swapProps, transfer, toStone, find, removeRune, stonePlan, targets } from './runes.js'
-import { propStatus, builtInProps, offersPropSlot, slotCount, takesRunes } from './runeRules.js'
+import { etch, choices, swapProps, transfer, toStone, find, removeRune, stonePlan, targets, fundActions } from './runes.js'
+import { propStatus, builtInProps, offersPropSlot, slotCount, takesRunes, isBuiltInFund } from './runeRules.js'
 import { RUNES } from './runeData.js'
 
 rules.bundle.value = await loadBundleFromDisk()
@@ -86,4 +86,17 @@ test('a specific magic item lists the property rune it comes with as built in, a
   // An ordinary item keeps its empty slots, and has nothing built in.
   etch(find('plain'), 'pot', 1, 'free')
   assert.deepEqual([slotCount(find('plain')), builtInProps(find('plain')), offersPropSlot(find('plain'))], [1, [], true])
+})
+
+test('a built-in fundamental rune is marked built in and offers no Move or Remove; an etched one keeps its menu', () => {
+  for (const [uid, item] of [['sb', 'equipment:searing-blade'], ['hw', 'equipment:handwraps-of-mighty-blows'], ['plain2', 'equipment:longsword']]) apply({ type: 'addItem', uid, item })
+  assert.deepEqual([isBuiltInFund(find('sb'), 'pot'), isBuiltInFund(find('sb'), 'str')], [true, true])
+  assert.deepEqual(fundActions(find('sb'), 'pot'), { upgrade: true, move: false, remove: false })
+  assert.deepEqual([isBuiltInFund(find('hw'), 'pot'), fundActions(find('hw'), 'pot')], [true, { upgrade: true, move: false, remove: false }])
+  // A rune etched on an ordinary item keeps the whole menu.
+  etch(find('plain2'), 'pot', 1, 'free')
+  assert.deepEqual([isBuiltInFund(find('plain2'), 'pot'), fundActions(find('plain2'), 'pot')], [false, { upgrade: true, move: true, remove: true }])
+  // A higher tier etched over a built-in rune is the character's own, so it can still be moved or removed.
+  etch(find('hw'), 'pot', 2, 'free')
+  assert.deepEqual([isBuiltInFund(find('hw'), 'pot'), fundActions(find('hw'), 'pot')], [false, { upgrade: true, move: true, remove: true }])
 })

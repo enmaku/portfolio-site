@@ -4,8 +4,8 @@
 // Remove. Changes apply at once (one undo entry each), like the rest of the editor.
 import { computed } from 'vue'
 import { state } from '../store/index.js'
-import { kindOf, slotCount, propStatus, builtInProps, isSpecific, isInert, FUND, shieldStats } from './runeRules.js'
-import { rs, fundFx, hasUpgrade, removeRune, runeName, slotsText } from './runes.js'
+import { kindOf, slotCount, propStatus, builtInProps, isSpecific, isInert, FUND, shieldStats, isBuiltInFund } from './runeRules.js'
+import { rs, fundFx, removeRune, runeName, slotsText, fundActions } from './runes.js'
 import RuneTile from './RuneTile.vue'
 import AbpBand from './AbpBand.vue'
 import DormSockets from './DormSockets.vue'
@@ -15,6 +15,10 @@ const n = computed(() => slotCount(props.it))
 const ps = computed(() => propStatus(props.it))
 // #896: the item's own property runes, so a specific magic item's Runes dialog has something to show.
 const own = computed(() => builtInProps(props.it))
+// #902: a fundamental rune the item comes with (a specific magic item's or handwraps' own) is built in: marked so, and its menu offers no Move or Remove.
+const acts = (slot) => fundActions(props.it, slot)
+const hasMenu = (slot) => { const a = acts(slot); return a.upgrade || a.move || a.remove }
+const fundSub = (slot) => (isBuiltInFund(props.it, slot) ? 'Built in · ' : '') + fundFx(k.value, slot, props.it.runes[slot])
 const pick = (slot, idx = null) => { rs.pick = { uid: props.it.uid, slot, idx } }
 const move = (slot, idx = null) => { rs.transfer = { uid: props.it.uid, slot, idx } }
 const sh = computed(() => (k.value === 'shield' ? shieldStats(props.it) : null))
@@ -27,12 +31,12 @@ import { vRoving } from '../a11y/roving.js'
     <AbpBand v-if="state.abp && k !== 'shield'" :it="it" />
     <div v-else class="row q-col-gutter-sm">
       <div v-for="[slot, label] in FUND[k]" :key="slot" class="col-6">
-        <RuneTile v-if="it.runes[slot]" :title="runeName(k, slot, it.runes[slot])" :sub="fundFx(k, slot, it.runes[slot])" color="blue-grey" :aria-label="runeName(k, slot, it.runes[slot]) + ': rune menu'" menu>
-          <q-menu anchor="bottom left" self="top left"><q-list v-roving role="none" dense style="min-width:220px">
-            <q-item v-if="hasUpgrade(k, slot, it.runes[slot])" v-close-popup role="menuitem" clickable @click="pick(slot)"><q-item-section avatar><q-icon name="upgrade" /></q-item-section><q-item-section>Upgrade…</q-item-section></q-item>
-            <q-item v-close-popup role="menuitem" clickable @click="move(slot)"><q-item-section avatar><q-icon name="swap_horiz" /></q-item-section><q-item-section>Move to another item or a runestone…</q-item-section></q-item>
-            <q-separator />
-            <q-item v-close-popup role="menuitem" clickable @click="removeRune(it, slot)"><q-item-section avatar><q-icon name="delete" color="negative" /></q-item-section><q-item-section class="text-negative">Remove</q-item-section></q-item>
+        <RuneTile v-if="it.runes[slot]" :title="runeName(k, slot, it.runes[slot])" :sub="fundSub(slot)" color="blue-grey" :menu="hasMenu(slot)" :still="!hasMenu(slot)" :aria-label="hasMenu(slot) ? runeName(k, slot, it.runes[slot]) + ': rune menu' : undefined">
+          <q-menu v-if="hasMenu(slot)" anchor="bottom left" self="top left"><q-list v-roving role="none" dense style="min-width:220px">
+            <q-item v-if="acts(slot).upgrade" v-close-popup role="menuitem" clickable @click="pick(slot)"><q-item-section avatar><q-icon name="upgrade" /></q-item-section><q-item-section>Upgrade…</q-item-section></q-item>
+            <q-item v-if="acts(slot).move" v-close-popup role="menuitem" clickable @click="move(slot)"><q-item-section avatar><q-icon name="swap_horiz" /></q-item-section><q-item-section>Move to another item or a runestone…</q-item-section></q-item>
+            <template v-if="acts(slot).remove"><q-separator />
+              <q-item v-close-popup role="menuitem" clickable @click="removeRune(it, slot)"><q-item-section avatar><q-icon name="delete" color="negative" /></q-item-section><q-item-section class="text-negative">Remove</q-item-section></q-item></template>
           </q-list></q-menu>
         </RuneTile>
         <RuneTile v-else empty :title="'+ ' + label + ' rune'" :sub="slot === 'str' && !it.runes.pot ? 'Usually after a potency rune' : ''" @click="pick(slot)" />

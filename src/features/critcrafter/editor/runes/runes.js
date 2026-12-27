@@ -6,7 +6,7 @@ import { view } from '../store/session.js'
 import { money } from '../gear/gearData.js'
 import { RUNES, engineSlot } from './runeData.js'
 import { coinsCp } from '../gear/gear.js'
-import { kindOf, runeDef, baseName, energyOf, slotCount } from './runeRules.js'
+import { kindOf, runeDef, baseName, energyOf, slotCount, isBuiltInFund } from './runeRules.js'
 
 // pick: the slot picker ({ uid, slot, idx }). transfer: the transfer dialog ({ uid, slot, idx }).
 export const rs = reactive({ pick: null, transfer: null })
@@ -92,4 +92,12 @@ export function fundFx(k, slot, v) {
 export function hasUpgrade(k, slot, v) {
   if (slot !== 'props') return !!RUNES[k]?.[slot]?.[(v || 0) + 1]
   return RUNES[k].props.some((x) => x.base === baseName(v))
+}
+
+/** What a filled fundamental-rune tile's menu offers. A rune the item comes with is built in (#902): it can be upgraded, never moved or removed. */
+export function fundActions(it, slot) {
+  const value = it.runes[slot] || 0
+  if (!value) return { upgrade: false, move: false, remove: false }
+  const builtin = isBuiltInFund(it, slot)
+  return { upgrade: hasUpgrade(kindOf(it), slot, value), move: !builtin, remove: !builtin }
 }
