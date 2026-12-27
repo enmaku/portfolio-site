@@ -179,12 +179,14 @@ export const isWearable = (it) => it.wearable
 /** In hand or on the body, or invested: what the Gear tab lists under Worn and held. */
 export const inUse = (it) => it.on || it.worn || it.invested
 export const canUse = (it) => it.wearable || ['weapon', 'held', 'armor', 'shield'].includes(it.kind)
-// Carried gear the Weapons and Defense tabs list, and the class of a row or card that was just jumped to.
-export const carriedGear = () => state.gear.filter((g) => !notCarried(g) && !g.unsupported)
+// Carried gear the Weapons and Defense tabs list, and the class of a row or card that was just jumped to. An item the rules don't
+// have is listed when it can be worn: armor or a shield from an import is a worn item here (#913).
+export const carriedGear = () => state.gear.filter((g) => !notCarried(g) && (!g.unsupported || g.wearable))
 export const flashOf = (uid) => (gs.flash === uid ? 'ep-flash' : '')
-// The tab (and whether it's under the "Other ..." expansion) that holds this item's toggles, or null. Not carried items have none.
+// The tab (and whether it's under the "Other ..." expansion) that holds this item's toggles, or null. Not carried items have none,
+// and an item the rules don't have has one only where its worn toggle is (#913).
 export function homeOf(it) {
-  if (notCarried(it) || it.unsupported) return null
+  if (notCarried(it) || (it.unsupported && !isWearable(it))) return null
   if (isWeapon(it)) return { tab: 'Weapons', other: false }
   if (isHeldItem(it)) return { tab: 'Weapons', other: true }
   if (it.kind === 'armor' || it.kind === 'shield') return { tab: 'Defense', other: false }

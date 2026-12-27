@@ -188,3 +188,32 @@ test('the ABP export writes its own values back, and an item the rules lack keep
   assert.deepEqual(written.weapons, [])
   assert.deepEqual(written.equipment[0], ['Corset Knife', 1])
 })
+
+test('armor and a shield the rules do not have keep the export\'s own reading of how they are worn (#913)', async () => {
+  const build = copy(ANYA)
+  build.weapons = []
+  build.equipment = []
+  build.equipmentContainers = {}
+  build.armor = [armorRow({ name: 'Kilted Breastplate', display: 'Kilted Breastplate', worn: true }), armorRow({ name: "Caster's Targe", prof: 'shield', display: '', worn: true })]
+  const s = await read(build)
+  const suit = one(s, 'Kilted Breastplate')
+  const shield = one(s, "Caster's Targe")
+  // Neither is a rules entry, so each keeps what the export said it is: the screens can offer the right toggle for it.
+  assert.deepEqual([suit.unsupported, shield.unsupported], [{ kind: 'item', use: 'armor' }, { kind: 'item', use: 'shield' }])
+  // The editor has no AC, Hardness or hand for either, so both are kept as worn: one toggle, worn or carried.
+  assert.deepEqual([suit.worn, suit.wearable, shield.worn, shield.held, shield.wearable], [true, true, true, 0, true])
+  // Which is saved with the character, as a worn item's wearing is.
+  const stored = s.view.character.inventory.items.filter((it) => [suit.uid, shield.uid].includes(it.uid))
+  assert.deepEqual(stored.map((it) => [it.item.name, it.worn, it.held]), [['Kilted Breastplate', true, undefined], ["Caster's Targe", true, undefined]])
+  // They stay Unsupported, and stay out of the armor and shield numbers, which the rules have nothing for.
+  assert.deepEqual(keptNames(s).sort(), ["Caster's Targe", 'Kilted Breastplate'])
+  assert.deepEqual(s.view.gear.filter((g) => g.kind === 'armor' || g.kind === 'shield'), [])
+})
+
+test('an armor or shield the rules do have is unchanged by #913', async () => {
+  const build = copy(ANYA)
+  build.armor = [armorRow({ name: 'Leather Armor', worn: true }), armorRow({ name: 'Steel Shield', prof: 'shield', display: '', worn: true })]
+  const s = await read(build)
+  assert.deepEqual([one(s, 'Leather Armor').unsupported, one(s, 'Leather Armor').kind, one(s, 'Leather Armor').worn], [undefined, 'armor', true])
+  assert.deepEqual([one(s, 'Steel Shield').kind, one(s, 'Steel Shield').held, one(s, 'Steel Shield').worn], ['shield', 1, false])
+})

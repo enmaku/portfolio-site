@@ -101,8 +101,8 @@ export function readGear(reading) {
   let made = 0
   const nextUid = () => `i${++made}`
 
-  /** A row's item: the rules' entry where they have one, else its name kept. */
-  const itemOf = (entry, name) => (entry ? { id: entry.id, name: entry.name } : { name, unsupported: { kind: 'item' } })
+  /** A row's item: the rules' entry where they have one, else its name kept, with how the export uses it (`use`). */
+  const itemOf = (entry, name, use) => (entry ? { id: entry.id, name: entry.name } : { name, unsupported: { kind: 'item', ...(use ? { use } : {}) } })
 
   /** The runes of a weapon, armor or shield: the export's own, less those the item has built in, and none under ABP. */
   const runesOf = ({ host, entry, row }) => {
@@ -162,8 +162,10 @@ export function readGear(reading) {
     const inHand = !!a.worn && shield && !held && (held = true)
     for (const qty of rowEach(entry, Math.max(1, count(a.qty) || 1))) {
       rows.push({
-        uid: nextUid(), entry, ref: itemOf(entry, armorName(a)), qty, runes,
-        ...(worn ? { worn: true } : {}), ...(inHand ? (entry && isBuckler(entry) ? { worn: true } : { held: 1 }) : {}),
+        uid: nextUid(), entry, ref: itemOf(entry, armorName(a), shield ? 'shield' : 'armor'), qty, runes,
+        ...(worn ? { worn: true } : {}),
+        // Armor or a shield the rules lack has no AC to give or hand to take, so it is kept worn: the screens offer it one worn toggle (#913).
+        ...(inHand ? (entry && !isBuckler(entry) ? { held: 1 } : { worn: true }) : {}),
         // Runed armor is invested with wearing it (GM Core p. 224; #736).
         ...(worn && hasRunes(runes) ? { invested: true } : {}),
       })

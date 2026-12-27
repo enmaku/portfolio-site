@@ -19,10 +19,12 @@ export function gearOf({ inventory, table, slots, level }, book) {
   const items = inventory.items.map((it) => inPlay(it, table))
   const byUid = new Map(items.map((it) => [it.uid, it]))
   const carried = (it) => { for (let at = it.in, n = 0; at && n <= items.length; at = byUid.get(at)?.in, n++) if (at === NOT_CARRIED) return false; return true }
-  // What of an item follows its entry.
+  // An item the rules don't have keeps the export's own reading of how it is worn (#913). Armor and a shield are worn here, the editor
+  // having no AC, Hardness or hand to model them with.
+  const wornUnsupported = (it) => ['armor', 'shield'].includes(it.item.unsupported?.use)
   const shape = (entry, it) => ({
     entry, name: entry?.name || it.item.name, kind: kindOf(entry), grip: it.held || table.grips[it.uid] || handsFor(entry), canRegrip: canRegrip(entry), buckler: isBuckler(entry),
-    stackable: isStackable(entry), investable: isInvestable(entry) || ((kindOf(entry) === 'armor' || (eidolon && kindOf(entry) === 'weapon')) && hasRunes(it.runes)), wearable: isWearable(entry),
+    stackable: isStackable(entry), investable: isInvestable(entry) || ((kindOf(entry) === 'armor' || (eidolon && kindOf(entry) === 'weapon')) && hasRunes(it.runes)), wearable: isWearable(entry) || wornUnsupported(it),
     // A container the rules don't have is kept with the export's own reading (#799): it still holds what was in it.
     container: containerOf(entry) || it.item.unsupported?.container || null,
   })

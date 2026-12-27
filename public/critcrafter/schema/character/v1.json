@@ -135,7 +135,8 @@
             "level": {"type": "integer", "minimum": 0},
             "option": {"type": "string", "description": "A sub-choice as imported, free text."},
             "sourceBook": {"type": "string", "description": "The book it comes from, when known (e.g. 'Rage of Elements')."},
-            "pinned": {"type": "array", "items": {"$ref": "#/$defs/pinnedLine"}}
+            "pinned": {"type": "array", "items": {"$ref": "#/$defs/pinnedLine"}},
+            "use": {"enum": ["armor", "shield"], "description": "For an item: how the export used it. The bundle has no entry, so both are kept as worn items, with one worn toggle on the screens (#913)."}
           }
         }
       },
@@ -436,7 +437,7 @@
         },
         "worn": {
           "type": "boolean",
-          "description": "Worn (body armor, a worn backpack, worn magic items). Build data: AC, investment and Bulk depend on it."
+          "description": "Worn (body armor, a worn backpack, worn magic items, or armor and a shield the bundle lacks). Build data: AC, investment and Bulk depend on it."
         },
         "held": {"type": "integer", "enum": [0, 1, 2], "description": "In how many hands it is held. Saved as the loadout."},
         "invested": {

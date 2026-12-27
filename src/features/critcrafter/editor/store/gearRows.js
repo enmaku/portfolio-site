@@ -70,6 +70,9 @@ export function gearRows(view, rows) {
       on: equipment && (g.held > 0 || g.worn), worn: !equipment && g.worn, invested: g.invested, raised: g.raised, shieldDamage: g.shieldDamage, grip: g.grip, versatile: g.canRegrip, buckler: g.buckler,
       material: g.material, stackable: g.stackable, investable: g.investable, wearable: g.wearable,
     })
+    // An item the rules don't have keeps its Unsupported mark, under its own name (#799).
+    if (g.unsupported) row.unsupported = g.name
+    else delete row.unsupported
     // A container the rules don't have (#799): its capacity is unknown, so the screens show no maximum.
     if (g.container && !info.container) row.container = { wornIgnores: g.container.ignored, extradimensional: g.container.extradimensional }
     else delete row.container
