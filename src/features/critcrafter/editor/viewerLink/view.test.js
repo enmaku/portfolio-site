@@ -119,3 +119,36 @@ test('signing in for the copy, on your own link, makes none', async () => {
   await saveCopy('cloud') // the account's characters aren't listed yet
   assert.deepEqual([saved, lib.chars.map((c) => c.id), isOwn.value], [[], ['mine'], true])
 })
+
+test('dismissing the sign-in for a cloud copy leaves the copy window with the name you typed', async () => {
+  let asked = 0
+  nav.cloudGate = () => { asked++; return false } // the Sign in window opens, the user closes it
+  useStore(characterStore(memoryDatabase(STORES)))
+  nav.write = ({ id, name, now }) => ({ document: { id, meta: { name, updatedAt: now }, choices: { level: 5, slots: [] } } })
+  await setLink(theirs)
+  lib.openTabs = ['shared']
+  askCopy()
+  view.name = 'My Wren'
+  assert.equal(await saveCopy('cloud'), undefined)
+  assert.deepEqual([asked, view.copying, view.name], [1, true, 'My Wren'])
+  // Still open, so the user can go on here instead: the name typed is the one saved.
+  await saveCopy('browser')
+  assert.equal(lib.chars.find((c) => c.where === 'browser')?.name, 'My Wren')
+  assert.equal(view.copying, false)
+})
+
+test('signing in goes on with the cloud copy as it was typed', async () => {
+  let go = null
+  nav.cloudGate = (then) => { if (go) return true; go = then; return false }
+  useStore(characterStore(memoryDatabase(STORES)), characterStore(memoryDatabase(STORES)))
+  nav.write = ({ id, name, now }) => ({ document: { id, meta: { name, updatedAt: now }, choices: { level: 5, slots: [] } } })
+  await setLink(theirs)
+  lib.openTabs = ['shared']
+  askCopy()
+  view.name = 'My Wren'
+  await saveCopy('cloud')
+  assert.equal(view.copying, true)
+  await go()
+  assert.equal(lib.chars.find((c) => c.name === 'My Wren')?.where, 'cloud')
+  assert.equal(view.copying, false)
+})

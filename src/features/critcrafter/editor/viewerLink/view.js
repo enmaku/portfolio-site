@@ -67,9 +67,10 @@ export function askCopy() {
   view.name = n; view.copying = true
 }
 export async function saveCopy(where) {
+  // #976: asking for a sign-in leaves the copy window, and the name typed in it, for the user to go on with afterwards.
+  if (where === 'cloud' && !nav.cloudGate(() => saveCopy(where), 'Sign in to save your copy to the cloud.')) return
   view.copying = false
   if (where === 'cloud') {
-    if (!nav.cloudGate(() => saveCopy(where), 'Sign in to save your copy to the cloud.')) return
     // Signing in may show that the link is the visitor's own. Its character opens for editing, and no copy of it is made.
     // This runs as soon as there is a user, before their characters are listed.
     await refresh()
