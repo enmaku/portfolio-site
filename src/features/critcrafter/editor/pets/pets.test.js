@@ -1,0 +1,65 @@
+// #964 (F-pets-05): an optional row with no answer reads "Not chosen" and must look unanswered, and count in the
+// Choices header, while staying optional (not a required todo).
+import test, { before, beforeEach } from 'node:test'
+import assert from 'node:assert/strict'
+import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
+import { rules } from '../rules/rules.js'
+import { openPreset } from '../store/index.js'
+import { choicesFor, setChoice, unanswered, rowIcon, rowColor, choiceText, petUnansweredCount, petTodos } from './pets.js'
+
+const row = (pet, key) => choicesFor(pet).find((r) => r.key === key)
+
+before(async () => { rules.bundle.value = await loadBundleFromDisk() })
+beforeEach(() => openPreset('import', 'Tester'))
+
+test('an empty Name row and an empty attack form look unanswered, not chosen', () => {
+  const name = row('eidolon', 'name')
+  const form = row('eidolon', 'form:primary')
+  assert.equal(name.value, null)
+  assert.equal(form.value, null)
+  for (const r of [name, form]) {
+    assert.equal(r.status, 'ok', 'still optional: not a required todo')
+    assert.equal(unanswered(r), true)
+    assert.equal(rowIcon(r), 'radio_button_unchecked')
+    assert.equal(rowColor(r), 'warning')
+    assert.equal(choiceText(r), 'Not chosen')
+  }
+  // Optional rows are not in the required todo list (they never block).
+  assert.ok(!petTodos.value.some((r) => r.pet === 'eidolon' && ['name', 'form:primary'].includes(r.key)))
+})
+
+test('the Choices header count includes unanswered optional rows alongside required ones', () => {
+  const rows = choicesFor('eidolon')
+  const expected = rows.filter(unanswered).length
+  const name = row('eidolon', 'name')
+  const form = row('eidolon', 'form:primary')
+  // Both empty optional rows, plus the required ones (Attribute spread, Primary attack).
+  assert.ok(petUnansweredCount('eidolon') >= 4)
+  assert.equal(petUnansweredCount('eidolon'), expected)
+  assert.ok(rows.includes(name) && rows.includes(form))
+  for (const r of rows) {
+    if (r.kind === 'info') assert.equal(unanswered(r), false, `${r.key}: info rows are not choices`)
+    if (r.status === 'planned') assert.equal(unanswered(r), false, `${r.key}: planned rows are not counted`)
+  }
+})
+
+test('an answered row shows the green tick, and the count drops', () => {
+  const before = petUnansweredCount('eidolon')
+  setChoice('eidolon', 'name', 'Ember')
+  setChoice('eidolon', 'form:primary', 'Jaws')
+  for (const key of ['name', 'form:primary']) {
+    const r = row('eidolon', key)
+    assert.equal(unanswered(r), false)
+    assert.equal(rowIcon(r), 'check')
+    assert.equal(rowColor(r), 'positive')
+    assert.equal(choiceText(r) === 'Not chosen', false)
+  }
+  assert.equal(petUnansweredCount('eidolon'), before - 2)
+  // A pet whose name is already answered keeps its tick and is not counted for it.
+  const named = row('companion', 'name')
+  assert.equal(named.status, 'ok')
+  assert.equal(unanswered(named), false)
+  assert.equal(rowIcon(named), 'check')
+  assert.equal(rowColor(named), 'positive')
+  assert.ok(!choicesFor('companion').filter((r) => r.key === 'name').some(unanswered))
+})

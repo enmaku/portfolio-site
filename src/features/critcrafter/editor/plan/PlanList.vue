@@ -4,7 +4,7 @@
 // flagged row says why in one line; a row just added by a level-up is marked New.
 import { computed, onMounted, ref } from 'vue'
 import { state, slotText, slotById, petName, lv, statusOf, firstStep, LEVELS, removePicks } from '../store/index.js'
-import { choicesFor, petIds, openChoice, iconOf, iconTint, STATUS_ICON } from '../pets/pets.js'
+import { choicesFor, petIds, openChoice, iconOf, iconTint, rowIcon, rowColor } from '../pets/pets.js'
 import { RULES, ruleOfSlot, rowTint, rowRule, deleteDormant } from './variants.js' // #675
 // #675: the dormant rows of a rule's group at one level (its slots and what they grant).
 const groupRows = (s) => state.slots.filter((x) => x.level === s.level && rowRule(x) === ruleOfSlot(s) && statusOf(x) === 'dormant' && x.value)
@@ -101,7 +101,7 @@ import { vRoving } from '../a11y/roving.js'
       </template>
       <q-item v-for="r in petRows().filter((x) => x.level === lvl && (!ro || x.value))" :key="r.pet + r.key" clickable v-ripple role="button" :class="{ 'ep-unreached': lvl > state.level }" @click="openPet(r)">
         <q-item-section><q-item-label caption><q-icon :name="iconOf(r.pet)" size="13px" :class="iconTint(r.pet)" /> {{ petName(r.pet) }} · {{ r.label.replace(/ \(.*\)$/, '') }}</q-item-label><q-item-label>{{ r.value || 'Not selected' }}</q-item-label></q-item-section>
-        <q-item-section side><q-icon :name="r.kind === 'info' ? 'info' : STATUS_ICON[r.status]" :color="r.status === 'todo' ? 'warning' : r.status === 'ok' && r.kind !== 'info' ? 'positive' : 'grey-6'" size="18px" /></q-item-section>
+        <q-item-section side><q-icon :name="rowIcon(r)" :color="rowColor(r)" size="18px" /></q-item-section>
       </q-item>
     </template>
   </q-list>
