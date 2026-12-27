@@ -1,6 +1,6 @@
 // The rune list the rune screens read, made from the rules bundle: fundamentals by value, property runes by name. Numbers and names are the
 // engine's (engine/gear/runes.js). Prices are in copper pieces.
-import { FUNDAMENTAL, REINFORCING, costOf, effectOf, isFundamental, runeHost, runeName } from '../../engine/index.js'
+import { FUNDAMENTAL, REINFORCING, costOf, effectOf, isFundamental, runeHost, runeName, strikingText } from '../../engine/index.js'
 import { rules } from '../rules/rules.js'
 import { plainText } from '../store/plainText.js'
 
@@ -19,11 +19,11 @@ function shortText(entry) {
   return damage ? `+${damage.number}d${damage.faces} ${damage.type} damage.` : plainText(entry).replace(/\s+/g, ' ').match(/^.*?[.!?](?= |$)/)?.[0] || ''
 }
 
-function read(entry) {
+function read(entry, text = '') {
   const usage = USAGE[entry.system.usage.value.replace('etched-onto-', '')]
   return {
     id: entry.id, entry, name: runeName(entry), lvl: entry.system.level.value, price: costOf(entry), rarity: entry.system.traits.rarity || 'common',
-    ...(usage ? { usage } : {}), get fx() { return shortText(entry) },
+    ...(usage ? { usage } : {}), get fx() { return text || shortText(entry) },
   }
 }
 
@@ -34,7 +34,7 @@ function build(bundle) {
     for (const slot of Object.keys(slots).filter((s) => s !== 'props')) {
       FUNDAMENTAL[k][engineSlot(k, slot)].forEach((id, v) => {
         if (!id) return
-        const x = read(byId.get(id))
+        const x = read(byId.get(id), slot === 'str' && k === 'weapon' ? strikingText(v) : '')
         if (slot === 'str' && k === 'weapon') x.dice = v + 1
         if (slot === 'str' && k === 'armor') x.save = v
         if (slot === 'reinf') {

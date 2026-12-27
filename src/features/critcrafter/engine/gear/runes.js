@@ -18,6 +18,11 @@ export const FUNDAMENTAL = {
 // GM Core p. 236, each Reinforcing Rune's text: Hardness and HP added, and the most each can reach.
 export const REINFORCING = [null, [3, 44, 8, 64], [3, 52, 10, 80], [3, 64, 13, 104], [5, 80, 15, 120], [5, 84, 17, 136], [7, 108, 20, 160]]
 
+// GM Core p. 224: the rules give all three striking tiers one opening sentence, naming the first tier's dice; each tier says its own.
+const STRIKING_DICE = [null, 'two', 'three', 'four']
+/** A striking rune's rule text for its value: two, three or four weapon damage dice. */
+export const strikingText = (value) => (STRIKING_DICE[value] ? `A striking rune stores destructive magic in the weapon, increasing the weapon damage dice it deals to ${STRIKING_DICE[value]} instead of one.` : '')
+
 // What property runes add, from each rune's GM Core text (pp. 224-236). The rest of what a rune does is prose.
 const dice = (number, faces, type) => ({ number, faces, type })
 const PROPERTY = {

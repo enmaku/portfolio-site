@@ -22,6 +22,14 @@ test('the rune list is the rules bundle’s', () => {
   assert.ok(RUNES.armor.props.some((r) => r.name === 'Greater energy-resistant' && r.base === 'Energy-resistant'))
 })
 
+test('the striking picker names each tier’s own weapon damage dice', () => {
+  assert.deepEqual(RUNES.weapon.str.slice(1).map((r) => [r.name, r.dice, r.fx]), [
+    ['Striking', 2, 'A striking rune stores destructive magic in the weapon, increasing the weapon damage dice it deals to two instead of one.'],
+    ['Greater striking', 3, 'A striking rune stores destructive magic in the weapon, increasing the weapon damage dice it deals to three instead of one.'],
+    ['Major striking', 4, 'A striking rune stores destructive magic in the weapon, increasing the weapon damage dice it deals to four instead of one.'],
+  ])
+})
+
 test('a rune is bought, picked from a list with reasons, swapped and removed', () => {
   assert.ok(etch(find('a'), 'pot', 1))
   etch(find('a'), 'props', 'Flaming', 'free')
