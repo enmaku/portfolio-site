@@ -765,3 +765,28 @@ test('Escape cancels the unsaved-changes question, as its Cancel button does', (
   assert.ok(has(question, 'no-backdrop-dismiss'), 'a stray backdrop click must not throw the question away')
   assert.equal(on(question, 'update:model-value'), on(cancel, 'click'), 'Escape hides the dialog, so it must take the Cancel path')
 })
+
+// #849: a character name has no length limit, and a table cell grows to its text: one 170-character name widened the table
+// to ~1,880px inside its 1,150px card, so only the tick and the name showed. The name is shortened with an ellipsis, as a
+// long folder name is, and the whole name is in a tooltip.
+test('a long character name is shortened in the Library table, so the other columns stay in view', () => {
+  const src = readFileSync(new URL('./LibraryPage.vue', import.meta.url), 'utf8')
+  const roots = parse(src.slice(src.indexOf('<template>') + 10, src.lastIndexOf('</template>'))).children
+  const inner = []
+  const collect = (n) => { for (const c of n.children || []) if (c.type === 1) { inner.push(c); collect(c) } }
+  roots.forEach(collect)
+  const still = (n, name) => n.props.find((x) => x.type === 6 && x.name === name)?.value?.content
+  const says = (n, exp) => n.children.some((c) => c.type === 5 && c.content.content.trim() === exp)
+  const under = (n, x) => n === x || (n.children || []).some((c) => c.type === 1 && under(c, x))
+  const name = inner.find((n) => n.tag === 'HitButton' && says(n, 'c.name'))
+  assert.ok(name, 'the name cell keeps its HitButton, the keyboard way into the row')
+  const cell = inner.find((n) => n.tag === 'td' && under(n, name))
+  assert.ok((still(name, 'class') || '').split(/\s+/).includes('ellipsis'), 'the name says it is shortened with an ellipsis')
+  const cap = /max-width:\s*(\d+)px/.exec(still(name, 'style') || '')
+  assert.ok(cap, 'a bounded width, or the cell grows to the whole name and takes the other columns with it')
+  assert.ok(Number(cap[1]) <= 480, `the cap leaves the Class, Saved, Last edited and action columns in a 1,150px card (got ${cap[1]}px)`)
+  const tip = cell.children.find((c) => c.type === 1 && c.tag === 'q-tooltip')
+  assert.ok(tip && says(tip, 'c.name'), 'the whole name is in a tooltip, which is where the shortened part is read')
+  const conditional = tip.props.some((p) => p.type === 7 && p.name === 'if')
+  assert.ok(conditional, 'only a name too long for the cell needs the tooltip')
+})
