@@ -177,6 +177,22 @@ export const slotCount = (c, r) => (c.slots[r] || 0) + (c.adj[r] || 0)
 export const usedAt = (c, r) => (c.engine ? c.used?.[r] : sp.used[`${c.key}:${r}`]) || 0
 export const casterRanks = (c) => [...new Set([...Object.keys(c.slots), ...Object.keys(c.adj)].map(Number))].filter((r) => r in c.slots || slotCount(c, r) > 0).sort((a, b) => a - b)
 export const topRank = (c) => Math.max(0, ...casterRanks(c))
+/** A source with no spell slots yet (a new custom caster, an archetype before its slot feats) explains itself in the spell picker. */
+export const NO_SLOTS_HINT = 'No spell slots yet. Use Spell slots to add them, then choose spells here.'
+export const noSlotsYet = (c, list, rank) => !!c && rank == null && (list === 'rep' || list === 'book') && !casterRanks(c).length
+const matchesSearch = (name, q) => name.toLowerCase().includes((q || '').toLowerCase())
+/** The spell picker's list rows for a search text (`null` when Quasar's clearable q-input is cleared) and its filter toggles. */
+export function pickerRows(c, pick, { q = '', offList = false, showHigher = false, showBad = false } = {}) {
+  if (noSlotsYet(c, pick.list, pick.rank)) return []
+  const fromBook = ['heighten', 'again'].includes(pick.list)
+  const wrongKind = (s) => s.why.some((w) => w === 'A cantrip' || w === 'Not a cantrip')
+  const offTradition = (s) => s.why.some((w) => w.startsWith('Not on the'))
+  const isHigher = (s) => s.why.some((w) => w.includes('above your highest slot rank'))
+  const out = fromBook
+    ? c.book.map(spellInfo).filter(Boolean).filter((s) => (pick.list === 'heighten' ? s.r > 0 && s.r < pick.rank : s.r === pick.rank) && matchesSearch(s.n, q)).map((s) => ({ ...s, why: [] })).sort((a, b) => b.r - a.r || a.n.localeCompare(b.n))
+    : catalog().filter((s) => s.s !== 'focus' && matchesSearch(s.n, q)).map((s) => ({ ...s, why: eligible(c, pick.list, pick.rank, s.n) }))
+  return out.filter((s) => (pick.list === 'daily' || !wrongKind(s)) && (offList || !offTradition(s)) && (showHigher || !isHigher(s)) && (showBad || !s.why.some((w) => !w.startsWith('Not on the') && !w.includes('above your highest slot rank')))).sort((a, b) => a.r - b.r || a.n.localeCompare(b.n))
+}
 export const missingRanks = (c) => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((r) => !casterRanks(c).includes(r))
 
 // Table-state actions. Cast marks never touch the build.
@@ -205,6 +221,14 @@ export function setSpell(pick, name) {
   } else if (pick.list === 'cantrips') engine.apply({ type: 'setCantrip', source: c.key, spell, index: pick.idx })
   else if (pick.list === 'book') engine.apply({ type: 'learnSpell', source: c.key, spell })
   else engine.apply({ type: 'prepare', source: c.key, rank: pick.rank, spell })
+}
+/** Takes the spell staged in the spell picker and closes it: the Accept button's path and Enter's. Nothing without one, or when it is already known. */
+export function acceptPick({ staged, known = false, pick, rank }) {
+  if (!staged || known) return false
+  if (pick.draft) pick.draft.onPick(staged, pick.idx)
+  else setSpell(rank == null ? pick : { ...pick, rank }, staged)
+  sp.pickFor = null
+  return true
 }
 export function removeSpell(c, list, rank, idx) {
   if (c.type === 'item') return engine.apply({ type: 'removeSourceSpell', source: c.key, index: c.spells[idx].index })
