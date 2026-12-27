@@ -33,6 +33,12 @@ test('moving to worn and held takes an item up, and moving to carried puts it aw
   assert.equal(item(s, 'plate').worn, false)
 })
 
+test('Chair Storage takes what is moved into it (#907)', async () => {
+  const s = give(await open(), { chair: 'equipment:chair-storage', knife: 'equipment:dagger' })
+  assert.equal(move(s, 'knife', 'chair').label, 'Moved Dagger to Chair Storage')
+  assert.deepEqual([item(s, 'knife').in, item(s, 'knife').carried], ['chair', true])
+})
+
 test('investing wears the item and counts it; an invested item is never in a container', async () => {
   const s = await gear()
   move(s, 'cloak', 'pack')

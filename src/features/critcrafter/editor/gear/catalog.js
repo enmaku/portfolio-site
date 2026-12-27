@@ -67,9 +67,11 @@ function infoOf(entry) {
   }
   if (type === 'armor' && !/barding/.test(s.category)) info.armor = { ac: s.acBonus || 0, dexCap: s.dexCap, cat: s.category }
   if (type === 'shield') info.shield = { ac: s.acBonus, hardness: s.hardness, hp: s.hp.max, bt: Math.floor(s.hp.max / 2), buckler: s.baseItem === 'buckler' }
-  if (type === 'backpack' && s.bulk.capacity) {
+  // A container the data gives no capacity holds any amount, and its row shows no maximum (#907, Chair Storage).
+  if (type === 'backpack') {
     const extradimensional = traits.includes('extradimensional')
-    info.container = { cap: s.bulk.capacity, wornIgnores: extradimensional ? 0 : s.bulk.ignored, extradimensional }
+    const cap = s.bulk.capacity || null
+    if (cap || s.bulk.ignored) info.container = { cap, wornIgnores: extradimensional ? 0 : s.bulk.ignored, extradimensional }
   }
   return info
 }

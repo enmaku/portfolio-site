@@ -27,11 +27,17 @@ export function isStackable(entry) {
 /** A named magic weapon, armor or shield, not a plain one with runes. */
 export const isSpecific = (entry) => !!entry?.system.baseItem && hasTrait(entry, 'magical') && entry.id !== `equipment:${entry.system.baseItem}`
 export const isInvestable = (entry) => !!entry && hasTrait(entry, 'invested')
-/** What a container holds and hides: { capacity, ignored, extradimensional }, null for anything else. */
+/**
+ * What a container holds and hides: { capacity, ignored, extradimensional }, null for anything else.
+ * A backpack that hides Bulk but gives no capacity holds any amount: `capacity` is then null (#907, Chair Storage).
+ */
 export function containerOf(entry) {
-  if (entry?.foundry.type !== 'backpack' || !entry.system.bulk.capacity) return null
+  if (entry?.foundry.type !== 'backpack') return null
+  const capacity = entry.system.bulk.capacity || null
+  const ignored = entry.system.bulk.ignored || 0
+  if (!capacity && !ignored) return null
   const extradimensional = hasTrait(entry, 'extradimensional')
-  return { capacity: entry.system.bulk.capacity, ignored: extradimensional ? 0 : entry.system.bulk.ignored || 0, extradimensional }
+  return { capacity, ignored: extradimensional ? 0 : ignored, extradimensional }
 }
 export const hasWornUsage = (entry) => /^worn/.test(entry?.system.usage?.value)
 /** Worn, but not as armor: a container, a worn magic item. */

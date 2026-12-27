@@ -14,6 +14,11 @@ defineProps({ it: { type: Object, required: true } })
 const dragStart = (g, ev) => { ev.stopPropagation(); gs.drag = g.uid }
 const expanded = ref(true)
 const dragEnd = () => { gs.drag = null; gs.over = null }
+// A container with no capacity in the data (Chair Storage, #907) can be over none.
+const overCapacity = (it) => {
+  const cap = cat(it).container.cap ?? null
+  return cap !== null && containerLoad(it) > cap
+}
 import { ro } from '../viewerLink/view.js' // #709
 </script>
 <template>
@@ -23,7 +28,7 @@ import { ro } from '../viewerLink/view.js' // #709
     <template #header>
       <q-item-section>
         <q-item-label><HitButton :aria-expanded="expanded">{{ fullName(it) }}</HitButton><GearMarks :it="it" /></q-item-label>
-        <q-item-label v-if="!state.variants.noBulk" caption :class="containerLoad(it) > cat(it).container.cap ? 'text-warning' : 'text-grey-5'"><BulkVal :v="containerLoad(it)" :max="cat(it).container.cap" /><template v-if="containerLoad(it) > cat(it).container.cap"> · over capacity</template>{{ cat(it).container.extradimensional ? ' · contents don\'t count' : containerIgnores(it) ? ` · first ${containerIgnores(it)} free` : '' }}</q-item-label>
+        <q-item-label v-if="!state.variants.noBulk" caption :class="overCapacity(it) ? 'text-warning' : 'text-grey-5'"><BulkVal :v="containerLoad(it)" :max="cat(it).container.cap" /><template v-if="overCapacity(it)"> · over capacity</template>{{ cat(it).container.extradimensional ? ' · contents don\'t count' : containerIgnores(it) ? ` · first ${containerIgnores(it)} free` : '' }}</q-item-label>
       </q-item-section>
       <q-item-section side><RowMenu :it="it" /></q-item-section>
       <q-item-section side class="q-pl-none"><q-icon name="keyboard_arrow_down" size="24px" :style="{ transform: expanded ? 'rotate(180deg)' : '', transition: 'transform .3s' }" /></q-item-section>

@@ -116,5 +116,24 @@
         "to": "Helm of Zeal (Greater)"
       }
     ]
+  },
+  {
+    "id": "equipment:chair-storage",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Pathfinder Player Core, Chair Storage: \"This reduces the amount of Bulk the items weigh when stored within the chair, much like a backpack. The first 2 Bulk of items stowed in your chair don't count against your Bulk limit.\"",
+    "reason": "Foundry gives it a capacity of 0 and no ignored Bulk (#907), so the editor made it a plain row that held nothing. The description gives the 2 Bulk it hides and no capacity, so the entry hides 2 and keeps none: the editor shows no maximum.",
+    "changes": [
+      {
+        "path": "/system/bulk/ignored",
+        "from": 0,
+        "to": 2
+      },
+      {
+        "path": "/system/bulk/capacity",
+        "from": 0
+      }
+    ]
   }
 ]

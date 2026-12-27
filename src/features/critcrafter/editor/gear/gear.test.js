@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { state, engine, view, openPreset, apply, proficiencyText, undo, redo, toggleEquip, toggleGrip, toggleRaise, handsInUse, isHeldItem, tableState } from '../store/index.js'
-import { addItem, removeItem, sellItem, sellPrice, valueOf, coinsCp, moveItem, toggleWorn, setNick, contents, homeOf, setCoins, setCoin } from './gear.js'
+import { addItem, removeItem, sellItem, sellPrice, valueOf, coinsCp, moveItem, toggleWorn, setNick, contents, homeOf, setCoins, setCoin, containers, containerIgnores } from './gear.js'
 import { catalog, itemNamed } from './catalog.js'
 import { etch, toStone, transfer } from '../runes/runes.js'
 
@@ -45,6 +45,17 @@ test('taking a weapon in hand puts away what no longer fits, says so, and is tab
   assert.deepEqual([row('Staff').on, row('Staff').grip, row('Dagger').on], [true, 2, false])
   redo()
   assert.equal(row('Dagger').on, true)
+})
+
+test('Chair Storage is a container, offered as where things go, that ignores the first 2 Bulk (#907)', () => {
+  // The description gives no capacity, so the row shows no maximum.
+  assert.deepEqual(itemNamed('Chair Storage').container, { cap: null, wornIgnores: 2, extradimensional: false })
+  const chair = add('Chair Storage')
+  assert.ok(containers().some((c) => c.uid === chair.uid))
+  moveItem(row('Dagger'), chair.uid)
+  assert.deepEqual([row('Dagger').in, contents(chair).map((c) => c.name)], [chair.uid, ['Dagger']])
+  toggleWorn(chair)
+  assert.equal(containerIgnores(chair), 2)
 })
 
 test('AC and the Breakdown follow the armor worn and the shield raised', () => {
