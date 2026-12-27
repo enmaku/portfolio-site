@@ -3,7 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, give, stat, value, HUMAN_FIGHTER } from './testing.js'
-import { CONDITIONS, BY_CONDITION, setCondition, removeCondition, resolveConditions, hpOffer, conditioned } from './index.js'
+import { CONDITIONS, BY_CONDITION, conditionLabel, setCondition, removeCondition, resolveConditions, hpOffer, conditioned, isDamageAmount } from './index.js'
 import { loadBundleFromDisk } from '../editor/rules/bundleFromDisk.js'
 
 async function fighter() {
@@ -154,4 +154,11 @@ test('reaching 0 HP offers dying, and healing from 0 offers to wake', () => {
   assert.deepEqual(up.options[0].apply([{ id: 'dying', value: 2 }]), [{ id: 'wounded', value: 1 }])
   assert.deepEqual(hpOffer([{ id: 'unconscious' }], 0, 3).options[0].apply([{ id: 'unconscious' }]), [])
   assert.equal(hpOffer([], 5, 1), null)
+})
+
+test('persistent damage takes dice or a plain number as its amount, and keeps its pill label', () => {
+  for (const ok of ['2d6', '1', '12', '2d6+4', ' 3d8 ']) assert.equal(isDamageAmount(ok), true, ok)
+  for (const bad of ['', ' ', 'abc', 'd6', '2d', '2d6 fire', '0', '-1']) assert.equal(isDamageAmount(bad), false, bad)
+  const list = setCondition([], 'persistent', 1, '2d6 fire')
+  assert.equal(conditionLabel(list[0]), 'Persistent damage (2d6 fire)')
 })

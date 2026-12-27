@@ -15,6 +15,10 @@ export function conditionLabel({ id, value, detail }) {
 /** Persistent damage is one condition per damage type: the last word of "2d6 fire". */
 const keyOf = ({ id, detail }) => (BY_ID[id].detail ? `${id}:${(detail || '').split(' ').pop()}` : id)
 
+/** Whether a persistent damage amount is dice ("2d6", "1d6+2") or a plain number ("4"), as the rules read "X persistent [type] damage". */
+const AMOUNT = /^[1-9]\d*(?:d[1-9]\d*(?:[+-]\d+)?)?$/i
+export const isDamageAmount = (s) => AMOUNT.test(String(s ?? '').trim())
+
 /**
  * The list with a condition added or changed; a valued one at 0 is removed. A changed one keeps its place.
  */
