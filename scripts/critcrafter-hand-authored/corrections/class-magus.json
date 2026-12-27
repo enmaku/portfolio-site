@@ -1,0 +1,19 @@
+[
+  {
+    "id": "classFeature:volatile-spark",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Impossible Magic",
+    "source": "Volatile Spark: \"In addition, you gain the Reloading Cascade action.\"",
+    "reason": "Foundry only links the action in the text; the sheet needs it as data.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "GrantItem",
+          "uuid": "action:reloading-cascade"
+        }
+      }
+    ]
+  }
+]

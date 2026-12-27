@@ -4,7 +4,7 @@
  "license": "ORC",
  "remaster": true,
  "title": "Pathfinder Player Core",
- "source": "Archetypes, Spellcasting Archetypes, from pg. 215: Basic, Expert and Master Spellcasting Benefits; Wizard Dedication, Basic, Expert and Master Wizard Spellcasting and Arcane Breadth; Cleric Dedication, Basic, Expert and Master Cleric Spellcasting and Divine Breadth; Bard Dedication, Basic, Expert and Master Bard Spellcasting and Occult Breadth; Witch Dedication, Basic, Expert and Master Witch Spellcasting, Patron's Breadth; Pathfinder Player Core 2: Sorcerer Dedication, Basic, Expert and Master Sorcerer Spellcasting and Bloodline Breadth; Oracle Dedication, Basic, Expert and Master Oracle Spellcasting and Mysterious Breadth; Pathfinder War of Immortals: Animist Dedication, Basic, Expert and Master Animist Spellcasting and Apparition Magic (a prepared divine caster bound to a single apparition); Pathfinder Impossible Magic: Summoner Dedication, Basic, Expert and Master Summoner Spellcasting",
+ "source": "Archetypes, Spellcasting Archetypes, from pg. 215: Basic, Expert and Master Spellcasting Benefits; Wizard Dedication, Basic, Expert and Master Wizard Spellcasting and Arcane Breadth; Cleric Dedication, Basic, Expert and Master Cleric Spellcasting and Divine Breadth; Bard Dedication, Basic, Expert and Master Bard Spellcasting and Occult Breadth; Witch Dedication, Basic, Expert and Master Witch Spellcasting, Patron's Breadth; Pathfinder Player Core 2: Sorcerer Dedication, Basic, Expert and Master Sorcerer Spellcasting and Bloodline Breadth; Oracle Dedication, Basic, Expert and Master Oracle Spellcasting and Mysterious Breadth; Pathfinder War of Immortals: Animist Dedication, Basic, Expert and Master Animist Spellcasting and Apparition Magic (a prepared divine caster bound to a single apparition); Pathfinder Impossible Magic: Summoner Dedication, Basic, Expert and Master Summoner Spellcasting; Magus Dedication, Basic, Expert and Master Magus Spellcasting",
  "casting": "archetype",
  "rows": [
   {
@@ -60,6 +60,29 @@
    "cantrips": 1,
    "book": {
     "cantrips": 2,
+    "perRank": 2
+   }
+  },
+  {
+   "slug": "magus",
+   "dedication": "feat:magus-dedication",
+   "benefits": {
+    "basic": "feat:basic-magus-spellcasting",
+    "expert": "feat:expert-magus-spellcasting",
+    "master": "feat:master-magus-spellcasting"
+   },
+   "more": [
+    {
+     "feat": "feat:cantrip-expansion",
+     "cantrips": 2
+    }
+   ],
+   "casting": "prepared",
+   "tradition": "arcane",
+   "ability": "int",
+   "cantrips": 2,
+   "book": {
+    "cantrips": 4,
     "perRank": 2
    }
   },

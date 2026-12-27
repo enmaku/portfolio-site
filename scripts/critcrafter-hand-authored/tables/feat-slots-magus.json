@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-magus",
+  "name": "Feat slots: magus",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Impossible Magic",
+  "source": "Advanced Martial Magic (Magus archetype), pg. 88",
+  "rows": [
+    {
+      "from": "feat:advanced-martial-magic",
+      "trait": "magus",
+      "maxLevel": "half",
+      "label": "Advanced Martial Magic feat"
+    }
+  ]
+}
