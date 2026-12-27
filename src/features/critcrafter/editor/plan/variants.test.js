@@ -41,3 +41,31 @@ test('turning Automatic bonus progression off with no picks still says its bonus
   assert.equal(vs.toast.caption, 'Automatic bonuses gone')
   assert.equal(keptPicks('abp'), 0)
 })
+
+// #984 (F-settings-04): the Settings row and the toast counted a rule's own slots only, so the feat one of them granted went
+// uncounted: 1 dormant against the Feats tab's Dormant (2). A pick's dormancy reaches what it grants.
+const dormantPicks = () => state.slots.filter((s) => s.kind === 'feat' && s.value && s.level <= state.level && s.status === 'dormant')
+
+test('turning Ancestry Paragon off counts the pick it grants as dormant too, as the Feats tab does', () => {
+  setLevel(1)
+  setRule('ancestryParagon', true)
+  setPick(slotById('ancestry-paragon-1'), 'Natural Ambition')
+  setPick(slotById('granted:ancestry-paragon-1'), 'Sudden Charge')
+  setRule('ancestryParagon', false)
+  assert.equal(state.variants.ancestryParagon, false)
+  assert.equal(dormantPicks().length, 2)
+  assert.equal(keptPicks('ancestryParagon'), dormantPicks().length)
+  assert.match(vs.toast.caption, /2 picks dormant until you turn it back on/)
+})
+
+test('turning Ancestry Paragon back on counts both picks back in use', () => {
+  setLevel(1)
+  setRule('ancestryParagon', true)
+  setPick(slotById('ancestry-paragon-1'), 'Natural Ambition')
+  setPick(slotById('granted:ancestry-paragon-1'), 'Sudden Charge')
+  setRule('ancestryParagon', false)
+  setRule('ancestryParagon', true)
+  assert.equal(keptPicks('ancestryParagon'), 0)
+  assert.match(vs.toast.caption, /2 kept picks back in use/)
+  assert.equal(slotById('granted:ancestry-paragon-1').value, 'Sudden Charge')
+})
