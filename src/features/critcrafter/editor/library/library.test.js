@@ -11,7 +11,7 @@ import { applyHp, setCond } from '../conditions/condActions.js'
 import { sp } from '../spells/spells.js'
 import { characterStore, STORES, StorageError } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
-import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, shelve, hold, unshelve, isDraft } from './library.js'
+import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, setSearch, shelve, hold, unshelve, isDraft } from './library.js'
 
 let store, said
 before(async () => {
@@ -547,6 +547,27 @@ test('folders with the same name are one, and signed out its cloud characters st
   renameFolder('vaults', 'Crypts')
   assert.deepEqual([a.folder, b.folder, folders.value], ['Crypts', 'Vaults', ['Crypts', 'Vaults']])
   assert.match(said.at(-1), /until you sign in/)
+})
+
+/* ---------- #839: clearing the Search box ---------- */
+test('clearing the search empties it, and every character is listed, sorted and filtered again', (t) => {
+  t.after(() => Object.assign(lib.view, { search: '', sort: 'edited', folder: '*', where: '*' }))
+  addEntry({ name: 'Brakka', cls: 'Fighter' })
+  addEntry({ name: 'Wisp', cls: 'Wizard' })
+  addEntry({ name: 'Cora', cls: 'Cleric' })
+  setSearch('wiz')
+  assert.deepEqual(listed.value.map((c) => c.name), ['Wisp'])
+  // Quasar's clearable sends null; the query goes back to '', so the list can't freeze on null.trim().
+  setSearch(null)
+  assert.equal(lib.view.search, '')
+  assert.deepEqual(listed.value.map((c) => c.name).sort(), ['Brakka', 'Cora', 'Wisp'])
+  // Sorting and the Saved filters act on the whole list again.
+  lib.view.sort = 'cls'
+  assert.deepEqual(listed.value.map((c) => c.cls), ['Cleric', 'Fighter', 'Wizard'])
+  lib.view.where = 'cloud'
+  assert.deepEqual(listed.value, [])
+  lib.view.where = '*'
+  assert.equal(listed.value.length, 3)
 })
 
 /* ---------- #759: rules updates ---------- */

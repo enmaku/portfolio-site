@@ -101,8 +101,11 @@ export function rel(t) {
   return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+/** The Search box's text. Its Clear sends null (Quasar's clearable), which froze the list on null.trim() (#839). */
+export function setSearch(text) { lib.view.search = typeof text === 'string' ? text : '' }
+
 export const listed = computed(() => {
-  const v = lib.view; const q = v.search.trim().toLowerCase()
+  const v = lib.view; const q = (v.search || '').trim().toLowerCase()
   let xs = visible.value.filter((c) => (v.folder === '*' || sameFolder(c.folder, v.folder)) && (v.where === '*' || c.where === v.where) &&
     (!q || [c.name, c.cls, c.ancestry, c.heritage, c.folder].join(' ').toLowerCase().includes(q)))
   const by = { edited: (a, b) => b.edited - a.edited, name: (a, b) => a.name.localeCompare(b.name), level: (a, b) => b.level - a.level || a.name.localeCompare(b.name), cls: (a, b) => a.cls.localeCompare(b.cls) || a.name.localeCompare(b.name) }
