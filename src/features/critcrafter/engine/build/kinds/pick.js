@@ -18,6 +18,15 @@ const traitsOf = (e) => new Set(e.system.traits?.value || [])
 const levelOf = (e) => e.system.level?.value ?? 1
 function who(build, level) { const a = build.at(level); return { cls: a.data.system.details.class.trait, traits: a.traits } }
 
+/** Whose feat an ancestry feat is, when the character's ancestry is another one: "Human" for a human feat on a dwarf. Null when it fits. */
+function otherAncestry(build, entry, level) {
+  if (entry.system.category !== 'ancestry') return null
+  const traits = traitsOf(entry)
+  const mine = [...who(build, level).traits]
+  if ([...traits].some((t) => mine.includes(t))) return null
+  return build.book.list('ancestry').find((a) => traits.has(a.id.split(':')[1]))?.name ?? null
+}
+
 /** The entries a slot chooses from, with whether each belongs there: { entry, fits, why, predicate }. */
 function pool(build, slot, only) {
   if (slot.options) return slot.options(only).filter((o) => o.entry).map((o) => ({ entry: o.entry, fits: true, why: '', predicate: o.predicate }))
@@ -34,11 +43,18 @@ function pool(build, slot, only) {
     // A slot for one class's feats (Advanced Maneuver, daily feats) takes those, whatever the character's own class.
     const fits = !!FEATS[slot.category]?.(entry, traitsOf(entry), slot.trait ? { ...me, cls: slot.trait } : me) && (!slot.trait || entry.system.category === 'class' && traitsOf(entry).has(slot.trait)) && (!slot.also || traitsOf(entry).has(slot.also)) && !traitsOf(entry).has(slot.not) && (!slot.only || slot.only.includes(entry.id))
     // A slot that takes no feat of a trait says so ("no wandering feat").
-    const why = slot.not && traitsOf(entry).has(slot.not) ? `${capital(slot.not)} feat` : `${traitsOf(entry).has('archetype') ? 'Archetype' : capital(entry.system.category)} feat`
+    const why = slot.not && traitsOf(entry).has(slot.not) ? `${capital(slot.not)} feat` : featKind(build, entry, slot)
     return { entry, fits, why: fits ? '' : why }
   })
 }
 const capital = (s) => s[0].toUpperCase() + s.slice(1)
+/** A feat's kind as a row names it: "Archetype feat", "General feat", or "Human feat" when its ancestry is another one. */
+function featKind(build, entry, slot) {
+  if (traitsOf(entry).has('archetype')) return 'Archetype feat'
+  return `${otherAncestry(build, entry, slot.level) || capital(entry.system.category)} feat`
+}
+/** The article a slot's label takes: "an ancestry feat slot", "a general feat slot". */
+const slotPhrase = (label) => `${/^[aeiou]/i.test(label) ? 'an' : 'a'} ${label} slot`
 
 /** Feats already had at a level, and by how many copies. A daily pick counts against daily slots only: it is the one to change. */
 function copies(build, slot) {
@@ -138,7 +154,10 @@ export default {
     if (!value || value.unsupported) return []
     const entry = build.book.get(value.id)
     if (!entry) return [{ code: 'unresolved', ok: false, text: value.name, why: 'not in the rules data any more' }]
-    const found = pool(build, slot, entry).find((o) => o.entry === entry) || { entry, fits: false, why: 'Not one of the options' }
+    const ancestry = otherAncestry(build, entry, slot.level)
+    const listed = pool(build, slot, entry).find((o) => o.entry === entry)
+    // A slot that lists its own options may not list this one: its ancestry is a reason it can say.
+    const found = listed || { entry, fits: false, why: ancestry ? `${ancestry} feat` : 'Not one of the options' }
     const had = copies(build, slot)
     had.set(entry.id, had.get(entry.id) - 1)
     // The entry's own roll option doesn't bar it (an adept benefit is one "you don't have yet"), unless another copy sets it too.
@@ -147,7 +166,9 @@ export default {
     const judged = judge(open ? { ...found, predicate: null } : found, slot, had, build)
     const { status, why } = judged
     const checks = judged.checks.filter((c) => c.ok !== true)
-    if (status === 'other') return [{ code: 'other-category', ok: false, text: why, why: slot.category === 'heritage' ? 'your ancestry is another one' : `doesn't belong in a ${slot.label.toLowerCase()} slot` }, ...checks]
+    // The feat's ancestry is the reason where ancestry feats go, or where a slot of its own options holds none of this one.
+    const ofAnotherAncestry = ancestry && (!listed || slot.category === 'ancestry')
+    if (status === 'other') return [{ code: 'other-category', ok: false, text: why, why: slot.category === 'heritage' || ofAnotherAncestry ? 'your ancestry is another one' : `doesn't belong in ${slotPhrase(slot.label.toLowerCase())}` }, ...checks]
     if (status === 'high') return [{ code: 'level', ok: false, text: `Level ${levelOf(entry)} feat`, why: `in a level ${slot.level} slot` }, ...checks]
     if (status === 'taken') return [{ code: 'taken-twice', ok: false, text: 'Taken twice', why: slot.chosen ? `${entry.name} is prepared twice` : `${entry.name} is already yours by level ${slot.level}` }, ...checks]
     if (judged.bar) return [{ code: judged.bar.code, ok: false, text: judged.bar.text, why }, ...checks]

@@ -141,6 +141,27 @@ test('a heritage of another ancestry is flagged, and accepting it stops the flag
   assert.equal(status(s, 'heritage'), 'acked')
 })
 
+test('a feat of another ancestry says whose it is, as a heritage row does', async () => {
+  const s = choose(await open(), { ...HUMAN_FIGHTER, 'ancestry-1': 'Cooperative Nature' })
+  s.apply({ type: 'setLevel', level: 3 })
+  choose(s, { 'general-3': 'Ancestral Paragon', 'granted:general-3': 'Natural Ambition' })
+  const r = s.apply({ type: 'choose', slot: 'ancestry', value: 'ancestry:dwarf' })
+  assert.deepEqual(r.flagged, ['heritage', 'ancestry-1', 'granted:general-3'])
+  const said = (slot) => s.view.slot(slot).problems.map((p) => `${p.text}: ${p.why}`)
+  assert.deepEqual(said('heritage'), ['Human heritage: your ancestry is another one'])
+  assert.deepEqual(said('ancestry-1'), ['Human feat: your ancestry is another one'])
+  assert.deepEqual(said('granted:general-3'), ['Human feat: your ancestry is another one'])
+})
+
+test('a pick outside its slot reads with the article the slot takes: an ancestry feat slot, an archetype feat slot', async () => {
+  const s = choose(await open(), { ...HUMAN_FIGHTER, 'ancestry-1': 'Toughness' })
+  assert.deepEqual(s.view.slot('ancestry-1').problems.map((p) => `${p.text}: ${p.why}`), ['General feat: doesn\'t belong in an ancestry feat slot'])
+  s.apply({ type: 'setVariant', key: 'freeArchetype', on: true })
+  s.apply({ type: 'setLevel', level: 2 })
+  choose(s, { 'archetype-2': 'Toughness' })
+  assert.deepEqual(s.view.slot('archetype-2').problems.map((p) => `${p.text}: ${p.why}`), ['General feat: doesn\'t belong in an archetype feat slot'])
+})
+
 test('Free Archetype adds a slot at every even level; switched off, its picks stay but don\'t count', async () => {
   const s = choose(await open(), HUMAN_FIGHTER)
   s.apply({ type: 'setLevel', level: 4 })
