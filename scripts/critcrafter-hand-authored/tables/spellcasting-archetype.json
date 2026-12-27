@@ -4,7 +4,7 @@
   "license": "ORC",
   "remaster": true,
   "title": "Pathfinder Player Core",
-  "source": "Archetypes, Spellcasting Archetypes, from pg. 215: Basic, Expert and Master Spellcasting Benefits; Wizard Dedication, Basic, Expert and Master Wizard Spellcasting and Arcane Breadth; Cleric Dedication, Basic, Expert and Master Cleric Spellcasting and Divine Breadth; Bard Dedication, Basic, Expert and Master Bard Spellcasting and Occult Breadth; Witch Dedication, Basic, Expert and Master Witch Spellcasting, Patron's Breadth; Pathfinder Player Core 2: Sorcerer Dedication, Basic, Expert and Master Sorcerer Spellcasting and Bloodline Breadth; Oracle Dedication, Basic, Expert and Master Oracle Spellcasting and Mysterious Breadth; Pathfinder Impossible Magic: Summoner Dedication, Basic, Expert and Master Summoner Spellcasting; Magus Dedication, Basic, Expert and Master Magus Spellcasting; Psychic Dedication, Basic, Expert and Master Psychic Spellcasting and Psi Development feats (Dark Archive (Remastered) pg. 24-25); Druid Dedication, Basic, Expert and Master Druid Spellcasting and Primal Breadth",
+  "source": "Archetypes, Spellcasting Archetypes, from pg. 215: Basic, Expert and Master Spellcasting Benefits; Wizard Dedication, Basic, Expert and Master Wizard Spellcasting and Arcane Breadth; Cleric Dedication, Basic, Expert and Master Cleric Spellcasting and Divine Breadth; Bard Dedication, Basic, Expert and Master Bard Spellcasting and Occult Breadth; Witch Dedication, Basic, Expert and Master Witch Spellcasting, Patron's Breadth; Pathfinder Player Core 2: Sorcerer Dedication, Basic, Expert and Master Sorcerer Spellcasting and Bloodline Breadth; Oracle Dedication, Basic, Expert and Master Oracle Spellcasting and Mysterious Breadth; Pathfinder Impossible Magic: Summoner Dedication, Basic, Expert and Master Summoner Spellcasting; Magus Dedication, Basic, Expert and Master Magus Spellcasting; Psychic Dedication, Basic, Expert and Master Psychic Spellcasting and Psi Development feats (Dark Archive (Remastered) pg. 24-25); Druid Dedication, Basic, Expert and Master Druid Spellcasting and Primal Breadth; Animist Dedication, Basic, Expert and Master Animist Spellcasting and Apparition Magic (Pathfinder War of Immortals)",
   "casting": "archetype",
   "rows": [
     { "benefit": "basic", "rank": 1, "slots": { "1": 1, "2": 6, "3": 8 }, "signatureAt": 6 },
@@ -83,6 +83,17 @@
       "tradition": "primal",
       "ability": "wis",
       "cantrips": 2
+    },
+    {
+      "slug": "animist",
+      "dedication": "feat:animist-dedication",
+      "benefits": { "basic": "feat:basic-animist-spellcasting", "expert": "feat:expert-animist-spellcasting", "master": "feat:master-animist-spellcasting" },
+      "casting": "prepared",
+      "tradition": "divine",
+      "ability": "wis",
+      "cantrips": 2,
+      "apparition": "table:apparitions",
+      "apparitionSlots": "feat:apparition-magic"
     }
   ]
 }
