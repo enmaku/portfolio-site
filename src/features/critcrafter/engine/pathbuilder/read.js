@@ -18,12 +18,13 @@ import { readGear } from './gear.js'
 import { readVariants } from './variants.js'
 import { isSkillChoice } from './choices.js'
 
-export const FEAT_SLOTS = { 'Class Feat': 'class', 'Skill Feat': 'skill', 'General Feat': 'general', 'Ancestry Feat': 'ancestry' }
-const DAILY = /Flexibility/
+export const FEAT_SLOTS = { 'Class Feat': 'class', 'Skill Feat': 'skill', 'General Feat': 'general', 'Ancestry Feat': 'ancestry', 'Summoner Evolution Feat': 'class' }
+const DAILY = /Flexibility|^Arcane Thesis 2$|child$/
 const PARTS = { 'Free Archetype': 'archetype', 'Ancestry Paragon': 'ancestry-paragon' }
 
 /** The slot a feat's label names ("Free Archetype 8", "Kitsune Feat 1"), if it names one. */
 function slotOfLabel(type, label) {
+  if (label === 'Heritage Feat') return 'heritage'
   const [, prefix, level] = String(label || '').match(/^(.*) (\d+)$/) || []
   if (!prefix) return null
   const category = PARTS[prefix] || (/ Feat$/.test(prefix) && (FEAT_SLOTS[type] || 'class'))
@@ -31,8 +32,8 @@ function slotOfLabel(type, label) {
 }
 
 /** The export's feat rows: [name, choice, type, level, slot label, how it sits under its parent, parent's label]. */
-const featsOf = (build) => (build.feats || []).filter((f) => f[2] !== 'Heritage' && f[3] <= build.level).map(([name, choice, type, level, label, , parent]) => ({
-  name, choice, type, level, label: label || '', slot: slotOfLabel(type, label), parent: slotOfLabel(type, parent), placed: false,
+const featsOf = (build) => (build.feats || []).filter((f) => f[2] !== 'Heritage' && f[3] <= build.level).map(([name, choice, type, level, label, how, parent], i) => ({
+  name, choice, type, level, label: label || '', slot: slotOfLabel(type, label), parent: slotOfLabel(type, parent), child: how === 'childChoice', placed: false,
 }))
 
 class Reading {
@@ -85,31 +86,108 @@ class Reading {
     for (let round = 0; round < 12; round++) {
       const view = this.view
       const open = view.build.slots.filter((s) => !s.dormant && s.level <= this.c.level && !this.c.slots[s.id])
+      const sanctified = this.settleSanctification(view, open)
+      if (sanctified) continue
       const answered = this.placeAnswers(view, open)
       const feats = this.placeFeats(view, open)
       const features = this.placeFeatures(view, open)
-      if (!answered && !feats && !features) return
+      if (!sanctified && !answered && !feats && !features) return
     }
+  }
+
+  /**
+   * Sanctification: Pathbuilder lists the choice as "Holy"/"Unholy"/"Neither", or inside a champion cause's name
+   * ("Desecration Cause (Unholy)"). It comes before the cause, which the sanctification opens up.
+   */
+  settleSanctification(view, open) {
+    for (const slot of open) {
+      if (slot.kind !== 'choice' || slot.inst?.selected?.[slot.flag] !== undefined) continue
+      const values = slot.options().map((o) => o.value)
+      if (!values.includes('holy') || !values.includes('unholy') || !values.includes('none')) continue
+      const said = this.specials.find((s) => !s.used && ['holy', 'unholy', 'neither'].includes(nameKey(s.name)))
+      let pick = said && (nameKey(said.name) === 'neither' ? 'none' : nameKey(said.name))
+      if (said) said.used = true
+      if (!pick) { const cause = this.specials.find((s) => !s.used && /\((holy|unholy)\)$/i.test(s.name)); if (cause) pick = cause.name.match(/\((holy|unholy)\)$/i)[1].toLowerCase() }
+      if (!pick) continue
+      this.choose(slot.id, pick, view)
+      return true
+    }
+    return false
+  }
+
+  /**
+   * A kineticist's gate junction: Pathbuilder names its element and kind together ("Water Gate Junction: Skill
+   * Junction"); the rules choose the element on the threshold and the junction on the feature it grants.
+   */
+  junctions() {
+    const JUNCTION = /^(Air|Earth|Fire|Metal|Water|Wood) (?:Gate Junction: (.+)|Impulse Junction)$/
+    // A single gate gains its element's impulse junction by itself; a dual gate chooses it as any other junction.
+    const first = this.view.build.entries.find((e) => e.entry.id === 'classFeature:kinetic-gate')?.selected?.kineticGate
+    const slots = this.view.build.slots.filter((s) => s.kind === 'choice' && s.id.includes('gate-junction') && s.label === 'Junction' && s.inst?.selected?.[s.flag] === undefined).sort((a, b) => a.level - b.level)
+    for (const slot of slots) {
+      const special = this.specials.find((s) => !s.used && JUNCTION.test(s.name) && !(first === 'single-gate' && / Impulse Junction$/.test(s.name)))
+      if (!special) continue
+      const [, element, rest] = special.name.match(JUNCTION)
+      const elementKey = element.toLowerCase()
+      const view = this.view
+      const elementSlot = view.build.slots.find((s) => s.kind === 'choice' && s.id.endsWith('#element') && s.level === slot.level && s.options().some((o) => o.value === elementKey))
+      if (elementSlot) this.choose(elementSlot.id, elementKey, view)
+      const again = this.view
+      const options = again.build.bySlot.get(slot.id).options().map((o) => ({ id: o.id ?? o.value, name: o.label, value: o.value }))
+      const [option] = matching(this.book, options, rest || 'Impulse Junction')
+      if (!option) continue
+      this.choose(slot.id, option.id, again)
+      special.used = true
+    }
+  }
+
+  /** The options a Pathbuilder special names: its own text, or with the entry's name ("Occult Bone Magic"). */
+  matchSpecial(options, said, entryName) {
+    const direct = matching(this.book, options, said)
+    if (direct.length) return direct
+    const entry = String(entryName || '').split(': ').pop()
+    if (!entry || !nameKey(said).includes(nameKey(entry))) return []
+    const cut = said.split(/\s+/)
+    const base = entry.split(/\s+/)
+    const prefix = said.toLowerCase().startsWith(entry.toLowerCase() + ' ')
+    const rest = prefix ? said.slice(entry.length + 1) : said.split(/\s+/).slice(0, -base.length).join(' ')
+    return rest && rest !== said ? matching(this.book, options, rest) : []
   }
 
   /** Choices inside entries that the export answers: beside the feat, or as a line of its own in `specials`. */
   placeAnswers(view, open) {
     let placed = false
-    for (const slot of open) {
-      if (slot.kind !== 'choice' || this.tried.has(slot.id)) continue
-      const options = slot.options().map((o) => ({ id: o.id ?? o.value, name: o.label, value: o.value }))
-      const said = this.answers[slot.id.split('#')[0]]
-      let [option] = said ? matching(this.book, options, said) : []
-      if (!option && !isSkillChoice(slot)) {
-        const special = this.specials.find((s) => !s.used && matching(this.book, options, s.name).length)
-        if (special) { [option] = matching(this.book, options, special.name); special.used = true }
+    // A special that names the entry ("Draconic (Time)" for the Draconic bloodline) comes before a bare name another
+    // entry also offers ("Diabolic", which a heritage could mean).
+    for (const named of [true, false]) {
+      for (const slot of open) {
+        if (slot.kind !== 'choice' || this.tried.has(slot.id) || slot.inst?.selected?.[slot.flag] !== undefined) continue
+        if (slot.inst?.entry?.id === 'classFeature:gate-junction') continue
+        const options = slot.options().map((o) => ({ id: o.id ?? o.value, name: o.label, value: o.value }))
+        const said = this.answers[slot.id.split('#')[0]]
+        let [option] = said ? matching(this.book, options, said) : []
+        let special = null
+        if (!option && !isSkillChoice(slot)) {
+          const bases = [slot.inst?.entry?.name, slot.label].filter(Boolean).map((n) => nameKey(String(n).split(': ').pop()))
+          for (const s of this.specials) {
+            if (s.used) continue
+            const key = nameKey(s.name)
+            if (named !== bases.some((b) => key.startsWith(b + ' ') || key === b)) continue
+            // "Draconic (Time)" belongs to the Draconic bloodline, not to another entry offering the same dragon types.
+            const group = s.name.match(/^([^:]+?)\s*\(([^()]*)\)$/)
+            if (group && !bases.includes(nameKey(group[1])) && this.book.list('classFeature').some((e) => nameKey(String(e.name).split(': ').pop()) === nameKey(group[1]))) continue
+            const found = this.matchSpecial(options, s.name, slot.inst?.entry?.name)
+            if (found.length) { special = s; [option] = found; break }
+          }
+        }
+        // "Hermit (Occultism)" names the skill, not the Lore that goes with it.
+        if (!option && said && slot.custom === 'lore' && !(said.toLowerCase() in SKILLS)) option = { id: said }
+        if (!option) continue
+        if (special) special.used = true
+        this.tried.add(slot.id)
+        this.choose(slot.id, option.id, view)
+        placed = true
       }
-      // "Hermit (Occultism)" names the skill, not the Lore that goes with it.
-      if (!option && said && slot.custom === 'lore' && !(said.toLowerCase() in SKILLS)) option = { id: said }
-      if (!option) continue
-      this.tried.add(slot.id)
-      this.choose(slot.id, option.id, view)
-      placed = true
     }
     return placed
   }
@@ -127,12 +205,17 @@ class Reading {
     }
     for (const item of this.items) {
       if (item.placed) continue
-      // A feat something grants by itself is already there.
-      if (item.type === 'Awarded Feat' && this.granted(build, item)) { item.placed = true; continue }
+      // A feat something grants by itself is already there, however the export lists the row.
+      {
+        const grant = this.granted(build, item)
+        if (grant) { item.placed = true; if (item.choice) this.answers[grant.home] = item.choice; continue }
+        // Pathbuilder sometimes lists an awarded feat twice: one grant is already there, the second copy isn't another pick.
+        if (item.type === 'Awarded Feat' && build.entries.some((e) => e.parent && e.entry.name === item.name)) { item.placed = true; continue }
+      }
       const fits = feats.filter((s) => !this.c.slots[s.id]).map((slot) => ({ slot, rank: closeness(slot, item) })).filter((x) => x.rank !== null).sort((a, b) => a.rank - b.rank)
       for (const { slot } of fits) {
-        const entry = matching(this.book, listedFor(slot), item.name).find((entry) => item.slot === slot.id
-          || !KINDS.feat.problems({ build, slot, value: { id: entry.id } }).some((p) => ['other-category', 'level', 'taken-twice'].includes(p.code)))
+        const entry = matching(this.book, listedFor(slot), item.name).find((entry) =>
+          !KINDS.feat.problems({ build, slot, value: { id: entry.id } }).some((p) => ['other-category', 'level', 'taken-twice'].includes(p.code)))
         if (!entry) continue
         this.choose(slot.id, entry.id, view)
         item.placed = placed = true
@@ -144,11 +227,13 @@ class Reading {
   }
 
   granted(build, item) {
-    const names = build.entries.filter((e) => e.parent && !this.c.slots[e.home]).map((e) => ({ name: e.entry.name, id: e.entry.id, home: e.home }))
+    // A slot of kind 'granted' holds only choices inside an entry that came by itself: the entry is still free to claim.
+    const taken = (home) => { const s = this.c.slots[home]; return s && s.kind !== 'granted' }
+    const names = build.entries.filter((e) => e.parent && !taken(e.home)).map((e) => ({ name: e.entry.name, id: e.entry.id, home: e.home }))
     const claimed = (this.claimed ??= new Set())
     const found = matching(this.book, names, item.name).find((n) => !claimed.has(n.home))
     if (found) claimed.add(found.home)
-    return !!found
+    return found || null
   }
 
   /** Class features' options (a racket, a bloodline), which the export lists by name in `specials`. */
@@ -159,9 +244,13 @@ class Reading {
       const options = slot.options().filter((o) => o.entry).map((o) => o.entry)
       const found = this.specials.filter((s) => !s.used).flatMap((special) => matching(this.book, options, special.name).map((entry) => ({ special, entry })))
       if (!found.length) continue
-      const [{ special, entry }] = found
+      // Of several options the export names, one not taken by an earlier slot of the same choice comes first.
+      const chosen = new Set(Object.values(this.c.slots).map((s) => s?.value?.id).filter(Boolean))
+      const fresh = found.filter((f) => !chosen.has(f.entry.id))
+      const pick = fresh.length ? fresh : found
+      const [{ special, entry }] = pick
       // Of several that would fit a repeated choice, which came at this level isn't recorded.
-      if (new Set(found.map((f) => f.entry.id)).size > 1) this.marks[slot.id] = 'guessed'
+      if (new Set(pick.map((f) => f.entry.id)).size > 1) this.marks[slot.id] = 'guessed'
       this.choose(slot.id, entry.id, view)
       special.used = placed = true
     }
@@ -276,7 +365,9 @@ class Reading {
 
 /** How well a slot suits a feat row: smaller is closer, null when it can't be its slot. */
 function closeness(slot, item) {
-  if (slot.daily || DAILY.test(item.label)) return slot.daily && DAILY.test(item.label) ? 0 : null
+  const daily = DAILY.test(item.label) || item.child
+  if (slot.daily) return daily ? 0 : null
+  if (DAILY.test(item.label)) return null
   if (slot.id === item.slot) return 0
   if (item.parent && slot.id.startsWith(`granted:${item.parent}`)) return 1
   const granted = slot.id.startsWith('granted:')
@@ -302,13 +393,38 @@ export function readPathbuilder(json, book) {
   // Boosts open the trained skills Intelligence gives, which some picks wait for.
   reading.place()
   reading.dualClass()
+  reading.junctions()
+  // What a junction grants (a skill feat, a trained skill) was not offered until it was chosen.
+  reading.place()
   readLanguages(reading)
+  const beforeSkills = reading.c
   reading.skills()
   reading.c = prune(reading.c, book)
+  const judged = reading.c
+  const marksJudged = { ...reading.marks }
+  const leftBefore = reading.left.length
   reading.judge()
   // Spells need every pick in place: a source is found through the class, dedication or choice that gives it.
   reading.spells()
+  const restore = (skip = new Set()) => {
+    for (const [id, slot] of Object.entries(judged.slots)) if (!skip.has(id) && !(id in reading.c.slots)) { reading.c = withSlot(reading.c, id, slot); if (marksJudged[id]) reading.marks[id] = marksJudged[id] }
+  }
+  // Feats judged before the spells may need what the spells fill (the cleric's font from its caster): judge them again.
+  restore()
+  reading.left.length = leftBefore
   reading.judge()
+  // An apparition named by the spells trains skills and Lores: the plan is solved again with what they give, and the
+  // feats judged before are judged again against it.
+  if (reading.apparitionsGuessed) {
+    const replan = reading.view.build.slots.filter((s) => s.kind === 'skills' || s.kind === 'skill' || (s.kind === 'choice' && isSkillChoice(s)))
+    const homes = new Set(replan.map((s) => s.id.split('#')[0]))
+    restore(homes)
+    for (const home of homes) { delete reading.marks[home]; reading.c = withSlot(reading.c, home, beforeSkills.slots[home] || null) }
+    reading.skills()
+    reading.c = prune(reading.c, book)
+    reading.left.length = leftBefore
+    reading.judge()
+  }
   const report = reading.report()
   return { character: reading.c, report }
 }

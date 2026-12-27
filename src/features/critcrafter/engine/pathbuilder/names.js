@@ -19,11 +19,20 @@ const kindOf = (name, o) => (o.system?.traits?.otherTags || []).some((tag) => na
 export function matching(book, options, name) {
   // Pathbuilder names an element where the rules name its gate, and may add a variant in brackets ("Draconic (Divine)").
   const names = [name, bare(name), name.replace(/^(Air|Earth|Fire|Metal|Water|Wood) Element$/, '$1 Gate')]
+  // Pathbuilder names a class choice with its group ("Arcane Thesis: Improved Familiar Attunement"): try the option alone too.
+  const said = String(name ?? '')
+  const after = said.includes(': ') ? said.slice(said.indexOf(': ') + 2) : null
+  if (after) names.push(after)
+  // "Draconic (Time)" names the option inside the parentheses; "Bloodline: Draconic (Arcane)" names its group.
+  const inner = !said.includes(': ') && said.match(/^\(?.*?\)?\s*\(([^()]*)\)$/)
+  if (inner) names.push(inner[1])
+  // A gate junction's Pathbuilder name ends in "Junction" ("Skill Junction" is the Skill junction).
+  for (const n of [...names]) { const short = n.replace(/\s+Junction$/i, ''); if (short !== n) names.push(short) }
   const found = new Set()
   for (const said of new Set(names)) {
     const key = nameKey(said)
     const aliased = book.aliasIds(key)
-    for (const fits of [(o) => nameKey(o.name) === key, (o) => nameKey(bare(o.name)) === key, (o) => aliased.includes(o.id), (o) => words(o.name) === words(said), (o) => kindOf(said, o)]) {
+    for (const fits of [(o) => nameKey(o.name) === key, (o) => nameKey(bare(o.name)) === key, (o) => aliased.includes(o.id), (o) => words(o.name) === words(said), (o) => kindOf(said, o), (o) => typeof o.id === 'string' && nameKey(o.id) === key, (o) => typeof o.value === 'string' && nameKey(o.value) === key]) {
       for (const o of options) if (fits(o)) found.add(o)
     }
     if (found.size && said === name) break

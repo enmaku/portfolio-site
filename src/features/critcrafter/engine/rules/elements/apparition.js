@@ -1,8 +1,9 @@
 // What an apparition gives its animist (table:apparitions): its two apparition skills while attuned, and, for the day's
 // primary apparition, its vessel spell. Foundry gives the vessel spell (as a focus spell) to every apparition and the skills
 // in text only; the rules give the vessel spell to the primary apparition alone (Animist, "Apparition Attunement"), which the
-// attunement source keeps under flags.system.apparition.primary. An apparition a dedication bonded gives its skills at the
-// ranks the dedication names (trained, expert at 8th, master at 16th) and no vessel spell: "you don't gain any other abilities".
+// attunement source keeps under flags.system.apparition.primary. Apparition skills are trained, expert at 8th level and
+// master at 16th (Animist Apparitions, "Apparition Skills"). An apparition a dedication bonded gives the same ranks and no
+// vessel spell: "you don't gain any other abilities".
 import { addFact } from '../fact.js'
 import { getPath, setPath } from '../paths.js'
 import { fromDedication } from '../../prerequisites/dedication.js'
@@ -17,7 +18,7 @@ export default {
     const row = table?.apparitions?.find((a) => a.from === inst.entry.id)
     if (!row) return
     const bonded = fromDedication(inst)
-    const rank = bonded ? (table.bondRanks || []).filter((s) => actor.level >= s.level).at(-1)?.rank || 1 : 1
+    const rank = (table.ranks || []).filter((s) => actor.level >= s.level).at(-1)?.rank || 1
     for (const id of row.skills || []) {
       const path = `system.skills.${id}.rank`
       const had = getPath(actor.data, path) || 0

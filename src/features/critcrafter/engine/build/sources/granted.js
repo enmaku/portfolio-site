@@ -1,5 +1,5 @@
 // Feat slots that an entry gives and Foundry's rules don't (tables/feat-slots-<class>.json). A row is
-//   { from, trait, also?, not?, only?, since?, maxLevel: n | 'half' | { below: n }, label?, daily? }: whoever has `from` gets a slot for a class feat
+//   { from, trait, also?, not?, only?, since?, maxLevel: n | 'half' | { below: n }, label?, daily?, eidolon? }: whoever has `from` gets a slot for a class feat
 // with `trait` (and `also`, without `not`, one of `only`), of at most `maxLevel` ('half': half the character's level, rounded down;
 // `below`: the level less n). A `daily` one is chosen at daily preparations: it is there at the
 // character's level only (from level `since`), of a feat that has the `also` trait too, and each of its rows of a class is one
@@ -20,7 +20,7 @@ export default function granted(build) {
   // The list grows while it is walked: a feat from one of these slots may give a slot of its own.
   for (const e of build.entries) {
     if (e.level !== build.level) continue
-    for (const row of rows) if (!row.daily && !row.levels && row.from === e.entry.id) slot(build, row, { id: `granted:${e.home}:feat`, label: row.label, grantedBy: e.home, inst: e })
+    for (const row of rows) if (!row.daily && !row.levels && row.from === e.entry.id && (!row.eidolon || build.entries.some((x) => x.entry.id === row.eidolon))) slot(build, row, { id: `granted:${e.home}:feat`, label: row.label, grantedBy: e.home, inst: e })
   }
 }
 

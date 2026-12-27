@@ -4,7 +4,7 @@
  "license": "ORC",
  "remaster": true,
  "title": "Pathfinder War of Immortals",
- "source": "Animist, Apparition Attunement (two apparitions, one of them the primary; three with Third Apparition, four with Fourth Apparition) and Animist & Apparition Spellcasting (prepared animist slots and a separate apparition repertoire and slots) pg. 15-16; each apparition's apparition skills, apparition spells and vessel spell pg. 17-24; Pathfinder #223: Hell's Destiny (Lamentation of Sinister Deals); Pathfinder #216: The Acropolis Pyre (Shepherd of Errant Winds, Speaker in Sibilance); the archetype's bond: Animist Dedication (\"Choose a single apparition ... trained in its apparition skills ... expert at 8th level ... master at 16th\")",
+ "source": "Animist, Apparition Attunement (two apparitions, one of them the primary; three with Third Apparition, four with Fourth Apparition) and Animist & Apparition Spellcasting (prepared animist slots and a separate apparition repertoire and slots) pg. 15-16; each apparition's apparition skills, apparition spells and vessel spell pg. 17-24; Apparitions, Apparition Skills (trained, expert at 8th level, master at 16th) pg. 17; Pathfinder #223: Hell's Destiny (Lamentation of Sinister Deals); Pathfinder #216: The Acropolis Pyre (Shepherd of Errant Winds, Speaker in Sibilance); the archetype's bond: Animist Dedication (\"Choose a single apparition ... trained in its apparition skills ... expert at 8th level ... master at 16th\")",
  "rows": [
   {
    "from": "class:animist",
@@ -19,7 +19,7 @@
    "attuned": 4
   }
  ],
- "bondRanks": [
+ "ranks": [
   {
    "level": 1,
    "rank": 1
