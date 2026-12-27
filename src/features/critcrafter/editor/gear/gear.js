@@ -2,7 +2,7 @@
 // (store/gearRows.js, store/hands.js), and so are containers, Bulk and investment, buying, selling and nicknames; runes are worked out here
 // until #735.
 import { reactive, computed, watch } from 'vue'
-import { state, apply, act, view, draft, isWeapon, isHeldItem, notCarried, shown } from '../store/index.js'
+import { state, apply, keep, act, view, draft, isWeapon, isHeldItem, notCarried, shown } from '../store/index.js'
 import { spellInfo } from '../spells/spells.js'
 import { L, encumberedNoteText } from './gearData.js'
 import { RUNES } from '../runes/runeData.js'
@@ -126,9 +126,9 @@ export function flagWhy(it) {
 const place = (dest) => (dest === 'stash' ? 'not-carried' : dest)
 /** What `qty` of a catalogue entry costs. */
 export const priceOf = (id, qty = 1) => costOf(itemInfo(id)?.entry, qty)
-/** Buy, or add for free. False when it was refused: the coins don't reach. */
+/** Buy, or add for free. False when it was refused: the coins don't reach. Cancelling a step dialog the picker was opened from leaves it. */
 export function addItem(id, { qty = 1, buy = false, into = null } = {}) {
-  const { changed, label } = apply({ type: buy ? 'buyItem' : 'addItem', item: id, qty, in: place(into) })
+  const { changed, label } = keep({ type: buy ? 'buyItem' : 'addItem', item: id, qty, in: place(into) })
   state.notice = changed ? label : `Not enough coins for ${itemInfo(id).name}`
   return changed
 }

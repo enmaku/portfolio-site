@@ -107,6 +107,9 @@ function armorRows(view) {
 const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const inEquipment = (g) => !['weapon', 'armor', 'shield'].includes(g.kind) || isHandwraps(g.entry)
 
+/** A scroll nicknamed "Scroll of <Spell>" is written under that name, which the import reads back (#1047). */
+const scrollName = (g) => (g.entry?.system?.traits?.value?.includes('scroll') && /^scroll of /i.test(g.nickname || '') ? g.nickname : null)
+
 /** The other items as tuples `[name, qty, container?, "Invested"?]`, and Pathbuilder's containers: named buckets, one per item that holds things. */
 function equipmentRows(gear) {
   const items = gear.filter(inEquipment)
@@ -122,11 +125,12 @@ function equipmentRows(gear) {
   // Pathbuilder has one row for an item in one place, with its quantity.
   const rows = new Map()
   for (const g of items) {
+    const name = scrollName(g) || g.name
     const rest = [...(ids.has(g.in) ? [ids.get(g.in)] : []), ...(g.invested && g.investable ? ['Invested'] : [])]
-    const key = JSON.stringify([g.name, rest, g.container ? g.uid : null])
+    const key = JSON.stringify([name, rest, g.container ? g.uid : null])
     const row = rows.get(key)
     if (row) row[1] += g.qty
-    else rows.set(key, [g.name, g.qty, ...rest])
+    else rows.set(key, [name, g.qty, ...rest])
   }
   return { equipment: [...rows.values()], equipmentContainers: containers }
 }
@@ -325,7 +329,7 @@ function lost(view, weapons, written, stats) {
   for (const g of view.gear) {
     const weapon = g.kind === 'weapon' && !isHandwraps(g.entry)
     const gear = !inEquipment(g)
-    if (g.nickname && !weapon && !g.container) found.push(out(`“${g.nickname}”`, `Nickname of ${g.name}`))
+    if (g.nickname && !weapon && !g.container && !scrollName(g)) found.push(out(`“${g.nickname}”`, `Nickname of ${g.name}`))
     if (g.id === RUNESTONE && g.runes?.property?.length) found.push(out(shownName(g), 'The rune it holds'))
     if (g.material) {
       const what = `${g.material.material?.name || 'Material'} ${g.name}`

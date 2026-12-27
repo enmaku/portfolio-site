@@ -44,6 +44,11 @@ function owned(build, inst, { types = [], predicate }) {
   return build.gear.filter((g) => types.includes(g.entry.foundry.type) && test(filter, build.options.with([...build.book.itemOptions(g.entry).set, ...ownedOptions(g.entry)])) !== false)
     .map((g) => ({ value: g.uid, label: shownName(g) }))
 }
+/** What a choice over carried items asks for, said when the character has nothing that will do: the entry's "Usage" line, if it has one. */
+function needs({ name, description }, { types = [] }) {
+  const text = description?.match(/<strong>Usage<\/strong>([^<]+)/)?.[1].trim()
+  return { from: name, ...(text && { text }), types }
+}
 /** Options written as a list: an option whose value is an entry goes by the entry's name. */
 const listed = (build, list) => distinct(list.map((o) => {
   if (!o || typeof o !== 'object') return { value: o, label: optionLabel(null, o) }
@@ -177,7 +182,7 @@ export default {
       } else {
         value = inst.selections[flag]
         if (value !== undefined && Array.isArray(rule.choices)) value = fitting(options(), value, (o) => test(o.predicate, build.options) === true)
-        build.addSlot({ id: choiceId(home, flag), level, inst, flag, rollOption: rule.rollOption, kind: 'choice', phase: inst.phase, grantedBy: home, from: entry.name, options, custom: rule.allowCustom ? CONFIG[rule.choices.config]?.custom || 'text' : null,
+        build.addSlot({ id: choiceId(home, flag), level, inst, flag, rollOption: rule.rollOption, kind: 'choice', needs: rule.choices?.ownedItems ? needs(entry, rule.choices) : undefined, phase: inst.phase, grantedBy: home, from: entry.name, options, custom: rule.allowCustom ? CONFIG[rule.choices.config]?.custom || 'text' : null,
           distinct: rule.distinct, ranks: asksSkillRank(rule), trains: rule.choices?.config === 'skills' && atoms(rule.choices.predicate || []).includes('skill:{choice|value}:rank:0'), label: label(entry, flag, rule) })
       }
     }

@@ -39,6 +39,18 @@ function labelled(book, entries, said) {
   return null
 }
 
+/**
+ * "Scroll of <Spell>" as the rules' scroll of the spell's rank (#1047), or null. A cantrip, a focus spell and a ritual go on no scroll,
+ * and a name with a qualifier may say a rank of its own.
+ */
+function scrollOf(book, said) {
+  const [, spell] = said.match(/^scroll of ([^()]+)$/i) || []
+  const entry = spell && named(book, book.list('spell'), spell)
+  if (!entry || entry.system.ritual || ['cantrip', 'focus'].some((t) => entry.system.traits.value.includes(t))) return null
+  const rank = entry.system.level.value
+  return book.list('equipment').find((e) => e.name === `Scroll of ${rank}${['st', 'nd', 'rd'][rank - 1] || 'th'}-rank Spell`) || null
+}
+
 /** 1 to 3 for "Striking", "greaterStriking", "Striking (Greater)" …; 0 for none. */
 function tier(said) {
   const key = nameKey(said)
@@ -211,14 +223,17 @@ export function readGear(reading) {
   const bucketNames = new Set(buckets.map((b) => nameKey(b.name)))
   const others = list(build.equipment).filter(Array.isArray).map((row) => {
     const t = tuple(row)
-    const entry = named(book, book.list('equipment'), t.name)
+    const listed = named(book, book.list('equipment'), t.name)
+    const scroll = listed ? null : scrollOf(book, t.name)
+    const entry = listed || scroll
     if (!entry) keep(t.name)
-    return { ...t, entry, ref: itemOf(entry, t.name), runes: null }
+    // A scroll keeps the export's name, which says its spell, as its nickname.
+    return { ...t, entry, ref: itemOf(entry, t.name), runes: null, ...(scroll ? { scrollName: t.name } : {}) }
   })
   for (const o of others) {
     // "Invested" is on every row Pathbuilder writes; it only means something on an item that can be.
     const invested = o.invested && !!o.entry && isInvestable(o.entry)
-    for (const qty of rowEach(o.entry, o.qty)) rows.push({ uid: nextUid(), entry: o.entry, ref: o.ref, qty, bucket: o.bucket, ...(invested ? { invested: true } : {}) })
+    for (const qty of rowEach(o.entry, o.qty)) rows.push({ uid: nextUid(), entry: o.entry, ref: o.ref, qty, bucket: o.bucket, scrollName: o.scrollName, ...(invested ? { invested: true } : {}) })
   }
   // Pathbuilder's containers are named buckets, not items (#676): pair each with an item of that name, else with the only
   // container item left over, else a container of its own, so that what is in it stays in it.
@@ -264,7 +279,7 @@ export function readGear(reading) {
   const items = rows.map((row) => ({
     uid: row.uid, item: row.ref, qty: row.qty, in: row.in ?? null,
     ...(row.worn ? { worn: true } : {}), ...(row.held ? { held: row.held } : {}), ...(row.invested ? { invested: true } : {}),
-    ...(row.runes ? { runes: row.runes } : {}),
+    ...(row.runes ? { runes: row.runes } : {}), ...(row.scrollName ? { nickname: row.scrollName } : {}),
   }))
   reading.c = { ...reading.c, inventory: { items, money: cleanCoins(build.money || {}) } }
   // A weapon's `display` that isn't the label Pathbuilder makes is the nickname (#676).
