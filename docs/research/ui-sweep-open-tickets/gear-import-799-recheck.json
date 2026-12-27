@@ -1,0 +1,558 @@
+{
+  "ticket": 813,
+  "scope": "#799 gear/runes/money/variant import code paths and UI surfaces, plus open-ticket re-check (#806-#809; #800/#765 context)",
+  "worktree": "/Users/enmaku/code/portfolio-site-wt/research-ui-sweep-open-tickets",
+  "branch": "research/ui-sweep-open-tickets",
+  "measured_at": "704c2e8f",
+  "bases": {
+    "812": "8cbc1ee9",
+    "814": "0cf7735d",
+    "799_merge": "0cf7735d",
+    "799_commits": [
+      "1e97b670",
+      "5f0a80ed"
+    ],
+    "765_merge": "05444adf",
+    "800_merge": "704c2e8f"
+  },
+  "summary": "#799 adds Pathbuilder readers for weapons, armor, shields, gear, containers and coins (engine/pathbuilder/gear.js), and infers Automatic Bonus Progression and Proficiency without Level from the export's bonus types and AC totals (engine/pathbuilder/variants.js). It reports rules content it cannot model as Unsupported rows and inferred PWL as a Guessed row that opens Settings, makes unrecognised containers behave as containers on the Gear tab (including after edits), and adds 12 engine tests (gear.test.js), 3 report tests and changed write tests. It adds no UI components, no hand-authored tables and no corrections; every new path lands on existing screens (ImportReport.vue, SettingsPanel.vue, Gear/Defense/Weapons/Runes screens, PlanList, SheetVitals, InspectorPanel, Export dialog). Open tickets #806, #807 and #808 add no UI surfaces; #806 will empty and remove the pending coverage list, which on disk is 675 entries at 704c2e8f (not 19 as #812/#814 stated; 828 at 8cbc1ee9/0cf7735d, with #765 removing 153 archetype-feat entries), #807 checks export round-trip, #808 adds browser/accessibility checks, and #809 is the owner's sign-off.",
+  "catalog": [
+    {
+      "id": "A01",
+      "area": "import-reader",
+      "entry_trigger": "Import an export with build.weapons (fixtures anya.json, many-pets-oracle.json, jack-necromancer9.json)",
+      "code_path": "readGear weapons loop: resolves name via matching; rowEach splits non-stackables and keeps qty for stackables; runesOf stores potency/striking/property; display becomes nickname only when it differs from pathbuilderLabel after stripping ' (2h)'",
+      "ui_surface": "Gear tab rows (GearTab.vue -> GearRow.vue), Weapons tab cards (WeaponsTab.vue), ItemDialog.vue nickname field, RunesDialog.vue via row menu; Strike/Inspector labels use nickname",
+      "source": "engine/pathbuilder/gear.js readGear; engine/pathbuilder/write.js pathbuilderLabel; engine/pathbuilder/gear.test.js; commit 1e97b670",
+      "new_in": "799"
+    },
+    {
+      "id": "A02",
+      "area": "import-reader",
+      "entry_trigger": "Import a weapon the rules bundle lacks (Corset Knife in jack-necromancer9.json; Exquisite Sword Cane in many-pets-oracle.json)",
+      "code_path": "named returns null -> item {name, unsupported:{kind:'item'}}, runes dropped, name added to gearKept; writer later emits it as an equipment tuple",
+      "ui_surface": "ImportReport.vue Unsupported row kept:item:<name> (pb 'Gear', tickable); click goTo sets refTabReq='Gear'; Gear tab row; export round-trip puts it under equipment",
+      "source": "engine/pathbuilder/gear.js keep/itemOf; engine/pathbuilder/write.js equipmentRows; gear.test.js; editor/importing/imp.js items/goTo",
+      "new_in": "799"
+    },
+    {
+      "id": "A03",
+      "area": "import-reader",
+      "entry_trigger": "Import build.armor rows (armor and shields)",
+      "code_path": "armorEntry reads display for an unworn row (Pathbuilder repeats worn armor's name); armorName picks shown name; first non-shield worn row becomes worn, first worn shield becomes held:1 (buckler becomes worn); worn armor with stored runes becomes invested; shield Reinforcing rune stored; unknown armor keeps label name (Wasp Guard) in gearKept",
+      "ui_surface": "DefenseTab.vue armor/shield cards, Gear tab rows and invest gem (GearMarks.vue), ImportReport.vue Unsupported rows for unknown names; sheet AC/Strike numbers",
+      "source": "gear.js armorEntry/armorName/readGear; gear.test.js gear export/property/ABP tests; commit 1e97b670",
+      "new_in": "799"
+    },
+    {
+      "id": "A04",
+      "area": "import-reader",
+      "entry_trigger": "Import build.equipment tuples",
+      "code_path": "tuple reads [name, qty, containerUuid?, 'Invested'?]; named matches rules entry; rowEach splits non-stackables; invested kept only when isInvestable(entry); unknown names kept in gearKept",
+      "ui_surface": "GearTab.vue sections Worn and held / Carried / Not carried; ItemDialog.vue (qty input only for stackables, Where select); RowMenu.vue; ImportReport.vue Unsupported rows",
+      "source": "gear.js tuple/readGear; gear.test.js multiples/Invested tests; commit 1e97b670",
+      "new_in": "799"
+    },
+    {
+      "id": "A05",
+      "area": "import-reader",
+      "entry_trigger": "Import build.equipmentContainers buckets and contents (many-pets-oracle.json has Spacious Satchel, Poisons Pocket, Weapons Pocket)",
+      "code_path": "Buckets pair with a container item row of the same name; one spare bucket + one spare container becomes that item with bucket name as nickname; unpaired bucket with contents becomes unsupported container row {capacity:0, ignored:0, extradimensional:bagOfHolding}, contents get in:row.uid, name kept; empty unknown bucket omitted; in wiring nests contents",
+      "ui_surface": "GearTab.vue/GearRow.vue container expansion row and contents list/drop target; ItemDialog.vue Contents section; RowMenu.vue/ItemDialog.vue/ItemPicker.vue destinations include the unsupported container (containers()); Bulk summary excludes extradimensional contents",
+      "source": "gear.js readGear container-pairing block; engine/gear/inventory.js shape container fallback; engine/gear/bulk.js weigh; gear.test.js container/empty-container tests; read-only engine run on many-pets-oracle.json",
+      "new_in": "799"
+    },
+    {
+      "id": "A06",
+      "area": "report",
+      "entry_trigger": "Import report for unsupported gear (gearKept names)",
+      "code_path": "readGear returns kept names -> Reading.report() gearKept:[{name}] -> readExport passes gearKept -> imp.js items() pushes {id:'kept:item:'+name, group:'kept', pb:'Gear', cc:'Kept', tab:'Gear'}; must() false so TickBtn/ok/okAll accept; left includes it, blocking Finish until accepted",
+      "ui_surface": "ImportReport.vue Unsupported group rows (TickBtn, Accept all, Finish import disabled while unfinished); click goTo -> state.refTabReq='Gear'; reopen via ReviewPanel.vue in Details tab",
+      "source": "engine/pathbuilder/read.js report(); editor/importing/pathbuilder.js readExport; editor/importing/imp.js items/left/goTo/okAll; ImportReport.vue; EditorLayout.vue; report.test.js gear-kept test; commit 1e97b670",
+      "new_in": "799"
+    },
+    {
+      "id": "A07",
+      "area": "gear-edit",
+      "entry_trigger": "Edit/move an imported unsupported container",
+      "code_path": "storedItem preserves item.item?.unsupported (container provenance); moveItem action updates in; gearRows sets row.container={wornIgnores, extradimensional} when engine container has no catalogue entry; gear.js cat merges container onto row info",
+      "ui_surface": "Gear tab drag/drop and RowMenu.vue Move to; ItemDialog.vue Where select; container stays an expansion row with its contents after moving",
+      "source": "editor/store/gearRows.js gearRows/storedItem; editor/gear/gear.js cat; report.test.js container-after-move assertion; commit 5f0a80ed",
+      "new_in": "799"
+    },
+    {
+      "id": "A08",
+      "area": "import-reader",
+      "entry_trigger": "Import build.money",
+      "code_path": "cleanCoins(build.money) -> inventory.money",
+      "ui_surface": "GearSummary.vue coin inputs (pp/gp/sp/cp) and Bulk coin line; export write-back money",
+      "source": "gear.js readGear; engine/gear/money.js cleanCoins; gear.test.js ABP money; write.test.js",
+      "new_in": "799"
+    },
+    {
+      "id": "A09",
+      "area": "runes",
+      "entry_trigger": "Import runes etched on gear",
+      "code_path": "runesOf: fundamental potency from pot/res/str, property runes from runes in export order, shield Reinforcing rune; specific items'/handwraps' own runes (ownRunes) not stored; under ABP potency/striking/resilient not stored while shield reinforcing is",
+      "ui_surface": "RunesDialog.vue -> RuneBoard.vue (fundamental tiles, property sockets), RuneChips.vue on Weapons/Defense cards, GearRow.vue fullName rune label; AbpBand.vue under ABP; Strike/AC/save numbers (InspectorPanel.vue, SheetVitals.vue)",
+      "source": "gear.js runesOf/propertyRune/reinforcingOf; engine/gear/runes.js ownRunes/runesOn; gear.test.js ABP/gear export/property tests",
+      "new_in": "799"
+    },
+    {
+      "id": "A10",
+      "area": "runes",
+      "entry_trigger": "Import property runes past the item's slots",
+      "code_path": "Export order preserved; runesOn marks first slots active and rest dormant; slot count from potency (or ABP potency) + orichalcum/Rune Capacity",
+      "ui_surface": "DormSockets.vue Dormant shelf in RunesDialog.vue (click/drag swap); RuneChips.vue struck bedtime chips; RuneBoard.vue; DormNotice.vue only fires on later changes, not on initial import",
+      "source": "gear.js; engine/gear/runes.js runesOn; editor/runes/DormSockets.vue; editor/runes/DormNotice.vue; gear.test.js property-order test",
+      "new_in": "799"
+    },
+    {
+      "id": "A11",
+      "area": "report",
+      "entry_trigger": "Unknown rune name in export",
+      "code_path": "runesOf calls keep(text(said)) and does not store the rune on the item",
+      "ui_surface": "ImportReport.vue Unsupported row kept:item:<rune name> (pb 'Gear'); no rune appears on the item (gap)",
+      "source": "gear.js runesOf; see gap G02",
+      "new_in": "799"
+    },
+    {
+      "id": "A12",
+      "area": "variants",
+      "entry_trigger": "ABP inferred from build.mods (jack-necromancer9.json)",
+      "code_path": "readVariants -> hasAbp checks Fortitude/Reflex/Will/Perception for 'Potency Bonus' without 'Item Bonus' -> character.variants.abp; no import-report row for ABP",
+      "ui_surface": "SettingsPanel.vue ABP toggle on (state.abp); PlanList.vue/StepDialog.vue ABP slots (12 abp-skill-* potency slots at 3/6/9/13/15/17/20 + abp-apex at 17; #814 engine-slot-sources.md); open ABP potency slots at character level appear as ImportReport.vue Not chosen rows; RunesDialog.vue AbpBand.vue; breakdown lines '... (automatic bonus progression)'",
+      "source": "engine/pathbuilder/variants.js hasAbp/readVariants; read.js Reading constructor; gear.test.js ABP test; editor/store/session.js publish; editor/shell/SettingsPanel.vue; engine/build/sources/abp.js; fixture pathmuncher/exports/jack-necromancer9.json",
+      "new_in": "799"
+    },
+    {
+      "id": "A13",
+      "area": "variants",
+      "entry_trigger": "Stale 'Potency Bonus' beside 'Item Bonus'",
+      "code_path": "hasAbp ignores a stat carrying both lines, so ABP stays off",
+      "ui_surface": "Settings ABP toggle off; no ABP plan slots or AbpBand",
+      "source": "variants.js hasAbp; gear.test.js stale-potency test",
+      "new_in": "799"
+    },
+    {
+      "id": "A14",
+      "area": "variants",
+      "entry_trigger": "PWL inferred from acTotal.acProfBonus vs worn/unarmored rank",
+      "code_path": "hasPwl compares integer acTotal.acProfBonus with rank of worn armor (or unarmored) for level; readVariants sets character.variants.proficiencyWithoutLevel; read.js puts 'proficiencyWithoutLevel' in guessedVariants",
+      "ui_surface": "ImportReport.vue Guessed row guess:proficiencyWithoutLevel, title 'Proficiency without level', caption 'On', TickBtn; clicking goTo sets state.settingsOpen=true; SettingsPanel.vue PWL toggle on + Untrained q-btn-toggle (-2 GM Core / +0 as Pathbuilder) + NoPbPill; sheet saves/AC/perception and InspectorPanel.vue show level struck 'not added: Proficiency without level'",
+      "source": "variants.js hasPwl; read.js guessedVariants; editor/importing/imp.js VARIANT_NAMES/items/goTo; editor/shell/SettingsPanel.vue; editor/plan/variants.js setRule; engine/numbers/proficiency.js; gear.test.js PWL tests; report.test.js PWL row/Settings test",
+      "new_in": "799"
+    },
+    {
+      "id": "A15",
+      "area": "report",
+      "entry_trigger": "Import report numbers under inferred PWL",
+      "code_path": "readExport computes pathbuilderNumbers(json.build, {pwl: Boolean(session.view.character.variants.proficiencyWithoutLevel)}) (replaces document.choices.variants.pwl lookup)",
+      "ui_surface": "ImportReport.vue Numbers that differ rows (DifferRow.vue CritCrafter/Pathbuilder switches) and stat breakdown; InspectorPanel.vue custom modifier",
+      "source": "editor/importing/pathbuilder.js readExport; engine/pathbuilder/numbers.js pathbuilderNumbers/proficient; editor/importing/imp.js differRows/matchPb; commit 1e97b670",
+      "new_in": "799"
+    },
+    {
+      "id": "A16",
+      "area": "variants",
+      "entry_trigger": "Unsupported ancestry or class under imported PWL",
+      "code_path": "unsupported.js keep passes reading.c.variants.proficiencyWithoutLevel to pinnedOf instead of variants.pwl",
+      "ui_surface": "PlanList Unsupported row and sheet numbers/Breakdown for pinned unsupported ancestry/class under PWL",
+      "source": "engine/pathbuilder/unsupported.js keep/pinnedOf; commit 1e97b670",
+      "new_in": "799"
+    },
+    {
+      "id": "A17",
+      "area": "variants",
+      "entry_trigger": "Imported Free Archetype / Ancestry Paragon feat labels (pre-existing; included for completeness)",
+      "code_path": "Reading constructor regex on feat labels 'Free Archetype N' / 'Ancestry Paragon N' (present at 8cbc1ee9, commit 26e5a187d; unchanged by #799); build/sources/variants.js adds archetype-2,4,...,20 and ancestry-paragon-1,3,7,11,15,19 feat slots",
+      "ui_surface": "SettingsPanel.vue toggles + RuleToast.vue; PlanList.vue tinted slot groups and dormant rows; FeatPicker.vue; imported fixtures: many-pets-oracle.json (freeArchetype, ancestryParagon), jack-necromancer9.json (freeArchetype)",
+      "source": "engine/pathbuilder/read.js lines 42-45; engine/build/sources/variants.js; #812 ancestries-feats-gear.md section 7",
+      "new_in": "pre-existing at 8cbc1ee9"
+    },
+    {
+      "id": "B01",
+      "area": "gear-surface",
+      "entry_trigger": "cat(it) reads a container from the row when rules lack the entry",
+      "code_path": "gear.js cat returns {container} for unsupported rows and merges onto catalogue info otherwise; consumers containers(), contents(), GearRow expansion, ItemDialog Contents, RowMenu Move-to, ItemPicker destinations",
+      "ui_surface": "GearTab.vue/GearRow.vue expansion row; ItemDialog.vue Contents caption/list; RowMenu.vue Move to; ItemDialog.vue Where; ItemPicker.vue destination select; drag-and-drop dropInto",
+      "source": "editor/gear/gear.js cat/containers/contents/dropInto; GearRow.vue; ItemDialog.vue; RowMenu.vue; ItemPicker.vue; commits 1e97b670, 5f0a80ed",
+      "new_in": "799"
+    },
+    {
+      "id": "B02",
+      "area": "gear-surface",
+      "entry_trigger": "Unsupported container Bulk",
+      "code_path": "Engine gearOf exposes container {capacity:0, ignored:0, extradimensional:bagOfHolding}; weigh counts container load but excludes extradimensional contents from wearer; view.bulk.containers[uid] supplies load/ignored",
+      "ui_surface": "GearSummary.vue Bulk bar/tooltip; GearRow.vue caption '... bulk \u00b7 contents don't count'; ItemDialog.vue caption 'contents don't count toward your Bulk'; BulkVal.vue",
+      "source": "engine/gear/inventory.js shape; engine/gear/bulk.js weigh; view.js bulk; gear.test.js container bulk.of/total assertions; commit 1e97b670",
+      "new_in": "799"
+    },
+    {
+      "id": "B03",
+      "area": "gear-surface",
+      "entry_trigger": "Unsupported container has no known capacity",
+      "code_path": "gearRows sets row.container={wornIgnores, extradimensional} (no cap); BulkVal gets max undefined -> no '(x max)'; containerLoad > cap never true so no over-capacity state; engine capacity 0",
+      "ui_surface": "GearRow.vue header caption and ItemDialog.vue Contents header show load only, no maximum/over-capacity warning",
+      "source": "editor/store/gearRows.js gearRows; GearRow.vue; ItemDialog.vue; BulkVal.vue; commit 1e97b670",
+      "new_in": "799"
+    },
+    {
+      "id": "B04",
+      "area": "gear-surface",
+      "entry_trigger": "Imported armor/shield/weapon loadout state",
+      "code_path": "readGear sets worn on first worn non-shield armor row, held/worn on first worn shield row (buckler worn), invested on worn runed armor; weapons never marked held; subsequent worn:true rows ignored",
+      "ui_surface": "DefenseTab.vue armor/shield cards and EquipToggle.vue; WeaponsTab.vue hold toggle (EquipControls.vue); GearTab.vue Worn and held section; GearMarks.vue invest gem and GearSummary.vue invested count",
+      "source": "gear.js readGear; gear.test.js gear export test; DefenseTab.vue; WeaponsTab.vue; GearMarks.vue",
+      "new_in": "799"
+    },
+    {
+      "id": "B05",
+      "area": "gear-surface",
+      "entry_trigger": "Worn runed armor is invested on import",
+      "code_path": "hasRunes(runes) on worn armor sets invested:true; gearRows/GearMarks show investment state; makes armor runes non-inert in runesOn",
+      "ui_surface": "Gear tab invest gem (GearMarks.vue), GearSummary.vue invested chip, Runes dialog (no 'Not invested' banner)",
+      "source": "gear.js; engine/gear/runes.js runesOn; RuneBoard.vue; gear.test.js gear export test",
+      "new_in": "799"
+    },
+    {
+      "id": "B06",
+      "area": "export",
+      "entry_trigger": "Export round-trip of imported gear",
+      "code_path": "writePathbuilder uses pathbuilderLabel for display; armor rows write ABP potency/resilient values; equipmentRows emits containers/Invested/nicknames; lost() reports materials/nicknames/dormant picks etc.; unsupported weapon becomes equipment tuple",
+      "ui_surface": "exp.js/ExpDialogs.vue Export dialog, LossList.vue ('left out or simplified'), files.js last-saved Pathbuilder file; write.test.js 'gear rows match a real export...'",
+      "source": "engine/pathbuilder/write.js pathbuilderLabel/equipmentRows/armorRows/weaponRows/lost; editor/exporting/ExpDialogs.vue; editor/library/files.js; gear.test.js write-back test; commit 1e97b670",
+      "new_in": "799"
+    }
+  ],
+  "fixtures_verified_gear_import": {
+    "source": "read-only node run of openSession({bundle, pathbuilder: JSON.parse(fixture)}) at 704c2e8f",
+    "many-pets-oracle.json": {
+      "variants": {
+        "freeArchetype": true,
+        "ancestryParagon": true
+      },
+      "gearKept": [
+        "Exquisite Sword Cane",
+        "Exquisite Sword Cane Sheath",
+        "Wasp Guard",
+        "Familiar Tattoo",
+        "Glasses of Sociability",
+        "Storied Skin",
+        "Reading Glyphs",
+        "Motivating Treat Bag",
+        "Warding Tattoo",
+        "Flask of Fellowship",
+        "Magnet Coin",
+        "Spacious Pouch I",
+        "Cloak of Gnawing Leaves",
+        "Spacious Satchel",
+        "Poisons Pocket",
+        "Weapons Pocket"
+      ],
+      "guessedVariants": [],
+      "unsupported_containers": [
+        "Spacious Satchel",
+        "Poisons Pocket",
+        "Weapons Pocket"
+      ],
+      "report_empty": [
+        "boosts-1",
+        "skill-6",
+        "archetype-6"
+      ]
+    },
+    "jack-necromancer9.json": {
+      "level": 9,
+      "variants": {
+        "abp": true,
+        "freeArchetype": true
+      },
+      "gearKept": [
+        "Corset Knife",
+        "Ring of Wizardry (Type I)",
+        "Brooch of Shielding",
+        "Wondrous Figurine (Onyx Dog)",
+        "Swim Fins"
+      ],
+      "guessedVariants": [],
+      "recognized_container": "Backpack (capacity 4, ignored 2, extradimensional false, worn false)",
+      "abp_potency_slots_at_or_below_level": [
+        "abp-skill-3",
+        "abp-skill-6",
+        "abp-skill-9-up"
+      ],
+      "report_empty": [
+        "boosts-1",
+        "archetype-2",
+        "archetype-4",
+        "archetype-6",
+        "skill-8"
+      ]
+    }
+  },
+  "deltas": [
+    {
+      "against": "#812",
+      "base": "8cbc1ee9",
+      "delta": "#799 was not in #812's base (git diff 8cbc1ee9..0cf7735d is exactly the 14 files of #799). #812 called gear/runes/variant import open; this catalog adds its readers, report rows, unsupported containers, ABP/PWL inference and write-back paths.",
+      "source": "git diff 8cbc1ee9..0cf7735d --stat; research/ui-sweep-code-paths docs/research/ui-sweep-code-paths/ancestries-feats-gear.md section 8"
+    },
+    {
+      "against": "#812 and #814",
+      "base": "8cbc1ee9 / 0cf7735d",
+      "delta": "Pending coverage is 675 entries across 9 files at 704c2e8f (verified by node scripts/critcrafter-coverage.mjs: 7986 entries, 1622 modelled automatically, 5715 classified by hand, 675 pending), not 19. It was 828 at 8cbc1ee9 and at 0cf7735d; #765 (05444adf) deleted pending/archetype-feats.txt (153 entries) and added classified/archetype-player-core.json and archetype-multiclass-leftovers.json. Names still pending: background:blessed, feat:arcane-sense, six other-feats ancestry feats, plus 74 actions, 1 class feature, 43 conditions, 492 creatures, 55 familiar abilities, 2 spells, 0 archetype feats.",
+      "source": "scripts/critcrafter-hand-authored/coverage/pending/*.txt at 8cbc1ee9, 0cf7735d, 704c2e8f; node scripts/critcrafter-coverage.mjs; git diff 8cbc1ee9..704c2e8f -- scripts/critcrafter-hand-authored/coverage"
+    },
+    {
+      "against": "#812",
+      "base": "8cbc1ee9",
+      "delta": "#812 section 7 documents abp/proficiencyWithoutLevel as manual toggles; #799 adds inference from mods (ABP, no report row) and acTotal.acProfBonus (PWL, Guessed row -> Settings), plus unsupported.js pinned numbers and pathbuilder.js pathbuilderNumbers pwl reading the inferred variant.",
+      "source": "engine/pathbuilder/variants.js; read.js; unsupported.js; editor/importing/pathbuilder.js; imp.js"
+    },
+    {
+      "against": "#812",
+      "base": "8cbc1ee9",
+      "delta": "Free Archetype/Ancestry Paragon label import predates #799 (read.js lines 44-45 at 8cbc1ee9, commit 26e5a187d); #799 leaves it unchanged. Both committed fixtures turn these on: many-pets-oracle.json (freeArchetype, ancestryParagon), jack-necromancer9.json (abp, freeArchetype).",
+      "source": "git blame engine/pathbuilder/read.js; read-only engine run on fixtures"
+    },
+    {
+      "against": "#812",
+      "base": "8cbc1ee9",
+      "delta": "New paths omitted by #812: unsupported gear/container/unknown-rune Unsupported report rows (kept:item:<name>), cat/containerOf fallback making a Pathbuilder container work in Gear/ItemDialog/RowMenu/ItemPicker/Bulk, storedItem preserving container provenance across edits, pathbuilderLabel nickname detection, write-side round-trip changes.",
+      "source": "commits 1e97b670, 5f0a80ed; files cited in catalog"
+    },
+    {
+      "against": "#812",
+      "base": "8cbc1ee9",
+      "delta": "Material gap strengthened: #812 said material only arrives stored/imported, but #799 readGear does not read Pathbuilder mat/grade, so material is not reachable from Pathbuilder import either.",
+      "source": "engine/pathbuilder/gear.js; engine/pathbuilder/write.js; #812 ancestries-feats-gear.md section 8"
+    },
+    {
+      "against": "#814",
+      "base": "0cf7735d",
+      "delta": "0cf7735d has parents 8cbc1ee9 and 5f0a80ed (#799); #765 merge 05444adf is NOT an ancestor of 0cf7735d (git merge-base --is-ancestor checked). #814's 'measured at 0cf7735d (includes merged #765 and #799)' is wrong for #765; pending was still 828 at 0cf7735d.",
+      "source": "git rev-list --parents -n 1 0cf7735d; git merge-base --is-ancestor 05444adf 0cf7735d; git ls-tree 0cf7735d pending"
+    },
+    {
+      "against": "#814",
+      "base": "0cf7735d",
+      "delta": "#799 adds engine/pathbuilder/gear.js, engine/pathbuilder/variants.js, runes.js ownRunes, inventory.js container fallback, gearRows.js row.container/storedItem preservation, gear.js cat; no hand-authored tables or corrections changed in 8cbc1ee9..0cf7735d or 8cbc1ee9..704c2e8f. #814's open list: #800 now closed (704c2e8f); #806-#809 remain open.",
+      "source": "git diff 8cbc1ee9..704c2e8f -- scripts/critcrafter-hand-authored/{tables,corrections}; 0cf7735d..704c2e8f"
+    }
+  ],
+  "open_ticket_recheck": [
+    {
+      "ticket": 806,
+      "title": "CritCrafter editor: import every committed export with no unexplained difference",
+      "state": "OPEN",
+      "adds_ui_surfaces": false,
+      "asks": "Every Pathbuilder export in the repo (261 Pathmuncher + owner's six table characters) imports with every difference explained; accepted differences cited; engine bugs fixed not listed; coverage test clean and pending list/mechanism removed; runs under npm test in reasonable time. Owner comment 2026-12-26 drops 'every committed export': a fixed sample (each class, variant rules, dual class, stated differences) is enough, but the pending list must still be empty and removed.",
+      "recheck_after_landing": [
+        "Rerun node scripts/critcrafter-coverage.mjs and confirm 0 pending",
+        "Confirm scripts/critcrafter-hand-authored/coverage/pending* and pending-baseline mechanism are removed",
+        "Re-import fixtures and recheck all Numbers that differ and Unsupported report rows (today many-pets-oracle gives 16 kept gear names, jack-necromancer9 gives 5)",
+        "Confirm no engine fix changes #799 paths (ABP/PWL inference, container handling, rune order); dual class remains the one standing exception"
+      ],
+      "source": "gh issue view 806 (body + comments)"
+    },
+    {
+      "ticket": 807,
+      "title": "CritCrafter editor: check exported files against the sheet function",
+      "state": "OPEN",
+      "adds_ui_surfaces": false,
+      "asks": "Editor's Pathbuilder JSON goes through the real sheet function handler for every committed export; differences logged with citations (#679/#688 if still open); import->export equals original apart from computed values, listed fixes and listed losses.",
+      "recheck_after_landing": [
+        "Recheck #799 write path: ABP armor values, pathbuilderLabel/nickname, container/equipmentContainers round-trip, unsupported weapon -> equipment, money",
+        "Recheck Export dialog LossList ('left out or simplified') rows",
+        "Recheck open bugs #679 (viewer ABP Potency Bonus dropped) and #688 (sheet function focus spell tradition attack/DC), both OPEN today"
+      ],
+      "source": "gh issue view 807; gh issue view 679; gh issue view 688"
+    },
+    {
+      "ticket": 808,
+      "title": "CritCrafter editor: complete the browser and accessibility checks",
+      "state": "OPEN",
+      "adds_ui_surfaces": false,
+      "asks": "Browser suite covers create, level up, save/reload, both save places, failed save, copy changed elsewhere, sign-in/moving characters, importing and finishing, signed-out viewer link; keyboard-only create/level/HP/conditions/save; WCAG 2.2 AA on Library, sheet, step dialog, pickers, Spells, Gear, Pets, import report and shared view (phone-width reflow exception); problems fixed or raised.",
+      "recheck_after_landing": [
+        "Ensure WCAG/keyboard checks cover ImportReport rows (Guessed PWL row, Unsupported gear rows, TickBtn/Accept all)",
+        "Cover SettingsPanel variant toggles + Untrained toggle; GearTab unsupported container expansion/drop target; ItemDialog contents; RunesDialog dormant shelf/AbpBand",
+        "Import + Finish import keyboard path includes accepting all Unsupported/Guessed rows"
+      ],
+      "source": "gh issue view 808 (body + comments)"
+    },
+    {
+      "ticket": 809,
+      "title": "CritCrafter editor: sign off the Desktop editor for release",
+      "state": "OPEN",
+      "adds_ui_surfaces": false,
+      "asks": "All five suites pass on release commit; manual keyboard + VoiceOver walkthrough; licence notices/proper-noun list/privacy page live; turn off Anonymous sign-in provider; deploy Firestore rules and deleteAccount; schema v1 no longer draft; decide on navigation entry.",
+      "recheck_after_landing": [
+        "Automated UI sweep is the first step of this verification",
+        "Recheck after #806-#808 land, then owner runs manual walkthrough"
+      ],
+      "source": "gh issue view 809"
+    },
+    {
+      "ticket": 800,
+      "title": "CritCrafter editor: import spells from Pathbuilder (context)",
+      "state": "CLOSED at 704c2e8f",
+      "adds_ui_surfaces": true,
+      "note": "Out of this pass's detail scope (sibling pass covers it). It modifies imp.js/read.js/report.test.js on top of #799 and adds spell rows into the same ImportReport groups (spellslots differ rows, spellguess Guessed rows, kept spell/caster Unsupported rows) and Spells tab unsupported caster; #799 report ids (kept:item:*, guess:proficiencyWithoutLevel) are unaffected.",
+      "source": "gh issue view 800 (body + comments); commits ca73e328, 720eb0c6, 5a0b319a, merge 704c2e8f"
+    },
+    {
+      "ticket": 765,
+      "title": "CritCrafter editor: complete the Player Core archetypes that aren't multiclass (context)",
+      "state": "CLOSED at 05444adf",
+      "adds_ui_surfaces": false,
+      "note": "Removed the 153-entry pending/archetype-feats.txt and added classified/archetype-player-core.json and archetype-multiclass-leftovers.json; only pending-list change since 8cbc1ee9/0cf7735d. Not in #814's base despite #814 text.",
+      "source": "gh issue view 765; git diff 8cbc1ee9..704c2e8f -- scripts/critcrafter-hand-authored/coverage"
+    }
+  ],
+  "pending_coverage": {
+    "current_at": "704c2e8f",
+    "total_current": 675,
+    "total_at_8cbc1ee9": 828,
+    "total_at_0cf7735d": 828,
+    "by_file": {
+      "actions.txt": {
+        "current": 74,
+        "at_8cbc1ee9": 74,
+        "at_0cf7735d": 74
+      },
+      "archetype-feats.txt": {
+        "current": 0,
+        "at_8cbc1ee9": 153,
+        "at_0cf7735d": 153,
+        "change": "deleted by #765 at 05444adf"
+      },
+      "backgrounds.txt": {
+        "current": 1,
+        "at_8cbc1ee9": 1,
+        "at_0cf7735d": 1
+      },
+      "class-features.txt": {
+        "current": 1,
+        "at_8cbc1ee9": 1,
+        "at_0cf7735d": 1
+      },
+      "conditions.txt": {
+        "current": 43,
+        "at_8cbc1ee9": 43,
+        "at_0cf7735d": 43
+      },
+      "creatures.txt": {
+        "current": 492,
+        "at_8cbc1ee9": 492,
+        "at_0cf7735d": 492
+      },
+      "familiar-abilities.txt": {
+        "current": 55,
+        "at_8cbc1ee9": 55,
+        "at_0cf7735d": 55
+      },
+      "general-and-skill-feats.txt": {
+        "current": 1,
+        "at_8cbc1ee9": 1,
+        "at_0cf7735d": 1
+      },
+      "other-feats.txt": {
+        "current": 6,
+        "at_8cbc1ee9": 6,
+        "at_0cf7735d": 6
+      },
+      "spells.txt": {
+        "current": 2,
+        "at_8cbc1ee9": 2,
+        "at_0cf7735d": 2
+      }
+    },
+    "named_pending": {
+      "background:blessed": "pending/backgrounds.txt has background:blessed",
+      "feat:arcane-sense": "pending/general-and-skill-feats.txt",
+      "other-feats": [
+        "feat:grow-tool",
+        "feat:irresistible-bloom",
+        "feat:one-with-the-wild",
+        "feat:pollinate",
+        "feat:quick-root",
+        "feat:unfettered-growth"
+      ],
+      "classFeature:advanced-vials-toxicologist": "pending/class-features.txt",
+      "spells": [
+        "spell:chilling-darkness",
+        "spell:holy-light"
+      ]
+    },
+    "correction_vs_812_814": "#812 claimed 19 listed pending entries (background:blessed, feat:arcane-sense, six ancestry feats, plus 8 conditions, 4 familiar abilities, 4 archetype feats, 2 actions). Disk has 828 at 8cbc1ee9/0cf7735d and 675 at 704c2e8f: 74 actions, 1 background, 1 class feature, 43 conditions, 492 creatures, 55 familiar abilities, 1 general/skill feat, 6 other feats, 2 spells, 0 archetype feats. The 8/4/4/2 numbers match bundle-scan 'listed' counts, not pending files, and do not sum to 19. #814's '0cf7735d includes merged #765' is also wrong (05444adf not ancestor).",
+    "command_output": "CritCrafter rules coverage: 7986 entries, 1622 modelled automatically, 5715 classified by hand, 675 pending (node scripts/critcrafter-coverage.mjs at 704c2e8f; read-only, no tests or dev server run)"
+  },
+  "gaps": [
+    {
+      "id": "G01",
+      "claim": "Imported unsupported gear may lose its Unsupported mark on editor rows: engine gearOf sets unsupported on g, but editor/store/gearRows.js gearRows does not copy g.unsupported to state.gear rows (only toy starterInventory row has a string unsupported). By code inspection GearRow.vue extension icon/tooltip, ItemDialog.vue 'Unsupported entry, kept as imported' banner and RowMenu.vue !it.unsupported guard will not see imported unsupported items (Wasp Guard, unsupported containers). Not executed here because worktree has no node_modules; verify in browser.",
+      "confidence": "high by code inspection, needs UI verification",
+      "source": "engine/gear/inventory.js gearOf; editor/store/gearRows.js gearRows; GearRow.vue; ItemDialog.vue; RowMenu.vue; gear.test.js (toy horn only)"
+    },
+    {
+      "id": "G02",
+      "claim": "Unknown rune names are listed as Kept (gearKept -> Unsupported report row) but not stored on the item; runesOf calls keep(text(said)) and skips storing. Sweep cannot see the rune anywhere on Gear.",
+      "confidence": "certain by code",
+      "source": "engine/pathbuilder/gear.js runesOf; editor/importing/imp.js items"
+    },
+    {
+      "id": "G03",
+      "claim": "ABP import is silent in report (no Guessed/Unsupported row); visible only via Settings toggle on, ABP Plan slots (including Not chosen rows for open potency slots at character level), and AbpBand.",
+      "confidence": "certain",
+      "source": "engine/pathbuilder/read.js report; editor/importing/imp.js items; engine/pathbuilder/variants.js"
+    },
+    {
+      "id": "G04",
+      "claim": "SettingsPanel 'Turned on by the import: the Pathbuilder export has ... slots.' caption is gated on state.variantsFromImport, which only editor/store/presets.js sets (openPreset('import')); real Pathbuilder imports do not populate it. Sweep can only reach caption via toy preset.",
+      "confidence": "certain by grep",
+      "source": "editor/shell/SettingsPanel.vue fromImport; editor/store/presets.js toyParts/openPreset"
+    },
+    {
+      "id": "G05",
+      "claim": "PWL import does not set untrainedPenalty (+0 as Pathbuilder); Settings shows default -2 (GM Core) with separate Untrained toggle and NoPbPill; export lost() reports 'Untrained -2' when PWL with default penalty.",
+      "confidence": "certain",
+      "source": "engine/pathbuilder/variants.js hasPwl; editor/shell/SettingsPanel.vue; engine/pathbuilder/write.js lost; engine/numbers/proficiency.js"
+    },
+    {
+      "id": "G06",
+      "claim": "Material/grade still not imported: readGear ignores mat/grade on weapons/armor; write.js writes mat:null. #812's 'arrives stored/imported' material surface has no #799 reader; material only from stored native documents (no picker UI).",
+      "confidence": "certain by grep",
+      "source": "engine/pathbuilder/gear.js; engine/pathbuilder/write.js; #812 ancestries-feats-gear.md section 8"
+    },
+    {
+      "id": "G07",
+      "claim": "readGear reads only containerName and bagOfHolding from equipmentContainers; backpack flag ignored and imported containers/backpacks are not marked worn (jack-necromancer9 Backpack arrives worn false). Worn-ignore Bulk applies only after user wears it on Defense > Other worn items. Non-bagOfHolding unrecognised containers get ignored:0 and never ignore Bulk when worn.",
+      "confidence": "certain by code and read-only engine run",
+      "source": "engine/pathbuilder/gear.js readGear; engine/gear/bulk.js weigh; fixture jack-necromancer9.json; DefenseTab.vue"
+    },
+    {
+      "id": "G08",
+      "claim": "Imported weapons are never marked held; only first worn armor row and first worn shield row are equipped (wore/held guards); no #799 test covers multiple worn rows. Sweep via Weapons/Defense toggles.",
+      "confidence": "certain by code; multi-worn edge untested",
+      "source": "engine/pathbuilder/gear.js readGear; gear.test.js"
+    },
+    {
+      "id": "G09",
+      "claim": "Unknown weapons/armor become generic kind:'item' unsupported rows (not weapon/armor); cannot be held/worn or struck with; export as equipment tuples (tested for Corset Knife). Unsupported containers have capacity 0 / no cap, so Gear/ItemDialog show load with no maximum and never over-capacity.",
+      "confidence": "certain",
+      "source": "engine/pathbuilder/gear.js readGear; editor/store/gearRows.js; GearRow.vue; ItemDialog.vue; gear.test.js write-back test"
+    },
+    {
+      "id": "G10",
+      "claim": "Untested #799 edges for the sweep: unknown rune-name handling; ABP plus property runes/dormancy (committed ABP fixture has none); nested containers; container edited other than moved; multiple worn armor/shield rows; PWL with unsupported ancestry/class pinned numbers; pathbuilderNumbers diff rows under PWL. #806 may change report rows (fixed engine bugs/accepted differences), #807 may add export losses; re-run sweep after they land.",
+      "confidence": "certain",
+      "source": "gear.test.js; report.test.js; issues #806-#809"
+    }
+  ],
+  "files": [
+    "docs/research/ui-sweep-open-tickets/gear-import-799-recheck.md",
+    "docs/research/ui-sweep-open-tickets/gear-import-799-recheck.json"
+  ]
+}

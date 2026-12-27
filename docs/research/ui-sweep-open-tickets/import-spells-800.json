@@ -1,0 +1,554 @@
+{
+  "ticket": 813,
+  "scope_ticket": 800,
+  "title": "CritCrafter editor: import spells from Pathbuilder",
+  "merge": "704c2e8f",
+  "mainline_parent": "05444adf",
+  "branch": "research/ui-sweep-open-tickets",
+  "base_commits": {
+    "merge_scoped": "704c2e8f",
+    "feature_commits": ["11084c8a", "ca73e328", "720eb0c6", "5a0b319a"],
+    "branch_merges_inspected": ["4b325e38", "b1a1ee2f"],
+    "new_plan_slot_sources": 0
+  },
+  "entries": [
+    {
+      "category": "import-reader",
+      "trigger": "Any Pathbuilder import (spellCasters present or absent)",
+      "code_path": "engine/pathbuilder/read.js readPathbuilder -> Reading.spells() -> spell-import.js readSpells() -> second Reading.judge() -> Reading.report() pushes spellLeft onto left and adds spells { differs, guessed, kept }",
+      "surface": "Runs on every import; ImportReport sections and Spells tab; report status becomes 'illegal' if any spellLeft",
+      "source": "704c2e8f; src/features/critcrafter/engine/pathbuilder/read.js Reading.spells, readPathbuilder, Reading.report; 11084c8a",
+      "obsolete_notes": []
+    },
+    {
+      "category": "import-reader",
+      "trigger": "Import result transferred to the editor",
+      "code_path": "editor/importing/pathbuilder.js readExport destructures spells from session.importReport into report.spells; editor/importing/imp.js finish stores src.report on the tab (rep)",
+      "surface": "ImportReport.vue items computed; ReviewPanel.vue",
+      "source": "704c2e8f; src/features/critcrafter/editor/importing/pathbuilder.js readExport; src/features/critcrafter/editor/importing/imp.js finish, rep",
+      "obsolete_notes": []
+    },
+    {
+      "category": "import-reader",
+      "trigger": "Any import reset",
+      "code_path": "readSpells resets reading.spellDiffers, spellGuess, spellKept, spellLeft",
+      "surface": "No stale report rows across re-import",
+      "source": "704c2e8f; src/features/critcrafter/engine/pathbuilder/spell-import.js readSpells",
+      "obsolete_notes": []
+    },
+    {
+      "category": "import-reader",
+      "trigger": "Non-object or empty-name spellCasters entry",
+      "code_path": "readSpells filters objects; readCaster returns when !name or entry.innate",
+      "surface": "Skipped silently (innate handled by readInnate)",
+      "source": "704c2e8f; spell-import.js readSpells, readCaster",
+      "obsolete_notes": []
+    },
+    {
+      "category": "casting-sources",
+      "trigger": "spellCasters[].name matches a class source in the plan (Oracle, Cleric, Wizard, Summoner, Animist Prepared via NAMED)",
+      "code_path": "readCaster -> sourceOf -> readLists into source record and spells:<key>:<level> steps",
+      "surface": "Spells tab class source card; PlanList/StepDialog SpellLearn steps filled; report Guessed/Kept rows",
+      "source": "704c2e8f; spell-import.js readCaster, sourceOf, NAMED; engine/casting/casters.js castersOf; tests lithrei-woeborn, taraan-skyseeker, wizard-04, animist-02",
+      "obsolete_notes": []
+    },
+    {
+      "category": "casting-sources",
+      "trigger": "Archetype <Class> with the dedication source in the plan (Oracle Dedication / Bard Dedication)",
+      "code_path": "readCaster -> sourceOf regex /^Archetype (.+)$/i -> archetype:<slug> source -> readLists",
+      "surface": "Spells tab separate source labelled '· archetype'; its spell steps and record populated",
+      "source": "704c2e8f; spell-import.js sourceOf; engine/casting/archetype.js; not asserted by any #800 test (fixtures lithrei-woeborn, rogue-01)",
+      "obsolete_notes": []
+    },
+    {
+      "category": "casting-sources",
+      "trigger": "Archetype <Class> with no matching dedication/plan slot (cy-an-copperbottom Archetype Wizard)",
+      "code_path": "sourceOf null -> keepCaster creates custom:<n> record with unsupported metadata; spellKept { kind: 'caster' }",
+      "surface": "Spells tab unsupported caster card; ImportReport Unsupported row 'Caster, kept as imported'",
+      "source": "704c2e8f; spell-import.js keepCaster; editor/spells/spells.js unsupportedRow; spell-import.test.js 'an archetype caster with no dedication here is kept as sent'",
+      "obsolete_notes": []
+    },
+    {
+      "category": "casting-sources",
+      "trigger": "Unsupported / second-class caster (taraan-skyseeker Witch, Eidolon, Focus Spells, Mythic Magic, etc.)",
+      "code_path": "keepCaster: slots from perDay (>0), cantrips/spellbook/prepared/repertoire by spellcastingType, unsupported { type, tradition, ability, rank, cantrips }",
+      "surface": "Unsupported caster card; ImportReport Unsupported row; no signature-spell row",
+      "source": "704c2e8f; spell-import.js keepCaster; tests spell-import.test.js, report.test.js; 5a0b319a",
+      "obsolete_notes": []
+    },
+    {
+      "category": "casting-sources",
+      "trigger": "Caster found by name but spellcastingType disagrees (prepared vs spontaneous)",
+      "code_path": "readLists: caster.type !== sent -> keepCaster(reading, entry, caster.name)",
+      "surface": "Second unsupported source carrying existing caster name; report Kept caster row",
+      "source": "704c2e8f; spell-import.js readLists; no test",
+      "obsolete_notes": []
+    },
+    {
+      "category": "casting-sources",
+      "trigger": "Cleric Font pseudo-caster (5 fixtures incl. taraan-skyseeker)",
+      "code_path": "readCaster skips via PSEUDO; readFont reads Heal/Harm and answers the unfilled choice slot whose options name the fonts",
+      "surface": "Cleric divine-font choice step answered (class:divine-font#divineFont); Spells tab font slots/curriculum and font row; illegal font pruned by judge -> Enter again row",
+      "source": "704c2e8f; spell-import.js PSEUDO, readFont; engine/casting/casters.js fontOf; test taraan-skyseeker",
+      "obsolete_notes": []
+    },
+    {
+      "category": "casting-sources",
+      "trigger": "Other Spells (Staves etc) (/^Other spells/i), 3 fixtures",
+      "code_path": "readCaster -> readItems: one custom:<n> kind custom type charges record named Other Spells, guessed tradition (default arcane), ability, charges max(1, perDay[1..]), spell refs via knownRef; unknown names -> spellKept; spellGuess 'Other Spells' why ['Its kind and tradition']",
+      "surface": "Spells tab editable item source (chargedRow kind staff custom true); ImportReport Guessed row; Unsupported rows for out-of-boundary spells",
+      "source": "704c2e8f; spell-import.js readItems, knownRef; editor/spells/spells.js chargedRow; test lithrei-woeborn item test",
+      "obsolete_notes": []
+    },
+    {
+      "category": "casting-sources",
+      "trigger": "Eidolon pseudo-caster (6 fixtures summoner-06/09/10/14/15/16; writer emits it)",
+      "code_path": "Not in PSEUDO/NAMED; sourceOf null -> keepCaster",
+      "surface": "Falls through as unsupported caster card on Spells tab (round-trip asymmetry)",
+      "source": "704c2e8f; spell-import.js PSEUDO; engine/pathbuilder/spells.js eidolonEntries (unchanged); fixture scan",
+      "obsolete_notes": []
+    },
+    {
+      "category": "lists-to-records",
+      "trigger": "Spontaneous caster (Oracle, Summoner, Sorcerer, Bard, Psychic, Animist Apparition)",
+      "code_path": "readSpontaneous: rank groups -> pool; remove rules gifts (grantedOf); duplicate at one rank kept once + guess; fillSteps fills spells:<key>:<level>; spare into record repertoire/cantrips; guess 'Level learned'",
+      "surface": "Spells tab spontaneous ranks and usage boxes; already-answered plan spell steps; ImportReport Guessed row '<Name> spells'",
+      "source": "704c2e8f; spell-import.js readSpontaneous, grantedOf, fillSteps, addTo, guess; tests lithrei-woeborn, wizard-04, animist-02",
+      "obsolete_notes": []
+    },
+    {
+      "category": "lists-to-records",
+      "trigger": "Prepared caster with a spellbook (Wizard, Witch, Magus, Necromancer, their archetypes)",
+      "code_path": "readPrepared book branch: spells -> known; prepared missing from book added + guess 'Prepared from a spellbook that was empty'; fillSteps; spare -> record spellbook/cantrips; each prepared spell -> record prepared[rank] via addPrepared",
+      "surface": "Spells tab spellbook/prepared per rank; filled level steps with spare book spells; ImportReport Guessed row",
+      "source": "704c2e8f; spell-import.js readPrepared, addPrepared, fillSteps; test wizard-04",
+      "obsolete_notes": []
+    },
+    {
+      "category": "lists-to-records",
+      "trigger": "Prepared caster without a book (Cleric, Druid, Animist Prepared, archetypes)",
+      "code_path": "readPrepared fromList branch: cantrips -> record cantrips; ranked -> record prepared[rank] via addPrepared; no plan steps",
+      "surface": "Spells tab fromList source; no spell plan step (wantedAt returns 0)",
+      "source": "704c2e8f; spell-import.js readPrepared; engine/casting/casters.js wantedAt; test taraan-skyseeker",
+      "obsolete_notes": []
+    },
+    {
+      "category": "lists-to-records",
+      "trigger": "Spontaneous duplicate at one rank",
+      "code_path": "readSpontaneous pool.some(id && rank) -> skip + guess 'The same spell twice at one rank'",
+      "surface": "ImportReport Guessed row on that source; one copy in Spells tab",
+      "source": "704c2e8f; spell-import.js readSpontaneous; research/spellcasting-export-projection §5",
+      "obsolete_notes": []
+    },
+    {
+      "category": "lists-to-records",
+      "trigger": "Illegal rank (cantrip in rank group, spell below base rank, prepared above highest rank)",
+      "code_path": "readSpontaneous / addPrepared push spellLeft { name, why }; report() appends to left",
+      "surface": "ImportReport Enter again row left:<name> caption 'No place for it here' optional/tickable; status illegal; why not rendered",
+      "source": "704c2e8f; spell-import.js readSpontaneous, addPrepared; editor/importing/imp.js enterRows; read.js report; synthetic spell-import.test.js",
+      "obsolete_notes": []
+    },
+    {
+      "category": "lists-to-records",
+      "trigger": "Spell name outside the rules boundary",
+      "code_path": "spellOf (names.js matching with alias/bracketed suffix) null -> keepSpell unsupported ref into source cantrips/repertoire/prepared/spellbook; spellKept { key, name, from, kind: 'spell', level }",
+      "surface": "Spells tab source list shows name; ImportReport Unsupported row caption = caster name (Oracle, Cleric, Other Spells)",
+      "source": "704c2e8f; spell-import.js spellOf, keepSpell; names.js matching; casting/casters.js repertoireOf; tests lithrei-woeborn, taraan-skyseeker",
+      "obsolete_notes": []
+    },
+    {
+      "category": "lists-to-records",
+      "trigger": "Filling a level's spell step",
+      "code_path": "fillSteps: unfilled-pick 'spells' slots for source ordered by level; wantedAt(caster, level) counts/cap/mixed; choose new rank, then heightened, then fitting; reading.choose(slot.id, picks); leftovers returned",
+      "surface": "PlanList row and StepDialog -> ChoicePanel -> SpellLearn already answered; heightened stored as { id, rank }",
+      "source": "704c2e8f; spell-import.js fillSteps; engine/casting/casters.js wantedAt; engine/build/sources/spells.js (unchanged); tests wizard-04, lithrei-woeborn",
+      "obsolete_notes": []
+    },
+    {
+      "category": "lists-to-records",
+      "trigger": "Animist Apparition source (caster.apparitions)",
+      "code_path": "readSpontaneous -> readApparitions: match listed spells to apparition rows (cantrip/spells); offerOf unfilled slot offering the apparition -> reading.choose; guess 'Attuned apparitions'; still-unknown spells -> spellKept",
+      "surface": "Animist apparition choice steps answered; Spells tab apparition repertoire; ImportReport Guessed row 'Attuned apparitions'",
+      "source": "704c2e8f; spell-import.js readApparitions, offerOf; test animist-02; research-differences.json animist status 'unfinished'",
+      "obsolete_notes": []
+    },
+    {
+      "category": "slot-differ",
+      "trigger": "Export perDay differs from rules slots (anya: Summoner L2 rules 2 vs Pathbuilder 1)",
+      "code_path": "compareSlots re-reads castersOf after choices; compares day.slots[r]+day.curriculum[r] to entry.perDay[r]; builds slots { rank: { rules, pb } } and mods [{ stat: spell-slots:<key>:<rank>, amount }] -> spellDiffers",
+      "surface": "ImportReport Numbers that differ row spellslots:<key> in DifferRow i.slots branch; title '<Name> spell slots'; tooltip 'rank r: the rules give X, Pathbuilder has Y'; tickable",
+      "source": "704c2e8f; spell-import.js compareSlots; editor/importing/imp.js spellRows; report.test.js spell slot switch test",
+      "obsolete_notes": []
+    },
+    {
+      "category": "slot-differ",
+      "trigger": "Turning the slot switch on/off",
+      "code_path": "DifferRow -> matchPb(i, bool) i.mods branch -> setModifier per rank ('<Name> spell slots rank r', 'Custom modifier, to match Pathbuilder'); restores rep.before when off",
+      "surface": "DifferRow CritCrafter/Pathbuilder switch with counts; captions 'Pathbuilder's slots need slot modifiers' / 'Pathbuilder's slots, from slot modifiers'; state.overrides; SlotTableDialog shows Custom modifier ±n",
+      "source": "704c2e8f; DifferRow.vue counts/rules/pb; imp.js matchPb, spellRows, pbMod; store/plan.js setModifier; report.test.js",
+      "obsolete_notes": []
+    },
+    {
+      "category": "slot-differ",
+      "trigger": "Cantrip count differs only (perDay[0] vs day.cantrips - onTop cantrips)",
+      "code_path": "compareSlots sets cantrips { rules, pb } with mods [] and slots {}",
+      "surface": "DifferRow i.slots branch with no switch: caption 'Cantrips: the rules give X, Pathbuilder has Y.'; tickable; title/why tooltip",
+      "source": "704c2e8f; spell-import.js compareSlots; DifferRow.vue !i.mods.length branch; no fixture/test",
+      "obsolete_notes": []
+    },
+    {
+      "category": "slot-differ",
+      "trigger": "A must row (Enter again / Not chosen) undone while a spell-slot difference exists",
+      "code_path": "items computes locked = out.some(must && !done) -> spellRows wait = locked && !on; DifferRow disabled switches + lock icon",
+      "surface": "ImportReport lock banner; dashed locked switch; TickBtn hidden until unlocked; Finish import blocked by left count",
+      "source": "704c2e8f; imp.js items, spellRows, left, tickable; ImportReport.vue; DifferRow.vue",
+      "obsolete_notes": []
+    },
+    {
+      "category": "slot-differ",
+      "trigger": "Clicking a spell-slot differ row title",
+      "code_path": "goTo(i): stat null, no pet/settings/tab/slot -> no branch matches",
+      "surface": "Title cursor-pointer HitButton opens nothing; only switch and tick act",
+      "source": "704c2e8f; imp.js spellRows, goTo; DifferRow.vue; no test",
+      "obsolete_notes": []
+    },
+    {
+      "category": "report",
+      "trigger": "Spell source guessed ('Level learned', 'Prepared from a spellbook that was empty', 'The same spell twice at one rank', 'Attuned apparitions', 'Its kind and tradition')",
+      "code_path": "spellGuess merged per key -> imp.js rows id spellguess:<key>, group guess, title, pb 'Not recorded', cc why.join('; '), tab Spells",
+      "surface": "ImportReport Guessed group rows; caption shows reasons; click sets state.refTabReq='Spells' -> RefTabs switches to Spells tab; TickBtn toggles rep.ok",
+      "source": "704c2e8f; imp.js items guess loop, goTo; ImportReport.vue; spell-import.js guess, readItems; RefTabs.vue; report.test.js, spell-import.test.js",
+      "obsolete_notes": []
+    },
+    {
+      "category": "report",
+      "trigger": "Spell or caster kept by name (spellKept)",
+      "code_path": "imp.js kept loop -> { id: kept:<kind>:<key|index>, group kept, title k.name, pb caster ? 'Caster, kept as imported' : k.from || 'Focus', cc 'Kept', tab 'Spells' }",
+      "surface": "ImportReport Unsupported group rows; caption caster/Oracle/Cleric/Other Spells/Otherworldly Acumen/Focus; click opens Spells tab; tickable, not required",
+      "source": "704c2e8f; imp.js items kept loop; spell-import.js keepSpell, keepCaster, readItems, readInnate, readFocus; report.test.js, spell-import.test.js",
+      "obsolete_notes": []
+    },
+    {
+      "category": "report",
+      "trigger": "Spell left out (spellLeft)",
+      "code_path": "report() appends spellLeft to left; enterRows loose row { id: left:<name>, group enter, title name, pb 'No place for it here', optional: true }",
+      "surface": "ImportReport Enter again row caption 'No place for it here'; tickable optional; reason not shown; status illegal",
+      "source": "704c2e8f; engine/pathbuilder/read.js report; imp.js enterRows; synthetic spell-import.test.js",
+      "obsolete_notes": []
+    },
+    {
+      "category": "report",
+      "trigger": "Finishing the import",
+      "code_path": "openReport freezes rep.blank; finishImport blocked while left or flags > 0",
+      "surface": "ImportReport header 'From the import (N)', Accept all / Finish import; rows survive until character saved",
+      "source": "704c2e8f; imp.js blanks, left, flags, finishImport; ImportReport.vue; ca73e328",
+      "obsolete_notes": []
+    },
+    {
+      "category": "focus-innate",
+      "trigger": "build.focus[tradition][ability] focusCantrips/focusSpells (wizard-04 Earthworks, lithrei-woeborn, anya)",
+      "code_path": "readFocus: skip known; focusLines table lookup -> keys; offerOf unfilled choice/pick -> reading.choose; still ungranted -> spellKept from 'Focus'; export tradition/ability ignored",
+      "surface": "Granting choice step answered (school/mystery/domain); Spells tab Focus card with source DC/attack chips; nothing-grants spells as ImportReport Unsupported 'Focus' rows",
+      "source": "704c2e8f; spell-import.js readFocus, offerOf; casting/focus.js focusOf; numbers/stats/spellcasting.js focus(); tests wizard-04, taraan-skyseeker",
+      "obsolete_notes": []
+    },
+    {
+      "category": "focus-innate",
+      "trigger": "spellCasters entry with innate: true (wizard-08 Otherworldly Magic/Otherworldly Acumen; slot-label Bugbear Feat 5)",
+      "code_path": "readInnate: skip known; resolve spell; grantor names from entry.name + feats[][0] where feats[][4]===name; offerOf choice/pick by from name, or fallback slot whose entry has InnateSpell rule; unknown -> spellKept",
+      "surface": "Granting feat/heritage/ancestry choice step answered (ancestry-1 cantrip spell:shield); Spells tab Innate card under engine tradition with spell-dc:innate:<tradition>; unknown innate as Unsupported row caption grantor",
+      "source": "704c2e8f; spell-import.js readInnate; casting/innate.js; numbers/stats/spellcasting.js innate(); test wizard-08",
+      "obsolete_notes": []
+    },
+    {
+      "category": "focus-innate",
+      "trigger": "Animist apparition focus/vessel spell",
+      "code_path": "No #800 change in rules/elements/apparition.js or casting/focus.js; only apparition choices answered",
+      "surface": "Focus card shows engine apparition focus spell once choice answered",
+      "source": "704c2e8f diff stat (no change); engine/casting/focus.js",
+      "obsolete_notes": []
+    },
+    {
+      "category": "spells-tab",
+      "trigger": "Imported unsupported caster record (record.unsupported) in view.casting",
+      "code_path": "casting/view.js castingOf adds unsupported marker; editor/spells/spells.js syncCasters maps c.unsupported via unsupportedRow(c)",
+      "surface": "Spells tab unsupported card: CasterHead name + tradition·type, no DC/attack/add/Edit, delete shown, Spell slots chip; banner 'Unsupported caster, kept as imported...'; 'Spells (imported)' names with rank suffixes; per-rank usage boxes",
+      "source": "704c2e8f; engine/casting/view.js castingOf; editor/spells/spells.js unsupportedRow, syncCasters, deletable; SpellSections.vue; CasterHead.vue; report.test.js; 5a0b319a",
+      "obsolete_notes": [
+        "research/ui-sweep-code-paths:docs/research/ui-sweep-code-paths/spells-pets-mechanics.md:20 (legacy unk toy caster row; gap #800 open)",
+        "research/ui-sweep-code-paths:docs/research/ui-sweep-code-paths/spells-pets-mechanics.md:207 (spellcasting import not built)",
+        "research/ui-sweep-code-paths:docs/research/ui-sweep-code-paths.md:96 (no spellCasters reader)",
+        "research/ui-sweep-tables:docs/research/ui-sweep-tables/engine-slot-sources.md:278 (#800 OPEN, no spellCasters reader)",
+        "research/ui-sweep-tables:docs/research/ui-sweep-tables.md:65 (#800 no spellCasters importer)"
+      ]
+    },
+    {
+      "category": "spells-tab",
+      "trigger": "Casting a slot on an unsupported caster (play mode)",
+      "code_path": "SpellSections usage box -> castSlot(c, r) -> engine.apply useSlots { source, rank, used } -> engine/actions/spells.js useSlots writes table.casting[source].slots; view.casting used",
+      "surface": "Per-rank slot boxes cycle in play mode (hidden in edit mode); table state only",
+      "source": "704c2e8f; editor/spells/spells.js castSlot, usedAt, slotCount, casterRanks; SpellSections.vue; engine/actions/spells.js useSlots; engine/casting/view.js",
+      "obsolete_notes": []
+    },
+    {
+      "category": "spells-tab",
+      "trigger": "Opening Spell slots on an unsupported caster",
+      "code_path": "CasterHead 'Spell slots' sets sp.adjust -> SlotTableDialog -> setAdjust uses setModifier('spell-slots:<key>:<r>', ...) because c.custom undefined",
+      "surface": "SlotTableDialog: Source 'Kept as imported; the editor has no rules for this caster.', table value, custom modifier, Add slots at another rank; state.overrides",
+      "source": "704c2e8f; CasterHead.vue; SlotTableDialog.vue; editor/spells/spells.js setAdjust; numbers/stats/spellcasting.js casters(); EditorDialogs.vue; no report test",
+      "obsolete_notes": []
+    },
+    {
+      "category": "spells-tab",
+      "trigger": "Deleting an unsupported caster",
+      "code_path": "CasterHead delete -> confirm -> deleteSource(c) -> engine.apply deleteSource -> engine/actions/sources.js deleteSource (kind custom allowed)",
+      "surface": "Spells tab source removed; spell-slots:<key>: modifiers stripped; import report rows remain frozen",
+      "source": "704c2e8f; editor/spells/spells.js deletable, deleteSource; CasterHead.vue del; engine/actions/sources.js deleteSource; report.test.js deletable assertion",
+      "obsolete_notes": [
+        "research/ui-sweep-code-paths:docs/research/ui-sweep-code-paths/spells-pets-mechanics.md:211 (unsupported caster deletable but toy data)"
+      ]
+    },
+    {
+      "category": "spells-tab",
+      "trigger": "Other Spells custom charges source (imported item source)",
+      "code_path": "readItems custom charges record -> view.itemSources -> syncCasters appends chargedRow",
+      "surface": "Spells tab item card: name Other Spells, editable Charges, usage boxes, spell rows with ReadButton/rank/delete, Edit and Delete source buttons",
+      "source": "704c2e8f; spell-import.js readItems; editor/spells/spells.js chargedRow; SpellSections.vue item branch; CasterHead.vue; spell-import.test.js item test; report.test.js lithrei",
+      "obsolete_notes": []
+    },
+    {
+      "category": "spells-tab",
+      "trigger": "Blank / non-imported character opens Spells tab",
+      "code_path": "openSpells() resets casters to []; hard-coded unsupported() sample removed; restoreSpells still keeps saved c.type === 'unsupported' rows",
+      "surface": "Spells tab starts with no casters and no legacy Elementalist toy card; old saved toy casters would render through new template",
+      "source": "704c2e8f; editor/spells/spells.js openSpells, restoreSpells; editor/store/presets.js; prior #812 note line 20",
+      "obsolete_notes": [
+        "research/ui-sweep-code-paths:docs/research/ui-sweep-code-paths/spells-pets-mechanics.md:20 (legacy unk caster as toy data only)"
+      ]
+    },
+    {
+      "category": "spells-tab",
+      "trigger": "#800 test for unsupported caster in Spells tab",
+      "code_path": "report.test.js imported(taraan-skyseeker) asserts sp.casters row type unsupported, custom undefined, deletable true, slots {1:3}, spell names/ranks, no signature item",
+      "surface": "Unit test on sp store + report items, not a rendered Vue card",
+      "source": "5a0b319a; editor/importing/report.test.js 'an unsupported caster shows in the Spells tab read-only, with its spells and its own slots'",
+      "obsolete_notes": []
+    },
+    {
+      "category": "engine-state",
+      "trigger": "Engine source list and known checks",
+      "code_path": "casting/casters.js repertoireOf key ref.id ?? ref.name and copies ref.unsupported; customCasters includes kind custom prepared/spontaneous; build/sources/spells.js unchanged (custom sources open no plan slots)",
+      "surface": "Spells tab unsupported card and Other Spells row; no plan step for custom/unsupported sources",
+      "source": "704c2e8f; engine/casting/casters.js repertoireOf, customCasters; #814 engine-slot-sources.md:9 and item 12",
+      "obsolete_notes": []
+    },
+    {
+      "category": "engine-state",
+      "trigger": "Animist import status",
+      "code_path": "research-differences.json animist-02/03 plan illegal/why cleared -> unfinished/why apparitions; added apparitions difference text",
+      "surface": "No direct UI; affects import-diff/corpus checks; animist-02 apparitions guessed",
+      "source": "704c2e8f; engine/pathbuilder/research-differences.json; ca73e328",
+      "obsolete_notes": []
+    },
+    {
+      "category": "engine-state",
+      "trigger": "Export round-trip of imported spells",
+      "code_path": "write-spells.test.js no longer filters unknown spells from anya spellCasters; engine/pathbuilder/spells.js unchanged (writes kept names)",
+      "surface": "/pathbuilder export of imported character includes kept-by-name spells; import-export-import path",
+      "source": "704c2e8f; engine/pathbuilder/write-spells.test.js; engine/pathbuilder/spells.js (unchanged)",
+      "obsolete_notes": []
+    }
+  ],
+  "obsolete_notes": [
+    {
+      "prior_branch": "research/ui-sweep-code-paths",
+      "prior_file": "docs/research/ui-sweep-code-paths.md",
+      "line": 96,
+      "quote": "Spellcasting import is unbuilt (#800): no spellCasters reader; the unsupported caster row is legacy toy data.",
+      "status": "obsolete",
+      "replacement": "spell-import.js readSpells reads build.spellCasters; read.js Reading.spells; spell-import.test.js."
+    },
+    {
+      "prior_branch": "research/ui-sweep-code-paths",
+      "prior_file": "docs/research/ui-sweep-code-paths/spells-pets-mechanics.md",
+      "line": 20,
+      "quote": "Imported/legacy unsupported caster (unk) kept as toy data only when a character saved earlier carried it (restoreSpells); gap: #800 still open.",
+      "status": "obsolete for the current path; residue in restoreSpells",
+      "replacement": "casting/view.js carries record.unsupported; editor/spells/spells.js unsupportedRow renders type unsupported from view.casting."
+    },
+    {
+      "prior_branch": "research/ui-sweep-code-paths",
+      "prior_file": "docs/research/ui-sweep-code-paths/spells-pets-mechanics.md",
+      "line": 207,
+      "quote": "Spellcasting import is not built (#800 open): engine/pathbuilder/read.js has no spellCasters reader, so no engine-created source comes from an import; ... Only export is implemented.",
+      "status": "obsolete",
+      "replacement": "readPathbuilder calls reading.spells(); 12 tests in spell-import.test.js; #800 merge comment 2314/2314."
+    },
+    {
+      "prior_branch": "research/ui-sweep-code-paths",
+      "prior_file": "docs/research/ui-sweep-code-paths.md",
+      "line": 90,
+      "quote": "Open editor tickets that affect the sweep: ... #800 (import spells) ...",
+      "status": "obsolete",
+      "replacement": "#800 closed; merged 704c2e8f on mainline 05444adf."
+    },
+    {
+      "prior_branch": "research/ui-sweep-code-paths",
+      "prior_file": "docs/research/ui-sweep-code-paths/ancestries-feats-gear.md",
+      "line": 129,
+      "quote": "spell import (#800) [is] still open",
+      "status": "obsolete",
+      "replacement": "#800 merged; only variant-flag round-trip notes remain."
+    },
+    {
+      "prior_branch": "research/ui-sweep-tables",
+      "prior_file": "docs/research/ui-sweep-tables.md",
+      "line": 65,
+      "quote": "#800 (no spellCasters importer — imported casters travel as unsupported rows)",
+      "status": "obsolete",
+      "replacement": "spell-import.js maps class/archetype/animist casters to engine sources; only unmatched casters become unsupported custom sources."
+    },
+    {
+      "prior_branch": "research/ui-sweep-tables",
+      "prior_file": "docs/research/ui-sweep-tables/engine-slot-sources.md",
+      "line": 278,
+      "quote": "#800 — import spells from Pathbuilder: OPEN. No spellCasters reader exists in engine/pathbuilder (grep); imported casters travel as unsupported rows ... Until #800, imported spellbook/prepared/focus/innate data and unsupported casters are not produced by the engine's castersOf.",
+      "status": "obsolete",
+      "replacement": "readSpells + view.js produce imported sources; unsupported records enter castersOf via customCasters."
+    },
+    {
+      "prior_branch": "research/ui-sweep-tables",
+      "prior_file": "docs/research/ui-sweep-tables/engine-slot-sources.json",
+      "line": 847,
+      "quote": "{\"number\": 800, \"state\": \"OPEN\", \"note\": \"no spellCasters reader in engine/pathbuilder; imported casters unsupported; no imported spellbook/prepared/focus/innate\"}",
+      "status": "obsolete",
+      "replacement": "704c2e8f closed #800; see import-spells-800.md."
+    },
+    {
+      "prior_branch": "research/ui-sweep-tables",
+      "prior_file": "docs/research/ui-sweep-tables/engine-slot-sources.md",
+      "line": 9,
+      "quote": "custom spellcasting sources deliberately open no plan slots",
+      "status": "still true",
+      "replacement": "No build/sources/* change in #800; custom and unsupported sources still have no plan step."
+    },
+    {
+      "prior_branch": "research/ui-sweep-tables",
+      "prior_file": "docs/research/ui-sweep-tables/engine-slot-sources.md",
+      "line": 271,
+      "quote": "Focus and innate spells open no plan step: they are facts from focusSpell.js/innateSpell.js rules and focusLines tables; exercise them on the Spells tab only.",
+      "status": "still true",
+      "replacement": "#800 answers focus/innate granting choices but adds no plan step or build/sources change."
+    }
+  ],
+  "gaps": [
+    {
+      "id": 1,
+      "title": "blendedSpells is not read",
+      "detail": "Research §5 says subtract perDay at each levelFrom; grep blendedSpells hits only writer files. A Spell Blending wizard may show a false slot-difference row.",
+      "source": "5e6ad33f:docs/research/spellcasting-export-projection.md §3.4/§5; engine/pathbuilder/spells.js:25"
+    },
+    {
+      "id": 2,
+      "title": "focusPoints not compared to rules pool",
+      "detail": "Research §5 asks for a Numbers-that-differ row; spell-import.js never reads build.focusPoints.",
+      "source": "5e6ad33f:docs/research/spellcasting-export-projection.md §5; spell-import.js readSpells/compareSlots"
+    },
+    {
+      "id": 3,
+      "title": "Eidolon pseudo-caster unhandled on import although writer emits it",
+      "detail": "6 fixtures (pathmuncher/exports/generated/summoner-{06,09,10,14,15,16}.json) carry an Eidolon spellCasters entry; readCaster has no branch so it imports as an unsupported custom source. readCaster comment mentions animist as other ticket though NAMED handles it.",
+      "source": "spell-import.js PSEUDO, NAMED; engine/pathbuilder/spells.js eidolonEntries; fixture scan"
+    },
+    {
+      "id": 4,
+      "title": "2020-format Focus Spells / tradition focus caster unhandled",
+      "detail": "Research §5 lists read as focus spells; readCaster treats as unmatched caster -> unsupported source.",
+      "source": "5e6ad33f research §3.6/§5; spell-import.js readCaster"
+    },
+    {
+      "id": 5,
+      "title": "Other Spells not reduced by staff/wand spells",
+      "detail": "Research §5 says minus spells an imported staff or wand grants (#676); readSpells runs before readGear and readItems takes all listed spells.",
+      "source": "research §5; engine/pathbuilder/read.js report ordering; spell-import.js readItems"
+    },
+    {
+      "id": 6,
+      "title": "ImportReport row id collision for multiple kept spells of one source",
+      "detail": "imp.js kept loop uses id kept:<kind>:<key|index>; kept spells from one caster share key; ok(i) toggles rep.ok[id] for all and Vue v-for keys duplicate. Focus/innate kept rows use key null -> index.",
+      "source": "editor/importing/imp.js items kept loop; spell-import.js keepSpell; report.test.js"
+    },
+    {
+      "id": 7,
+      "title": "spellLeft rows hide why and are optional",
+      "detail": "enterRows maps spellLeft to title name, pb 'No place for it here', optional true; why not rendered; must false so tickable; status illegal.",
+      "source": "engine/pathbuilder/read.js report; editor/importing/imp.js enterRows; ImportReport.vue; spell-import.js spellLeft"
+    },
+    {
+      "id": 8,
+      "title": "Spell-slot differ row title is a dead click target",
+      "detail": "spellRows sets stat:null and no tab/slot, goTo falls through.",
+      "source": "editor/importing/imp.js spellRows, goTo; DifferRow.vue"
+    },
+    {
+      "id": 9,
+      "title": "Cantrip-only slot difference has no switch and no fixture test",
+      "detail": "compareSlots emits slots {}, mods [], cantrips; DifferRow renders caption only; no fixture/test asserts this branch.",
+      "source": "spell-import.js compareSlots; DifferRow.vue; report.test.js"
+    },
+    {
+      "id": 10,
+      "title": "Archetype caster success path and type-mismatch path untested",
+      "detail": "sourceOf Archetype <Class> -> archetype:<slug> (lithrei-woeborn Oracle Dedication + Archetype Oracle, rogue-01 Bard Dedication + Archetype Bard) not asserted; readLists caster.type !== sent -> keepCaster(reading, entry, caster.name) has no test and may duplicate a source name.",
+      "source": "spell-import.js sourceOf, readLists; fixture inspection; spell-import.test.js"
+    },
+    {
+      "id": 11,
+      "title": "Unsupported caster record is custom in engine but loses custom in UI row",
+      "detail": "keepCaster stores kind custom; view.js marks custom true + unsupported; unsupportedRow drops custom so CasterHead hides Edit; SlotTableDialog/setAdjust use setModifier; delete allowed; test asserts custom undefined.",
+      "source": "spell-import.js keepCaster; editor/spells/spells.js unsupportedRow, setAdjust, deletable; CasterHead.vue; report.test.js"
+    },
+    {
+      "id": 12,
+      "title": "Focus/innate tradition, attack and DC not read from export",
+      "detail": "readFocus ignores build.focus tradition/ability; readInnate ignores entry.magicTradition/ability; engine focusOf/innate stats supply them once the granting choice is answered; no changes in casting/focus.js, casting/innate.js, numbers/stats/spellcasting.js. A focus spell nothing grants has no source/DC, only an Unsupported row.",
+      "source": "704c2e8f diff stat; spell-import.js readFocus, readInnate; research §5"
+    },
+    {
+      "id": 13,
+      "title": "focus.Unassigned not explicitly skipped",
+      "detail": "readFocus iterates every tradition block including Unassigned; a named tradition-less spell may become Focus Unsupported or offerOf; not tested.",
+      "source": "research §3.6/§5; spell-import.js readFocus"
+    },
+    {
+      "id": 14,
+      "title": "Legacy saved toy caster shape vs new SpellSections template",
+      "detail": "restoreSpells still restores type unsupported rows shaped { key:'unk', readonly, slots:{1:2} } with no spells array; SpellSections calls c.spells.map, casterRanks, usedAt; no test covers old backups.",
+      "source": "editor/spells/spells.js restoreSpells, openSpells; SpellSections.vue; editor/store/presets.js; #812 line 20"
+    },
+    {
+      "id": 15,
+      "title": "Reading.choose bypasses marks for spell-derived choices",
+      "detail": "Focus/innate/font/apparition answers are stored without guessed marks; second judge() can prune illegal answers into left with why unrendered.",
+      "source": "spell-import.js readFont, readFocus, readInnate, readApparitions; read.js readPathbuilder, choose, judge"
+    },
+    {
+      "id": 16,
+      "title": "No UI/browser coverage in #800",
+      "detail": "12 tests in spell-import.test.js, 4 added in report.test.js, 1 changed in write-spells.test.js; no Vue component tests for DifferRow slots branch, unsupported Spells-tab card, SlotTableDialog on unsupported source, Other Spells rendering.",
+      "source": "704c2e8f test diff; #800 merge comment"
+    }
+  ],
+  "suggested_fixtures": [
+    {"file": "docs/critcrafter/fixtures/pathbuilder-exports/anya.json", "why": "class Summoner, slot difference switch, primal focus"},
+    {"file": "docs/critcrafter/fixtures/pathbuilder-exports/taraan-skyseeker.json", "why": "Cleric Font, unsupported Witch caster, focus kept, Other Spells, kept spell"},
+    {"file": "docs/critcrafter/fixtures/pathbuilder-exports/lithrei-woeborn.json", "why": "spontaneous Oracle, archetype Oracle, Other Spells, 5 kept spells, 2 Guessed rows"},
+    {"file": "docs/critcrafter/fixtures/pathbuilder-exports/cy-an-copperbottom.json", "why": "Archetype Wizard kept unsupported"},
+    {"file": "docs/critcrafter/fixtures/pathmuncher/exports/generated/wizard-04.json", "why": "prepared caster book in steps, school from Earthworks"},
+    {"file": "docs/critcrafter/fixtures/pathmuncher/exports/generated/wizard-08.json", "why": "innate Otherworldly Magic fills ancestry-1, Acumen kept"},
+    {"file": "docs/critcrafter/fixtures/pathmuncher/exports/generated/animist-02.json", "why": "Animist Prepared + Animist Apparition guessed"},
+    {"file": "docs/critcrafter/fixtures/pathmuncher/exports/generated/commander-02.json", "why": "innate slot-label Bugbear Feat 5 (untested)"},
+    {"file": "docs/critcrafter/fixtures/pathmuncher/exports/generated/rogue-01.json", "why": "Archetype Bard + Bard Dedication success path (untested)"},
+    {"file": "docs/critcrafter/fixtures/pathmuncher/exports/generated/summoner-06.json", "why": "Eidolon entry falls through as unsupported caster (gap)"}
+  ]
+}

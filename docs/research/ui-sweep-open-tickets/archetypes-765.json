@@ -1,0 +1,1258 @@
+{
+  "ticket": 813,
+  "scopeIssue": 765,
+  "title": "#765 Player Core archetypes — code paths and UI surfaces added",
+  "repo": "enmaku/portfolio-site",
+  "branch": "research/ui-sweep-open-tickets",
+  "head": "704c2e8f",
+  "commits": {
+    "feature": [
+      "7f349802",
+      "d9fcd15a",
+      "40e359bd"
+    ],
+    "integrationMerges": [
+      "05f7b067",
+      "b200190f"
+    ],
+    "merge": "05444adf",
+    "firstParent": "0cf7735d",
+    "basisBeforeMerge": "8cbc1ee9"
+  },
+  "scopeIssueComments": {
+    "browserSuiteNeeded": false,
+    "comment": "Merged into feat/critcrafter-desktop-editor as 05444adf: the Player Core non-multiclass archetypes are complete. CritCrafter tests 2299/2299, lint and build pass; browser suite not needed (no UI changes)."
+  },
+  "bundle": {
+    "before": {
+      "version": 43,
+      "hash": "43-7d22c25a502f",
+      "records": 8062,
+      "tables": 86,
+      "featEntries": 3467,
+      "orcFeatShardEntries": 3301,
+      "orcTableShardEntries": 80,
+      "foundry": "909e0d084efa09a58c66da24c75f85d2fcc7ced1"
+    },
+    "after": {
+      "version": 44,
+      "hash": "44-59b6f75975ee",
+      "records": 8063,
+      "tables": 87,
+      "featEntries": 3467,
+      "orcFeatShardEntries": 3301,
+      "orcTableShardEntries": 81,
+      "foundry": "909e0d084efa09a58c66da24c75f85d2fcc7ced1"
+    },
+    "changedFeatEntries": [
+      "feat:eldritch-archer-dedication",
+      "feat:magical-scholastics",
+      "feat:greater-magical-scholastics"
+    ],
+    "addedTableEntries": [
+      "table:feat-slots-oracle"
+    ],
+    "changedTableEntries": [
+      "table:spellcasting-archetype"
+    ],
+    "shardRenames": {
+      "feat": "orc/feat.dd2cff89e0ac927d.json -> orc/feat.7418517492e61e78.json",
+      "table": "orc/table.3b2713b779c6c39b.json -> orc/table.f0ac0fd157ca5f20.json"
+    },
+    "source": [
+      "git show 05444adf^1:public/critcrafter/rules/manifest.json",
+      "git show 05444adf:public/critcrafter/rules/manifest.json",
+      "git diff 05444adf^1 05444adf parsed bundle shards"
+    ]
+  },
+  "summary": {
+    "noUiComponents": true,
+    "newCorrectionsFiles": 1,
+    "newCorrections": 3,
+    "correctionsFilesBefore": 39,
+    "correctionsBefore": 651,
+    "correctionsFilesAfter": 40,
+    "correctionsAfter": 654,
+    "newTables": [
+      "table:feat-slots-oracle"
+    ],
+    "castingArchetypesBefore": 12,
+    "castingArchetypesAfter": 13,
+    "featSlotTablesBefore": 29,
+    "featSlotTablesAfter": 30,
+    "featSlotRowsBefore": 37,
+    "featSlotRowsAfter": 38,
+    "stepOpeningTablesBefore": 43,
+    "stepOpeningTablesAfter": 44,
+    "dataDrivenTablesBefore": 44,
+    "dataDrivenTablesAfter": 45,
+    "pendingArchetypeFeatsRemoved": 153,
+    "classifiedFilesAdded": [
+      "scripts/critcrafter-hand-authored/coverage/classified/archetype-player-core.json",
+      "scripts/critcrafter-hand-authored/coverage/classified/archetype-multiclass-leftovers.json"
+    ],
+    "classifiedIds": {
+      "archetypePlayerCore": 135,
+      "archetypeMulticlassLeftovers": 19,
+      "union": 154,
+      "note": "153 feats + table:feat-slots-oracle"
+    },
+    "groups": {
+      "companion": 8,
+      "eldritchArcherBenefits": 3,
+      "focus": 3,
+      "innate": 2,
+      "sheetOrChoiceEffects": 8,
+      "multiclassLeftoverFeats": 18,
+      "multiclassLeftoverTables": 1,
+      "prose": 65,
+      "noNumericEffect": 46
+    },
+    "testsAdded": 6,
+    "source": [
+      "git diff 05444adf^1 05444adf",
+      "scripts/critcrafter-hand-authored/coverage/classified/*",
+      "scripts/critcrafter-hand-authored/tables/*",
+      "git show 05444adf^1:scripts/critcrafter-hand-authored/coverage/pending/archetype-feats.txt"
+    ]
+  },
+  "catalog": {
+    "A_newOrChangedPaths": [
+      {
+        "entry": "feat:eldritch-archer-dedication",
+        "kind": "correction",
+        "codePath": "Correction injects ChoiceSet flag=tradition, prompt='Magic tradition', choices.config=magicTraditions; existing GrantItem action:eldritch-shot remains. choiceSet.js adds choice slot <home>#tradition (kind choice->sub).",
+        "uiSurface": [
+          "PlanList row <home>#tradition at dedication level (test class-6)",
+          "StepDialog -> ChoicePanel -> SubChoice (4 tradition chips)",
+          "FeatsTab nested subrow",
+          "FeatPicker prerequisite check (bow/crossbow weapon group expert)"
+        ],
+        "source": [
+          "7f349802",
+          "scripts/critcrafter-hand-authored/corrections/archetypes-player-core.json",
+          "bundle feat:eldritch-archer-dedication",
+          "engine/rules/elements/choiceSet.js",
+          "editor/store/slots.js KIND",
+          "editor/plan/StepDialog.vue",
+          "editor/plan/ChoicePanel.vue",
+          "editor/plan/SubChoice.vue",
+          "engine/archetype.test.js:173"
+        ]
+      },
+      {
+        "entry": "table:spellcasting-archetype#eldritch-archer",
+        "kind": "table row + engine branch",
+        "codePath": "Adds 13th archetype row (dedication feat:eldritch-archer-dedication; benefits basic/expert/master; casting spontaneous; traditionFrom choice; ability cha; cantrips 1; no breadth/book). archetypeCasters creates caster archetype:eldritch-archer when dedication in play; tradition read from given.selected?.tradition (commit 40e359bd).",
+        "uiSurface": [
+          "SpellsTab -> CasterHead section (tradition hidden until chosen; '· archetype')",
+          "SpellLearn repertoire steps (label at L8: 'Eldritch Archer Dedication repertoire: new spells')",
+          "SpellPicker",
+          "SlotTableDialog",
+          "spell-dc/spell-attack:archetype:eldritch-archer stats in SheetVitals/InspectorPanel",
+          "off-tradition issue text in repertoireIssues/offList"
+        ],
+        "source": [
+          "7f349802",
+          "40e359bd",
+          "scripts/critcrafter-hand-authored/tables/spellcasting-archetype.json",
+          "bundle table:spellcasting-archetype",
+          "engine/casting/archetype.js archetypeCasters/slotsAt",
+          "engine/casting/view.js castingOf/repertoireIssues/offList",
+          "engine/archetype.test.js:173-195"
+        ]
+      },
+      {
+        "entries": [
+          "feat:basic-eldritch-archer-spellcasting",
+          "feat:expert-eldritch-archer-spellcasting",
+          "feat:master-eldritch-archer-spellcasting"
+        ],
+        "kind": "classified modelled",
+        "codePath": "No rule elements; existing table benefits drive archetypeCasters slotsAt/rank/signatures/proficiency (sameAs archetype source).",
+        "uiSurface": [
+          "normal class-feat FeatPicker",
+          "SpellLearn steps at levels table opens",
+          "SpellsTab CasterHead DC/attack/rank",
+          "SlotTableDialog"
+        ],
+        "source": [
+          "scripts/critcrafter-hand-authored/coverage/classified/archetype-player-core.json group 2",
+          "tables/spellcasting-archetype.json",
+          "engine/casting/archetype.js slotsAt",
+          "engine/archetype.test.js"
+        ]
+      },
+      {
+        "entry": "feat:magical-scholastics",
+        "kind": "correction",
+        "codePath": "Correction injects 3 InnateSpell rules (occult, at will): detect-magic, guidance, read-aura. innateSpell.js/facts innateOf; no plan slot.",
+        "uiSurface": [
+          "SpellsTab Innate section (rows, rank ceil(level/2), ReadButton)",
+          "spell-dc/attack:innate:occult if used",
+          "FeatPicker text"
+        ],
+        "source": [
+          "7f349802",
+          "corrections/archetypes-player-core.json",
+          "bundle feat:magical-scholastics",
+          "engine/rules/elements/innateSpell.js",
+          "engine/numbers/facts.js innateOf",
+          "engine/numbers/stats/spellcasting.js innate",
+          "editor/spells/spells.js",
+          "engine/innate.test.js:106"
+        ]
+      },
+      {
+        "entry": "feat:greater-magical-scholastics",
+        "kind": "correction",
+        "codePath": "Correction injects 3 InnateSpell rules occult, uses 1/day: augury, locate, veil-of-privacy (veil rank max(3, ceil(@actor.level/2))). No plan slot.",
+        "uiSurface": [
+          "SpellsTab Innate section (1 per day rows, varying veil rank, ReadButton)",
+          "sheet innate rows"
+        ],
+        "source": [
+          "7f349802",
+          "corrections/archetypes-player-core.json",
+          "bundle feat:greater-magical-scholastics",
+          "engine/rules/elements/innateSpell.js",
+          "engine/numbers/facts.js innateOf",
+          "editor/spells/spells.js",
+          "engine/innate.test.js:114"
+        ]
+      },
+      {
+        "entry": "feat:cavalier-dedication",
+        "kind": "engine data addition",
+        "codePath": "Added to companion engine GRANTS; petsOf builds animalCompanion card via companion grants()/choices(); impressive/incredible/specialized mounts use existing MATURE/INCREDIBLE_FEATS/SPECIALIZED sets.",
+        "uiSurface": [
+          "PetsTab card (numbers/conditions/choices/abilities)",
+          "PetChoiceDialog inside StepDialog",
+          "PlanList pet rows and StepDialog pet panel",
+          "InspectorPanel pet breakdowns",
+          "CondStrip per pet"
+        ],
+        "source": [
+          "7f349802",
+          "engine/pets/companion/data.js GRANTS",
+          "engine/pets/companion/index.js grants/choices/card",
+          "engine/pets/index.js petsOf",
+          "editor/pets/PetsTab.vue",
+          "editor/pets/PetBuildList.vue",
+          "editor/pets/PetChoiceDialog.vue",
+          "editor/plan/PlanList.vue petRows",
+          "engine/companion.test.js:147"
+        ]
+      },
+      {
+        "entry": "table:feat-slots-oracle",
+        "also": [
+          "feat:advanced-mysteries"
+        ],
+        "kind": "new hand-authored table",
+        "codePath": "Table row from feat:advanced-mysteries, trait oracle, maxLevel half; rulebook.featSlots + granted.js creates granted:<home>:feat slot (kind feat, category class, max floor(level/2)); pick.js pool checks category class + trait oracle.",
+        "uiSurface": [
+          "PlanList granted row nested under Advanced Mysteries",
+          "StepDialog -> FeatPicker oracle class feats up to half level",
+          "FeatsTab row",
+          "AttentionList/eligibility checks"
+        ],
+        "source": [
+          "d9fcd15a",
+          "scripts/critcrafter-hand-authored/tables/feat-slots-oracle.json",
+          "bundle table:feat-slots-oracle",
+          "engine/rulebook.js featSlots",
+          "engine/build/sources/granted.js",
+          "engine/build/sources/feats.js featSlot",
+          "engine/build/kinds/pick.js",
+          "engine/classes/oracle.test.js:186"
+        ]
+      }
+    ],
+    "B_newlyClassifiedExistingPaths": [
+      {
+        "entry": "feat:additional-companion",
+        "group": "modelled",
+        "codePath": "GRANTS extra:true creates companion-2 card.",
+        "uiSurface": [
+          "PetsTab second card",
+          "PlanList pet rows",
+          "PetChoiceDialog",
+          "pet stat rows"
+        ],
+        "source": [
+          "coverage/classified/archetype-player-core.json group 1",
+          "engine/pets/companion/data.js GRANTS",
+          "engine/pets/index.js matched/freeKey",
+          "engine/companion.test.js"
+        ]
+      },
+      {
+        "entries": [
+          "feat:mature-beastmaster-companion",
+          "feat:incredible-beastmaster-companion",
+          "feat:specialized-beastmaster-companion",
+          "feat:impressive-mount",
+          "feat:incredible-mount",
+          "feat:specialized-mount"
+        ],
+        "group": "modelled",
+        "codePath": "Existing MATURE / INCREDIBLE_FEATS / SPECIALIZED id sets drive advancement choices; impressive/incredible mount covered by Cavalier test; specialized-mount and beastmaster trio share path.",
+        "uiSurface": [
+          "PetsTab card advancement/stats",
+          "PetChoiceDialog incredible/specialization",
+          "PlanList pet rows",
+          "InspectorPanel pet numbers"
+        ],
+        "source": [
+          "coverage/classified/archetype-player-core.json group 1",
+          "engine/pets/companion/data.js MATURE/INCREDIBLE_FEATS/SPECIALIZED",
+          "engine/pets/companion/index.js advancement/choices/card",
+          "engine/companion.test.js"
+        ]
+      },
+      {
+        "entries": [
+          "feat:blessed-one-dedication",
+          "feat:blessed-sacrifice",
+          "feat:beastmasters-trance"
+        ],
+        "group": "modelled",
+        "codePath": "FocusSpell rules (as blessed-one/champion/ranger) -> focusSpell.js facts -> focusOf sources/pool/proficiency; no plan slot.",
+        "uiSurface": [
+          "SpellsTab focus/granted section",
+          "focus pool usage boxes",
+          "spell-dc/attack:focus:<as> chips in Inspector Breakdown"
+        ],
+        "source": [
+          "coverage/classified/archetype-player-core.json group 3",
+          "bundle entries FocusSpell rules",
+          "engine/rules/elements/focusSpell.js",
+          "engine/casting/focus.js focusOf",
+          "engine/numbers/stats/spellcasting.js focus",
+          "editor/spells/SpellsTab.vue",
+          "editor/spells/GrantedHead.vue",
+          "editor/spells/SpellSections.vue",
+          "engine/focus.test.js:30 (blessed-one only)"
+        ]
+      },
+      {
+        "entries": [
+          "feat:divine-breadth",
+          "feat:mysterious-breadth",
+          "feat:occult-breadth",
+          "feat:patrons-breadth",
+          "feat:expert-animist-spellcasting",
+          "feat:master-animist-spellcasting",
+          "feat:expert-witch-spellcasting",
+          "feat:master-witch-spellcasting"
+        ],
+        "group": "modelled",
+        "codePath": "Read from existing table:spellcasting-archetype rows: breadth adds slots via slotsAt; expert/master benefits raise archetype source rank/proficiency.",
+        "uiSurface": [
+          "archetype SpellLearn steps + SpellPicker",
+          "SpellsTab CasterHead rank/DC/attack",
+          "SlotTableDialog slot counts",
+          "FeatPicker class-feat selection"
+        ],
+        "source": [
+          "coverage/classified/archetype-multiclass-leftovers.json group 2",
+          "tables/spellcasting-archetype.json",
+          "engine/casting/archetype.js slotsAt",
+          "engine/casting/focus.js proficiencyOf",
+          "engine/archetype.test.js"
+        ]
+      },
+      {
+        "entry": "feat:apparition-magic",
+        "group": "modelled",
+        "codePath": "Animist archetype row apparitionSlots=feat:apparition-magic; with table:apparitions bonded row, archetypeCasters sets curriculum/apparitionSlots.",
+        "uiSurface": [
+          "SpellsTab animist archetype source/granted apparition spells",
+          "SpellLearn curriculum-restricted slots",
+          "FeatPicker selection"
+        ],
+        "source": [
+          "coverage/classified/archetype-multiclass-leftovers.json group 3",
+          "tables/spellcasting-archetype.json animist row",
+          "tables/apparitions.json",
+          "engine/casting/archetype.js apparition block"
+        ]
+      },
+      {
+        "entries": [
+          "feat:advanced-devotion",
+          "feat:advanced-dogma",
+          "feat:advanced-element-control",
+          "feat:advanced-field-training",
+          "feat:advanced-hunters-trick",
+          "feat:advanced-trickery",
+          "feat:advanced-witchcraft",
+          "feat:animists-power"
+        ],
+        "group": "modelled",
+        "codePath": "Existing table:feat-slots-{champion,cleric,kineticist,commander,ranger,rogue,witch,animist} rows give half-level class-feat slots via granted.js.",
+        "uiSurface": [
+          "FeatPicker granted class-feat slot",
+          "PlanList/FeatsTab granted row"
+        ],
+        "source": [
+          "coverage/classified/archetype-multiclass-leftovers.json group 1",
+          "bundle table:feat-slots-* rows",
+          "engine/build/sources/granted.js",
+          "engine/build/kinds/pick.js"
+        ]
+      },
+      {
+        "entry": "feat:medic-dedication",
+        "group": "modelled",
+        "codePath": "ActiveEffectLike upgrade medicine.rank to 2; prerequisites trained in Medicine + Battle Medicine. No plan slot.",
+        "uiSurface": [
+          "SheetSkills Medicine rank/value",
+          "FeatPicker prerequisite checks",
+          "prerequisites/check.js repairs",
+          "Inspector skill breakdown"
+        ],
+        "source": [
+          "coverage/classified/archetype-player-core.json group 5",
+          "bundle feat:medic-dedication",
+          "engine/rules/elements/activeEffectLike.js",
+          "engine/numbers/stats/skills.js",
+          "editor/shell/SheetSkills.vue",
+          "engine/prerequisites/check.test.js:23-24"
+        ]
+      },
+      {
+        "entry": "feat:wrestler-dedication",
+        "group": "modelled",
+        "codePath": "ActiveEffectLike Athletics rank 2; GrantItem feat:titan-wrestler; FlatModifier fortitude-dc/reflex-dc for grapple/swallow-whole (selectors unmatched by stats/saves.js).",
+        "uiSurface": [
+          "SheetSkills Athletics rank",
+          "granted Titan Wrestler in view.sheet.entries",
+          "conditional DC modifier has no matching stat"
+        ],
+        "source": [
+          "coverage/classified/archetype-player-core.json group 5",
+          "bundle feat:wrestler-dedication",
+          "engine/rules/elements/activeEffectLike.js",
+          "engine/rules/elements/grantItem.js",
+          "engine/rules/elements/flatModifier.js",
+          "engine/numbers/stats/saves.js",
+          "editor/shell/SheetSkills.vue"
+        ],
+        "gap": "G3"
+      },
+      {
+        "entry": "feat:gossip-lore",
+        "group": "modelled",
+        "codePath": "ActiveEffectLike override system.skills.gossip-lore (attribute int, rank match/when based on Society rank 4); Note has no handler.",
+        "uiSurface": [
+          "SheetSkills + LoreRows Gossip Lore rank/value"
+        ],
+        "source": [
+          "coverage/classified/archetype-player-core.json group 5",
+          "bundle feat:gossip-lore",
+          "engine/rules/elements/activeEffectLike.js",
+          "engine/numbers/actor.js skills getter",
+          "editor/store/engine.js lores",
+          "editor/plan/LoreRows.vue"
+        ],
+        "gap": "G7"
+      },
+      {
+        "entries": [
+          "feat:snarecrafter-dedication",
+          "feat:plentiful-snares"
+        ],
+        "group": "modelled",
+        "codePath": "CraftingAbility slug snarecrafter maxSlots max(4,2*Crafting.rank); GrantItem feat:snare-crafting; ranger predicate maxSlots to Survival; plentiful-snares multiply x2; AdjustModifier inline-dc unmatched.",
+        "uiSurface": [
+          "SheetVitals Supplies and limits row (Snarecrafter items a day)",
+          "granted Snare Crafting entry in sheet.entries",
+          "no plan slot",
+          "inline-dc line does not render"
+        ],
+        "source": [
+          "coverage/classified/archetype-player-core.json group 5",
+          "bundle feat:snarecrafter-dedication",
+          "bundle feat:plentiful-snares",
+          "engine/rules/elements/craftingAbility.js",
+          "engine/numbers/facts.js crafting",
+          "editor/store/engine.js supplies",
+          "editor/shell/SheetVitals.vue"
+        ],
+        "gap": "G3"
+      },
+      {
+        "entry": "feat:scouts-speed",
+        "group": "modelled",
+        "codePath": "FlatModifier land-speed status +10; AdjustModifier travel-speed unmatched.",
+        "uiSurface": [
+          "SheetHeader SPEED +10",
+          "InspectorPanel breakdown of speed",
+          "travel-speed line does not render"
+        ],
+        "source": [
+          "coverage/classified/archetype-player-core.json group 5",
+          "bundle feat:scouts-speed",
+          "engine/rules/elements/flatModifier.js",
+          "engine/rules/elements/adjustModifier.js",
+          "engine/numbers/stats/speed.js",
+          "editor/shell/SheetHeader.vue",
+          "editor/shell/InspectorPanel.vue"
+        ],
+        "gap": "G3"
+      },
+      {
+        "entry": "feat:pirate-combat-training",
+        "group": "modelled",
+        "codePath": "ChoiceSet feat two options (combat-climber, underwater-marauder) + templated GrantItem -> granted:<home> kind feat; MartialProficiency pirate-weapons sameAs simple for hatchet/rapier/scimitar/whip; CriticalSpecialization level>=5 + those weapons.",
+        "uiSurface": [
+          "StepDialog -> FeatPicker two options",
+          "granted feat row PlanList/FeatsTab",
+          "WeaponsTab proficiencyText/itemRank/rankWith",
+          "Strikes breakdown critical specialization moment line"
+        ],
+        "source": [
+          "coverage/classified/archetype-player-core.json group 5",
+          "bundle feat:pirate-combat-training",
+          "engine/rules/elements/choiceSet.js isGrant",
+          "engine/rules/elements/grantItem.js",
+          "engine/rules/elements/martialProficiency.js",
+          "engine/rules/elements/criticalSpecialization.js",
+          "engine/numbers/itemRank.js",
+          "editor/store/strikes.js proficiencyText",
+          "editor/gear/WeaponsTab.vue",
+          "engine/numbers/stats/strikes.js critical"
+        ],
+        "gap": "G8"
+      },
+      {
+        "entry": "feat:social-purview",
+        "group": "modelled",
+        "codePath": "ChoiceSet feat filter item:category:class + item:trait:dedication + templated GrantItem with traits add social; prerequisites/dedication.js WAIVE includes feat:social-purview.",
+        "uiSurface": [
+          "StepDialog -> FeatPicker dedication feats",
+          "granted dedication row PlanList/FeatsTab",
+          "RulesDialog traits show altered social trait",
+          "dedication eligibility checks"
+        ],
+        "source": [
+          "coverage/classified/archetype-player-core.json group 5",
+          "bundle feat:social-purview",
+          "engine/rules/elements/choiceSet.js",
+          "engine/rules/elements/grantItem.js alterations",
+          "engine/prerequisites/dedication.js WAIVE",
+          "editor/plan/FeatsTab.vue",
+          "editor/plan/FeatPicker.vue",
+          "editor/shell/RulesDialog.vue"
+        ],
+        "gap": "G8"
+      }
+    ],
+    "C_proseAndNoNumeric": [
+      {
+        "entries": [
+          "feat:archaeologists-luck",
+          "feat:assassinate",
+          "feat:spinebreaker",
+          "feat:submission-hold"
+        ],
+        "classification": "prose",
+        "codePath": "Note (no handler); toggleable RollOption skipped by rollOption.js; no sheet numbers or choices.",
+        "uiSurface": [
+          "FeatPicker text",
+          "FeatsTab row",
+          "RulesDialog via rulesText.js"
+        ],
+        "source": [
+          "coverage/classified/archetype-player-core.json prose group",
+          "bundle entries",
+          "engine/rules/elements/rollOption.js",
+          "engine/rules/elements/index.js HANDLERS",
+          "editor/plan/FeatPicker.vue",
+          "editor/plan/FeatsTab.vue",
+          "editor/store/rulesText.js"
+        ]
+      },
+      {
+        "entry": "feat:improvised-critical",
+        "classification": "no-numeric-effect",
+        "codePath": "CriticalSpecialization predicate item:tag:improvised; rulebook.itemOptions reads entry.system.traits.otherTags; no bundle entry carries improvised there; equipment:torch otherTags only on Strike rule and strike.js does not forward it.",
+        "uiSurface": [
+          "No visible effect unless an item supplies item:tag:improvised",
+          "Strikes breakdown would show critical specialization moment if reachable"
+        ],
+        "source": [
+          "coverage/classified/archetype-player-core.json no-numeric group",
+          "bundle feat:improvised-critical",
+          "engine/rules/elements/criticalSpecialization.js",
+          "engine/rulebook.js itemOptions",
+          "engine/rules/elements/strike.js",
+          "engine/numbers/stats/strikes.js critical"
+        ],
+        "gap": "G4"
+      },
+      {
+        "entry": "feat:stunning-appearance",
+        "classification": "no-numeric-effect",
+        "codePath": "ItemAlteration description [{text:'{item|description}'}] on item:slug:startling-appearance-vigilante; alter.js texts() rejects {item|description}; isAlterable false; skipped/unmodelled.",
+        "uiSurface": [
+          "No visible description change",
+          "FeatPicker/FeatsTab/RulesDialog text only"
+        ],
+        "source": [
+          "coverage/classified/archetype-player-core.json no-numeric group",
+          "bundle feat:stunning-appearance",
+          "engine/rules/elements/itemAlteration.js",
+          "engine/numbers/alter.js texts/isAlterable",
+          "engine/numbers/actor.js skip",
+          "editor/store/rulesText.js"
+        ],
+        "gap": "G5"
+      },
+      {
+        "entry": "feat:surprise-attack",
+        "classification": "no-numeric-effect",
+        "codePath": "EphemeralEffect has no handler in rules/elements/index.js; unmodelled/read-at-table.",
+        "uiSurface": [
+          "Rules text only in FeatPicker/FeatsTab/RulesDialog"
+        ],
+        "source": [
+          "coverage/classified/archetype-player-core.json no-numeric group",
+          "bundle feat:surprise-attack",
+          "engine/rules/elements/index.js HANDLERS"
+        ],
+        "gap": "G6"
+      },
+      {
+        "entry": "feat:improved-familiar-familiar-master",
+        "classification": "no-numeric-effect (engine special case)",
+        "codePath": "pets/familiar/index.js line 167 checks entries for this feat and reduces specific familiar required abilities by 2.",
+        "uiSurface": [
+          "PetsTab familiar card -> PetChoiceDialog Specific familiar options/why",
+          "PlanList/StepDialog familiar choices"
+        ],
+        "source": [
+          "coverage/classified/archetype-player-core.json no-numeric group",
+          "engine/pets/familiar/index.js choices line 167",
+          "editor/pets/PetsTab.vue",
+          "editor/pets/PetChoiceDialog.vue"
+        ],
+        "gap": "G9"
+      },
+      {
+        "entries": [
+          "feat:acquired-tolerance",
+          "feat:armored-rebuff",
+          "feat:avalanche-strike",
+          "feat:beastmasters-call",
+          "feat:blessed-denial",
+          "feat:blessed-spell",
+          "feat:cadence-call",
+          "feat:cavaliers-charge",
+          "feat:clear-the-way",
+          "feat:clinch-strike",
+          "feat:command-attention",
+          "feat:coordinated-charge",
+          "feat:defend-mount",
+          "feat:disarming-block",
+          "feat:disengaging-twist",
+          "feat:doctors-visitation",
+          "feat:dread-marshal-stance",
+          "feat:dual-weapon-blitz",
+          "feat:duelists-challenge",
+          "feat:elbow-breaker",
+          "feat:eldritch-reload",
+          "feat:familiar-conduit",
+          "feat:fleeting-shadow",
+          "feat:flensing-slice",
+          "feat:follow-up-strike",
+          "feat:hammer-quake",
+          "feat:homing-shot",
+          "feat:hurling-charge",
+          "feat:inspiring-marshal-stance",
+          "feat:into-the-fray",
+          "feat:makeshift-strike",
+          "feat:never-tire",
+          "feat:opportunistic-grapple",
+          "feat:path-of-iron",
+          "feat:play-to-the-crowd",
+          "feat:poisoners-twist",
+          "feat:precious-ammunition",
+          "feat:quick-shot",
+          "feat:rallying-charge-marshal",
+          "feat:resuscitate",
+          "feat:running-tackle",
+          "feat:scouts-charge",
+          "feat:scouts-pounce",
+          "feat:second-shield",
+          "feat:shattering-strike-weapon-improviser",
+          "feat:shoving-sweep",
+          "feat:skim-scroll",
+          "feat:snap-out-of-it-marshal",
+          "feat:spot-translate",
+          "feat:startling-appearance-vigilante",
+          "feat:steel-yourself",
+          "feat:surprise-snare",
+          "feat:swift-guardian",
+          "feat:target-of-opportunity",
+          "feat:to-battle",
+          "feat:topple-foe",
+          "feat:trampling-charge",
+          "feat:tumbling-opportunist",
+          "feat:tumbling-strike",
+          "feat:unseat",
+          "feat:walk-the-plank"
+        ],
+        "classification": "prose",
+        "codePath": "No rule elements, no engine/editor lookup: only feat slot selection and text.",
+        "uiSurface": [
+          "FeatPicker text/search",
+          "FeatsTab row",
+          "RulesDialog"
+        ],
+        "source": [
+          "coverage/classified/archetype-player-core.json prose group",
+          "bundle entries",
+          "editor/plan/FeatPicker.vue",
+          "editor/plan/FeatsTab.vue",
+          "editor/shell/RulesDialog.vue"
+        ]
+      },
+      {
+        "entries": [
+          "feat:assured-ritualist",
+          "feat:back-to-back",
+          "feat:basic-scroll-cache",
+          "feat:beastmaster-bond",
+          "feat:call-your-shot",
+          "feat:cavaliers-banner",
+          "feat:crude-communication",
+          "feat:destructive-block",
+          "feat:dual-onslaught",
+          "feat:dual-thrower",
+          "feat:efficient-rituals",
+          "feat:endemic-herbs",
+          "feat:enterprising-ritualist",
+          "feat:expert-scroll-cache",
+          "feat:familiar-mascot",
+          "feat:flexible-ritualist",
+          "feat:frightening-appearance",
+          "feat:giant-snare",
+          "feat:improvised-pummel",
+          "feat:inescapable-grasp",
+          "feat:lead-the-pack",
+          "feat:legendary-rider",
+          "feat:lightning-snares",
+          "feat:magical-scrounger",
+          "feat:many-guises-vigilante",
+          "feat:master-scroll-cache",
+          "feat:mounted-shield",
+          "feat:mutable-familiar",
+          "feat:nimble-shield-hand",
+          "feat:posse",
+          "feat:poultice-preparation",
+          "feat:remote-trigger",
+          "feat:safe-house",
+          "feat:scrounger-dedication",
+          "feat:selfless-parry",
+          "feat:stage-fighting",
+          "feat:student-of-the-dueling-arts",
+          "feat:surprise-strike",
+          "feat:tactical-cadence",
+          "feat:talismanic-sage",
+          "feat:unobstructed-shot",
+          "feat:vigilante-dedication"
+        ],
+        "classification": "no-numeric-effect",
+        "codePath": "No rule elements and no engine/editor lookup: only feat slot selection and text.",
+        "uiSurface": [
+          "FeatPicker text/search",
+          "FeatsTab row",
+          "RulesDialog"
+        ],
+        "source": [
+          "coverage/classified/archetype-player-core.json no-numeric group",
+          "bundle entries",
+          "editor/plan/FeatPicker.vue",
+          "editor/plan/FeatsTab.vue",
+          "editor/shell/RulesDialog.vue"
+        ]
+      }
+    ]
+  },
+  "classifiedEntries": {
+    "scripts/critcrafter-hand-authored/coverage/classified/archetype-player-core.json": {
+      "counts": {
+        "total": 135,
+        "modelled": 24,
+        "prose": 65,
+        "noNumericEffect": 46
+      },
+      "groups": [
+        {
+          "as": "modelled",
+          "reason": "The pet card gives and advances the companion, with the choices the text asks for (engine/pets/companion).",
+          "ids": [
+            "feat:additional-companion",
+            "feat:cavalier-dedication",
+            "feat:impressive-mount",
+            "feat:mature-beastmaster-companion",
+            "feat:incredible-beastmaster-companion",
+            "feat:specialized-beastmaster-companion",
+            "feat:incredible-mount",
+            "feat:specialized-mount"
+          ]
+        },
+        {
+          "as": "modelled",
+          "reason": "The archetype’s own source (table:spellcasting-archetype, the row added with the dedication) gives its slots, repertoire, signature spells and proficiency.",
+          "ids": [
+            "feat:basic-eldritch-archer-spellcasting",
+            "feat:expert-eldritch-archer-spellcasting",
+            "feat:master-eldritch-archer-spellcasting"
+          ]
+        },
+        {
+          "as": "modelled",
+          "reason": "The focus spell is granted and the focus pool counts it; the Spells tab lists it.",
+          "ids": [
+            "feat:blessed-one-dedication",
+            "feat:blessed-sacrifice",
+            "feat:beastmasters-trance"
+          ]
+        },
+        {
+          "as": "modelled",
+          "reason": "The innate spells are granted by a correction (corrections/archetypes-player-core.json) and listed on the Spells tab with their uses.",
+          "ids": [
+            "feat:magical-scholastics",
+            "feat:greater-magical-scholastics"
+          ]
+        },
+        {
+          "as": "modelled",
+          "reason": "What changes a number or a choice is on the sheet and in the plan: expert Medicine (Medic Dedication), expert Athletics and Titan Wrestler (Wrestler Dedication), the Gossip Lore skill at Society’s rank, the snare crafting entry and its count (Snarecrafter, Plentiful Snares), the +10-foot Speed, the choice of skill feat with its weapon proficiency, and Social Purview’s dedication, whose feats are then selectable.",
+          "ids": [
+            "feat:medic-dedication",
+            "feat:wrestler-dedication",
+            "feat:gossip-lore",
+            "feat:snarecrafter-dedication",
+            "feat:plentiful-snares",
+            "feat:scouts-speed",
+            "feat:pirate-combat-training",
+            "feat:social-purview"
+          ]
+        },
+        {
+          "as": "prose",
+          "reason": "An action, reaction or free action the player uses at the table; its text is shown.",
+          "ids": [
+            "feat:acquired-tolerance",
+            "feat:archaeologists-luck",
+            "feat:armored-rebuff",
+            "feat:assassinate",
+            "feat:avalanche-strike",
+            "feat:beastmasters-call",
+            "feat:blessed-denial",
+            "feat:blessed-spell",
+            "feat:cadence-call",
+            "feat:cavaliers-charge",
+            "feat:clear-the-way",
+            "feat:clinch-strike",
+            "feat:command-attention",
+            "feat:coordinated-charge",
+            "feat:defend-mount",
+            "feat:disarming-block",
+            "feat:disengaging-twist",
+            "feat:doctors-visitation",
+            "feat:dread-marshal-stance",
+            "feat:dual-weapon-blitz",
+            "feat:duelists-challenge",
+            "feat:elbow-breaker",
+            "feat:eldritch-reload",
+            "feat:familiar-conduit",
+            "feat:fleeting-shadow",
+            "feat:flensing-slice",
+            "feat:follow-up-strike",
+            "feat:hammer-quake",
+            "feat:homing-shot",
+            "feat:hurling-charge",
+            "feat:inspiring-marshal-stance",
+            "feat:into-the-fray",
+            "feat:makeshift-strike",
+            "feat:never-tire",
+            "feat:opportunistic-grapple",
+            "feat:path-of-iron",
+            "feat:play-to-the-crowd",
+            "feat:poisoners-twist",
+            "feat:precious-ammunition",
+            "feat:quick-shot",
+            "feat:rallying-charge-marshal",
+            "feat:resuscitate",
+            "feat:running-tackle",
+            "feat:scouts-charge",
+            "feat:scouts-pounce",
+            "feat:second-shield",
+            "feat:shattering-strike-weapon-improviser",
+            "feat:shoving-sweep",
+            "feat:skim-scroll",
+            "feat:snap-out-of-it-marshal",
+            "feat:spinebreaker",
+            "feat:spot-translate",
+            "feat:startling-appearance-vigilante",
+            "feat:steel-yourself",
+            "feat:submission-hold",
+            "feat:surprise-snare",
+            "feat:swift-guardian",
+            "feat:target-of-opportunity",
+            "feat:to-battle",
+            "feat:topple-foe",
+            "feat:trampling-charge",
+            "feat:tumbling-opportunist",
+            "feat:tumbling-strike",
+            "feat:unseat",
+            "feat:walk-the-plank"
+          ]
+        },
+        {
+          "as": "no-numeric-effect",
+          "reason": "Changes what happens in a moment of play, or what allies, foes or a companion get; no number, choice or slot of the sheet. Formulas, temporary scrolls and talismans are the table’s bookkeeping.",
+          "ids": [
+            "feat:assured-ritualist",
+            "feat:back-to-back",
+            "feat:basic-scroll-cache",
+            "feat:beastmaster-bond",
+            "feat:call-your-shot",
+            "feat:cavaliers-banner",
+            "feat:crude-communication",
+            "feat:destructive-block",
+            "feat:dual-onslaught",
+            "feat:dual-thrower",
+            "feat:efficient-rituals",
+            "feat:endemic-herbs",
+            "feat:enterprising-ritualist",
+            "feat:expert-scroll-cache",
+            "feat:familiar-mascot",
+            "feat:flexible-ritualist",
+            "feat:frightening-appearance",
+            "feat:giant-snare",
+            "feat:improved-familiar-familiar-master",
+            "feat:improvised-critical",
+            "feat:improvised-pummel",
+            "feat:inescapable-grasp",
+            "feat:lead-the-pack",
+            "feat:legendary-rider",
+            "feat:lightning-snares",
+            "feat:magical-scrounger",
+            "feat:many-guises-vigilante",
+            "feat:master-scroll-cache",
+            "feat:mounted-shield",
+            "feat:mutable-familiar",
+            "feat:nimble-shield-hand",
+            "feat:posse",
+            "feat:poultice-preparation",
+            "feat:remote-trigger",
+            "feat:safe-house",
+            "feat:scrounger-dedication",
+            "feat:selfless-parry",
+            "feat:stage-fighting",
+            "feat:student-of-the-dueling-arts",
+            "feat:stunning-appearance",
+            "feat:surprise-attack",
+            "feat:surprise-strike",
+            "feat:tactical-cadence",
+            "feat:talismanic-sage",
+            "feat:unobstructed-shot",
+            "feat:vigilante-dedication"
+          ]
+        }
+      ]
+    },
+    "scripts/critcrafter-hand-authored/coverage/classified/archetype-multiclass-leftovers.json": {
+      "counts": {
+        "total": 19,
+        "modelled": 19
+      },
+      "groups": [
+        {
+          "as": "modelled",
+          "reason": "The plan adds a multiclass feat slot capped at half the level (tables/feat-slots-<class>.json: Advanced Devotion, Advanced Dogma, Advanced Element Control, Advanced Field Training, Advanced Hunter's Trick, Advanced Mysteries, Advanced Trickery, Advanced Witchcraft, Animist's Power).",
+          "ids": [
+            "feat:advanced-devotion",
+            "feat:advanced-dogma",
+            "feat:advanced-element-control",
+            "feat:advanced-field-training",
+            "feat:advanced-hunters-trick",
+            "feat:advanced-mysteries",
+            "feat:advanced-trickery",
+            "feat:advanced-witchcraft",
+            "feat:animists-power"
+          ]
+        },
+        {
+          "as": "modelled",
+          "reason": "The engine reads these from table:spellcasting-archetype: the breadth slot and the proficiency of the archetype's own source.",
+          "ids": [
+            "feat:divine-breadth",
+            "feat:expert-animist-spellcasting",
+            "feat:expert-witch-spellcasting",
+            "feat:master-animist-spellcasting",
+            "feat:master-witch-spellcasting",
+            "feat:mysterious-breadth",
+            "feat:occult-breadth",
+            "feat:patrons-breadth"
+          ]
+        },
+        {
+          "as": "modelled",
+          "reason": "The archetype source gains Apparition Magic's apparition slots (the animist row's `apparitionSlots`, table:apparitions).",
+          "ids": [
+            "feat:apparition-magic"
+          ]
+        },
+        {
+          "as": "modelled",
+          "reason": "Read by the engine: the feat slot Advanced Mysteries gives, capped at half the level (tables/feat-slots-oracle.json).",
+          "ids": [
+            "table:feat-slots-oracle"
+          ]
+        }
+      ]
+    },
+    "pendingDeleted": {
+      "file": "scripts/critcrafter-hand-authored/coverage/pending/archetype-feats.txt",
+      "lines": 153,
+      "deletedBy": [
+        "7f349802",
+        "d9fcd15a",
+        "05f7b067"
+      ],
+      "source": "git show 05444adf^1:scripts/critcrafter-hand-authored/coverage/pending/archetype-feats.txt"
+    }
+  },
+  "deltas": [
+    {
+      "axis": "base ancestry",
+      "finding": "#765 merge 05444adf is not an ancestor of research/ui-sweep-code-paths (8cbc1ee9) or research/ui-sweep-tables (0cf7735d); feat-slots-oracle.json absent from both; git merge-base --is-ancestor 05444adf research/ui-sweep-tables = false. Brief's claim that #765 is in #814 base is not supported by git; #814 note '#765 and #799 ... present at this branch HEAD' is false for #765.",
+      "source": [
+        "git merge-base --is-ancestor 05444adf research/ui-sweep-tables",
+        "git ls-tree research/ui-sweep-tables scripts/critcrafter-hand-authored/tables/feat-slots-oracle.json",
+        "git merge-base research/ui-sweep-tables 05444adf"
+      ]
+    },
+    {
+      "axis": "bundle",
+      "from": "v43 43-7d22c25a502f, 8062 records, 86 tables, feat 3467",
+      "to": "v44 44-59b6f75975ee, 8063 records, 87 tables, feat 3467 unchanged; 3 feat entries changed",
+      "source": [
+        "public/critcrafter/rules/manifest.json",
+        "git diff 05444adf^1 05444adf"
+      ]
+    },
+    {
+      "axis": "Eldritch Archer",
+      "from": "#812 dump: choices [], grants [action:eldritch-shot], casting null; 12 casting archetypes",
+      "to": "ChoiceSet tradition added; 13th casting archetype row archetype:eldritch-archer (spontaneous cha traditionFrom choice, 1 cantrip); Basic/Expert/Master benefit feats drive slots/rank/signatures",
+      "source": [
+        "#812 classes-archetypes.json dedications row",
+        "tables/spellcasting-archetype.json",
+        "bundle feat:eldritch-archer-dedication",
+        "d9fcd15a/7f349802/40e359bd"
+      ]
+    },
+    {
+      "axis": "feat-slots / Oracle",
+      "from": "#814: 29 feat-slots tables (37 rows), Oracle only class without table, feat:advanced-mysteries no row (gap 4); step-opening tables 43 (+deities 44th)",
+      "to": "30 feat-slots tables (38 rows); table:feat-slots-oracle adds oracle feat slot at half level; step-opening tables 44 (+deities 45th); total tables 86->87",
+      "source": [
+        "scripts/critcrafter-hand-authored/tables/feat-slots-oracle.json",
+        "d9fcd15a",
+        "#814 tables-corrections.md sections 1 and 5"
+      ]
+    },
+    {
+      "axis": "corrections",
+      "from": "#814: 39 files, 651 corrections",
+      "to": "40 files, 654 corrections (new corrections/archetypes-player-core.json with 3 entries)",
+      "source": [
+        "scripts/critcrafter-hand-authored/corrections/",
+        "archetype-player-core.json"
+      ]
+    },
+    {
+      "axis": "pending archetype feats",
+      "from": "#812: 4 listed pending archetype feats (pirate-combat-training, snarecrafter-dedication, social-purview, wrestler-dedication) among 19 listed pending; archetype-feats.txt 153 ids",
+      "to": "archetype-feats.txt deleted; 153 feats classified (135 ids archetype-player-core, 18 feats + table:feat-slots-oracle in multiclass leftovers); 6 engine tests added",
+      "source": [
+        "git show 05444adf^1:scripts/critcrafter-hand-authored/coverage/pending/archetype-feats.txt",
+        "coverage/classified/archetype-player-core.json",
+        "coverage/classified/archetype-multiclass-leftovers.json",
+        "#812 bundle-scan"
+      ]
+    },
+    {
+      "axis": "other pending groups",
+      "from": "#812 remaining pending groups",
+      "to": "unchanged; 9 other pending files remain; #765 only removed archetype-feats.txt",
+      "source": [
+        "find scripts/critcrafter-hand-authored/coverage/pending -type f"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "G1",
+      "summary": "Oracle test skips Basic Mysteries prerequisite; advanced-mysteries maxTakable null; sweep should build Basic Mysteries at L4 then Advanced Mysteries and a second copy at another feat slot.",
+      "source": [
+        "engine/classes/oracle.test.js:186",
+        "bundle feat:advanced-mysteries"
+      ]
+    },
+    {
+      "id": "G2",
+      "summary": "Eldritch Archer caster exists from dedication L6 before tradition/Basic; CasterHead hides null tradition (no 'tradition not chosen' text); Expert/Master L12/L18 not covered by new tests.",
+      "source": [
+        "engine/casting/archetype.js",
+        "editor/spells/CasterHead.vue",
+        "engine/archetype.test.js:173"
+      ]
+    },
+    {
+      "id": "G3",
+      "summary": "Unmatched selectors: wrestler FlatModifier fortitude-dc/reflex-dc, scouts-speed AdjustModifier travel-speed, snarecrafter AdjustModifier inline-dc; no sheet stat uses those selectors (saves.js uses fortitude/reflex; no travel-speed or inline-dc stat).",
+      "source": [
+        "engine/rules/elements/flatModifier.js",
+        "engine/rules/elements/adjustModifier.js",
+        "engine/numbers/stats/saves.js",
+        "engine/numbers/stats/speed.js",
+        "bundle feat:wrestler-dedication",
+        "bundle feat:scouts-speed",
+        "bundle feat:snarecrafter-dedication"
+      ]
+    },
+    {
+      "id": "G4",
+      "summary": "improvised-critical likely unreachable: CriticalSpecialization predicate item:tag:improvised; rulebook.itemOptions reads entry.system.traits.otherTags; no bundle entry has improvised there (equipment:torch has otherTags only on Strike rule; strike.js does not forward it).",
+      "source": [
+        "bundle feat:improvised-critical",
+        "engine/rulebook.js itemOptions",
+        "engine/rules/elements/strike.js",
+        "bundle equipment:torch"
+      ]
+    },
+    {
+      "id": "G5",
+      "summary": "stunning-appearance ItemAlteration description {item|description} filtered by alter.js texts(); recorded skipped/unmodelled; no visible effect.",
+      "source": [
+        "bundle feat:stunning-appearance",
+        "engine/numbers/alter.js texts/isAlterable",
+        "engine/numbers/actor.js skip"
+      ]
+    },
+    {
+      "id": "G6",
+      "summary": "surprise-attack EphemeralEffect no handler; unmodelled read-at-table.",
+      "source": [
+        "bundle feat:surprise-attack",
+        "engine/rules/elements/index.js HANDLERS"
+      ]
+    },
+    {
+      "id": "G7",
+      "summary": "gossip-lore no dedicated test; verify LoreRows rank 1 vs 2 at Society expert from ActiveEffectLike override object formula.",
+      "source": [
+        "bundle feat:gossip-lore",
+        "engine/rules/elements/activeEffectLike.js",
+        "editor/plan/LoreRows.vue"
+      ]
+    },
+    {
+      "id": "G8",
+      "summary": "social-purview and pirate-combat-training lack dedicated tests for ChoiceSet/grant/trait alteration/WAIVE / two-option pick/MartialProficiency/CriticalSpecialization; sweep must visit both.",
+      "source": [
+        "bundle feat:social-purview",
+        "bundle feat:pirate-combat-training",
+        "engine/prerequisites/dedication.js WAIVE",
+        "engine/rules/elements/grantItem.js"
+      ]
+    },
+    {
+      "id": "G9",
+      "summary": "Familiar follow-ups: improved-familiar-familiar-master is engine-read despite no-numeric-effect classification; mutable-familiar, familiar-mascot, familiar-conduit have no rules/engine handling; no new familiar test.",
+      "source": [
+        "engine/pets/familiar/index.js:167",
+        "bundle feat:mutable-familiar",
+        "bundle feat:familiar-mascot",
+        "bundle feat:familiar-conduit",
+        "coverage/classified/archetype-player-core.json"
+      ]
+    },
+    {
+      "id": "G10",
+      "summary": "specialized-mount, additional-companion, beastmaster companion trio share companion engine but not covered by new Cavalier test; sweep should plan them and specializations.",
+      "source": [
+        "engine/companion.test.js:147",
+        "engine/pets/companion/data.js"
+      ]
+    },
+    {
+      "id": "G11",
+      "summary": "blessed-sacrifice and beastmasters-trance focus entries lack dedicated tests (blessed-one only); sweep should read SpellsTab focus/pool/DC chips.",
+      "source": [
+        "engine/focus.test.js:30",
+        "bundle feat:blessed-sacrifice",
+        "bundle feat:beastmasters-trance"
+      ]
+    },
+    {
+      "id": "G12",
+      "summary": "Multiclass leftover breadths/animist/witch expert/master/apparition-magic rely on generic archetype tests; #765 only adds Oracle test.",
+      "source": [
+        "coverage/classified/archetype-multiclass-leftovers.json",
+        "engine/archetype.test.js",
+        "engine/classes/oracle.test.js"
+      ]
+    },
+    {
+      "id": "G13",
+      "summary": "Remaining 9 pending coverage files outside archetype-feats remain; #765 only emptied its archetype-feats group.",
+      "source": [
+        "scripts/critcrafter-hand-authored/coverage/pending/"
+      ]
+    },
+    {
+      "id": "G14",
+      "summary": "No new UI/browser test: #765 added 6 engine tests and waived browser suite (no UI changes).",
+      "source": [
+        "git diff 05444adf^1 05444adf -- '*test.js'",
+        "gh issue view 765 --comments"
+      ]
+    },
+    {
+      "id": "G15",
+      "summary": "advanced-mysteries eligibility nuance: table row checks trait oracle/category class/maxLevel half; bundle maxTakable null and prerequisite Basic Mysteries; check multi-copy and half-level prereq behavior.",
+      "source": [
+        "tables/feat-slots-oracle.json",
+        "engine/build/kinds/pick.js",
+        "engine/prerequisites/dedication.js",
+        "bundle feat:advanced-mysteries"
+      ]
+    }
+  ],
+  "relatedResearch": [
+    {
+      "issue": 812,
+      "branch": "research/ui-sweep-code-paths",
+      "file": "docs/research/ui-sweep-code-paths.md",
+      "base": "8cbc1ee9"
+    },
+    {
+      "issue": 814,
+      "branch": "research/ui-sweep-tables",
+      "file": "docs/research/ui-sweep-tables.md",
+      "base": "0cf7735d"
+    }
+  ]
+}
