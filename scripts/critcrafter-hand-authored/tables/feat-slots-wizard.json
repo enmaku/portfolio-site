@@ -32,7 +32,8 @@
       "from": "classFeature:school-of-unified-magical-theory",
       "trait": "wizard",
       "maxLevel": 1,
-      "label": "Unified Magical Theory feat"
+      "label": "Unified Magical Theory feat",
+      "classOnly": "class:wizard"
     }
   ]
 }
