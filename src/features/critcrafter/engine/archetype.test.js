@@ -166,3 +166,28 @@ test('the dedication’s bloodline gives no focus spell of its own', async () =>
   imperial(s)
   assert.deepEqual(s.view.sheet.focus.spells, [])
 })
+
+// Player Core 2, Eldritch Archer: a spontaneous Charisma caster of a tradition chosen at the dedication (#765).
+const ARCHER = 'archetype:eldritch-archer'
+
+test('the Eldritch Archer picks its tradition, and casts from it once Basic is had', async () => {
+  const s = await fighter({ 'class-6': 'eldritch-archer-dedication' })
+  assert.equal(source(s, ARCHER).tradition, null)
+  const ask = s.view.plan.find((p) => p.id === 'class-6#tradition')
+  assert.equal(ask.status, 'todo')
+  assert.deepEqual(s.view.choice('class-6#tradition').options.map((o) => o.id), ['arcane', 'divine', 'occult', 'primal'])
+  assert.equal(at(s, 7, ARCHER), '')
+  s.apply({ type: 'choose', slot: 'class-6#tradition', value: 'occult' })
+  assert.equal(source(s, ARCHER).tradition, 'occult')
+  s.apply({ type: 'choose', slot: 'class-8', value: 'feat:basic-eldritch-archer-spellcasting' })
+  assert.equal(at(s, 8, ARCHER), '1:1 2:1 3:1')
+  assert.equal(source(s, ARCHER).cantripSlots, 1)
+  assert.equal(s.view.slot(`spells:${ARCHER}:8`).label, 'Eldritch Archer Dedication repertoire: new spells')
+})
+
+test('a spell off the chosen tradition is flagged on the Eldritch Archer’s source', async () => {
+  const s = await fighter({ 'class-6': 'eldritch-archer-dedication', 'class-8': 'basic-eldritch-archer-spellcasting' })
+  s.apply({ type: 'choose', slot: 'class-6#tradition', value: 'occult' })
+  s.apply({ type: 'choose', slot: spellsSlot(ARCHER, 8), value: ['spell:fireball'] })
+  assert.ok(source(s, ARCHER).issues.includes('Fireball is not on the occult list'), source(s, ARCHER).issues)
+})

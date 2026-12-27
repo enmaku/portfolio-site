@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-oracle",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Oracle multiclass archetype, Advanced Mysteries: \"You gain one oracle feat. For meeting its prerequisites, your oracle level is equal to half your level\"",
+  "name": "Feat slots: oracle",
+  "rows": [
+    {
+      "from": "feat:advanced-mysteries",
+      "trait": "oracle",
+      "label": "Advanced Mysteries feat",
+      "maxLevel": "half"
+    }
+  ]
+}

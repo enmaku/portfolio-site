@@ -1,0 +1,45 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The plan adds a multiclass feat slot capped at half the level (tables/feat-slots-<class>.json: Advanced Devotion, Advanced Dogma, Advanced Element Control, Advanced Field Training, Advanced Hunter's Trick, Advanced Mysteries, Advanced Trickery, Advanced Witchcraft, Animist's Power).",
+    "ids": [
+      "feat:advanced-devotion",
+      "feat:advanced-dogma",
+      "feat:advanced-element-control",
+      "feat:advanced-field-training",
+      "feat:advanced-hunters-trick",
+      "feat:advanced-mysteries",
+      "feat:advanced-trickery",
+      "feat:advanced-witchcraft",
+      "feat:animists-power"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The engine reads these from table:spellcasting-archetype: the breadth slot and the proficiency of the archetype's own source.",
+    "ids": [
+      "feat:divine-breadth",
+      "feat:expert-animist-spellcasting",
+      "feat:expert-witch-spellcasting",
+      "feat:master-animist-spellcasting",
+      "feat:master-witch-spellcasting",
+      "feat:mysterious-breadth",
+      "feat:occult-breadth",
+      "feat:patrons-breadth"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The archetype source gains Apparition Magic's apparition slots (the animist row's `apparitionSlots`, table:apparitions).",
+    "ids": [
+      "feat:apparition-magic"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Read by the engine: the feat slot Advanced Mysteries gives, capped at half the level (tables/feat-slots-oracle.json).",
+    "ids": [
+      "table:feat-slots-oracle"
+    ]
+  }
+]
