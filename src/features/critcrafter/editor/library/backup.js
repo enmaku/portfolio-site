@@ -40,8 +40,18 @@ const content = (d) => JSON.stringify(sorted([d.meta?.name, d.details ?? {}, d.c
 const isText = (v) => typeof v === 'string'
 const text = (v) => (isText(v) ? v.trim() : '')
 
-/** One character of the file against what is stored. */
-async function rowOf(item, key, stored, seen) {
+// #947: a list that couldn't be read names none of its characters (planRestore). Each is asked for by id instead, so that one it
+// holds is compared rather than called unreadable, and the row says which store it is in.
+async function foundById(id, among) {
+  for (const where of among) {
+    const found = await storedAt(where, id).catch((error) => { console.error(error); return null })
+    if (found) return { where, entry: found.entry }
+  }
+  return null
+}
+
+/** One character of the file against what is stored. `among`: the places to ask for one a list didn't name. */
+async function rowOf(item, key, stored, seen, among) {
   const document = item?.character
   const name = text(document?.meta?.name) || `Character ${key + 1}`
   const bad = (why) => ({ key, name, state: 'bad', why })
@@ -58,7 +68,7 @@ async function rowOf(item, key, stored, seen) {
   // Raw, so that a plan held in reactive state still hands out a document that can be cloned.
   const row = { key, name, summary, id, folder: text(item.folder), document: markRaw(document) }
   const theirs = Date.parse(document.meta.updatedAt)
-  const here = stored.get(id)
+  const here = stored.get(id) || await foundById(id, among)
   const kept = here ? null : lib.chars.find((c) => c.id === id && !c.preset)
   if (!here && !kept) return { ...row, state: 'new', on: true }
   let found = null
@@ -75,14 +85,15 @@ async function rowOf(item, key, stored, seen) {
  */
 export async function planRestore(json) {
   if (!Number.isInteger(json.schemaVersion) || json.schemaVersion < 1 || !Array.isArray(json.characters)) return { problem: DAMAGED }
-  const lists = await Promise.all(places().map(async (where) => {
-    // Without the cloud's list, its rows stand in (rowOf).
+  const among = places()
+  const lists = await Promise.all(among.map(async (where) => {
+    // Without the cloud's list, its characters are asked for by id (rowOf).
     try { return [where, await storedList(where)] } catch (error) { if (where === 'browser') throw error; console.error(error); return [where, []] }
   }))
   const stored = byId(lists)
   const seen = new Set()
   const rows = []
-  for (const [key, item] of json.characters.entries()) rows.push(await rowOf(item, key, stored, seen))
+  for (const [key, item] of json.characters.entries()) rows.push(await rowOf(item, key, stored, seen, among))
   return {
     made: Date.parse(json.made) || null,
     total: rows.length,

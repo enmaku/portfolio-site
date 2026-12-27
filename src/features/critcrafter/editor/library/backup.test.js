@@ -7,7 +7,7 @@ import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { characterStore, STORES, StorageError } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
 import { lib, useStore, useCloud } from './library.js'
-import { backupFile, planRestore, restore, newFolders, additionsText, fileText, backUpPrompt } from './backup.js'
+import { backupFile, planRestore, restore, restores, newFolders, additionsText, fileText, backUpPrompt } from './backup.js'
 
 const bundle = await loadBundleFromDisk()
 const NOW = '2026-10-01T10:00:00.000Z'
@@ -137,6 +137,37 @@ test('signed out, one that is in the cloud cannot be compared, so it is left alo
   assert.deepEqual(plan.rows.map((r) => [r.state, r.pick, r.unread]), [['clash', 'mine', true]])
   assert.equal((await restore(plan)).done, 0)
   assert.deepEqual(await browser.list(), [])
+})
+
+// #947: right after signing in, the cloud's list can fail while the rows it holds are already listed here. Its rows then looked
+// unreadable, so an unchanged cloud character showed as different from itself. The cloud is read again, character by character.
+test('a cloud whose list fails still compares its characters, one at a time', async () => {
+  const cloudy = character('Cloudy sharing')
+  await keep(cloud, cloudy)
+  await start()
+  lib.chars.push({ id: cloudy.id, name: 'Cloudy sharing', where: 'cloud', folder: '', edited: 0 })
+  const list = cloud.list
+  let asked = 0
+  cloud.list = async () => { asked++; throw new StorageError('cloud') }
+  const plan = await planRestore(fileOf(cloudy))
+  assert.deepEqual(states(plan), [['Cloudy sharing', 'same']])
+  assert.deepEqual(plan.rows.filter(restores), [])
+  cloud.list = list
+  assert.equal(asked, 1)
+})
+
+// #947: the same failure, with a cloud copy that has moved on: it is a real clash, not one that can't be compared.
+test('a cloud list that fails still finds a cloud character that differs, and says when yours was saved', async () => {
+  const early = character('Cloudy sharing')
+  const later = { ...early, choices: { ...early.choices, level: 4 }, meta: { ...early.meta, updatedAt: '2026-10-09T10:00:00.000Z' } }
+  await keep(cloud, later)
+  await start()
+  const list = cloud.list
+  cloud.list = async () => { throw new StorageError('cloud') }
+  const plan = await planRestore(fileOf(early))
+  assert.deepEqual(plan.rows.map((r) => [r.state, r.pick, !!r.unread, r.where]), [['clash', 'both', false, 'cloud']])
+  assert.equal(plan.rows[0].mine, Date.parse(later.meta.updatedAt))
+  cloud.list = list
 })
 
 // The dialog holds the plan in reactive state; neither IndexedDB nor the engine can clone a proxy.
