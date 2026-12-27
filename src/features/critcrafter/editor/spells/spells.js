@@ -176,6 +176,9 @@ export const slotCount = (c, r) => (c.slots[r] || 0) + (c.adj[r] || 0)
 export const usedAt = (c, r) => (c.engine ? c.used?.[r] : sp.used[`${c.key}:${r}`]) || 0
 export const casterRanks = (c) => [...new Set([...Object.keys(c.slots), ...Object.keys(c.adj)].map(Number))].filter((r) => r in c.slots || slotCount(c, r) > 0).sort((a, b) => a - b)
 export const topRank = (c) => Math.max(0, ...casterRanks(c))
+/** A source with no spell slots yet (a new custom caster, an archetype before its slot feats) explains itself in the spell picker. */
+export const NO_SLOTS_HINT = 'No spell slots yet. Use Spell slots to add them, then choose spells here.'
+export const noSlotsYet = (c, list, rank) => !!c && rank == null && (list === 'rep' || list === 'book') && !casterRanks(c).length
 export const missingRanks = (c) => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((r) => !casterRanks(c).includes(r))
 
 // Table-state actions. Cast marks never touch the build.
