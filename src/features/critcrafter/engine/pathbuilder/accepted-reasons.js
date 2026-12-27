@@ -39,9 +39,6 @@ export const REASONS = {
   'spell-already-known': {
     citation: 'Pathfinder Player Core, Spell Repertoire: a spell is learned once (signature spells are heightened automatically); Pathbuilder lists the same spell again at another rank.',
   },
-  'spell-rank': {
-    citation: 'Pathfinder Player Core, Casting Spells and Spell Ranks: a spell must be prepared in a slot of its rank or higher, and a cantrip in a cantrip slot; Pathbuilder\'s row breaks that, so it is left for Enter again.',
-  },
   'skill-ranks': {
     citation: 'Pathfinder Player Core, Skills (Trained Skills) and Skill Increases (one at 3rd level and every 2 levels, with rank caps): Pathbuilder stores final skill ranks the rules do not give (or gives fewer), so ranks differ.',
   },
@@ -155,9 +152,6 @@ export const REASONS = {
   },
   'eidolon-without-source': {
     citation: 'Pathfinder Impossible Magic, Summoner (Eidolon) and Summoner Dedication: an eidolon comes from the Summoner class or dedication; the export\'s dedication prerequisite is unmet, so the eidolon feature has no source.',
-  },
-  'spell-slot-left': {
-    citation: 'Pathfinder Player Core, Spells: the export\'s spell slot row breaks the casting rules; left for Enter again.',
   },
 }
 

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { loadBundleFromDisk } from '../../editor/rules/bundleFromDisk.js'
-import { rulebookOf } from '../../rulebook.js'
+import { rulebookOf } from '../rulebook.js'
 import { exportFiles, readExport, differencesOf } from './all-exports.js'
 import { REASONS, contextOf, reasonFor } from './accepted-reasons.js'
 
