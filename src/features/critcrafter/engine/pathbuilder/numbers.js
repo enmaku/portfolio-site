@@ -1,6 +1,7 @@
 // What Pathbuilder's own sheet says, by stat key, worked from the export as Pathbuilder does (rules it applies, plus what was
 // typed in), and why the editor's number may differ from it. The export isn't kept: only these go into the import report.
 import { loreId, SKILLS, skillName } from '../text/labels.js'
+import { hasAbp } from './variants.js'
 
 const ATTRIBUTE = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' }
 const RANKS = ['Untrained', 'Trained', 'Expert', 'Master', 'Legendary']
@@ -21,7 +22,9 @@ export function pathbuilderNumbers(build, { pwl = false } = {}) {
   // The bonuses typed into Pathbuilder, or worked out by it: { "Fortitude": { "Item Bonus": 1 } }.
   const typed = (label) => Object.entries(build.mods?.[label] || {}).filter(([, v]) => Number.isInteger(v) && v).map(([type, v]) => ({ type, value: v, text: `Pathbuilder adds a ${signed(v)} ${type.toLowerCase()}` }))
   const worn = (build.armor || []).find((a) => a.worn && a.prof !== 'shield')
-  const resilient = /major/i.test(worn?.res) ? 3 : /greater/i.test(worn?.res) ? 2 : /resilient/i.test(worn?.res) ? 1 : 0
+  // Under automatic bonus progression the save's bonus is the rule's own, not a resilient rune (#991): the export still
+  // lists the worn armor's rune, and it counts for nothing there.
+  const resilient = hasAbp(build) ? 0 : /major/i.test(worn?.res) ? 3 : /greater/i.test(worn?.res) ? 2 : /resilient/i.test(worn?.res) ? 1 : 0
 
   // A save's item bonus (the resilient rune, listed in `mods` too or not) and its automatic potency bonus don't stack
   // (GM Core p. 83): only the highest counts, and of equals the one listed in `mods`.
