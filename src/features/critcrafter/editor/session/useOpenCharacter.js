@@ -122,7 +122,7 @@ export function useOpenCharacter() {
         if (lock === 'reload') { lib.dirty = false; return }
         // `file`: an opened CritCrafter file not yet saved, a new character or one replacing this one, whose table state stays.
         let upgraded = false
-        quietly(() => { upgraded = openSaved(e.file ? { document: e.file, table: found?.table } : found); loaded.value = true })
+        quietly(() => { upgraded = openSaved(e.file ? { document: e.file, table: found?.table, variantsFromImport: e.variantsFromImport } : found); loaded.value = true })
         hold(id)
         if (e.rep) openReport()
         if (e.file && !lock) { lib.dirty = true; if (!e.rep && !(e.unprompted && isDraft(id)) && lib.openId === id) finishSave() }

@@ -3,12 +3,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, give, stat, status } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 import { prerequisiteOf } from '../prerequisites/parse.js'
 
 const FIELD = 'granted:class:research-field'
 const alchemist = async (field = 'Bomber', level = 1, choices = {}) => {
-  const s = await hero({ class: 'Alchemist', key: 'int', choices: { [FIELD]: field } })
+  const s = await character({ class: 'Alchemist', key: 'int', choices: { [FIELD]: field } })
   s.apply({ type: 'setLevel', level })
   return choose(s, choices)
 }

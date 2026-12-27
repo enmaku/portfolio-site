@@ -3,12 +3,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, give, value, stat, status } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 import { prerequisiteOf } from '../prerequisites/parse.js'
 
 const INSTINCT = 'granted:class:instinct'
 const barbarian = async (instinct, level, choices = {}) => {
-  const s = await hero({ class: 'Barbarian', key: 'str', choices: { [INSTINCT]: `${instinct} Instinct` } })
+  const s = await character({ class: 'Barbarian', key: 'str', choices: { [INSTINCT]: `${instinct} Instinct` } })
   s.apply({ type: 'setLevel', level })
   choose(s, choices)
   return give(s, { sword: 'equipment:greatsword' })
@@ -151,7 +151,7 @@ test("the archetype's Resiliency and Juggernaut's Fortitude, and feats that name
   assert.equal(option(s, 'granted:class-8:feat', "Giant's Stature").status, 'high')
   assert.notEqual(option(s, 'granted:class-8:feat', 'Raging Thrower').status, 'unmet')
 
-  const f = await hero({ class: 'Ranger', key: 'str' })
+  const f = await character({ class: 'Ranger', key: 'str' })
   f.apply({ type: 'setLevel', level: 12 })
   choose(f, { 'class-2': 'Barbarian Dedication' })
   choose(f, { 'class-12': "Juggernaut's Fortitude" })

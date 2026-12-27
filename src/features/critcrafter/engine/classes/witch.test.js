@@ -3,13 +3,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, stat } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 
 const KEY = 'class:witch'
 const PATRON = 'granted:class:patron'
 const HEX = 'class:hex-spells#hexSpell'
 const witch = async (patron = 'the-resentment', level = 1, choices = {}) => {
-  const s = await hero({ class: 'Witch', key: 'int', choices: { [PATRON]: `classFeature:${patron}`, [HEX]: 'spell:phase-familiar' } })
+  const s = await character({ class: 'Witch', key: 'int', choices: { [PATRON]: `classFeature:${patron}`, [HEX]: 'spell:phase-familiar' } })
   s.apply({ type: 'setLevel', level })
   return choose(s, choices)
 }

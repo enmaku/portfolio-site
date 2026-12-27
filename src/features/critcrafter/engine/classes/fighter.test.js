@@ -3,12 +3,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, give, value, stat, status } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 import { prerequisiteOf } from '../prerequisites/parse.js'
 
 const MASTERY = { 'class:fighter-weapon-mastery#fighterWeaponMastery': 'Sword', 'class:weapon-legend#weaponLegend': 'Sword' }
 const fighter = async (level) => {
-  const s = await hero({ class: 'Fighter', key: 'str', choices: MASTERY })
+  const s = await character({ class: 'Fighter', key: 'str', choices: MASTERY })
   s.apply({ type: 'setLevel', level })
   return give(s, { sword: 'equipment:longsword', bow: 'equipment:longbow' })
 }
@@ -85,7 +85,7 @@ const multiclass = async (level) => {
 }
 
 test('Fighter Dedication trains martial weapons, a skill and the fighter class DC', async () => {
-  const s = await hero({ class: 'Wizard', key: 'int' })
+  const s = await character({ class: 'Wizard', key: 'int' })
   s.apply({ type: 'setLevel', level: 2 })
   assert.equal(option(s, 'class-2', 'Fighter Dedication').status, 'unmet') // Str +1 and Dex +2 at best
 

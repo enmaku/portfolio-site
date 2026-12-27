@@ -86,6 +86,7 @@ export function finish(src, { replace = null, pets = false } = {}) {
   const from = toRaw(copied?.document || src.document)
   const holds = (id, name) => ({
     preset: null, rep: src.report ? { ...structuredClone(toRaw(src.report)), ...(copied && { pets: [...copied.pets] }), ok: {}, before: {}, finished: false } : null, unprompted: src.from === 'pathbuilder', ...(src.pathbuilderId && { pathbuilderId: src.pathbuilderId }),
+    variantsFromImport: src.from === 'pathbuilder' ? ['freeArchetype', 'ancestryParagon'].filter((k) => from.choices?.variants?.[k]) : [],
     file: markRaw({ ...from, id: id || from.id, meta: { ...from.meta, name: name || from.meta.name } }),
   })
   if (!replace) {

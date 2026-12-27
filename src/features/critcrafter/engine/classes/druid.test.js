@@ -4,13 +4,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, stat, value } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 
 const KEY = 'class:druid'
 const ORDER = 'granted:class:druidic-order'
 const VOICE = 'granted:class:voice-of-nature'
 const druid = async (order = 'Leaf Order', level = 1, choices = {}) => {
-  const s = await hero({ class: 'Druid', key: 'wis', choices: { [ORDER]: order, [VOICE]: 'Animal Empathy' } })
+  const s = await character({ class: 'Druid', key: 'wis', choices: { [ORDER]: order, [VOICE]: 'Animal Empathy' } })
   if (level > 1) s.apply({ type: 'setLevel', level })
   return choose(s, choices)
 }

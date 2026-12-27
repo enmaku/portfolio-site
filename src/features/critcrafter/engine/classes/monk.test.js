@@ -3,11 +3,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, give, value, stat, status } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 import { prerequisiteOf } from '../prerequisites/parse.js'
 
 const monk = async (level = 1, choices = {}) => {
-  const s = await hero({ class: 'Monk', key: 'dex' })
+  const s = await character({ class: 'Monk', key: 'dex' })
   s.apply({ type: 'setLevel', level })
   return choose(s, choices)
 }

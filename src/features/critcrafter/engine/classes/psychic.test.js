@@ -3,14 +3,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, stat, value, status, HUMAN_FIGHTER } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 
 const KEY = 'class:psychic'
 const MIND = 'granted:class:conscious-mind'
 const SUB = 'granted:class:subconscious-mind'
 const INT_MINDS = ['gathered-lore', 'precise-discipline']
 const psychic = async (mind = 'the-distant-grasp', sub = 'gathered-lore', level = 1, choices = {}) => {
-  const s = await hero({ class: 'Psychic', key: INT_MINDS.includes(sub) ? 'int' : 'cha', choices: { [MIND]: `classFeature:${mind}`, [SUB]: `classFeature:${sub}` } })
+  const s = await character({ class: 'Psychic', key: INT_MINDS.includes(sub) ? 'int' : 'cha', choices: { [MIND]: `classFeature:${mind}`, [SUB]: `classFeature:${sub}` } })
   s.apply({ type: 'setLevel', level })
   return choose(s, choices)
 }

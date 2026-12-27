@@ -3,12 +3,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { choose, give, value, stat, status } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 
 const ikon = (which) => `granted:class:divine-spark-and-ikons:${which}Ikon`
 const GEAR = { sword: 'equipment:longsword', axe: 'equipment:battle-axe', knife: 'equipment:dagger', bow: 'equipment:shortbow', shield: 'equipment:steel-shield', spear: 'equipment:spear' }
 const exemplar = async (level = 1, ikons = [], choices = {}) => {
-  const s = await hero({ class: 'Exemplar', key: 'str' })
+  const s = await character({ class: 'Exemplar', key: 'str' })
   s.apply({ type: 'setLevel', level })
   give(s, GEAR)
   choose(s, Object.fromEntries(ikons.map((name, i) => [ikon(['first', 'second', 'third'][i]), name])))
@@ -124,7 +124,7 @@ test('Cutting Without Blade: a daily ikon feat of 16th level or lower', async ()
 })
 
 const fighter = async (level, choices = {}) => {
-  const s = await hero({ class: 'Fighter', key: 'str' })
+  const s = await character({ class: 'Fighter', key: 'str' })
   s.apply({ type: 'setLevel', level })
   give(s, GEAR)
   return choose(s, choices)

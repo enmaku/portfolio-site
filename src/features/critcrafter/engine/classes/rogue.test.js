@@ -3,13 +3,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, give, value, stat, status } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 import { prerequisiteOf } from '../prerequisites/parse.js'
 
 const RACKET = 'granted:class:rogues-racket'
 const WEAPONS = { dagger: 'equipment:dagger', rapier: 'equipment:rapier', sword: 'equipment:longsword', club: 'equipment:club', maul: 'equipment:maul', bow: 'equipment:shortbow' }
 const rogue = async (racket, level = 1, key = 'dex') => {
-  const s = await hero({ class: 'Rogue', key, choices: { [RACKET]: racket } })
+  const s = await character({ class: 'Rogue', key, choices: { [RACKET]: racket } })
   s.apply({ type: 'setLevel', level })
   return give(s, WEAPONS)
 }
@@ -94,7 +94,7 @@ test('rogue feats of a racket ask for that racket', async () => {
 })
 
 const fighter = async (level, choices = {}) => {
-  const s = await hero({ class: 'Fighter', key: 'dex' })
+  const s = await character({ class: 'Fighter', key: 'dex' })
   s.apply({ type: 'setLevel', level })
   return choose(give(s, WEAPONS), { 'class-2': 'Rogue Dedication', ...choices })
 }
@@ -111,7 +111,7 @@ test('Rogue Dedication: light armor, two skills, a skill feat, surprise attack a
 })
 
 test('trained in Stealth and Thievery already, Rogue Dedication trains one other skill', async () => {
-  const s = await hero({ class: 'Fighter', key: 'dex' })
+  const s = await character({ class: 'Fighter', key: 'dex' })
   choose(s, { 'skills:class': ['stealth', 'thievery'] })
   s.apply({ type: 'setLevel', level: 2 })
   choose(s, { 'class-2': 'Rogue Dedication' })

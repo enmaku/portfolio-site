@@ -3,12 +3,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, give, value, stat, status } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 import { prerequisiteOf } from '../prerequisites/parse.js'
 
 const STYLE = 'granted:class:swashbucklers-style'
 const swashbuckler = async (style = 'Braggart', level = 1, choices = {}) => {
-  const s = await hero({ class: 'Swashbuckler', key: 'dex', choices: { [STYLE]: style } })
+  const s = await character({ class: 'Swashbuckler', key: 'dex', choices: { [STYLE]: style } })
   s.apply({ type: 'setLevel', level })
   choose(s, choices)
   return give(s, { rapier: 'equipment:rapier', dagger: 'equipment:dagger', sword: 'equipment:longsword' })

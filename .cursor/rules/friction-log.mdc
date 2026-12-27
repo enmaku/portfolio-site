@@ -17,6 +17,11 @@ Agents keep repeating the same mistakes in this repo. The full, dated record wit
   `node_modules/@quasar/extras/material-icons/icons.json` (`"mat<PascalCaseName>"`): the site loads
   Material **Icons**, not the Material **Symbols** shown on fonts.google.com. A screenshot must show
   glyphs, not words, before the owner sees it. (Entry 1.)
+- **Quasar keyboard:** `q-item` acts on Enter/Space keyup, and `q-menu` inside a native
+  `<button>` opens on Enter's keyup too; a focus move on keydown lands before keyup. Stop
+  the keyup on inner buttons and wait for key release (`a11y/focusReturn.js`). `q-btn`
+  has `.no-outline`, so a focus ring needs `!important`; `q-item tag="label"` needs
+  `tabindex="-1"`. (Entry 4.)
 
 ## Maintaining the log
 

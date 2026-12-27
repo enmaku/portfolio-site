@@ -1,5 +1,6 @@
 /** The licence notices the rules ingest publishes beside the rules files (scripts/critcrafter-notices-lib.mjs). */
 export const LICENCES_PATH = '/projects/critcrafter/licences'
+export const TABLES_LICENCE = 'https://github.com/enmaku/portfolio-site/blob/main/scripts/critcrafter-hand-authored/LICENSE.md'
 
 export const NOTICES = [
   { license: 'ORC', title: 'ORC License', path: 'critcrafter/rules/orc/NOTICE.txt' },

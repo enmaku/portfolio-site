@@ -3,7 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, give, stat, status } from '../testing.js'
-import { hero } from '../ladders/ladder.js'
+import { character } from '../ladders/ladder.js'
 import { prerequisiteOf } from '../prerequisites/parse.js'
 
 const FIRST = 'granted:class:first-implement-and-esoterica'
@@ -14,12 +14,12 @@ const ADEPT2 = 'granted:class:second-adept'
 const PARAGON = 'granted:class:implement-paragon'
 
 async function thaumaturge(implement = 'Amulet', level = 1, choices = {}) {
-  const s = await hero({ class: 'Thaumaturge', key: 'cha', choices: { [FIRST]: implement } })
+  const s = await character({ class: 'Thaumaturge', key: 'cha', choices: { [FIRST]: implement } })
   s.apply({ type: 'setLevel', level })
   return choose(s, choices)
 }
 async function fighter(level, choices = {}) {
-  const s = await hero({ class: 'Fighter', key: 'str', choices: { 'class#fighterSkill': 'Acrobatics' } })
+  const s = await character({ class: 'Fighter', key: 'str', choices: { 'class#fighterSkill': 'Acrobatics' } })
   s.apply({ type: 'setLevel', level })
   return choose(s, choices)
 }

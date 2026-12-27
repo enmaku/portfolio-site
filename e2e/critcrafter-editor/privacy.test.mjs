@@ -3,18 +3,15 @@
  */
 import test, { after, before, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { launchBrowser, PROJECT, servers } from './harness.mjs'
+import { launchBrowser, servers, wipeAccounts, createAccount } from './harness.mjs'
 
 const PW = 'correct horse battery'
 let APP, AUTH, browser, context, page
 
-const admin = (path, init = {}) =>
-  fetch(`${AUTH}${path}`, { ...init, headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' } })
-
 before(async () => { ({ APP, AUTH } = await servers()); browser = await launchBrowser() })
 after(() => browser?.close())
 beforeEach(async () => {
-  await admin(`/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' })
+  await wipeAccounts(AUTH)
   context = await browser.newContext()
   page = await context.newPage()
   page.setDefaultTimeout(15000)
@@ -37,7 +34,7 @@ test('the page says who can read a shared character and how to delete things', a
 })
 
 test('it is linked from the editor\'s sign-in, account menu and account dialog', async () => {
-  await admin(`/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts`, { method: 'POST', body: JSON.stringify({ email: 'robin@example.com', password: PW, emailVerified: true }) })
+  await createAccount(AUTH, 'robin@example.com', PW)
   await page.goto(`${APP}/projects/critcrafter/edit`)
   await page.getByRole('button', { name: 'Sign in', exact: true }).first().click()
   await follow(dialog().getByRole('link', { name: 'Privacy' }))

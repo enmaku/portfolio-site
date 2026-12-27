@@ -32,7 +32,7 @@ beforeEach(() => {
 function imported(json) {
   const read = readExport(json, bundle)
   finish({ from: 'pathbuilder', ...read })
-  openSaved({ document: current.value.file })
+  openSaved({ document: current.value.file, variantsFromImport: current.value.variantsFromImport })
   hold(lib.openId)
   openReport()
 }
@@ -281,4 +281,17 @@ test('a character under Proficiency without Level is guessed, and the row opens 
   assert.equal(row.done, false)
   goTo(row)
   assert.equal(state.settingsOpen, true)
+})
+
+test('a Pathbuilder export with Free Archetype and Ancestry Paragon slots turns them on and says the import did', () => {
+  imported(fixture('taraan-skyseeker'))
+  assert.equal(state.variants.freeArchetype, true)
+  assert.equal(state.variants.ancestryParagon, true)
+  assert.deepEqual(state.variantsFromImport, ['freeArchetype', 'ancestryParagon'])
+  assert.ok(state.slots.some((s) => s.variant === 'freeArchetype'))
+})
+
+test('a Pathbuilder export without those slots does not say the import turned them on', () => {
+  imported(fixture('anya'))
+  assert.deepEqual(state.variantsFromImport, [])
 })

@@ -6,7 +6,7 @@ import test, { after, before, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { audit } from './axe.mjs'
-import { launchBrowser, PROJECT, servers } from './harness.mjs'
+import { launchBrowser, PROJECT, servers, createAccount, queryAccounts, wipeEmulators, wipeFirestore } from './harness.mjs'
 
 const EDIT = '/projects/critcrafter/edit'
 const ONE = /\/edit\/[0-9a-f-]{36}$/
@@ -17,11 +17,8 @@ let APP, AUTH, FIRESTORE, browser, contexts, errors
 before(async () => { ({ APP, AUTH, FIRESTORE } = await servers()); browser = await launchBrowser() })
 after(() => browser?.close())
 beforeEach(async () => {
-  await fetch(`${AUTH}/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' })
-  await fetch(`${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })
-  await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts`, {
-    method: 'POST', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: JSON.stringify({ email: EMAIL, password: PW, emailVerified: true }),
-  })
+  await wipeEmulators(AUTH, FIRESTORE)
+  await createAccount(AUTH, EMAIL, PW)
   contexts = []
   errors = []
 })
@@ -67,7 +64,7 @@ async function pickClass(p, name) {
 }
 /** What the emulator holds under the account, read past the rules. */
 async function documents(path) {
-  const [user] = (await (await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:query`, { method: 'POST', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: '{}' })).json()).userInfo
+  const [user] = await queryAccounts(AUTH)
   const res = await fetch(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/critcrafterOwners/${user.localId}/${path}`, { headers: { Authorization: 'Bearer owner' } })
   return (await res.json()).documents ?? []
 }
@@ -126,7 +123,7 @@ test('a character saved to the cloud autosaves, and opens on another computer wi
 test('a full account says so, and the character is still there to save', async () => {
   const page = await computer()
   await signIn(page)
-  const [user] = (await (await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:query`, { method: 'POST', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: '{}' })).json()).userInfo
+  const [user] = await queryAccounts(AUTH)
   await fetch(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/critcrafterOwners/${user.localId}`, {
     method: 'PATCH', headers: { Authorization: 'Bearer owner' }, body: JSON.stringify({ fields: { count: { integerValue: '100' }, last: { stringValue: 'seed' } } }),
   })
@@ -451,9 +448,7 @@ test('a visitor plays with a shared character, changes nothing of the original, 
 test('another account saves a copy to its own cloud, signing in on the way', async () => {
   const { address } = await sharedWizard()
   const was = await everything()
-  await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts`, {
-    method: 'POST', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'sam@example.com', password: PW, emailVerified: true }),
-  })
+  await createAccount(AUTH, 'sam@example.com', PW)
   const visitor = await computer()
   await visitor.goto(address)
   await sheet(visitor)
@@ -534,7 +529,7 @@ test('the whole library is backed up, and restored on another computer without r
   const whole = await backUp(() => fillSignIn(first))
   assert.deepEqual(whole.names, ['Brakka', 'Pip'])
 
-  await fetch(`${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })
+  await wipeFirestore(FIRESTORE)
   const second = await computer()
   await second.getByText('No characters yet').waitFor()
   await signIn(second)

@@ -15,6 +15,7 @@ import { sourceOf, spellbookOf, repertoireOf, stepsOf, knownRank, wantedAt, cast
 import { spellRef, spellRank } from '../casting/spells.js'
 import { MAX_LEVEL } from '../build/levels.js'
 import { withSlot } from '../character.js'
+import { within, changeCasting } from './casting.js'
 
 function caster(view, key) {
   const found = view.casting.find((c) => c.key === key)
@@ -194,12 +195,13 @@ export function forgetSpell(character, { source, spell: id, rank }, view) {
 
 export function useSlots(character, { source, rank, used }, view) {
   const from = caster(view, source)
-  const n = Math.max(0, Math.min(Math.trunc(used) || 0, from.slots[rank] || 0))
-  const had = character.table.casting?.[source]
-  const slots = { ...had?.slots, [rank]: n }
-  if (!n) delete slots[rank]
+  const n = within(used, from.slots[rank] || 0)
   return {
-    character: { ...character, table: { ...character.table, casting: { ...character.table.casting, [source]: { ...had, slots } } } },
+    character: changeCasting(character, source, (had) => {
+      const slots = { ...had?.slots, [rank]: n }
+      if (!n) delete slots[rank]
+      return { ...had, slots }
+    }),
     label: `${from.name} rank ${rank} slots: ${n} used`,
   }
 }
@@ -220,16 +222,17 @@ export function setCrossblooded(character, { source, spell: id, on }, view) {
 
 /** The character with one field of a source's table state changed; an empty one goes. */
 function withPlay(character, source, field, key, value) {
-  const had = character.table.casting?.[source]
-  const next = { ...had?.[field], [key]: value }
-  if (!value) delete next[key]
-  return { ...character, table: { ...character.table, casting: { ...character.table.casting, [source]: { ...had, [field]: next } } } }
+  return changeCasting(character, source, (had) => {
+    const next = { ...had?.[field], [key]: value }
+    if (!value) delete next[key]
+    return { ...had, [field]: next }
+  })
 }
 
 export function useExtra(character, { source, key, used }, view) {
   const row = caster(view, source).uses?.find((u) => u.key === key)
   if (!row) throw new Error(`No "${key}" on ${source}`)
-  const n = Math.max(0, Math.min(Math.trunc(used) || 0, row.max))
+  const n = within(used, row.max)
   return { character: withPlay(character, source, 'extra', key, n), label: `${row.name}: ${n} used` }
 }
 
