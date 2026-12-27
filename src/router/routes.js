@@ -62,7 +62,8 @@ const routes = [
     ],
   },
   // The CritCrafter editor fills the window, so it has no project shell. One component serves both addresses, which keeps
-  // open tabs and undo when moving between them. Not in the navigation, and no share card: a link says nothing about a character.
+  // open tabs and undo when moving between them. Linked from Projects -> Desktop in MainLayout.vue, and no share card:
+  // a link says nothing about a character.
   {
     path: '/projects/critcrafter/edit/:id?',
     component: () => import('pages/projects/CritcrafterEditorPage.vue'),

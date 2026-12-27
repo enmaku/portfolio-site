@@ -45,12 +45,12 @@ test('an editor or viewer link has no share card, title or app of its own', () =
   }
 })
 
-test('the site navigation does not mention the editor', () => {
+test('the site navigation links to the editor under Projects -> Desktop', () => {
   const src = readFileSync(
     fileURLToPath(new URL('../../../layouts/MainLayout.vue', import.meta.url)),
     'utf8',
   )
-  assert.doesNotMatch(src, /critcrafter\/edit/)
+  assert.match(src, /to: '\/projects\/critcrafter\/edit',\s*\n\s*label: 'CritCrafter',/)
 })
 
 test('the privacy page has its own address', () => {
