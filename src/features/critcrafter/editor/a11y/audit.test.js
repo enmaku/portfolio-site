@@ -69,3 +69,17 @@ for (const file of files) {
     assert.deepEqual(found, [], `\n${found.map((x) => `${file}:${x}`).join('\n')}\n`)
   })
 }
+
+// #1018: a q-select names Quasar's q-menu the listbox and puts a focusable virtual-scroll wrapper before its options, which axe
+// fails on aria-required-children. The Library's Sort hands the listbox to the element holding the options when the menu opens
+// (selectListbox.js); the editor's other selects are their own findings, so only this one is checked here.
+test('library/LibraryPage.vue: the Sort select hands its listbox to the options', () => {
+  const file = 'library/LibraryPage.vue'
+  const src = readFileSync(ROOT + file, 'utf8')
+  const body = src.replace(/<(script|style)[\s\S]*?<\/\1>/g, (x) => x.replace(/[^\n]/g, ' '))
+  const all = parse(body).children.filter((c) => c.type === ELEMENT).flatMap((c) => [c, ...inside(c)])
+  const sort = all.find((n) => n.tag === 'q-select' && value(n, 'label') === 'Sort')
+  assert.ok(sort, `${file}: no q-select labelled Sort`)
+  assert.ok(sort.props.some((p) => p.type === 7 && p.name === 'on' && p.arg?.content === 'popup-show'), `${file}:${sort.loc.start.line}: <q-select> Sort does not tidy its listbox on popup-show`)
+  assert.match(src, /from '\.\.\/a11y\/selectListbox\.js'/, `${file}: selectListbox.js is not imported`)
+})
