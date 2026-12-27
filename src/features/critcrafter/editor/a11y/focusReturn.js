@@ -6,6 +6,23 @@ import { focusNear, rowIndex } from './roving.js'
 const KEEP = 30
 const usable = (el) => el.isConnected && !el.disabled && el.getClientRects().length > 0
 const lostIn = (doc) => !doc.activeElement || doc.activeElement === doc.body
+const topModal = (doc) => [...doc.querySelectorAll('.q-dialog--modal')].filter((d) => ![...d.classList].some((c) => c.includes('leave'))).pop()
+const TABBABLE = 'a[href], button, input, select, textarea, [tabindex]'
+
+// #989: Tab stays in the open dialog. Quasar lets it step off either end, and its way of bringing it back waits while anything
+// (a tooltip, say) is in transition, so Tab and Enter would then work the page behind.
+function keepTab(doc, e) {
+  const dialog = topModal(doc)
+  const at = doc.activeElement
+  // A menu opened from the dialog is drawn outside it and handles its own keys.
+  if (!dialog || at?.closest?.('.q-menu')) return
+  const inner = dialog.querySelector('.q-dialog__inner') || dialog
+  const stops = [...inner.querySelectorAll(TABBABLE)].filter((el) => el.tabIndex >= 0 && !el.disabled && el.getClientRects().length)
+  const [from, to] = e.shiftKey ? [stops[0], stops.at(-1)] : [stops.at(-1), stops[0]]
+  if (dialog.contains(at) && at !== from && !(e.shiftKey && at === inner)) return
+  e.preventDefault()
+  ;(to || inner).focus()
+}
 
 /** Started by the editor root. Returns the function that stops it. */
 export function startFocusReturn(doc = document) {
@@ -18,7 +35,7 @@ export function startFocusReturn(doc = document) {
     trail = [...trail.filter((x) => x.el !== e.target), { el: e.target, lists }].slice(-KEEP)
   }
   // Wait for the key that closed the dialog to come up: on a q-item, that keyup would open it again.
-  const press = (e) => down.add(e.code)
+  const press = (e) => { down.add(e.code); if (e.key === 'Tab') keepTab(doc, e) }
   const release = (e) => down.delete(e.code)
   const forget = () => down.clear()
   const later = (ms) => { timer = setTimeout(giveBack, ms) }
