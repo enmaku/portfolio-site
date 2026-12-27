@@ -599,12 +599,15 @@ export async function move(id, where, o = {}) {
 
 /** `id`: one tab or row id, or several. */
 export function setFolder(id, folder) {
-  const name = (folder || '').trim()
+  let name = (folder || '').trim()
   if (folder && !name) return // spaces alone make no folder: the dialogs keep Create disabled
   const found = [id].flat().map(entryOf).filter(Boolean)
   if (!found.length) return
+  // A name that differs only in case joins the folder already there, under its spelling: one folder, one spelling (#843).
+  const there = name && folders.value.find((f) => sameFolder(f, name))
+  if (there) name = there
   // Read before the characters move: once they are in it, they are what lists it, and it goes when they leave (#841).
-  const fresh = !!name && !folders.value.some((f) => sameFolder(f, name))
+  const fresh = !!name && !there
   for (const c of found) setMeta(c, { folder: name })
   if (fresh) keepFolders([...lib.extraFolders, name])
   lib.dlg = null

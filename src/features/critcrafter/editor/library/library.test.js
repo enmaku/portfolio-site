@@ -619,6 +619,19 @@ test('a folder name typed while moving a character is trimmed, and spaces alone 
   assert.deepEqual([lib.chars[0].folder, folders.value], ['Vaults', ['Vaults']])
 })
 
+test('a name that differs only in case joins the folder that is already there, under its spelling (#843)', async () => {
+  const a = addEntry({ name: 'Here', folder: 'Arena' })
+  const id = await fighter()
+  // "Move to folder…", "ARENA" under New folder, Create.
+  setFolder(id, 'ARENA')
+  assert.equal(lib.chars.find((c) => c.id === id).folder, 'Arena', 'the spelling the folder already has')
+  assert.deepEqual([a.folder, folders.value], ['Arena', ['Arena']], 'one folder, one spelling')
+  // A name that is not there yet is kept as typed.
+  setFolder(id, 'Pit')
+  assert.equal(lib.chars.find((c) => c.id === id).folder, 'Pit')
+  assert.deepEqual(folders.value, ['Arena', 'Pit'])
+})
+
 /* ---------- #759: rules updates ---------- */
 /** Put a stored character under another bundle stamp, as an older or newer editor would have left it. */
 async function stamp(id, bundle, change = (d) => d) {
