@@ -8,7 +8,7 @@ import BulkVal from './BulkVal.vue'
 import RowMenu from './RowMenu.vue'
 import GearMarks from './GearMarks.vue'
 import HitButton from '../a11y/HitButton.vue'
-import { gs, cat, fullName, contents, bulkOf, containerLoad, containerIgnores, goTo, dropInto } from './gear.js'
+import { gs, cat, fullName, contents, bulkOf, containerLoad, containerIgnores, goTo, dropInto, apexNote } from './gear.js'
 import { state } from '../store/index.js'
 defineProps({ it: { type: Object, required: true } })
 const dragStart = (g, ev) => { ev.stopPropagation(); gs.drag = g.uid }
@@ -43,6 +43,7 @@ import { ro } from '../viewerLink/view.js' // #709
       <q-item-label :class="it.unsupported ? 'text-info' : ''"><q-icon v-if="it.unsupported" name="extension" class="q-mr-xs"><q-tooltip>Unsupported entry, kept as imported</q-tooltip></q-icon><q-icon v-else-if="it.unresolved" name="warning" color="warning" class="q-mr-xs"><q-tooltip>Not in the rules data any more</q-tooltip></q-icon><HitButton>{{ fullName(it) }}<span v-if="it.qty > 1" class="text-grey-5"> × {{ it.qty }}</span></HitButton><GearMarks :it="it" /></q-item-label>
       <q-item-label v-if="it.unresolved" caption class="text-warning">Not in the rules data any more</q-item-label>
       <q-item-label v-else-if="!state.variants.noBulk" caption class="text-grey-5"><BulkVal :v="bulkOf(it)" /></q-item-label>
+      <q-item-label v-if="apexNote(it)" caption class="text-grey-5">{{ apexNote(it) }}</q-item-label>
     </q-item-section>
         <q-item-section side class="q-pl-none"><RowMenu :it="it" /></q-item-section>
   </q-item>

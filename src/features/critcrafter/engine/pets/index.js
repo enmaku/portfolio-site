@@ -49,7 +49,7 @@ function matched(kind, build, level) {
 }
 
 /** "2d8+3 piercing + 6 fire plus 1d4 poison" */
-const attackText = ({ rider, ...damage }, bonus) => `${damageText({ ...damage, bonus })}${rider ? ` plus ${rider}` : ''}`
+export const attackText = ({ rider, ...damage }, bonus) => `${damageText({ ...damage, bonus })}${rider ? ` plus ${rider}` : ''}`
 
 const statusOf = (c, level) => {
   if (c.level > level) return 'planned'

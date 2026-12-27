@@ -3,6 +3,7 @@
 
 export const ATTRIBUTES = ['str', 'dex', 'con', 'int', 'wis', 'cha']
 export const ATTRIBUTE_LABEL = { str: 'Str', dex: 'Dex', con: 'Con', int: 'Int', wis: 'Wis', cha: 'Cha' }
+export const ATTRIBUTE_NAME = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' }
 export const RANKS = ['Untrained', 'Trained', 'Expert', 'Master', 'Legendary']
 
 /** The sixteen skills and their attributes (Player Core, Skills). */

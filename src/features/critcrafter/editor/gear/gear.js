@@ -96,6 +96,12 @@ export const containerIgnores = (c) => bulk.value.containers[c.uid]?.ignored ?? 
 
 export const investment = computed(() => view.value?.investment ?? { count: 0, max: 10 })
 export const investable = (it) => it.investable
+/** With two apex items invested, what one of them is doing (the engine picks by inventory order); '' when there is nothing to say. */
+export function apexNote(it) {
+  const a = view.value?.apexOf(it.uid)
+  if (!a) return ''
+  return a.applying ? `Apex: raising ${a.attribute}` : `Apex: not raising ${a.attribute}. Only one apex item works: ${a.applier}`
+}
 
 /* ---------- runes ---------- */
 // #673: the name carries the fundamental runes (not under ABP) and the property runes that are etched and active.

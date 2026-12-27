@@ -25,7 +25,9 @@ function save() {
     <q-card v-if="row" class="tt-dialog-card" style="width:340px">
       <q-card-section><div class="cc-label">Edit modifier</div><div class="text-h6">{{ row.label }}</div></q-card-section>
       <q-card-section class="q-pt-none">
-        <div class="text-grey-5 q-mb-sm">Calculated {{ fmt(base) }} + modifier = <b class="text-white">{{ base + draft.amount }}</b></div>
+        <!-- #1041: a damage modifier is only the flat part of the damage, so the whole damage is what's shown. -->
+        <div v-if="row.damageWith" class="text-grey-5 q-mb-sm">Damage <b class="text-white">{{ row.damageWith(base + draft.amount) }}</b><div class="text-caption">The modifier changes the flat part (calculated {{ fmt(base) }}).</div></div>
+        <div v-else class="text-grey-5 q-mb-sm">Calculated {{ fmt(base) }} + modifier = <b class="text-white">{{ base + draft.amount }}</b></div>
         <q-input v-model.number="val" type="number" step="1" outlined autofocus label="Modifier (whole number, can be negative)" @keyup.enter="save" />
         <q-input v-model="note" outlined class="q-mt-sm" label="Note (optional)" @keyup.enter="save" />
         <div v-for="w in draft.warnings" :key="w" class="text-warning text-caption q-mt-xs" role="status">{{ w }}</div>

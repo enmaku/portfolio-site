@@ -13,7 +13,7 @@ import { kindOf, isSpecific } from './runeRules.js'
 import { usePickerKeys } from '../a11y/usePickerKeys.js'
 import { vRoving } from '../a11y/roving.js'
 import RuneTags from './RuneTags.vue'
-import { rs, find, choices, etch, transfer, targets, runeName } from './runes.js'
+import { rs, find, choices, etch, transfer, targets, runeName, fundFx } from './runes.js'
 const p = rs.pick
 const search = ref(null); const listEl = ref(null)
 usePickerKeys({ search, list: listEl })
@@ -62,11 +62,11 @@ function accept() {
       <q-list ref="listEl" v-roving role="group" aria-label="Runes" separator class="q-mt-sm" style="max-height:340px;overflow:auto">
         <q-item v-for="g in stones" :key="g.uid" clickable role="button" @click="fromStone(g)">
           <q-item-section avatar><span class="ep-rune text-deep-purple-3" aria-hidden="true">ᚱ</span></q-item-section>
-          <q-item-section><q-item-label>{{ runeName(k, p.slot, g.stone.value) }}</q-item-label><q-item-label caption>{{ stoneNote(g) }}</q-item-label></q-item-section>
+          <q-item-section><q-item-label>{{ runeName(k, p.slot, g.stone.value) }}</q-item-label><q-item-label v-if="p.slot !== 'props'" caption>{{ fundFx(k, p.slot, g.stone.value) }}</q-item-label><q-item-label caption>{{ stoneNote(g) }}</q-item-label></q-item-section>
           <q-item-section side>free</q-item-section>
         </q-item>
         <q-item v-for="r in list" :key="r.value" :clickable="!r.current" :role="r.current ? 'note' : 'button'" :aria-pressed="r.current ? undefined : staged === r.value" :active="staged === r.value" active-class="bg-primary text-white" @click="!r.current && (staged = r.value, energy = null)" @dblclick="!r.current && (staged = r.value, !r.energy && accept())">
-          <q-item-section><q-item-label><span :style="r.struck.name ? 'text-decoration:line-through' : ''">{{ r.name }}</span><RuneTags :r="r" /></q-item-label><q-item-label caption :class="staged === r.value ? 'text-white' : r.why ? 'text-warning' : 'text-grey-6'">{{ r.why || r.fx || '' }}</q-item-label></q-item-section>
+          <q-item-section><q-item-label><span :style="r.struck.name ? 'text-decoration:line-through' : ''">{{ r.name }}</span><RuneTags :r="r" /></q-item-label><q-item-label caption :class="staged === r.value ? 'text-white' : r.why ? 'text-warning' : 'text-grey-6'">{{ r.caption }}</q-item-label></q-item-section>
           <q-item-section side :class="staged === r.value ? 'text-white' : ''"><div class="text-right"><span :style="free || r.struck.cost ? 'text-decoration:line-through' : ''">{{ money(r.cost) }}</span><div v-if="r.cost !== r.price" class="text-caption">upgrade, price {{ money(r.price) }}</div></div></q-item-section>
           <q-item-section side><q-badge aria-hidden="true" color="blue-grey-8" :label="r.lvl" :style="r.struck.level ? 'text-decoration:line-through' : ''" /><span class="ep-sr">Level {{ r.lvl }}</span></q-item-section>
         </q-item>

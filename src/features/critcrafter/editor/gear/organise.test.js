@@ -5,9 +5,10 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, view, openPreset, undo } from '../store/index.js'
+import { state, view, openPreset, undo, tempHp } from '../store/index.js'
+import { restAll } from '../conditions/condActions.js'
 import { setRule } from '../plan/variants.js'
-import { bulk, bulkOf, containerLoad, investment, moveItem, toggleInvest, setCoins, headerText } from './gear.js'
+import { bulk, bulkOf, containerLoad, investment, moveItem, toggleInvest, setCoins, headerText, addItem } from './gear.js'
 
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
 beforeEach(() => { openPreset('levelup', 'Pip') })
@@ -65,4 +66,14 @@ test('the Gear tab headers spell the count with headerText', () => {
   const tab = readFileSync(fileURLToPath(new URL('./GearTab.vue', import.meta.url)), 'utf8')
   assert.match(tab, /headerText\(gr\.items\.length/, 'the section header must count through headerText, not "N items"')
   assert.doesNotMatch(tab, /\}\}\s*items/, 'a header still writes "N items" by hand')
+})
+
+test('investing a Belt of Long Life, and a 24 h rest, say the temporary HP it gives (#1038)', () => {
+  addItem('equipment:belt-of-long-life')
+  const belt = () => row('Belt of Long Life')
+  state.notice = ''
+  toggleInvest(belt())
+  assert.deepEqual([tempHp(), state.notice], [15, '15 temporary HP from Belt of Long Life'])
+  assert.ok(restAll({ kind: '24h', label: '24 h' }).message.includes('15 temp HP from Belt of Long Life'))
+  assert.equal(tempHp(), 15)
 })

@@ -3,7 +3,7 @@
 import { computed } from 'vue'
 import { EQUIP_ICON, RAISE_ICON } from '../shell/gearIcons.js'
 import { state, engine as e, fmt, MAX_HANDS, handsInUse, toggleEquip, toggleRaise, shieldHp } from '../store/index.js'
-import { gs, fullName, cat, isWearable, toggleWorn, carriedGear, flashOf as flash } from './gear.js'
+import { gs, fullName, cat, isWearable, toggleWorn, carriedGear, flashOf as flash, apexNote } from './gear.js'
 import RuneChips from '../runes/RuneChips.vue'
 import EquipToggle from './EquipToggle.vue'
 import CondNum from '../conditions/CondNum.vue'
@@ -27,7 +27,7 @@ const openShield = (g, mode) => { state.hpShield = { uid: g.uid, mode }; state.h
       <q-btn v-for="[mode, label] in [['damage', 'Damage Shield'], ['repair', 'Repair Shield']]" :key="mode" data-play outline no-caps dense size="sm" class="q-px-sm" style="min-height:24px" :label="label" :aria-label="`${label}: ${fullName(g)}`" @click.stop="openShield(g, mode)" @keyup.stop /></div></div>
   <q-expansion-item v-if="otherWorn.length" v-model="gs.otherOpen.Defense" dense dark class="cc-card q-mt-md q-mb-sm" header-class="q-px-sm" :label="`Other worn items · ${otherWorn.length}`">
     <q-list v-roving dense separator><q-item v-for="g in otherWorn" :key="g.uid" :data-gear-uid="g.uid" clickable tabindex="-1" class="q-px-sm ep-hitcard" :class="[flash(g.uid), g.worn ? '' : 'ep-off']" @click="gs.detail = g.uid">
-      <q-item-section><q-item-label><HitButton>{{ fullName(g) }}</HitButton></q-item-label><q-item-label caption>{{ g.worn ? 'Worn' : 'Not worn' }}{{ g.invested ? ' · invested' : '' }}{{ g.unsupported ? ' · unsupported, kept as imported' : '' }}{{ cat(g).usage ? ' · ' + cat(g).usage : '' }}</q-item-label></q-item-section>
+      <q-item-section><q-item-label><HitButton>{{ fullName(g) }}</HitButton></q-item-label><q-item-label caption>{{ g.worn ? 'Worn' : 'Not worn' }}{{ g.invested ? ' · invested' : '' }}{{ g.unsupported ? ' · unsupported, kept as imported' : '' }}{{ cat(g).usage ? ' · ' + cat(g).usage : '' }}</q-item-label><q-item-label v-if="apexNote(g)" caption>{{ apexNote(g) }}</q-item-label></q-item-section>
       <q-item-section side><EquipToggle :on="!!g.worn" :icon="cat(g).container ? 'backpack' : 'checkroom'" size="26px" :label="`${fullName(g)}: worn`" :tip="g.worn ? 'Worn: tap to take off' : 'Tap to wear'" @toggle="toggleWorn(g)" /></q-item-section>
     </q-item></q-list>
   </q-expansion-item>

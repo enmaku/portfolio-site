@@ -42,7 +42,7 @@ export function strikes({ add, byKey, sheet }) {
       const dealt = damageOf({ name, damage, runes })
       Object.assign(row, dealt, { dmgKey: s.damage, ...(s.save ? { dmg: `${dealt.dmg}, ${s.save}` } : {}) })
       // Its flat damage as a number of its own, for the custom modifier dialog. Not in `rows`: it shows inside the Strike's row.
-      byKey[s.damage] = { key: s.damage, label: `${name} damage`, value: damage.value, who: 'self' }
+      byKey[s.damage] = { key: s.damage, label: `${name} damage`, value: damage.value, who: 'self', damageWith: (bonus) => `${damageText({ ...damage.damage, bonus })}${s.save ? `, ${s.save}` : ''}` }
     }
     return { item, name, granted: !!s.granted, situational: !!s.situational, key: s.attack, atk: row.value, dmg: row.dmg, rank: RANK[attack.rank], ...(s.dc ? { dc: true } : {}), traits: s.granted ? s.traits.map(traitText) : itemInfo(item.id).weapon.traits }
   })
