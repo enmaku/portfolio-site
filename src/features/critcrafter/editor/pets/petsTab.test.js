@@ -26,6 +26,8 @@ test('the Choices header is named by its visible label and pending count', () =>
     const caption = evalExpr(value(header, 'caption'), todo)
     const spoken = evalExpr(name, todo)
     assert.match(spoken, /Choices/, `name for ${n}: ${spoken}`)
-    if (caption) assert.ok(spoken.includes(caption), `name for ${n} drops the visible caption "${caption}": ${spoken}`)
+    // axe joins the header's text nodes with nothing at all, so the label and caption must bring the space between them.
+    const words = (t) => t.replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+    assert.ok(words(spoken).includes(words('Choices' + caption)), `name for ${n} does not contain the visible text "Choices${caption}": ${spoken}`)
   }
 })

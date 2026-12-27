@@ -121,3 +121,14 @@ Entry format: `N. **Short title** (date logged; where it bit). Symptom, cause, w
      text node is not a flex item and collapses between blocks), and check the rendered text through axe's own tokenization:
      `compile(template, { mode: 'function', prefixIdentifiers: true })` plus `vue/server-renderer`'s `renderToString`, as
      `editor/runes/runeBoard.test.js` does.
+
+9. **Two test files that differ only in case overwrite each other on macOS** (2026-12-27, fix-branch merge, #1033).
+   `shell/settingsPanel.test.js` (#981) and `shell/SettingsPanel.test.js` (#982-#996) were created on two branches. Git merged
+   both without a conflict, but the disk is case-insensitive, so one silently replaced the other and its tests stopped running.
+   - **Fix:** after merging branches, look for paths that differ only in case
+     (`git ls-files | tr A-Z a-z | sort | uniq -d`), and name a new test file unlike its neighbours.
+
+10. **`axe-core` can be missing from the shared `node_modules`** (2026-12-27, #1033). The editor browser suite's `a11y` and
+    `cloud` files failed to load with `Cannot find module 'axe-core/axe.min.js'`: it is in `package.json`, but the main
+    checkout had not been installed since. Run `npm install` in the main checkout (the owner's, not through a worktree's
+    symlink); until then `NODE_PATH=<a worktree with a real node_modules>/node_modules` lets the suite find it.
