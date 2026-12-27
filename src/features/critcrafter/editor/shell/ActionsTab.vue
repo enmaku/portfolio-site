@@ -11,7 +11,7 @@ const noteOf = (r) => [r.level ? `Level ${r.level} rune` : null, r.from, r.tatto
 <template>
   <div class="cc-label">From your character</div>
   <q-list dense separator>
-    <q-expansion-item v-for="a in list" :key="a.id" dense header-class="ep-hitcard">
+    <q-expansion-item v-for="a in list" :key="a.id" dense header-class="ep-hitcard" role="listitem" :toggle-aria-label="`${a.name}, ${a.from}, ${a.cost}`">
       <template #header><q-item-section>{{ a.name }}<q-item-label caption>{{ a.from }}</q-item-label></q-item-section><q-item-section side><q-chip dense outline>{{ a.cost }}</q-chip></q-item-section></template>
       <div class="q-px-md q-pb-sm text-grey-4" style="white-space:pre-line">{{ a.text }}</div>
     </q-expansion-item>
