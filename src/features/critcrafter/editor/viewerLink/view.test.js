@@ -1,5 +1,7 @@
 import test, { beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { parse } from '@vue/compiler-dom'
 import { lib, nav, viewerUrl, addEntry, useStore, keepPlay, markChanged } from '../library/library.js'
 import { characterStore, STORES } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
@@ -151,4 +153,30 @@ test('signing in goes on with the cloud copy as it was typed', async () => {
   await go()
   assert.equal(lib.chars.find((c) => c.name === 'My Wren')?.where, 'cloud')
   assert.equal(view.copying, false)
+})
+
+// #977: saving a copy of a shared character starts fresh: table state (HP, conditions, slots) belongs beside the
+// character played on and is never part of a character document, so the copy opens at full hit points with no
+// conditions or slot marks. The window said only that the copy does not follow later changes to the original, which
+// reads as the opposite for the state the visitor was just playing with.
+test('the Save a copy window says the copy starts fresh, without the table state', () => {
+  const src = readFileSync(new URL('./ViewDialogs.vue', import.meta.url), 'utf8')
+  const roots = parse(src.slice(src.indexOf('<template>') + 10, src.lastIndexOf('</template>'))).children
+  const still = (n, name) => n.props.find((x) => x.type === 6 && x.name === name)?.value?.content
+  const dialog = roots.find((n) => n.tag === 'q-dialog' && still(n, 'aria-label') === 'Save a copy')
+  assert.ok(dialog, 'the Save a copy window is in ViewDialogs.vue')
+  const said = []
+  const say = (n) => {
+    for (const c of n.children || []) {
+      if (c.type === 2) said.push(c.content.trim())
+      else if (c.type === 5) said.push(c.content.content.replaceAll("\\'", "'"))
+      else if (c.type === 1) say(c)
+    }
+  }
+  say(dialog)
+  const words = said.join(' ')
+  assert.match(words, /The copy is yours to edit\. It doesn't follow later changes to the original\./, 'what the copy is stays said')
+  assert.match(words, /starts fresh/, 'the window says the copy starts fresh')
+  assert.match(words, /no table state \(HP, conditions, slots\)/, 'it names what is dropped, in the words the Autosave setting uses')
+  assert.match(words, /full hit points, with no conditions or slot marks/, 'and the table it opens at, which is what the copy showed without a hint')
 })
