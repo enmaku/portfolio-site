@@ -33,19 +33,39 @@
           "choices": [
             {
               "label": "PF2E.TraitArcane",
-              "value": "arcane"
+              "value": "arcane",
+              "predicate": [
+                {
+                  "not": "spellcasting:tradition:arcane"
+                }
+              ]
             },
             {
               "label": "PF2E.TraitDivine",
-              "value": "divine"
+              "value": "divine",
+              "predicate": [
+                {
+                  "not": "spellcasting:tradition:divine"
+                }
+              ]
             },
             {
               "label": "PF2E.TraitOccult",
-              "value": "occult"
+              "value": "occult",
+              "predicate": [
+                {
+                  "not": "spellcasting:tradition:occult"
+                }
+              ]
             },
             {
               "label": "PF2E.TraitPrimal",
-              "value": "primal"
+              "value": "primal",
+              "predicate": [
+                {
+                  "not": "spellcasting:tradition:primal"
+                }
+              ]
             }
           ],
           "actorFlag": true

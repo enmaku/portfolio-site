@@ -1,7 +1,7 @@
 // Skills, Lores, languages, details, and the choices some entries carry inside them. Rules: Player Core, unless a test says otherwise.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { open, choose, ids, status, value, stat, HUMAN_FIGHTER } from './testing.js'
+import { open, choose, ids, status, value, stat, HUMAN_FIGHTER, withoutSkill } from './testing.js'
 
 const languages = (s) => s.view.sheet.languages.map((l) => l.name)
 const why = (s, slot, name) => s.view.choice(slot).options.find((o) => o.name === name)?.why
@@ -183,6 +183,22 @@ test('Adopted Ancestry offers every ancestry but your own', async () => {
   const s = choose(await open(), { ...HUMAN_FIGHTER, 'general-3': 'Adopted Ancestry' })
   const names = s.view.choice('general-3#ancestry').options.map((o) => o.name)
   assert.ok(names.includes('Elf') && !names.includes('Human'))
+})
+
+test('Adapted Cantrip offers every tradition but the character’s own', async () => {
+  for (const [cls, own] of [['Wizard', 'Arcane'], ['Cleric', 'Divine'], ['Bard', 'Occult'], ['Druid', 'Primal']]) {
+    const s = choose(await open(), { ...withoutSkill(HUMAN_FIGHTER), class: cls, 'ancestry-1': 'Adapted Cantrip' })
+    const slot = 'ancestry-1#adaptedCantripTradition'
+    assert.deepEqual(s.view.choice(slot).options.map((o) => [o.name, !!o.why]), [
+      ['Arcane', own === 'Arcane'], ['Divine', own === 'Divine'], ['Occult', own === 'Occult'], ['Primal', own === 'Primal'],
+    ], cls)
+    choose(s, { [slot]: own.toLowerCase() })
+    assert.deepEqual(s.view.slot(slot).problems.map((p) => [p.code, p.text]), [['not-open', own]], cls)
+    assert.equal(status(s, slot), 'unmet', cls)
+    const other = own === 'Arcane' ? 'divine' : 'arcane'
+    choose(s, { [slot]: other })
+    assert.deepEqual([status(s, slot), s.view.slot(slot).problems], ['ok', []], cls)
+  }
 })
 
 test('a variant rule switched off keeps the answers inside its picks', async () => {
