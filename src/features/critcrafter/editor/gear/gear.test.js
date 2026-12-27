@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { state, engine, view, openPreset, apply, proficiencyText, undo, redo, toggleEquip, toggleGrip, toggleRaise, handsInUse, isHeldItem, tableState } from '../store/index.js'
-import { addItem, removeItem, sellItem, sellPrice, valueOf, coinsCp, moveItem, toggleWorn, setNick, contents, homeOf } from './gear.js'
+import { addItem, removeItem, sellItem, sellPrice, valueOf, coinsCp, moveItem, toggleWorn, setNick, contents, homeOf, setCoins, setCoin } from './gear.js'
 import { catalog, itemNamed } from './catalog.js'
 import { etch, toStone, transfer } from '../runes/runes.js'
 
@@ -128,6 +128,15 @@ test('a purchase the coins do not reach is refused and leaves the history alone'
   const [coins, steps] = [coinsCp(), state.history.length]
   assert.equal(addItem(itemNamed('Full Plate').id, { qty: 2, buy: true }), false)
   assert.deepEqual([row('Full Plate'), coinsCp(), state.history.length, state.notice], [undefined, coins, steps, 'Not enough coins for Full Plate'])
+})
+
+test('a negative or empty coin entry is refused and the coin keeps its amount', () => {
+  setCoins({ pp: 0, gp: 12000, sp: 0, cp: 0 })
+  const steps = state.history.length
+  assert.deepEqual([setCoin('gp', '-5'), state.money.gp, state.history.length], [false, 12000, steps])
+  assert.deepEqual([setCoin('gp', ''), state.money.gp, state.history.length], [false, 12000, steps])
+  assert.equal(state.notice, 'Coins must be a whole number, 0 or more')
+  assert.deepEqual([setCoin('gp', '7'), state.money.gp], [true, 7])
 })
 
 test('a nickname follows the item into the pickers, history and Strikes, and clears', () => {

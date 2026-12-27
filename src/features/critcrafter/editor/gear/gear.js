@@ -65,6 +65,14 @@ export const coinsCp = () => copperOf(state.money)
 // For the runes (#735), inside commitGear, after checking the coins reach.
 export function pay(cp) { state.money = spend(state.money, cp) || state.money }
 export function setCoins(money) { apply({ type: 'setMoney', money }) }
+// #889: a coin box takes a whole number, zero or more. A negative or empty entry is refused: the old amount stays and a toast says why.
+export function setCoin(k, v) {
+  const s = String(v ?? '').trim(); const n = s === '' ? NaN : Number(s)
+  if (!Number.isFinite(n) || n < 0) { state.notice = 'Coins must be a whole number, 0 or more'; return false }
+  const whole = Math.max(0, Math.floor(n))
+  if (whole !== state.money[k]) setCoins({ ...state.money, [k]: whole })
+  return true
+}
 
 export const containers = () => state.gear.filter((g) => cat(g).container)
 export const contents = (c) => state.gear.filter((g) => g.in === c.uid)

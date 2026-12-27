@@ -2,9 +2,9 @@
 // #668: bulk against the limits, coins (an input per denomination) and invested count. No automatic bonus progression chip
 // here (owner, #673: it forced the Gear tab wider than its column); the switch is in Settings.
 import { state } from '../store/index.js'
-import { bulk, encumbered, encumberedNote, overMax, investment, setCoins } from './gear.js'
+import { bulk, encumbered, encumberedNote, overMax, investment, setCoin } from './gear.js'
 // #886: the Bulk card writes the carried Bulk and the limits as words, not only on hover, and the bar is a meter that names its value.
-import { computed } from 'vue'
+import { computed, reactive } from 'vue'
 import { bulkWords } from './gearData.js'
 const bulkSay = computed(() => bulkWords(bulk.value))
 // Coins: one small input per denomination, each after a coin-coloured dot. An edit is one undo step (debounced). Focusing an input
@@ -15,7 +15,9 @@ const COINS = [
   { k: 'sp', name: 'Silver pieces', c: 'radial-gradient(circle at 35% 35%, #eceff1, #8e979e)' },
   { k: 'cp', name: 'Copper pieces', c: 'radial-gradient(circle at 35% 35%, #f0a36b, #9a5023)' },
 ]
-const setCoin = (k, v) => { const n = Math.max(0, Math.floor(+v || 0)); if (n !== state.money[k]) setCoins({ ...state.money, [k]: n }) }
+// #889: a refused entry (negative or empty) leaves the amount as it was; bumping the key remounts the box with the old number.
+const bumps = reactive({ pp: 0, gp: 0, sp: 0, cp: 0 })
+const editCoin = (k, v) => { if (!setCoin(k, v)) bumps[k]++ }
 import { ro } from '../viewerLink/view.js' // #709
 </script>
 <template>
@@ -43,7 +45,7 @@ import { ro } from '../viewerLink/view.js' // #709
     <div class="row items-center no-wrap">
       <div class="row items-center no-wrap q-mr-sm ep-coins">
         <label v-for="k in COINS" :key="k.k" class="row items-center no-wrap" style="margin-right: 14px">
-          <span class="ep-coin" :style="{ background: k.c }" /><q-input :model-value="state.money[k.k]" type="number" :readonly="ro" min="0" dense borderless debounce="600" input-class="ep-coin-input" :aria-label="k.name" @focus="(e) => e.target.select()" @keydown.enter.prevent="(e) => { setCoin(k.k, e.target.value); e.target.blur() }" @update:model-value="(v) => setCoin(k.k, v)" />
+          <span class="ep-coin" :style="{ background: k.c }" /><q-input :key="k.k + ':' + bumps[k.k]" :model-value="state.money[k.k]" type="number" :readonly="ro" min="0" dense borderless debounce="600" input-class="ep-coin-input" :aria-label="k.name" @focus="(e) => e.target.select()" @keydown.enter.prevent="(e) => { editCoin(k.k, e.target.value); e.target.blur() }" @update:model-value="(v) => editCoin(k.k, v)" />
           <q-tooltip>{{ k.name }}</q-tooltip>
         </label>
       </div>
