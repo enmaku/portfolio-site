@@ -6,7 +6,7 @@ import { parse } from '@vue/compiler-sfc'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { openPreset, apply } from '../store/index.js'
-import { sp, byKey, acceptPick, addSource, setAdjust, deleteSource, noSlotsYet, NO_SLOTS_HINT, eligible, casterRanks } from './spells.js'
+import { sp, byKey, acceptPick, addSource, setAdjust, deleteSource, noSlotsYet, NO_SLOTS_HINT, eligible, casterRanks, pickerRows } from './spells.js'
 
 before(async () => {
   rules.bundle.value = await loadBundleFromDisk()
@@ -15,6 +15,16 @@ before(async () => {
   apply({ type: 'setLevel', level: 20 })
 })
 const bard = () => byKey('class:bard')
+
+test('clearing the picker search (Quasar clearable sends null) still lists spells instead of throwing (F-spells-04, #957)', () => {
+  const pick = { key: 'class:bard', list: 'rep', rank: null }
+  assert.ok(pickerRows(bard(), pick, { q: null }).some((s) => s.n === 'Alarm'))
+  assert.deepEqual(pickerRows(bard(), pick, { q: 'alar' }).map((s) => s.n), ['Alarm'])
+  // Picking from a spellbook (prepare again) reads the same search.
+  const bookCaster = { book: ['Alarm', 'Heal'], slots: { 1: 2 }, adj: {}, rep: {}, cantrips: [] }
+  assert.deepEqual(pickerRows(bookCaster, { list: 'again', rank: 1 }, { q: null }).map((s) => s.n), ['Alarm', 'Heal'])
+  assert.deepEqual(pickerRows(bookCaster, { list: 'again', rank: 1 }, { q: 'heal' }).map((s) => s.n), ['Heal'])
+})
 
 test('accepting takes the staged spell and closes the picker; with nothing staged it does nothing', () => {
   const pick = { key: 'class:bard', list: 'rep', rank: null }
@@ -76,12 +86,16 @@ test('the no-slots hint says the caster has no slots and points at Spell slots',
 test('the spell picker replaces its lists with the no-slots hint and offers no spells when there are no slots yet', () => {
   const src = readFileSync(new URL('./SpellPicker.vue', import.meta.url), 'utf8')
   const { descriptor } = parse(src)
-  const script = descriptor.scriptSetup.content
   const template = descriptor.template.content
-  assert.match(script, /const noSlots = computed\(\(\) => noSlotsYet\(c\.value, pick\.value\.list, pick\.value\.rank\)\)/)
-  assert.match(script, /if \(noSlots\.value\) return \[\]/)
   assert.match(template, /<q-banner v-if="noSlots"[\s\S]*?\{\{ NO_SLOTS_HINT \}\}/)
   assert.match(template, /<div v-else class="col row no-wrap" style="min-height:0">/)
+
+  openPreset('new', 'Cora')
+  addSource({ name: 'Hedge caster', kind: 'spontaneous', tradition: 'arcane', abil: 'Cha' })
+  const bare = sp.casters.find((x) => x.custom && x.type === 'spontaneous')
+  assert.deepEqual(pickerRows(bare, { list: 'rep', rank: null }, { q: null }), [])
+  assert.ok(pickerRows(bare, { list: 'cantrips', rank: 0 }, { q: null }).length > 0)
+  deleteSource(bare)
 })
 
 test('the spell picker wires Enter to the same accept path as its Accept button', () => {
