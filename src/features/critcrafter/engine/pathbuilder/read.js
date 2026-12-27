@@ -350,7 +350,8 @@ class Reading {
     this.left.push(...this.spellLeft)
     const unplaced = keepUnsupported(this)
     const petKept = readPets(this)
-    const gearKept = readGear(this)
+    const gear = readGear(this)
+    const gearKept = gear.kept
     const slots = Object.fromEntries(Object.entries(this.c.slots).map(([id, s]) => [id, { ...s, imported: this.marks[id] ? { confidence: this.marks[id] } : true }]))
     this.c = { ...this.c, slots }
     const empty = this.view.plan.filter((s) => s.level <= this.c.level && s.status === 'todo' && ['boosts', 'skills', 'skill', 'feat', 'pick', 'choice'].includes(s.kind)).map((s) => s.id)
@@ -361,7 +362,7 @@ class Reading {
     const guessedVariants = this.c.variants.proficiencyWithoutLevel ? ['proficiencyWithoutLevel'] : []
     return {
       status, guessed: Object.keys(this.marks), left: this.left, unsupported: this.outside.map(({ name, level }) => ({ name, level })), unplaced, empty, short,
-      differs: this.differs, petKept, gearKept: gearKept.map((name) => ({ name })), guessedVariants,
+      differs: this.differs, petKept, gearKept: gearKept.map((name) => ({ name, ...(gear.lost.has(name) ? { runes: gear.lost.get(name) } : {}) })), guessedVariants,
       spells: { differs: this.spellDiffers, guessed: this.spellGuess, kept: this.spellKept },
     }
   }

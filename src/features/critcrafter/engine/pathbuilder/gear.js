@@ -1,6 +1,6 @@
 // The export's weapons, armor, shields, gear, containers and coins as the character's inventory (#799). Pathbuilder's rows are
 // labels rather than items, so each name is resolved against the rules; what the rules don't have is kept by name (an
-// `unsupported` ref), a container included. Four of the export's own ways are put right here:
+// `unsupported` ref), a container included, and the runes any such item had are reported as not brought over (#909). Four of the export's own ways are put right here:
 //   - every armor row carries the worn armor's name, so an unworn row is read from its label (`display`) (#676);
 //   - "Invested" is written on items that can't be invested, so it is only read on one that can;
 //   - an unrecognised container still holds its contents, as a container of its own;
@@ -66,6 +66,19 @@ function propertyRune(book, host, said) {
   return entry ? { id: entry.id, name: entry.name, ...(damageType ? { selections: { damageType } } : {}) } : null
 }
 
+/** What runes a kept item's row names, worded as Pathbuilder's label does without the item ("+1 Striking Merciful"), or '' for none. */
+function lostRunes(host, row, abp) {
+  const parts = []
+  if (!abp) {
+    const potency = count(row.pot)
+    if (potency) parts.push(`+${potency}`)
+    const value = host === 'shield' ? 0 : tier(host === 'armor' ? row.res : row.str)
+    if (value) parts.push(`${host === 'armor' ? 'Resilient' : 'Striking'}${['', '', ' (Greater)', ' (Major)'][value]}`)
+  }
+  for (const said of list(row.runes)) if (text(said)) parts.push(text(said))
+  return parts.join(' ')
+}
+
 /** Armor or shield: every armor row carries the worn armor's name, so an unworn row is named by its label (#676). */
 function armorEntry(book, row) {
   const shield = row.prof === 'shield'
@@ -89,13 +102,15 @@ function tuple(row) {
 
 /**
  * The export's gear as the character's inventory.
- * @returns {{ name: string }[]} what the rules don't have, kept by name: items, runes and containers
+ * @returns {{ kept: string[], lost: Map<string, string> }} what the rules don't have, kept by name (items, runes and containers),
+ *   and the runes each kept item had that could not be brought over, by its name
  */
 export function readGear(reading) {
   const { book } = reading
   const build = reading.build
   const abp = Boolean(reading.c.variants.abp)
   const kept = []
+  const lost = new Map()
   const keep = (name) => { if (name && !kept.includes(name)) kept.push(name) }
   const rows = []
   let made = 0
@@ -143,7 +158,11 @@ export function readGear(reading) {
   for (const w of list(build.weapons)) {
     // A weapon's `name` is the real item name, never the worn item's (#676): there is nothing to read off its label.
     const entry = named(book, weapons, w.name)
-    if (!entry) keep(text(w.name))
+    if (!entry) {
+      keep(text(w.name))
+      const runes = lostRunes('weapon', w, abp)
+      if (runes) lost.set(text(w.name), runes)
+    }
     const runes = runesOf({ host: 'weapon', entry, row: w })
     const display = text(w.display)
     for (const qty of rowEach(entry, Math.max(1, count(w.qty) || 1))) rows.push({ uid: nextUid(), entry, ref: itemOf(entry, text(w.name)), qty, runes, display })
@@ -155,7 +174,12 @@ export function readGear(reading) {
   for (const a of list(build.armor)) {
     const shield = a.prof === 'shield'
     const entry = armorEntry(book, a)
-    if (!entry) keep(armorName(a))
+    if (!entry) {
+      const name = armorName(a)
+      keep(name)
+      const runes = lostRunes(shield ? 'shield' : 'armor', a, abp)
+      if (runes) lost.set(name, runes)
+    }
     const runes = runesOf({ host: shield ? 'shield' : 'armor', entry, row: a })
     // Something is always worn and one shield is held: a second row that says so is one Pathbuilder couldn't show otherwise.
     const worn = !!a.worn && !shield && !wore && (wore = true)
@@ -235,5 +259,5 @@ export function readGear(reading) {
       reading.c = { ...reading.c, inventory: { ...reading.c.inventory, items: reading.c.inventory.items.map((it) => (it.uid === g.uid ? { ...it, nickname: shown } : it)) } }
     }
   }
-  return kept
+  return { kept, lost }
 }

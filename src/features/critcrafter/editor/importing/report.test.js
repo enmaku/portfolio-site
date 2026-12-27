@@ -248,12 +248,24 @@ test('an unsupported caster shows in the Spells tab read-only, with its spells a
 
 test('gear the rules don\'t have is kept as it came, in the Gear tab', () => {
   imported(fixture('many-pets-oracle'))
-  const rows = inGroup('kept').filter((i) => i.pb === 'Gear')
+  const rows = inGroup('kept').filter((i) => i.id.startsWith('kept:item:'))
   assert.ok(rows.some((i) => i.title === 'Wasp Guard'))
   const row = rows.find((i) => i.title === 'Wasp Guard')
   assert.deepEqual([must(row), row.done], [false, false])
   goTo(row)
   assert.equal(state.refTabReq, 'Gear')
+})
+
+test('runes the rules can\'t hold on a kept item are named in its report row', () => {
+  imported(fixture('many-pets-oracle'))
+  const rows = inGroup('kept').filter((i) => i.id.startsWith('kept:item:'))
+  const row = (name) => rows.find((i) => i.title === name)
+  const said = (name) => [row(name).group, row(name).pb, must(row(name))]
+  assert.deepEqual(said('Exquisite Sword Cane'), ['kept', 'Gear, runes not brought over: +1 Merciful', false])
+  assert.deepEqual(said('Exquisite Sword Cane Sheath'), ['kept', 'Gear, runes not brought over: +1 Pacifying', false])
+  assert.deepEqual(said('Wasp Guard'), ['kept', 'Gear, runes not brought over: +1 Ready', false])
+  // An item the rules lack with no runes is listed as Gear alone.
+  assert.equal(row('Spacious Satchel').pb, 'Gear')
 })
 
 test('a container the rules do not have is a container on the Gear tab, with what was in it', () => {
