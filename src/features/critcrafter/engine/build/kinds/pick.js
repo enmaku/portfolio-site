@@ -6,12 +6,15 @@ import { checkPrerequisites, predicatesOf, UNREAD } from '../../prerequisites/ch
 import { skillAttribute, skillName, ATTRIBUTE_LABEL } from '../../text/labels.js'
 import { checkDedication } from '../../prerequisites/dedication.js'
 
+// Pathfinder #202's shared ancestry feats print "This feat gains the trait for your ancestry": they fill any ancestry
+// feat slot and their prerequisite decides (the Ardande trait for Quick Root and the like).
+const GAINS_ANCESTRY_TRAIT = /This feat gains the trait for your ancestry/
 const FEATS = {
   // A class feat slot also takes archetype feats; a general feat slot also takes skill feats (Player Core, "Feats").
   class: (e, t, who) => t.has('archetype') || e.system.category === 'class' && t.has(who.cls),
   skill: (e) => e.system.category === 'skill',
   general: (e) => ['general', 'skill'].includes(e.system.category),
-  ancestry: (e, t, who) => e.system.category === 'ancestry' && [...who.traits].some((x) => t.has(x)),
+  ancestry: (e, t, who) => e.system.category === 'ancestry' && (GAINS_ANCESTRY_TRAIT.test(e.description || '') || [...who.traits].some((x) => t.has(x))),
   archetype: (e, t) => t.has('archetype'),
 }
 const traitsOf = (e) => new Set(e.system.traits?.value || [])

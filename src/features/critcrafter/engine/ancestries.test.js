@@ -1,7 +1,7 @@
 // Every Player Core and Player Core 2 ancestry and every versatile heritage, checked against the printed entries (#761).
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { open, choose, value, give, HUMAN_FIGHTER } from './testing.js'
+import { open, choose, value, give, status, HUMAN_FIGHTER } from './testing.js'
 
 // Ancestry: heritage, Hit Points, size, Speed, vision. Player Core pg. 41-80, Player Core 2 pg. 8-39 (each ancestry's sidebar).
 const BOOK = [
@@ -50,7 +50,7 @@ test('every versatile heritage can be taken by a human, and opens its own feats 
   for (const name of VERSATILE) {
     const session = await build('Human', name)
     const slug = name.toLowerCase()
-    const offered = session.view.choice('ancestry-1').options
+    const offered = session.view.choice('ancestry-1').options.filter((o) => o.status !== 'other')
     const traits = offered.map((o) => session.view.book.get(o.id).system.traits.value)
     assert.ok(traits.some((t) => t.includes(slug)), `${name}: no ${slug} feat offered`)
     assert.ok(traits.some((t) => t.includes('human')), `${name}: no human feat offered`)
@@ -59,6 +59,31 @@ test('every versatile heritage can be taken by a human, and opens its own feats 
 
 const has = async (ancestry, heritage, level = 10) => (await build(ancestry, heritage, level)).view.sheet
 const sight = (sheet) => sheet.senses.map((s) => s.type).filter((t) => t.endsWith('vision'))
+
+test('a heritage’s trait is one of the character’s traits', async () => {
+  assert.ok((await has('Human', 'Ardande')).traits.includes('ardande'))
+  const aiuvarin = await has('Human', 'Aiuvarin')
+  assert.ok(aiuvarin.traits.includes('aiuvarin') && aiuvarin.traits.includes('elf'))
+})
+
+// Pathfinder #202's shared ancestry feats print "This feat gains the trait for your ancestry", so any ancestry
+// feat slot takes them and the prerequisite decides (the Ardande trait for Quick Root and the like).
+test('the Ardande heritage meets the ardande trait prerequisite of its shared ancestry feats', async () => {
+  for (const [ancestry, heritage] of [['Human', 'Ardande'], ['Leshy', 'Ardande']]) {
+    const session = await build(ancestry, heritage, 9)
+    const options = session.view.choice('ancestry-9').options
+    for (const name of ['Quick Root', 'Grow Tool', 'Pollinate']) {
+      const option = options.find((o) => o.name === name)
+      assert.ok(option, `${ancestry}: ${name} missing`)
+      assert.equal(option.status, 'ok', `${ancestry}: ${name} is ${option.status} (${option.why})`)
+    }
+  }
+  const human = await build('Human', 'Ardande', 9)
+  choose(human, { 'ancestry-9': 'Quick Root' })
+  assert.equal(status(human, 'ancestry-9'), 'ok')
+  const plain = await build('Human', 'Versatile Human', 9)
+  assert.equal(plain.view.choice('ancestry-9').options.find((o) => o.name === 'Quick Root').status, 'unmet')
+})
 
 test('heritages give their senses, resistances and weaknesses', async () => {
   assert.deepEqual((await has('Goblin', 'Charhide Goblin')).defences.resistances.map((r) => [r.type, r.value]), [['fire', 5]])
