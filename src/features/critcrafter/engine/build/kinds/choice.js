@@ -3,6 +3,7 @@
 import { test } from '../../rules/predicate.js'
 import { rolled, answerId } from '../../rules/elements/choiceSet.js'
 import { isLore, skillName, RANKS } from '../../text/labels.js'
+import { answerOf } from '../../character.js'
 import { loreNamed } from '../lores.js'
 
 const idOf = (o) => o.id ?? answerId(o)
@@ -13,6 +14,9 @@ export default {
     if (value === null || value === undefined || value === '') return undefined
     const o = find(slot, value)
     if (o) return idOf(o)
+    // An answer the rules no longer offer is kept and flagged (see problems): choosing it again is a no-op, so that its step opens.
+    const held = answerOf(build.character, slot.id)
+    if (typeof held === 'string' && held === value) return held
     // A Lore is a skill too: what trains any skill trains one of any name.
     if (slot.custom === 'lore' || (slot.trains && /^lore:| lore$/i.test(value))) return loreNamed(build, slot.level, value)
     if (!slot.custom) throw new Error(`${slot.id}: "${value}" is not one of its options`)

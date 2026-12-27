@@ -103,6 +103,26 @@ test('Radiant Armament and Armament Paragon add runes to the list', async () => 
   assert.match(JSON.stringify(stat(s, 'strike-damage:sword')), /greater astral/i)
 })
 
+test('a blessed armament rune the feats no longer offer stays flagged, and opening its step lets another one replace it', async () => {
+  const s = give(await champion({ level: 20, blessing: 'Blessed Armament' }), { sword: 'equipment:longsword' })
+  choose(s, { [ARMAMENT]: 'sword' })
+  choose(s, { 'class-10': 'Radiant Armament' })
+  choose(s, { [RUNE]: 'equipment:astral' })
+  assert.equal(s.view.slot(RUNE).status, 'ok')
+  choose(s, { 'class-10': 'Shield Warden' })
+  const stale = s.view.slot(RUNE)
+  assert.deepEqual([stale.value, stale.status, stale.problems[0]?.code, stale.problems[0]?.why], ['equipment:astral', 'unmet', 'not-an-option', 'no longer one of the options'])
+  // The step opens on the pick it holds: still flagged, and the runes now on offer are there to replace it.
+  const d = s.draft({ type: 'choose', slot: RUNE, value: stale.value })
+  assert.equal(d.slot(RUNE).status, 'unmet')
+  const now = d.choice(RUNE).options.filter((o) => !o.why).map((o) => o.name)
+  assert.ok(now.includes('Fearsome'))
+  assert.ok(!now.includes('Astral'))
+  assert.throws(() => s.draft({ type: 'choose', slot: RUNE, value: 'equipment:not-a-rune' }), /is not one of its options/)
+  choose(s, { [RUNE]: 'equipment:fearsome' })
+  assert.equal(s.view.slot(RUNE).status, 'ok')
+})
+
 test('the blessed shield has the reinforcing rune of the level, or +1 Hardness when it has one', async () => {
   const s = give(await champion({ level: 3, blessing: 'Blessed Shield' }), { shield: 'equipment:steel-shield', sturdy: 'equipment:sturdy-shield-lesser' })
   const hardness = (level, uid = 'shield') => { s.apply({ type: 'setLevel', level }); return s.view.shield(uid).hardness }
