@@ -41,7 +41,8 @@ export default {
     const out = (value || []).map((x) => named(build.book, x)).filter(Boolean)
     return out.length ? out.filter((x, i) => out.findIndex((y) => keyOf(y) === keyOf(x)) === i) : undefined
   },
-  text: ({ value }) => (value || []).map(nameOf).join(', '),
+  // A step with no picks to make (0 of 0) names the languages known instead.
+  text: ({ build, slot, value }) => (value || []).map(nameOf).join(', ') || (countOf(build, slot) ? '' : knownLanguages(build, slot.level, slot).map(nameOf).join(', ')),
   filled(ctx) {
     const { build, slot, value } = ctx
     return (slot.level > 1 || !!slot.count || !!ancestryOf(build)) && (value || []).length - repeats(ctx).length >= countOf(build, slot)
