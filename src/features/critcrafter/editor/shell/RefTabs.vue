@@ -26,7 +26,9 @@ watch(() => state.refTabReq, (t) => { if (t && props.tabs.includes(t)) { tab.val
   <div class="column no-wrap" style="height:100%">
     <q-tabs v-model="tab" dense align="left" class="col-auto q-px-sm q-pt-sm" active-color="primary" indicator-color="primary" narrow-indicator>
       <q-tab v-for="t in tabs" :key="t" :name="t" no-caps :label="t" :aria-label="nameOf(t)">
-        <q-badge v-if="waiting(t)" color="warning" text-color="black" floating>{{ waiting(t) }}</q-badge>
+        <!-- #808: the count is drawn, not written: axe matches a control's visible words against its name, and a tab name that
+             leaves the count out (`Feats, 9 to look at`) would be the one violation less wordy names cannot avoid. -->
+        <q-badge v-if="waiting(t)" aria-hidden="true" color="warning" text-color="black" floating class="ep-wait" :data-n="waiting(t)" />
       </q-tab>
     </q-tabs>
     <q-separator />

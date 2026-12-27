@@ -67,6 +67,14 @@ test('a pet has its own HP', () => {
   assert.equal(hpOf('companion').cur, max)
 })
 
+test('conditions reach the table state as plain data the table can be cloned from', () => {
+  // The picker's list comes from the store, which is reactive; structuredClone cannot take a proxy (#808).
+  setCond('self', 'frightened', 1)
+  setCond('self', 'clumsy', 1)
+  const stored = writeSaved({ id: '22222222-2222-4222-8222-222222222222', now: '2027-01-01T00:00:00Z' })
+  assert.deepEqual(stored.table.play.conditions.self.map((c) => c.id), ['frightened', 'clumsy'])
+})
+
 test('a saved character reopens with its table state', () => {
   applyHp('self', 'damage', 9)
   setPick(slotById('class'), 'Wizard')

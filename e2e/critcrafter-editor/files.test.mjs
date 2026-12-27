@@ -5,6 +5,7 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
 const APP = process.env.E2E_APP_URL || 'http://localhost:9051'
@@ -128,6 +129,26 @@ test('a backup restores into this browser, and a clash keeps both', async () => 
   await p.locator('tr[data-row]', { hasText: 'Brakka (2)' }).getByText('Level 4').waitFor()
   assert.equal(await p.locator('tr[data-row]').count(), 2)
   await button(p, /^Vaults, 0/).waitFor()
+  await context.close()
+  assert.deepEqual(errors, [])
+})
+
+test('a Pathbuilder export is read, its report says what differs, and the save waits for it', async () => {
+  const { context, page: p } = await computer()
+  const anya = fileURLToPath(new URL('../../docs/critcrafter/fixtures/pathbuilder-exports/anya.json', import.meta.url))
+  await button(p, 'Import from Pathbuilder').click()
+  const [chooser] = await Promise.all([p.waitForEvent('filechooser'), p.getByRole('button', { name: /choose its JSON file/i }).click()])
+  await chooser.setFiles(anya)
+  const report = p.locator('.im-report')
+  await report.waitFor({ timeout: 60000 })
+  // What the report is for: the numbers that differ, and the picks Pathbuilder left open.
+  await report.getByText('Numbers that differ').waitFor()
+  await report.getByText('Armor Class').first().waitFor()
+  await report.getByText('Not chosen').first().waitFor()
+  // Saving waits for the import to be settled.
+  await p.getByRole('button', { name: /finish the import to save/i }).waitFor()
+  await p.getByRole('button', { name: /Accept all/ }).click()
+  await p.getByRole('button', { name: /Finish import \(\d+ left\)/ }).waitFor()
   await context.close()
   assert.deepEqual(errors, [])
 })
