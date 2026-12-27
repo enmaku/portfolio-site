@@ -7,12 +7,11 @@ import { state } from '../store/index.js'
 import NoPbPill from './NoPbPill.vue'
 import OptionsList from '../account/OptionsList.vue'
 import { LICENCES_PATH } from '../../licences/notices.js' // #804
-import { setAbp } from '../gear/gear.js'
-import { untrained, setRule, RULES as VR } from '../plan/variants.js'
+import { untrained, setRule, keptPicks, RULES as VR } from '../plan/variants.js'
 import { RULES } from './settingsRules.js'
 const on = (r) => (r.key === 'abp' ? state.abp : !!state.variants[r.key])
-const set = (r, v) => { if (r.key === 'abp') setAbp(v); else setRule(r.key, v) }
-const kept = (k) => state.slots.filter((s) => s.offBy === k).length
+const set = (r, v) => setRule(r.key, v)
+const kept = keptPicks
 // #673: Weightless coins can't be on while No bulk tracking is (turning that on turns it off).
 const locked = (r) => r.key === 'weightlessCoins' && !!state.variants.noBulk
 const fromImport = (k) => (state.variantsFromImport || []).includes(k)
@@ -36,7 +35,7 @@ import { ro } from '../viewerLink/view.js' // #709
                 <q-item-label class="row items-center no-wrap"><span v-if="VR[r.key]" class="q-mr-sm" :style="{ width: '14px', height: '14px', borderRadius: '3px', background: VR[r.key].color + '80', display: 'inline-block' }" />{{ r.name }}<NoPbPill v-if="r.flag === null" /></q-item-label>
                 <q-item-label caption class="text-grey-5">{{ r.text }}</q-item-label>
                 <q-item-label v-if="fromImport(r.key)" caption class="text-info">Turned on by the import: the Pathbuilder export has {{ VR[r.key].name }} slots.</q-item-label>
-                <q-item-label v-if="!on(r) && VR[r.key] && kept(r.key)" caption class="text-grey-4">{{ kept(r.key) }} pick{{ kept(r.key) > 1 ? 's' : '' }} dormant: turn it back on to use them again</q-item-label>
+                <q-item-label v-if="!on(r) && kept(r.key)" caption class="text-grey-4">{{ kept(r.key) }} pick{{ kept(r.key) > 1 ? 's' : '' }} dormant: turn it back on to use them again</q-item-label>
                 <div v-if="r.key === 'pwl' && on(r)" class="row items-center no-wrap q-mt-xs" role="presentation" @click.stop.prevent @keyup.stop>
                   <span class="text-caption text-grey-5 q-mr-sm">Untrained<NoPbPill v-if="untrained === -2" tip="Pathbuilder has no −2 for untrained. Its Pathbuilder-compatible exports can't include it." /></span>
                   <span v-if="ro" class="text-caption">{{ untrained === -2 ? '−2 (GM Core)' : '+0 (as Pathbuilder)' }}</span>
