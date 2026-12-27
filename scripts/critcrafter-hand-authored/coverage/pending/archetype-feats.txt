@@ -6,7 +6,6 @@ feat:advanced-dogma
 feat:advanced-element-control
 feat:advanced-field-training
 feat:advanced-hunters-trick
-feat:advanced-martial-magic
 feat:advanced-mysteries
 feat:advanced-thoughtform
 feat:advanced-trickery
@@ -56,7 +55,6 @@ feat:endemic-herbs
 feat:enterprising-ritualist
 feat:expert-animist-spellcasting
 feat:expert-eldritch-archer-spellcasting
-feat:expert-magus-spellcasting
 feat:expert-necromancer-spellcasting
 feat:expert-psychic-spellcasting
 feat:expert-scroll-cache
@@ -92,7 +90,6 @@ feat:makeshift-strike
 feat:many-guises-vigilante
 feat:master-animist-spellcasting
 feat:master-eldritch-archer-spellcasting
-feat:master-magus-spellcasting
 feat:master-necromancer-spellcasting
 feat:master-psychic-spellcasting
 feat:master-scroll-cache

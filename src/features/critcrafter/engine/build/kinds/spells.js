@@ -42,7 +42,7 @@ const knownKey = (slot, entry, ref, cap) => (spontaneous(slot) ? `${entry.id}@${
 function taken(known, slot, key) {
   const at = known.get(key)
   if (at === 'granted') return 'your bloodline already grants it'
-  if (at === 'taught') return 'your familiar knows it already'
+  if (at === 'taught') return slot.caster.taughtNote || 'your familiar knows it already'
   if (at === 'added' && spontaneous(slot)) return 'already in your repertoire'
   return typeof at === 'number' && at < slot.level ? `already learned at level ${at}` : null
 }
@@ -134,6 +134,6 @@ export default {
         const found = against(entry, slot, want.cap)
         return { id: entry.id, name: entry.name, entry, rank: spellRank(entry), curriculum: onCurriculum(slot.caster, entry.id), known: known.get(knownKey(slot, entry, null, heightenTo(want))) ?? null, status: found ? found.code : 'ok', why: found?.why || '' }
       })
-    return { ...want, type: slot.caster.type, count: want.cantrips + want.spells + want.curriculum, options }
+    return { ...want, type: slot.caster.type, count: want.cantrips + want.spells + want.curriculum, options, ...(slot.caster.taughtNote && { taughtNote: slot.caster.taughtNote }) }
   },
 }

@@ -1,0 +1,14 @@
+{
+  "id": "table:prerequisites-magus",
+  "name": "Prerequisites: magus",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Impossible Magic",
+  "source": "Dimensional Disappearance, pg. 23: \"dimensional assault focus spell\"",
+  "rows": [
+    {
+      "text": "dimensional assault focus spell",
+      "predicate": "focus-spell:dimensional-assault"
+    }
+  ]
+}
