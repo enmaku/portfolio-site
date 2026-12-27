@@ -61,6 +61,12 @@ export async function submitId(text = imp.text) {
   rememberRecent(typed.id, read.src.name)
   ask(read.src)
 }
+// What the confirm asks (#931): the library character Replace mine would overwrite, and, when the two are called different
+// things, the incoming import by its own name too. A first import just names itself.
+export const confirmTitle = (dup, src) => {
+  if (!dup) return `Import “${src.name}”`
+  return dup.name === src.name ? `You already have “${dup.name}”` : `You already have “${dup.name}” (this import is “${src.name}”)`
+}
 // Something to ask? Only when you already have this character, or the viewer holds pet choices for it.
 function ask(src) {
   const dup = src.from === 'pathbuilder' ? importedAs(lib.chars, src) : lib.chars.find((c) => c.id === src.document.id) || byName(src.name)

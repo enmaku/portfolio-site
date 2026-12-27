@@ -3,7 +3,7 @@
 // choices for it.
 // Otherwise nothing is asked. Also the drop target that covers the library.
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import { imp, finish, readFile } from './imp.js'
+import { imp, finish, readFile, confirmTitle } from './imp.js'
 import { lib, rel } from '../library/library.js'
 const c = computed(() => imp.confirm)
 const dup = computed(() => lib.chars.find((x) => x.id === c.value?.dup))
@@ -16,7 +16,7 @@ onMounted(() => { for (const [k, f] of Object.entries(on)) window.addEventListen
 <template>
   <div v-if="depth > 0" class="im-cover column items-center justify-center"><q-icon name="file_upload" size="64px" /><div class="text-h5">Drop to import</div></div>
   <q-dialog aria-label="Import" :model-value="!!c" @update:model-value="imp.confirm = null"><q-card v-if="c" class="tt-dialog-card" style="width:500px">
-    <q-card-section class="row items-center no-wrap"><div class="text-h6">{{ dup ? `You already have “${c.src.name}”` : `Import “${c.src.name}”` }}</div><q-space /><q-btn flat round dense icon="close" aria-label="Close" @click="imp.confirm = null" /></q-card-section>
+    <q-card-section class="row items-center no-wrap"><div class="text-h6">{{ confirmTitle(dup, c.src) }}</div><q-space /><q-btn flat round dense icon="close" aria-label="Close" @click="imp.confirm = null" /></q-card-section>
     <q-card-section class="q-pt-none">
       <template v-if="dup">Yours was last edited {{ rel(dup.edited) }}. Replacing it drops every change made in CritCrafter. Its folder{{ dup.where === 'cloud' ? ', viewer link' : '' }} and table state stay.</template>
       <q-checkbox v-if="c.src.copied" v-model="c.pets" dense :class="dup ? 'q-mt-md' : ''" :label="`Copy the pet choices you made in the viewer (${c.src.copied.pets.join(', ')})`" />

@@ -11,7 +11,7 @@ import { lib, nav, useStore, hold, shelve, current, save } from '../library/libr
 import { readExport } from './pathbuilder.js'
 import { choicesFor, petTodos, setChoice } from '../pets/pets.js'
 import { cat, contents, moveItem } from '../gear/gear.js'
-import { imp, submitId, finish, openReport, rep, items, left, flags, matchPb, ok, okAll, must, inGroup, goTo } from './imp.js'
+import { imp, submitId, finish, openReport, rep, items, left, flags, matchPb, ok, okAll, must, inGroup, goTo, confirmTitle } from './imp.js'
 import { sp, deletable } from '../spells/spells.js'
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../../../../../docs/critcrafter/fixtures/pathbuilder-exports/${name}.json`, import.meta.url), 'utf8'))
@@ -186,6 +186,25 @@ test('viewer answers for the Pathbuilder id are offered, and copied only when ti
     assert.deepEqual(rep.value.pets, pets ? ['Eidolon'] : undefined)
     assert.equal(!!byId('eidolon/preset'), !pets)
   }
+})
+
+test('a repeated Pathbuilder id asks about the library character, not the export\'s own name (#931)', async (t) => {
+  const id = '204815'
+  // Saved under a name of the user's own, as importing and saving it first would.
+  lib.chars.push({ id: 'lib-1', name: 'Lithrei import y3o1', pathbuilderId: id, edited: Date.now() })
+  const had = globalThis.fetch
+  globalThis.fetch = async () => new Response(JSON.stringify(fixture('summoner-eidolon-level5')), { status: 200 })
+  t.after(() => { globalThis.fetch = had })
+  await submitId(id)
+  assert.equal(imp.err, '')
+  assert.equal(imp.confirm.dup, 'lib-1')
+  const mine = lib.chars.find((c) => c.id === 'lib-1')
+  assert.equal(confirmTitle(mine, imp.confirm.src), 'You already have “Lithrei import y3o1” (this import is “Fixture”)')
+  // Called the same thing, both names are one: the prompt says it once.
+  mine.name = imp.confirm.src.name
+  assert.equal(confirmTitle(mine, imp.confirm.src), 'You already have “Fixture”')
+  // A first import keeps its own wording.
+  assert.equal(confirmTitle(null, imp.confirm.src), 'Import “Fixture”')
 })
 
 test('every kind of pet is in the report: what is not chosen, and what is kept by name', () => {
