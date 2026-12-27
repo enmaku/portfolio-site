@@ -170,8 +170,10 @@ test('Magus Dedication trains in another skill when Arcana was already trained',
 })
 
 test("the archetype's own mechanics: Spellstriker, Hybrid Study Spell, Basic and Advanced Martial Magic", async () => {
-  const s = await member(6, { 'class-4': 'Spellstriker', 'class-6': 'Advanced Martial Magic' })
+  const s = await member(6, { 'class-4': 'Spellstriker' })
   assert.ok(has(s, 'action:spellstrike'))
+  assert.equal(option(s, 'class-6', 'Advanced Martial Magic').status, 'unmet')
+  assert.match(option(s, 'class-6', 'Advanced Martial Magic').why, /Basic Martial Magic/)
   const magic = await member(6, { 'class-4': 'Basic Martial Magic', 'class-6': 'Advanced Martial Magic' })
   const basic = magic.view.choice('granted:class-4')
   assert.ok(basic.options.some((o) => o.name === 'Raise a Tome' && o.status === 'ok'))
