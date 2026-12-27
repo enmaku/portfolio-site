@@ -18,6 +18,7 @@ import { archetypeCasters } from './archetype.js'
 import { deityOf } from '../deities.js'
 import { words } from '../text/labels.js'
 import { LEVELS } from '../build/levels.js'
+import { keyAttributeOf } from '../build/boostGroups.js'
 
 export function castersOf(build, level = build.level) {
   const out = []
@@ -26,7 +27,9 @@ export function castersOf(build, level = build.level) {
   for (const table of build.book.list('table').filter((t) => t.casting && t.casting !== 'archetype')) {
     const given = find(table.class)
     if (!given) continue
-    const caster = { key: table.class, kind: 'class', home: given.home, type: table.casting, tradition: table.tradition ?? null, ability: table.ability, name: given.entry.name, table }
+    const ability = table.abilityFrom === 'key' ? keyAttributeOf(build) || table.ability : table.ability
+    const caster = { key: table.class, kind: 'class', home: given.home, type: table.casting, tradition: table.tradition ?? null, ability, name: given.entry.name, table }
+    let mind = null
     const school = table.school && inPlay.find((e) => e.entry.system.traits?.otherTags?.includes(table.school.tag))
     if (table.school) Object.assign(caster, { school: school?.entry || null, curriculum: school ? schoolCurriculum(build.book, school, inPlay) : null })
     Object.assign(caster, extrasOf(build, caster, table, find, level))
@@ -35,6 +38,7 @@ export function castersOf(build, level = build.level) {
       const own = inPlay.find((e) => e.entry.system.traits?.otherTags?.includes(table.bloodline) && e.parent?.entry.category !== 'feat')
       const { tradition, gifts } = own ? bloodlineOf(build.book, own.entry, own.selected) : { tradition: null, gifts: {} }
       Object.assign(caster, { bloodline: own?.entry || null, tradition: tradition ?? table.tradition ?? null, gifts })
+      mind = own || null
     }
     if (table.traditionFrom === 'eidolon') caster.tradition = eidolonTradition(build, level)
     if (table.traditionFrom === 'patron') caster.tradition = patronTradition(build, level)
@@ -56,8 +60,9 @@ export function castersOf(build, level = build.level) {
     if (table.extra && find(table.extra.feat)) caster.extra = table.extra
     // Spells known on top of the table's counts (`gifts.extra`, the oracle's): the mystery's, and Divine Access's.
     if (table.gifts?.extra) Object.assign(caster, grantedOnTop(build, find, caster, table))
+    if (table.psiCantrips) caster.psiCantrips = psiCantripsOf(build, psiRows(build, table.psiCantrips), level, { mind, own: true })
     // What feats add to the source.
-    caster.extras = (table.extras || []).filter((x) => find(x.feat)).map((x) => ({ ...x, name: find(x.feat).entry.name }))
+    caster.extras = (table.extras || []).filter((x) => find(x.feat) && (!x.since || level >= x.since)).map((x) => ({ ...x, name: find(x.feat).entry.name }))
     const second = caster.extras.find((x) => x.kind === 'crossblooded')
     if (second) {
       const other = inPlay.find((e) => e.entry.system.traits?.otherTags?.includes(table.bloodline) && e.parent?.entry.id === second.from)
@@ -77,6 +82,35 @@ export const eidolonTradition = (build, level) => build.at(level).data.flags.sys
 
 /** The patron's tradition, which is the witch's and the Witch archetype's. */
 export const patronTradition = (build, level) => build.at(level).data.system.proficiencies.aliases?.witch || null
+
+const psiRows = (build, rule) => (typeof rule === 'string' ? build.book.get(rule)?.psiCantrips : rule) || null
+
+/**
+ * The psi cantrips a conscious mind and the feats that add to them give: [{ id, name }]. The class's own mind gives its
+ * standard psi cantrips and its unique ones as the character reaches their levels (1, 6 and 10); a dedication's mind gives
+ * the one chosen for it, and a feat its own chosen cantrip (`feats`: { feat, flag }, the answer a slug).
+ */
+export function psiCantripsOf(build, rows, level, { mind = null, own = false } = {}) {
+  if (!rows) return []
+  const out = []
+  const add = (id) => {
+    const entry = build.book.get(id)
+    if (entry && !out.some((e) => e.id === entry.id)) out.push({ id: entry.id, name: entry.name })
+  }
+  const fromAnswer = (value) => {
+    if (typeof value !== 'string' || !value) return
+    add(build.book.get(value) ? value : `spell:${value}`)
+  }
+  if (mind) {
+    const mine = rows.minds?.[mind.entry.id]
+    if (mine && own) {
+      for (const id of mine.standard || []) add(id)
+      for (const [at, id] of Object.entries(mine.unique || {})) if (Number(at) <= level) add(id)
+    } else if (rows.mindChoice) fromAnswer(mind.selected?.[rows.mindChoice])
+  }
+  for (const row of rows.feats || []) for (const e of build.inPlay(level)) if (e.entry.id === row.feat) fromAnswer(e.selected?.[row.flag])
+  return out
+}
 
 /**
  * Spells a patron, lesson or feat teaches the familiar, on top of those the levels do (table `taught`: `from` an entry, its
@@ -291,6 +325,7 @@ export function repertoireOf(book, character, caster, level) {
   for (const [, step] of stepsOf(character, caster.key, level)) {
     for (const ref of step.value) put(ref, knownRank(book, ref, perDay(caster, step.level).maxRank), 'step', step.level)
   }
+  for (const ref of caster.psiCantrips || []) put(ref, 0, 'granted')
   for (const id of caster.extra || []) {
     const entry = book.get(id)
     if (entry && spellRank(entry) <= cap) put({ id, name: entry.name }, spellRank(entry), 'granted')

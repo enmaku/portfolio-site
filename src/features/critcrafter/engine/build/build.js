@@ -57,7 +57,7 @@ export class Build {
   }
 
   /** An entry sets a roll option for good. `gained` keeps which one did: a prerequisite asks about a level, or without a pick. */
-  gain(option, inst) { this.options.add(option); this.gained.push({ option, inst }) }
+  gain(option, inst) { this.options.add(option); this.gained.push({ option, inst }); this.changed() }
   addSlot(slot) { this.slots.push({ level: this.level, ...slot }) }
   add(entry, spec) { return addEntry(this, entry, spec) }
   inPlay(level) { return this.entries.filter((e) => e.level <= level) }

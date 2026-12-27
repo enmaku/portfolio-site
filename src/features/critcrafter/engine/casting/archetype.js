@@ -3,7 +3,9 @@
 // worked out from the levels those feats are had at, so everything else reads it like a class's table.
 import { bloodlineOf } from './bloodline.js'
 import { MAX_LEVEL, LEVELS } from '../build/levels.js'
-import { deitySpells, eidolonTradition, patronTradition, taughtSpells } from './casters.js'
+import { deitySpells, eidolonTradition, patronTradition, taughtSpells, psiCantripsOf } from './casters.js'
+import { attributesAt } from '../numbers/attributes.js'
+import { keyAttributeOf } from '../build/boostGroups.js'
 
 export function archetypeCasters(build, level) {
   const table = build.book.get('table:spellcasting-archetype')
@@ -26,9 +28,10 @@ export function archetypeCasters(build, level) {
     const benefits = table.rows.filter((b) => at(archetype.benefits[b.benefit], level))
     const top = benefits.at(-1)
     const signatures = benefits.filter((b) => level >= b.signatureAt).length
+    const ability = archetype.abilityFrom === 'qualification' ? qualificationAbility(build, given.level) : archetype.ability
     const caster = {
       key: `archetype:${slug}`, kind: 'archetype', home: given.home, since, type: archetype.casting,
-      tradition: archetype.tradition ?? null, ability: archetype.ability, name: given.entry.name,
+      tradition: archetype.tradition ?? null, ability, name: given.entry.name,
       // "You're trained in the spell attack modifier and spell DC statistics"; Expert and Master Spellcasting raise it.
       rank: top?.rank || 1, rankFrom: top && top.rank > 1 ? build.book.get(archetype.benefits[top.benefit])?.name : given.entry.name,
       table: { name: `${given.entry.name} spells per day`, title: table.title, source: table.source, rows, book: archetype.book, cantrips: archetype.cantrips, more: archetype.more },
@@ -40,12 +43,16 @@ export function archetypeCasters(build, level) {
     if (taughtTable?.taught) {
       Object.assign(caster, taughtSpells(build, taughtTable.taught, inPlay.filter((e) => e.parent !== given), level), taughtTable.taughtNote ? { taughtNote: taughtTable.taughtNote } : {})
     }
+    let mind = null
     if (archetype.bloodline) {
       const own = inPlay.find((e) => e.parent === given && e.entry.system.traits?.otherTags?.includes(archetype.bloodline))
       const { tradition, gifts } = own ? bloodlineOf(build.book, own.entry, own.selected) : { tradition: null, gifts: {} }
       // The bloodline's spells are not added by themselves here: they are open to be chosen.
       Object.assign(caster, { bloodline: own?.entry || null, tradition: tradition ?? archetype.tradition ?? null, gifts: {}, also: Object.values(gifts) })
+      mind = own || null
     }
+    const psi = typeof archetype.psiCantrips === 'string' ? build.book.get(archetype.psiCantrips)?.psiCantrips : archetype.psiCantrips
+    if (psi) caster.psiCantrips = psiCantripsOf(build, psi, level, { mind, own: false })
     if (caster.type === 'prepared' && !archetype.book) caster.fromList = true
     // The deity's spells can be prepared once there are slots of the archetype's to hold them (Basic Cleric Spellcasting).
     if (archetype.deity && benefits.length) Object.assign(caster, deitySpells(build, level))
@@ -53,6 +60,13 @@ export function archetypeCasters(build, level) {
     out.push(caster)
   }
   return out
+}
+
+/** The attribute a character qualified for the archetype with, where the dedication allows either of two (Psychic: Int or Cha). */
+function qualificationAbility(build, level) {
+  const { int, cha } = attributesAt(build, level)
+  if (int.modifier !== cha.modifier) return int.modifier > cha.modifier ? 'int' : 'cha'
+  return keyAttributeOf(build) === 'cha' ? 'cha' : 'int'
 }
 
 /** Slots by rank from 1st at a level: one for each rank the benefits have reached, and one more from the Breadth feat for
