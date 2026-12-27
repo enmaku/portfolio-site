@@ -410,7 +410,8 @@ export function openDraft(o) {
     nav.open(next())
   })
 }
-export function newChar() { openDraft({ name: '', preset: 'new' }) }
+// #1054: one made while a folder is selected is filed in it; "All characters" ('*') and "No folder" ('') file it nowhere.
+export function newChar() { openDraft({ name: '', preset: 'new', folder: lib.view.folder === '*' ? '' : lib.view.folder }) }
 // Closing a tab with unsaved changes shows it and asks. Autosave on and already saved: no question.
 export function closeTab(id) {
   if (id !== lib.openId) {
@@ -707,6 +708,8 @@ export function deleteFolder(name) {
   const xs = inFolder(name).filter((c) => !locked(c))
   const n = xs.length
   for (const c of xs) setMeta(c, { folder: '' })
+  // A never-saved character that was to go in it would bring the folder back with its first save.
+  for (const d of Object.values(lib.drafts)) if (sameFolder(d.folder, name)) d.folder = ''
   keepFolders(lib.extraFolders.filter((f) => !sameFolder(f, name)))
   if (sameFolder(lib.view.folder, name)) lib.view.folder = '*'
   lib.dlg = null

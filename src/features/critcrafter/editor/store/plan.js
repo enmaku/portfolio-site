@@ -2,7 +2,7 @@
 // what is allowed.
 import { computed, reactive } from 'vue'
 import { state } from './state.js'
-import { view, apply, draft, repairs } from './session.js'
+import { view, apply, keep, draft, repairs } from './session.js'
 import { LEVELS, skillId } from '../../engine/index.js'
 export { LEVELS }
 import { plainText } from './plainText.js'
@@ -52,7 +52,8 @@ export const attentionName = (s, all) => (all.some((x) => x !== s && shortName(x
 function fixesFor(s, entry) {
   const pick = entry && entry !== s.ref ? [{ type: 'choose', slot: s.id, value: entry }] : []
   return repairs(s.id, entry).map(({ text, label, danger, actions, open }) => ({
-    text, label, danger, open, run: () => { for (const a of [...pick, ...(actions || [])]) apply(a) },
+    // The repair is kept; taking the staged entry belongs to the step, so cancelling the dialog drops it.
+    text, label, danger, open, run: () => { for (const a of actions || []) keep(a); for (const a of pick) apply(a) },
   }))
 }
 const withFixes = (list, fixes) => list.map((p) => ({ ...p, fixes: fixes.filter((f) => f.text === p.text) }))

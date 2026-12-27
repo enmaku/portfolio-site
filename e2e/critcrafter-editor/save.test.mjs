@@ -212,6 +212,21 @@ test('ticked characters are duplicated, filed and deleted together', async () =>
   assert.deepEqual(await stored(page), [])
 })
 
+test('a new character made while a folder is selected is filed in that folder (F-library-02)', async () => {
+  await create('Brakka')
+  await button(page, 'Library').click()
+  await button(page, 'New folder').click()
+  await page.getByRole('dialog').getByLabel('Folder name').fill('Vaults')
+  await page.getByRole('dialog').getByRole('button', { name: 'Create' }).click()
+  await button(page, /^Vaults, 0/).click()
+  // The sweep's steps: the folder selected, "New character", save it here, back to the Library.
+  await create('Pip')
+  await button(page, 'Library').click()
+  await button(page, /^Vaults, 1/).waitFor()
+  await row(page, 'Pip').waitFor()
+  assert.equal(await row(page, 'Brakka').count(), 0)
+})
+
 const tables = (p) => p.evaluate(() => new Promise((resolve, reject) => {
   const opening = indexedDB.open('critcrafter-characters', 1)
   opening.onerror = () => reject(opening.error)

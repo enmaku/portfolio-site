@@ -740,6 +740,26 @@ test('a name that differs only in case joins the folder that is already there, u
   assert.deepEqual(folders.value, ['Arena', 'Pit'])
 })
 
+test('a new character made while a folder is selected is filed in that folder (F-library-02)', async (t) => {
+  t.after(() => { lib.view.folder = '*' })
+  createFolder('Vaults')
+  lib.view.folder = 'Vaults'
+  const id = await fighter()
+  assert.deepEqual((await store.list()).map((e) => e.meta.folder), ['Vaults'])
+  assert.deepEqual(listed.value.map((c) => c.id), [id])
+})
+
+test('deleting the folder a never-saved character was to go in leaves it in no folder', async (t) => {
+  t.after(() => { lib.view.folder = '*' })
+  createFolder('Vaults')
+  lib.view.folder = 'Vaults'
+  newOnScreen()
+  deleteFolder('Vaults')
+  await firstSave('browser', 'Brakka')
+  assert.deepEqual((await store.list()).map((e) => e.meta.folder), [''])
+  assert.deepEqual(folders.value, [])
+})
+
 /* ---------- #759: rules updates ---------- */
 /** Put a stored character under another bundle stamp, as an older or newer editor would have left it. */
 async function stamp(id, bundle, change = (d) => d) {

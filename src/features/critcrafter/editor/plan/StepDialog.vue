@@ -1,7 +1,7 @@
 <script setup>
 // #664: one dialog for every plan choice. Back and Forward walk one level's choices in the planner's order
 // without the dialog closing; what you pick applies as you leave a step. Accept keeps the current step too; Cancel, X, Escape
-// or a click outside drops only the current step. Steps already left stay. One history entry per walk.
+// or a click outside drops only what is picked in the current step. Steps already left and repairs stay. One history entry per walk.
 import { computed, ref } from 'vue'
 import { state, startWalk, petName, statusOf } from '../store/index.js'
 import { emptyAcceptMessage } from '../importing/imp.js'
