@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS, openSaved, writeSaved, commitGear, proficiencyText, problemsOf, checksOf, neededBy } from './index.js'
+import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, rowAnswer, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS, openSaved, writeSaved, commitGear, proficiencyText, problemsOf, checksOf, neededBy } from './index.js'
 
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
 beforeEach(() => openPreset('levelup', 'Pip'))
@@ -97,6 +97,21 @@ test('a blank character starts at level 1 with nothing chosen', () => {
   assert.equal(state.level, 1)
   assert.equal(slotStatus(slotById('ancestry')), 'todo')
   assert.equal(slotText(slotById('ancestry')) || '', '')
+})
+
+test('a row with some answers in place but more to choose still reads as unfinished', () => {
+  openPreset('new', '')
+  setPick(slotById('class'), 'Wizard') // the class fixes Int; the boosts themselves are still to assign
+  const boosts = () => slotById('boosts-1')
+  assert.equal(slotStatus(boosts()), 'todo')
+  assert.equal(slotText(boosts()), 'Int')
+  assert.equal(rowAnswer(boosts()), 'Int, not selected', 'a screen reader hears the step is unfinished, not just its one answer')
+  assert.equal(rowAnswer(boosts(), true), 'Int', 'the shared view says nothing about status')
+  setPick(slotById('ancestry'), 'Dwarf')
+  setPick(slotById('background'), 'Acrobat')
+  setPick(boosts(), { ancestry: ['str'], background: ['dex'], backgroundFree: ['str'], class: ['int'], free: ['str', 'dex', 'con', 'wis'] })
+  assert.equal(slotStatus(boosts()), 'ok')
+  assert.equal(rowAnswer(boosts()), 'Str ×3, Dex ×2, Con ×2, Int, Wis ×2')
 })
 
 test('undo, redo and revert wait until a walk is finished', () => {

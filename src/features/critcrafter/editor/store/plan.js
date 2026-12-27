@@ -16,6 +16,16 @@ export const statusOf = (s) => s.status
 export const slotText = (s) => s.text
 /** An accepted warning counts as fine. */
 export function slotStatus(s) { const st = statusOf(s); return st === 'acked' ? 'ok' : st }
+/**
+ * What a plan row says it has. #855: a step with some of its answers in place but more to choose (the class's key attribute
+ * before any boost is assigned) still says "not selected" as an empty one does, or its text alone would read as answered.
+ * The shared view says nothing about status (#709), so it leaves the words off.
+ */
+export function rowAnswer(s, readOnly = false) {
+  const text = slotText(s)
+  if (!text) return 'not selected'
+  return readOnly || statusOf(s) !== 'todo' ? text : `${text}, not selected`
+}
 const upToNow = (s) => s.level <= state.level
 /** Flagged picks, and open choices, up to the current level. */
 export const issues = computed(() => state.slots.filter((s) => upToNow(s) && ['unmet', 'unchecked', 'shaky'].includes(statusOf(s))))
