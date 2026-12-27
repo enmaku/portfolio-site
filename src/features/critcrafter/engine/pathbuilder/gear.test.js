@@ -5,6 +5,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { open } from '../testing.js'
+import { writePathbuilder } from './write.js'
 
 const ABP = 'pathmuncher/exports/jack-necromancer9'
 const GEAR = 'pathbuilder-exports/many-pets-oracle'
@@ -290,4 +291,38 @@ test('an armor or shield the rules do have is unchanged by #913', async () => {
   const s = await read(build)
   assert.deepEqual([one(s, 'Leather Armor').unsupported, one(s, 'Leather Armor').kind, one(s, 'Leather Armor').worn], [undefined, 'armor', true])
   assert.deepEqual([one(s, 'Steel Shield').kind, one(s, 'Steel Shield').held, one(s, 'Steel Shield').worn], ['shield', 1, false])
+})
+
+test('"Scroll of <Spell>" is the scroll of the spell\'s rank under its own name, and casts nothing (#1047)', async () => {
+  const build = copy(ANYA)
+  const before = await read(copy(ANYA))
+  build.equipment = [['Scroll of Sure Strike', 1], ['Scroll of Augury', 1], ['Scroll of Fleet Step', 1]]
+  const s = await read(build)
+  assert.deepEqual(['Sure Strike', 'Augury', 'Fleet Step'].map((spell) => {
+    const g = one(s, `Scroll of ${spell}`)
+    return [g.id, g.qty, g.unsupported]
+  }), [
+    ['equipment:scroll-of-1st-rank-spell', 1, undefined],
+    ['equipment:scroll-of-2nd-rank-spell', 1, undefined],
+    ['equipment:scroll-of-1st-rank-spell', 1, undefined],
+  ])
+  assert.deepEqual(keptNames(s).filter((n) => n.startsWith('Scroll')), [])
+  assert.deepEqual(s.view.itemSources, before.view.itemSources)
+})
+
+test('a scroll of no spell that goes on one, or of a spell the rules lack, is kept by name (#1047)', async () => {
+  const build = copy(ANYA)
+  const names = ['Scroll of Guidance', 'Scroll of Lay on Hands', 'Scroll of Nothing Much']
+  build.equipment = names.map((n) => [n, 1])
+  const s = await read(build)
+  assert.deepEqual(names.filter((n) => !keptNames(s).includes(n)), [])
+})
+
+test('a recognized scroll goes back to Pathbuilder under its own name (#1047)', async () => {
+  const build = copy(ANYA)
+  build.equipment = [['Scroll of Sure Strike', 1], ['Scroll of Fleet Step', 1]]
+  const s = await read(build)
+  const { file, losses } = writePathbuilder(s.view)
+  assert.deepEqual(file.build.equipment.filter((r) => r[0].startsWith('Scroll')), [['Scroll of Sure Strike', 1], ['Scroll of Fleet Step', 1]])
+  assert.deepEqual(losses.filter((l) => /Scroll/.test(JSON.stringify(l))), [])
 })
