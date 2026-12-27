@@ -8,7 +8,10 @@ import { condColor } from '../conditions/conditions.js'
 export const line = ({ label, value, type, struck, note, custom, cond, roots }) => ({ label, v: value, type, ...(struck ? { struck, note } : {}), ...(custom ? { override: true, note } : {}), ...(cond ? { cond, roots, color: condColor({ id: cond }) } : {}) })
 // A line that only says what something does (`text`, or no amount at all: Sneak Attack's dice, critical specialization's sentence) keeps its
 // words; one worth a number says how much, and of what type.
-export const situational = ({ label, value, type, text, cond, roots = [] }) => ({ label: text || !value ? label : `${label}: ${value >= 0 ? '+' : ''}${value}${type === 'untyped' ? '' : ` ${type}`}`, roots, ...(cond ? { cond } : {}) })
+export const situational = ({ label, value, type, text, when, cond, roots = [] }) => {
+  const said = text || !value ? label : `${label}: ${value >= 0 ? '+' : ''}${value}${type === 'untyped' ? '' : ` ${type}`}`
+  return { label: when ? `${said} ${when}` : said, roots, ...(cond ? { cond } : {}) }
+}
 
 /** Toy lines with the conditions on a number known by `selectors`: { lines, situational, condDelta }. */
 export function withConditions(parts, selectors, applied, level) {

@@ -28,7 +28,7 @@ function render(component, props) {
 const attr = (tag, name) => tag.match(new RegExp(` ${name}="([^"]*)"`))?.[1]
 
 const casterHead = (issues) => compile('../spells/CasterHead.vue', {
-  engine: {}, fmt: String, inspect() {}, state: { options: {} }, useQuasar: () => ({}), sp: {}, gs: {},
+  engine: { byKey: {} }, fmt: String, CondNum: (_, { slots }) => slots.default(), inspect() {}, state: { options: {} }, useQuasar: () => ({}), sp: {}, gs: {},
   stats: () => ({ dc: 20, atk: 10 }), issuesOf: () => issues, deletable: () => false, deleteSource() {},
   ChipBtn: compile('./ChipBtn.vue'), HitButton: compile('./HitButton.vue'),
 })
