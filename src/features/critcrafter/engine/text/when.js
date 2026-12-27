@@ -35,6 +35,7 @@ const EFFECTS = new Set(['acting', 'arcane', 'auditory', 'disease', 'divine', 'e
 /** What an option is about: { group, text }. Options of one group share their lead words: "against giant or orc creatures". */
 function atom(option) {
   if (SAID[option]) return { text: SAID[option] }
+  if (option.startsWith('lighting:')) return { group: 'light', text: plain(option.slice('lighting:'.length)) }
   if (INTERNAL.test(option)) return null
   const [a, b, ...rest] = option.split(':')
   const last = rest.join(':')
@@ -58,6 +59,7 @@ const LEAD = {
   foe: (list) => `against ${either(list)} creatures`,
   state: (list) => `against ${/^[aeiou]/.test(list[0]) ? 'an' : 'a'} ${either(list)} target`,
   effect: (list) => `against ${either(list)} effects`,
+  light: (list) => `in ${either(list)}`,
 }
 
 /** The statements of an "or" (or an "and"), those of one group under one lead. */

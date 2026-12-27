@@ -10,7 +10,9 @@ import { shownName } from '../../gear/inventory.js'
 import { hasTrait, isThrown, traitValue } from '../../gear/items.js'
 import { damageRules } from '../damageRules.js'
 import { damageText } from '../../text/damage.js'
+import { test } from '../../rules/predicate.js'
 import { activeRunes, fundamentalName } from '../../gear/runes.js'
+import { whenText } from '../../text/when.js'
 
 // Every character has a fist (Player Core, "Unarmed Attacks"). Not an item, so it is shaped like an attack an entry gives.
 export const FIST = {
@@ -70,7 +72,7 @@ function weaponOf(g, actor, book) {
   const runes = activeRunes(g.etched)
   const words = { slug: entry.id.split(':')[1], group, base: baseItem, side: melee ? 'melee' : 'ranged', kind: category === 'unarmed' ? 'unarmed' : 'weapon' }
   return {
-    g, entry, melee, rank, from, words, fatal: traitValue(entry, 'fatal'), ownSelector: g.granted && `${g.granted.split(':')[1]}-damage`, dice: number, faces, potency, runes,
+    g, entry, melee, rank, from, words, darkened: actor.abp ? null : darkened(entry, potency, striking, actor.options.with([])), fatal: traitValue(entry, 'fatal'), ownSelector: g.granted && `${g.granted.split(':')[1]}-damage`, dice: number, faces, potency, runes,
     potencyLine: actor.abp ? abpLine('Attack', potency) : potency && { label: `${fundamentalName(book, 'weapon', 'potency', potency)} rune${g.etched?.via ? ` (${g.etched.via})` : ''}`, value: potency, type: 'item' },
     diceFrom: !striking ? 'Weapon die' : actor.abp ? 'Devastating attacks (automatic bonus progression)' : `${fundamentalName(book, 'weapon', 'striking', striking)} rune`, type: damage.damageType, persistent: damage.persistent, splash: splashDamage?.value || 0,
     itemBonus: entry.system.bonus?.value || 0, dex: actor.attributes.dex.modifier, str: actor.attributes.str.modifier,
@@ -78,6 +80,15 @@ function weaponOf(g, actor, book) {
     numbers: (t) => numbers[t] ?? null,
     lookup: (path) => actor.lookup(path) ?? { 'weapon.system.damage.dice': number, 'weapon.level': level?.value ?? 0, 'weapon.system.runes.striking': striking, 'weapon.system.runes.potency': potency }[path] ?? null,
   }
+}
+const STRIKING = ['', ' striking', ' greater striking', ' major striking']
+/** What a weapon's own rules make its runes while something at the table holds (Gloom Blade in the dark): no switch, a line. */
+function darkened(entry, potency, striking, options) {
+  const raised = (entry.system.rules || []).filter((r) => r.key === 'ItemAlteration' && ['runes-potency', 'runes-striking'].includes(r.property) && test(r.predicate, options) === null)
+  const best = (property, etched) => Math.max(etched, ...raised.filter((r) => r.property === property).map((r) => r.value))
+  const to = [best('runes-potency', potency), best('runes-striking', striking)]
+  if (to[0] === potency && to[1] === striking) return null
+  return `Works as a +${to[0]}${STRIKING[to[1]]} weapon ${whenText(raised[0].predicate, options)}`
 }
 const shared = ({ options, numbers, lookup }) => ({ options, numbers, lookup })
 const moment = (label, value, type) => ({ label, value, type })
@@ -91,6 +102,7 @@ function attackOf(w, attribute, proficiency) {
     selectors: ['attack', 'attack-roll', 'strike-attack-roll', `${side}-strike-attack-roll`, `${side}-attack-roll`, `${group}-group-attack-roll`, `${kind}-attack`, `${kind}-attack-roll`, `${key}-based`, `${slug}-attack`, `${w.g.uid}-attack`, 'all', 'check'],
     base: [attribute(key), ...proficiency(w.rank, w.from), w.itemBonus && { label: shownName(w.g), value: w.itemBonus, type: 'item' }, w.potencyLine],
     moment: [
+      w.darkened && moment(w.darkened, 0, 'untyped'),
       volley && moment(`Volley (target within ${volley} feet)`, -2, 'untyped'),
       hasTrait(entry, 'sweep') && moment('Sweep (another target than your last attack this turn)', 1, 'circumstance'),
       hasTrait(entry, 'backswing') && moment('Backswing (after a miss with it this turn)', 1, 'circumstance'),
