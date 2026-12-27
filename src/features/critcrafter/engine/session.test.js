@@ -71,6 +71,23 @@ test('a walk is one history entry, and cancelling drops only its current step', 
   assert.equal(status(s, 'ancestry'), 'todo')
 })
 
+test('what a walk is told to keep survives cancelling the step it was done in', async () => {
+  const s = await open()
+  const walk = s.walk()
+  choose(s, { ancestry: 'Human' })
+  walk.step()
+  choose(s, { class: 'Fighter' })
+  walk.keep({ type: 'setLevel', level: 3 })
+  walk.cancel()
+  assert.equal(walk.finish().label, '2 choices')
+  assert.equal(s.view.level, 3)
+  assert.equal(status(s, 'ancestry'), 'ok')
+  assert.equal(status(s, 'class'), 'todo')
+  s.undo()
+  assert.equal(s.view.level, 1)
+  assert.equal(status(s, 'ancestry'), 'todo')
+})
+
 test('a character can be opened with its choices made and no history', async () => {
   const s = await open({ actions: [{ type: 'choose', slot: 'ancestry', value: 'ancestry:human' }, { type: 'setLevel', level: 5 }] })
   assert.equal(s.view.level, 5)

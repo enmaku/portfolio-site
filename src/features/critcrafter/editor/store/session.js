@@ -83,9 +83,11 @@ casting.apply = (action) => apply(action)
 
 /** Do an engine action. Returns what the engine says it did: { changed, label, flagged, removed }. */
 export function apply(action) { return run(action, toySnapshot()) }
-function run(action, before, { playing, used } = {}) {
+/** `apply`, for a repair: cancelling the step dialog's current step leaves it done. */
+export function keep(action) { return run(action, toySnapshot(), { send: walk ? (a) => walk.keep(a) : undefined }) }
+function run(action, before, { playing, used, send = (a) => session.apply(a) } = {}) {
   const was = session.view.character
-  const done = session.apply(action)
+  const done = send(action)
   if (!done.changed) return done
   // A `mark` says nothing of what it was for: it is an edit unless its caller says it was play.
   const isPlay = playing ?? (action.type !== 'mark' && onlyPlay(was, session.view.character))
@@ -142,7 +144,8 @@ export function revertTo(i) { while (!walk && session.history.length > i) undo()
 export function startWalk() {
   const start = toySnapshot()
   let entered = start
-  const inner = walk = session.walk()
+  const inner = session.walk()
+  walk = inner
   return {
     step() { if (walk !== inner) return; inner.step(); entered = toySnapshot() },
     /** Drop the current step. */
