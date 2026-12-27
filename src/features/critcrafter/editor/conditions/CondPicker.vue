@@ -3,9 +3,10 @@
 // and a detail pane with the rules text, the value, and a preview of every number it would change. Enter applies.
 import { ref, computed, watch } from 'vue'
 import { immuneTo } from '../../engine/index.js'
-import { CONDITIONS, COMMON, BY_ID, SUMMARY, setCondition, condText } from './conditions.js'
+import { CONDITIONS, COMMON, BY_ID, SUMMARY, setCondition, condText, isDamageAmount } from './conditions.js'
 import { parseConditionQuery, rankConditions } from './condSearch.js'
 import { state, fmt } from '../store/index.js'
+import { highlight } from './condPick.js'
 import { usePickerKeys } from '../a11y/usePickerKeys.js'
 import { vRoving } from '../a11y/roving.js'
 import { WHO, cardOf, setCond, previewDelta } from './condActions.js'
@@ -13,7 +14,6 @@ const q = ref('')
 const search = ref(null)
 const list = ref(null)
 usePickerKeys({ search, list })
-const pick = ref(null)
 const value = ref(1)
 const dmg = ref('1d6')
 const dtype = ref('fire')
@@ -32,23 +32,28 @@ const groups = computed(() => {
   const byName = (a, b) => a.name.localeCompare(b.name)
   return parsed.value.text ? [{ label: 'Matches', items: all }] : [{ label: 'Common', items: COMMON.filter(match).sort(byName) }, { label: 'All conditions', items: all }]
 })
-const first = computed(() => groups.value[0]?.items[0] || null)
-watch(first, (f) => { if (parsed.value.text) pick.value = f?.id || null })
+const picked = ref({ id: null, text: '' })
+const choose = (id) => { picked.value = { id, text: parsed.value.text } }
+const firstId = computed(() => groups.value[0]?.items[0]?.id || null)
+// #941: the highlight is worked out from the search, not remembered when the first row changes: searching
+// "clumsy" leaves the same Clumsy row first, so the old watch on that row never fired and Enter did nothing.
+const highlightedId = computed(() => highlight({ text: parsed.value.text, firstId: firstId.value, picked: picked.value }))
 watch(() => parsed.value.n, (n) => { if (n) value.value = n })
 const maxOf = (c) => (c.oracle ? state.curseboundMax : c.max || 9)
-const d = computed(() => (pick.value ? BY_ID[pick.value] : null))
+const d = computed(() => (highlightedId.value ? BY_ID[highlightedId.value] : null))
 watch([value, d], () => { if (d.value?.oracle) value.value = Math.min(value.value, maxOf(d.value)) })
 const current = (id) => state.conds[who.value].find((c) => c.id === id)
-watch(pick, (id) => { const c = id && current(id); value.value = parsed.value.n || (c?.value ? c.value : 1) })
-const detail = computed(() => `${dmg.value} ${dtype.value}`)
+watch(highlightedId, (id) => { const c = id && current(id); value.value = parsed.value.n || (c?.value ? c.value : 1) })
+const detail = computed(() => `${dmg.value.trim()} ${dtype.value}`)
 const blocked = computed(() => !!d.value && immuneTo(immune.value, { id: d.value.id, detail: detail.value }))
+const amountOk = computed(() => !d.value?.detail || isDamageAmount(dmg.value))
 const preview = computed(() => (d.value ? previewDelta(who.value, setCondition(state.conds[who.value], d.value.id, d.value.valued ? value.value : 1, detail.value)) : []))
 function apply() {
-  if (!d.value || blocked.value) return
+  if (!d.value || blocked.value || !amountOk.value) return
   setCond(who.value, d.value.id, d.value.valued ? value.value : 1, d.value.detail ? detail.value : undefined)
   state.condPicker = null
 }
-watch(() => state.condPicker, (o, prev) => { if (o && !prev) { q.value = ''; pick.value = o.id || null } })
+watch(() => state.condPicker, (o, prev) => { if (o && !prev) { q.value = ''; picked.value = { id: o.id || null, text: '' } } })
 </script>
 <template>
   <q-dialog aria-label="Add condition" :model-value="!!state.condPicker" @hide="state.condPicker = null">
@@ -66,7 +71,7 @@ watch(() => state.condPicker, (o, prev) => { if (o && !prev) { q.value = ''; pic
             <q-list ref="list" v-roving dense role="listbox" aria-label="Conditions">
               <template v-for="g in groups" :key="g.label">
                 <q-item-label header class="q-py-xs">{{ g.label }}</q-item-label>
-                <q-item v-for="c in g.items" :key="g.label + c.id" clickable role="option" :aria-selected="pick === c.id" :active="pick === c.id" active-class="bg-blue-grey-9 text-white" @click="pick = c.id">
+                <q-item v-for="c in g.items" :key="g.label + c.id" clickable role="option" :aria-selected="highlightedId === c.id" :active="highlightedId === c.id" active-class="bg-blue-grey-9 text-white" @click="choose(c.id)">
                   <q-item-section><q-item-label>{{ c.name }}</q-item-label><q-item-label caption>{{ SUMMARY[c.id] || 'Rules text only' }}</q-item-label><q-item-label v-if="isImmune(c)" caption class="text-warning">Immune</q-item-label></q-item-section>
                   <q-item-section v-if="current(c.id)" side><q-chip dense color="primary" text-color="white">{{ c.valued ? 'Now ' + current(c.id).value : 'Active' }}</q-chip></q-item-section>
                 </q-item>
@@ -91,7 +96,8 @@ watch(() => state.condPicker, (o, prev) => { if (o && !prev) { q.value = ''; pic
             <div v-else class="text-caption text-grey-6">{{ d.fx || d.implies ? 'Nothing right now (a worse penalty of the same type already applies, or nothing it affects).' : 'No numbers: shown as a badge with its rules text.' }}</div>
             </div>
             <div v-if="blocked" class="text-caption text-warning q-pt-sm" role="status">{{ WHO.find((w) => w.id === who)?.name }} is immune to this.</div>
-            <div class="row justify-end q-gutter-sm q-pt-sm"><q-btn flat no-caps label="Cancel" v-close-popup /><q-btn color="primary" no-caps :label="current(d.id) ? 'Update' : 'Apply'" :disable="blocked" @click="apply" /></div>
+            <div v-else-if="!amountOk" class="text-caption text-warning q-pt-sm" role="status">Damage must be dice (e.g. 2d6) or a number.</div>
+            <div class="row justify-end q-gutter-sm q-pt-sm"><q-btn flat no-caps label="Cancel" v-close-popup /><q-btn color="primary" no-caps :label="current(d.id) ? 'Update' : 'Apply'" :disable="blocked || !amountOk" @click="apply" /></div>
           </template>
           <div v-else class="text-grey-6">Pick a condition. Type to search; a number at the end sets the value (“fri 2”, Enter).</div>
         </div>

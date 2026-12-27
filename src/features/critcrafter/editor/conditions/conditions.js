@@ -3,7 +3,7 @@ import { CONDITIONS, BY_CONDITION } from '../../engine/index.js'
 import { view } from '../store/session.js'
 import { plainText } from '../store/plainText.js'
 
-export { CONDITIONS, BY_CONDITION as BY_ID, conditionLabel as condLabel, setCondition, removeCondition, resolveConditions } from '../../engine/index.js'
+export { CONDITIONS, BY_CONDITION as BY_ID, conditionLabel as condLabel, setCondition, removeCondition, resolveConditions, isDamageAmount } from '../../engine/index.js'
 export const COMMON = CONDITIONS.filter((c) => c.common)
 
 /** The rules text: the bundle's Player Core entry. */

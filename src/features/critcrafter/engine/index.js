@@ -22,7 +22,7 @@ export { FUNDAMENTAL, REINFORCING, ENERGY, RUNESTONE, effectOf, runeHost, isFund
 export { abpAt } from './abp.js'
 export { LEVELS } from './build/levels.js'
 export { incomingDamage } from './pets/damage.js'
-export { CONDITIONS, BY_CONDITION, conditionLabel, setCondition, removeCondition, resolveConditions, conditioned, hpOffer, immuneTo } from './conditions/index.js'
+export { CONDITIONS, BY_CONDITION, conditionLabel, setCondition, removeCondition, resolveConditions, conditioned, hpOffer, immuneTo, isDamageAmount } from './conditions/index.js'
 export { skillName, skillId, ATTRIBUTES, ATTRIBUTE_LABEL } from './text/labels.js'
 
 /** What the import couldn't carry over, in the document's plain terms. */
