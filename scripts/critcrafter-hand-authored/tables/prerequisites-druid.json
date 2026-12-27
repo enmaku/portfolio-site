@@ -1,0 +1,14 @@
+{
+  "id": "table:prerequisites-druid",
+  "name": "Prerequisites: druid",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Storm Retribution feat: \"tempest surge order spell\" means the tempest surge order spell is had (the Storm order's initial order spell)",
+  "rows": [
+    {
+      "text": "tempest surge order spell",
+      "predicate": "focus-spell:tempest-surge"
+    }
+  ]
+}
