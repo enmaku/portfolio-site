@@ -208,9 +208,18 @@ export const items = computed(() => {
   // Gear the rules don't have, a container among it (#676, #799): kept as it came, in the Gear tab.
   for (const k of r.gearKept || []) push({ id: `kept:item:${k.name}`, group: 'kept', title: k.name, pb: 'Gear', cc: 'Kept', tab: 'Gear' })
   for (const g of r.spells?.guessed || []) push({ id: `spellguess:${g.key}`, group: 'guess', title: g.title, pb: 'Not recorded', cc: g.why.join('; '), tab: 'Spells' })
-  ;(r.spells?.kept || []).forEach((k, i) => push({
-    id: `kept:${k.kind}:${k.key || i}`, group: 'kept', title: k.name, pb: k.kind === 'caster' ? 'Caster, kept as imported' : k.from || 'Focus', cc: 'Kept', tab: 'Spells',
-  }))
+  const keptKeys = new Map()
+  const keptId = (base) => {
+    const n = (keptKeys.get(base) || 0) + 1
+    keptKeys.set(base, n)
+    return n === 1 ? base : `${base}:${n}`
+  }
+  ;(r.spells?.kept || []).forEach((k, i) => {
+    const base = k.kind === 'caster' ? `kept:${k.kind}:${k.key || i}` : `kept:${k.kind}:${k.key || i}:${k.name}`
+    push({
+      id: keptId(base), group: 'kept', title: k.name, pb: k.kind === 'caster' ? 'Caster, kept as imported' : k.from || 'Focus', cc: 'Kept', tab: 'Spells',
+    })
+  })
   return out
 })
 export const left = computed(() => items.value.filter((i) => !i.done).length)

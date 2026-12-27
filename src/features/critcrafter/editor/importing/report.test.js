@@ -222,6 +222,29 @@ test('an unsupported caster and spells outside the rules are listed as Unsupport
   assert.equal(must(kept.find((i) => i.title === 'Witch')), false)
 })
 
+test('each kept spell has its own accept key, so ticking one leaves the rest waiting', () => {
+  imported(fixture('taraan-skyseeker'))
+  const titles = ['Torturous Trauma', 'Dancing Lights', 'Admonishing Ray', 'Helpful Steps']
+  const rows = inGroup('kept').filter((i) => titles.includes(i.title))
+  const ids = rows.map((i) => i.id)
+  assert.equal(ids.length, 4)
+  assert.equal(new Set(ids).size, 4)
+  ok(rows[0])
+  assert.deepEqual(ids.map((id) => byId(id).done), [true, false, false, false])
+  ok(byId(rows[0].id))
+  assert.deepEqual(ids.map((id) => byId(id).done), [false, false, false, false])
+})
+
+test('kept spells with the same name get distinct keys and are ticked separately', () => {
+  imported(fixture('many-pets-oracle'))
+  const flense = inGroup('kept').filter((i) => i.title === 'Flense')
+  assert.equal(flense.length, 2)
+  const ids = flense.map((i) => i.id)
+  assert.equal(new Set(ids).size, 2)
+  ok(flense[0])
+  assert.deepEqual(ids.map((id) => byId(id).done), [true, false])
+})
+
 test('the level a spell was learned at is one Guessed row a source', () => {
   imported(fixture('lithrei-woeborn'))
   const rows = inGroup('guess').filter((i) => i.id.startsWith('spellguess:'))
