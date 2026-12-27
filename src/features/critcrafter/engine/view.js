@@ -21,6 +21,7 @@ import { itemValue } from './gear/value.js'
 import { runeContext } from './numbers/stats/index.js'
 import { weigh, coinTenths } from './gear/bulk.js'
 import { itemChoices } from './gear/itemRules.js'
+import { lightMortarOf } from './gear/lightMortar.js'
 import { planOf } from './plan.js'
 import { petsOf } from './pets/index.js'
 import { thrallsOf } from './thralls.js'
@@ -85,7 +86,7 @@ export class View {
       level, name: character.name,
       attributes: Object.fromEntries(Object.entries(actor.attributes).map(([k, a]) => [k, { label: a.label, modifier: a.modifier, partial: a.partial, from: a.from }])),
       keyAttribute: actor.data.system.keyAttribute || null,
-      stats, strikes: strikesOf(gearAt(build, actor), stats), ...withRuneResistances(facts, gearAt(build, actor)),
+      stats, strikes: strikesOf(gearAt(build, actor), stats), ...withRuneResistances(facts, gearAt(build, actor)), lightMortar: lightMortarOf(build, actor),
       focus: focusSheet(focusOf(actor, build.inPlay(level)), stats, character.table),
       innate: withUses(facts.innate).map((r) => ({ ...r, used: Math.min(character.table.casting?.innate?.used?.[r.key] || 0, r.max || 0) })),
       formulas: formulasOf(build, level, actor.attributes),

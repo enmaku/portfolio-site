@@ -1,6 +1,7 @@
 // An inventor's weapon or armor innovation (Guns & Gears (Remastered) pg. 17). The innovation itself is an entry; the thing it is, is
 // an item of that kind in the inventory, the one in use first. Modifications, Offensive Boost and the runes all follow that item.
 import { hasTrait, isThrown } from './items.js'
+import { LIGHT_MORTAR, MORTAR_UID } from './lightMortar.js'
 
 const INNOVATIONS = { 'classFeature:weapon-innovation': 'weaponInnovation', 'classFeature:armor-innovation': 'armorInnovation' }
 
@@ -35,8 +36,10 @@ export const isSecondForm = (g) => !!g?.forms && g.entry.id === g.forms[1].value
 
 /** @returns {{ flag: string, uid: string } | null} the gear item the innovation is, among the entries given. */
 export function innovationItem(entries, gear) {
-  const inst = entries.find((e) => INNOVATIONS[e.entry.id])
+  const inst = entries.find((e) => INNOVATIONS[e.entry.id] || e.entry.id === LIGHT_MORTAR)
   if (!inst) return null
+  // The light mortar is a siege weapon the character operates, not an inventory item: its own row (numbers/stats/lightMortar.js).
+  if (inst.entry.id === LIGHT_MORTAR) return { flag: 'lightMortarInnovation', uid: MORTAR_UID }
   const flag = INNOVATIONS[inst.entry.id]
   const id = inst.selections?.[flag] ?? inst.selected?.[flag]
   const found = inUseFirst(gear, id)

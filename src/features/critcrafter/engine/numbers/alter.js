@@ -48,8 +48,10 @@ const PROPERTIES = {
   name: null,
   description: null,
 }
-/** Text the bundle really holds: a localisation key or a link to something left out says nothing. */
-const texts = (value) => [value].flat().map((v) => (typeof v === 'string' ? { text: v } : v)).filter((v) => v?.text && !/^(PF2E\.|\{item\|description\}|@UUID\[[^\]]*effects)/.test(v.text))
+/** Text the bundle really holds: a localisation key or a link to something left out says nothing. Pieces with a predicate
+ * (an amp, a heightened option, another spell's text) show when it doesn't say they don't apply. */
+const texts = (value, options = null, injection = null) => [value].flat().map((v) => (typeof v === 'string' ? { text: v } : v))
+  .filter((v) => v?.text && !/^(PF2E\.|\{item\|description\}|@UUID\[[^\]]*effects)/.test(v.text) && (!options || v.predicate === undefined || test(injectPredicate(v.predicate, injection), options) !== false))
 
 export const isAlterable = (rule) => rule.property in PROPERTIES && (rule.property !== 'description' || texts(rule.value).length > 0)
 
@@ -86,7 +88,7 @@ export function altered(actor, book, entry, state = []) {
     if (value === null) continue
     copy ??= { ...entry, system: structuredClone(entry.system), altered: [] }
     if (a.property === 'name') copy.name = optionLabel(value)
-    else if (a.property === 'description') copy.added = [...(copy.added || []), ...texts(value).map((v) => ({ text: v.text, from: a.inst.entry.name }))]
+    else if (a.property === 'description') copy.added = [...(copy.added || []), ...texts(value, optionsFor(actor, book, copy, state), injection).map((v) => ({ text: v.text, from: a.inst.entry.name }))]
     else PROPERTIES[a.property](copy.system, value, a.mode)
     book.options.delete(copy) // the next alteration asks what this one made of it
     if (!copy.altered.includes(a.inst.entry.name)) copy.altered.push(a.inst.entry.name)

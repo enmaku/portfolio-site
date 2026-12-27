@@ -40,11 +40,15 @@ export default function strikes({ build, gear, actor, attribute, proficiency }) 
   })
 }
 
-/** The rows of the Strikes list: { uid, name, melee, map, attack, damage, text } with the two stat keys; a weapon that deals no damage has `damage: null`. */
+/**
+ * The rows of the Strikes list: { uid, name, melee, map, attack, damage, text } with the two stat keys; a weapon that deals no
+ * damage has `damage: null`. An attack worked out as a save DC (the light mortar's Launch) says `dc: true` and its `save`.
+ */
 export function strikesOf(gear, stats) {
   return gear.filter((g) => stats[attackKey(g.uid)]).map((g) => {
     const dealt = stats[damageKey(g.uid)]
-    return { uid: g.uid, name: shownName(g), melee: !g.entry.system.range, map: stats[attackKey(g.uid)].map, attack: attackKey(g.uid), damage: dealt ? dealt.key : null, text: dealt ? damageText({ ...dealt.damage, bonus: dealt.value }) : '',
+    const attack = stats[attackKey(g.uid)]
+    return { uid: g.uid, name: shownName(g), melee: !g.entry.system.range, map: attack.map, attack: attackKey(g.uid), damage: dealt ? dealt.key : null, text: dealt ? damageText({ ...dealt.damage, bonus: dealt.value }) : '', ...(attack.save ? { dc: true, save: attack.save } : {}),
       // An unarmed attack an entry gives: not an item, so what the list says of it comes from here.
       ...(g.granted ? { granted: g.granted, traits: g.entry.system.traits.value, situational: g.situational } : {}) }
   })

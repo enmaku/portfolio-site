@@ -1,0 +1,38 @@
+[
+  {
+    "id": "classFeature:psi-cantrips-and-amps",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Dark Archive (Remastered)",
+    "source": "Psi Cantrips and Amps, Psychic class (Dark Archive (Remastered) pg. 10)",
+    "reason": "Foundry's amp-spell toggle is a play-time switch; the editor shows each psi cantrip's amp as reference text, so the option is always on",
+    "changes": [
+      {
+        "path": "/system/rules/1/toggleable",
+        "from": true
+      },
+      {
+        "path": "/system/rules/3/priority",
+        "to": 19
+      }
+    ]
+  },
+  {
+    "id": "feat:psi-development",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Dark Archive (Remastered)",
+    "source": "Psi Development feat (Dark Archive (Remastered) pg. 25)",
+    "reason": "Foundry's amp-spell toggle is a play-time switch; the editor shows the psychic archetype's psi cantrip amp as reference text, so the option is always on",
+    "changes": [
+      {
+        "path": "/system/rules/3/toggleable",
+        "from": true
+      },
+      {
+        "path": "/system/rules/4/priority",
+        "to": 19
+      }
+    ]
+  }
+]

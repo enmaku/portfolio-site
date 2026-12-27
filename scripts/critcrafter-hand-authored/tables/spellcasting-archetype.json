@@ -4,7 +4,7 @@
   "license": "ORC",
   "remaster": true,
   "title": "Pathfinder Player Core",
-  "source": "Archetypes, Spellcasting Archetypes, from pg. 215: Basic, Expert and Master Spellcasting Benefits; Wizard Dedication, Basic, Expert and Master Wizard Spellcasting and Arcane Breadth; Cleric Dedication, Basic, Expert and Master Cleric Spellcasting and Divine Breadth; Bard Dedication, Basic, Expert and Master Bard Spellcasting and Occult Breadth; Witch Dedication, Basic, Expert and Master Witch Spellcasting, Patron's Breadth; Pathfinder Player Core 2: Sorcerer Dedication, Basic, Expert and Master Sorcerer Spellcasting and Bloodline Breadth; Oracle Dedication, Basic, Expert and Master Oracle Spellcasting and Mysterious Breadth; Pathfinder Impossible Magic: Summoner Dedication, Basic, Expert and Master Summoner Spellcasting; Magus Dedication, Basic, Expert and Master Magus Spellcasting; Pathfinder Impossible Magic: Necromancer Dedication, Basic, Expert and Master Necromancer Spellcasting",
+  "source": "Archetypes, Spellcasting Archetypes, from pg. 215: Basic, Expert and Master Spellcasting Benefits; Wizard Dedication, Basic, Expert and Master Wizard Spellcasting and Arcane Breadth; Cleric Dedication, Basic, Expert and Master Cleric Spellcasting and Divine Breadth; Bard Dedication, Basic, Expert and Master Bard Spellcasting and Occult Breadth; Witch Dedication, Basic, Expert and Master Witch Spellcasting, Patron's Breadth; Pathfinder Player Core 2: Sorcerer Dedication, Basic, Expert and Master Sorcerer Spellcasting and Bloodline Breadth; Oracle Dedication, Basic, Expert and Master Oracle Spellcasting and Mysterious Breadth; Pathfinder Impossible Magic: Summoner Dedication, Basic, Expert and Master Summoner Spellcasting; Magus Dedication, Basic, Expert and Master Magus Spellcasting; Psychic Dedication, Basic, Expert and Master Psychic Spellcasting and Psi Development feats (Dark Archive (Remastered) pg. 24-25); Pathfinder Impossible Magic: Necromancer Dedication, Basic, Expert and Master Necromancer Spellcasting",
   "casting": "archetype",
   "rows": [
     {
@@ -193,6 +193,28 @@
       "ability": "cha",
       "tradition": "occult",
       "cantrips": 2
+    },
+    {
+      "slug": "psychic",
+      "dedication": "feat:psychic-dedication",
+      "benefits": {
+        "basic": "feat:basic-psychic-spellcasting",
+        "expert": "feat:expert-psychic-spellcasting",
+        "master": "feat:master-psychic-spellcasting"
+      },
+      "more": [
+        {
+          "feat": "feat:cantrip-expansion",
+          "cantrips": 2
+        }
+      ],
+      "casting": "spontaneous",
+      "tradition": "occult",
+      "ability": "int",
+      "abilityFrom": "qualification",
+      "cantrips": 0,
+      "bloodline": "psychic-conscious-mind",
+      "psiCantrips": "table:spellcasting-psychic"
     },
     {
       "slug": "necromancer",

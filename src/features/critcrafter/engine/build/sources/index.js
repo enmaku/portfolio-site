@@ -14,5 +14,6 @@ import tactics from './tactics.js'
 import runes from './runes.js'
 import armament from './armament.js'
 import dualForm from './dualForm.js'
+import lightMortar from './lightMortar.js'
 
-export const SOURCES = [details, origin, boosts, skills, feats, variants, abp, granted, languages, tactics, spells, runes, armament, dualForm]
+export const SOURCES = [details, origin, boosts, skills, feats, variants, abp, granted, languages, tactics, spells, runes, armament, dualForm, lightMortar]
