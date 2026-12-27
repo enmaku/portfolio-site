@@ -2,7 +2,7 @@
 // the subconscious and conscious minds, psi cantrips and their amps, spontaneous casting, the feats and the archetype.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { open, choose, stat, value, status } from '../testing.js'
+import { open, choose, stat, value, status, HUMAN_FIGHTER } from '../testing.js'
 import { hero } from '../ladders/ladder.js'
 
 const KEY = 'class:psychic'
@@ -138,6 +138,9 @@ test('prerequisites that name a subconscious mind are checked', async () => {
   assert.equal(option(s, 'class-10', 'Dream Guise').status, 'unmet')
   assert.equal(option(s, 'class-10', 'Emotional Surge').status, 'unmet')
   assert.equal(option(s, 'class-10', 'Impose Order (Psychic)').status, 'unmet')
+  const fighter = choose(await open(), HUMAN_FIGHTER)
+  fighter.apply({ type: 'setLevel', level: 2 })
+  assert.equal(option(fighter, 'class-2', 'Psychic Dedication').status, 'unmet')
 })
 
 const multiclass = async (level, choices = {}, { cha = false } = {}) => {
@@ -153,6 +156,7 @@ const ARCHETYPE = 'archetype:psychic'
 
 test('Psychic Dedication trains Occultism, another skill if already trained, and gives one psi cantrip and archetype casting', async () => {
   const s = await multiclass(2)
+  assert.equal(status(s, 'class-2'), 'ok')
   assert.equal(stat(s, 'skill:occultism').rank, 1)
   assert.equal(s.view.choice('granted:class-2:trained').count, 1)
   const c = source(s, ARCHETYPE)
@@ -205,8 +209,9 @@ test('Basic and Advanced Thoughtform give psychic feats', async () => {
   const basic = s.view.choice('granted:class-4').options.map((o) => o.name)
   assert.ok(basic.includes('Mental Buffer'))
   assert.ok(!basic.includes('Parallel Breakthrough'))
-  choose(s, { 'granted:class-4': 'feat:mental-buffer' })
-  assert.ok(s.view.plan.some((p) => p.id === 'granted:class-4' && p.value?.id === 'feat:mental-buffer'))
+  choose(s, { 'granted:class-4': 'feat:cantrip-expansion' })
+  assert.ok(s.view.plan.some((p) => p.id === 'granted:class-4' && p.value?.id === 'feat:cantrip-expansion'))
+  assert.equal(source(s, ARCHETYPE).cantripSlots, 3) // the dedication's psi cantrip and two occult cantrips from Cantrip Expansion
   assert.equal(s.view.plan.find((p) => p.id === 'granted:class-6:feat').label, 'Advanced Thoughtform feat')
   const advanced = s.view.choice('granted:class-6:feat').options
   const status = (name) => advanced.find((o) => o.name === name)?.status
