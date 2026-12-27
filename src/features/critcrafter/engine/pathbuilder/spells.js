@@ -7,6 +7,9 @@ import { isInnate, innateRank } from '../casting/innate.js'
 import { spellRank, isCantrip } from '../casting/spells.js'
 import { eidolonSpells } from '../pets/eidolon/evolutions.js'
 import { capital } from '../text/labels.js'
+import { nameKey } from './names.js'
+
+const nameKeyOf = (name) => nameKey(String(name ?? ''))
 
 const OTHER = 'Other Spells (Staves etc)'
 const TRADITIONS = ['arcane', 'divine', 'occult', 'primal']
@@ -88,10 +91,33 @@ function innateEntries(view, losses) {
       losses.push(alt(`${r.name} (${at.name})`, `${often}: listed as once a day`))
     }
   }
-  return [...found.values()].map((x) => {
+  const out = [...found.values()].map((x) => {
     const slots = Object.fromEntries(Object.entries(x.byRank).map(([r, names]) => [r, names.length]))
     return entry(x.name, x.tradition, 'prepared', 'cha', rank, { slots, spells: groups(x.byRank), innate: true })
   })
+  // Innate rows the rules don't grant, as the import kept them: Pathbuilder's own row is written again.
+  for (const row of view.character.spellcasting?.kept?.innate || []) {
+    const hit = out.find((c) => nameKeyOf(c.name) === nameKeyOf(row.name) && c.magicTradition === row.magicTradition)
+    if (!hit) {
+      out.push({
+        name: row.name, magicTradition: row.magicTradition, spellcastingType: row.spellcastingType || 'prepared', ability: row.ability || 'cha',
+        proficiency: Number(row.proficiency) || 0, focusPoints: Number(row.focusPoints) || 0, innate: true,
+        perDay: [...(row.perDay || [])], spells: (row.spells || []).map((g) => ({ spellLevel: g.spellLevel, list: [...g.list] })),
+        prepared: (row.prepared || []).map((g) => ({ spellLevel: g.spellLevel, list: [...g.list] })), blendedSpells: [...(row.blendedSpells || [])],
+      })
+      continue
+    }
+    const merge = (target, source) => {
+      for (const g of source || []) {
+        const at = target.find((x) => x.spellLevel === g.spellLevel)
+        if (!at) target.push({ spellLevel: g.spellLevel, list: [...g.list] })
+        else for (const name of g.list) if (!at.list.includes(name)) at.list.push(name)
+      }
+    }
+    merge(hit.spells, row.spells)
+    merge(hit.prepared, row.prepared)
+  }
+  return out
 }
 
 /** Staves, wands, attached spells and the player's charge sources: all Pathbuilder's one caster for them. */
@@ -130,20 +156,43 @@ function eidolonEntries(view, casters, ranks) {
 function focusBlock(view) {
   const actor = view.build.at(view.level)
   const { spells, sources } = focusOf(actor, view.build.inPlay(view.level))
+  const kept = view.character.spellcasting?.kept || {}
+  const overrides = kept.focusSources || {}
   const focus = {}
   const traditions = {}
+  const seen = { cantrip: new Set(), spell: new Set() }
   for (const [as, source] of Object.entries(sources)) {
     const rank = view.sheet.stats[`spell-dc:focus:${as}`]?.rank ?? source.rank
+    // An imported block names the source's tradition when the rules leave it open (a summoner's eidolon).
+    const meta = overrides[as]
+    const tradition = meta?.tradition || source.tradition
+    const ability = meta?.ability || source.attribute
     // Pathbuilder's own place for a spell without a tradition.
-    const [tradition, ability] = source.tradition ? [source.tradition, source.attribute] : ['Unassigned', 'General']
-    const at = ((focus[tradition] ??= {})[ability] ??= {
-      abilityBonus: source.tradition ? actor.attributes[ability].modifier : 0, proficiency: 0, itemBonus: 0, focusCantrips: [], focusSpells: [],
+    const [traditionKey, abilityKey] = tradition ? [tradition, ability] : ['Unassigned', 'General']
+    const at = ((focus[traditionKey] ??= {})[abilityKey] ??= {
+      abilityBonus: tradition && actor.attributes[abilityKey] ? actor.attributes[abilityKey].modifier : 0, proficiency: 0, itemBonus: 0, focusCantrips: [], focusSpells: [],
     })
-    if (source.tradition) {
+    if (tradition) {
       at.proficiency = Math.max(at.proficiency, rankOf(rank))
       traditions[tradition] = Math.max(traditions[tradition] || 0, rank)
     }
-    for (const s of spells.filter((x) => x.as === as)) (s.cantrip ? at.focusCantrips : at.focusSpells).push(s.name)
+    for (const s of spells.filter((x) => x.as === as)) {
+      const into = s.cantrip ? at.focusCantrips : at.focusSpells
+      const seenIn = s.cantrip ? seen.cantrip : seen.spell
+      if (!seenIn.has(s.name)) { seenIn.add(s.name); into.push(s.name) }
+    }
+  }
+  // Blocks and spells the rules don't grant, as the import kept them: the export repeats Pathbuilder's own place for them.
+  for (const block of kept.focus || []) {
+    const tradition = block.tradition || 'Unassigned'
+    const ability = block.ability || 'General'
+    const at = ((focus[tradition] ??= {})[ability] ??= {
+      abilityBonus: Number(block.abilityBonus) || 0, proficiency: Number(block.proficiency) || 0, itemBonus: Number(block.itemBonus) || 0, focusCantrips: [], focusSpells: [],
+    })
+    for (const [names, kind] of [[block.focusCantrips || [], 'cantrip'], [block.focusSpells || [], 'spell']]) {
+      const into = kind === 'cantrip' ? at.focusCantrips : at.focusSpells
+      for (const name of names) if (!seen[kind].has(name)) { seen[kind].add(name); into.push(name) }
+    }
   }
   return { focus, traditions, focusPoints: view.sheet.stats['focus-pool']?.value ?? 0 }
 }
@@ -160,7 +209,8 @@ export function writeSpells(view) {
   const spellCasters = view.casting.flatMap((source, i) => {
     const caster = casters[i]
     const name = caster.kind === 'archetype' ? `Archetype ${capital(caster.key.split(':')[1])}`
-      : caster.kind === 'custom' && clashes(source.name, taken) ? `${source.name} (custom)` : source.name
+      // An imported caster kept as its own source (no rules source gives it) keeps Pathbuilder's name as it came.
+      : caster.kind === 'custom' && clashes(source.name, taken) && !source.unsupported ? `${source.name} (custom)` : source.name
     if (source.type === 'spontaneous') {
       const marked = Object.entries(source.signature).reduce((n, [r, ids]) => n + ids.filter((id) => source.repertoire[r]?.some((x) => x.id === id)).length, 0)
       if (marked) losses.push(out(`${marked} signature spell${marked === 1 ? '' : 's'}`, name))

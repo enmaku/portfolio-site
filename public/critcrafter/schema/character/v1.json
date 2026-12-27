@@ -181,6 +181,43 @@
               "type": "array",
               "description": "Class, archetype, custom and unsupported spellcasting sources. Staves and wands follow from `inventory`, focus and innate spells from `slots`.",
               "items": {"$ref": "#/$defs/spellSource"}
+            },
+            "kept": {
+              "type": "object",
+              "description": "Pathbuilder content the character model has no field for, kept as imported so the export repeats it: focus blocks and spells nothing here grants, an innate caster's own row, rituals, and the tradition a focus source's rules leave open.",
+              "properties": {
+                "focus": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["tradition", "ability"],
+                    "properties": {
+                      "tradition": {"type": "string"},
+                      "ability": {"type": "string"},
+                      "abilityBonus": {"type": "integer"},
+                      "proficiency": {"type": "integer"},
+                      "itemBonus": {"type": "integer"},
+                      "focusCantrips": {"type": "array", "items": {"type": "string"}},
+                      "focusSpells": {"type": "array", "items": {"type": "string"}}
+                    }
+                  }
+                },
+                "focusSources": {
+                  "type": "object",
+                  "description": "A focus source's tradition and ability, where the rules leave them open (a summoner's eidolon).",
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": ["tradition", "ability"],
+                    "properties": {"tradition": {"type": "string"}, "ability": {"type": "string"}}
+                  }
+                },
+                "innate": {
+                  "type": "array",
+                  "description": "Pathbuilder's own innate caster rows for spells nothing here grants: the row as imported.",
+                  "items": {"type": "object"}
+                },
+                "rituals": {"type": "array", "items": {"type": "string"}}
+              }
             }
           }
         },
