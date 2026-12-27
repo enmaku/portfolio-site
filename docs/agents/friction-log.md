@@ -85,3 +85,17 @@ Entry format: `N. **Short title** (date logged; where it bit). Symptom, cause, w
 5. **Playwright's headless shell drops Google's popup sign-in** (2026-12-25, CritCrafter browser suite, #721). Against the Auth
    emulator, the popup posts its result to the emulator's iframe and it often never arrives, so the page stays signed out.
    Launch the full build (`chromium.launch({ channel: 'chromium' })`, as `e2e/critcrafter-editor/harness.mjs` does).
+
+6. **axe reads a control's text nodes with no separator, so adjacent Vue blocks glue their words** (2026-12-27, CritCrafter editor
+   accessibility, #1025). A rune tile whose `aria-label` repeated its visible title and effect still failed
+   `label-content-name-mismatch`: axe's `visibleVirtual` joins the text nodes with `''`, so `<div>Lesser reinforcing</div>` next to
+   `<div>Hardness +3, HP +52 (up to 10 and 80)</div>` reads as `lesser reinforcinghardness 3 hp 52`, and no name can contain that.
+   The tokens also drop parenthetical asides and every non-letter (`+`, `·`, `:` are separators), so `(up to 10 and 80)` is not in
+   the comparison. Vue's default `whitespace: 'condense'` deletes the newline-and-indent between two elements, which is why blocks
+   that look separate have no text node between them.
+   - **Why it repeats:** a template-AST test that only evaluates the `aria-label` expression passes while axe fails; the glued word
+     exists only in the rendered text nodes, so the test must render the tile.
+   - **Fix:** emit a space of its own between the blocks (`{{ ' ' }}`, which condense keeps and no layout loses: a whitespace-only
+     text node is not a flex item and collapses between blocks), and check the rendered text through axe's own tokenization:
+     `compile(template, { mode: 'function', prefixIdentifiers: true })` plus `vue/server-renderer`'s `renderToString`, as
+     `editor/runes/runeBoard.test.js` does.
