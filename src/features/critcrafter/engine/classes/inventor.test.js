@@ -230,3 +230,81 @@ test('an advanced second weapon is as trained as a martial one only with Advance
   choose(s, { [second('initial')]: 'Advanced Design' })
   assert.equal(stat(s, 'strike:weapon').rank, 2)
 })
+
+// The light mortar innovation (Battlecry! pg. 64, Munitions Master adjustments): hand-authored in tables/light-mortar.json.
+const mortarStep = (what) => `granted:class:innovation#${what}Modification`
+const picks = (s, slot) => s.view.choice(slot).options.filter((o) => !o.why).map((o) => o.name)
+const mortar = (s) => s.view.sheet.strikes.find((x) => x.uid === 'light-mortar')
+
+test('the light mortar offers its prose-only initial, breakthrough and revolutionary modifications', async () => {
+  const s = await inventor('Light Mortar', 15)
+  assert.equal(option(s, INNOVATION, 'Light Mortar Innovation').status, 'ok')
+  const steps = s.view.plan.filter((p) => p.id.startsWith('granted:class:innovation#')).map((p) => [p.id.split('#')[1], p.level])
+  assert.deepEqual(steps, [['initialModification', 1], ['breakthroughModification', 7], ['revolutionaryModification', 15]])
+  assert.deepEqual(picks(s, mortarStep('initial')), ['Contained Shrapnel', 'Enhanced Shrapnel', 'Spring-Loaded'])
+  assert.deepEqual(picks(s, mortarStep('breakthrough')), ['Contained Shrapnel', 'Enhanced Shrapnel', 'Spring-Loaded', 'Blanching Chamber', 'Earthbreaker', 'Narrow Blast'])
+  assert.deepEqual(picks(s, mortarStep('revolutionary')), ['Contained Shrapnel', 'Enhanced Shrapnel', 'Spring-Loaded', 'Blanching Chamber', 'Earthbreaker', 'Narrow Blast', 'Enhanced Damage', 'Impossible Alloy', 'Precise Blast'])
+  choose(s, { [mortarStep('initial')]: 'Contained Shrapnel' })
+  const later = s.view.choice(mortarStep('breakthrough')).options
+  assert.equal(later.find((o) => o.name === 'Contained Shrapnel').why, 'Already chosen')
+  assert.equal(later.find((o) => o.name === 'Blanching Chamber').why, '')
+})
+
+test('the light mortar Launch is a basic Reflex save against the class DC, its dice growing with level', async () => {
+  for (const [level, dice, dc, rank] of [[1, 2, 17, 1], [5, 3, 21, 1], [7, 3, 25, 2], [9, 4, 27, 2], [13, 5, 32, 2], [15, 5, 36, 3], [17, 6, 38, 3]]) {
+    const s = await inventor('Light Mortar', level)
+    const row = mortar(s)
+    assert.equal(row.dc, true, `level ${level}`)
+    assert.equal(row.save, 'basic Reflex')
+    assert.deepEqual(row.traits, ['uncommon', 'medium', 'mounted'])
+    assert.equal(stat(s, 'strike:light-mortar').value, dc, `Launch DC at level ${level}`)
+    assert.equal(stat(s, 'strike:light-mortar').value, stat(s, 'class-dc').value)
+    assert.equal(stat(s, 'strike:light-mortar').rank, rank)
+    assert.deepEqual([stat(s, 'strike-damage:light-mortar').damage.number, stat(s, 'strike-damage:light-mortar').damage.faces], [dice, 6], `Launch dice at level ${level}`)
+  }
+})
+
+test("the light mortar's own statistics follow its level", async () => {
+  const at = async (level) => (await inventor('Light Mortar', level)).view.sheet.lightMortar.object
+  assert.deepEqual(await at(1), { level: 1, bulk: 2, speed: 20, crew: 1, ac: 17, hardness: 5, saves: { rank: 1, fortitude: 7, reflex: 7 }, hp: 16, bt: 8 })
+  assert.deepEqual(await at(5), { level: 1, bulk: 2, speed: 20, crew: 1, ac: 21, hardness: 10, saves: { rank: 1, fortitude: 11, reflex: 11 }, hp: 40, bt: 20 })
+  assert.deepEqual(await at(10), { level: 1, bulk: 2, speed: 20, crew: 1, ac: 29, hardness: 15, saves: { rank: 2, fortitude: 19, reflex: 19 }, hp: 80, bt: 40 })
+  assert.deepEqual(await at(15), { level: 1, bulk: 2, speed: 20, crew: 1, ac: 36, hardness: 20, saves: { rank: 3, fortitude: 26, reflex: 26 }, hp: 115, bt: 57 })
+})
+
+test('a light mortar modification changes the Launch: traits and die', async () => {
+  const s = await inventor('Light Mortar', 15, { [mortarStep('initial')]: 'Contained Shrapnel', [mortarStep('breakthrough')]: 'Enhanced Shrapnel', [mortarStep('revolutionary')]: 'Enhanced Damage' })
+  assert.deepEqual(mortar(s).traits, ['uncommon', 'medium', 'mounted', 'nonlethal', 'versatile-p', 'versatile-s'])
+  assert.equal(stat(s, 'strike-damage:light-mortar').damage.faces, 8)
+  assert.equal(stat(s, 'strike-damage:light-mortar').damage.number, 5)
+  assert.deepEqual(s.view.sheet.lightMortar.mods.map((m) => m.name), ['Contained Shrapnel', 'Enhanced Shrapnel', 'Enhanced Damage'])
+  const plain = await inventor('Light Mortar', 15)
+  assert.equal(stat(plain, 'strike-damage:light-mortar').damage.faces, 6)
+})
+
+test('Overdrive and Offensive Boost add to Launches as if they were Strikes', async () => {
+  const s = await inventor('Light Mortar', 9, { 'class:offensive-boost#offensiveBoostDamage': 'fire' })
+  assert.equal(mortar(s).text, '4d6 bludgeoning + 1d6 fire')
+  const found = Object.fromEntries(lines(s, 'strike-damage:light-mortar').filter(([l]) => /^Overdrive/.test(l)))
+  assert.deepEqual(found, { 'Overdrive (critical success)': 6, 'Overdrive (success)': 4 })
+  const other = await inventor('Construct', 9)
+  assert.equal(other.view.sheet.lightMortar, null)
+  assert.ok(!other.view.sheet.strikes.some((x) => x.uid === 'light-mortar'))
+})
+
+test('the light mortar siege weapon statistics are added to its entry', async () => {
+  const s = await inventor('Light Mortar', 1)
+  const added = s.view.entry('classFeature:light-mortar-innovation').added || []
+  assert.ok(added.some((a) => a.text.includes('Launch') && a.text.includes('2d6 bludgeoning, 10-foot burst, DC 15 basic Reflex')))
+})
+
+test('Manifold Modifications gives a light mortar a second initial modification', async () => {
+  const s = await inventor('Light Mortar', 15, { 'class-8': 'Manifold Modifications', [mortarStep('initial')]: 'Contained Shrapnel' })
+  assert.ok(picks(s, mortarStep('manifold')).includes('Enhanced Shrapnel'))
+  assert.ok(!picks(s, mortarStep('manifold')).includes('Contained Shrapnel'))
+  choose(s, { [mortarStep('manifold')]: 'Spring-Loaded' })
+  const first = s.view.sheet.lightMortar.mods.find((m) => m.slot === 'initialModification')
+  const second = s.view.sheet.lightMortar.mods.find((m) => m.slot === 'manifoldModification')
+  assert.deepEqual([first.name, second.name], ['Contained Shrapnel', 'Spring-Loaded'])
+})
+

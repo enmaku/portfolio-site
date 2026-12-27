@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-psychic",
+  "name": "Feat slots: psychic",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Psychic multiclass archetype, Advanced Thoughtform feat (from pg. 25): a psychic feat, its prerequisites met at a psychic level of half your character level, repeatable",
+  "rows": [
+    {
+      "from": "feat:advanced-thoughtform",
+      "trait": "psychic",
+      "maxLevel": "half",
+      "label": "Advanced Thoughtform feat"
+    }
+  ]
+}

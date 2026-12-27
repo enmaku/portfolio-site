@@ -88,6 +88,7 @@ function repertoire({ build, character, level }, caster, record, day, adapted) {
   const locked = {}
   for (const ref of caster.signature?.all ? known : added) if (ref.rank) (locked[ref.rank] ||= []).push(ref.id)
   return {
+    cantripSlots: day.cantrips + (caster.psiCantrips?.length || 0),
     cantrips: known.filter((r) => !r.rank), repertoire: by,
     repSize: Object.fromEntries(Object.entries(day.repertoire).map(([r, n]) => [r, n + extra + added.filter((a) => a.rank === Number(r)).length])),
     signature: record?.signature || {}, locked, signing: caster.signature, also: caster.also || [],

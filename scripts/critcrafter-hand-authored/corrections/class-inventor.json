@@ -252,7 +252,7 @@
     "remaster": true,
     "title": "Pathfinder Guns & Gears",
     "source": "Guns & Gears (Remastered), Manifold Modifications; a construct takes its modification on its card",
-    "reason": "Foundry asks a construct innovator too, with nothing to choose from.",
+    "reason": "Foundry asks a construct innovator too, with nothing to choose from. The light mortar's modifications are its own (tables/light-mortar.json).",
     "changes": [
       {
         "path": "/system/rules/0/predicate",
@@ -261,6 +261,12 @@
             "not": "feature:construct-innovation"
           }
         ]
+      },
+      {
+        "path": "/system/rules/0/predicate/-",
+        "to": {
+          "not": "feature:light-mortar-innovation"
+        }
       }
     ]
   },
@@ -409,6 +415,49 @@
               }
             ]
           }
+        }
+      }
+    ]
+  },
+  {
+    "id": "classFeature:light-mortar-innovation",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Battlecry! pg. 64, Light Mortar Innovation: \"It begins as a 1st-level siege weapon with the statistics shown below\" (the light mortar siege weapon)",
+    "reason": "Foundry ships the light mortar innovation without its siege weapon's statistics: the embedded stat block is missing (item level, traits, ammunition, usage, space, crew, proficiency, Speed, Aim, Load and Launch).",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ItemAlteration",
+          "itemId": "{item|id}",
+          "mode": "add",
+          "property": "description",
+          "value": [
+            {
+              "text": "<h3>Light Mortar (Siege Weapon 1)</h3><p><strong>Traits</strong> uncommon, Medium, mounted. <strong>Source</strong> Battlecry! pg. 64.</p><p><strong>Price</strong> \u2014. <strong>Ammunition</strong> carry shot (5 sp for 10, 1 Bulk). <strong>Usage</strong> mounted. <strong>Space</strong> 5 feet long, 5 feet wide, 3 feet high. <strong>Crew</strong> 1. <strong>Proficiency</strong> martial. <strong>Speed</strong> 20 feet (pulled or pushed).</p><p><strong>Aim</strong> one action: unlimited, minimum distance 10 feet.</p><p><strong>Load</strong> one action (manipulate): 1 time.</p><p><strong>Launch</strong> one action (attack, manipulate, range increment 120 feet): 2d6 bludgeoning, 10-foot burst, DC 15 basic Reflex.</p>"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "classFeature:offensive-boost",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Battlecry! pg. 64, Light Mortar Innovation: \"The offensive boost you choose applies to Launches made with your light mortar, as if they were Strikes.\"",
+    "reason": "Foundry's Offensive Boost reaches only a weapon innovation's weapon and an armor innovation's unarmed Strikes; the light mortar's Launch is neither.",
+    "changes": [
+      {
+        "path": "/system/rules/1/predicate/0/or/-",
+        "to": {
+          "and": [
+            "feature:light-mortar-innovation",
+            "item:id:{actor|flags.system.innovationId}"
+          ]
         }
       }
     ]

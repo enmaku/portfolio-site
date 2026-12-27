@@ -1,0 +1,120 @@
+[
+ {
+  "as": "modelled",
+  "reason": "The class's ranks, the Animist Spells per Day and Apparition Spells per Day tables (two sources, their slots counted apart), the day's apparitions and the practice's choice are on the sheet and in the plan.",
+  "ids": [
+   "class:animist",
+   "classFeature:animist-apparition-spellcasting",
+   "classFeature:apparition-attunement",
+   "classFeature:expert-protections",
+   "classFeature:expert-spellcaster",
+   "classFeature:fortitude-expertise",
+   "classFeature:legendary-spellcaster",
+   "classFeature:master-spellcaster",
+   "classFeature:shaman",
+   "classFeature:simple-weapon-expertise",
+   "classFeature:supreme-incarnation",
+   "feat:basic-animist-spellcasting",
+   "feat:incredible-familiar-animist",
+   "feat:true-channel-spell"
+  ]
+ },
+ {
+  "as": "modelled",
+  "reason": "Each apparition's two apparition skills, its spell of each rank, and its vessel spell for the day's primary come from table:apparitions; the repertoire and the vessel spell are on the sheet.",
+  "ids": [
+   "classFeature:crafter-in-the-vault",
+   "classFeature:custodian-of-groves-and-gardens",
+   "classFeature:echo-of-lost-moments",
+   "classFeature:impostor-in-hidden-places",
+   "classFeature:lamentation-of-sinister-deals",
+   "classFeature:lurker-in-devouring-dark",
+   "classFeature:monarch-of-the-fey-courts",
+   "classFeature:reveler-in-lost-glee",
+   "classFeature:shepherd-of-errant-winds",
+   "classFeature:speaker-in-sibilance",
+   "classFeature:stalker-in-darkened-boughs",
+   "classFeature:steward-of-stone-and-fire",
+   "classFeature:vanguard-of-roaring-waters",
+   "classFeature:witness-to-ancient-battles"
+  ]
+ },
+ {
+  "as": "modelled",
+  "reason": "Adds a spell to the apparition repertoire (table:spellcasting-animist-apparition's `added`), which the Spells tab lists as granted.",
+  "ids": [
+   "feat:embodiment-of-the-balance",
+   "feat:monstrous-inclinations",
+   "feat:walk-the-wilds",
+   "feat:wind-seeker"
+  ]
+ },
+ {
+  "as": "modelled",
+  "reason": "Read by the engine: the two casting sources and their slots, the apparitions and their spells, the archetype's feat slot and the prerequisites that name the class's options.",
+  "ids": [
+   "table:apparitions",
+   "table:feat-slots-animist",
+   "table:prerequisites-animist",
+   "table:spellcasting-animist",
+   "table:spellcasting-animist-apparition"
+  ]
+ },
+ {
+  "as": "no-numeric-effect",
+  "reason": "Will master is on the sheet; the success-becomes-a-critical-success upgrade at Will saves is table play (no degree-of-success tracking).",
+  "ids": ["classFeature:master-of-mind-and-spirit"]
+ },
+ {
+  "as": "no-numeric-effect",
+  "reason": "Grants Relinquish Control; the second primary apparition and its extra Focus Point at 9th are table play (the sheet keeps one primary and the class features' pool).",
+  "ids": ["classFeature:medium", "feat:relinquish-control"]
+ },
+ {
+  "as": "no-numeric-effect",
+  "reason": "An imprecise sense of spirits, haunts and undead, and a 10-minute activity: nothing on the sheet.",
+  "ids": ["feat:apparition-sense"]
+ },
+ {
+  "as": "no-numeric-effect",
+  "reason": "A reroll or a DC when a spell is disrupted: played at the table.",
+  "ids": ["feat:apparition-stabilization", "feat:shadows-within-shadows", "feat:whispers-of-warning"]
+ },
+ {
+  "as": "no-numeric-effect",
+  "reason": "A situational bonus, aura or stance the sheet doesn't count (it applies while in play, or to allies only).",
+  "ids": [
+   "feat:cardinal-guardians",
+   "feat:channeled-protection",
+   "feat:channelers-stance",
+   "feat:forests-heart",
+   "feat:instinctive-maneuvers",
+   "feat:jesters-gambol",
+   "feat:spirit-walk",
+   "feat:spiritual-spellshape-stance"
+  ]
+ },
+ {
+  "as": "no-numeric-effect",
+  "reason": "Takes effect on death or once a week in play; no number and no choice to keep.",
+  "ids": ["feat:eternal-guide", "feat:spirits-sacrifice"]
+ },
+ {
+  "as": "prose",
+  "reason": "Activities: what they do (an extra spell, a stance, a reroll, a dispersed apparition) happens in play.",
+  "ids": [
+   "feat:apparition-cloud",
+   "feat:apparitions-enhancement",
+   "feat:apparitions-quickening",
+   "feat:apparitions-reflection",
+   "feat:banish-falsehoods-of-flesh",
+   "feat:circle-of-spirits",
+   "feat:cycle-of-souls",
+   "feat:echoing-channel",
+   "feat:fly-on-shadowed-wings",
+   "feat:grasping-spirits-spell",
+   "feat:roaring-heart",
+   "feat:spiritual-expansion-spell"
+  ]
+ }
+]

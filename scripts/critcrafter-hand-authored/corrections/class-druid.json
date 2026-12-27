@@ -1,0 +1,230 @@
+[
+  {
+    "id": "feat:order-explorer",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Order Explorer: \"Choose an order other than your own... Each time you do, you must choose a different order other than your own\"",
+    "reason": "Foundry lists every order without excluding the character's own or an order already taken with Order Explorer.",
+    "changes": [
+      {
+        "path": "/system/rules/0/choices",
+        "from": {
+          "filter": [
+            "item:tag:druid-order",
+            {
+              "not": "item:tag:class-archetype"
+            }
+          ]
+        },
+        "to": [
+          {
+            "value": "classFeature:animal-order",
+            "predicate": [
+              {
+                "not": "feature:animal-order"
+              }
+            ]
+          },
+          {
+            "value": "classFeature:cultivation-order",
+            "predicate": [
+              {
+                "not": "feature:cultivation-order"
+              }
+            ]
+          },
+          {
+            "value": "classFeature:flame-order",
+            "predicate": [
+              {
+                "not": "feature:flame-order"
+              }
+            ]
+          },
+          {
+            "value": "classFeature:leaf-order",
+            "predicate": [
+              {
+                "not": "feature:leaf-order"
+              }
+            ]
+          },
+          {
+            "value": "classFeature:spore-order",
+            "predicate": [
+              {
+                "not": "feature:spore-order"
+              }
+            ]
+          },
+          {
+            "value": "classFeature:stone-order",
+            "predicate": [
+              {
+                "not": "feature:stone-order"
+              }
+            ]
+          },
+          {
+            "value": "classFeature:storm-order",
+            "predicate": [
+              {
+                "not": "feature:storm-order"
+              }
+            ]
+          },
+          {
+            "value": "classFeature:untamed-order",
+            "predicate": [
+              {
+                "not": "feature:untamed-order"
+              }
+            ]
+          },
+          {
+            "value": "classFeature:wave-order",
+            "predicate": [
+              {
+                "not": "feature:wave-order"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "path": "/system/rules/0/distinct",
+        "to": true
+      }
+    ]
+  },
+  {
+    "id": "classFeature:spore-order",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder #202: Severed at the Root",
+    "source": "The spore order is a variant of the leaf order: \"If you have the spore order, you count as a member of the leaf order, and you qualify for leaf order feats\"",
+    "reason": "Foundry gives the order no way to count as the leaf order for prerequisites naming it.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "RollOption",
+          "option": "feature:leaf-order"
+        }
+      }
+    ]
+  },
+  {
+    "id": "classFeature:cultivation-order",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder #202: Severed at the Root",
+    "source": "The cultivation order is a variant of the leaf order: \"If you have the cultivation order, you count as a member of the leaf order, and you qualify for leaf order feats\"",
+    "reason": "Foundry gives the order no way to count as the leaf order for prerequisites naming it.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "RollOption",
+          "option": "feature:leaf-order"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:grown-of-oak",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Grown of Oak: \"You can cast Oaken Resilience at will as an innate primal spell with a spell rank one lower than the highest rank of spells you can cast\"",
+    "reason": "Foundry only links the spell in the text; the sheet needs it as data.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:oaken-resilience",
+          "tradition": "primal",
+          "rank": "max(1, ceil(@actor.level/2) - 1)"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:true-shapeshifter",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "True Shapeshifter: \"Once per day you can cast Nature Incarnate, even if you don't have it prepared\"",
+    "reason": "Foundry only links the spell in the text; the sheet needs it as data.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:nature-incarnate",
+          "tradition": "primal",
+          "rank": 10,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:fey-caller",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Fey Caller: \"Add Illusory Disguise, Illusory Object, and Illusory Scene to your spell list, which you cast as primal spells\"",
+    "reason": "Foundry only names the spells in the text; the sheet needs them as data, and as class spells of the primal list.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:illusory-disguise",
+          "tradition": "primal",
+          "casting": "class"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:illusory-object",
+          "tradition": "primal",
+          "casting": "class"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:illusory-scene",
+          "tradition": "primal",
+          "casting": "class"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:forgotten-presence",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Forgotten Presence: \"Add Rewrite Memory to your spell list as a primal spell\"",
+    "reason": "Foundry only names the spell in the text; the sheet needs it as data, and as a class spell of the primal list.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:rewrite-memory",
+          "tradition": "primal",
+          "casting": "class"
+        }
+      }
+    ]
+  }
+]

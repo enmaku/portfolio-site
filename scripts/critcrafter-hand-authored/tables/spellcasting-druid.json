@@ -1,0 +1,253 @@
+{
+  "id": "table:spellcasting-druid",
+  "name": "Druid spells per day",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Druid class, pg. 128-137: Druid Spells per Day table, Druid Spellcasting, Druidic Order, orders and order spells, Voice of Nature, Wildsong; Primal Focus (Refocus refills the pool) and Hierophant's Power (a second 10th-rank slot) feats",
+  "class": "class:druid",
+  "casting": "prepared",
+  "tradition": "primal",
+  "ability": "wis",
+  "refocusAll": "feat:primal-focus",
+  "more": [
+    {
+      "feat": "feat:hierophants-power",
+      "slots": {
+        "10": 1
+      }
+    }
+  ],
+  "rows": [
+    {
+      "level": 1,
+      "cantrips": 5,
+      "slots": [
+        2
+      ]
+    },
+    {
+      "level": 2,
+      "cantrips": 5,
+      "slots": [
+        3
+      ]
+    },
+    {
+      "level": 3,
+      "cantrips": 5,
+      "slots": [
+        3,
+        2
+      ]
+    },
+    {
+      "level": 4,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3
+      ]
+    },
+    {
+      "level": 5,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 6,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 7,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 8,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 9,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 10,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 11,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 12,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 13,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 14,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 15,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 16,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 17,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 18,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 19,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "level": 20,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        1
+      ]
+    }
+  ]
+}

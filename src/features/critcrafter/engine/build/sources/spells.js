@@ -9,6 +9,11 @@ export default function spells(build) {
   for (const caster of castersOf(build)) {
     // A source of the player's own has no table of what a level adds.
     if (caster.kind === 'custom') continue
+    // The roll options predicates ask about a spellcasting source: "spellcasting:tradition:occult".
+    const inst = build.entries.find((e) => e.home === caster.home)
+    for (const option of [caster.tradition && `spellcasting:tradition:${caster.tradition}`, caster.type && `spellcasting:category:${caster.type}`]) {
+      if (option && inst && !build.gained.some((g) => g.option === option)) build.gain(option, inst)
+    }
     // Spells chosen out of the book are a step where the feature that asks for them is had, after it.
     for (const pick of caster.picks || []) {
       if (build.entries.find((e) => e.entry.id === pick.feature).level !== level) continue

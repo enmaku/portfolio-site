@@ -18,6 +18,7 @@ import { archetypeCasters } from './archetype.js'
 import { deityOf } from '../deities.js'
 import { words } from '../text/labels.js'
 import { LEVELS } from '../build/levels.js'
+import { keyAttributeOf } from '../build/boostGroups.js'
 
 export function castersOf(build, level = build.level) {
   const out = []
@@ -26,7 +27,9 @@ export function castersOf(build, level = build.level) {
   for (const table of build.book.list('table').filter((t) => t.casting && t.casting !== 'archetype')) {
     const given = find(table.class)
     if (!given) continue
-    const caster = { key: table.class, kind: 'class', home: given.home, type: table.casting, tradition: table.tradition ?? null, ability: table.ability, name: given.entry.name, table }
+    const ability = table.abilityFrom === 'key' ? keyAttributeOf(build) || table.ability : table.ability
+    const caster = { key: table.key || table.class, kind: 'class', home: given.home, type: table.casting, tradition: table.tradition ?? null, ability, name: table.label || given.entry.name, table }
+    let mind = null
     const school = table.school && inPlay.find((e) => e.entry.system.traits?.otherTags?.includes(table.school.tag))
     if (table.school) Object.assign(caster, { school: school?.entry || null, curriculum: school ? schoolCurriculum(build.book, school, inPlay) : null })
     Object.assign(caster, extrasOf(build, caster, table, find, level))
@@ -35,6 +38,7 @@ export function castersOf(build, level = build.level) {
       const own = inPlay.find((e) => e.entry.system.traits?.otherTags?.includes(table.bloodline) && e.parent?.entry.category !== 'feat')
       const { tradition, gifts } = own ? bloodlineOf(build.book, own.entry, own.selected) : { tradition: null, gifts: {} }
       Object.assign(caster, { bloodline: own?.entry || null, tradition: tradition ?? table.tradition ?? null, gifts })
+      mind = own || null
     }
     if (table.traditionFrom === 'eidolon') caster.tradition = eidolonTradition(build, level)
     if (table.traditionFrom === 'patron') caster.tradition = patronTradition(build, level)
@@ -45,6 +49,8 @@ export function castersOf(build, level = build.level) {
       caster.gifts = spell ? { 1: spell } : {}
     }
     if (table.granted) caster.extra = table.granted.filter((row) => find(row.feat)).flatMap((row) => row.spells)
+    // A source whose repertoire is the day's attuned apparitions': each gives one spell a rank and a cantrip (table:apparitions).
+    if (table.apparitions) Object.assign(caster, apparitionRepertoire(build, table, inPlay, find))
     if (table.signature) {
       const { from, more, all } = table.signature
       const extra = more && find(more.feat) ? more.count : 0
@@ -56,8 +62,9 @@ export function castersOf(build, level = build.level) {
     if (table.extra && find(table.extra.feat)) caster.extra = table.extra
     // Spells known on top of the table's counts (`gifts.extra`, the oracle's): the mystery's, and Divine Access's.
     if (table.gifts?.extra) Object.assign(caster, grantedOnTop(build, find, caster, table))
+    if (table.psiCantrips) caster.psiCantrips = psiCantripsOf(build, psiRows(build, table.psiCantrips), level, { mind, own: true })
     // What feats add to the source.
-    caster.extras = (table.extras || []).filter((x) => find(x.feat)).map((x) => ({ ...x, name: find(x.feat).entry.name }))
+    caster.extras = (table.extras || []).filter((x) => find(x.feat) && (!x.since || level >= x.since)).map((x) => ({ ...x, name: find(x.feat).entry.name }))
     const second = caster.extras.find((x) => x.kind === 'crossblooded')
     if (second) {
       const other = inPlay.find((e) => e.entry.system.traits?.otherTags?.includes(table.bloodline) && e.parent?.entry.id === second.from)
@@ -72,11 +79,53 @@ export function castersOf(build, level = build.level) {
   return [...out, ...archetypes, ...customCasters(build)]
 }
 
+/**
+ * { apparitions: [{ from, name, cantrip, spells }], onTop: [{ rank, id }], signature: { all } }. The apparitions the character
+ * is attuned to (or, for the archetype, bonded to) give their spells to its repertoire, up to the rank it casts; the spells a
+ * feat adds to the repertoire (`added`) are of the rank they are printed at. All apparition spells are signature spells.
+ */
+export function apparitionRepertoire(build, table, inPlay, find) {
+  const rows = build.book.get(table.apparitions)?.apparitions || []
+  const own = new Set(inPlay.map((e) => e.entry.id))
+  const apparitions = rows.filter((r) => own.has(r.from)).map((r) => ({ ...r, name: build.book.get(r.from)?.name }))
+  const onTop = (table.added || []).filter((r) => find(r.feat)).flatMap((r) => r.spells.map((id) => ({ rank: spellRank(build.book.get(id)) || 0, id })))
+  return { apparitions, onTop, signature: { extra: 0, maxRank: 0, all: true } }
+}
+
 /** The eidolon's tradition, which is the summoner's and the Summoner archetype's. */
 export const eidolonTradition = (build, level) => build.at(level).data.flags.system.eidolon?.tradition || null
 
 /** The patron's tradition, which is the witch's and the Witch archetype's. */
 export const patronTradition = (build, level) => build.at(level).data.system.proficiencies.aliases?.witch || null
+
+const psiRows = (build, rule) => (typeof rule === 'string' ? build.book.get(rule)?.psiCantrips : rule) || null
+
+/**
+ * The psi cantrips a conscious mind and the feats that add to them give: [{ id, name }]. The class's own mind gives its
+ * standard psi cantrips and its unique ones as the character reaches their levels (1, 6 and 10); a dedication's mind gives
+ * the one chosen for it, and a feat its own chosen cantrip (`feats`: { feat, flag }, the answer a slug).
+ */
+export function psiCantripsOf(build, rows, level, { mind = null, own = false } = {}) {
+  if (!rows) return []
+  const out = []
+  const add = (id) => {
+    const entry = build.book.get(id)
+    if (entry && !out.some((e) => e.id === entry.id)) out.push({ id: entry.id, name: entry.name })
+  }
+  const fromAnswer = (value) => {
+    if (typeof value !== 'string' || !value) return
+    add(build.book.get(value) ? value : `spell:${value}`)
+  }
+  if (mind) {
+    const mine = rows.minds?.[mind.entry.id]
+    if (mine && own) {
+      for (const id of mine.standard || []) add(id)
+      for (const [at, id] of Object.entries(mine.unique || {})) if (Number(at) <= level) add(id)
+    } else if (rows.mindChoice) fromAnswer(mind.selected?.[rows.mindChoice])
+  }
+  for (const row of rows.feats || []) for (const e of build.inPlay(level)) if (e.entry.id === row.feat) fromAnswer(e.selected?.[row.flag])
+  return out
+}
 
 /**
  * Spells a patron, lesson or feat teaches the familiar, on top of those the levels do (table `taught`: `from` an entry, its
@@ -173,9 +222,12 @@ export function perDay(caster, level) {
   const byRank = (list = []) => Object.fromEntries(list.map((n, i) => [i + 1, n]).filter(([, n]) => n))
   const slots = byRank(row.slots)
   const { extra, font } = caster
-  if (extra && slots[extra.rank]) slots[extra.rank] += extra.slots
+  // A feat's extra slot may be of a rank the table only opens with it (True Channel Spell's 10th).
+  if (extra && extra.rank <= row.slots.length) slots[extra.rank] = (slots[extra.rank] || 0) + extra.slots
   for (const [rank, n] of Object.entries(caster.more?.slots || {})) slots[rank] = (slots[rank] || 0) + n
   const repertoire = byRank(row.repertoire)
+  // An apparition gives one spell of each rank it casts, and one cantrip (the table's cantrips are the apparitions').
+  for (const a of caster.apparitions || []) for (const rank of Object.keys(a.spells || {})) if (Number(rank) <= row.slots.length) repertoire[rank] = (repertoire[rank] || 0) + 1
   let cantripsOnTop = 0
   for (const { rank } of caster.onTop || []) {
     if (!rank) cantripsOnTop += 1
@@ -185,11 +237,13 @@ export function perDay(caster, level) {
   const more = Object.fromEntries((caster.extras || []).filter((x) => x.kind === 'slots' && slots[x.rank]).map((x) => [x.rank, { count: x.count, name: x.name }]))
   for (const [rank, { count }] of Object.entries(more)) slots[rank] += count
   const rule = caster.curriculum && caster.table.school
-  // The restricted slots on top of the table's: one a rank from a curriculum, or the divine font's at the highest rank.
+  // The restricted slots on top of the table's: one a rank from a curriculum, the divine font's at the highest rank, or the
+  // animist archetype's one a rank for the bonded apparition's spells (Apparition Magic).
   const top = font && Math.min(row.slots.length, font.maxRank)
+  const restrained = Object.fromEntries(Object.entries(caster.apparitionSlots ? caster.curriculum || {} : {}).filter(([r]) => Number(r) <= row.slots.length).map(([r, ids]) => [r, ids.length]))
   return {
     cantrips: row.cantrips + cantripsOnTop + (rule ? rule.cantrips : 0) + (caster.more?.cantrips || 0), slots, more, repertoire,
-    curriculum: rule ? Object.fromEntries(Object.keys(slots).filter((r) => Number(r) <= rule.maxRank).map((r) => [r, rule.slots])) : font ? { [top]: font.count } : {},
+    curriculum: { ...restrained, ...(rule ? Object.fromEntries(Object.keys(slots).filter((r) => Number(r) <= rule.maxRank).map((r) => [r, rule.slots])) : font ? { [top]: font.count } : {}) },
     maxRank: row.slots.length,
   }
 }
@@ -217,6 +271,8 @@ function repertoireAt(source, level) {
  * from the school's curriculum. `cap` is the highest rank that level has slots for. */
 export function wantedAt(caster, level) {
   if (caster.kind === 'archetype') return archetypeAt(caster, level)
+  // Every spell of the attuned apparitions is in the repertoire from the start: a level learns none.
+  if (caster.apparitions) return { cantrips: 0, spells: 0, curriculum: 0, cap: perDay(caster, level).maxRank }
   if (caster.type === 'spontaneous') return repertoireAt(caster, level)
   // Nothing is learned by level: every spell of the list can be prepared.
   if (caster.fromList) return { cantrips: 0, spells: 0, curriculum: 0, cap: perDay(caster, level).maxRank }
@@ -280,6 +336,10 @@ export function repertoireOf(book, character, caster, level) {
     if (!out.has(key)) out.set(key, { id: ref.id, name: ref.name, rank, from, ...(at && { level: at }) })
   }
   const cap = perDay(caster, level).maxRank
+  for (const a of caster.apparitions || []) {
+    if (a.cantrip) put({ id: a.cantrip, name: book.get(a.cantrip)?.name }, 0, 'granted')
+    for (const [r, id] of Object.entries(a.spells || {})) if (Number(r) <= cap) put({ id, name: book.get(id)?.name }, Number(r), 'granted')
+  }
   for (const [r, id] of Object.entries(caster.gifts || {})) {
     const entry = book.get(id)
     if (entry && Number(r) <= cap) put({ id, name: entry.name }, Number(r), 'granted')
@@ -291,6 +351,7 @@ export function repertoireOf(book, character, caster, level) {
   for (const [, step] of stepsOf(character, caster.key, level)) {
     for (const ref of step.value) put(ref, knownRank(book, ref, perDay(caster, step.level).maxRank), 'step', step.level)
   }
+  for (const ref of caster.psiCantrips || []) put(ref, 0, 'granted')
   for (const id of caster.extra || []) {
     const entry = book.get(id)
     if (entry && spellRank(entry) <= cap) put({ id, name: entry.name }, spellRank(entry), 'granted')
