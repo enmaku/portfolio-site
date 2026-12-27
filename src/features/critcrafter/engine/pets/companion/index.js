@@ -4,6 +4,8 @@ import { BARDING, CHANGES, GRANTS, INCREDIBLE, INCREDIBLE_FEATS, INCREDIBLE_ONLY
 import { numbers } from './numbers.js'
 
 const ROWS = new Map(table.rows.map((r) => [`animal:${r.key}`, r]))
+/** "an" before a vowel sound: an efreeti, but a djinni, a marid and a shaitan. */
+const article = (word) => (/^[aeiou]/i.test(word) ? 'an' : 'a')
 const incredibleId = (key) => `incredible:${key}`
 const specId = (key) => `specialization:${key}`
 const slug = (id) => id.slice(id.indexOf(':') + 1)
@@ -65,7 +67,7 @@ function choices({ build, record }) {
     const value = own.specializations?.[i]
     const why = (k, x) => {
       if (taken.includes(specId(k)) && taken[i] !== specId(k)) return 'Already chosen'
-      if (x.genie && x.genie !== type?.genie) return `Only a ${x.genie}-touched companion`
+      if (x.genie && x.genie !== type?.genie) return `Only ${article(x.genie)} ${x.genie}-touched companion`
       if (x.speed && !speeds[x.speed]) return `Needs a ${x.speed} Speed`
       return ''
     }

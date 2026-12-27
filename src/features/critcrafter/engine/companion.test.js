@@ -77,7 +77,11 @@ test('an option that cannot be taken says why', async () => {
   const why = (id) => pet(s).choices.find((c) => c.key === 'spec:0').options.find((o) => o.id === id)?.why
   assert.equal(why('specialization:racer'), '')
   assert.equal(why('specialization:racer-flying'), 'Needs a fly Speed')
+  // The article follows the sound: an efreeti, a djinni, a marid, a shaitan.
   assert.equal(why('specialization:deep-diver'), 'Only a marid-touched companion')
+  assert.equal(why('specialization:steadfast-strider'), 'Only a shaitan-touched companion')
+  assert.equal(why('specialization:wildfire-scorcher'), 'Only an efreeti-touched companion')
+  assert.equal(why('specialization:wind-chaser'), 'Only a djinni-touched companion')
   assert.equal(why('specialization:auspice'), undefined) // only Auspicious Mount offers it
 })
 
