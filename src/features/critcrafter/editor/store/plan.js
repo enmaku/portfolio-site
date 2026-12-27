@@ -74,7 +74,8 @@ function answer(s, value) {
   if (s.kind === 'pick' || s.kind === 'feat') return view.value.choice(s.id).options.find((o) => o.name === value || o.id === value)?.id || value
   if (s.kind === 'skills') return value.map(skillId)
   if (s.kind === 'skill') return skillId(value)
-  if (s.kind === 'sub') return view.value.choice(s.id).options.find((o) => o.name === value)?.id || value
+  // A held answer the rules no longer offer is in no option list: the name it is shown by stands for the stored one.
+  if (s.kind === 'sub') return view.value.choice(s.id).options.find((o) => o.name === value)?.id || (value === s.value ? view.value.slot(s.id).value : value)
   return JSON.parse(JSON.stringify(value)) // boosts by group, or language names
 }
 const choose = (s, value) => ({ type: 'choose', slot: s.id, value: answer(s, value) })

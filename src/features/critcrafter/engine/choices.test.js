@@ -302,7 +302,7 @@ test('a stored answer the rules no longer offer can be chosen again as it is, an
   choose(s, { 'class-2': 'Adapted Cantrip', 'class-2#adaptedCantripTradition': 'Divine', 'class-2#cantrip': 'Divine Lance' })
   choose(s, { 'class-2#adaptedCantripTradition': 'Occult' })
   const slot = s.view.slot('class-2#cantrip')
-  assert.deepEqual([slot.text, slot.status, slot.problems[0]?.code], ['spell:divine-lance', 'unmet', 'not-an-option'])
+  assert.deepEqual([slot.text, slot.status, slot.problems[0]?.code], ['Divine Lance', 'unmet', 'not-an-option'])
   const d = s.draft({ type: 'choose', slot: slot.id, value: slot.value })
   assert.equal(d.slot(slot.id).status, 'unmet', 'still flagged until it is replaced')
   assert.ok(d.choice(slot.id).options.some((o) => o.name === 'Daze'))
