@@ -3,6 +3,7 @@
 
 import { defineConfig } from '#q-app/wrappers'
 import { fileURLToPath } from 'node:url'
+import { realpathSync } from 'node:fs'
 
 /** Public path for assets/router. CI sets `GH_PAGES_BASE` (root `/` for custom domain; `/<repo>/` only for github.io without a custom domain). */
 const pagesBase = process.env.GH_PAGES_BASE || '/'
@@ -88,6 +89,12 @@ export default defineConfig((/* ctx */) => {
         viteConf.resolve.alias['@world-builder'] = fileURLToPath(
           new URL('./world-builder', import.meta.url),
         )
+        // A worktree's node_modules is a link out of the project, and Vite refuses files (the icon fonts) from outside it (#1060).
+        viteConf.server.fs ??= {}
+        viteConf.server.fs.allow = [
+          fileURLToPath(new URL('.', import.meta.url)),
+          realpathSync(new URL('./node_modules', import.meta.url)),
+        ]
         viteConf.server.watch.ignored = [
           ...ignored,
           '**/.venv*/**',

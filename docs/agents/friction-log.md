@@ -34,12 +34,12 @@ Entry format: `N. **Short title** (date logged; where it bit). Symptom, cause, w
    - **Why it repeats:** the fix was recorded only in the global system friction log (its 2026-12-15 entry),
      which no session loads automatically. A later agent hit the 403 again without having read it. Each
      worktree's fix is an uncommitted local edit, so nothing in the repo warns the next agent.
-   - **Fix, worktree dev servers:** before the first `quasar dev` in a worktree with a symlinked
-     `node_modules`, edit that worktree's `quasar.config.js` and leave the edit uncommitted:
-     `viteConf.server.fs = { strict: false }` inside `extendViteConf`, and `open: false` under `devServer`
-     (otherwise `quasar dev` opens a browser window). The working copies in `../portfolio-site-condproto` and
-     `../portfolio-site-petproto` use the same idea with `allow: [process.cwd(), '../portfolio-site/node_modules']`,
-     which breaks when the worktree is somewhere else. `strict: false` works from any location.
+   - **Fix, worktree dev servers (2026-12-27, #1060):** `quasar.config.js` now sets `server.fs.allow` to the project and
+     the real path of `node_modules`, so no local edit is needed for fonts. A worktree based on an older commit still
+     needs `viteConf.server.fs = { strict: false }`, left uncommitted. `open: false` under `devServer` is still a local
+     edit (otherwise `quasar dev` opens a browser window).
+     It also broke the editor browser suite: the word "settings" covered the Save options arrow, so a click on the
+     arrow opened Settings and the Autosave menu item was never found.
    - **Fix, glyph names:** check every icon name before using it:
      `grep -c '"mat<PascalCaseName>"' node_modules/@quasar/extras/material-icons/icons.json`
      (for example `matPersonRaisedHand`; 0 means the font doesn't have it). If it is missing, use the
@@ -48,9 +48,6 @@ Entry format: `N. **Short title** (date logged; where it bit). Symptom, cause, w
      Symbols extra changes the whole site, so ask first.
    - **Verify before showing the owner:** the `woff2` requests return 200, and a screenshot shows glyphs,
      not words. Icons rendering as text is a bug to fix, never a quirk to report.
-   - **Permanent fix, not done yet:** commit an `fs.allow` that includes the real path of `node_modules`
-     (`fs.realpathSync('node_modules')`) to `quasar.config.js`. That is harmless in the main checkout and
-     would remove Cause A for every worktree.
 
 2. **The dev server's ESLint overlay goes stale in a worktree** (2026-12-23, gear prototype #668, worktree
    `../portfolio-site-gearproto` with a symlinked `node_modules`). A mid-edit lint error showed in the red
