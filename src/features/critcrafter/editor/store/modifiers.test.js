@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { state, engine, openPreset, setModifier } from './index.js'
+import { modDraft } from '../shell/modDraft.js'
 
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
 beforeEach(() => openPreset('levelup', 'Pip'))
@@ -19,6 +20,19 @@ test('a new modifier replaces the stat\'s old one, and its line carries the note
   setModifier('ac', 0, 'Armor Class')
   assert.equal(engine.value.byKey.ac.value, before)
   assert.deepEqual(state.overrides, [])
+})
+
+// #881: the Edit modifier dialog previews the number it is about to save. A typed fraction is cut before it is previewed, so the
+// stat ends where the dialog said; a 0 that removes the modifier warns about the note it cannot keep.
+test('the dialog previews the number it saves, a typed fraction included', () => {
+  const before = engine.value.byKey['save:will'].value
+  const draft = modDraft(1.5, '')
+  setModifier('save:will', draft.amount, 'Will', undefined, draft.note)
+  assert.equal(engine.value.byKey['save:will'].value, before + 1, 'previewed 1, saved 1')
+  const zero = modDraft(0, 'table ruling')
+  setModifier('save:will', zero.amount, 'Will', undefined, zero.note)
+  assert.deepEqual(state.overrides, [], 'a 0 removes the modifier')
+  assert.deepEqual(zero.warnings, ['A 0 modifier is removed, so this note is not kept.'], 'and the dialog says the note goes with it')
 })
 
 // #878: the sheet marks the numbers a custom modifier changed. Saves and skills were marked; AC, HP, Speed, Perception, Class DC and
