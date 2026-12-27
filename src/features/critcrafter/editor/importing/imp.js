@@ -238,6 +238,11 @@ export const tickable = computed(() => items.value.some((i) => !i.done && !i.wai
 // Flagged picks sit in Needs attention (every level of it), and hold the import back like the report's own items.
 export const flags = computed(() => (rep.value ? state.slots.filter((s) => ['unmet', 'unchecked', 'shaky'].includes(statusOf(s))).length : 0))
 export const inGroup = (g) => items.value.filter((i) => i.group === g)
+// What a report row shows under its name: the one thing that tells two rows of one name apart (#936).
+export const rowCaption = (i) => (i.group === 'differ' ? '' : i.group === 'guess' ? i.cc : i.group === 'choose' && i.done ? `${i.pb}: ${i.cc}` : i.pb)
+const titleCounts = computed(() => { const n = new Map(); for (const i of items.value) n.set(i.title, (n.get(i.title) || 0) + 1); return n })
+/** The accept button's accessible name: the row's own name, with its caption when another row has the same name. */
+export const acceptName = (i) => (titleCounts.value.get(i.title) > 1 && rowCaption(i) ? `Accept ${i.title}, ${rowCaption(i)}` : `Accept ${i.title}`)
 export const ok = (i) => { rep.value.ok[i.id] = !rep.value.ok[i.id] }
 export const okAll = () => { for (const i of items.value) if (!must(i) && !i.wait) rep.value.ok[i.id] = true }
 // Matching Pathbuilder is a custom modifier labelled as such, on top of any the user already had; taking it off restores theirs.

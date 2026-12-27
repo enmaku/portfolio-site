@@ -3,7 +3,7 @@
 // opens the choice's or stat's dialog, a check ticks it off. The Finish import button (or the save button) saves once everything is
 // settled; then the section goes away, and comes back from Details.
 import { ref, watch, computed } from 'vue'
-import { imp, items, left, tickable, GROUPS, inGroup, goTo, okAll, rep, must, flags, finishImport } from './imp.js'
+import { imp, items, left, tickable, GROUPS, inGroup, goTo, okAll, rep, must, flags, finishImport, rowCaption } from './imp.js'
 import DifferRow from './DifferRow.vue'
 import TickBtn from './TickBtn.vue'
 import { importing, unfinished } from '../library/library.js'
@@ -25,7 +25,7 @@ import { vRoving } from '../a11y/roving.js'
       <q-list v-roving role="group" :aria-label="g.label" dense><template v-for="i in rows(k)" :key="i.id">
         <DifferRow v-if="k === 'differ'" :i="i" />
         <q-item v-else clickable role="group" tabindex="-1" class="ep-hitcard" @click="goTo(i)">
-          <q-item-section><q-item-label lines="1"><HitButton :aria-label="i.title + (i.done ? ', done' : '')">{{ i.title }}</HitButton></q-item-label><q-item-label caption lines="1">{{ k === 'guess' ? i.cc : k === 'choose' && i.done ? `${i.pb}: ${i.cc}` : i.pb }}</q-item-label></q-item-section>
+          <q-item-section><q-item-label lines="1"><HitButton :aria-label="i.title + (i.done ? ', done' : '')">{{ i.title }}</HitButton></q-item-label><q-item-label caption lines="1">{{ rowCaption(i) }}</q-item-label></q-item-section>
           <q-item-section side><q-icon v-if="must(i) || i.fixed" :name="i.done ? 'check' : 'radio_button_unchecked'" :color="i.done ? 'positive' : 'warning'" size="18px" style="margin-right:3px" /><TickBtn v-else :i="i" /></q-item-section></q-item></template></q-list>
     </template></template>
     <div class="q-px-md q-py-sm column q-gutter-y-sm">

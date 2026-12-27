@@ -11,7 +11,7 @@ import { lib, nav, useStore, hold, shelve, current, save } from '../library/libr
 import { readExport } from './pathbuilder.js'
 import { choicesFor, petTodos, setChoice } from '../pets/pets.js'
 import { cat, contents, moveItem } from '../gear/gear.js'
-import { imp, submitId, finish, openReport, rep, items, left, flags, matchPb, ok, okAll, must, inGroup, goTo, confirmTitle } from './imp.js'
+import { imp, submitId, finish, openReport, rep, items, left, flags, matchPb, ok, okAll, must, inGroup, goTo, confirmTitle, acceptName } from './imp.js'
 import { sp, deletable } from '../spells/spells.js'
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../../../../../docs/critcrafter/fixtures/pathbuilder-exports/${name}.json`, import.meta.url), 'utf8'))
@@ -263,6 +263,16 @@ test('an unsupported caster and spells outside the rules are listed as Unsupport
   // A spell the rules bundle has no entry for, in the Cleric's own list.
   assert.ok(kept.some((i) => i.title === 'Dancing Lights' && i.pb === 'Cleric'))
   assert.equal(must(kept.find((i) => i.title === 'Witch')), false)
+})
+
+test('an accept button names the row apart when two rows share a name (#936)', () => {
+  imported(fixture('taraan-skyseeker'))
+  const witches = inGroup('kept').filter((i) => i.title === 'Witch')
+  assert.deepEqual(witches.map((i) => acceptName(i)), ['Accept Witch, Second class, level 1', 'Accept Witch, Caster, kept as imported'])
+  const lores = inGroup('kept').filter((i) => i.title === 'Additional Lore')
+  assert.deepEqual(lores.map((i) => acceptName(i)), ['Accept Additional Lore, General Feat, level 1', 'Accept Additional Lore, Skill Feat, level 1'])
+  // A row whose name is its own keeps the short name.
+  assert.equal(acceptName(byId('kept:background')), 'Accept Archaeologist')
 })
 
 test('each kept spell has its own accept key, so ticking one leaves the rest waiting', () => {
