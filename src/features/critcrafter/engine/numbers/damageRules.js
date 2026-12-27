@@ -3,6 +3,7 @@
 import { inject, injectPredicate } from '../rules/inject.js'
 import { test } from '../rules/predicate.js'
 import { evaluate } from '../rules/formula.js'
+import { whenText } from '../text/when.js'
 import { lookupFor } from '../rules/fact.js'
 import { stepDie } from './alter.js'
 
@@ -23,7 +24,7 @@ export function damageRules(actor, w, selectors) {
     if (die) { asked = options.with([`dice:slug:${die}`]); asked.close('dice:slug:') }
     const holds = test(injectPredicate(rule.predicate, injection), asked)
     const read = (v) => { const x = inject(v, injection); return typeof x === 'string' ? evaluate(x, (path) => w.lookup(path) ?? (path.startsWith('item.') ? lookupFor(actor, inst)(path) : null)) ?? x : x }
-    return holds === false ? null : { holds, read, name: rule.label && !/^PF2E\./.test(rule.label) ? rule.label : inst.entry.name }
+    return holds === false ? null : { holds, read, ...(holds === null ? { when: whenText(injectPredicate(rule.predicate, injection), asked) } : {}), name: rule.label && !/^PF2E\./.test(rule.label) ? rule.label : inst.entry.name }
   }
 
   for (const each of actor.damageDice || []) {
@@ -37,7 +38,7 @@ export function damageRules(actor, w, selectors) {
     const type = found.read(rule.damageType) || null
     if (holds === null) {
       const what = o ? 'changes the damage die' : `${typeof count === 'number' ? count || 1 : 1}${size ? `d${size}` : ' die'}${type ? ` ${type}` : ''}`
-      situational.push({ label: `${name}: ${what}`, value: 0, type: 'untyped' })
+      situational.push({ label: `${name}: ${what}`, value: 0, type: 'untyped', when: found.when })
     } else if (o) {
       if (own.faces && (o.upgrade || o.downgrade)) own.faces = stepDie(own.faces, o.upgrade ? 1 : -1)
       if (o.dieSize || o.diceFaces) own.faces = faces(o.dieSize || o.diceFaces)
@@ -62,7 +63,7 @@ export function damageRules(actor, w, selectors) {
       // Dice of another element that become more or fewer in some moment (a second or third hit) are named with their size.
       const value = unsure[1].read(rule.value)
       const die = rule.property === 'dice-number' && typeof value === 'number' && (actor.damageDice || []).find((x) => x.rule.slug === rule.slug)?.rule.dieSize
-      situational.push({ label: die ? `${unsure[1].name}: ${value}${die}` : `${unsure[1].name}: changes the damage${rule.property === 'dice-faces' ? ' die' : ''}`, value: 0, type: 'untyped' })
+      situational.push({ label: die ? `${unsure[1].name}: ${value}${die}` : `${unsure[1].name}: changes the damage${rule.property === 'dice-faces' ? ' die' : ''}`, value: 0, type: 'untyped', when: unsure[1].when })
     }
     for (const [dice, found] of answers) {
       if (!found || found.holds !== true) continue

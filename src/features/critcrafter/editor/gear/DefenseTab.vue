@@ -7,6 +7,7 @@ import { gs, fullName, cat, isWearable, toggleWorn, carriedGear, flashOf as flas
 import RuneChips from '../runes/RuneChips.vue'
 import { shieldStats } from '../runes/runeRules.js'
 import EquipToggle from './EquipToggle.vue'
+import CondNum from '../conditions/CondNum.vue'
 import HitButton from '../a11y/HitButton.vue'
 import { vRoving } from '../a11y/roving.js'
 const otherWorn = computed(() => carriedGear().filter(isWearable))
@@ -29,5 +30,5 @@ const otherWorn = computed(() => carriedGear().filter(isWearable))
   </q-expansion-item>
   <div v-if="e.resist.length" class="cc-card q-mt-sm"><div class="cc-label">Resistances</div><span v-for="r in e.resist" :key="r.type" class="q-mr-md">{{ r.type }} {{ r.v }} <span class="text-caption text-grey-5">({{ r.from }})</span></span></div>
   <div v-for="[title, list] in [['Weaknesses', e.weaknesses], ['Immunities', e.immunities]].filter(([, l]) => l.length)" :key="title" class="cc-card q-mt-sm"><div class="cc-label">{{ title }}</div><span v-for="w in list" :key="w.type" class="q-mr-md">{{ w.label.toLowerCase() }} {{ w.value }} <span class="text-caption text-grey-5">({{ w.from }})</span></span></div>
-  <div class="cc-card q-mt-sm text-caption text-grey-5">AC {{ e.byKey.ac.value }}: tap the AC tile for the breakdown.</div>
+  <div class="cc-card q-mt-sm text-caption text-grey-5">AC <CondNum :row="e.byKey.ac">{{ e.byKey.ac.value }}</CondNum>: tap the AC tile for the breakdown.</div>
 </template>

@@ -1,6 +1,7 @@
 // The FlatModifiers that count toward one statistic, with their adjustments, sorted into what always counts and what depends on the moment.
 import { applies } from './actor.js'
 import { evaluate } from '../rules/formula.js'
+import { whenText } from '../text/when.js'
 import { ATTRIBUTE_LABEL } from '../text/labels.js'
 
 /** One of the engine's own lines with a `slug`, after the AdjustModifiers that name it. A suppressed one stays, struck. */
@@ -21,6 +22,12 @@ export function adjusted(actor, line, selectors, options = [], numbers = () => n
  */
 export function modifiersFor(actor, { selectors, options, numbers, lookup = () => null, damageType }) {
   const out = { lines: [], situational: [], extra: [] }
+  const asked = actor.options.with(options, numbers)
+  const defence = selectors.some((s) => s === 'ac' || s === 'saving-throw')
+  const whenOf = (...predicates) => {
+    const said = [...new Set(predicates.map((p) => whenText(p, asked, defence)).filter(Boolean))].join(' and ')
+    return said ? { when: said } : {}
+  }
   const mine = (x) => x.selectors.some((s) => selectors.includes(s))
   const adjustments = actor.adjustments.filter(mine).sort((a, b) => a.order - b.order)
   for (const m of actor.modifiers) {
@@ -42,11 +49,11 @@ export function modifiersFor(actor, { selectors, options, numbers, lookup = () =
     const line = { label, value, type: m.type, entry: m.entry, slug: m.slug, modifier: true, ...(m.cursed ? { cond: 'cursebound', roots: ['cursebound'] } : {}), ...(m.note && m.note !== label ? { note: m.note } : {}) }
     const apart = m.category || (m.damageType && damageType && m.damageType !== damageType)
     const what = [m.category === 'persistent' && 'persistent', m.damageType, m.category === 'splash' && 'splash', m.critical && 'on a critical hit'].filter(Boolean).join(' ')
-    const depends = () => { for (const source of maybe) if (worked(source) !== value) out.situational.push({ ...line, label: source, value: worked(source) - value, dependsOn: its.find((x) => x.a.source === source).a.entry }) }
+    const depends = () => { for (const source of maybe) if (worked(source) !== value) { const { a } = its.find((x) => x.a.source === source && x.holds === null); out.situational.push({ ...line, label: source, value: worked(source) - value, dependsOn: a.entry, ...whenOf(answer === null ? m.predicate : null, a.predicate) }) } }
     if (answer === null || m.critical) {
       // What the same entry takes away in that moment: a bonus that is "instead of" another line.
       const replaces = answer === null ? adjustments.filter((a) => a.entry === m.entry && a.slug !== m.slug && applies(actor, a, options, numbers) !== true && applies(actor, a, then, numbers) === true) : []
-      out.situational.push({ ...line, ...(replaces.length ? { replaces } : {}), label: [label, m.ability && m.type === 'ability' ? `(${ATTRIBUTE_LABEL[m.ability]} instead)` : what && `(${what})`].filter(Boolean).join(' ') })
+      out.situational.push({ ...line, ...(answer === null ? whenOf(m.predicate) : {}), ...(replaces.length ? { replaces } : {}), label: [label, m.ability && m.type === 'ability' ? `(${ATTRIBUTE_LABEL[m.ability]} instead)` : what && `(${what})`].filter(Boolean).join(' ') })
       depends()
       continue
     }
