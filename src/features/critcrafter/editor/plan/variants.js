@@ -4,6 +4,7 @@
 // restores them. The slots, their levels and what counts are the engine's (engine/build/sources/variants.js).
 import { computed, reactive } from 'vue'
 import { state, engine, slotById, setVariant, removePicks, VARIANT_CAT, view } from '../store/index.js'
+import { APEX_SLOT, SKILL_POTENCY } from '../../engine/abp.js'
 
 // toast: what a toggle changed (RuleToast).
 export const vs = reactive({ toast: null })
@@ -26,6 +27,16 @@ export function rowTint(s, dormant) {
   return k ? { background: RULES[k].color + (dormant ? '1f' : '24') } : null
 }
 export const isDormant = (s) => s?.status === 'dormant'
+
+// Automatic bonus progression keeps its picks in the character while off, with no slots in the plan (#985).
+const ABP_SLOTS = new Set([APEX_SLOT, ...SKILL_POTENCY.map((s) => s.id)])
+const isAbpSlot = (s) => ABP_SLOTS.has(s.id)
+// #984: a rule's count is its own slots and the ones they grant, as the Feats tab's Dormant list counts them.
+const rulePicks = (key) => state.slots.filter((s) => s.kind === 'feat' && s.value && s.level <= state.level && rowRule(s) === key)
+/** Picks a rule keeps while it is off. */
+export const keptPicks = (key) => (key === 'abp'
+  ? Object.entries(view.value?.character.slots || {}).filter(([id, s]) => ABP_SLOTS.has(id) && s.value).length
+  : rulePicks(key).filter(isDormant).length)
 
 // Delete dormant picks (one row, or a level's whole group) and everything they granted.
 export function deleteDormant(rows) {
@@ -56,13 +67,29 @@ export function setRule(key, on) {
     vs.toast = { message: `${name} ${on ? 'on' : 'off'}`, caption: (on ? onText : offText) + (coinsOff ? ' · Weightless coins off' : ''), at: Date.now() }
     return
   }
+  // #985: Automatic bonus progression keeps its picks with no slots in the plan while off, and its own bonuses change with it.
+  if (key === 'abp') {
+    const filled = (list) => list.filter((s) => s.value).length
+    const before = state.slots.filter(isAbpSlot)
+    const keptBefore = filled(before)
+    setVariant('abp', on, 'Automatic bonus progression')
+    const after = state.slots.filter(isAbpSlot)
+    const added = after.filter((s) => !before.some((x) => x.id === s.id))
+    const now = added.filter((s) => s.level <= state.level)
+    const kept = on ? filled(after) : keptBefore
+    const caption = on
+      ? ['Automatic bonuses apply', now.length ? `${now.length} new slot${now.length > 1 ? 's' : ''} to fill (level ${now.map((s) => s.level).join(', ')})` : '', added.length - now.length ? `${added.length - now.length} planned` : '', kept ? `${kept} kept pick${kept > 1 ? 's' : ''} back in use` : ''].filter(Boolean).join(' · ')
+      : ['Automatic bonuses gone', kept ? `${kept} pick${kept > 1 ? 's' : ''} dormant until you turn it back on` : ''].filter(Boolean).join(' · ')
+    vs.toast = { message: `Automatic bonus progression ${on ? 'on' : 'off'}`, caption, at: Date.now() }
+    return
+  }
   const r = RULES[key]
   const mine = () => state.slots.filter((s) => ruleOfSlot(s) === key)
   const before = new Set(mine().map((s) => s.id))
   setVariant(key, on, r.name)
   const added = mine().filter((s) => !before.has(s.id))
   const now = added.filter((s) => s.level <= state.level)
-  const kept = mine().filter((s) => s.value)
+  const kept = rulePicks(key)
   const caption = on
     ? [now.length ? `${now.length} new slot${now.length > 1 ? 's' : ''} to fill (level ${now.map((s) => s.level).join(', ')})` : '', added.length - now.length ? `${added.length - now.length} planned` : '', kept.length ? `${kept.length} kept pick${kept.length > 1 ? 's' : ''} back in use` : ''].filter(Boolean).join(' · ')
     : kept.length ? `${kept.length} pick${kept.length > 1 ? 's' : ''} dormant until you turn it back on` : 'Its empty slots are gone'

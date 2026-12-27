@@ -1,20 +1,15 @@
 // The variant rules an export gives away. Pathbuilder's switch never reaches the file (#674): automatic bonus progression is
 // visible in the bonus types it writes into `mods`, and Proficiency without Level in the armor class totals it precomputes.
 
-/** The stats Pathbuilder's automatic bonus progression writes its own bonuses into: the saves and Perception. */
-const ABP_STATS = ['Fortitude', 'Reflex', 'Will', 'Perception']
-
 /**
  * Automatic bonus progression, from `mods`: the rule's bonuses are "Potency Bonus" lines where a character without it has an
- * "Item Bonus" from a resilient rune. Turned off, Pathbuilder leaves the last "Potency Bonus" beside the "Item Bonus" that
- * replaced it (#678, a known fault), so a stat with both says nothing either way.
+ * "Item Bonus" from a rune. Any stat can carry one: below level 7 only the attack's line ("Kineticist Impulse Attack") is
+ * there, the saves and Perception starting at 7 (#995). Turned off, Pathbuilder leaves the last "Potency Bonus" beside the
+ * "Item Bonus" that replaced it (#678, a known fault), so a stat with both says nothing either way.
  */
 export function hasAbp(build) {
   const mods = build.mods || {}
-  return ABP_STATS.some((stat) => {
-    const lines = mods[stat] || {}
-    return 'Potency Bonus' in lines && !('Item Bonus' in lines)
-  })
+  return Object.values(mods).some((lines) => lines && 'Potency Bonus' in lines && !('Item Bonus' in lines))
 }
 
 /**

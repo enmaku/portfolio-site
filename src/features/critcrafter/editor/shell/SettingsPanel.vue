@@ -3,37 +3,29 @@
 // character (Pathbuilder exports each as a flag on the build), so turning one on is an undo step like any other edit.
 // Editor options below them are preferences
 // for the user, not per character and not undo steps.
+import { computed } from 'vue'
 import { state } from '../store/index.js'
 import NoPbPill from './NoPbPill.vue'
 import OptionsList from '../account/OptionsList.vue'
 import { LICENCES_PATH } from '../../licences/notices.js' // #804
-import { setAbp } from '../gear/gear.js'
-import { untrained, setRule, RULES as VR } from '../plan/variants.js'
-const RULES = [
-  { key: 'abp', name: 'Automatic bonus progression', flag: 'abp',
-    text: 'Potency, striking and resilient runes go away; their bonuses come with level instead. Property rune slots equal the automatic potency bonus.' },
-  { key: 'freeArchetype', name: 'Free Archetype', flag: 'freeArchetype',
-    text: 'An extra feat at 2nd level and every even level after, for archetype feats only.' },
-  { key: 'ancestryParagon', name: 'Ancestry Paragon', flag: 'ancestryParagon',
-    text: 'A second ancestry feat at 1st level, and one more at every odd level (3, 7, 11, 15, 19).' },
-  { key: 'pwl', name: 'Proficiency without level', flag: 'addLevelToProficiency (off)',
-    text: "Proficiency bonuses don't add your level: trained +2, expert +4, master +6, legendary +8." },
-  // #673 (owner): Bulk house rules, off by default. Pathbuilder's export has no flag for them; they travel in CritCrafter's own format.
-  { key: 'weightlessCoins', name: 'Weightless coins', flag: null,
-    text: 'Coins count no Bulk, however many you carry.' },
-  { key: 'noBulk', name: 'No bulk tracking', flag: null,
-    text: "Bulk isn't tracked: you're never encumbered, there's no maximum, and the Gear tab shows no Bulk." },
-]
+import { untrained, setRule, keptPicks, RULES as VR } from '../plan/variants.js'
+import { RULES } from './settingsRules.js'
 const on = (r) => (r.key === 'abp' ? state.abp : !!state.variants[r.key])
-const set = (r, v) => { if (r.key === 'abp') setAbp(v); else setRule(r.key, v) }
-const kept = (k) => state.slots.filter((s) => s.offBy === k).length
+const set = (r, v) => setRule(r.key, v)
+const kept = keptPicks
 // #673: Weightless coins can't be on while No bulk tracking is (turning that on turns it off).
 const locked = (r) => r.key === 'weightlessCoins' && !!state.variants.noBulk
 // #981: the row is a label, and the browser would forward a click on its text to the first control inside it (under
 // Proficiency without level, the Untrained −2 button). So the row toggles its rule itself. The toggle stops its own clicks.
 const onRowClick = (e, r) => { e.preventDefault(); if (!ro.value && !locked(r)) set(r, !on(r)) }
+// #988: the sentence explaining the lock, in the No bulk tracking row's caption. A disabled switch is out of the tab order and
+// a tooltip needs a pointer, so the row that causes the lock and the switch it locks both point at it ('settings-bulk-lock').
+const describedBy = (r) => (locked(r) || (r.key === 'noBulk' && on(r)) ? 'settings-bulk-lock' : undefined)
 const fromImport = (k) => (state.variantsFromImport || []).includes(k)
 import { ro } from '../viewerLink/view.js' // #709
+// #996: a Viewer link lists only the rules that are on. With none on it says so, rather than leaving the sentence above
+// an empty list.
+const visible = computed(() => (ro.value ? RULES.filter(on) : RULES))
 </script>
 <template>
   <q-dialog aria-label="Settings" v-model="state.settingsOpen" position="right" full-height>
@@ -46,24 +38,31 @@ import { ro } from '../viewerLink/view.js' // #709
       <q-scroll-area class="col">
         <q-card-section>
           <div class="cc-label">Variant rules</div>
-          <div class="text-caption text-grey-5 q-mb-sm">{{ ro ? 'The rules this character uses.' : 'For this character. Saved with it and in its Pathbuilder export.' }}</div>
-          <q-list dark separator>
-            <q-item v-for="r in RULES.filter((x) => !ro || on(x))" :key="r.key" :tag="ro ? 'div' : 'label'" tabindex="-1" @click="onRowClick($event, r)">
+          <div v-if="ro && !visible.length" class="text-caption text-grey-6 q-mb-sm">No variant rules.</div>
+          <div v-else class="text-caption text-grey-5 q-mb-sm">{{ ro ? 'The rules this character uses.' : 'For this character. Saved with it and in its Pathbuilder export.' }}</div>
+          <q-list v-if="visible.length" dark separator>
+            <q-item v-for="r in visible" :key="r.key" :tag="ro ? 'div' : 'label'" tabindex="-1" @click="onRowClick($event, r)">
               <q-item-section>
                 <q-item-label class="row items-center no-wrap"><span v-if="VR[r.key]" class="q-mr-sm" :style="{ width: '14px', height: '14px', borderRadius: '3px', background: VR[r.key].color + '80', display: 'inline-block' }" />{{ r.name }}<NoPbPill v-if="r.flag === null" /></q-item-label>
                 <q-item-label caption class="text-grey-5">{{ r.text }}</q-item-label>
                 <q-item-label v-if="fromImport(r.key)" caption class="text-info">Turned on by the import: the Pathbuilder export has {{ VR[r.key].name }} slots.</q-item-label>
-                <q-item-label v-if="!on(r) && VR[r.key] && kept(r.key)" caption class="text-grey-4">{{ kept(r.key) }} pick{{ kept(r.key) > 1 ? 's' : '' }} dormant: turn it back on to use them again</q-item-label>
+                <q-item-label v-if="!on(r) && kept(r.key)" caption class="text-grey-4">{{ kept(r.key) }} pick{{ kept(r.key) > 1 ? 's' : '' }} dormant: turn it back on to use them again</q-item-label>
+                <!-- #988: why Weightless coins is locked, in visible text so the keyboard and a touch screen find it too. The
+                     locked switch points here with aria-describedby. It sits on this row, not the locked one, so that row's
+                     height stays put (#673). -->
+                <q-item-label v-if="r.key === 'noBulk' && on(r)" id="settings-bulk-lock" caption class="text-grey-4">Weightless coins is off while this is on.</q-item-label>
                 <div v-if="r.key === 'pwl' && on(r)" class="row items-center no-wrap q-mt-xs" role="presentation" @click.stop.prevent @keyup.stop>
                   <span class="text-caption text-grey-5 q-mr-sm">Untrained<NoPbPill v-if="untrained === -2" tip="Pathbuilder has no −2 for untrained. Its Pathbuilder-compatible exports can't include it." /></span>
                   <span v-if="ro" class="text-caption">{{ untrained === -2 ? '−2 (GM Core)' : '+0 (as Pathbuilder)' }}</span>
-                  <q-btn-toggle v-else v-model="untrained" role="group" aria-label="Untrained" dense no-caps unelevated size="sm" toggle-color="teal" color="grey-9" :options="[{ label: '−2 (GM Core)', value: -2 }, { label: '+0 (as Pathbuilder)', value: 0 }]" />
+                  <!-- #982: the row is a <label>, so each button names itself; otherwise the −2 button takes the whole row's text. -->
+                  <q-btn-toggle v-else v-model="untrained" role="group" aria-label="Untrained" dense no-caps unelevated size="sm" toggle-color="teal" color="grey-9" :options="[{ label: '−2 (GM Core)', value: -2 }, { label: '+0 (as Pathbuilder)', value: 0 }].map((o) => ({ ...o, attrs: { 'aria-label': o.label } }))" />
                 </div>
               </q-item-section>
               <q-item-section v-if="!ro" side top>
                 <!-- #673: the locked reason is a tooltip, not a caption line, so the row doesn't change height. The wrapper takes the
-                     hover, since a disabled toggle ignores the pointer. -->
-                <div><q-toggle data-edit :aria-label="r.name" :model-value="on(r)" :disable="locked(r)" color="teal" @update:model-value="(v) => set(r, v)" /><q-tooltip v-if="locked(r)">Off while No bulk tracking is on</q-tooltip></div>
+                     hover, since a disabled toggle ignores the pointer. #988: a tooltip needs a pointer, so the switch describes
+                     itself with the reason in the No bulk tracking row's caption. -->
+                <div><q-toggle data-edit :aria-label="r.name" :model-value="on(r)" :disable="locked(r)" :aria-describedby="describedBy(r)" color="teal" @update:model-value="(v) => set(r, v)" /><q-tooltip v-if="locked(r)">Off while No bulk tracking is on</q-tooltip></div>
               </q-item-section>
             </q-item>
           </q-list>

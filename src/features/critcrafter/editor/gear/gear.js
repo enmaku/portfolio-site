@@ -155,7 +155,6 @@ export const moveItem = (it, dest) => act({ type: 'moveItem', uid: it.uid, to: p
 export const destName = (d) => (d == null ? 'carried' : d === 'stash' ? 'Not carried' : (shown(state.gear.find((g) => g.uid === d) || {}) || '?'))
 export const toggleInvest = (it) => act({ type: 'invest', uid: it.uid, on: !it.invested })
 export const toggleWorn = (it) => act({ type: 'equip', uid: it.uid, on: !it.worn })
-export function setAbp(v) { apply({ type: 'setVariant', key: 'abp', on: v, name: 'Automatic bonus progression' }) }
 
 /* ---------- staves and wands (#668 decision: automatic sources), the engine's (engine/casting/items.js) ---------- */
 /** What an item casts, or null: { kind, attached, tradition, charges, spells: [{ id, name, rank }], choose, why }. */
