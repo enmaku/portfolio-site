@@ -13,6 +13,8 @@ import { keepUnsupported } from './unsupported.js'
 import { readLanguages } from './languages.js'
 import { skillPlan } from './skills.js'
 import { readPets } from './pets.js'
+import { readGear } from './gear.js'
+import { readVariants } from './variants.js'
 import { isSkillChoice } from './choices.js'
 
 export const FEAT_SLOTS = { 'Class Feat': 'class', 'Skill Feat': 'skill', 'General Feat': 'general', 'Ancestry Feat': 'ancestry' }
@@ -37,7 +39,7 @@ class Reading {
     this.build = build
     this.book = book
     const labels = (build.feats || []).map((f) => String(f[4] || ''))
-    const variants = {}
+    const variants = readVariants(build)
     if (labels.some((l) => /^Free Archetype \d+$/.test(l))) variants.freeArchetype = true
     if (labels.some((l) => /^Ancestry Paragon \d+$/.test(l))) variants.ancestryParagon = true
     this.c = { ...blankCharacter(), name: build.name || '', variants }
@@ -250,13 +252,19 @@ class Reading {
   report() {
     const unplaced = keepUnsupported(this)
     const petKept = readPets(this)
+    const gearKept = readGear(this)
     const slots = Object.fromEntries(Object.entries(this.c.slots).map(([id, s]) => [id, { ...s, imported: this.marks[id] ? { confidence: this.marks[id] } : true }]))
     this.c = { ...this.c, slots }
     const empty = this.view.plan.filter((s) => s.level <= this.c.level && s.status === 'todo' && ['boosts', 'skills', 'skill', 'feat', 'pick', 'choice'].includes(s.kind)).map((s) => s.id)
     const short = Object.entries(this.short).map(([skill, ranks]) => ({ skill, ranks }))
     // Ranks no legal plan reaches are the export's fault only when nothing was simply left unchosen in it.
     const status = this.left.length || (short.length && !this.spare) ? 'illegal' : empty.some((id) => /^(boosts|skills|skill-increase)|:increase|:trained/.test(id)) ? 'unfinished' : 'legal'
-    return { status, guessed: Object.keys(this.marks), left: this.left, unsupported: this.outside.map(({ name, level }) => ({ name, level })), unplaced, empty, short, differs: this.differs, petKept }
+    // A variant the export only gives away is a guess of the import's: the report lists it.
+    const guessedVariants = this.c.variants.proficiencyWithoutLevel ? ['proficiencyWithoutLevel'] : []
+    return {
+      status, guessed: Object.keys(this.marks), left: this.left, unsupported: this.outside.map(({ name, level }) => ({ name, level })), unplaced, empty, short,
+      differs: this.differs, petKept, gearKept: gearKept.map((name) => ({ name })), guessedVariants,
+    }
   }
 }
 
