@@ -13,6 +13,9 @@ export default {
     if (value === null || value === undefined || value === '') return undefined
     const o = find(slot, value)
     if (o) return idOf(o)
+    // An answer the rules no longer offer is kept and flagged (see problems): choosing it again is a no-op.
+    const held = slot.inst.selections?.[slot.flag]
+    if (held !== undefined && String(held) === String(value)) return held
     // A Lore is a skill too: what trains any skill trains one of any name.
     if (slot.custom === 'lore' || (slot.trains && /^lore:| lore$/i.test(value))) return loreNamed(build, slot.level, value)
     if (!slot.custom) throw new Error(`${slot.id}: "${value}" is not one of its options`)

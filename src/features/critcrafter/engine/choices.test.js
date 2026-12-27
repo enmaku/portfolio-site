@@ -254,3 +254,19 @@ test('every answer to a choice inside a feat can be taken', async () => {
     }
   }
 })
+
+test('a stored answer the rules no longer offer can be chosen again as it is, and its picker lists the new options', async () => {
+  const s = choose(await open(), { ancestry: 'Human', class: 'Wizard' })
+  level(s, 2)
+  choose(s, { 'class-2': 'Adapted Cantrip', 'class-2#adaptedCantripTradition': 'Divine', 'class-2#cantrip': 'Divine Lance' })
+  choose(s, { 'class-2#adaptedCantripTradition': 'Occult' })
+  const slot = s.view.slot('class-2#cantrip')
+  assert.deepEqual([slot.text, slot.status, slot.problems[0]?.code], ['spell:divine-lance', 'unmet', 'not-an-option'])
+  const d = s.draft({ type: 'choose', slot: slot.id, value: slot.value })
+  assert.equal(d.slot(slot.id).status, 'unmet', 'still flagged until it is replaced')
+  assert.ok(d.choice(slot.id).options.some((o) => o.name === 'Daze'))
+  assert.ok(!d.choice(slot.id).options.some((o) => o.name === 'Divine Lance'))
+  assert.throws(() => s.draft({ type: 'choose', slot: slot.id, value: 'spell:not-a-cantrip' }), /is not one of its options/)
+  choose(s, { 'class-2#cantrip': 'Daze' })
+  assert.equal(status(s, 'class-2#cantrip'), 'ok')
+})
