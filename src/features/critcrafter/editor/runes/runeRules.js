@@ -16,7 +16,8 @@ export const baseName = (p) => p.replace(/ \((\w+)\)$/, '')
 export const energyOf = (p) => (p.match(/ \((\w+)\)$/) || [])[1] || null
 export const runeDef = (k, p) => (RUNES[k]?.props || []).find((r) => r.name === baseName(p))
 export const isSpecific = (it) => !!itemInfo(it.id)?.specific
-export const fundName = (k, slot, v) => (v ? RUNES[k]?.[slot]?.[v]?.name : '')
+// An artifact's own potency can be past the last potency rune (Blackaxe's +4).
+export const fundName = (k, slot, v) => (v ? RUNES[k]?.[slot]?.[v]?.name || (slot === 'pot' ? `+${v} ${k} potency` : '') : '')
 export const FUND = { weapon: [['pot', 'Potency'], ['str', 'Striking']], armor: [['pot', 'Potency'], ['str', 'Resilient']], shield: [['reinf', 'Reinforcing']] }
 
 const onItem = (it) => view.value?.runesOn(it.uid)

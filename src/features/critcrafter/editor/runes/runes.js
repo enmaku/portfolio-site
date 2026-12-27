@@ -6,7 +6,7 @@ import { view } from '../store/session.js'
 import { money } from '../gear/gearData.js'
 import { RUNES, engineSlot } from './runeData.js'
 import { coinsCp } from '../gear/gear.js'
-import { kindOf, runeDef, baseName, energyOf, slotCount } from './runeRules.js'
+import { kindOf, runeDef, baseName, energyOf, slotCount, fundName } from './runeRules.js'
 
 // pick: the slot picker ({ uid, slot, idx }). transfer: the transfer dialog ({ uid, slot, idx }).
 export const rs = reactive({ pick: null, transfer: null })
@@ -16,7 +16,7 @@ export const rs = reactive({ pick: null, transfer: null })
 
 export const find = (uid) => state.gear.find((g) => g.uid === uid)
 export const priceOf = (k, slot, v) => (slot === 'props' ? runeDef(k, v)?.price || 0 : RUNES[k]?.[slot]?.[v]?.price || 0)
-export const runeName = (k, slot, v) => (slot === 'props' ? v : RUNES[k]?.[slot]?.[v]?.name || '')
+export const runeName = (k, slot, v) => (slot === 'props' ? v : fundName(k, slot, v))
 
 /** What the engine calls a slot's value: a number, or a property rune's entry id and damage type. */
 function asValue(it, slot, value) {
@@ -83,9 +83,9 @@ export const slotsText = (it) => {
 
 /** One line on what a fundamental rune does. */
 export function fundFx(k, slot, v) {
+  if (slot === 'pot') return v ? `+${v} item bonus to ${k === 'weapon' ? 'attack' : 'AC'} · ${v} property-rune slot${v > 1 ? 's' : ''}` : ''
   const r = RUNES[k]?.[slot]?.[v]; if (!r) return ''
   if (k === 'shield') return `Hardness +${r.hard}, HP +${r.hp} (up to ${r.maxHard} and ${r.maxHp})`
-  if (slot === 'pot') return `+${v} item bonus to ${k === 'weapon' ? 'attack' : 'AC'} · ${v} property-rune slot${v > 1 ? 's' : ''}`
   return k === 'weapon' ? `${r.dice} weapon damage dice` : `+${r.save} item bonus to saves`
 }
 /** Is there a higher rung for this rune (an upgrade)? */

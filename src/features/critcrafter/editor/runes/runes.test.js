@@ -4,8 +4,8 @@ import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { state, apply, view, openPreset, engine } from '../store/index.js'
-import { etch, choices, swapProps, transfer, toStone, find, removeRune, stonePlan, targets } from './runes.js'
-import { propStatus, takesRunes } from './runeRules.js'
+import { etch, choices, swapProps, transfer, toStone, find, removeRune, stonePlan, targets, runeName, fundFx, hasUpgrade } from './runes.js'
+import { propStatus, takesRunes, fundName } from './runeRules.js'
 import { RUNES } from './runeData.js'
 
 rules.bundle.value = await loadBundleFromDisk()
@@ -79,4 +79,17 @@ test('the rune screens take handwraps of mighty blows as a weapon, and keep only
   etch(find('w'), 'str', 1, 'free')
   etch(find('w'), 'props', 'Flaming', 'free')
   assert.deepEqual(stored('w'), { striking: 1, property: [{ id: 'equipment:flaming', name: 'Flaming' }] })
+})
+
+// F-runes-14 (#951): Blackaxe's +4 is past the last potency rune, so the screens name it without one.
+test('a built-in +4 potency is named on the board', () => {
+  apply({ type: 'addItem', uid: 'axe', item: 'equipment:blackaxe' })
+  const { pot, str } = find('axe').runes
+  assert.deepEqual([pot, str], [4, 3])
+  assert.equal(runeName('weapon', 'pot', pot), '+4 weapon potency')
+  assert.equal(fundName('weapon', 'pot', pot), '+4 weapon potency')
+  assert.equal(fundFx('weapon', 'pot', pot), '+4 item bonus to attack · 4 property-rune slots')
+  assert.equal(hasUpgrade('weapon', 'pot', pot), false)
+  // Nothing below the built-in rune can replace it, and asking doesn't throw.
+  assert.ok(choices(find('axe'), 'pot').every((c) => c.whys.length))
 })

@@ -186,8 +186,12 @@ export const activeRunes = (runes) => ((!runes?.inert && runes?.property) || [])
 export const hasRunes = (runes) => FIELDS.some((k) => runes?.[k]) || !!runes?.property?.length
 
 const priced = (entry, label = runeName(entry)) => ({ label, cp: costOf(entry), lvl: entry.system.level.value })
-/** The name of a fundamental rune: "+1 weapon potency", "Greater striking". */
-export const fundamentalName = (book, host, slot, value) => (value ? runeName(book.get(FUNDAMENTAL[host][slot][value])) : '')
+/** The name of a fundamental rune: "+1 weapon potency", "Greater striking". An artifact's own potency can be past the last rune (Blackaxe's +4). */
+export function fundamentalName(book, host, slot, value) {
+  if (!value) return ''
+  const id = FUNDAMENTAL[host][slot][value]
+  return id ? runeName(book.get(id)) : `+${value} ${host} ${slot}`
+}
 
 /**
  * What the runes add to an item's value (itemValue's lines). Dormant and outranked ones are still on it, so they count; fundamentals
