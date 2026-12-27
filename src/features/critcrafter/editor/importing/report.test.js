@@ -11,6 +11,7 @@ import { lib, nav, useStore, hold, shelve, current, save } from '../library/libr
 import { readExport } from './pathbuilder.js'
 import { choicesFor, petTodos, setChoice } from '../pets/pets.js'
 import { imp, submitId, finish, openReport, rep, items, left, flags, matchPb, ok, okAll, must, inGroup } from './imp.js'
+import { sp, deletable } from '../spells/spells.js'
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../../../../../docs/critcrafter/fixtures/pathbuilder-exports/${name}.json`, import.meta.url), 'utf8'))
 let bundle
@@ -229,4 +230,17 @@ test('the level a spell was learned at is one Guessed row a source', () => {
   assert.equal(must(oracle), false)
   ok(oracle)
   assert.equal(byId('spellguess:class:oracle').done, true)
+})
+
+test('an unsupported caster shows in the Spells tab read-only, with its spells and its own slots', () => {
+  imported(fixture('taraan-skyseeker'))
+  const witch = sp.casters.find((c) => c.name === 'Witch')
+  assert.equal(witch.type, 'unsupported')
+  assert.equal(witch.custom, undefined)
+  assert.equal(deletable(witch), true)
+  assert.deepEqual(witch.slots, { 1: 3 })
+  assert.ok(witch.spells.some((x) => x.n === 'True Strike' && x.r === 1))
+  assert.ok(witch.spells.some((x) => x.n === 'Scatter Scree' && x.r === 0))
+  // It asks for no signature spells: the file never holds them.
+  assert.equal(items.value.some((i) => i.id === `signature:${witch.key}`), false)
 })
