@@ -3,6 +3,7 @@
 // `selectors` the names rule elements know it by,
 // `moment` the lines that hold only in some situation, `numbers` and `lookup` what predicates and formulas ask besides the character. To add one: write its file, add it here.
 import blasts, { blastsOf } from './blasts.js'
+import lightMortar, { mortarOf } from './lightMortar.js'
 import armorClass from './armorClass.js'
 import bulk from './bulk.js'
 import classDc from './classDc.js'
@@ -28,7 +29,7 @@ import { inForm, innovationItem, isSecondForm } from '../../gear/innovation.js'
 import { conditionLines } from '../../conditions/index.js'
 import { withCurse } from '../../conditions/curse.js'
 
-const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, blasts, bulk, spellcasting]
+const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, blasts, lightMortar, bulk, spellcasting]
 
 /** What an alteration may ask about the thing carried: whether it is in use, in how many hands, and for a weapon whether it is a melee one. */
 const carried = (g) => [`item:id:${g.uid}`, ...(g.held > 0 || g.worn ? ['item:equipped'] : []), ...(g.held > 0 ? [`item:hands-held:${g.held}`] : []), ...(g.entry.foundry?.type === 'weapon' && !g.entry.system.range ? ['item:melee'] : [])]
@@ -42,7 +43,8 @@ export const gearAt = (build, actor) => {
   const granted = actor.strikes || new Map()
   const unarmed = [...granted.values(), ...(granted.has(FIST.uid) ? [] : [FIST])].map(read)
   const carriedGear = build.gear.map((g) => (g.entry ? { ...read(g), etched: working(runesOn(g, build.book, ctx)) } : g))
-  return [...shareRunes(blessed(build, actor.level, carriedGear), unarmed), ...(actor.naturalArmor ? [actor.naturalArmor] : []), ...blastsOf(actor)]
+  const mortar = mortarOf(build, actor)
+  return [...shareRunes(blessed(build, actor.level, carriedGear), unarmed), ...(actor.naturalArmor ? [actor.naturalArmor] : []), ...blastsOf(actor), ...(mortar ? [mortar] : [])]
 }
 
 // Fundamental runes that do nothing add nothing.
@@ -54,7 +56,9 @@ export function runeContext(build, level) {
   let capacity = null
   // Rune Capacity (Guns & Gears): the inventor's weapon or armor innovation.
   if (has.some((e) => e.entry.id === 'classFeature:rune-capacity')) {
-    capacity = innovationItem(has, build.gear)?.uid || null
+    // Rune Capacity is the weapon or armor innovation's (a light mortar is neither).
+    const found = innovationItem(has, build.gear)
+    capacity = found && found.flag !== 'lightMortarInnovation' ? found.uid : null
   }
   return { abp: !!build.character.variants.abp, level, capacity }
 }

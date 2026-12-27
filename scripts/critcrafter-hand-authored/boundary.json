@@ -26,6 +26,10 @@
     {
       "id": "equipment:bladed-scarf",
       "reason": "The Unfurling Brocade hybrid study's qi-infused fabric uses this weapon's statistics. Foundry only links it in the text."
+    },
+    {
+      "id": "classFeature:light-mortar-innovation",
+      "reason": "The Inventor's light mortar innovation (Battlecry! pg. 64), named in #783's acceptance criteria. It is an Inventor class innovation (tag inventor-innovation), not a class archetype's feat; the owner on #783 (2026-12-26) said the class-archetype exclusion (#706) does not cover it. The Munitions Master Dedication and the archetype's feats stay out."
     }
   ],
   "exclude": [
