@@ -2,6 +2,7 @@
 import test, { before, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { parse } from '@vue/compiler-dom'
 import Ajv2020 from 'ajv/dist/2020.js'
 import addFormats from 'ajv-formats'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
@@ -11,7 +12,8 @@ import { applyHp, setCond } from '../conditions/condActions.js'
 import { sp } from '../spells/spells.js'
 import { characterStore, STORES, StorageError } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
-import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, shelve, hold, unshelve, isDraft } from './library.js'
+import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, createFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, setSearch, shelve, hold, unshelve, isDraft, TABLE_STATE_KEPT, saveUnsaved, discardUnsaved } from './library.js'
+import { storedFolders } from './local.js'
 
 let store, said
 before(async () => {
@@ -245,8 +247,40 @@ test('a tab whose stored copy moved on is read again, unless it has unsaved chan
   assert.equal(state.history.length, 0)
 })
 
+test('a new character nothing was done to has no unsaved changes, and its tab closes at once', async () => {
+  newChar(); openedToy(); openPreset('new', ''); hold(lib.openId)
+  const id = lib.openId
+  assert.equal(lib.dirty, false, 'creating it is not an edit')
+  closeTab(id)
+  assert.equal(lib.dlg, null, 'there is nothing to lose, so nothing is asked')
+  assert.deepEqual([lib.openTabs, Object.keys(lib.drafts), lib.openId], [[], [], null])
+})
+
+test('a new character asks before closing once something was done to it', async () => {
+  newChar(); openedToy(); openPreset('new', ''); hold(lib.openId)
+  const id = lib.openId
+  setPick(slotById('ancestry'), 'Human'); markChanged() // an edit, as the editor's watcher marks it
+  assert.equal(lib.dirty, true)
+  closeTab(id)
+  assert.equal(lib.dlg.kind, 'unsaved')
+  lib.dirty = false; lib.dlg.then(); lib.dlg = null // "Don't save"
+  assert.deepEqual([lib.openTabs, lib.openId], [[], null])
+})
+
+test('a new character with only a play change has something to lose, so closing it asks', async () => {
+  newChar(); openedToy(); openPreset('new', ''); hold(lib.openId)
+  const id = lib.openId
+  setCond('self', 'frightened', 1); keepPlay() // play, as the editor's play watcher keeps it
+  assert.equal(lib.dirty, true, 'a condition on it is something to lose')
+  closeTab(id)
+  assert.equal(lib.dlg.kind, 'unsaved')
+  lib.dirty = false; lib.dlg.then(); lib.dlg = null // "Don't save"
+  assert.deepEqual([lib.openTabs, lib.openId], [[], null])
+})
+
 test('several never-saved characters can be open, and closing one with changes asks', async () => {
   newChar(); openedToy(); openPreset('new', 'One'); hold(lib.openId)
+  setPick(slotById('ancestry'), 'Human'); markChanged() // One has something to lose
   newChar(); openedToy(); openPreset('new', 'Two'); hold(lib.openId)
   const [one, two] = lib.openTabs
   assert.ok(isDraft(one) && isDraft(two) && one !== two)
@@ -369,7 +403,7 @@ test('a cloud that refuses a save says why, and nothing is lost', async () => {
   newChar(); openedToy(); openPreset('new', ''); hold(lib.openId)
   await save()
   await firstSave('cloud', 'Brakka')
-  assert.deepEqual([lib.openId, lib.chars, lib.dlg.kind, lib.dirty], ['new', [], 'firstSave', true])
+  assert.deepEqual([lib.openId, lib.chars, lib.dlg.kind, lib.dirty], ['new', [], 'firstSave', false])
   assert.match(said.at(-1), /holds 100 characters/)
   refusal = ''
   await firstSave('cloud', 'Brakka')
@@ -507,6 +541,39 @@ test('a retry that finds the character changed elsewhere leaves the choice to th
   assert.equal(lib.dlg.kind, 'conflict')
 })
 
+/* ---------- #973: the unsaved-changes question's own answers ---------- */
+test('answering Save while the cloud cannot be reached keeps the question open and says the save failed', async () => {
+  const { inner, net } = await signedIn()
+  const id = await fighter()
+  await move(id, 'cloud')
+  net.down = true
+  setModifier('ac', 2, 'AC'); markChanged() // Autosave tries and fails: the red Save button
+  await tick()
+  assert.deepEqual([lib.saveFailed, lib.dirty], ['cloud', true])
+  closeTab(id)
+  assert.equal(lib.dlg.kind, 'unsaved')
+  assert.equal(await saveUnsaved(), false)
+  // The question stays, says why, and the tab keeps the change rather than closing as if it was stored.
+  assert.deepEqual([lib.dlg.kind, lib.dlg.failed, lib.openTabs.includes(id), lib.dirty], ['unsaved', true, true, true])
+  assert.deepEqual((await inner.load(id)).document.choices.modifiers.map((m) => m.amount), [1])
+  // Answered again once the cloud answers: the save goes through, and the tab closes.
+  net.down = false
+  assert.equal(await saveUnsaved(), true)
+  assert.deepEqual([lib.dlg, lib.openId, lib.openTabs.includes(id)], [null, null, false])
+  assert.deepEqual((await inner.load(id)).document.choices.modifiers.map((m) => m.amount), [2])
+})
+
+test('answering Don\'t save throws the changes away and closes the tab', async () => {
+  const id = await fighter()
+  setAutosave(lib.chars[0], false)
+  setModifier('ac', 2, 'AC'); markChanged()
+  closeTab(id)
+  assert.equal(lib.dlg.kind, 'unsaved')
+  discardUnsaved()
+  assert.deepEqual([lib.dlg, lib.openId, lib.openTabs.includes(id), lib.dirty], [null, null, false, false])
+  assert.deepEqual((await store.load(id)).document.choices.modifiers.map((m) => m.amount), [1])
+})
+
 test('cloud rows are kept as summaries, and listed again signed out', async (t) => {
   const kept = new Map()
   globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) }
@@ -535,6 +602,15 @@ test('cloud rows are kept as summaries, and listed again signed out', async (t) 
   assert.deepEqual([lib.chars, JSON.parse(kept.get('critcrafter-cloud-rows'))], [[], { uid: 'bob', rows: [] }])
 })
 
+test('signing out unticks the cloud rows that can no longer be selected (#848)', () => {
+  const here = addEntry({ name: 'Here', cls: 'Fighter' })
+  const there = addEntry({ name: 'There', cls: 'Wizard', where: 'cloud' })
+  lib.signedIn = true
+  lib.picked = [here.id, there.id]
+  lib.signedIn = false
+  assert.deepEqual(lib.picked, [here.id], 'the greyed cloud row is let go, so no disabled tick and no selection bar outlive the sign-out')
+})
+
 test('folders with the same name are one, and signed out its cloud characters stay put', async () => {
   const a = addEntry({ name: 'Here', folder: 'vaults' })
   const b = addEntry({ name: 'There', folder: 'Vaults', where: 'cloud' })
@@ -547,6 +623,88 @@ test('folders with the same name are one, and signed out its cloud characters st
   renameFolder('vaults', 'Crypts')
   assert.deepEqual([a.folder, b.folder, folders.value], ['Crypts', 'Vaults', ['Crypts', 'Vaults']])
   assert.match(said.at(-1), /until you sign in/)
+})
+
+/* ---------- #839: clearing the Search box ---------- */
+test('clearing the search empties it, and every character is listed, sorted and filtered again', (t) => {
+  t.after(() => Object.assign(lib.view, { search: '', sort: 'edited', folder: '*', where: '*' }))
+  addEntry({ name: 'Brakka', cls: 'Fighter' })
+  addEntry({ name: 'Wisp', cls: 'Wizard' })
+  addEntry({ name: 'Cora', cls: 'Cleric' })
+  setSearch('wiz')
+  assert.deepEqual(listed.value.map((c) => c.name), ['Wisp'])
+  // Quasar's clearable sends null; the query goes back to '', so the list can't freeze on null.trim().
+  setSearch(null)
+  assert.equal(lib.view.search, '')
+  assert.deepEqual(listed.value.map((c) => c.name).sort(), ['Brakka', 'Cora', 'Wisp'])
+  // Sorting and the Saved filters act on the whole list again.
+  lib.view.sort = 'cls'
+  assert.deepEqual(listed.value.map((c) => c.cls), ['Cleric', 'Fighter', 'Wizard'])
+  lib.view.where = 'cloud'
+  assert.deepEqual(listed.value, [])
+  lib.view.where = '*'
+  assert.equal(listed.value.length, 3)
+})
+
+test('a folder made by moving a character into it stays after the character leaves it (#841)', async (t) => {
+  const kept = new Map()
+  globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) }
+  t.after(() => { delete globalThis.localStorage })
+  const id = await fighter()
+  // "Move to folder…", a new name under New folder, Create.
+  setFolder(id, 'Vaults')
+  assert.deepEqual(folders.value, ['Vaults'])
+  assert.deepEqual(JSON.parse(kept.get('critcrafter-folders')), ['Vaults'], 'the folder is kept, as "New folder" keeps one')
+  // The character leaves it, as "Move to folder" → No folder does.
+  setFolder(id, '')
+  assert.deepEqual(lib.chars.map((c) => c.folder), [''])
+  assert.deepEqual(folders.value, ['Vaults'], 'the folder stays, empty')
+  // A reload reads the kept folders again.
+  Object.assign(lib, { chars: [], extraFolders: storedFolders() })
+  assert.deepEqual(folders.value, ['Vaults'])
+})
+
+test('a folder made with New folder is kept once, and a character moving into it changes nothing (#841)', async (t) => {
+  const kept = new Map()
+  globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) }
+  t.after(() => { delete globalThis.localStorage })
+  assert.equal(createFolder('Vaults'), true)
+  assert.equal(createFolder('vaults'), false, 'the same name, case ignored')
+  const id = await fighter()
+  setFolder(id, 'vaults')
+  assert.deepEqual(JSON.parse(kept.get('critcrafter-folders')), ['Vaults'], 'not kept twice')
+  setFolder(id, '')
+  assert.deepEqual(folders.value, ['Vaults'])
+})
+
+test('the table shows All characters when the folder it was showing goes away (#841)', async () => {
+  const a = addEntry({ name: 'Here', folder: 'Vaults' })
+  lib.view.folder = 'Vaults'
+  assert.deepEqual(listed.value.map((c) => c.name), ['Here'])
+  lib.chars = lib.chars.filter((c) => c !== a) // another tab deleted it
+  await tick()
+  assert.deepEqual([lib.view.folder, listed.value.map((c) => c.name)], ['*', []])
+})
+
+test('a folder name typed while moving a character is trimmed, and spaces alone make no folder', async () => {
+  const id = await fighter()
+  setFolder(id, '   ')
+  assert.deepEqual([lib.chars[0].folder, folders.value], ['', []])
+  setFolder(id, '  Vaults  ')
+  assert.deepEqual([lib.chars[0].folder, folders.value], ['Vaults', ['Vaults']])
+})
+
+test('a name that differs only in case joins the folder that is already there, under its spelling (#843)', async () => {
+  const a = addEntry({ name: 'Here', folder: 'Arena' })
+  const id = await fighter()
+  // "Move to folder…", "ARENA" under New folder, Create.
+  setFolder(id, 'ARENA')
+  assert.equal(lib.chars.find((c) => c.id === id).folder, 'Arena', 'the spelling the folder already has')
+  assert.deepEqual([a.folder, folders.value], ['Arena', ['Arena']], 'one folder, one spelling')
+  // A name that is not there yet is kept as typed.
+  setFolder(id, 'Pit')
+  assert.equal(lib.chars.find((c) => c.id === id).folder, 'Pit')
+  assert.deepEqual(folders.value, ['Arena', 'Pit'])
 })
 
 /* ---------- #759: rules updates ---------- */
@@ -619,4 +777,189 @@ test('a cloud save checks for an update, and never overwrites newer rules in the
   assert.deepEqual([(await cloud.load(id)).document.rules.bundle, checks], ['999-new', 1])
   nav.checkRelease = () => {}
   nav.newerRules = () => false
+})
+
+// #846: the editor's dialogs close on Escape through their hide handler. Quasar's `persistent` swallows Escape
+// (the dialog only shakes), so the unsaved-changes question keeps the guards it needs and nothing more.
+test('Escape cancels the unsaved-changes question, as its Cancel button does', () => {
+  const src = readFileSync(new URL('./LibDialogs.vue', import.meta.url), 'utf8')
+  const roots = parse(src.slice(src.indexOf('<template>') + 10, src.lastIndexOf('</template>'))).children
+  const inner = []
+  const collect = (n) => { for (const c of n.children || []) if (c.type === 1) { inner.push(c); collect(c) } }
+  const has = (n, name) => n.props.some((x) => x.type === 6 && x.name === name)
+  const still = (n, name) => n.props.find((x) => x.type === 6 && x.name === name)?.value?.content
+  const on = (n, arg) => n.props.find((p) => p.type === 7 && p.name === 'on' && p.arg?.content === arg)?.exp?.content
+  const question = roots.find((n) => n.tag === 'q-dialog' && still(n, 'aria-label') === 'Unsaved changes')
+  assert.ok(question, 'the unsaved-changes dialog is in LibDialogs.vue')
+  collect(question)
+  const cancel = inner.find((n) => n.tag === 'q-btn' && still(n, 'label') === 'Cancel')
+  assert.ok(cancel, 'the question has a Cancel button')
+  assert.ok(!has(question, 'persistent'), 'persistent swallows Escape: guard the backdrop and the route instead')
+  assert.ok(has(question, 'no-backdrop-dismiss'), 'a stray backdrop click must not throw the question away')
+  assert.equal(on(question, 'update:model-value'), on(cancel, 'click'), 'Escape hides the dialog, so it must take the Cancel path')
+})
+
+// #849: a character name has no length limit, and a table cell grows to its text: one 170-character name widened the table
+// to ~1,880px inside its 1,150px card, so only the tick and the name showed. The name is shortened with an ellipsis, as a
+// long folder name is, and the whole name is in a tooltip.
+test('a long character name is shortened in the Library table, so the other columns stay in view', () => {
+  const src = readFileSync(new URL('./LibraryPage.vue', import.meta.url), 'utf8')
+  const roots = parse(src.slice(src.indexOf('<template>') + 10, src.lastIndexOf('</template>'))).children
+  const inner = []
+  const collect = (n) => { for (const c of n.children || []) if (c.type === 1) { inner.push(c); collect(c) } }
+  roots.forEach(collect)
+  const still = (n, name) => n.props.find((x) => x.type === 6 && x.name === name)?.value?.content
+  const says = (n, exp) => n.children.some((c) => c.type === 5 && c.content.content.trim() === exp)
+  const under = (n, x) => n === x || (n.children || []).some((c) => c.type === 1 && under(c, x))
+  const name = inner.find((n) => n.tag === 'HitButton' && says(n, 'c.name'))
+  assert.ok(name, 'the name cell keeps its HitButton, the keyboard way into the row')
+  const cell = inner.find((n) => n.tag === 'td' && under(n, name))
+  assert.ok((still(name, 'class') || '').split(/\s+/).includes('ellipsis'), 'the name says it is shortened with an ellipsis')
+  const cap = /max-width:\s*(\d+)px/.exec(still(name, 'style') || '')
+  assert.ok(cap, 'a bounded width, or the cell grows to the whole name and takes the other columns with it')
+  assert.ok(Number(cap[1]) <= 480, `the cap leaves the Class, Saved, Last edited and action columns in a 1,150px card (got ${cap[1]}px)`)
+  const tip = cell.children.find((c) => c.type === 1 && c.tag === 'q-tooltip')
+  assert.ok(tip && says(tip, 'c.name'), 'the whole name is in a tooltip, which is where the shortened part is read')
+  const conditional = tip.props.some((p) => p.type === 7 && p.name === 'if')
+  assert.ok(conditional, 'only a name too long for the cell needs the tooltip')
+})
+
+// #851: with sixteen characters open the strip is 3,621px wide in a 1,920px window, and the whole strip scrolled sideways,
+// so the + button and the account button sat past the right edge. Only the character tabs scroll now; the Library tab and
+// the two controls beside them keep their place.
+test('with many characters open, only the character tabs scroll in the tab strip', () => {
+  const src = readFileSync(new URL('./TabStrip.vue', import.meta.url), 'utf8')
+  const strip = parse(src.slice(src.indexOf('<template>') + 10, src.lastIndexOf('</template>'))).children.find((n) => n.tag === 'nav')
+  assert.ok(strip, 'the strip is the "Open characters" nav')
+  const kids = (n) => (n.children || []).filter((c) => c.type === 1)
+  const under = (n, x) => n === x || kids(n).some((c) => under(c, x))
+  const outer = (n, top) => n === top || kids(top).some((c) => under(c, n))
+  const still = (n, name) => n.props.find((p) => p.type === 6 && p.name === name)?.value?.content
+  const loop = (n) => n.props.find((p) => p.type === 7 && p.name === 'for')?.exp?.content
+  const tabs = kids(strip).flatMap((c) => [c, ...kids(c)]).find((n) => (loop(n) || '').includes('lib.openTabs'))
+  assert.ok(tabs, 'the open characters are a v-for over lib.openTabs')
+  const region = kids(strip).find((n) => under(n, tabs))
+  assert.ok(region, 'the tabs are inside the strip')
+  assert.notEqual(region, tabs, 'the tabs need a region of their own to scroll in, or the whole strip scrolls and takes the controls with it')
+
+  const style = src.slice(src.indexOf('<style'), src.lastIndexOf('</style>'))
+  const rules = Object.fromEntries([...style.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, decl]) => [sel.trim(), decl]))
+  const body = (cls) => Object.entries(rules).filter(([sel]) => sel.split(',').some((s) => s.trim().split(/[\s>+~]/).includes(`.${cls}`))).map(([, d]) => d).join(';')
+  const decl = (d, name) => d.split(';').map((s) => s.trim()).find((s) => s.startsWith(`${name}:`))?.slice(name.length + 1).trim()
+  const sideways = (cls) => /auto|scroll/.test(decl(body(cls), 'overflow-x') || decl(body(cls), 'overflow') || '')
+  const classes = (n) => (still(n, 'class') || '').split(/\s+/).filter(Boolean)
+  assert.ok(classes(region).some(sideways), `the tabs' own region scrolls sideways (got "${still(region, 'class') || 'no class'}")`)
+  assert.ok(classes(region).some((c) => decl(body(c), 'flex') || decl(body(c), 'min-width') === '0'), 'and shrinks to the window, so the controls beside it keep their room')
+  for (const c of classes(strip)) assert.ok(!sideways(c), `.${c} must not scroll the whole strip sideways`)
+
+  const find = (pred) => kids(strip).flatMap((c) => [c, ...kids(c)]).find(pred)
+  const add = find((n) => n.tag === 'q-btn' && still(n, 'aria-label') === 'New character')
+  const acct = find((n) => n.tag === 'AcctButton')
+  assert.ok(add, 'the + button is in the strip')
+  assert.ok(acct, 'the account button is in the strip')
+  for (const [what, n] of [['+ button', add], ['account button', acct]]) {
+    assert.ok(!under(region, n), `the ${what} sits outside the scrolling tabs, or it scrolls out of view`)
+    assert.ok(outer(n, strip), `the ${what} stays in the strip`)
+  }
+})
+
+// #852: the empty Library told a signed-in user their characters reach the cloud "once you sign in", which they already had.
+// The words split on lib.signedIn, and only the signed-out half waits for a sign-in.
+test('the empty Library does not ask a signed-in user to sign in', () => {
+  const src = readFileSync(new URL('./EmptyState.vue', import.meta.url), 'utf8')
+  const roots = parse(src.slice(src.indexOf('<template>') + 10, src.lastIndexOf('</template>'))).children
+  const divs = []
+  const collect = (n) => { for (const c of n.children || []) if (c.type === 1) { divs.push(c); collect(c) } }
+  roots.forEach(collect)
+  const when = (n, name) => n.props.find((p) => p.type === 7 && p.name === name)
+  const text = (n) => (n.children || []).map((c) => (c.type === 2 ? c.content : c.type === 5 ? c.content.content : '')).join('')
+  const saved = divs.filter((n) => /Characters are saved/.test(text(n)))
+  const signedIn = saved.find((n) => when(n, 'if')?.exp?.content === 'lib.signedIn')
+  const signedOut = saved.find((n) => when(n, 'else'))
+  assert.ok(signedIn, 'the signed-in empty state says where its characters are saved')
+  assert.ok(signedOut, 'and the signed-out one has its own words too')
+  assert.doesNotMatch(text(signedIn), /once you sign in|sign in to/i, 'a signed-in user is not told to sign in')
+  assert.match(text(signedIn), /cloud/i, 'cloud saving is still named for them')
+  assert.match(text(signedOut), /once you sign in/i, 'signed out, the cloud waits for a sign-in')
+  assert.match(text(signedOut), /cloud/i)
+})
+
+// #970: with Autosave off, hit points, conditions, rests and slot marks were still written as they happened (keepPlay keeps
+// table state beside the character), and neither the Save menu nor the button's tooltip said so. A player who turned
+// Autosave off to keep a session out of the saved character got it saved anyway, and the button still read "Saved".
+// Table state is kept beside the character by design, so the setting says which changes it covers.
+test('the Autosave setting says it covers the character, not the table state kept as it happens', () => {
+  const src = readFileSync(new URL('./SaveButton.vue', import.meta.url), 'utf8')
+  const roots = parse(src.slice(src.indexOf('<template>') + 10, src.lastIndexOf('</template>'))).children
+  const inner = []
+  const collect = (n) => { for (const c of n.children || []) if (c.type === 1) { inner.push(c); collect(c) } }
+  roots.forEach(collect)
+  const still = (n, name) => n.props.find((x) => x.type === 6 && x.name === name)?.value?.content
+  const words = []
+  const say = (n) => { for (const c of n.children || []) { if (c.type === 2) words.push(c.content.trim()); else if (c.type === 5) words.push(c.content.content.trim()); else if (c.type === 1) say(c) } }
+  const toggle = inner.find((n) => still(n, 'role') === 'menuitemcheckbox')
+  assert.ok(toggle, 'Autosave is the Save menu row with a checkbox role')
+  say(toggle)
+  assert.ok(words.includes('TABLE_STATE_KEPT'), `the Autosave row says what it covers (got "${words.join(' | ')}")`)
+  assert.match(words.join(' '), /character only/i, 'Autosave covers the character')
+  assert.match(TABLE_STATE_KEPT, /^table state \(HP, conditions, slots\) is kept as it happens$/, 'and the play kept beside it is named, not left to be guessed')
+  assert.match(src, /Autosave is off; \$\{TABLE_STATE_KEPT\}/, 'the tooltip, where the button reads "Saved" and the player looks, says the same')
+})
+
+// #971: signing out with a cloud character's unsaved changes asks whether to save, and its Don't save throws them away.
+// The question said only "Signing out closes it", so nothing told the user the changes were lost; closing a tab says
+// "If you don't save, they are lost." The sign-out question says what its Don't save does in the same words.
+test('the sign-out question says what Don\'t save does, as closing a tab does', () => {
+  const src = readFileSync(new URL('../account/AcctDialogs.vue', import.meta.url), 'utf8')
+  const roots = parse(src.slice(src.indexOf('<template>') + 10, src.lastIndexOf('</template>'))).children
+  const inner = []
+  const collect = (n) => { for (const c of n.children || []) if (c.type === 1) { inner.push(c); collect(c) } }
+  const still = (n, name) => n.props.find((x) => x.type === 6 && x.name === name)?.value?.content
+  const question = roots.find((n) => n.tag === 'q-dialog' && still(n, 'aria-label') === 'Sign out')
+  assert.ok(question, 'the sign-out question is in AcctDialogs.vue')
+  collect(question)
+  const said = []
+  const say = (n) => {
+    for (const c of n.children || []) {
+      if (c.type === 2) said.push(c.content.trim())
+      else if (c.type === 5) said.push(c.content.content.replaceAll("\\'", "'"))
+      else if (c.type === 1) say(c)
+    }
+  }
+  say(question)
+  const words = said.join(' ')
+  assert.match(words, /changes that aren't in the cloud/i, "the question says the character's changes are not saved")
+  assert.match(words, /if you don't save, they are lost/i, 'and, as when closing a tab, what its Don\'t save does to them')
+  assert.match(words, /the import is lost/i, 'an unfinished import, which cannot be saved, still says it is lost')
+  const bound = (n) => n.props.find((p) => p.type === 7 && p.name === 'bind' && p.arg?.content === 'label')?.exp?.content || ''
+  assert.ok(inner.some((n) => n.tag === 'q-btn' && bound(n).replaceAll("\\'", "'").includes("Don't save")), 'the Don\'t save button the question explains is there')
+})
+
+// #972: a conflict is a save, but Save as copy stores a new character, and table state belongs beside the character it was
+// played on: the copy opens at the new class's maximum hit points, with no conditions and no slot marks (the behaviour the
+// test above keeps). The prompt read "Saving now replaces those changes", which says nothing of the session it drops.
+test('the changed-elsewhere prompt says Save as copy starts fresh, without the table state', () => {
+  const src = readFileSync(new URL('./LibDialogs.vue', import.meta.url), 'utf8')
+  const roots = parse(src.slice(src.indexOf('<template>') + 10, src.lastIndexOf('</template>'))).children
+  const still = (n, name) => n.props.find((x) => x.type === 6 && x.name === name)?.value?.content
+  const question = roots.find((n) => n.tag === 'q-dialog' && still(n, 'aria-label') === 'Changed somewhere else')
+  assert.ok(question, 'the changed-elsewhere question is in LibDialogs.vue')
+  const said = []
+  const say = (n) => {
+    for (const c of n.children || []) {
+      if (c.type === 2) said.push(c.content.trim())
+      else if (c.type === 5) said.push(c.content.content.replaceAll("\\'", "'"))
+      else if (c.type === 1) say(c)
+    }
+  }
+  say(question)
+  const words = said.join(' ')
+  assert.match(words, /after you opened it here\. Saving now replaces those changes\./, 'what the save on offer replaces is unchanged')
+  assert.match(words, /Save as copy instead keeps the character as it is here and starts fresh/, 'Save as copy drops the session, so the prompt says the copy starts fresh')
+  assert.match(words, /table state \(HP, conditions, slots\)/, 'it names what is dropped, in the words the Autosave setting uses')
+  assert.match(words, /full hit points, with no conditions or slot marks/, 'and the table it opens at, which is what the copy showed without a hint')
+  const buttons = []
+  const collect = (n) => { for (const c of n.children || []) if (c.type === 1) { if (still(c, 'label')) buttons.push(still(c, 'label')); collect(c) } }
+  collect(question)
+  assert.deepEqual(buttons, ['Cancel', 'Save as copy', 'Overwrite'], 'the three ways out are unchanged')
 })

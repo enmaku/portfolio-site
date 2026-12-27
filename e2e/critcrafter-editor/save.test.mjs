@@ -145,11 +145,20 @@ test('a deleted character is gone after a reload', async () => {
   assert.deepEqual(await stored(page), [])
 })
 
-test('a never-saved character stays in its tab, and closing it asks', async () => {
+test('a never-saved character stays in its tab: nothing done to it closes at once, an edit asks (#844)', async () => {
   await button(page, 'New character').click()
   await sheet(page)
+  assert.equal(await page.locator('.lp-dot').count(), 0, 'nothing done to it yet, so no unsaved-changes dot')
   await page.goBack()
   await page.getByText('No characters yet').waitFor()
+  await button(page, 'Close New character').click()
+  await page.getByText('No characters yet').waitFor()
+  assert.equal(await page.getByRole('button', { name: /^Close/ }).count(), 0)
+  // An edit gives it something to lose.
+  await button(page, 'New character').click()
+  await sheet(page)
+  await pickClass(page, 'Fighter')
+  await page.goBack()
   await button(page, 'Close New character').click()
   await page.getByText('Save changes to “Unnamed character”?').waitFor()
   await button(page, 'Cancel').click()

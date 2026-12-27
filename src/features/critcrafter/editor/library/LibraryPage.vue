@@ -2,7 +2,7 @@
 // #695: the Library tab, a full-page character list (Pathbuilder's Load Character, grown into a page). Folders on the left,
 // one table of browser and cloud characters, New / Import on top.
 import { computed } from 'vue'
-import { lib, visible, listed, locked, folders, sameFolder, entryOf, saveAsCopy, openChar, newChar, importChar, importFromDisk, rel, classLine, whereLabel, whereIcon } from './library.js'
+import { lib, visible, listed, locked, folders, sameFolder, entryOf, saveAsCopy, openChar, newChar, importChar, importFromDisk, setSearch, rel, classLine, whereLabel, whereIcon } from './library.js'
 import { LICENCES_PATH } from '../../licences/notices.js' // #804
 import RowActions from './RowActions.vue'
 import EmptyState from './EmptyState.vue'
@@ -77,7 +77,7 @@ import { vRoving } from '../a11y/roving.js'
             <q-btn outline no-caps icon="upload_file" label="Import from Pathbuilder" @click="importChar"><!-- #698: a popover on the button -->
               <q-menu role="dialog" aria-label="Import from Pathbuilder" v-model="imp.start" no-parent-event anchor="bottom left" self="top left" :offset="[0, 6]"><div class="q-pa-md" style="width:440px"><ImpStart /></div></q-menu></q-btn>
             <q-space />
-            <q-input v-model="lib.view.search" dense outlined clearable placeholder="Search" aria-label="Search characters" style="width:240px"><template #prepend><q-icon name="search" /></template></q-input>
+            <q-input :model-value="lib.view.search" @update:model-value="setSearch" dense outlined clearable placeholder="Search" aria-label="Search characters" style="width:240px"><template #prepend><q-icon name="search" /></template></q-input>
             <q-select v-model="lib.view.sort" dense outlined emit-value map-options :options="SORTS" style="width:160px" label="Sort" />
           </div>
           </div>
@@ -97,7 +97,8 @@ import { vRoving } from '../a11y/roving.js'
                 <tbody v-roving>
                   <tr v-for="c in listed" :key="c.id" data-row class="cursor-pointer ep-hitcard" :class="{ 'lp-locked': locked(c) }" @click="openChar(c.id)">
                     <td @click.stop @keyup.stop><q-checkbox v-model="lib.picked" :val="c.id" dense :disable="locked(c)" :aria-label="`Select ${c.name}`" /></td>
-                    <td class="text-weight-medium"><HitButton>{{ c.name }}</HitButton><q-badge v-if="lib.openTabs.includes(c.id)" color="grey-7" label="open" class="q-ml-sm" /></td>
+                    <!-- #849: a name has no length limit; capped and short with an ellipsis, as a long folder name is, the other columns stay in view. -->
+                    <td class="text-weight-medium"><HitButton class="ellipsis" style="max-width:320px">{{ c.name }}</HitButton><q-badge v-if="lib.openTabs.includes(c.id)" color="grey-7" label="open" class="q-ml-sm" /><q-tooltip v-if="c.name.length > 40">{{ c.name }}</q-tooltip></td>
                     <td>{{ classLine(c) }}</td>
                     <td>{{ c.ancestry || '—' }} <span v-if="c.heritage" class="text-grey-5">· {{ c.heritage }}</span></td>
                     <td v-if="lib.view.folder === '*'" class="text-grey-5"><div class="ellipsis" style="max-width:200px">{{ c.folder || '—' }}<q-tooltip v-if="c.folder.length > 24">{{ c.folder }}</q-tooltip></div></td>

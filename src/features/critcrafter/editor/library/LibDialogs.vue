@@ -2,7 +2,7 @@
 // #695: the library's dialogs: first save (where does it go), unsaved changes on leaving,
 // the Overwrite / Save as copy / Cancel conflict (#694 item 7), delete (final), move to folder.
 import { ref, computed, watch } from 'vue'
-import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, sameFolder, unfinished, importing, entryOf, isDraft, forget } from './library.js'
+import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, sameFolder, unfinished, importing, entryOf, isDraft, saveUnsaved, discardUnsaved, saveFailure } from './library.js'
 import { charName } from '../plan/details.js'
 const kind = computed(() => lib.dlg?.kind)
 const target = computed(() => entryOf(lib.dlg?.ids?.[0] ?? lib.dlg?.id) || current.value)
@@ -16,13 +16,7 @@ watch(kind, (k) => { if (k === 'firstSave') name.value = charName() === 'Unnamed
 const folderErr = computed(() => (folderTaken(newFolder.value.trim(), lib.dlg?.old) ? 'There is already a folder with this name' : ''))
 const folderCount = computed(() => lib.chars.filter((c) => sameFolder(c.folder, lib.dlg?.name || '')).length)
 function submitFolder() { if (!newFolder.value.trim() || folderErr.value) return; if (lib.dlg.old) renameFolder(lib.dlg.old, newFolder.value); else createFolder(newFolder.value) }
-async function leave(saveFirst) {
-  const then = lib.dlg.then
-  if (saveFirst && isDraft(lib.openId)) { lib.dlg = { kind: 'firstSave' }; return }
-  if (saveFirst) { lib.dlg = null; if (!await save()) return }
-  else if (importing.value && !isDraft(lib.openId)) { Object.assign(current.value, { rep: null, preset: null, file: null }); forget(lib.openId) } // the replacing import is dropped; the stored character is untouched
-  lib.dlg = null; lib.dirty = false; then()
-}
+const moveToNewFolder = () => { const name = newFolder.value.trim(); if (name) setFolder(ids(), name) }
 import { vRoving } from '../a11y/roving.js'
 </script>
 <template>
@@ -49,25 +43,31 @@ import { vRoving } from '../a11y/roving.js'
     </q-card>
   </q-dialog>
 
-  <!-- Unsaved changes when closing, switching or starting a new character -->
-  <q-dialog aria-label="Unsaved changes" :model-value="kind === 'unsaved'" persistent>
+  <!-- Unsaved changes when closing, switching or starting a new character. Escape cancels, as Cancel does (#846);
+       `persistent` would swallow it, so the backdrop and the route are guarded on their own. -->
+  <q-dialog aria-label="Unsaved changes" :model-value="kind === 'unsaved'" no-backdrop-dismiss no-route-dismiss @update:model-value="close">
     <q-card class="tt-dialog-card" style="width:440px">
       <q-card-section class="text-h6">{{ unfinished ? `Discard the import of “${charName()}”?` : `Save changes to “${charName()}”?` }}</q-card-section>
       <q-card-section v-if="unfinished" class="q-pt-none">It isn't finished, so it can't be saved yet. If you leave now, the import is lost{{ isDraft(lib.openId) ? '' : ' and your saved character stays as it was' }}.</q-card-section>
       <q-card-section v-else class="q-pt-none">{{ isDraft(lib.openId) ? 'This character has never been saved.' : importing ? 'The import has not been saved yet.' : current?.autosave ? 'There are changes since the last save.' : 'Autosave is off and there are changes since the last save.' }} If you don't save, they are lost.</q-card-section>
+      <!-- #973: Save didn't go through. The tab stays, which protects the change, so say the save failed rather than
+           closing as if it had gone through. -->
+      <q-banner v-if="lib.dlg?.failed" role="alert" dense class="bg-negative text-white q-mt-sm">{{ saveFailure.title }}. {{ saveFailure.why }} Your changes are only in this tab.</q-banner>
       <q-card-actions align="right">
         <q-btn flat no-caps label="Cancel" @click="close" />
-        <q-btn flat no-caps color="negative" :label="unfinished ? 'Discard import' : 'Don\'t save'" @click="leave(false)" />
-        <q-btn v-if="!unfinished" unelevated no-caps color="primary" label="Save" @click="leave(true)" />
+        <q-btn flat no-caps color="negative" :label="unfinished ? 'Discard import' : 'Don\'t save'" @click="discardUnsaved()" />
+        <q-btn v-if="!unfinished" unelevated no-caps color="primary" label="Save" @click="saveUnsaved()" />
       </q-card-actions>
     </q-card>
   </q-dialog>
 
-  <!-- The stored copy changed since this one was opened (another tab, or another device for cloud characters) -->
+  <!-- The stored copy changed since this one was opened (another tab, or another device for cloud characters).
+       #972: a conflict is a save, but Save as copy stores a new character, and table state sits beside the character it was
+       played on, so the copy starts fresh; the prompt says so rather than leaving it to be discovered. -->
   <q-dialog aria-label="Changed somewhere else" :model-value="kind === 'conflict'" persistent>
     <q-card class="tt-dialog-card" style="width:480px">
       <q-card-section class="text-h6">“{{ charName() }}” changed somewhere else</q-card-section>
-      <q-card-section class="q-pt-none">The saved copy {{ current?.where === 'cloud' ? 'in the cloud was changed on another device or tab' : 'in this browser was changed in another tab' }} after you opened it here. Saving now replaces those changes.</q-card-section>
+      <q-card-section class="q-pt-none">The saved copy {{ current?.where === 'cloud' ? 'in the cloud was changed on another device or tab' : 'in this browser was changed in another tab' }} after you opened it here. Saving now replaces those changes. Save as copy instead keeps the character as it is here and starts fresh: no table state (HP, conditions, slots), so it opens at full hit points, with no conditions or slot marks.</q-card-section>
       <q-card-actions align="right">
         <q-btn flat no-caps label="Cancel" @click="close" />
         <q-btn flat no-caps label="Save as copy" @click="saveAsCopy()" />
@@ -100,8 +100,8 @@ import { vRoving } from '../a11y/roving.js'
         <q-item v-for="f in folders" :key="f" clickable role="button" :aria-pressed="inFolder(f)" :active="inFolder(f)" @click="setFolder(ids(), f)"><q-item-section avatar><q-icon name="folder" /></q-item-section><q-item-section>{{ f }}</q-item-section></q-item>
       </q-list>
       <q-card-section class="row no-wrap q-gutter-sm items-center">
-        <q-input v-model="newFolder" dense outlined class="col" label="New folder" @keyup.enter="newFolder && setFolder(ids(), newFolder)" />
-        <q-btn unelevated no-caps color="primary" icon="create_new_folder" label="Create" :disable="!newFolder" @click="setFolder(ids(), newFolder)" />
+        <q-input v-model="newFolder" dense outlined class="col" label="New folder" @keyup.enter="moveToNewFolder" />
+        <q-btn unelevated no-caps color="primary" icon="create_new_folder" label="Create" :disable="!newFolder.trim()" @click="moveToNewFolder" />
       </q-card-section>
     </q-card>
   </q-dialog>

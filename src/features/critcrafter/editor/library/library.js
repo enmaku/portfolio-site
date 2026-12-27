@@ -57,7 +57,7 @@ export const lib = reactive({
   openId: null,
   drafts: {}, // the never-saved characters' entries (name, preset), by tab id
   shared: null, // #709: the character a viewer link shows, open as 'shared'; never in chars
-  dirty: false, // unsaved changes (Autosave off, or never saved)
+  dirty: false, // unsaved changes since the character was created or last saved: creating one is not a change (#844)
   busy: false, // a save is going on
   saving: false, // and takes long enough to show
   saveFailed: '', // why the last save failed: 'cloud' (#697: offline, or no answer), 'full' or 'unavailable' (this browser); dirty stays on
@@ -78,6 +78,10 @@ export const visible = computed(() => lib.chars)
 /** The open character can't be changed: it was saved by newer rules (release/release.js). */
 const frozen = () => !!lib.locks[lib.openId]
 export const locked = (c) => c.where === 'cloud' && !lib.signedIn
+// #848: a ticked row that can no longer be selected (signed out, the cloud ones greyed) keeps no tick: a disabled tick with no
+// selection bar over it says something is picked while nothing is.
+const unpickable = computed(() => lib.picked.filter((id) => lib.chars.some((c) => c.id === id && locked(c))))
+watch(unpickable, (gone) => { if (gone.length) lib.picked = lib.picked.filter((id) => !gone.includes(id)) }, { flush: 'sync' })
 // Folders with the same name are one folder, case ignored: two computers may each have made it (#695).
 export const sameFolder = (a, b) => a.toLowerCase() === b.toLowerCase()
 export const folders = computed(() => {
@@ -101,12 +105,21 @@ export function rel(t) {
   return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+/** The Search box's text. Its Clear sends null (Quasar's clearable), which froze the list on null.trim() (#839). */
+export function setSearch(text) { lib.view.search = typeof text === 'string' ? text : '' }
+
 export const listed = computed(() => {
-  const v = lib.view; const q = v.search.trim().toLowerCase()
+  const v = lib.view; const q = (v.search || '').trim().toLowerCase()
   let xs = visible.value.filter((c) => (v.folder === '*' || sameFolder(c.folder, v.folder)) && (v.where === '*' || c.where === v.where) &&
     (!q || [c.name, c.cls, c.ancestry, c.heritage, c.folder].join(' ').toLowerCase().includes(q)))
   const by = { edited: (a, b) => b.edited - a.edited, name: (a, b) => a.name.localeCompare(b.name), level: (a, b) => b.level - a.level || a.name.localeCompare(b.name), cls: (a, b) => a.cls.localeCompare(b.cls) || a.name.localeCompare(b.name) }
   return [...xs].sort(by[v.sort])
+})
+
+// A folder can go while the table shows it (its last character deleted in another tab): show All characters instead.
+watch(folders, (now) => {
+  const v = lib.view.folder
+  if (v !== '*' && v !== '' && !now.some((f) => sameFolder(f, v))) lib.view.folder = '*'
 })
 
 /* ---------- hooks set by the editor root, account.js, imp.js and exp.js: open a character in the editor, or leave it ---------- */
@@ -131,6 +144,16 @@ export const STORAGE_TEXT = {
   unavailable: "This browser doesn't let CritCrafter store anything here. A private window can do that.",
 }
 const storageText = (error) => STORAGE_TEXT[error?.code] || STORAGE_TEXT.unavailable
+// #970: Autosave stores the character's own changes; table state (keepPlay) is kept beside it as it happens, whatever
+// Autosave says. The setting and the save button say so, so turning Autosave off is not read as freezing the session.
+export const TABLE_STATE_KEPT = 'table state (HP, conditions, slots) is kept as it happens'
+
+/** #973: how a save that failed is put to the user: the red Save button and the unsaved-changes question say it alike. */
+export const saveFailure = computed(() => ({
+  title: current.value?.where === 'cloud' ? "Couldn't save to the cloud" : "Couldn't save in this browser",
+  why: lib.saveFailed !== 'cloud' ? STORAGE_TEXT[lib.saveFailed] || STORAGE_TEXT.unavailable
+    : !lib.signedIn ? 'Sign in to save to the cloud.' : nav.cloudDown() ? "You're offline." : "The cloud didn't answer.",
+}))
 
 /** Bring the list up to date with what is stored: when the editor opens, and when the tab comes back into view. */
 export async function refresh() {
@@ -325,6 +348,31 @@ export function guard(then) {
     else then()
   })
 }
+/** The question's "Don't save": throw the changes away and go on. */
+export function discardUnsaved() {
+  const asked = lib.dlg
+  if (asked?.kind !== 'unsaved') return
+  // A replacing import that was never saved is dropped; the stored character is untouched.
+  if (importing.value && !isDraft(lib.openId)) { Object.assign(current.value, { rep: null, preset: null, file: null }); forget(lib.openId) }
+  lib.dlg = null; lib.dirty = false; asked.then()
+}
+/**
+ * The question's "Save": store the changes, then go on. One that can't be stored keeps the question open and says why (#973):
+ * it used to close as if the tab had, leaving the tab open with nothing said about the save that failed.
+ */
+export async function saveUnsaved() {
+  const asked = lib.dlg
+  if (asked?.kind !== 'unsaved') return false
+  if (isDraft(lib.openId)) { lib.dlg = { kind: 'firstSave' }; return false }
+  lib.dlg = null // answered, so the save can run: an open question would be taken for one in progress
+  if (!await save()) {
+    // A conflict has its own question; anything else keeps this one, saying why when there is why to tell.
+    if (!lib.dlg) lib.dlg = { kind: 'unsaved', then: asked.then, ...(lib.saveFailed && { failed: true }) }
+    return false
+  }
+  lib.dlg = null; lib.dirty = false; asked.then()
+  return true
+}
 export function openChar(id) {
   const c = lib.chars.find((x) => x.id === id)
   // #697: a cloud character needs sign-in and a connection, unless its tab is already open.
@@ -334,7 +382,7 @@ export function openChar(id) {
 }
 // Library is a tab too.
 export function goHome() { afterSave(() => nav.home()) }
-/** A tab for a character that has never been saved. */
+/** A tab for a character that has never been saved. Nothing was done to it yet, so it has no unsaved changes: `isDraft` asks where to save. */
 export function openDraft(o) {
   afterSave(() => {
     let n = 1
@@ -342,7 +390,6 @@ export function openDraft(o) {
     while (lib.drafts[next()]) n++
     shelve()
     lib.drafts[next()] = entry(o)
-    lib.dirty = true
     nav.open(next())
   })
 }
@@ -370,11 +417,14 @@ export function markChanged() {
 
 /**
  * Keep the table state of the open character, which isn't part of what Save saves: a stored one gets it at once. With edits unsaved, only
- * what play changed is written, so that no edit slips in beside the document. One that was never saved keeps it with its first save.
+ * what play changed is written, so that no edit slips in beside the document. One that was never saved keeps it with its first save, so
+ * play marks it as having something to lose (#844).
  */
 export function keepPlay() {
   const c = current.value
-  if (!c || c.preset || isDraft(lib.openId) || lib.openId === 'shared' || frozen()) return
+  if (!c || lib.openId === 'shared' || frozen()) return
+  if (isDraft(lib.openId)) { markChanged(); return }
+  if (c.preset) return
   const table = nav.table()
   if (!table) return
   storeFor(c.where).setTable(c.id, lib.dirty ? { play: table.play } : table).catch((error) => nav.notify(storageText(error), 'info'))
@@ -590,10 +640,17 @@ export async function move(id, where, o = {}) {
 
 /** `id`: one tab or row id, or several. */
 export function setFolder(id, folder) {
+  let name = (folder || '').trim()
+  if (folder && !name) return // spaces alone make no folder: the dialogs keep Create disabled
   const found = [id].flat().map(entryOf).filter(Boolean)
   if (!found.length) return
-  for (const c of found) setMeta(c, { folder })
-  if (folder && !folders.value.includes(folder)) keepFolders([...lib.extraFolders, folder])
+  // A name that differs only in case joins the folder already there, under its spelling: one folder, one spelling (#843).
+  const there = name && folders.value.find((f) => sameFolder(f, name))
+  if (there) name = there
+  // Read before the characters move: once they are in it, they are what lists it, and it goes when they leave (#841).
+  const fresh = !!name && !there
+  for (const c of found) setMeta(c, { folder: name })
+  if (fresh) keepFolders([...lib.extraFolders, name])
   lib.dlg = null
 }
 function keepFolders(names) { lib.extraFolders = names; storeFolders(names) }

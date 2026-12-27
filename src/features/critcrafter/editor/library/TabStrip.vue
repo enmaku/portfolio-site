@@ -16,17 +16,26 @@ watch(() => lib.openId, () => { if (document.activeElement === document.body) st
 <template>
   <nav ref="strip" aria-label="Open characters" class="row no-wrap items-end lp-tabs">
     <div class="lp-tab ep-hitcard row items-center no-wrap" :class="{ 'lp-tab--on': !lib.openId }" @click="lib.openId && goHome()"><q-icon name="local_library" size="18px" class="q-mr-xs" /><HitButton :aria-current="lib.openId ? undefined : 'page'">Library</HitButton></div>
-    <div v-for="t in lib.openTabs" :key="t" class="lp-tab ep-hitcard row items-center no-wrap" :class="{ 'lp-tab--on': t === lib.openId }" @click="t !== lib.openId && openChar(t)">
-      <q-icon v-if="t === 'shared'" name="visibility" size="16px" class="q-mr-xs"><q-tooltip>Read-only, from a viewer link</q-tooltip></q-icon><HitButton class="ellipsis" style="max-width:180px" :aria-current="t === lib.openId ? 'page' : undefined" :aria-label="say(t)">{{ name(t) }}</HitButton>
-      <span v-if="unsaved(t)" class="lp-dot q-ml-xs"><q-tooltip>Unsaved changes</q-tooltip></span>
-      <q-btn flat round dense size="xs" icon="close" class="q-ml-xs" :aria-label="`Close ${name(t)}`" @click.stop="closeTab(t)"><q-tooltip>Close</q-tooltip></q-btn>
+    <!-- #851: many open characters make the tabs wider than the window, and they scroll in this region only, so the + button
+         and the account button beside it stay in view. -->
+    <div class="lp-tabs__scroll row no-wrap items-end">
+      <div v-for="t in lib.openTabs" :key="t" class="lp-tab ep-hitcard row items-center no-wrap" :class="{ 'lp-tab--on': t === lib.openId }" @click="t !== lib.openId && openChar(t)">
+        <q-icon v-if="t === 'shared'" name="visibility" size="16px" class="q-mr-xs"><q-tooltip>Read-only, from a viewer link</q-tooltip></q-icon><HitButton class="ellipsis" style="max-width:180px" :aria-current="t === lib.openId ? 'page' : undefined" :aria-label="say(t)">{{ name(t) }}</HitButton>
+        <span v-if="unsaved(t)" class="lp-dot q-ml-xs"><q-tooltip>Unsaved changes</q-tooltip></span>
+        <q-btn flat round dense size="xs" icon="close" class="q-ml-xs" :aria-label="`Close ${name(t)}`" @click.stop="closeTab(t)"><q-tooltip>Close</q-tooltip></q-btn>
+      </div>
     </div>
-    <q-btn flat round dense size="sm" icon="add" aria-label="New character" class="q-ml-xs q-mb-xs" @click="newChar()"><q-tooltip>New character</q-tooltip></q-btn>
-    <AcctButton />
+    <div class="lp-tabs__end row no-wrap items-end">
+      <q-btn flat round dense size="sm" icon="add" aria-label="New character" class="q-ml-xs q-mb-xs" @click="newChar()"><q-tooltip>New character</q-tooltip></q-btn>
+      <AcctButton />
+    </div>
   </nav>
 </template>
 <style scoped>
-.lp-tabs { background:#111; padding:4px 8px 0; min-height:38px; overflow-x:auto }
+.lp-tabs { background:#111; padding:4px 8px 0; min-height:38px }
+/* #851: the open character tabs scroll here and nowhere else; the controls after them keep their room. */
+.lp-tabs__scroll { flex:1 1 auto; min-width:0; overflow-x:auto; overflow-y:hidden }
+.lp-tabs__end { flex:0 0 auto }
 .lp-tab { padding:6px 10px 6px 12px; margin-right:2px; border-radius:8px 8px 0 0; background:#1d1d1d; color:#bbb; cursor:pointer; font-size:13px; white-space:nowrap }
 .lp-tab:hover { color:#fff }
 .lp-tab--on { background:var(--q-dark, #1e1e1e); color:#fff; background:#2a2a2a; box-shadow:inset 0 2px 0 var(--q-primary) }
