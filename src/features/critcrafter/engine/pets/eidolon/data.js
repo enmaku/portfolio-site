@@ -1,14 +1,19 @@
 // What the eidolon rules give that no bundle entry holds as data. Citations are to Pathfinder Impossible Magic (ORC).
 
-/** Starting unarmed attacks, p. 70: one primary of these, and the one secondary. */
+/**
+ * Starting unarmed attacks, p. 70: one primary of these, and the one secondary. The book names none of the seven primary
+ * statistics—it gives "1d8 damage (choose one of disarm, nonlethal, shove, or trip)" and two more—and leaves the form
+ * (claw, jaws, horn…) to the player, so each is labelled by the trait it takes and a sentence says what it does. The labels
+ * and summaries are ours.
+ */
 export const PRIMARY = {
-  'eidolonAttack:d8-disarm': { faces: 8, traits: ['disarm'] },
-  'eidolonAttack:d8-nonlethal': { faces: 8, traits: ['nonlethal'] },
-  'eidolonAttack:d8-shove': { faces: 8, traits: ['shove'] },
-  'eidolonAttack:d8-trip': { faces: 8, traits: ['trip'] },
-  'eidolonAttack:d6-fatal-d10': { faces: 6, traits: ['fatal d10'] },
-  'eidolonAttack:d6-forceful-sweep': { faces: 6, traits: ['forceful', 'sweep'] },
-  'eidolonAttack:d6-deadly-d8-finesse': { faces: 6, traits: ['deadly d8', 'finesse'] },
+  'eidolonAttack:d8-disarm': { name: 'Disarm', faces: 8, traits: ['disarm'], text: 'Use it to Disarm with Athletics, even with no free hand.' },
+  'eidolonAttack:d8-nonlethal': { name: 'Nonlethal', faces: 8, traits: ['nonlethal'], text: 'It can knock a foe unconscious instead of killing them; a lethal blow with it takes a –2 penalty to damage.' },
+  'eidolonAttack:d8-shove': { name: 'Shove', faces: 8, traits: ['shove'], text: 'Use it to Shove with Athletics, even with no free hand.' },
+  'eidolonAttack:d8-trip': { name: 'Trip', faces: 8, traits: ['trip'], text: 'Use it to Trip with Athletics, even with no free hand.' },
+  'eidolonAttack:d6-fatal-d10': { name: 'Fatal d10', faces: 6, traits: ['fatal d10'], text: 'On a critical hit its damage die becomes d10, and it adds another d10.' },
+  'eidolonAttack:d6-forceful-sweep': { name: 'Forceful sweep', faces: 6, traits: ['forceful', 'sweep'], text: 'A second attack in the turn adds damage equal to its damage dice, a third adds double that; +1 circumstance to the attack roll after attacking a different creature this turn.' },
+  'eidolonAttack:d6-deadly-d8-finesse': { name: 'Deadly finesse', faces: 6, traits: ['deadly d8', 'finesse'], text: 'A critical hit adds another d8; you can use Dexterity instead of Strength on the attack roll.' },
 }
 export const SECONDARY = { id: 'eidolonAttack:secondary', faces: 6, traits: ['agile', 'finesse'] }
 /** Ranged Combatant (class feat 2). */

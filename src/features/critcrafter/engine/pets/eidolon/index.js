@@ -59,7 +59,9 @@ const baseTraits = (own) => ({
   secondary: SECONDARY.traits,
 })
 
-const blockOptions = Object.entries(PRIMARY).map(([id, a]) => ({ id, name: `1d${a.faces}, ${a.traits.join(', ')}`, fx: `A primary unarmed attack dealing 1d${a.faces}, with ${a.traits.join(' and ')}.` }))
+// A primary profile leads with its trait, then its dice: the rules give four of them 1d8, and the form (claw, jaws, horn…)
+// is the player's to choose in the choice below.
+const blockOptions = Object.entries(PRIMARY).map(([id, a]) => ({ id, name: `${a.name} (1d${a.faces})`, fx: `A primary unarmed attack dealing 1d${a.faces} damage. ${a.text} Its form (claw, jaws, horn…) is chosen below.` }))
 const typeOptions = (types) => types.map((t) => ({ id: `damage:${t}`, name: capital(t), fx: `The attack deals ${t} damage.` }))
 
 function choices({ build, record }) {
