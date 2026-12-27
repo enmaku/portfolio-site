@@ -901,3 +901,32 @@ test('the sign-out question says what Don\'t save does, as closing a tab does', 
   const bound = (n) => n.props.find((p) => p.type === 7 && p.name === 'bind' && p.arg?.content === 'label')?.exp?.content || ''
   assert.ok(inner.some((n) => n.tag === 'q-btn' && bound(n).replaceAll("\\'", "'").includes("Don't save")), 'the Don\'t save button the question explains is there')
 })
+
+// #972: a conflict is a save, but Save as copy stores a new character, and table state belongs beside the character it was
+// played on: the copy opens at the new class's maximum hit points, with no conditions and no slot marks (the behaviour the
+// test above keeps). The prompt read "Saving now replaces those changes", which says nothing of the session it drops.
+test('the changed-elsewhere prompt says Save as copy starts fresh, without the table state', () => {
+  const src = readFileSync(new URL('./LibDialogs.vue', import.meta.url), 'utf8')
+  const roots = parse(src.slice(src.indexOf('<template>') + 10, src.lastIndexOf('</template>'))).children
+  const still = (n, name) => n.props.find((x) => x.type === 6 && x.name === name)?.value?.content
+  const question = roots.find((n) => n.tag === 'q-dialog' && still(n, 'aria-label') === 'Changed somewhere else')
+  assert.ok(question, 'the changed-elsewhere question is in LibDialogs.vue')
+  const said = []
+  const say = (n) => {
+    for (const c of n.children || []) {
+      if (c.type === 2) said.push(c.content.trim())
+      else if (c.type === 5) said.push(c.content.content.replaceAll("\\'", "'"))
+      else if (c.type === 1) say(c)
+    }
+  }
+  say(question)
+  const words = said.join(' ')
+  assert.match(words, /after you opened it here\. Saving now replaces those changes\./, 'what the save on offer replaces is unchanged')
+  assert.match(words, /Save as copy instead keeps the character as it is here and starts fresh/, 'Save as copy drops the session, so the prompt says the copy starts fresh')
+  assert.match(words, /table state \(HP, conditions, slots\)/, 'it names what is dropped, in the words the Autosave setting uses')
+  assert.match(words, /full hit points, with no conditions or slot marks/, 'and the table it opens at, which is what the copy showed without a hint')
+  const buttons = []
+  const collect = (n) => { for (const c of n.children || []) if (c.type === 1) { if (still(c, 'label')) buttons.push(still(c, 'label')); collect(c) } }
+  collect(question)
+  assert.deepEqual(buttons, ['Cancel', 'Save as copy', 'Overwrite'], 'the three ways out are unchanged')
+})

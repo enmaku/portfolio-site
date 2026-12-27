@@ -65,11 +65,13 @@ import { vRoving } from '../a11y/roving.js'
     </q-card>
   </q-dialog>
 
-  <!-- The stored copy changed since this one was opened (another tab, or another device for cloud characters) -->
+  <!-- The stored copy changed since this one was opened (another tab, or another device for cloud characters).
+       #972: a conflict is a save, but Save as copy stores a new character, and table state sits beside the character it was
+       played on, so the copy starts fresh; the prompt says so rather than leaving it to be discovered. -->
   <q-dialog aria-label="Changed somewhere else" :model-value="kind === 'conflict'" persistent>
     <q-card class="tt-dialog-card" style="width:480px">
       <q-card-section class="text-h6">“{{ charName() }}” changed somewhere else</q-card-section>
-      <q-card-section class="q-pt-none">The saved copy {{ current?.where === 'cloud' ? 'in the cloud was changed on another device or tab' : 'in this browser was changed in another tab' }} after you opened it here. Saving now replaces those changes.</q-card-section>
+      <q-card-section class="q-pt-none">The saved copy {{ current?.where === 'cloud' ? 'in the cloud was changed on another device or tab' : 'in this browser was changed in another tab' }} after you opened it here. Saving now replaces those changes. Save as copy instead keeps the character as it is here and starts fresh: no table state (HP, conditions, slots), so it opens at full hit points, with no conditions or slot marks.</q-card-section>
       <q-card-actions align="right">
         <q-btn flat no-caps label="Cancel" @click="close" />
         <q-btn flat no-caps label="Save as copy" @click="saveAsCopy()" />
