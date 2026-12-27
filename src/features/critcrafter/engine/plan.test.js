@@ -259,3 +259,33 @@ test('a daily feat stays an orphan once another class can no longer grant its sl
   assert.equal(row.label, 'Daily feat')
   assert.equal(row.problems[0].text, 'Slot no longer granted')
 })
+
+test('lowering the level adds no second slot for a daily feat the character still has one for', async () => {
+  const s = await character({ class: 'Wizard', key: 'int' })
+  s.apply({ type: 'setLevel', level: 20 })
+  const slot = (re) => s.view.plan.find((x) => re.test(x.label))?.id
+  choose(s, { [slot(/arcane school/i)]: 'classFeature:school-of-battle-magic', [slot(/thesis/i)]: 'Experimental Spellshaping' })
+  choose(s, { 'daily:experimental-spellshaping': 'Reach Spell' })
+  const r = s.apply({ type: 'setLevel', level: 7 })
+  const rows = s.view.plan.filter((x) => x.id === 'daily:experimental-spellshaping')
+  assert.equal(rows.length, 1)
+  assert.deepEqual(r.flagged, [])
+  assert.deepEqual([rows[0].level, rows[0].status, rows[0].text], [7, 'ok', 'Reach Spell'])
+  s.apply({ type: 'setLevel', level: 20 })
+  const back = s.view.plan.filter((x) => x.id === 'daily:experimental-spellshaping')
+  assert.deepEqual(back.map((x) => [x.level, x.status]), [[20, 'ok']])
+})
+
+test('a daily feat still open at the character\'s own level keeps one row when the level goes down', async () => {
+  const s = await character({ class: 'Fighter', key: 'str' })
+  s.apply({ type: 'setLevel', level: 20 })
+  const open = (slot, not) => s.view.choice(slot).options.find((o) => !o.why && o.id !== not).id
+  const combat = open('daily:combat-flexibility')
+  choose(s, { 'daily:combat-flexibility': combat, 'daily:improved-flexibility': open('daily:improved-flexibility', combat) })
+  const r = s.apply({ type: 'setLevel', level: 12 })
+  const rows = (id) => s.view.plan.filter((x) => x.id === id).map((x) => [x.level, x.status])
+  assert.deepEqual(r.flagged, [])
+  assert.deepEqual(rows('daily:combat-flexibility'), [[12, 'ok']])
+  // Improved Flexibility comes at 15, so its answered slot stays a plan at the level it was answered.
+  assert.deepEqual(rows('daily:improved-flexibility'), [[20, 'ok']])
+})
