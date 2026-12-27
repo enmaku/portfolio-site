@@ -449,7 +449,8 @@ function sheetReason(item, context) {
   if (item.kind === 'focus-missing-engine') return 'sheet-kept-content'
   if (item.kind === 'weapon-missing-engine') return 'sheet-kept-content'
   // #679: a "Potency Bonus" in the file the sheet function drops.
-  const label = item.kind === 'save' ? capital(item.key) : item.kind === 'perception' ? 'Perception' : statLabel(item.key)
+  const skillLabel = () => item.key.replace(/^(.*) Lore$/, 'Lore: $1')
+  const label = item.kind === 'save' ? capital(item.key) : item.kind === 'perception' ? 'Perception' : item.kind === 'skill' ? skillLabel() : statLabel(item.key)
   if (label) {
     const potency = Number((context.exported.build.mods || {})[label]?.['Potency Bonus']) || 0
     if (potency && Number(item.engine) - Number(item.sheet) === potency) return 'sheet-abp-679'
@@ -536,7 +537,7 @@ function assertNoFailures(failures) {
 // The reasons this check adds to #806's import reasons.
 const REASONS = {
   'sheet-abp-679': {
-    citation: 'Issue #679 (open 2026-12-26): Pathfinder GM Core, Automatic Bonus Progression (p. 83) makes a potency bonus to saves and Perception; the sheet function drops "Potency Bonus" from build.mods, so its numbers are lower. Remove this reason and its entries when #679 is fixed.',
+    citation: 'Issue #679 (open 2026-12-26): Pathfinder GM Core, Automatic Bonus Progression (p. 83) makes a potency bonus to saves, Perception and skills; the sheet function drops "Potency Bonus" from build.mods, so its numbers are lower. Remove this reason and its entries when #679 is fixed.',
   },
   'sheet-focus-688': {
     citation: 'Issue #688 (open 2026-12-26): Pathfinder Player Core, Focus Spells: each focus spell uses the attack and DC of the tradition that grants it; the sheet function uses one entry for the whole focus block. Remove this reason and its entries when #688 is fixed.',

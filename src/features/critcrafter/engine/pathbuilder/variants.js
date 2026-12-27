@@ -29,10 +29,13 @@ export function hasPwl(build) {
 /** The variants an export never states outright, only gives away: what the import's report calls guessed (#932). */
 export const GUESSABLE_VARIANTS = ['abp', 'proficiencyWithoutLevel']
 
-/** The variants the export shows: `{ abp, proficiencyWithoutLevel }`, only those that are on. */
+/**
+ * The variants the export shows: `{ abp, proficiencyWithoutLevel, untrainedPenalty }`, only those that are on. Pathbuilder
+ * without the level gives untrained +0 and has no -2, so an export without the level says +0 too.
+ */
 export function readVariants(build) {
   return {
     ...(hasAbp(build) ? { abp: true } : {}),
-    ...(hasPwl(build) ? { proficiencyWithoutLevel: true } : {}),
+    ...(hasPwl(build) ? { proficiencyWithoutLevel: true, untrainedPenalty: 0 } : {}),
   }
 }

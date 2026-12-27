@@ -157,11 +157,6 @@
         "unsupported Spirit Speaker@4",
         "unsupported Wisdom from Another Life@3"
       ],
-      "pathbuilder-mods": [
-        "num save:fortitude 10/11",
-        "num save:reflex 12/13",
-        "num save:will 16/17"
-      ],
       "pet-kept": [
         "pet companion-2:Hosteling Statuette",
         "pet companion-3:Hosteling Statuette",
@@ -5821,9 +5816,6 @@
         "unsupported Sturdy Skeleton@1",
         "unsupported Undead Empathy@1"
       ],
-      "pathbuilder-mods": [
-        "num save:will 16/17"
-      ],
       "prerequisite": [
         "left Contortionist@archetype-4",
         "left Dodge Away@archetype-6"
@@ -5840,13 +5832,13 @@
         "num ac 25/27",
         "num class-dc 24/25",
         "num hp 96/109",
-        "num save:fortitude 16/18",
-        "num save:reflex 16/19",
+        "num save:fortitude 16/17",
+        "num save:reflex 16/18",
         "num skill:acrobatics 11/19",
-        "num skill:arcana 18/20",
+        "num skill:arcana 19/20",
         "num skill:crafting 12/4",
         "num skill:lore:Necromancy 14/15",
-        "num skill:lore:Undead 18/19",
+        "num skill:lore:Undead 20/19",
         "num skill:occultism 14/15",
         "num skill:society 16/17",
         "num skill:stealth 11/15",
