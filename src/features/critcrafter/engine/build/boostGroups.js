@@ -12,8 +12,13 @@ export function boostGroups(build, slot, value = {}) {
   const origin = (category) => build.entries.find((e) => e.entry.category === category)?.entry
   const [ancestry, background, cls] = ['ancestry', 'background', 'class'].map(origin)
   const out = []
+  // An Unsupported ancestry or background (#952) has no rules here: two free boosts from each, so the step can be finished.
+  const unsupportedName = (id) => { const v = valueOf(build.character, id); return v?.unsupported ? v.name : null }
+  const [oddAncestry, oddBackground] = ['ancestry', 'background'].map(unsupportedName)
+  const twoFree = (key, label) => group(key, label, { count: 2, options: ATTRIBUTES, note: 'Unsupported: two free boosts', unsupported: true })
 
-  if (!ancestry) out.push(group('ancestry', 'Ancestry', { missing: 'Choose an ancestry first' }))
+  if (oddAncestry) out.push(twoFree('ancestry', `Ancestry: ${oddAncestry}`))
+  else if (!ancestry) out.push(group('ancestry', 'Ancestry', { missing: 'Choose an ancestry first' }))
   else {
     const sets = Object.values(ancestry.system.boosts || {}).map((b) => b.value).filter((v) => v.length)
     const swap = build.entries.flatMap((e) => e.entry.system.rules || []).find((r) => r.key === 'AncestryBoostSwap')
@@ -27,7 +32,8 @@ export function boostGroups(build, slot, value = {}) {
       : { fixed, flaws, count: sets.length - fixed.length, options: ATTRIBUTES.filter((a) => !fixed.includes(a)), canAlternate }))
   }
 
-  if (!background) out.push(group('background', 'Background', { missing: 'Choose a background first' }))
+  if (oddBackground) out.push(twoFree('backgroundFree', `Background: ${oddBackground}`))
+  else if (!background) out.push(group('background', 'Background', { missing: 'Choose a background first' }))
   else {
     const sets = Object.values(background.system.boosts || {}).map((b) => b.value).filter((v) => v.length)
     const limited = sets.filter((v) => !isFree(v))

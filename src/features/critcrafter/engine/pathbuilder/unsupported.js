@@ -40,13 +40,22 @@ function keep(reading, build, at, { name, level, kind, category, option }) {
   reading.c = withSlot(reading.c, id, { level: slot?.level ?? level, kind: slot?.kind ?? (kind === 'feat' ? 'feat' : 'pick'), ...(slot?.category ? { category: slot.category } : {}), value })
 }
 
+/** The ancestry and background are stored before the boosts are read: they give the groups the export's boosts go in. */
+export function keepOrigin(reading) {
+  const { build } = reading.view
+  for (const entry of reading.outside.filter((e) => ['ancestry', 'background'].includes(e.slot) && build.bySlot.has(e.slot))) {
+    keep(reading, build, entry.slot, entry)
+    entry.stored = true
+  }
+}
+
 /**
  * Store what is outside the rules, and the feats among those no slot took.
  * @returns {{ name: string, level: number, type: string }[]} the feats of the rules left without a slot
  */
 export function keepUnsupported(reading) {
   const { build } = reading.view
-  for (const entry of reading.outside) keep(reading, build, entry.slot && build.bySlot.has(entry.slot) && !reading.c.slots[entry.slot] ? entry.slot : null, entry)
+  for (const entry of reading.outside.filter((e) => !e.stored)) keep(reading, build, entry.slot && build.bySlot.has(entry.slot) && !reading.c.slots[entry.slot] ? entry.slot : null, entry)
   const unplaced = []
   for (const item of reading.items.filter((i) => !i.placed)) {
     // A second class's feats are of the rules, but not of this character's.
