@@ -136,6 +136,8 @@ export function removeItem(it) {
   apply({ type: 'removeItem', uid: it.uid })
   if (gs.detail === it.uid) gs.detail = null
 }
+/** The item dialog's delete confirmation: what stays loose if it holds anything, and that no coins come back (#919). */
+export const deleteMessage = (it) => `Delete ${shown(it)}${contents(it).length ? '? What is inside stays, loose. No coins come back.' : '? No coins come back.'}`
 // An item's value with its runes and material, and what `n` of it sell for.
 export const valueOf = (it) => valueWithRunes(it)
 export const sellPrice = (it, n = it.qty) => salePrice(itemInfo(it.id)?.entry, { qty: n, material: it.material, runes: view.value?.runeLines(it.uid) || [] })

@@ -6,7 +6,7 @@ import { useQuasar } from 'quasar'
 import { state } from '../store/index.js'
 import { money } from './gearData.js'
 import BulkVal from './BulkVal.vue'
-import { gs, cat, fullName, setQty, moveItem, contents, sellItem, removeItem, itemMagic, noSourceWhy, bulkOf, containerLoad, setNick, valueOf, sellPrice, shown, choicesOf, chooseForItem, whereOf, whereOptions, whereName, flagWhy } from './gear.js'
+import { gs, cat, fullName, setQty, moveItem, contents, sellItem, removeItem, itemMagic, noSourceWhy, bulkOf, containerLoad, setNick, valueOf, sellPrice, shown, choicesOf, chooseForItem, whereOf, whereOptions, whereName, flagWhy, deleteMessage } from './gear.js'
 import EquipControls from './EquipControls.vue'
 import { takesRunes } from '../runes/runeRules.js' // #673
 const $q = useQuasar()
@@ -19,7 +19,7 @@ const choices = computed(() => (it.value ? choicesOf(it.value) : []))
 const flag = computed(() => (it.value ? flagWhy(it.value) : ''))
 const where = computed({ get: () => (it.value ? whereOf(it.value) : null), set: (v) => { if (v !== 'in-use') moveItem(it.value, v) } })
 function sell() { const n = it.value.qty; $q.dialog({ title: 'Sell', message: `Sell ${n > 1 ? n + ' × ' : ''}${shown(it.value)} for ${money(sellPrice(it.value))} (half its value)?`, cancel: true, ok: { label: 'Sell', flat: true }, dark: true }).onOk(() => sellItem(it.value)) }
-function del() { $q.dialog({ title: 'Delete item', message: `Delete ${shown(it.value)}${contents(it.value).length ? '? What is inside stays, loose' : ''}? No coins come back.`, cancel: true, ok: { label: 'Delete', color: 'negative', flat: true }, dark: true }).onOk(() => removeItem(it.value)) }
+function del() { $q.dialog({ title: 'Delete item', message: deleteMessage(it.value), cancel: true, ok: { label: 'Delete', color: 'negative', flat: true }, dark: true }).onOk(() => removeItem(it.value)) }
 function openSpells() { state.refTabReq = 'Spells'; gs.detail = null }
 import { ro } from '../viewerLink/view.js' // #709
 import { vRoving } from '../a11y/roving.js'

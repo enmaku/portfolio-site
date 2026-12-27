@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { state, engine, view, openPreset, apply, proficiencyText, undo, redo, toggleEquip, toggleGrip, toggleRaise, handsInUse, isHeldItem, tableState } from '../store/index.js'
-import { addItem, removeItem, sellItem, sellPrice, valueOf, coinsCp, moveItem, toggleWorn, setNick, contents, homeOf, setCoins, setCoin, containers, containerIgnores, whereOf, whereOptions, whereName, flagWhy } from './gear.js'
+import { addItem, removeItem, sellItem, sellPrice, valueOf, coinsCp, moveItem, toggleWorn, setNick, contents, homeOf, setCoins, setCoin, containers, containerIgnores, whereOf, whereOptions, whereName, flagWhy, deleteMessage } from './gear.js'
 import { catalog, itemNamed } from './catalog.js'
 import { etch, toStone, transfer } from '../runes/runes.js'
 
@@ -259,4 +259,21 @@ test('the row mark, the item dialog and the picker all say the flag the same way
   const picker = src('ItemPicker.vue')
   assert.match(picker, /levelWhy\(/)
   assert.match(picker, /rarityWhy\(/)
+})
+
+test('the delete confirmation ends its contents sentence and never asks twice (#919)', () => {
+  const pack = row('Backpack')
+  assert.ok(contents(pack).length > 0)
+  assert.equal(deleteMessage(pack), 'Delete Backpack? What is inside stays, loose. No coins come back.')
+  // An empty container and a loose item ask one question, then state what does not come back.
+  const spare = add('Backpack')
+  assert.deepEqual([contents(spare).length, deleteMessage(spare)], [0, 'Delete Backpack? No coins come back.'])
+  const sword = add('Longsword')
+  assert.equal(deleteMessage(sword), 'Delete Longsword? No coins come back.')
+})
+
+test('the item dialog takes its delete confirmation from the gear helper', () => {
+  const src = readFileSync(new URL('./ItemDialog.vue', import.meta.url), 'utf8')
+  assert.match(src, /deleteMessage\(/)
+  assert.doesNotMatch(src, /stays, loose\?/)
 })
