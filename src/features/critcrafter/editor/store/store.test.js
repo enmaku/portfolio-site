@@ -3,10 +3,16 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
+import { readExport } from '../importing/pathbuilder.js'
 import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS, openSaved, writeSaved, commitGear, proficiencyText, problemsOf, checksOf, neededBy, totalText } from './index.js'
 
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
 beforeEach(() => openPreset('levelup', 'Pip'))
+
+const openFixture = (name) => {
+  const json = JSON.parse(readFileSync(new URL(`../../../../../docs/critcrafter/fixtures/pathmuncher/exports/generated/${name}.json`, import.meta.url), 'utf8'))
+  openSaved({ document: readExport(json, rules.bundle.value).document })
+}
 
 test('opening a character fills the store and starts an empty undo stack', () => {
   assert.equal(state.ch.details.name, 'Pip')
@@ -181,6 +187,29 @@ test('senses and other numbers the rules give reach the screens', () => {
   setPick(slotById('ancestry'), 'Dwarf')
   assert.deepEqual(engine.value.senses, ['Darkvision'])
   assert.deepEqual([engine.value.weaknesses, engine.value.immunities, engine.value.conditional], [[], [], []])
+})
+
+// #875: Details "Depends on play" listed the raw ActiveEffectLike path ("initiative tiebreakPriority: 0") and the bare
+// fact kind ("Critical (Weapon Expertise)") instead of plain wording.
+test('"Depends on play" names the initiative tie rule in words, not its internal field', () => {
+  openFixture('alchemist-03')
+  const lines = engine.value.conditional
+  const pilgrim = lines.find((c) => /Pilgrim's Token/.test(c))
+  assert.ok(pilgrim, lines.join('\n'))
+  assert.doesNotMatch(pilgrim, /tiebreakPriority/i)
+  assert.match(pilgrim, /initiative/i)
+  assert.match(pilgrim, /go first/i)
+})
+
+test('"Depends on play" says what critical specialization does for the weapons that qualify', () => {
+  openFixture('swashbuckler-06')
+  const lines = engine.value.conditional
+  const critical = lines.find((c) => /Weapon Expertise/.test(c))
+  assert.ok(critical, lines.join('\n'))
+  assert.notEqual(critical, 'Critical (Weapon Expertise)')
+  assert.match(critical, /critical specialization/i)
+  assert.match(critical, /weapons/i)
+  assert.match(critical, /expert/i)
 })
 
 test('a Speed that is not the land Speed reads as a distance, with its feet, like the header', () => {
