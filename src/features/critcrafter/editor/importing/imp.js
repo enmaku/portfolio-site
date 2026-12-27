@@ -238,7 +238,7 @@ export const okAll = () => { for (const i of items.value) if (!must(i) && !i.wai
 // Matching Pathbuilder is a custom modifier labelled as such, on top of any the user already had; taking it off restores theirs.
 const PB_LINE = 'Custom modifier, to match Pathbuilder'
 /** The variant rules the import can only guess at, as the Settings panel names them. */
-const VARIANT_NAMES = { proficiencyWithoutLevel: 'Proficiency without level' }
+const VARIANT_NAMES = { abp: 'Automatic bonus progression', proficiencyWithoutLevel: 'Proficiency without level' }
 const pbMod = (stat) => state.overrides.find((o) => o.stat === stat && o.label === PB_LINE)
 export const sgn = sg
 export function matchPb(i, on) {

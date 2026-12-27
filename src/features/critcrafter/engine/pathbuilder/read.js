@@ -15,7 +15,7 @@ import { skillPlan } from './skills.js'
 import { readPets } from './pets.js'
 import { readSpells } from './spell-import.js'
 import { readGear } from './gear.js'
-import { readVariants } from './variants.js'
+import { readVariants, GUESSABLE_VARIANTS } from './variants.js'
 import { isSkillChoice } from './choices.js'
 
 export const FEAT_SLOTS = { 'Class Feat': 'class', 'Skill Feat': 'skill', 'General Feat': 'general', 'Ancestry Feat': 'ancestry', 'Summoner Evolution Feat': 'class' }
@@ -357,8 +357,8 @@ class Reading {
     const short = Object.entries(this.short).map(([skill, ranks]) => ({ skill, ranks }))
     // Ranks no legal plan reaches are the export's fault only when nothing was simply left unchosen in it.
     const status = this.left.length || (short.length && !this.spare) ? 'illegal' : empty.some((id) => /^(boosts|skills|skill-increase)|:increase|:trained/.test(id)) ? 'unfinished' : 'legal'
-    // A variant the export only gives away is a guess of the import's: the report lists it.
-    const guessedVariants = this.c.variants.proficiencyWithoutLevel ? ['proficiencyWithoutLevel'] : []
+    // A variant the export only gives away is a guess of the import's: the report lists it, both rules alike (#932).
+    const guessedVariants = GUESSABLE_VARIANTS.filter((v) => this.c.variants[v])
     return {
       status, guessed: Object.keys(this.marks), left: this.left, unsupported: this.outside.map(({ name, level }) => ({ name, level })), unplaced, empty, short,
       differs: this.differs, petKept, gearKept: gearKept.map((name) => ({ name })), guessedVariants,

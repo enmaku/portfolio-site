@@ -31,6 +31,9 @@ export function hasPwl(build) {
   return !!rank && total === rank && total !== rank + level
 }
 
+/** The variants an export never states outright, only gives away: what the import's report calls guessed (#932). */
+export const GUESSABLE_VARIANTS = ['abp', 'proficiencyWithoutLevel']
+
 /** The variants the export shows: `{ abp, proficiencyWithoutLevel }`, only those that are on. */
 export function readVariants(build) {
   return {

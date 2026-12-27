@@ -144,7 +144,8 @@ test('Proficiency without Level is recognised from the armor totals, and listed 
   build.acTotal = { ...build.acTotal, acProfBonus: 2 }
   const s = await read(build)
   assert.equal(s.view.character.variants.proficiencyWithoutLevel, true)
-  assert.deepEqual(s.importReport.guessedVariants, ['proficiencyWithoutLevel'])
+  // Both rules are the import's guess: the export is under ABP too (#932).
+  assert.deepEqual(s.importReport.guessedVariants, ['abp', 'proficiencyWithoutLevel'])
   // The level is left out of the proficiency, with untrained at the rules' −2 (GM Core, "Proficiency without Level").
   const reflex = s.view.sheet.stats['save:reflex']
   assert.ok(reflex.lines.some((l) => l.struck && /without level/.test(l.note || '')), JSON.stringify(reflex.lines))
@@ -153,7 +154,8 @@ test('Proficiency without Level is recognised from the armor totals, and listed 
 test('the same totals with the level added are Pathbuilder’s default rules', async () => {
   const s = await read(real(ABP))
   assert.equal(s.view.character.variants.proficiencyWithoutLevel, undefined)
-  assert.deepEqual(s.importReport.guessedVariants, [])
+  // ABP is on and guessed (#932); the level is in these totals, so Proficiency without Level is not.
+  assert.deepEqual(s.importReport.guessedVariants, ['abp'])
 })
 
 test('the ABP export writes its own values back, and an item the rules lack keeps its name', async () => {

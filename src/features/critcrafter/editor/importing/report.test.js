@@ -15,6 +15,8 @@ import { imp, submitId, finish, openReport, rep, items, left, flags, matchPb, ok
 import { sp, deletable } from '../spells/spells.js'
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../../../../../docs/critcrafter/fixtures/pathbuilder-exports/${name}.json`, import.meta.url), 'utf8'))
+// The Pathmuncher exports hold one character under automatic bonus progression (jack-necromancer9).
+const pathmuncher = (name) => JSON.parse(readFileSync(new URL(`../../../../../docs/critcrafter/fixtures/pathmuncher/exports/${name}.json`, import.meta.url), 'utf8'))
 let bundle
 
 before(async () => {
@@ -323,6 +325,24 @@ test('a character under Proficiency without Level is guessed, and the row opens 
   assert.equal(row.done, false)
   goTo(row)
   assert.equal(state.settingsOpen, true)
+})
+
+test('a character under Automatic bonus progression is guessed, and the row opens Settings', () => {
+  imported(pathmuncher('jack-necromancer9'))
+  assert.equal(state.abp, true)
+  const row = byId('guess:abp')
+  assert.equal(row.group, 'guess')
+  assert.equal(row.title, 'Automatic bonus progression')
+  assert.equal(row.cc, 'On')
+  assert.equal(row.done, false)
+  goTo(row)
+  assert.equal(state.settingsOpen, true)
+})
+
+test('an export without Automatic bonus progression does not list it as guessed', () => {
+  imported(fixture('anya'))
+  assert.equal(state.abp, false)
+  assert.equal(byId('guess:abp'), undefined)
 })
 
 test('a Pathbuilder export with Free Archetype and Ancestry Paragon slots turns them on and says the import did', () => {
