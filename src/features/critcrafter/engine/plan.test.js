@@ -3,6 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, ids, status, value, stat, HUMAN_FIGHTER } from './testing.js'
 import { loadBundleFromDisk } from '../editor/rules/bundleFromDisk.js'
+import { character } from './ladders/ladder.js'
 
 test('the slots come in the order the choices depend on each other', async () => {
   const s = choose(await open(), HUMAN_FIGHTER)
@@ -216,4 +217,17 @@ test('retraining is choosing again at the same slot', async () => {
   assert.equal(status(s, 'general-7'), 'ok')
   assert.equal(value(s, 'speed'), 30)
   assert.equal(s.view.plan.filter((x) => x.text === 'Toughness').length, 0)
+})
+
+test('an orphaned granted feat names the feature that granted it, not the slot id', async () => {
+  const s = await character({ class: 'Wizard', key: 'int' })
+  const slot = (re) => s.view.plan.find((x) => re.test(x.label))?.id
+  choose(s, { [slot(/arcane school/i)]: 'classFeature:school-of-battle-magic', [slot(/thesis/i)]: 'Experimental Spellshaping' })
+  choose(s, { [slot(/arcane thesis feat/i)]: 'Reach Spell' })
+  s.apply({ type: 'choose', slot: 'class', value: 'class:fighter' })
+  const row = s.view.plan.find((x) => x.text === 'Reach Spell')
+  assert.equal(row.orphan, true)
+  assert.equal(row.problems[0].text, 'Slot no longer granted')
+  assert.match(row.problems[0].why, /Arcane Thesis/)
+  assert.doesNotMatch(row.problems[0].why, /granted:|class:|feat:/)
 })

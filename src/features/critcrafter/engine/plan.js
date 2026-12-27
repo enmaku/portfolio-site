@@ -28,7 +28,7 @@ export function planOf(build) {
     }
     const at = out.findIndex((s) => s.level > stored.level)
     const by = stored.grantedBy
-    const problem = { code: 'no-longer-granted', ok: false, text: 'Slot no longer granted', why: by ? `what granted it (${KINDS.pick.text({ build, value: answerOf(character, by) }) || by}) doesn't give it now` : "the character's class or level plan doesn't have it now", remove: true }
+    const problem = { code: 'no-longer-granted', ok: false, text: 'Slot no longer granted', why: by ? `what granted it (${granterName(build, character, by)}) doesn't give it now` : "the character's class or level plan doesn't have it now", remove: true }
     out.splice(at < 0 ? out.length : at, 0, {
       id, level: stored.level, kind: stored.kind, category: stored.category || null, label: stored.category ? `${words(stored.category)} feat` : 'Feat', grantedBy: by, imported: stored.imported,
       value: stored.value, text: KINDS.feat.text({ build, value: stored.value }), orphan: true, problems: [problem], status: accepted(build.character, id, [problem]) ? 'acked' : 'unmet',
@@ -82,6 +82,17 @@ function accepted(character, id, problems) {
 function ownerOf(build, slot) {
   for (let inst = slot.inst; inst; inst = inst.parent) if (build.bySlot.has(inst.home)) return inst.home
   return null
+}
+
+const GRANTERS = ['classFeature', 'feat', 'action', 'ancestryFeature', 'heritage', 'ancestry', 'background']
+/** What granted a slot, named in words: its pick's answer, its slot's label, or the entry its id names. */
+function granterName(build, character, id) {
+  const picked = KINDS.pick.text({ build, value: answerOf(character, id) })
+  if (picked) return picked
+  const slot = build.bySlot.get(id)
+  if (slot?.label) return slot.label
+  const slug = id.split(':').pop()
+  return GRANTERS.map((category) => build.book.get(`${category}:${slug}`)).find(Boolean)?.name || words(slug)
 }
 
 function view(build, slot) {
