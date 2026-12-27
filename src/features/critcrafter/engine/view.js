@@ -20,7 +20,7 @@ import { runeChoices } from './gear/etching.js'
 import { itemValue } from './gear/value.js'
 import { runeContext } from './numbers/stats/index.js'
 import { weigh, coinTenths } from './gear/bulk.js'
-import { itemChoices, withItemConditions } from './gear/itemRules.js'
+import { apexOf, itemChoices, withItemConditions } from './gear/itemRules.js'
 import { lightMortarOf } from './gear/lightMortar.js'
 import { planOf } from './plan.js'
 import { petsOf } from './pets/index.js'
@@ -166,6 +166,7 @@ export class View {
 
   /** Everything the character owns, in its order, as it is in play: see gear/inventory.js. */
   get gear() { return this.build.gear }
+  apexOf(uid) { return apexOf(this.gear, this.level, uid) }
   itemChoices(uid) { return itemChoices(this.gear.find((g) => g.uid === uid)) }
   get hands() { return { used: handsInUse(this.gear), max: MAX_HANDS } }
 

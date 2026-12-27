@@ -66,6 +66,23 @@ test('only one apex item works, and not before the character reaches its level',
   assert.equal(s.view.sheet.attributes.cha.modifier, cha)
 })
 
+test('of two invested apex items the first in the inventory applies, both say so, and the other keeps its other effects', async () => {
+  const s = await fighter({ belt: 'equipment:belt-of-long-life', bracers: 'equipment:bracers-of-strength' }, 20)
+  const str = s.view.sheet.attributes.str.modifier
+  // Invested in the other order: the inventory's order decides, not the investing.
+  wear(s, 'bracers')
+  assert.equal(s.view.apexOf('bracers'), null)
+  wear(s, 'belt')
+  assert.deepEqual(s.view.apexOf('belt'), { attribute: 'Constitution', applying: true, applier: 'Belt of Long Life' })
+  assert.deepEqual(s.view.apexOf('bracers'), { attribute: 'Strength', applying: false, applier: 'Belt of Long Life' })
+  assert.deepEqual([item(s, 'belt').invested, item(s, 'bracers').invested], [true, true])
+  assert.equal(s.view.sheet.attributes.str.modifier, str)
+  assert.deepEqual(stat(s, 'skill:athletics').lines.filter((l) => l.type === 'item').map((l) => l.label), ['Bracers of Strength'])
+  s.apply({ type: 'invest', uid: 'belt', on: false })
+  assert.deepEqual([s.view.apexOf('belt'), s.view.apexOf('bracers')], [null, null])
+  assert.ok(s.view.sheet.attributes.str.modifier > str)
+})
+
 test('item bonuses do not stack, and the Breakdown names the item by its nickname', async () => {
   const s = await fighter({ a: 'equipment:necklace-of-allure', b: 'equipment:staff-of-control' }, 20)
   s.apply({ type: 'setNickname', uid: 'a', nickname: 'Shiny' })

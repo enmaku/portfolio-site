@@ -6,7 +6,7 @@ import { useQuasar } from 'quasar'
 import { state } from '../store/index.js'
 import { money } from './gearData.js'
 import BulkVal from './BulkVal.vue'
-import { gs, cat, fullName, setQty, moveItem, contents, sellItem, removeItem, itemMagic, noSourceWhy, bulkOf, containerLoad, setNick, valueOf, sellPrice, shown, choicesOf, chooseForItem, whereOf, whereOptions, whereName, flagWhy, deleteMessage } from './gear.js'
+import { gs, cat, fullName, setQty, moveItem, contents, sellItem, removeItem, itemMagic, noSourceWhy, bulkOf, containerLoad, setNick, valueOf, sellPrice, shown, choicesOf, chooseForItem, whereOf, whereOptions, whereName, flagWhy, deleteMessage, apexNote } from './gear.js'
 import EquipControls from './EquipControls.vue'
 import { takesRunes } from '../runes/runeRules.js' // #673
 const $q = useQuasar()
@@ -42,6 +42,7 @@ import { vRoving } from '../a11y/roving.js'
         <q-banner v-if="it.unsupported" dense rounded class="bg-grey-9 text-info q-mb-sm"><template #avatar><q-icon name="extension" /></template>{{ it.unsupported }} is outside the rules bundle. It is kept as Pathbuilder sent it and written back on export; the editor has no numbers for it.</q-banner>
         <q-banner v-else-if="it.unresolved" dense rounded class="bg-grey-9 text-warning q-mb-sm"><template #avatar><q-icon name="warning" /></template>Not in the rules data any more. It is kept as it was saved; the editor has no numbers for it.</q-banner>
         <div v-if="flag" class="text-caption text-warning q-mb-sm"><q-icon name="flag" size="16px" class="q-mr-xs" />{{ flag }}</div>
+        <div v-if="apexNote(it)" class="text-caption text-grey-4 q-mb-sm"><q-icon name="diamond" size="16px" class="q-mr-xs" />{{ apexNote(it) }}</div>
         <div v-if="c.traits?.length" class="q-mb-xs"><q-chip v-for="t in c.traits" :key="t" dense outline size="sm">{{ t }}</q-chip></div>
         <div v-if="c.fx" class="text-grey-4 q-mb-md" style="white-space:pre-line">{{ c.fx }}</div>
         <div v-for="ch in choices" :key="ch.flag" data-edit><q-select :model-value="ch.value" :options="ch.options" emit-value map-options dense outlined clearable :label="ch.label" class="q-mb-md" @update:model-value="chooseForItem(it, ch.flag, $event)" /></div>
