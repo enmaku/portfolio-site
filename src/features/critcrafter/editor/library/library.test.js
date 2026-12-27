@@ -12,7 +12,7 @@ import { applyHp, setCond } from '../conditions/condActions.js'
 import { sp } from '../spells/spells.js'
 import { characterStore, STORES, StorageError } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
-import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, createFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, setSearch, shelve, hold, unshelve, isDraft, TABLE_STATE_KEPT, saveUnsaved, discardUnsaved } from './library.js'
+import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, createFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, setSearch, shelve, hold, unshelve, isDraft, TABLE_STATE_KEPT, saveUnsaved, discardUnsaved, opensAddress } from './library.js'
 import { storedFolders } from './local.js'
 
 let store, said
@@ -35,6 +35,10 @@ beforeEach(() => {
   Object.assign(lib, { chars: [], extraFolders: [], openId: null, openTabs: [], drafts: {}, unsaved: [], picked: [], dirty: false, dlg: null, saveFailed: '', ready: false })
 })
 async function reopen(id) { nav.open(id); openSaved(await read(id)); hold(id); lib.dirty = false }
+/** A new character on screen with something done to it: untouched, it has nothing to lose (#844). */
+function newOnScreen(name = '') {
+  newChar(); openedToy(); openPreset('new', name); hold(lib.openId); lib.dirty = true
+}
 /** Switch to an open tab, loading it as session/useOpenCharacter.js does. */
 async function show(id) {
   openChar(id)
@@ -237,6 +241,24 @@ test('each tab keeps its own undo and unsaved changes while another is on screen
   assert.deepEqual(amounts(), [1])
 })
 
+test('an address for a character this browser does not have lands on the Library and says so (F-shell-04)', async () => {
+  // What session/useOpenCharacter.js does with the route, without a router.
+  const id = await fighter()
+  said.length = 0
+  assert.deepEqual([opensAddress(id), lib.openId, lib.openTabs], [true, id, [id]])
+  assert.deepEqual(said, [])
+  nav.home()
+  assert.deepEqual([opensAddress(''), lib.openId], [true, null], 'the Library is an address of its own')
+  assert.deepEqual(said, [])
+  // A bookmark of a character deleted long ago, or another computer's character address.
+  assert.deepEqual([opensAddress('0c3f9a71-3b84-4c0e-b1f5-0e8a7c3d2b44'), lib.openId], [false, null])
+  assert.deepEqual(said, ["Couldn't open this character. It isn't in this browser."])
+  // A viewer link still being read is not a character this browser should have: nothing is said of it.
+  nav.home()
+  assert.deepEqual([opensAddress('shared'), lib.openId], [false, null])
+  assert.equal(said.length, 1)
+})
+
 test('a tab whose stored copy moved on is read again, unless it has unsaved changes', async () => {
   const a = await fighter()
   goHome()
@@ -245,6 +267,17 @@ test('a tab whose stored copy moved on is read again, unless it has unsaved chan
   await show(a)
   assert.equal(view.value.character.name, 'Theirs')
   assert.equal(state.history.length, 0)
+})
+
+test('a new character whose rules never loaded closes at once, with nothing to save (F-shell-01)', async () => {
+  // The download failed, so session/useOpenCharacter.js never loads the character into the store: there is nothing to lose.
+  newChar()
+  assert.deepEqual([lib.dirty, lib.openId], [false, 'new'])
+  assert.equal(await save(), false)
+  assert.equal(lib.dlg, null, 'no Save character dialog')
+  assert.match(said.at(-1), /hasn't loaded/)
+  closeTab(lib.openId)
+  assert.deepEqual([lib.openId, lib.openTabs, lib.drafts, lib.dlg], [null, [], {}, null])
 })
 
 test('a new character nothing was done to has no unsaved changes, and its tab closes at once', async () => {
@@ -400,10 +433,10 @@ test('a cloud that refuses a save says why, and nothing is lost', async () => {
   let refusal = 'limit'
   const inner = withCloud()
   useStore(store, { ...inner, save: async (...args) => { if (refusal) throw new StorageError(refusal); return inner.save(...args) } })
-  newChar(); openedToy(); openPreset('new', ''); hold(lib.openId)
+  newOnScreen()
   await save()
   await firstSave('cloud', 'Brakka')
-  assert.deepEqual([lib.openId, lib.chars, lib.dlg.kind, lib.dirty], ['new', [], 'firstSave', false])
+  assert.deepEqual([lib.openId, lib.chars, lib.dlg.kind, lib.dirty], ['new', [], 'firstSave', true])
   assert.match(said.at(-1), /holds 100 characters/)
   refusal = ''
   await firstSave('cloud', 'Brakka')

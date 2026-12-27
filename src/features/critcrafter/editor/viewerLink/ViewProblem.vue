@@ -1,8 +1,7 @@
 <script setup>
 // #709: a link that leads to no character this page can show.
 import { computed } from 'vue'
-import { nav } from '../library/library.js'
-import { view } from './view.js'
+import { leaveLink, view } from './view.js'
 const reload = () => location.reload()
 const P = {
   gone: { icon: 'link_off', title: "This link doesn't work", text: 'The character was deleted, is no longer shared, or has a new link. Ask whoever sent it for the current one.' },
@@ -14,6 +13,6 @@ const p = computed(() => P[view.link])
 <template>
   <div v-if="p" class="absolute-full column items-center justify-center text-center q-pa-lg">
     <q-icon :name="p.icon" size="56px" color="grey-6" /><div class="text-h5 q-mt-md">{{ p.title }}</div><div class="text-grey-5 q-mt-sm" style="max-width:420px">{{ p.text }}</div>
-    <div class="row q-gutter-sm q-mt-md"><q-btn v-if="p.act" unelevated no-caps color="primary" :label="p.act" @click="p.go" /><q-btn :flat="!!p.act" :unelevated="!p.act" :color="p.act ? undefined : 'primary'" no-caps label="Go to my Library" @click="nav.home()" /></div>
+    <div class="row q-gutter-sm q-mt-md"><q-btn v-if="p.act" unelevated no-caps color="primary" :label="p.act" @click="p.go" /><q-btn :flat="!!p.act" :unelevated="!p.act" :color="p.act ? undefined : 'primary'" no-caps label="Go to my Library" @click="leaveLink()" /></div>
   </div>
 </template>

@@ -7,7 +7,7 @@ import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vu
 import { useQuasar } from 'quasar'
 import { sp } from '../spells/spells.js'
 import { state, view, openPreset, openSaved, writeSaved, tableNow, documentSaved, renameCharacter, changes, keepOpen, reopenKept } from '../store/index.js'
-import { lib, nav, current, locked, markChanged, keepPlay, openChar, goHome, entryOf, isDraft, shelve, hold, unshelve, closeNow, read, openedToy, refresh, STORAGE_TEXT } from '../library/library.js'
+import { lib, nav, current, locked, markChanged, keepPlay, openChar, goHome, entryOf, isDraft, shelve, hold, unshelve, closeNow, read, openedToy, refresh, STORAGE_TEXT, opensAddress } from '../library/library.js'
 import { acct } from '../account/account.js'
 import { LIBRARY_PATH, editPath, viewPath } from '../library/paths.js'
 import { imp, openReport, finishSave } from '../importing/imp.js'
@@ -149,9 +149,7 @@ export function useOpenCharacter() {
   const listed = () => lib.ready && lib.cloudReady
   watch([routeId, () => lib.ready, () => lib.cloudReady], ([id]) => {
     if (!listed() && id && id !== 'shared' && !entryOf(id)) return // the lists aren't here yet
-    lib.openId = entryOf(id) ? id : null
-    if (lib.openId && !lib.openTabs.includes(id)) lib.openTabs.push(id)
-    if (id && !lib.openId) go('replace', LIBRARY_PATH) // no such character here
+    if (!opensAddress(id)) go('replace', LIBRARY_PATH) // no such character here: the Library shows, and says so
   }, { immediate: true })
   watch([routeId, () => imp.nonce, () => lib.ready, () => lib.cloudReady, () => (routeId.value === 'shared' ? link.link : null)], (now, before) => {
     if (loaded.value && (now[2] !== before?.[2] || now[3] !== before?.[3])) return // a list arrived after the character

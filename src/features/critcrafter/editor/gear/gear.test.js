@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, engine, view, openPreset, apply, proficiencyText, undo, redo, toggleEquip, toggleGrip, toggleRaise, handsInUse, isHeldItem, tableState } from '../store/index.js'
+import { state, engine, view, openPreset, apply, proficiencyText, undo, redo, toggleEquip, toggleGrip, toggleRaise, handsInUse, isHeldItem, tableState, openSaved, writeSaved } from '../store/index.js'
 import { addItem, removeItem, sellItem, sellPrice, valueOf, coinsCp, moveItem, toggleWorn, setNick, contents, homeOf, setCoins, setCoin, containers, containerIgnores, whereOf, whereOptions, whereName, flagWhy, deleteMessage } from './gear.js'
 import { catalog, itemNamed } from './catalog.js'
 import { etch, toStone, transfer } from '../runes/runes.js'
@@ -276,4 +276,13 @@ test('the item dialog takes its delete confirmation from the gear helper', () =>
   const src = readFileSync(new URL('./ItemDialog.vue', import.meta.url), 'utf8')
   assert.match(src, /deleteMessage\(/)
   assert.doesNotMatch(src, /stays, loose\?/)
+})
+
+test('an item the rules bundle no longer has is marked unresolved where it lives', () => {
+  const { document } = writeSaved({ id: '11111111-2222-3333-4444-555555555555', name: 'Pip', now: '2026-01-02T03:04:05.000Z' })
+  document.choices.inventory.items[0].item = { id: 'equipment:sweep-lantern', name: 'Sweep Lantern' }
+  openSaved({ document })
+  const lantern = state.gear.find((g) => g.name === 'Sweep Lantern')
+  assert.equal(lantern.unresolved, true)
+  assert.equal(row('Dagger').unresolved, undefined)
 })

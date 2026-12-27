@@ -77,6 +77,9 @@ export function gearRows(view, rows) {
     // A container the rules don't have (#799): its capacity is unknown, so the screens show no maximum.
     if (g.container && !info.container) row.container = { wornIgnores: g.container.ignored, extradimensional: g.container.extradimensional }
     else delete row.container
+    // An entry the bundle no longer has (#990): the row stays, marked, with no numbers the editor doesn't have.
+    if (g.id && !g.entry) row.unresolved = true
+    else delete row.unresolved
     // A dual-form weapon's details are those of the configuration it is in.
     if (g.forms) row.formId = g.entry.id
     else delete row.formId

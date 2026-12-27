@@ -382,6 +382,18 @@ export function openChar(id) {
 }
 // Library is a tab too.
 export function goHome() { afterSave(() => nav.home()) }
+/**
+ * The address decides what is open: the character's tab, or the Library. False for an address the editor can't stay on: an id
+ * this browser doesn't have, which is said as it lands on the Library (#998), or a viewer link with nothing readable in it yet.
+ */
+export function opensAddress(id) {
+  const c = entryOf(id)
+  lib.openId = c ? id : null
+  if (c && !lib.openTabs.includes(id)) lib.openTabs.push(id)
+  if (!id || c) return true
+  if (id !== 'shared') nav.notify("Couldn't open this character. It isn't in this browser.", 'info')
+  return false
+}
 /** A tab for a character that has never been saved. Nothing was done to it yet, so it has no unsaved changes: `isDraft` asks where to save. */
 export function openDraft(o) {
   afterSave(() => {
@@ -440,7 +452,11 @@ export async function save({ force = false } = {}) {
   if (!c || lib.openId === 'shared' || frozen()) return false
   if (running) { await running; return current.value === c && lib.dirty && !lib.dlg ? save({ force }) : !lib.dirty }
   if (unfinished.value) { refuse(); return false }
-  if (isDraft(lib.openId)) { lib.dlg = { kind: 'firstSave' }; return false }
+  if (isDraft(lib.openId)) {
+    // Nothing is loaded to write: asking where to save a character that never arrived goes nowhere (#987).
+    if (held !== lib.openId) { nav.notify("This character hasn't loaded, so there is nothing to save.", 'info'); return false }
+    lib.dlg = { kind: 'firstSave' }; return false
+  }
   if (c.rep) c.rep.finished = true
   return during(async () => {
     let stored
