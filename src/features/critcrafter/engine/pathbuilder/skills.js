@@ -4,7 +4,6 @@ import { SKILLS, loreId, isLore } from '../text/labels.js'
 import { isSkillChoice, skillOf } from './choices.js'
 import { countOf } from '../build/kinds/skills.js'
 import { predicatesOf } from '../prerequisites/check.js'
-import { Options, test } from '../rules/predicate.js'
 import { MAX_LEVEL } from '../build/levels.js'
 import { solve } from './search.js'
 
@@ -31,15 +30,61 @@ function fixedRanks(view, level, name) {
   return Array.from({ length: level }, (_, i) => Object.fromEntries(Object.entries(view.build.at(i + 1).skills).filter(([, r]) => r).map(([id, r]) => [name(id), r])))
 }
 
+const COMPARISONS = { gte: (a, b) => a >= b, gt: (a, b) => a > b, lte: (a, b) => a <= b, lt: (a, b) => a < b, eq: (a, b) => a === b }
+const skillTerm = (term) => typeof term === 'string' && term.startsWith('skill:') && term.endsWith(':rank') && term.length > 12 ? term.slice(6, -5) : null
+const all = (values) => values.includes(false) ? false : values.includes(null) ? null : true
+const any = (values) => values.includes(true) ? true : values.includes(null) ? null : false
+
+/** A feat prerequisite predicate evaluated only against skill ranks (the other terms can't be told here). */
+function compileSkillPredicate(predicate) {
+  if (!predicate) return () => true
+  const numberOf = (term) => {
+    if (typeof term === 'number') return () => term
+    if (typeof term !== 'string') return () => null
+    if (/^-?\d+$/.test(term)) { const n = Number(term); return () => n }
+    const skill = skillTerm(term)
+    if (!skill) return () => null
+    return (rankOf) => { const n = rankOf(skill); return n === null || n === undefined ? null : n }
+  }
+  const statement = (s) => {
+    if (typeof s === 'string') {
+      const text = s.replace(/^self:(?=heritage:)/, '')
+      if (text === 'deity') return () => false
+      if (!text.startsWith('skill:')) return () => null
+      const at = text.lastIndexOf(':')
+      if (at <= 0) return () => false
+      const prefix = text.slice(0, at)
+      const want = Number(text.slice(at + 1))
+      const skill = skillTerm(prefix)
+      if (!skill) return () => false
+      return (rankOf) => { const n = rankOf(skill); return n === null || n === undefined ? null : n === want }
+    }
+    const [op] = Object.keys(s)
+    if (COMPARISONS[op]) {
+      const [a, b] = s[op].map(numberOf)
+      return (rankOf) => { const x = a(rankOf), y = b(rankOf); return x === null || y === null ? null : COMPARISONS[op](x, y) }
+    }
+    const list = [s[op]].flat().map(statement)
+    if (op === 'and') return (rankOf) => all(list.map((f) => f(rankOf)))
+    if (op === 'or') return (rankOf) => any(list.map((f) => f(rankOf)))
+    if (op === 'not' || op === 'nor') return (rankOf) => { const x = any(list.map((f) => f(rankOf))); return x === null ? null : !x }
+    if (op === 'nand') return (rankOf) => { const x = all(list.map((f) => f(rankOf))); return x === null ? null : !x }
+    if (op === 'xor') return (rankOf) => { const vals = list.map((f) => f(rankOf)); return vals.includes(null) ? null : vals.filter(Boolean).length === 1 }
+    return () => null
+  }
+  const list = [predicate].flat().map(statement)
+  return (rankOf) => all(list.map((f) => f(rankOf)))
+}
+
 /** The prerequisites on skill ranks of the feats in play, where the final ranks meet them. */
 function requirements(view, level, target) {
   const out = []
-  const options = (rankOf) => new Options([], (term) => { const m = term.match(/^skill:(.+):rank$/); return m ? rankOf(m[1]) : null }, ['skill:'])
   for (const e of view.build.entries) {
     if (e.entry.category !== 'feat' || e.level > level) continue
     for (const predicate of predicatesOf(view.book, e.entry)) {
       if (!JSON.stringify(predicate ?? '').includes('"skill:')) continue
-      const meets = (rankOf) => test(predicate, options(rankOf)) !== false
+      const evaluate = compileSkillPredicate(predicate)
+      const meets = (rankOf) => evaluate(rankOf) !== false
       if (meets((s) => target[s] || 0)) out.push({ type: 'require', level: e.level, meets })
     }
   }
