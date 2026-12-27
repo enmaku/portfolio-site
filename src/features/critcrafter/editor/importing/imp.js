@@ -113,6 +113,13 @@ export function finishSave() {
 
 /* ---------- the report ---------- */
 export const rep = computed(() => current.value?.rep || null)
+/** What the import left out of a slot: `{ slot, name, why }`, or null when nothing was. */
+export const leftFor = (slotId) => rep.value?.left?.find((l) => l.slot === slotId) || null
+/** Why Accept with nothing chosen cannot settle an Enter-again slot, or null when Accept can close. */
+export function emptyAcceptMessage(slot) {
+  const left = slot?.id && !slot.value ? leftFor(slot.id) : null
+  return left ? `${left.name} can't be kept here: ${left.why}. Choose an entry first, or Cancel to leave it in Enter again.` : null
+}
 // Run once the imported character is on screen: what it had open then stays listed, with a check once it is settled.
 export function openReport() {
   const r = rep.value
@@ -141,9 +148,13 @@ function enterRows(r, push) {
   for (const l of r.left) {
     const s = l.slot && slotById(l.slot)
     if (!s) loose(l.name, l.name, 'No place for it here')
-    else bySlot.set(s.id, [...(bySlot.get(s.id) || []), l.name])
+    else bySlot.set(s.id, [...(bySlot.get(s.id) || []), l])
   }
-  for (const [id, names] of bySlot) { const s = slotById(id); push({ id: `left:${id}`, group: 'enter', title: slotTitle(s), pb: names.join(', '), slot: id, fixed: statusOf(s) !== 'todo' }) }
+  for (const [id, found] of bySlot) {
+    const s = slotById(id)
+    const why = found.map((l) => l.why).filter(Boolean).join('; ')
+    push({ id: `left:${id}`, group: 'enter', title: slotTitle(s), pb: found.map((l) => l.name).join(', '), ...(why && { why }), slot: id, fixed: statusOf(s) !== 'todo' })
+  }
   for (const u of r.unplaced) loose(`${u.name}:${u.level}`, u.name, `${u.type}, level ${u.level}: no place for it here`)
   for (const s of r.short) if (!engine.value.byKey[`skill:${s.skill}`]) loose(s.skill, s.skill.replace(/^lore:(.*)/, '$1 Lore'), 'Ranks the rules don\'t give')
 }

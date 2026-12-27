@@ -25,7 +25,7 @@ import { vRoving } from '../a11y/roving.js'
       <q-list v-roving role="group" :aria-label="g.label" dense><template v-for="i in rows(k)" :key="i.id">
         <DifferRow v-if="k === 'differ'" :i="i" />
         <q-item v-else clickable role="group" tabindex="-1" class="ep-hitcard" @click="goTo(i)">
-          <q-item-section><q-item-label lines="1"><HitButton :aria-label="i.title + (i.done ? ', done' : '')">{{ i.title }}</HitButton></q-item-label><q-item-label caption lines="1">{{ k === 'guess' ? i.cc : k === 'choose' && i.done ? `${i.pb}: ${i.cc}` : i.pb }}</q-item-label></q-item-section>
+          <q-item-section><q-item-label lines="1"><HitButton :aria-label="i.title + (i.done ? ', done' : '')">{{ i.title }}</HitButton></q-item-label><q-item-label caption :lines="k === 'enter' && i.why ? 2 : 1">{{ k === 'guess' ? i.cc : k === 'choose' && i.done ? `${i.pb}: ${i.cc}` : i.pb }}<template v-if="k === 'enter' && i.why"> · {{ i.why }}</template></q-item-label></q-item-section>
           <q-item-section side><q-icon v-if="must(i) || i.fixed" :name="i.done ? 'check' : 'radio_button_unchecked'" :color="i.done ? 'positive' : 'warning'" size="18px" style="margin-right:3px" /><TickBtn v-else :i="i" /></q-item-section></q-item></template></q-list>
     </template></template>
     <div class="q-px-md q-py-sm column q-gutter-y-sm">

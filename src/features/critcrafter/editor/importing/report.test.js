@@ -11,7 +11,7 @@ import { lib, nav, useStore, hold, shelve, current, save } from '../library/libr
 import { readExport } from './pathbuilder.js'
 import { choicesFor, petTodos, setChoice } from '../pets/pets.js'
 import { cat, contents, moveItem } from '../gear/gear.js'
-import { imp, submitId, finish, openReport, rep, items, left, flags, matchPb, ok, okAll, must, inGroup, goTo } from './imp.js'
+import { imp, submitId, finish, openReport, rep, items, left, flags, matchPb, ok, okAll, must, inGroup, goTo, leftFor, emptyAcceptMessage } from './imp.js'
 import { sp, deletable } from '../spells/spells.js'
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../../../../../docs/critcrafter/fixtures/pathbuilder-exports/${name}.json`, import.meta.url), 'utf8'))
@@ -216,6 +216,36 @@ test('viewer answers for the Pathbuilder id are offered, and copied only when ti
     assert.deepEqual(rep.value.pets, pets ? ['Eidolon'] : undefined)
     assert.equal(!!byId('eidolon/preset'), !pets)
   }
+})
+
+test('Enter again names the feat and why it was left out, and an empty Accept says what is missing', () => {
+  imported(fixture('many-pets-oracle'))
+  const phonetic = byId('left:skill-6')
+  assert.equal(phonetic.title, 'Skill feat, level 6')
+  assert.equal(phonetic.pb, 'Phonetic Training')
+  assert.match(phonetic.why, /expert in Society: Trained in Society at level 6/)
+  const linguist = byId('left:archetype-6')
+  assert.equal(linguist.pb, 'Linguist Dedication')
+  assert.match(linguist.why, /Finish Beastmaster Dedication first/)
+  // The picker and an empty Accept can tell the user what was left out and why.
+  const skill = state.slots.find((s) => s.id === 'skill-6')
+  assert.equal(leftFor('skill-6').name, 'Phonetic Training')
+  assert.match(emptyAcceptMessage(skill), /Phonetic Training/)
+  assert.match(emptyAcceptMessage(skill), /expert in Society/)
+  // Choosing any feat (even a flagged one) settles the slot, so Accept closes.
+  setPick(skill, 'Phonetic Training')
+  assert.equal(emptyAcceptMessage(state.slots.find((s) => s.id === 'skill-6')), null)
+  // A slot the import did not leave out has nothing to explain.
+  assert.equal(leftFor('class-6'), null)
+  assert.equal(emptyAcceptMessage({ id: 'not-left-out', value: null }), null)
+})
+
+test('a feat the rules data does not have is kept as Unsupported, not left in Enter again', () => {
+  const json = fixture('many-pets-oracle')
+  json.build.feats = json.build.feats.map((f) => (f[0] === 'Group Impression' ? ['Phonetic Training Prime', ...f.slice(1)] : f))
+  imported(json)
+  assert.ok(inGroup('kept').some((i) => i.title === 'Phonetic Training Prime'))
+  assert.equal(inGroup('enter').some((i) => i.pb.includes('Phonetic Training Prime')), false)
 })
 
 test('every kind of pet is in the report: what is not chosen, and what is kept by name', () => {

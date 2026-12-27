@@ -4,6 +4,7 @@
 // or a click outside drops only the current step. Steps already left stay. One history entry per walk.
 import { computed, ref } from 'vue'
 import { state, startWalk, petName, statusOf } from '../store/index.js'
+import { emptyAcceptMessage } from '../importing/imp.js'
 import { choicesFor, petIds } from '../pets/pets.js'
 import FeatPicker from './FeatPicker.vue'
 import PickerModal from './PickerModal.vue'
@@ -32,15 +33,14 @@ const planned = computed(() => (slot.value?.level || row.value?.level || 0) > st
 const panelProps = computed(() => (state.petChoice ? { pet: state.petChoice.pet, choice: state.petChoice.key } : { id: state.picking }))
 const panel = ref(null)
 const rev = ref(0) // remounts the panel after a change made inside it (repair, clear, acknowledge)
-function goTo(x) {
-  if (x.pet) { state.petChoice = { pet: x.pet, key: x.key }; state.picking = null } else { state.petChoice = null; state.picking = x.id }
-}
+const refused = ref('') // why Accept can't close on a step still empty
+function goTo(x) { refused.value = ''; if (x.pet) { state.petChoice = { pet: x.pet, key: x.key }; state.picking = null } else { state.petChoice = null; state.picking = x.id } }
 function step(d) {
   panel.value?.apply()
   const to = items.value[index.value + d] // read after applying: a new pick can add or remove granted slots
   if (to) { walk.step(); goTo(to) }
 }
-function close() { state.picking = null; state.petChoice = null }
+function close() { refused.value = ''; state.picking = null; state.petChoice = null }
 let done = false
 function finish() {
   done = true
@@ -48,6 +48,9 @@ function finish() {
   walk.finish()
 }
 function accept() {
+  // An Enter-again step left empty can't be accepted with nothing chosen: say what was left out and why.
+  refused.value = !state.petChoice && slot.value && !panel.value?.filled ? emptyAcceptMessage(slot.value) || '' : ''
+  if (refused.value) return
   panel.value?.apply()
   finish()
 }
@@ -78,6 +81,7 @@ function finishLevel() {
   if (added) { walk.step(); goTo(added) } else finish()
 }
 function clear() {
+  refused.value = ''
   const at = index.value
   const list = items.value
   panel.value.clear()
@@ -90,6 +94,7 @@ function clear() {
   rev.value++
 }
 function fix(f) {
+  refused.value = ''
   const at = index.value
   const list = items.value
   // A repair that is the user's to make: keep what is staged here and go to that step.
@@ -112,6 +117,7 @@ function fix(f) {
       <div class="col" style="min-height:0">
         <component :is="panelType" v-bind="panelProps" :key="keyOf(current) + ':' + rev + (slot?.unsupported ? ':unsupported' : '')" ref="panel" @accept="accept" @next="step(1)" @fix="fix" @changed="rev++" />
       </div>
+      <q-banner v-if="refused" dense rounded class="bg-warning text-black q-mx-md q-mb-sm" role="alert"><template #avatar><q-icon name="warning" /></template>{{ refused }}</q-banner>
       <q-separator />
       <q-card-actions class="row no-wrap items-center">
         <div class="col"><q-btn flat no-caps icon="arrow_back" label="Back" :disable="index <= 0" @click="step(-1)" /></div>
