@@ -790,3 +790,42 @@ test('a long character name is shortened in the Library table, so the other colu
   const conditional = tip.props.some((p) => p.type === 7 && p.name === 'if')
   assert.ok(conditional, 'only a name too long for the cell needs the tooltip')
 })
+
+// #851: with sixteen characters open the strip is 3,621px wide in a 1,920px window, and the whole strip scrolled sideways,
+// so the + button and the account button sat past the right edge. Only the character tabs scroll now; the Library tab and
+// the two controls beside them keep their place.
+test('with many characters open, only the character tabs scroll in the tab strip', () => {
+  const src = readFileSync(new URL('./TabStrip.vue', import.meta.url), 'utf8')
+  const strip = parse(src.slice(src.indexOf('<template>') + 10, src.lastIndexOf('</template>'))).children.find((n) => n.tag === 'nav')
+  assert.ok(strip, 'the strip is the "Open characters" nav')
+  const kids = (n) => (n.children || []).filter((c) => c.type === 1)
+  const under = (n, x) => n === x || kids(n).some((c) => under(c, x))
+  const outer = (n, top) => n === top || kids(top).some((c) => under(c, n))
+  const still = (n, name) => n.props.find((p) => p.type === 6 && p.name === name)?.value?.content
+  const loop = (n) => n.props.find((p) => p.type === 7 && p.name === 'for')?.exp?.content
+  const tabs = kids(strip).flatMap((c) => [c, ...kids(c)]).find((n) => (loop(n) || '').includes('lib.openTabs'))
+  assert.ok(tabs, 'the open characters are a v-for over lib.openTabs')
+  const region = kids(strip).find((n) => under(n, tabs))
+  assert.ok(region, 'the tabs are inside the strip')
+  assert.notEqual(region, tabs, 'the tabs need a region of their own to scroll in, or the whole strip scrolls and takes the controls with it')
+
+  const style = src.slice(src.indexOf('<style'), src.lastIndexOf('</style>'))
+  const rules = Object.fromEntries([...style.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, decl]) => [sel.trim(), decl]))
+  const body = (cls) => Object.entries(rules).filter(([sel]) => sel.split(',').some((s) => s.trim().split(/[\s>+~]/).includes(`.${cls}`))).map(([, d]) => d).join(';')
+  const decl = (d, name) => d.split(';').map((s) => s.trim()).find((s) => s.startsWith(`${name}:`))?.slice(name.length + 1).trim()
+  const sideways = (cls) => /auto|scroll/.test(decl(body(cls), 'overflow-x') || decl(body(cls), 'overflow') || '')
+  const classes = (n) => (still(n, 'class') || '').split(/\s+/).filter(Boolean)
+  assert.ok(classes(region).some(sideways), `the tabs' own region scrolls sideways (got "${still(region, 'class') || 'no class'}")`)
+  assert.ok(classes(region).some((c) => decl(body(c), 'flex') || decl(body(c), 'min-width') === '0'), 'and shrinks to the window, so the controls beside it keep their room')
+  for (const c of classes(strip)) assert.ok(!sideways(c), `.${c} must not scroll the whole strip sideways`)
+
+  const find = (pred) => kids(strip).flatMap((c) => [c, ...kids(c)]).find(pred)
+  const add = find((n) => n.tag === 'q-btn' && still(n, 'aria-label') === 'New character')
+  const acct = find((n) => n.tag === 'AcctButton')
+  assert.ok(add, 'the + button is in the strip')
+  assert.ok(acct, 'the account button is in the strip')
+  for (const [what, n] of [['+ button', add], ['account button', acct]]) {
+    assert.ok(!under(region, n), `the ${what} sits outside the scrolling tabs, or it scrolls out of view`)
+    assert.ok(outer(n, strip), `the ${what} stays in the strip`)
+  }
+})
