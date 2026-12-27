@@ -38,7 +38,7 @@ export function castersOf(build, level = build.level) {
     }
     if (table.traditionFrom === 'eidolon') caster.tradition = eidolonTradition(build, level)
     if (table.traditionFrom === 'patron') caster.tradition = patronTradition(build, level)
-    if (table.taught) Object.assign(caster, taughtSpells(build, table.taught, inPlay))
+    if (table.taught) Object.assign(caster, taughtSpells(build, table.taught, inPlay, level), table.taughtNote ? { taughtNote: table.taughtNote } : {})
     if (table.muses) {
       // The muse's spell; a muse taken by another feat or a dedication gives none.
       const spell = Object.entries(table.muses).find(([muse]) => find(muse))?.[1]
@@ -80,10 +80,11 @@ export const patronTradition = (build, level) => build.at(level).data.system.pro
 
 /**
  * Spells a patron, lesson or feat teaches the familiar, on top of those the levels do (table `taught`: `from` an entry, its
- * `spell` or the one its `choice` holds): { taught: [ids], also } — `also` are open though off the list, all but an `onList` row's.
+ * `spell` or the one its `choice` holds, and the `level` it comes at when later than the entry's own): { taught: [ids], also }
+ * — `also` are open though off the list, all but an `onList` row's.
  */
-export function taughtSpells(build, rows, inPlay) {
-  const found = rows.flatMap((row) => inPlay.filter((e) => e.entry.id === row.from)
+export function taughtSpells(build, rows, inPlay, level = Infinity) {
+  const found = rows.filter((row) => (row.level ?? 0) <= level).flatMap((row) => inPlay.filter((e) => e.entry.id === row.from)
     .map((e) => ({ id: row.spell ?? e.selected?.[row.choice], onList: row.onList }))).filter((s) => s.id && build.book.get(s.id))
   return { taught: [...new Set(found.map((s) => s.id))], also: found.filter((s) => !s.onList).map((s) => s.id) }
 }
