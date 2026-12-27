@@ -1,0 +1,3343 @@
+{
+  "generated": "research ticket #812 (spells, pets, conditions, level-up flow)",
+  "casting": {
+    "classCasters": [
+      {
+        "class": "Wizard",
+        "spellSteps": 20,
+        "levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "kinds": [
+          "level step"
+        ]
+      },
+      {
+        "class": "Sorcerer",
+        "spellSteps": 19,
+        "levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "kinds": [
+          "level step"
+        ]
+      },
+      {
+        "class": "Bard",
+        "spellSteps": 19,
+        "levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "kinds": [
+          "level step"
+        ]
+      },
+      {
+        "class": "Cleric",
+        "spellSteps": 0,
+        "levels": [],
+        "kinds": []
+      },
+      {
+        "class": "Druid",
+        "spellSteps": 0,
+        "levels": [],
+        "kinds": []
+      },
+      {
+        "class": "Witch",
+        "spellSteps": 20,
+        "levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "kinds": [
+          "level step"
+        ]
+      },
+      {
+        "class": "Oracle",
+        "spellSteps": 19,
+        "levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "kinds": [
+          "level step"
+        ]
+      },
+      {
+        "class": "Psychic",
+        "spellSteps": 19,
+        "levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "kinds": [
+          "level step"
+        ]
+      },
+      {
+        "class": "Magus",
+        "spellSteps": 20,
+        "levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "kinds": [
+          "level step"
+        ]
+      },
+      {
+        "class": "Summoner",
+        "spellSteps": 18,
+        "levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "kinds": [
+          "level step"
+        ]
+      },
+      {
+        "class": "Animist",
+        "spellSteps": 0,
+        "levels": [],
+        "kinds": []
+      },
+      {
+        "class": "Necromancer",
+        "spellSteps": 20,
+        "levels": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "kinds": [
+          "level step"
+        ]
+      }
+    ],
+    "archetypeCasters": [
+      {
+        "slug": "witch",
+        "dedication": "feat:witch-dedication",
+        "inBundle": true,
+        "type": "prepared",
+        "tradition": "patron",
+        "traditionFrom": "patron",
+        "benefits": 3,
+        "breadth": "feat:patrons-breadth"
+      },
+      {
+        "slug": "magus",
+        "dedication": "feat:magus-dedication",
+        "inBundle": true,
+        "type": "prepared",
+        "tradition": "arcane",
+        "traditionFrom": null,
+        "benefits": 3,
+        "breadth": null
+      },
+      {
+        "slug": "summoner",
+        "dedication": "feat:summoner-dedication",
+        "inBundle": true,
+        "type": "spontaneous",
+        "tradition": "eidolon",
+        "traditionFrom": "eidolon",
+        "benefits": 3,
+        "breadth": null
+      },
+      {
+        "slug": "wizard",
+        "dedication": "feat:wizard-dedication",
+        "inBundle": true,
+        "type": "prepared",
+        "tradition": "arcane",
+        "traditionFrom": null,
+        "benefits": 3,
+        "breadth": "feat:arcane-breadth"
+      },
+      {
+        "slug": "oracle",
+        "dedication": "feat:oracle-dedication",
+        "inBundle": true,
+        "type": "spontaneous",
+        "tradition": "divine",
+        "traditionFrom": null,
+        "benefits": 3,
+        "breadth": "feat:mysterious-breadth"
+      },
+      {
+        "slug": "sorcerer",
+        "dedication": "feat:sorcerer-dedication",
+        "inBundle": true,
+        "type": "spontaneous",
+        "tradition": null,
+        "traditionFrom": null,
+        "benefits": 3,
+        "breadth": "feat:bloodline-breadth"
+      },
+      {
+        "slug": "cleric",
+        "dedication": "feat:cleric-dedication",
+        "inBundle": true,
+        "type": "prepared",
+        "tradition": "divine",
+        "traditionFrom": null,
+        "benefits": 3,
+        "breadth": "feat:divine-breadth"
+      },
+      {
+        "slug": "bard",
+        "dedication": "feat:bard-dedication",
+        "inBundle": true,
+        "type": "spontaneous",
+        "tradition": "occult",
+        "traditionFrom": null,
+        "benefits": 3,
+        "breadth": "feat:occult-breadth"
+      },
+      {
+        "slug": "psychic",
+        "dedication": "feat:psychic-dedication",
+        "inBundle": true,
+        "type": "spontaneous",
+        "tradition": "occult",
+        "traditionFrom": null,
+        "benefits": 3,
+        "breadth": null
+      },
+      {
+        "slug": "druid",
+        "dedication": "feat:druid-dedication",
+        "inBundle": true,
+        "type": "prepared",
+        "tradition": "primal",
+        "traditionFrom": null,
+        "benefits": 3,
+        "breadth": "feat:primal-breadth"
+      },
+      {
+        "slug": "animist",
+        "dedication": "feat:animist-dedication",
+        "inBundle": true,
+        "type": "prepared",
+        "tradition": "divine",
+        "traditionFrom": null,
+        "benefits": 3,
+        "breadth": null
+      },
+      {
+        "slug": "necromancer",
+        "dedication": "feat:necromancer-dedication",
+        "inBundle": true,
+        "type": "prepared",
+        "tradition": "occult",
+        "traditionFrom": null,
+        "benefits": 3,
+        "breadth": null
+      }
+    ],
+    "focusSources": [
+      "animist",
+      "bard",
+      "blessed-one",
+      "champion",
+      "cleric",
+      "druid",
+      "magus",
+      "monk",
+      "necromancer",
+      "oracle",
+      "ranger",
+      "sorcerer",
+      "summoner",
+      "witch",
+      "wizard"
+    ],
+    "focusLines": 133,
+    "apparitions": [
+      {
+        "from": "classFeature:crafter-in-the-vault",
+        "name": "Crafter in the Vault",
+        "cantrip": "spell:sigil",
+        "vessel": "spell:traveling-workshop",
+        "ranks": 9
+      },
+      {
+        "from": "classFeature:custodian-of-groves-and-gardens",
+        "name": "Custodian of Groves and Gardens",
+        "cantrip": "spell:tangle-vine",
+        "vessel": "spell:garden-of-healing",
+        "ranks": 9
+      },
+      {
+        "from": "classFeature:echo-of-lost-moments",
+        "name": "Echo of Lost Moments",
+        "cantrip": "spell:figment",
+        "vessel": "spell:store-time",
+        "ranks": 9
+      },
+      {
+        "from": "classFeature:impostor-in-hidden-places",
+        "name": "Impostor in Hidden Places",
+        "cantrip": "spell:telekinetic-hand",
+        "vessel": "spell:discomfiting-whispers",
+        "ranks": 9
+      },
+      {
+        "from": "classFeature:lamentation-of-sinister-deals",
+        "name": "Lamentation of Sinister Deals",
+        "cantrip": "spell:message",
+        "vessel": "spell:wish-market",
+        "ranks": 9
+      },
+      {
+        "from": "classFeature:lurker-in-devouring-dark",
+        "name": "Lurker in Devouring Dark",
+        "cantrip": "spell:caustic-blast",
+        "vessel": "spell:devouring-dark-form",
+        "ranks": 9
+      },
+      {
+        "from": "classFeature:monarch-of-the-fey-courts",
+        "name": "Monarch of the Fey Courts",
+        "cantrip": "spell:tangle-vine",
+        "vessel": "spell:nymphs-grace",
+        "ranks": 9
+      },
+      {
+        "from": "classFeature:reveler-in-lost-glee",
+        "name": "Reveler in Lost Glee",
+        "cantrip": "spell:prestidigitation",
+        "vessel": "spell:tricksters-mirrors",
+        "ranks": 9
+      },
+      {
+        "from": "classFeature:shepherd-of-errant-winds",
+        "name": "Shepherd of Errant Winds",
+        "cantrip": "spell:slashing-gust",
+        "vessel": "spell:gift-of-the-anemos",
+        "ranks": 9
+      },
+      {
+        "from": "classFeature:speaker-in-sibilance",
+        "name": "Speaker in Sibilance",
+        "cantrip": "spell:puff-of-poison",
+        "vessel": "spell:crown-of-prophets",
+        "ranks": 9
+      },
+      {
+        "from": "classFeature:stalker-in-darkened-boughs",
+        "name": "Stalker in Darkened Boughs",
+        "cantrip": "spell:gouging-claw",
+        "vessel": "spell:darkened-forest-form",
+        "ranks": 9
+      },
+      {
+        "from": "classFeature:steward-of-stone-and-fire",
+        "name": "Steward of Stone and Fire",
+        "cantrip": "spell:ignition",
+        "vessel": "spell:earths-bile",
+        "ranks": 9
+      },
+      {
+        "from": "classFeature:vanguard-of-roaring-waters",
+        "name": "Vanguard of Roaring Waters",
+        "cantrip": "spell:rousing-splash",
+        "vessel": "spell:river-carving-mountains",
+        "ranks": 9
+      },
+      {
+        "from": "classFeature:witness-to-ancient-battles",
+        "name": "Witness to Ancient Battles",
+        "cantrip": "spell:shield",
+        "vessel": "spell:embodiment-of-battle",
+        "ranks": 9
+      }
+    ],
+    "staves": [
+      {
+        "id": "equipment:animal-staff",
+        "name": "Animal Staff",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:animal-staff-greater",
+        "name": "Animal Staff (Greater)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:animal-staff-major",
+        "name": "Animal Staff (Major)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:bountys-light",
+        "name": "Bounty's Light",
+        "hasSpellText": false
+      },
+      {
+        "id": "equipment:fluid-form-staff",
+        "name": "Fluid Form Staff",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:fluid-form-staff-greater",
+        "name": "Fluid Form Staff (Greater)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:fluid-form-staff-major",
+        "name": "Fluid Form Staff (Major)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:mentalists-staff",
+        "name": "Mentalist's Staff",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:mentalists-staff-greater",
+        "name": "Mentalist's Staff (Greater)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:mentalists-staff-major",
+        "name": "Mentalist's Staff (Major)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-arcane-might",
+        "name": "Staff of Arcane Might",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-arcane-might-greater",
+        "name": "Staff of Arcane Might (Greater)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-arcane-might-major",
+        "name": "Staff of Arcane Might (Major)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-control",
+        "name": "Staff of Control",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-control-greater",
+        "name": "Staff of Control (Greater)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-control-major",
+        "name": "Staff of Control (Major)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-elemental-power",
+        "name": "Staff of Elemental Power",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-elemental-power-greater",
+        "name": "Staff of Elemental Power (Greater)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-elemental-power-major",
+        "name": "Staff of Elemental Power (Major)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-fire",
+        "name": "Staff of Fire",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-fire-greater",
+        "name": "Staff of Fire (Greater)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-fire-major",
+        "name": "Staff of Fire (Major)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-healing",
+        "name": "Staff of Healing",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-healing-greater",
+        "name": "Staff of Healing (Greater)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-healing-major",
+        "name": "Staff of Healing (Major)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-healing-true",
+        "name": "Staff of Healing (True)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-illumination",
+        "name": "Staff of Illumination",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-impossible-visions",
+        "name": "Staff of Impossible Visions",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-impossible-visions-greater",
+        "name": "Staff of Impossible Visions (Greater)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-impossible-visions-major",
+        "name": "Staff of Impossible Visions (Major)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-impossible-visions-true",
+        "name": "Staff of Impossible Visions (True)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-phantasms",
+        "name": "Staff of Phantasms",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-phantasms-greater",
+        "name": "Staff of Phantasms (Greater)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-phantasms-major",
+        "name": "Staff of Phantasms (Major)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-protection",
+        "name": "Staff of Protection",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-protection-greater",
+        "name": "Staff of Protection (Greater)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-protection-major",
+        "name": "Staff of Protection (Major)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-providence",
+        "name": "Staff of Providence",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-providence-greater",
+        "name": "Staff of Providence (Greater)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-providence-major",
+        "name": "Staff of Providence (Major)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-providence-true",
+        "name": "Staff of Providence (True)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-summoning",
+        "name": "Staff of Summoning",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-summoning-greater",
+        "name": "Staff of Summoning (Greater)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-summoning-major",
+        "name": "Staff of Summoning (Major)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-the-dead",
+        "name": "Staff of the Dead",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-the-dead-greater",
+        "name": "Staff of the Dead (Greater)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-the-dead-major",
+        "name": "Staff of the Dead (Major)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-the-tempest",
+        "name": "Staff of the Tempest",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-the-tempest-greater",
+        "name": "Staff of the Tempest (Greater)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-the-tempest-major",
+        "name": "Staff of the Tempest (Major)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-the-unblinking-eye",
+        "name": "Staff of the Unblinking Eye",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-the-unblinking-eye-greater",
+        "name": "Staff of the Unblinking Eye (Greater)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:staff-of-the-unblinking-eye-major",
+        "name": "Staff of the Unblinking Eye (Major)",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:verdant-staff",
+        "name": "Verdant Staff",
+        "hasSpellText": true
+      },
+      {
+        "id": "equipment:verdant-staff-greater",
+        "name": "Verdant Staff (Greater)",
+        "hasSpellText": true
+      }
+    ],
+    "wands": [
+      {
+        "id": "equipment:magic-wand-1st-rank-spell",
+        "name": "Magic Wand (1st-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:magic-wand-2nd-rank-spell",
+        "name": "Magic Wand (2nd-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:magic-wand-3rd-rank-spell",
+        "name": "Magic Wand (3rd-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:magic-wand-4th-rank-spell",
+        "name": "Magic Wand (4th-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:magic-wand-5th-rank-spell",
+        "name": "Magic Wand (5th-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:magic-wand-6th-rank-spell",
+        "name": "Magic Wand (6th-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:magic-wand-7th-rank-spell",
+        "name": "Magic Wand (7th-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:magic-wand-8th-rank-spell",
+        "name": "Magic Wand (8th-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:magic-wand-9th-rank-spell",
+        "name": "Magic Wand (9th-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:wand-of-continuation-1st-rank-spell",
+        "name": "Wand of Continuation (1st-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:wand-of-continuation-2nd-rank-spell",
+        "name": "Wand of Continuation (2nd-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:wand-of-continuation-3rd-rank-spell",
+        "name": "Wand of Continuation (3rd-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:wand-of-continuation-4th-rank-spell",
+        "name": "Wand of Continuation (4th-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:wand-of-continuation-5th-rank-spell",
+        "name": "Wand of Continuation (5th-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:wand-of-continuation-6th-rank-spell",
+        "name": "Wand of Continuation (6th-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:wand-of-continuation-7th-rank-spell",
+        "name": "Wand of Continuation (7th-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:wand-of-continuation-8th-rank-spell",
+        "name": "Wand of Continuation (8th-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:wand-of-crackling-lightning-3rd-rank-spell",
+        "name": "Wand of Crackling Lightning (3rd-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-crackling-lightning-4th-rank-spell",
+        "name": "Wand of Crackling Lightning (4th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-crackling-lightning-6th-rank-spell",
+        "name": "Wand of Crackling Lightning (6th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-crackling-lightning-8th-rank-spell",
+        "name": "Wand of Crackling Lightning (8th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-hopeless-night-2nd-rank-spell",
+        "name": "Wand of Hopeless Night (2nd-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-hopeless-night-4th-rank-spell",
+        "name": "Wand of Hopeless Night (4th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-overflowing-life-3rd-rank-spell",
+        "name": "Wand of Overflowing Life (3rd-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-overflowing-life-4th-rank-spell",
+        "name": "Wand of Overflowing Life (4th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-overflowing-life-5th-rank-spell",
+        "name": "Wand of Overflowing Life (5th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-overflowing-life-6th-rank-spell",
+        "name": "Wand of Overflowing Life (6th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-overflowing-life-7th-rank-spell",
+        "name": "Wand of Overflowing Life (7th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-overflowing-life-8th-rank-spell",
+        "name": "Wand of Overflowing Life (8th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-shardstorm-1st-rank-spell",
+        "name": "Wand of Shardstorm (1st-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-shardstorm-3rd-rank-spell",
+        "name": "Wand of Shardstorm (3rd-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-shardstorm-5th-rank-spell",
+        "name": "Wand of Shardstorm (5th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-shardstorm-7th-rank-spell",
+        "name": "Wand of Shardstorm (7th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-slaughter-7th-rank-spell",
+        "name": "Wand of Slaughter (7th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-slaughter-8th-rank-spell",
+        "name": "Wand of Slaughter (8th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-slaughter-9th-rank-spell",
+        "name": "Wand of Slaughter (9th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-smoldering-fireballs-3rd-rank-spell",
+        "name": "Wand of Smoldering Fireballs (3rd-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-smoldering-fireballs-5th-rank-spell",
+        "name": "Wand of Smoldering Fireballs (5th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-smoldering-fireballs-7th-rank-spell",
+        "name": "Wand of Smoldering Fireballs (7th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-smoldering-fireballs-9th-rank-spell",
+        "name": "Wand of Smoldering Fireballs (9th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-the-snowfields-5th-rank-spell",
+        "name": "Wand of the Snowfields (5th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-the-snowfields-7th-rank-spell",
+        "name": "Wand of the Snowfields (7th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-the-spider-2nd-rank-spell",
+        "name": "Wand of the Spider (2nd-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-the-spider-4th-rank-spell",
+        "name": "Wand of the Spider (4th-Rank Spell)",
+        "blank": false
+      },
+      {
+        "id": "equipment:wand-of-widening-1st-rank-spell",
+        "name": "Wand of Widening (1st-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:wand-of-widening-2nd-rank-spell",
+        "name": "Wand of Widening (2nd-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:wand-of-widening-3rd-rank-spell",
+        "name": "Wand of Widening (3rd-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:wand-of-widening-4th-rank-spell",
+        "name": "Wand of Widening (4th-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:wand-of-widening-5th-rank-spell",
+        "name": "Wand of Widening (5th-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:wand-of-widening-6th-rank-spell",
+        "name": "Wand of Widening (6th-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:wand-of-widening-7th-rank-spell",
+        "name": "Wand of Widening (7th-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:wand-of-widening-8th-rank-spell",
+        "name": "Wand of Widening (8th-Rank Spell)",
+        "blank": true
+      },
+      {
+        "id": "equipment:wand-of-widening-9th-rank-spell",
+        "name": "Wand of Widening (9th-Rank Spell)",
+        "blank": true
+      }
+    ],
+    "counts": {
+      "spells": 1003,
+      "familiarAbilities": 55,
+      "conditions": 43,
+      "tables": 86
+    }
+  },
+  "pets": {
+    "companion": {
+      "animals": [
+        {
+          "key": "air-elemental",
+          "id": "animal:air-elemental",
+          "name": "Air Elemental",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "ankylosaurus",
+          "id": "animal:ankylosaurus",
+          "name": "Ankylosaurus",
+          "sizes": [
+            "Large"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "antelope",
+          "id": "animal:antelope",
+          "name": "Antelope",
+          "sizes": [
+            "Medium",
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "ape",
+          "id": "animal:ape",
+          "name": "Ape",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "arboreal-sapling",
+          "id": "animal:arboreal-sapling",
+          "name": "Arboreal Sapling",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "augdunar",
+          "id": "animal:augdunar",
+          "name": "Augdunar",
+          "sizes": [
+            "Medium"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "bacallia",
+          "id": "animal:bacallia",
+          "name": "Bacallia",
+          "sizes": [
+            "Medium"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "badger",
+          "id": "animal:badger",
+          "name": "Badger",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "bat",
+          "id": "animal:bat",
+          "name": "Bat",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "bear",
+          "id": "animal:bear",
+          "name": "Bear",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "beetle",
+          "id": "animal:beetle",
+          "name": "Beetle",
+          "sizes": [
+            "Medium",
+            "Large"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "bird",
+          "id": "animal:bird",
+          "name": "Bird",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "blood-wolf",
+          "id": "animal:blood-wolf",
+          "name": "Blood Wolf",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "boar",
+          "id": "animal:boar",
+          "name": "Boar",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "camel",
+          "id": "animal:camel",
+          "name": "Camel",
+          "sizes": [
+            "Medium",
+            "Large"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "capybara",
+          "id": "animal:capybara",
+          "name": "Capybara",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "cat",
+          "id": "animal:cat",
+          "name": "Cat",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "cave-gecko",
+          "id": "animal:cave-gecko",
+          "name": "Cave Gecko",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "cave-pterosaur",
+          "id": "animal:cave-pterosaur",
+          "name": "Cave Pterosaur",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "cephalopod",
+          "id": "animal:cephalopod",
+          "name": "Cephalopod",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "chetamog",
+          "id": "animal:chetamog",
+          "name": "Chetamog",
+          "sizes": [
+            "Medium",
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "combat-squox",
+          "id": "animal:combat-squox",
+          "name": "Combat Squox",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "cragstone-bear",
+          "id": "animal:cragstone-bear",
+          "name": "Cragstone Bear",
+          "sizes": [
+            "Medium"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "crocodile",
+          "id": "animal:crocodile",
+          "name": "Crocodile",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "draft-lizard",
+          "id": "animal:draft-lizard",
+          "name": "Draft Lizard",
+          "sizes": [
+            "Medium"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "dromaeosaur",
+          "id": "animal:dromaeosaur",
+          "name": "Dromaeosaur",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "durian-crab",
+          "id": "animal:durian-crab",
+          "name": "Durian Crab",
+          "sizes": [
+            "Small",
+            "Medium"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "earth-elemental",
+          "id": "animal:earth-elemental",
+          "name": "Earth Elemental",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "elephant",
+          "id": "animal:elephant",
+          "name": "Elephant",
+          "sizes": [
+            "Large"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "elk",
+          "id": "animal:elk",
+          "name": "Elk",
+          "sizes": [
+            "Medium",
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "fiery-leopard",
+          "id": "animal:fiery-leopard",
+          "name": "Fiery Leopard",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "fire-elemental",
+          "id": "animal:fire-elemental",
+          "name": "Fire Elemental",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "flying-squirrel",
+          "id": "animal:flying-squirrel",
+          "name": "Flying Squirrel",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "ghost",
+          "id": "animal:ghost",
+          "name": "Ghost",
+          "sizes": [
+            "Small",
+            "Medium"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "giant-eel",
+          "id": "animal:giant-eel",
+          "name": "Giant Eel",
+          "sizes": [
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "giant-frog",
+          "id": "animal:giant-frog",
+          "name": "Giant Frog",
+          "sizes": [
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "giant-wasp",
+          "id": "animal:giant-wasp",
+          "name": "Giant Wasp",
+          "sizes": [
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "gibtas",
+          "id": "animal:gibtas",
+          "name": "Gibtas",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "giraffe",
+          "id": "animal:giraffe",
+          "name": "Giraffe",
+          "sizes": [
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "goat",
+          "id": "animal:goat",
+          "name": "Goat",
+          "sizes": [
+            "Medium"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "goblin-dog",
+          "id": "animal:goblin-dog",
+          "name": "Goblin Dog",
+          "sizes": [
+            "Medium"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "gray-bladeling",
+          "id": "animal:gray-bladeling",
+          "name": "Gray Bladeling",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "griffon",
+          "id": "animal:griffon",
+          "name": "Griffon",
+          "sizes": [
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "hermit-krait",
+          "id": "animal:hermit-krait",
+          "name": "Hermit Krait",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "hippocampus",
+          "id": "animal:hippocampus",
+          "name": "Hippocampus",
+          "sizes": [
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "hippogriff",
+          "id": "animal:hippogriff",
+          "name": "Hippogriff",
+          "sizes": [
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "horse",
+          "id": "animal:horse",
+          "name": "Horse",
+          "sizes": [
+            "Medium",
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "hyena",
+          "id": "animal:hyena",
+          "name": "Hyena",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "iridescent-salamander",
+          "id": "animal:iridescent-salamander",
+          "name": "Iridescent Salamander",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "isgeri-boarhound",
+          "id": "animal:isgeri-boarhound",
+          "name": "Isgeri Boarhound",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "kangaroo",
+          "id": "animal:kangaroo",
+          "name": "Kangaroo",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "keulia",
+          "id": "animal:keulia",
+          "name": "Keulia",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "knurled-worm",
+          "id": "animal:knurled-worm",
+          "name": "Knurled Worm",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "legchair",
+          "id": "animal:legchair",
+          "name": "Legchair",
+          "sizes": [
+            "Medium",
+            "Large"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "metal-elemental",
+          "id": "animal:metal-elemental",
+          "name": "Metal Elemental",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "mole",
+          "id": "animal:mole",
+          "name": "Mole",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "mongoose",
+          "id": "animal:mongoose",
+          "name": "Mongoose",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "monitor-lizard",
+          "id": "animal:monitor-lizard",
+          "name": "Monitor Lizard",
+          "sizes": [
+            "Medium"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "moth",
+          "id": "animal:moth",
+          "name": "Moth",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "oozeform-chair",
+          "id": "animal:oozeform-chair",
+          "name": "Oozeform Chair",
+          "sizes": [
+            "Medium",
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "orca",
+          "id": "animal:orca",
+          "name": "Orca",
+          "sizes": [
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "pangolin",
+          "id": "animal:pangolin",
+          "name": "Pangolin",
+          "sizes": [
+            "Medium"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "pufferfish",
+          "id": "animal:pufferfish",
+          "name": "Pufferfish",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "ravenous-drake",
+          "id": "animal:ravenous-drake",
+          "name": "Ravenous Drake",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "regal-toad",
+          "id": "animal:regal-toad",
+          "name": "Regal Toad",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "rhinoceros",
+          "id": "animal:rhinoceros",
+          "name": "Rhinoceros",
+          "sizes": [
+            "Large"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "riding-dragonet",
+          "id": "animal:riding-dragonet",
+          "name": "Riding Dragonet",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "riding-drake",
+          "id": "animal:riding-drake",
+          "name": "Riding Drake",
+          "sizes": [
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "riding-tarantula",
+          "id": "animal:riding-tarantula",
+          "name": "Riding Tarantula",
+          "sizes": [
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "roc",
+          "id": "animal:roc",
+          "name": "Roc",
+          "sizes": [
+            "Huge"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "rootball-chair",
+          "id": "animal:rootball-chair",
+          "name": "Rootball Chair",
+          "sizes": [
+            "Medium",
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "salamander",
+          "id": "animal:salamander",
+          "name": "Salamander",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "scorpion",
+          "id": "animal:scorpion",
+          "name": "Scorpion",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "severed-head",
+          "id": "animal:severed-head",
+          "name": "Severed Head",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "shadow-hound",
+          "id": "animal:shadow-hound",
+          "name": "Shadow Hound",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "shark",
+          "id": "animal:shark",
+          "name": "Shark",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "shotalashu",
+          "id": "animal:shotalashu",
+          "name": "Shotalashu",
+          "sizes": [
+            "Medium",
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "silt-frog",
+          "id": "animal:silt-frog",
+          "name": "Silt Frog",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "skeletal-bird-of-prey",
+          "id": "animal:skeletal-bird-of-prey",
+          "name": "Skeletal Bird of Prey",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "skeletal-constrictor",
+          "id": "animal:skeletal-constrictor",
+          "name": "Skeletal Constrictor",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "skeletal-mount",
+          "id": "animal:skeletal-mount",
+          "name": "Skeletal Mount",
+          "sizes": [
+            "Large"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "skeletal-servant",
+          "id": "animal:skeletal-servant",
+          "name": "Skeletal Servant",
+          "sizes": [
+            "Small",
+            "Medium"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "snake",
+          "id": "animal:snake",
+          "name": "Snake",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "sundaflora",
+          "id": "animal:sundaflora",
+          "name": "Sundaflora",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "terror-bird",
+          "id": "animal:terror-bird",
+          "name": "Terror Bird",
+          "sizes": [
+            "Large"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "thorngrip-shuffler",
+          "id": "animal:thorngrip-shuffler",
+          "name": "Thorngrip Shuffler",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "thruneosaurus-rex",
+          "id": "animal:thruneosaurus-rex",
+          "name": "Thruneosaurus Rex",
+          "sizes": [
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "tikar-urchinpad",
+          "id": "animal:tikar-urchinpad",
+          "name": "Tikar Urchinpad",
+          "sizes": [
+            "Small",
+            "Medium"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "triceratops",
+          "id": "animal:triceratops",
+          "name": "Triceratops",
+          "sizes": [
+            "Large"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "tyrannosaurus",
+          "id": "animal:tyrannosaurus",
+          "name": "Tyrannosaurus",
+          "sizes": [
+            "Large"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "ulgrem-lurann",
+          "id": "animal:ulgrem-lurann",
+          "name": "Ulgrem-Lurann",
+          "sizes": [
+            "Medium"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "umbrella-mushroom",
+          "id": "animal:umbrella-mushroom",
+          "name": "Umbrella Mushroom",
+          "sizes": [
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "undead-hand",
+          "id": "animal:undead-hand",
+          "name": "Undead Hand",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "vampiric-animal",
+          "id": "animal:vampiric-animal",
+          "name": "Vampiric Animal",
+          "sizes": [
+            "Small",
+            "Medium"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "vulture",
+          "id": "animal:vulture",
+          "name": "Vulture",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "war-pig",
+          "id": "animal:war-pig",
+          "name": "War Pig",
+          "sizes": [
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "water-elemental",
+          "id": "animal:water-elemental",
+          "name": "Water Elemental",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "water-wraith",
+          "id": "animal:water-wraith",
+          "name": "Water Wraith",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "wolf",
+          "id": "animal:wolf",
+          "name": "Wolf",
+          "sizes": [
+            "Small"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "wood-elemental",
+          "id": "animal:wood-elemental",
+          "name": "Wood Elemental",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "wyvern",
+          "id": "animal:wyvern",
+          "name": "Wyvern",
+          "sizes": [
+            "Large"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "yzobu",
+          "id": "animal:yzobu",
+          "name": "Yzobu",
+          "sizes": [
+            "Medium"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "yzobu-infernal-inheritance",
+          "id": "animal:yzobu-infernal-inheritance",
+          "name": "Yzobu (Infernal Inheritance)",
+          "sizes": [
+            "Medium"
+          ],
+          "license": "ORC"
+        },
+        {
+          "key": "zombie",
+          "id": "animal:zombie",
+          "name": "Zombie",
+          "sizes": [
+            "Small",
+            "Medium"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "zombie-carrion-bird",
+          "id": "animal:zombie-carrion-bird",
+          "name": "Zombie Carrion Bird",
+          "sizes": [
+            "Small"
+          ],
+          "license": "OGL"
+        },
+        {
+          "key": "zombie-mount",
+          "id": "animal:zombie-mount",
+          "name": "Zombie Mount",
+          "sizes": [
+            "Large"
+          ],
+          "license": "OGL"
+        }
+      ],
+      "grants": [
+        "feat:animal-companion",
+        "feat:animal-companion-ranger",
+        "feat:faithful-steed",
+        "feat:commanders-companion",
+        "feat:beastmaster-dedication",
+        "feat:additional-companion"
+      ],
+      "matureFeats": [
+        "feat:mature-animal-companion-druid",
+        "feat:mature-animal-companion-ranger",
+        "feat:mature-beastmaster-companion",
+        "feat:loyal-warhorse",
+        "feat:impressive-mount",
+        "feat:battle-tested-companion"
+      ],
+      "incredibleFeats": [
+        "feat:incredible-companion-druid",
+        "feat:incredible-companion-ranger",
+        "feat:incredible-beastmaster-companion",
+        "feat:incredible-mount",
+        "feat:imposing-destrier",
+        "feat:battle-hardened-companion"
+      ],
+      "incredibleTypes": [
+        {
+          "id": "incredible:nimble",
+          "name": "Nimble"
+        },
+        {
+          "id": "incredible:savage",
+          "name": "Savage"
+        },
+        {
+          "id": "incredible:indomitable",
+          "name": "Indomitable"
+        },
+        {
+          "id": "incredible:genie-touched-djinni",
+          "name": "Genie-Touched (Djinni)"
+        },
+        {
+          "id": "incredible:genie-touched-efreeti",
+          "name": "Genie-Touched (Efreeti)"
+        },
+        {
+          "id": "incredible:genie-touched-marid",
+          "name": "Genie-Touched (Marid)"
+        },
+        {
+          "id": "incredible:genie-touched-shaitan",
+          "name": "Genie-Touched (Shaitan)"
+        }
+      ],
+      "specializations": [
+        {
+          "id": "specialization:ambusher",
+          "name": "Ambusher"
+        },
+        {
+          "id": "specialization:bully",
+          "name": "Bully"
+        },
+        {
+          "id": "specialization:daredevil",
+          "name": "Daredevil"
+        },
+        {
+          "id": "specialization:racer",
+          "name": "Racer"
+        },
+        {
+          "id": "specialization:racer-swimming",
+          "name": "Racer (Swimming)"
+        },
+        {
+          "id": "specialization:racer-flying",
+          "name": "Racer (Flying)"
+        },
+        {
+          "id": "specialization:tracker",
+          "name": "Tracker"
+        },
+        {
+          "id": "specialization:wrecker",
+          "name": "Wrecker"
+        },
+        {
+          "id": "specialization:deep-diver",
+          "name": "Deep Diver"
+        },
+        {
+          "id": "specialization:steadfast-strider",
+          "name": "Steadfast Strider"
+        },
+        {
+          "id": "specialization:wildfire-scorcher",
+          "name": "Wildfire Scorcher"
+        },
+        {
+          "id": "specialization:wind-chaser",
+          "name": "Wind Chaser - Land"
+        },
+        {
+          "id": "specialization:wind-chaser-flying",
+          "name": "Wind Chaser - Flying"
+        },
+        {
+          "id": "specialization:auspice",
+          "name": "Auspice"
+        },
+        {
+          "id": "specialization:peerless-mascot",
+          "name": "Peerless Mascot"
+        }
+      ],
+      "specializationFeats": [
+        "feat:specialized-companion-druid",
+        "feat:specialized-companion-ranger",
+        "feat:specialized-beastmaster-companion",
+        "feat:specialized-mount",
+        "feat:auspicious-mount",
+        "feat:peerless-mascot-companion"
+      ],
+      "barding": [
+        "equipment:light-barding",
+        "equipment:heavy-barding-small-or-medium",
+        "equipment:heavy-barding-large"
+      ],
+      "changes": [
+        "feat:fell-rider",
+        "feat:chorus-companion",
+        "feat:stealthy-companion",
+        "feat:chiardmar-steed",
+        "feat:faithful-steed",
+        "classFeature:blessed-swiftness"
+      ]
+    },
+    "familiar": {
+      "sources": [
+        "classFeature:familiar-witch",
+        "feat:familiar",
+        "feat:alchemical-familiar",
+        "feat:animal-accomplice",
+        "feat:bonded-companion",
+        "feat:bug-friends",
+        "feat:corgi-mount",
+        "feat:crocodiles-twin",
+        "feat:elemental-familiar-kineticist",
+        "feat:familiar-master-dedication",
+        "feat:glyph-familiar",
+        "feat:hyena-familiar",
+        "feat:leshy-familiar",
+        "feat:rat-familiar",
+        "feat:spirit-familiar-animist",
+        "feat:undead-familiar"
+      ],
+      "masterAbilities": [
+        "familiarAbility:cantrip-connection",
+        "familiarAbility:familiar-focus",
+        "familiarAbility:focused-rejuvenation",
+        "familiarAbility:lifelink",
+        "familiarAbility:share-senses",
+        "familiarAbility:spell-battery",
+        "familiarAbility:spell-delivery"
+      ],
+      "petAbilities": [
+        "familiarAbility:amphibious",
+        "familiarAbility:burrower",
+        "familiarAbility:climber",
+        "familiarAbility:darkvision",
+        "familiarAbility:echolocation",
+        "familiarAbility:fast-movement",
+        "familiarAbility:flier",
+        "familiarAbility:manual-dexterity",
+        "familiarAbility:scent",
+        "familiarAbility:tough"
+      ],
+      "specific": [
+        {
+          "id": "specific:aeon-wyrd",
+          "name": "Aeon Wyrd",
+          "required": 3,
+          "granted": [
+            "construct",
+            "flier"
+          ],
+          "choice": null,
+          "slots": false
+        },
+        {
+          "id": "specific:fey-dragonet",
+          "name": "Fey Dragonet",
+          "required": 5,
+          "granted": [
+            "darkvision",
+            "flier",
+            "manual-dexterity",
+            "speech",
+            "touch-telepathy"
+          ],
+          "choice": null,
+          "slots": false
+        },
+        {
+          "id": "specific:homunculus",
+          "name": "Homunculus",
+          "required": 6,
+          "granted": [
+            "construct",
+            "darkvision",
+            "manual-dexterity",
+            "poison-reservoir"
+          ],
+          "choice": {
+            "label": "Porter",
+            "of": [
+              "item-delivery",
+              "valet"
+            ]
+          },
+          "slots": false
+        },
+        {
+          "id": "specific:imp",
+          "name": "Imp",
+          "required": 7,
+          "granted": [
+            "darkvision",
+            "flier",
+            "manual-dexterity",
+            "resistance",
+            "skilled",
+            "speech",
+            "touch-telepathy"
+          ],
+          "choice": null,
+          "slots": false
+        },
+        {
+          "id": "specific:pipefox",
+          "name": "Pipefox",
+          "required": 5,
+          "granted": [
+            "climber",
+            "darkvision",
+            "second-opinion",
+            "skilled",
+            "speech"
+          ],
+          "choice": null,
+          "slots": false
+        },
+        {
+          "id": "specific:poppet",
+          "name": "Poppet",
+          "required": 1,
+          "granted": [
+            "construct"
+          ],
+          "choice": null,
+          "slots": false
+        },
+        {
+          "id": "specific:spellslime",
+          "name": "Spellslime",
+          "required": 4,
+          "granted": [
+            "climber",
+            "darkvision",
+            "tough"
+          ],
+          "choice": null,
+          "slots": true
+        }
+      ],
+      "patronAbilities": [
+        "familiarAbility:familiar-of-balanced-luck",
+        "familiarAbility:familiar-of-flowing-script",
+        "familiarAbility:familiar-of-freezing-rime",
+        "familiarAbility:familiar-of-keen-senses",
+        "familiarAbility:familiar-of-ongoing-misery",
+        "familiarAbility:familiar-of-restored-spirit",
+        "familiarAbility:familiar-of-stalking-night"
+      ],
+      "gating": {
+        "needs": {
+          "construct": [
+            "tough"
+          ],
+          "item-delivery": [
+            "manual-dexterity"
+          ],
+          "toolbearer": [
+            "manual-dexterity"
+          ],
+          "masters-form": [
+            "manual-dexterity",
+            "speech"
+          ],
+          "kinspeech": [
+            "speech"
+          ],
+          "second-opinion": [
+            "skilled"
+          ],
+          "major-resistance": [
+            "resistance"
+          ],
+          "plant-form": [
+            "plant"
+          ]
+        },
+        "minLevel": {
+          "kinspeech": 6,
+          "major-resistance": 8
+        },
+        "slotRank": {
+          "spell-battery": 4,
+          "spellcasting": 6,
+          "verdant-burst": 2
+        },
+        "free": {
+          "feat:alchemical-familiar": [
+            "construct"
+          ],
+          "feat:glyph-familiar": [
+            "construct",
+            "flier",
+            "tough"
+          ],
+          "feat:friend-of-the-sea": [
+            "darkvision",
+            "tough"
+          ],
+          "feat:elver-pet": [
+            "fast-movement",
+            "damage-avoidance"
+          ]
+        },
+        "freeChoice": [
+          "feat:leshy-familiar"
+        ],
+        "forms": [
+          "Cat",
+          "Raven",
+          "Toad",
+          "Bat",
+          "Snake",
+          "Owl",
+          "Rat"
+        ],
+        "activities": {
+          "feat:spirit-familiar-witch": "action:shed-spirit",
+          "feat:stitched-familiar": "action:stitching-strike",
+          "feat:patrons-presence": "action:patrons-presence",
+          "feat:patrons-claim": "action:patrons-claim"
+        }
+      }
+    },
+    "construct": {
+      "modifications": [
+        {
+          "id": "constructModification:accelerated-mobility",
+          "name": "Accelerated Mobility",
+          "grade": 1,
+          "needs": null
+        },
+        {
+          "id": "constructModification:amphibious-construction",
+          "name": "Amphibious Construction",
+          "grade": 1,
+          "needs": null
+        },
+        {
+          "id": "constructModification:increased-size",
+          "name": "Increased Size",
+          "grade": 1,
+          "needs": null
+        },
+        {
+          "id": "constructModification:manual-dexterity",
+          "name": "Manual Dexterity",
+          "grade": 1,
+          "needs": null
+        },
+        {
+          "id": "constructModification:projectile-launcher",
+          "name": "Projectile Launcher (bludgeoning)",
+          "grade": 1,
+          "needs": null
+        },
+        {
+          "id": "constructModification:projectile-launcher-piercing",
+          "name": "Projectile Launcher (piercing)",
+          "grade": 1,
+          "needs": null
+        },
+        {
+          "id": "constructModification:sensory-array",
+          "name": "Sensory Array",
+          "grade": 1,
+          "needs": null
+        },
+        {
+          "id": "constructModification:wonder-gears",
+          "name": "Wonder Gears",
+          "grade": 1,
+          "needs": null
+        },
+        {
+          "id": "constructModification:advanced-weaponry",
+          "name": "Advanced Weaponry",
+          "grade": 2,
+          "needs": null
+        },
+        {
+          "id": "constructModification:antimagic-construction",
+          "name": "Antimagic Construction",
+          "grade": 2,
+          "needs": null
+        },
+        {
+          "id": "constructModification:climbing-limbs",
+          "name": "Climbing Limbs",
+          "grade": 2,
+          "needs": null
+        },
+        {
+          "id": "constructModification:durable-construction",
+          "name": "Durable Construction",
+          "grade": 2,
+          "needs": null
+        },
+        {
+          "id": "constructModification:marvelous-gears",
+          "name": "Marvelous Gears",
+          "grade": 2,
+          "needs": "wonder-gears"
+        },
+        {
+          "id": "constructModification:turret-configuration",
+          "name": "Turret Configuration",
+          "grade": 2,
+          "needs": "projectile-launcher"
+        },
+        {
+          "id": "constructModification:flight-chassis",
+          "name": "Flight Chassis",
+          "grade": 3,
+          "needs": null
+        },
+        {
+          "id": "constructModification:miracle-gears",
+          "name": "Miracle Gears",
+          "grade": 3,
+          "needs": "marvelous-gears"
+        },
+        {
+          "id": "constructModification:resistant-coating",
+          "name": "Resistant Coating",
+          "grade": 3,
+          "needs": null
+        },
+        {
+          "id": "constructModification:runic-keystone",
+          "name": "Runic Keystone",
+          "grade": 3,
+          "needs": null
+        },
+        {
+          "id": "constructModification:wall-configuration",
+          "name": "Wall Configuration",
+          "grade": 3,
+          "needs": null
+        }
+      ],
+      "miracleSkills": [
+        "arcana",
+        "crafting",
+        "deception",
+        "diplomacy",
+        "intimidation",
+        "occultism",
+        "performance",
+        "society"
+      ]
+    },
+    "eidolon": {
+      "types": [
+        {
+          "id": "classFeature:aberrant-eidolon",
+          "key": "aberrant-eidolon",
+          "name": "Aberrant Eidolon",
+          "presets": [
+            "Brazen",
+            "Slinking"
+          ],
+          "sizes": [
+            "Small",
+            "Medium"
+          ]
+        },
+        {
+          "id": "classFeature:angel-eidolon",
+          "key": "angel-eidolon",
+          "name": "Angel Eidolon",
+          "presets": [
+            "Brazen",
+            "Slinking"
+          ],
+          "sizes": [
+            "Small",
+            "Medium"
+          ]
+        },
+        {
+          "id": "classFeature:anger-phantom-eidolon",
+          "key": "anger-phantom-eidolon",
+          "name": "Anger Phantom Eidolon",
+          "presets": [
+            "Brazen",
+            "Slinking"
+          ],
+          "sizes": [
+            "Small",
+            "Medium"
+          ]
+        },
+        {
+          "id": "classFeature:beast-eidolon",
+          "key": "beast-eidolon",
+          "name": "Beast Eidolon",
+          "presets": [
+            "Brazen",
+            "Slinking"
+          ],
+          "sizes": [
+            "Medium"
+          ]
+        },
+        {
+          "id": "classFeature:construct-eidolon",
+          "key": "construct-eidolon",
+          "name": "Construct Eidolon",
+          "presets": [
+            "Brazen",
+            "Slinking"
+          ],
+          "sizes": [
+            "Medium"
+          ]
+        },
+        {
+          "id": "classFeature:demon-eidolon",
+          "key": "demon-eidolon",
+          "name": "Demon Eidolon",
+          "presets": [
+            "Brazen",
+            "Slinking"
+          ],
+          "sizes": [
+            "Small",
+            "Medium"
+          ]
+        },
+        {
+          "id": "classFeature:devotion-phantom-eidolon",
+          "key": "devotion-phantom-eidolon",
+          "name": "Devotion Phantom Eidolon",
+          "presets": [
+            "Brazen",
+            "Slinking"
+          ],
+          "sizes": [
+            "Small",
+            "Medium"
+          ]
+        },
+        {
+          "id": "classFeature:dragon-eidolon",
+          "key": "dragon-eidolon",
+          "name": "Dragon Eidolon",
+          "presets": [
+            "Brazen",
+            "Slinking"
+          ],
+          "sizes": [
+            "Medium"
+          ]
+        },
+        {
+          "id": "classFeature:elemental-eidolon",
+          "key": "elemental-eidolon",
+          "name": "Elemental Eidolon",
+          "presets": [
+            "Adaptable Elemental",
+            "Primordial Elemental"
+          ],
+          "sizes": [
+            "Medium"
+          ]
+        },
+        {
+          "id": "classFeature:fey-eidolon",
+          "key": "fey-eidolon",
+          "name": "Fey Eidolon",
+          "presets": [
+            "Brazen",
+            "Slinking"
+          ],
+          "sizes": [
+            "Small",
+            "Medium"
+          ]
+        },
+        {
+          "id": "classFeature:ooze-eidolon",
+          "key": "ooze-eidolon",
+          "name": "Ooze Eidolon",
+          "presets": [
+            "Brazen",
+            "Slinking"
+          ],
+          "sizes": [
+            "Medium"
+          ]
+        },
+        {
+          "id": "classFeature:plant-eidolon",
+          "key": "plant-eidolon",
+          "name": "Plant Eidolon",
+          "presets": [
+            "Brazen",
+            "Slinking"
+          ],
+          "sizes": [
+            "Medium"
+          ]
+        },
+        {
+          "id": "classFeature:psychopomp-eidolon",
+          "key": "psychopomp-eidolon",
+          "name": "Psychopomp Eidolon",
+          "presets": [
+            "Brazen",
+            "Slinking"
+          ],
+          "sizes": [
+            "Medium"
+          ]
+        },
+        {
+          "id": "classFeature:swarm-eidolon",
+          "key": "swarm-eidolon",
+          "name": "Swarm Eidolon",
+          "presets": [
+            "Brazen Swarm",
+            "Slinking Swarm"
+          ],
+          "sizes": [
+            "Medium",
+            "Large"
+          ]
+        },
+        {
+          "id": "classFeature:undead-eidolon",
+          "key": "undead-eidolon",
+          "name": "Undead Eidolon",
+          "presets": [
+            "Brazen",
+            "Slinking"
+          ],
+          "sizes": [
+            "Small",
+            "Medium"
+          ]
+        }
+      ],
+      "primaryAttacks": [
+        "eidolonAttack:d8-disarm",
+        "eidolonAttack:d8-nonlethal",
+        "eidolonAttack:d8-shove",
+        "eidolonAttack:d8-trip",
+        "eidolonAttack:d6-fatal-d10",
+        "eidolonAttack:d6-forceful-sweep",
+        "eidolonAttack:d6-deadly-d8-finesse"
+      ],
+      "secondary": "eidolonAttack:secondary",
+      "boostLevels": [
+        5,
+        10,
+        15,
+        20
+      ],
+      "physical": [
+        "bludgeoning",
+        "piercing",
+        "slashing"
+      ],
+      "energyHeart": [
+        "acid",
+        "cold",
+        "electricity",
+        "fire"
+      ]
+    },
+    "follower": {
+      "types": [
+        {
+          "id": "followerType:berserker",
+          "name": "Berserker",
+          "magic": false
+        },
+        {
+          "id": "followerType:medic",
+          "name": "Medic",
+          "magic": false
+        },
+        {
+          "id": "followerType:scout",
+          "name": "Scout",
+          "magic": false
+        },
+        {
+          "id": "followerType:sharpshooter",
+          "name": "Sharpshooter",
+          "magic": false
+        },
+        {
+          "id": "followerType:shieldbearer",
+          "name": "Shieldbearer",
+          "magic": false
+        },
+        {
+          "id": "followerType:adept",
+          "name": "Adept",
+          "magic": true
+        }
+      ],
+      "tierFeats": [
+        "experienced-follower",
+        "veteran-follower",
+        "exceptional-follower"
+      ],
+      "max": 4,
+      "magicSkills": [
+        "nature",
+        "occultism",
+        "religion"
+      ],
+      "noviceDamage": [
+        "acid",
+        "cold",
+        "electricity",
+        "fire",
+        "mental",
+        "poison",
+        "void"
+      ],
+      "veteranDamage": [
+        "force",
+        "sonic",
+        "spirit",
+        "vitality"
+      ]
+    },
+    "horde": {
+      "forms": [
+        "skeletons",
+        "zombies",
+        "spirits"
+      ]
+    },
+    "swarm": {
+      "choices": [
+        "form (text)"
+      ]
+    }
+  },
+  "conditions": [
+    {
+      "id": "blinded",
+      "name": "Blinded",
+      "entry": "condition:blinded",
+      "valued": false,
+      "common": false,
+      "numeric": true,
+      "implies": null,
+      "overrides": [
+        "dazzled"
+      ],
+      "detail": false
+    },
+    {
+      "id": "clumsy",
+      "name": "Clumsy",
+      "entry": "condition:clumsy",
+      "valued": true,
+      "common": true,
+      "numeric": true,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "concealed",
+      "name": "Concealed",
+      "entry": "condition:concealed",
+      "valued": false,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "confused",
+      "name": "Confused",
+      "entry": "condition:confused",
+      "valued": false,
+      "common": false,
+      "numeric": true,
+      "implies": [
+        "off-guard"
+      ],
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "controlled",
+      "name": "Controlled",
+      "entry": "condition:controlled",
+      "valued": false,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "cursebound",
+      "name": "Cursebound",
+      "entry": "condition:cursebound",
+      "valued": true,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "dazzled",
+      "name": "Dazzled",
+      "entry": "condition:dazzled",
+      "valued": false,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "deafened",
+      "name": "Deafened",
+      "entry": "condition:deafened",
+      "valued": false,
+      "common": false,
+      "numeric": true,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "doomed",
+      "name": "Doomed",
+      "entry": "condition:doomed",
+      "valued": true,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "drained",
+      "name": "Drained",
+      "entry": "condition:drained",
+      "valued": true,
+      "common": true,
+      "numeric": true,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "dying",
+      "name": "Dying",
+      "entry": "condition:dying",
+      "valued": true,
+      "common": false,
+      "numeric": true,
+      "implies": [
+        "unconscious"
+      ],
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "encumbered",
+      "name": "Encumbered",
+      "entry": "condition:encumbered",
+      "valued": false,
+      "common": false,
+      "numeric": true,
+      "implies": [
+        "clumsy:1"
+      ],
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "enfeebled",
+      "name": "Enfeebled",
+      "entry": "condition:enfeebled",
+      "valued": true,
+      "common": true,
+      "numeric": true,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "fascinated",
+      "name": "Fascinated",
+      "entry": "condition:fascinated",
+      "valued": false,
+      "common": false,
+      "numeric": true,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "fatigued",
+      "name": "Fatigued",
+      "entry": "condition:fatigued",
+      "valued": false,
+      "common": true,
+      "numeric": true,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "fleeing",
+      "name": "Fleeing",
+      "entry": "condition:fleeing",
+      "valued": false,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "friendly",
+      "name": "Friendly",
+      "entry": "condition:friendly",
+      "valued": false,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": [
+        "helpful",
+        "indifferent",
+        "unfriendly",
+        "hostile"
+      ],
+      "detail": false
+    },
+    {
+      "id": "frightened",
+      "name": "Frightened",
+      "entry": "condition:frightened",
+      "valued": true,
+      "common": true,
+      "numeric": true,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "grabbed",
+      "name": "Grabbed",
+      "entry": "condition:grabbed",
+      "valued": false,
+      "common": true,
+      "numeric": true,
+      "implies": [
+        "off-guard",
+        "immobilized"
+      ],
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "helpful",
+      "name": "Helpful",
+      "entry": "condition:helpful",
+      "valued": false,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": [
+        "friendly",
+        "indifferent",
+        "unfriendly",
+        "hostile"
+      ],
+      "detail": false
+    },
+    {
+      "id": "hidden",
+      "name": "Hidden",
+      "entry": "condition:hidden",
+      "valued": false,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "hostile",
+      "name": "Hostile",
+      "entry": "condition:hostile",
+      "valued": false,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": [
+        "helpful",
+        "friendly",
+        "indifferent",
+        "unfriendly"
+      ],
+      "detail": false
+    },
+    {
+      "id": "immobilized",
+      "name": "Immobilized",
+      "entry": "condition:immobilized",
+      "valued": false,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "indifferent",
+      "name": "Indifferent",
+      "entry": "condition:indifferent",
+      "valued": false,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": [
+        "helpful",
+        "friendly",
+        "unfriendly",
+        "hostile"
+      ],
+      "detail": false
+    },
+    {
+      "id": "invisible",
+      "name": "Invisible",
+      "entry": "condition:invisible",
+      "valued": false,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "observed",
+      "name": "Observed",
+      "entry": "condition:observed",
+      "valued": false,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "off-guard",
+      "name": "Off-guard",
+      "entry": "condition:off-guard",
+      "valued": false,
+      "common": true,
+      "numeric": true,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "paralyzed",
+      "name": "Paralyzed",
+      "entry": "condition:paralyzed",
+      "valued": false,
+      "common": false,
+      "numeric": true,
+      "implies": [
+        "off-guard"
+      ],
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "persistent",
+      "name": "Persistent damage",
+      "entry": "condition:persistent-damage",
+      "valued": false,
+      "common": true,
+      "numeric": false,
+      "implies": null,
+      "overrides": null,
+      "detail": true
+    },
+    {
+      "id": "petrified",
+      "name": "Petrified",
+      "entry": "condition:petrified",
+      "valued": false,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "prone",
+      "name": "Prone",
+      "entry": "condition:prone",
+      "valued": false,
+      "common": true,
+      "numeric": true,
+      "implies": [
+        "off-guard"
+      ],
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "quickened",
+      "name": "Quickened",
+      "entry": "condition:quickened",
+      "valued": false,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "restrained",
+      "name": "Restrained",
+      "entry": "condition:restrained",
+      "valued": false,
+      "common": false,
+      "numeric": true,
+      "implies": [
+        "off-guard",
+        "immobilized"
+      ],
+      "overrides": [
+        "grabbed"
+      ],
+      "detail": false
+    },
+    {
+      "id": "sickened",
+      "name": "Sickened",
+      "entry": "condition:sickened",
+      "valued": true,
+      "common": true,
+      "numeric": true,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "slowed",
+      "name": "Slowed",
+      "entry": "condition:slowed",
+      "valued": true,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "stunned",
+      "name": "Stunned",
+      "entry": "condition:stunned",
+      "valued": true,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": [
+        "slowed"
+      ],
+      "detail": false
+    },
+    {
+      "id": "stupefied",
+      "name": "Stupefied",
+      "entry": "condition:stupefied",
+      "valued": true,
+      "common": true,
+      "numeric": true,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "unconscious",
+      "name": "Unconscious",
+      "entry": "condition:unconscious",
+      "valued": false,
+      "common": false,
+      "numeric": true,
+      "implies": [
+        "blinded",
+        "off-guard"
+      ],
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "undetected",
+      "name": "Undetected",
+      "entry": "condition:undetected",
+      "valued": false,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "unfriendly",
+      "name": "Unfriendly",
+      "entry": "condition:unfriendly",
+      "valued": false,
+      "common": false,
+      "numeric": false,
+      "implies": null,
+      "overrides": [
+        "helpful",
+        "friendly",
+        "indifferent",
+        "hostile"
+      ],
+      "detail": false
+    },
+    {
+      "id": "unnoticed",
+      "name": "Unnoticed",
+      "entry": "condition:unnoticed",
+      "valued": false,
+      "common": false,
+      "numeric": true,
+      "implies": [
+        "undetected"
+      ],
+      "overrides": null,
+      "detail": false
+    },
+    {
+      "id": "wounded",
+      "name": "Wounded",
+      "entry": "condition:wounded",
+      "valued": true,
+      "common": true,
+      "numeric": false,
+      "implies": null,
+      "overrides": null,
+      "detail": false
+    }
+  ],
+  "totals": {
+    "conditions": 42
+  }
+}
