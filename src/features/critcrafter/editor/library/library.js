@@ -728,6 +728,15 @@ export function renameFolder(old, name) {
   if (left) nav.notify(`Renamed the folder to “${name}”.${left}`, 'info')
   return true
 }
+/** What the Delete folder confirmation says will happen, before anything does (#1056). */
+export function deleteFolderText(name) {
+  const xs = inFolder(name)
+  if (!xs.length) return 'It is empty.'
+  const stays = xs.some(locked)
+  const n = xs.filter((c) => !locked(c)).length
+  const moves = n ? `Its ${n} ${stays ? 'browser ' : ''}character${n === 1 ? '' : 's'} move${n === 1 ? 's' : ''} to No folder. ` : ''
+  return `${moves}${stays ? 'Cloud characters, and so the folder, stay until you sign in. ' : ''}No character is deleted.`
+}
 // Deleting a folder never deletes characters: they move to No folder.
 export function deleteFolder(name) {
   const left = staying(name)

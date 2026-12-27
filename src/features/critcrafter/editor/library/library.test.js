@@ -12,7 +12,7 @@ import { applyHp, setCond } from '../conditions/condActions.js'
 import { sp } from '../spells/spells.js'
 import { characterStore, STORES, StorageError } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
-import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, createFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, setSearch, shelve, hold, unshelve, isDraft, displayName, TABLE_STATE_KEPT, saveUnsaved, discardUnsaved, opensAddress } from './library.js'
+import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, createFolder, renameFolder, deleteFolder, deleteFolderText, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, setSearch, shelve, hold, unshelve, isDraft, displayName, TABLE_STATE_KEPT, saveUnsaved, discardUnsaved, opensAddress } from './library.js'
 import { storedFolders } from './local.js'
 import { charName } from '../plan/details.js'
 
@@ -658,6 +658,19 @@ test('folders with the same name are one, and signed out its cloud characters st
   renameFolder('vaults', 'Crypts')
   assert.deepEqual([a.folder, b.folder, folders.value], ['Crypts', 'Vaults', ['Crypts', 'Vaults']])
   assert.match(said.at(-1), /until you sign in/)
+})
+
+test('signed out, deleting a folder says up front that its cloud characters, and so the folder, stay (#1056)', () => {
+  addEntry({ name: 'There', folder: 'Vaults', where: 'cloud' })
+  lib.signedIn = false
+  assert.equal(deleteFolderText('Vaults'), 'Cloud characters, and so the folder, stay until you sign in. No character is deleted.')
+  addEntry({ name: 'Here', folder: 'vaults' })
+  assert.equal(deleteFolderText('Vaults'), 'Its 1 browser character moves to No folder. Cloud characters, and so the folder, stay until you sign in. No character is deleted.')
+  addEntry({ name: 'Also here', folder: 'Vaults' })
+  assert.match(deleteFolderText('Vaults'), /^Its 2 browser characters move to No folder\. /)
+  lib.signedIn = true
+  assert.equal(deleteFolderText('Vaults'), 'Its 3 characters move to No folder. No character is deleted.')
+  assert.equal(deleteFolderText('Empty'), 'It is empty.')
 })
 
 /* ---------- #839: clearing the Search box ---------- */
