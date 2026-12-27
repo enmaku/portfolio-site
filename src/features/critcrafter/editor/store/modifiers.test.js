@@ -21,6 +21,18 @@ test('a new modifier replaces the stat\'s old one, and its line carries the note
   assert.deepEqual(state.overrides, [])
 })
 
+// #878: the sheet marks the numbers a custom modifier changed. Saves and skills were marked; AC, HP, Speed, Perception, Class DC and
+// Strikes read as calculated. Every row says it, so every surface can show the same mark.
+test('every stat a custom modifier changes says so, whatever the surface', () => {
+  const strike = engine.value.weapons[0].key
+  const keys = ['ac', 'hp', 'speed', 'perception', 'class-dc', 'save:will', 'skill:athletics', strike]
+  for (const key of keys) setModifier(key, 1, engine.value.byKey[key].label)
+  for (const key of keys) assert.equal(engine.value.byKey[key].custom, true, `${key} carries the mark`)
+  assert.equal(engine.value.byKey['save:fortitude'].custom, false, 'a stat no modifier changed carries none')
+  setModifier('ac', 0, 'Armor Class')
+  assert.equal(engine.value.byKey.ac.custom, false, 'the mark goes when the modifier does')
+})
+
 test('a weapon\'s damage takes its own modifier, with its own Breakdown line', () => {
   const [{ key }] = engine.value.weapons
   const attack = engine.value.byKey[key]

@@ -21,7 +21,7 @@ import { vRoving } from '../a11y/roving.js'
     <div data-playonly class="full-width"><div class="cc-label">Rest</div><div class="row no-wrap cc-rests" role="group" aria-label="Rest"><q-btn v-for="r in RESTS" :key="r.kind" unelevated no-caps dense class="cc-step cc-rest col" :label="r.label" @click="rest(r)" /></div></div>
     </div>
     <q-list v-roving role="group" aria-label="Saves" dense class="cc-card q-pa-xs">
-      <q-item v-for="k in ['save:fortitude', 'save:reflex', 'save:will']" :key="k" clickable role="button" dense @click="inspect(k)"><q-item-section avatar><RankDot :rank="e.byKey[k].rank" /></q-item-section><q-item-section side class="ep-num" :class="[e.byKey[k].lines.some((l) => l.override) ? 'text-info' : '']"><CondNum :row="e.byKey[k]">{{ fmt(e.byKey[k].value) }}</CondNum></q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section></q-item>
+      <q-item v-for="k in ['save:fortitude', 'save:reflex', 'save:will']" :key="k" clickable role="button" dense @click="inspect(k)"><q-item-section avatar><RankDot :rank="e.byKey[k].rank" /></q-item-section><q-item-section side class="ep-num" :class="[e.byKey[k].custom ? 'text-info' : '']"><CondNum :row="e.byKey[k]">{{ fmt(e.byKey[k].value) }}</CondNum></q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section></q-item>
     </q-list>
     <q-list v-roving role="group" aria-label="Perception, initiative and DCs" dense class="cc-card q-pa-xs">
       <q-item v-for="k in e.dcs" :key="k" clickable role="button" dense @click="inspect(k)"><q-item-section side class="ep-num"><CondNum :row="e.byKey[k]">{{ totalText(e.byKey[k]) }}</CondNum></q-item-section><q-item-section>{{ e.byKey[k].label }}</q-item-section></q-item>

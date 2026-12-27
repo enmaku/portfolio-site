@@ -2,7 +2,8 @@
 // #667: one affected number. With one condition behind it, it takes that condition's colour and effect (#666). With several
 // it cycles through them, each in its own colour and effect; with Steady condition colours it keeps the colour of the one changing
 // it most, with a count. A changed number has a thin dotted underline (#713). Its tooltip, on hover or on focus of the control it
-// sits in, lists the conditions, non-stacking ones struck through, and screen readers hear them.
+// sits in, lists the conditions, non-stacking ones struck through, and screen readers hear them. #878: a number a custom modifier
+// changed wears a mark beside it, so the change is not colour alone.
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import { fmt } from '../store/index.js'
 import { condColor } from './conditions.js'
@@ -21,6 +22,8 @@ const behind = computed(() => {
   return out
 })
 const heard = computed(() => behind.value.map((b) => `${b.label} ${fmt(b.v)}${b.struck ? ", doesn't stack" : ''}`).join(', '))
+// #878: a custom modifier is one of the row's own lines.
+const custom = computed(() => !!props.row?.custom)
 // Every state is its own layer in the same spot and only the layers' opacity moves, so effects that CSS cannot interpolate
 // (gradients, weight, underlines) cross-fade like colour does.
 const layers = computed(() => (!steady.value && behind.value.length > 1 ? behind.value.map((b) => ({ id: b.id, style: { display: 'inline-block', ...fxFor(FX[b.id] || [], b.color).num } })) : []))
@@ -47,8 +50,11 @@ onBeforeUnmount(() => { host?.removeEventListener('focus', show); host?.removeEv
     </span>
     <span v-else :style="still"><slot /></span>
     <sup v-if="steady && behind.length > 1" class="ep-count" aria-hidden="true">{{ behind.length }}</sup>
+    <span v-if="custom" class="ep-mod"><q-icon name="tune" size="max(11px, .45em)" /></span>
     <span v-if="behind.length" class="ep-sr">, conditions: {{ heard }}</span>
-    <q-tooltip v-if="behind.length" ref="tip" class="bg-grey-10 text-body2">
+    <span v-if="custom" class="ep-sr">, custom modifier</span>
+    <q-tooltip v-if="behind.length || custom" ref="tip" class="bg-grey-10 text-body2">
+      <div v-if="custom" class="text-info">Custom modifier</div>
       <div v-for="b in behind" :key="b.id" :style="{ color: b.color, textDecoration: b.struck ? 'line-through' : 'none' }">{{ fmt(b.v) }} {{ b.label }}</div>
       <div v-for="(s, i) in row.situational" :key="i" class="text-grey-5">{{ s.label }}</div>
     </q-tooltip>
@@ -61,4 +67,7 @@ onBeforeUnmount(() => { host?.removeEventListener('focus', show); host?.removeEv
 .ep-changed { border-bottom: 1px dotted currentColor; }
 .ep-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ep-count { font-size: max(9px, .45em); margin-left: 1px; line-height: 0; }
+/* #878: the mark a custom modifier leaves on a number, sized to it and in its colour; the words are the tooltip's and the screen
+   reader's, so the change never rests on colour. */
+.ep-mod { margin-left: .12em; vertical-align: middle; }
 </style>

@@ -35,10 +35,12 @@ export function rowBuilder(level) {
     const behind = lines.filter((l) => l.cond)
     // The condition changing the number most.
     const top = behind.filter((l) => !l.struck).sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0]
+    // #878: a custom modifier is one of the row's own lines; every surface marks it, not the saves and skills alone.
+    const changed = lines.some((l) => l.override)
     const row = {
       key, label, value: lines.filter((l) => !l.struck).reduce((t, p) => t + p.v, 0), lines, situational: all, condDelta,
       condIds: new Set([...behind, ...all].flatMap((x) => x.roots || [])), condColor: top ? top.color : null, condTopId: top ? top.cond : null,
-      selectors, parts: own, who, flat: FLAT.test(key) || SPEED.test(key), ...(SPEED.test(key) ? { unit: 'ft' } : {}), ...rest,
+      selectors, parts: own, who, flat: FLAT.test(key) || SPEED.test(key), ...(SPEED.test(key) ? { unit: 'ft' } : {}), custom: changed, ...rest,
     }
     rows.push(row); byKey[key] = row
     return row
