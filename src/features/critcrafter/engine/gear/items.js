@@ -26,7 +26,8 @@ export function isStackable(entry) {
 }
 /** A named magic weapon, armor or shield, not a plain one with runes. */
 export const isSpecific = (entry) => !!entry?.system.baseItem && hasTrait(entry, 'magical') && entry.id !== `equipment:${entry.system.baseItem}`
-export const isInvestable = (entry) => !!entry && hasTrait(entry, 'invested')
+/** An apex item grants its attribute only to the character who invested it, so it is invested whatever its traits list (GM Core, "Apex Items"). */
+export const isInvestable = (entry) => !!entry && (hasTrait(entry, 'invested') || hasTrait(entry, 'apex'))
 /** What a container holds and hides: { capacity, ignored, extradimensional }, null for anything else. */
 export function containerOf(entry) {
   if (entry?.foundry.type !== 'backpack' || !entry.system.bulk.capacity) return null

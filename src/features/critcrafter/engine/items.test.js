@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import Ajv from 'ajv/dist/2020.js'
-import { open, choose, give, value, stat, HUMAN_FIGHTER } from './testing.js'
+import { open, choose, give, item, value, stat, HUMAN_FIGHTER } from './testing.js'
 
 const validate = new Ajv({ strict: false, validateFormats: false }).compile(JSON.parse(readFileSync(new URL('../../../../public/critcrafter/schema/character/v1.json', import.meta.url), 'utf8')))
 
@@ -32,6 +32,16 @@ test('raising Intelligence with an apex item gives the trained skills and langua
   assert.deepEqual(steps(), ['languages:int-17', 'skills:int-17'])
   s.apply({ type: 'invest', uid: 'crown', on: false })
   assert.deepEqual(steps(), [])
+})
+
+test('the Genius Diadem is an invested item like the other apex items, and its Intelligence apex applies', async () => {
+  const s = await fighter({ diadem: 'equipment:genius-diadem' }, 18)
+  assert.equal(item(s, 'diadem').investable, true)
+  const before = s.view.sheet.attributes.int.modifier
+  wear(s, 'diadem')
+  const after = s.view.sheet.attributes.int
+  assert.deepEqual([item(s, 'diadem').invested, after.modifier], [true, Math.max(before + 1, 4)])
+  assert.deepEqual(after.from.at(-1), { label: 'Genius Diadem', value: after.modifier - before })
 })
 
 test('only one apex item works, and not before the character reaches its level', async () => {
