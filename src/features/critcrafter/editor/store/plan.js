@@ -92,7 +92,9 @@ function change(s, action) {
   lv.broke = broken.length || done.removed.length ? { label: done.label, broken, gone: done.removed, at: Date.now() } : null
 }
 export const setPick = (s, value) => change(s, choose(s, value))
-export const clearSlot = (s) => change(s, { type: 'choose', slot: s.id, value: null })
+/** #867: a pick whose granted slot the plan no longer has (an orphaned feat) has nothing to choose for: clearing it deletes the pick,
+ *  as the "Remove this choice" repair does. */
+export const clearSlot = (s) => (view.value.choice(s.id) ? change(s, { type: 'choose', slot: s.id, value: null }) : removePicks([s]))
 export const ackSlot = (s) => apply({ type: 'acknowledge', slot: s.id })
 export function setLevel(n) {
   const was = state.level

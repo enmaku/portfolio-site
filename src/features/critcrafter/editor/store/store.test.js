@@ -167,6 +167,30 @@ test('an unmet prerequisite offers its repairs on the pick and on a staged entry
   assert.deepEqual(neededBy(slotById('class'), 'class:fighter'), [])
 })
 
+// #867: the trash button's clear ran the choose action on a slot the plan no longer has, which throws.
+test('an orphaned pick is cleared by deleting it, as the "Remove this choice" repair does', () => {
+  openPreset('new', '')
+  setPick(slotById('class'), 'Kineticist')
+  setPick(slotById('class:kinetic-gate#kineticGate'), 'Dual gate')
+  setLevel(5)
+  setPick(slotById('granted:class:kinetic-gate:elementOne'), 'Air Gate')
+  setPick(slotById('granted:class:kinetic-gate:elementTwo'), 'Earth Gate')
+  setPick(slotById('class:gates-threshold#gatesThreshold'), 'Expand the portal')
+  const impulse = 'granted:class:gates-threshold:impulseExpand'
+  setPick(slotById(impulse), 'Calcifying Sand')
+  // Forking the path takes the expansion's slot away, and the pick stays as an orphan.
+  setPick(slotById('class:gates-threshold#gatesThreshold'), 'Fork the path')
+  assert.equal(slotById(impulse).orphan, true)
+  assert.equal(slotById(impulse).value, 'Calcifying Sand')
+  assert.deepEqual(problemsOf(slotById(impulse)).flatMap((p) => p.fixes.map((f) => f.label)), ['Remove this choice'])
+  assert.doesNotThrow(() => clearSlot(slotById(impulse)))
+  assert.equal(slotById(impulse), undefined)
+  undo()
+  assert.equal(slotById(impulse).value, 'Calcifying Sand')
+  problemsOf(slotById(impulse))[0].fixes[0].run()
+  assert.equal(slotById(impulse), undefined)
+})
+
 test('a choice inside what a feat grants sits under the feat, and takes a Lore by any name', () => {
   openPreset('new', '')
   setPick(slotById('class'), 'Fighter')
