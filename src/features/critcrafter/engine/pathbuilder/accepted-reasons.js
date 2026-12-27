@@ -168,7 +168,6 @@ Object.assign(REASONS, {
 })
 
 const RANKS = ['Untrained', 'Trained', 'Expert', 'Master', 'Legendary']
-const ATTRS = ['Strength', 'Dexterity', 'Constitution', 'Intelligence', 'Wisdom', 'Charisma']
 
 const originUnsupported = (fields, names) => fields.some((f) => names.has(f))
 const hasSpell = (book, name, cache) => {
@@ -261,7 +260,6 @@ export function reasonFor(item, ctx) {
   }
 
   if (kind === 'left') {
-    const name = item.name || ''
     if (/already grants it/.test(why || '')) return 'spell-already-granted'
     if (/familiar knows/.test(why || '')) return 'spell-familiar-known'
     if (/not on the .* list/.test(why || '')) return 'spell-not-on-list'

@@ -32,7 +32,7 @@ function slotOfLabel(type, label) {
 }
 
 /** The export's feat rows: [name, choice, type, level, slot label, how it sits under its parent, parent's label]. */
-const featsOf = (build) => (build.feats || []).filter((f) => f[2] !== 'Heritage' && f[3] <= build.level).map(([name, choice, type, level, label, how, parent], i) => ({
+const featsOf = (build) => (build.feats || []).filter((f) => f[2] !== 'Heritage' && f[3] <= build.level).map(([name, choice, type, level, label, how, parent]) => ({
   name, choice, type, level, label: label || '', slot: slotOfLabel(type, label), parent: slotOfLabel(type, parent), child: how === 'childChoice', placed: false,
 }))
 
@@ -147,7 +147,6 @@ class Reading {
     if (direct.length) return direct
     const entry = String(entryName || '').split(': ').pop()
     if (!entry || !nameKey(said).includes(nameKey(entry))) return []
-    const cut = said.split(/\s+/)
     const base = entry.split(/\s+/)
     const prefix = said.toLowerCase().startsWith(entry.toLowerCase() + ' ')
     const rest = prefix ? said.slice(entry.length + 1) : said.split(/\s+/).slice(0, -base.length).join(' ')
