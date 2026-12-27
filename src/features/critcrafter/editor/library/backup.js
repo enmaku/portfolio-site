@@ -107,6 +107,16 @@ export function additionsText(characters, folderCount) {
 export const fileText = (plan) => additionsText(plan.total, plan.total ? 0 : newFolders(plan).length) || 'Nothing to restore'
 
 /**
+ * The signed-out backup prompt: what a backup made now can hold, and what stays in the cloud, plus whether it offers a
+ * backup at all. With nothing in this browser (#946) there is nothing to hold, so it says so and offers Sign in only.
+ */
+export function backUpPrompt(browser, cloud) {
+  if (browser) return { title: 'Back up without your cloud characters?', body: `You're signed out, so the backup can only hold the ${browser} saved in this browser. ${cloud} in the cloud would be missing.`, canBackUp: true }
+  const also = cloud ? ` Sign in to include the ${cloud} in the cloud.` : ''
+  return { title: 'Nothing in this browser to back up', body: `You're signed out, and there is nothing saved in this browser to back up.${also}`, canBackUp: false }
+}
+
+/**
  * Carry out a plan. Rows that are stored leave it; one that couldn't be stays, with `why`.
  * Resolves to { done, replaced }: how many were stored, and the ids of those that replaced one.
  */

@@ -7,7 +7,7 @@ import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { characterStore, STORES, StorageError } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
 import { lib, useStore, useCloud } from './library.js'
-import { backupFile, planRestore, restore, newFolders, additionsText, fileText } from './backup.js'
+import { backupFile, planRestore, restore, newFolders, additionsText, fileText, backUpPrompt } from './backup.js'
 
 const bundle = await loadBundleFromDisk()
 const NOW = '2026-10-01T10:00:00.000Z'
@@ -169,4 +169,23 @@ test('a backup of characters still reads as characters, and one with nothing to 
   assert.equal(additionsText(0, 0), '')
   const nothing = await planRestore({ format: 'critcrafter-backup', schemaVersion: 1, made: NOW, folders: [], characters: [] })
   assert.equal(fileText(nothing), 'Nothing to restore')
+})
+
+// #946: signed out with nothing in this browser, Back up all says so rather than offering a backup of 0 characters.
+test('the signed-out backup prompt with nothing in this browser never counts 0 saved in it', () => {
+  const none = backUpPrompt(0, 2)
+  assert.equal(none.canBackUp, false)
+  assert.doesNotMatch(none.title, /0/)
+  assert.doesNotMatch(none.body, /0 saved in this browser|the 0 in the cloud/)
+  assert.match(none.body, /nothing saved in this browser to back up/)
+  assert.match(none.body, /the 2 in the cloud/)
+})
+
+test('with characters in this browser the signed-out backup prompt still counts what it holds and what would be missing', () => {
+  const some = backUpPrompt(2, 1)
+  assert.equal(some.canBackUp, true)
+  assert.equal(some.title, 'Back up without your cloud characters?')
+  assert.equal(some.body, "You're signed out, so the backup can only hold the 2 saved in this browser. 1 in the cloud would be missing.")
+  const one = backUpPrompt(1, 1)
+  assert.equal(one.body, "You're signed out, so the backup can only hold the 1 saved in this browser. 1 in the cloud would be missing.")
 })
