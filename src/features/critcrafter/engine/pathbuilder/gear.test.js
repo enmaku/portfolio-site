@@ -150,6 +150,17 @@ test('Proficiency without Level is recognised from the armor totals, and listed 
   assert.ok(reflex.lines.some((l) => l.struck && /without level/.test(l.note || '')), JSON.stringify(reflex.lines))
 })
 
+test('an export without the level means untrained +0, which is all Pathbuilder has (F-settings-09, #992)', async () => {
+  const build = copy(ABP)
+  build.acTotal = { ...build.acTotal, acProfBonus: 2 }
+  const s = await read(build)
+  assert.equal(s.view.character.variants.untrainedPenalty, 0)
+  const untrained = Object.values(s.view.sheet.stats).flatMap((stat) => stat.lines || []).filter((l) => /^Untrained/.test(l.label))
+  assert.ok(untrained.length)
+  assert.deepEqual([...new Set(untrained.map((l) => l.value))], [0])
+  assert.ok(!s.pathbuilder().losses.some((l) => /Untrained/.test(JSON.stringify(l))))
+})
+
 test('the same totals with the level added are Pathbuilder’s default rules', async () => {
   const s = await read(real(ABP))
   assert.equal(s.view.character.variants.proficiencyWithoutLevel, undefined)
