@@ -28,6 +28,14 @@ test('item rules text reads Foundry action glyphs as words, not letters', () => 
   assert.doesNotMatch(itemNamed('Helm of Zeal').fx, /action-glyph|<span|Activate—Rally to the Cause f\b/)
 })
 
+test('a magic wand and scroll leave out Foundry’s compendium instruction (#916)', () => {
+  for (const name of ['Magic Wand (1st-Rank Spell)', 'Scroll of 1st-rank Spell']) {
+    assert.doesNotMatch(itemNamed(name).fx, /drag the spell from the compendium|compendium browser into the inventory|Note: To create a scroll or wand/)
+  }
+  assert.match(itemNamed('Magic Wand (1st-Rank Spell)').fx, /Craft Requirements Supply a casting of the spell at the listed rank\.$/)
+  assert.match(itemNamed('Scroll of 1st-rank Spell').fx, /Casting a Spell from a scroll requires holding the scroll in one hand and activating it with a Cast a Spell activity/)
+})
+
 test('the book spells "Helm of Zeal" with a small "of", and the row takes that name (#898)', () => {
   assert.deepEqual(['Helm of Zeal', 'Helm of Zeal (Greater)'].map((n) => itemNamed(n)?.name), ['Helm of Zeal', 'Helm of Zeal (Greater)'])
   assert.equal(itemNamed('Helm Of Zeal'), undefined)
