@@ -24,6 +24,9 @@ function rowsOf(book, entries, line, domain) {
 /** The tradition of a source: the table's, what a bloodline or eidolon names or the player chose in it, or a patron's. */
 function traditionOf(actor, entries, source) {
   if (source.tradition) return source.tradition
+  // The eidolon's tradition as the caster reads it: a Dragon Eidolon's is chosen in it and has no focus row.
+  const eidolon = source.traditionFrom === 'summoner-eidolon' && actor.data.flags.system.eidolon?.tradition
+  if (eidolon) return eidolon
   if (source.traditionFrom) {
     const rows = rowsOf(actor.book, entries, source.traditionFrom)
     for (const row of rows) {

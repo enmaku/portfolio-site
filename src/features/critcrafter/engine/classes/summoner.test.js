@@ -42,6 +42,15 @@ test('the eidolon gives the tradition, its type changing it', async () => {
   }
 })
 
+test('the focus spells cast with the tradition chosen for a Dragon Eidolon', async () => {
+  const s = await summoner('Dragon')
+  for (const tradition of ['Arcane', 'Occult']) {
+    choose(s, { 'granted:class:eidolon#eidolonTradition': tradition })
+    assert.equal(casting(s).tradition, tradition.toLowerCase())
+    assert.equal(s.view.sheet.focus.sources.summoner.tradition, tradition.toLowerCase())
+  }
+})
+
 test('link spells come from the class and its feats, and Link Focus refills the pool', async () => {
   const s = await summoner('Beast', 12, { 'class-2': 'Reinforce Eidolon', 'class-4': 'Lifelink Surge', 'class-6': 'Eidolon\'s Wrath' })
   assert.deepEqual(focus(s), ['boost-eidolon', 'eidolons-wrath', 'evolution-surge', 'lifelink-surge', 'reinforce-eidolon'])
