@@ -22,7 +22,10 @@
 /* #664 level-up */
 .ep-fresh { background: rgba(255,179,0,.10) }
 .q-btn.ep-preboost { outline: 2px solid var(--q-positive) !important; outline-offset: 1px }
-.ep-unreached > *:not(.q-focus-helper) { opacity: .45 } /* #669: dim the contents, not the row, so a flash on the row stays at full strength */
+/* #669: a future level is dimmed. #808: 45% opacity took its text under 4.5:1, so the words take the muted grey and
+   only the pictures fade; the row itself stays at full strength, so a flash on it is not dimmed. */
+.ep-unreached, .ep-unreached :is(.ep-hit, .q-item__label) { color: var(--ep-grey) }
+.ep-unreached :is(.q-icon, .q-chip, .q-badge, .q-btn) { opacity: .55 }
 /* #664 rank circles (sheet and skill picker) */
 .ep-dot { --c:#616161; --t:#fff; display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:700; line-height:1; border:1px solid var(--c); background:var(--c); color:var(--t) }
 .ep-dot--2 { --c:#9c4a1a }
@@ -96,8 +99,19 @@
 .cc-editor .text-negative { color: var(--ep-red) !important; }
 /* A focused field: its label and border. */
 .cc-editor .q-field__control { color: var(--ep-slate); }
-.cc-editor :is(.text-grey-6, .text-grey-7) { color: var(--ep-grey) !important; }
+.cc-editor :is(.text-grey-5, .text-grey-6, .text-grey-7) { color: var(--ep-grey) !important; }
+/* Quasar's caption grey is 3.3:1 on the editor's surface (#808). */
+.cc-editor .q-item__label--caption { color: var(--ep-grey); }
 /* On the slate header bars. */
 .cc-editor .q-header .text-negative { color: #ffb4ab !important; }
 .cc-editor .q-header .text-grey-5 { color: #e0e0e0 !important; }
 .cc-editor .cc-prep-dd { min-height: 24px; }
+
+/* #808: a tab's count, drawn so the tab's name reads as its own words (see RefTabs.vue). */
+.cc-editor .ep-wait::after { content: attr(data-n); }
+
+/* #808: WCAG 2.2 AA target size. A dense round or stepped button in a dialog is 24px, not Quasar's 14px. */
+.cc-editor .q-dialog :is(.q-btn--dense, .cc-step) { min-width: 24px; min-height: 24px; }
+
+/* #808: gear you aren't wearing is dimmed with opacity, which took its words under 4.5:1; 85% keeps the look readable. */
+.cc-editor .ep-off { opacity: .85; }

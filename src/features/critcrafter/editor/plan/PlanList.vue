@@ -75,7 +75,7 @@ import { vRoving } from '../a11y/roving.js'
   <q-list v-roving role="group" aria-label="Plan" dense class="ep-plan">
     <template v-for="lvl in visible" :key="lvl">
       <div class="q-px-sm q-pt-sm q-pb-xs">
-        <q-btn unelevated no-caps data-row class="full-width" :color="lvl > state.level ? 'grey-10' : 'primary'" :text-color="lvl === lv.fresh ? 'amber-5' : lvl > state.level ? 'grey-5' : 'white'" :icon-right="ro ? undefined : 'chevron_right'" :label="'Level ' + lvl" :aria-label="empty(lvl) ? `Level ${lvl}: choose a class first` : undefined" @click="openLevel(lvl)">
+        <q-btn unelevated no-caps data-row class="full-width" :color="lvl > state.level ? 'grey-10' : 'primary'" :text-color="lvl === lv.fresh ? 'amber-3' : lvl > state.level ? 'grey-5' : 'white'" :icon-right="ro ? undefined : 'chevron_right'" :label="'Level ' + lvl" :aria-label="empty(lvl) ? `Level ${lvl}: choose a class first` : undefined" @click="openLevel(lvl)">
           <q-tooltip v-if="empty(lvl)">Choose a class first</q-tooltip>
           <q-badge v-if="lvl === lv.fresh" color="amber-8" text-color="black" floating label="New" />
           <q-tooltip v-if="lvl === 1 && laidOut && blank && !state.picking && !state.petChoice" :model-value="true" no-parent-event anchor="center right" self="center left" :offset="[12, 0]" class="ep-begin bg-amber-8 text-black text-body2 text-weight-bold">Click here to begin</q-tooltip>

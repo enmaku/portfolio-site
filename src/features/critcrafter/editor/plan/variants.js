@@ -20,9 +20,10 @@ export function rowRule(s) {
   if (!s) return null
   return ruleOfSlot(s) || (s.grantedBy ? rowRule(slotById(s.grantedBy)) : null)
 }
+// #808: the tint is light enough to mark the row yet dark enough for 4.5:1 text on it (#b39ddb at 28% read 3.7:1).
 export function rowTint(s, dormant) {
   const k = rowRule(s)
-  return k ? { background: RULES[k].color + (dormant ? '33' : '47') } : null
+  return k ? { background: RULES[k].color + (dormant ? '1f' : '24') } : null
 }
 export const isDormant = (s) => s?.status === 'dormant'
 

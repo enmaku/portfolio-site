@@ -5,6 +5,7 @@
 import test, { after, before, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { audit } from './axe.mjs'
 import { launchBrowser, PROJECT, servers } from './harness.mjs'
 
 const EDIT = '/projects/critcrafter/edit'
@@ -398,6 +399,7 @@ test('a visitor plays with a shared character, changes nothing of the original, 
   const visitor = await computer()
   await visitor.goto(address)
   const full = await sheet(visitor)
+  await audit(visitor, 'the shared view') // #808: the viewer link signed out is one of the screens checked
   await damage(visitor, 2)
   await button(visitor, 'Add condition').click()
   await visitor.getByRole('dialog').getByLabel('Search conditions').fill('frightened 1')

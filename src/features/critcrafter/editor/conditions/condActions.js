@@ -22,8 +22,9 @@ export function hpOf(who) {
 export const cardOf = (who) => engine.value.pets.find((p) => p.id === who)
 const poolKey = (who) => (ownHp(who) ? who : undefined)
 
-/** A creature's new conditions, as one history entry. */
-const changeConds = (who, label, list) => apply({ type: 'conditions', who, list, label })
+/** A creature's new conditions, as one history entry. Plain copies: the store's are reactive, and the table state kept
+ * beside the character is cloned with structuredClone, which a proxy fails (#808). */
+const changeConds = (who, label, list) => apply({ type: 'conditions', who, list: list.map((c) => ({ ...c })), label })
 /** Offer dying, or waking, where a change took HP to 0 or back from it. */
 function offerFor(creature, before) {
   // One that shares the character's HP drops the character.

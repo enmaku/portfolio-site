@@ -37,11 +37,30 @@ export function startFocusReturn(doc = document) {
     const fallback = modal ? modal.querySelector('.q-dialog__inner') : doc.querySelector('.lp-tabs [aria-current="page"]')
     fallback?.focus()
   }
+  // #808: a dialog that opens leaves the focus on <body> when its button was clicked or pressed with Enter, so Tab then walks the
+  // page behind it. A modal that is on screen and holds nothing of the focus takes its first control (or its first field).
+  let waiting = 0
+  function enter() {
+    waiting = 0
+    const leaving = (el) => [...el.classList].some((c) => c.includes('leave'))
+    const dialog = [...doc.querySelectorAll('.q-dialog')].filter((d) => d.getClientRects().length && !leaving(d)).pop()
+    // An open dialog keeps the focus: the page behind it stays out of reach until it closes.
+    if (!dialog || dialog.contains(doc.activeElement)) return
+    const inner = dialog.querySelector('.q-dialog__inner') || dialog
+    // A field that asked for the focus, else the dialog itself: Enter there is the dialog's own key (the HP keypad's applies a
+    // number), where a focused button would take it instead. Tab then walks the dialog's controls.
+    const first = ['[data-autofocus]', 'input'].map((q) => inner.querySelector(q)).find(Boolean)
+    if (first) { first.focus({ preventScroll: true }); return }
+    if (!inner.hasAttribute('tabindex')) inner.setAttribute('tabindex', '-1')
+    inner.focus({ preventScroll: true })
+  }
+  const opened = new MutationObserver(() => { if (!waiting) waiting = setTimeout(enter, 30) })
   // Only when the element that had the focus is gone. A click on empty space also leaves the focus on <body>, on purpose.
   const seen = new MutationObserver(() => { if (!timer && trail.length && lostIn(doc) && !trail.at(-1).el.isConnected) later(30) })
   const on = [['focusin', note], ['keydown', press], ['keyup', release]]
   for (const [k, f] of on) doc.addEventListener(k, f, true)
   window.addEventListener('blur', forget)
   seen.observe(doc.body, { childList: true, subtree: true })
-  return () => { for (const [k, f] of on) doc.removeEventListener(k, f, true); window.removeEventListener('blur', forget); seen.disconnect(); clearTimeout(timer) }
+  opened.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] })
+  return () => { for (const [k, f] of on) doc.removeEventListener(k, f, true); window.removeEventListener('blur', forget); seen.disconnect(); opened.disconnect(); clearTimeout(timer); clearTimeout(waiting) }
 }
