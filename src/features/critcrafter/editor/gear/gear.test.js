@@ -2,7 +2,7 @@ import test, { before, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, engine, view, openPreset, apply, proficiencyText, undo, redo, toggleEquip, toggleGrip, toggleRaise, handsInUse, isHeldItem, tableState } from '../store/index.js'
+import { state, engine, view, openPreset, openSaved, writeSaved, apply, proficiencyText, undo, redo, toggleEquip, toggleGrip, toggleRaise, handsInUse, isHeldItem, tableState } from '../store/index.js'
 import { addItem, removeItem, sellItem, sellPrice, valueOf, coinsCp, moveItem, toggleWorn, setNick, contents, homeOf } from './gear.js'
 import { catalog, itemNamed } from './catalog.js'
 import { etch, toStone, transfer } from '../runes/runes.js'
@@ -145,4 +145,13 @@ test('a runed item sells for half its runes, and a kit is bought as what is in i
   assert.equal(coinsCp(), coins + 1750)
   assert.equal(addItem(itemNamed("Adventurer's Pack").id, { buy: true }), true)
   assert.deepEqual([coinsCp(), row('Flint and Steel').qty], [coins + 1750 - 150, 1])
+})
+
+test('an item the rules bundle no longer has is marked unresolved where it lives', () => {
+  const { document } = writeSaved({ id: '11111111-2222-3333-4444-555555555555', name: 'Pip', now: '2026-01-02T03:04:05.000Z' })
+  document.choices.inventory.items[0].item = { id: 'equipment:sweep-lantern', name: 'Sweep Lantern' }
+  openSaved({ document })
+  const lantern = state.gear.find((g) => g.name === 'Sweep Lantern')
+  assert.equal(lantern.unresolved, true)
+  assert.equal(row('Dagger').unresolved, undefined)
 })

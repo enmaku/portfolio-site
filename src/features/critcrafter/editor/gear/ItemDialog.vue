@@ -29,7 +29,7 @@ import { vRoving } from '../a11y/roving.js'
       <q-card-section class="row items-start no-wrap q-pb-sm">
         <div class="col">
           <div class="text-h6">{{ fullName(it) }}<span v-if="ro && it.qty > 1" class="text-grey-5"> × {{ it.qty }}</span></div>
-          <div class="text-caption text-grey-5"><template v-if="it.unsupported">Unsupported entry, kept as imported</template><template v-else><template v-if="it.nick">{{ it.name }} · </template>Item {{ val.level }} · {{ c.cat }} · <span :class="{ 'rn-value': val.lines.length > 1 }">{{ money(val.cp) }}<q-tooltip v-if="val.lines.length > 1" anchor="bottom left" self="top left" class="text-body2" style="min-width:240px;background:#1e1e1e;border:1px solid rgba(255,255,255,.2);opacity:1">
+          <div class="text-caption text-grey-5"><template v-if="it.unsupported">Unsupported entry, kept as imported</template><template v-else-if="it.unresolved">Not in the rules data any more</template><template v-else><template v-if="it.nick">{{ it.name }} · </template>Item {{ val.level }} · {{ c.cat }} · <span :class="{ 'rn-value': val.lines.length > 1 }">{{ money(val.cp) }}<q-tooltip v-if="val.lines.length > 1" anchor="bottom left" self="top left" class="text-body2" style="min-width:240px;background:#1e1e1e;border:1px solid rgba(255,255,255,.2);opacity:1">
               <div v-for="(l, i) in val.lines" :key="i" class="row no-wrap"><span class="col q-pr-md">{{ l.label }}</span><span class="text-grey-5 q-pr-sm">{{ l.lvl ? 'lvl ' + l.lvl : '' }}</span><span>{{ money(l.cp) }}</span></div>
               <div class="row no-wrap text-weight-bold q-mt-xs" style="border-top:1px solid rgba(255,255,255,.25)"><span class="col">Value · item {{ val.level }}</span><span>{{ money(val.cp) }}</span></div>
             </q-tooltip></span></template><template v-if="!it.unsupported"> · <BulkVal :v="c.bulk" /></template><span v-if="it.imported && !ro"> · imported</span></div>
@@ -39,6 +39,7 @@ import { vRoving } from '../a11y/roving.js'
       <q-card-section class="q-pt-none">
         <div data-edit><q-input :model-value="it.nick || ''" dense outlined clearable debounce="600" label="Nickname" :placeholder="it.name" :hint="it.nick ? `Shown everywhere in place of ${it.name}` : 'Optional. Shown everywhere in place of the item\'s name.'" class="q-mb-md" @update:model-value="setNick(it, $event)" /></div>
         <q-banner v-if="it.unsupported" dense rounded class="bg-grey-9 text-info q-mb-sm"><template #avatar><q-icon name="extension" /></template>{{ it.unsupported }} is outside the rules bundle. It is kept as Pathbuilder sent it and written back on export; the editor has no numbers for it.</q-banner>
+        <q-banner v-else-if="it.unresolved" dense rounded class="bg-grey-9 text-warning q-mb-sm"><template #avatar><q-icon name="warning" /></template>Not in the rules data any more. It is kept as it was saved; the editor has no numbers for it.</q-banner>
         <div v-if="c.traits?.length" class="q-mb-xs"><q-chip v-for="t in c.traits" :key="t" dense outline size="sm">{{ t }}</q-chip></div>
         <div v-if="c.fx" class="text-grey-4 q-mb-md" style="white-space:pre-line">{{ c.fx }}</div>
         <div v-for="ch in choices" :key="ch.flag" data-edit><q-select :model-value="ch.value" :options="ch.options" emit-value map-options dense outlined clearable :label="ch.label" class="q-mb-md" @update:model-value="chooseForItem(it, ch.flag, $event)" /></div>
@@ -50,7 +51,7 @@ import { vRoving } from '../a11y/roving.js'
           <q-btn v-if="takesRunes(it)" data-edit flat dense no-caps color="deep-purple-3" class="q-px-sm" @click="gs.runes = it.uid; gs.detail = null"><span class="ep-rune q-mr-xs" aria-hidden="true">ᚱ</span>Runes</q-btn>
           <EquipControls :it="it" size="28px" />
         </div>
-        <div class="text-caption text-grey-5 q-mb-md">Counts <BulkVal :v="bulkOf(it)" /> where it is ({{ destName(it.in) }}).</div>
+        <div v-if="!it.unresolved" class="text-caption text-grey-5 q-mb-md">Counts <BulkVal :v="bulkOf(it)" /> where it is ({{ destName(it.in) }}).</div>
         <template v-if="c.container">
           <div class="cc-label">Contents · <BulkVal :v="containerLoad(it)" :max="c.container.cap" /><span v-if="c.container.extradimensional"> · contents don't count toward your Bulk</span><span v-else-if="c.container.wornIgnores"> · worn: first {{ c.container.wornIgnores }} Bulk don't count</span></div>
           <q-list v-roving role="group" dense class="q-mb-md"><q-item v-for="x in contents(it)" :key="x.uid" clickable role="button" @click="gs.detail = x.uid"><q-item-section>{{ fullName(x) }}</q-item-section><q-item-section side>{{ x.qty > 1 ? '×' + x.qty : '' }}</q-item-section></q-item>
