@@ -310,8 +310,8 @@ export const knownRank = (book, ref, fallback = 1) => {
 export function repertoireOf(book, character, caster, level) {
   const out = new Map()
   const put = (ref, rank, from, at) => {
-    const key = `${ref.id}@${rank}`
-    if (!out.has(key)) out.set(key, { id: ref.id, name: ref.name, rank, from, ...(at && { level: at }) })
+    const key = `${ref.id ?? ref.name}@${rank}`
+    if (!out.has(key)) out.set(key, { id: ref.id, name: ref.name, rank, from, ...(at && { level: at }), ...(ref.unsupported && { unsupported: ref.unsupported }) })
   }
   const cap = perDay(caster, level).maxRank
   for (const [r, id] of Object.entries(caster.gifts || {})) {
