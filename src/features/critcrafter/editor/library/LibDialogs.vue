@@ -2,7 +2,7 @@
 // #695: the library's dialogs: first save (where does it go), unsaved changes on leaving,
 // the Overwrite / Save as copy / Cancel conflict (#694 item 7), delete (final), move to folder.
 import { ref, computed, watch } from 'vue'
-import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, sameFolder, unfinished, importing, entryOf, isDraft, saveUnsaved, discardUnsaved, saveFailure, label, UNNAMED } from './library.js'
+import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, deleteFolderText, sameFolder, unfinished, importing, entryOf, isDraft, saveUnsaved, discardUnsaved, saveFailure, label, UNNAMED } from './library.js'
 import { charName } from '../plan/details.js'
 import { state } from '../store/index.js'
 const kind = computed(() => lib.dlg?.kind)
@@ -15,7 +15,6 @@ const close = () => { lib.dlg = null }
 const name = ref(''); const newFolder = ref('')
 watch(kind, (k) => { if (k === 'firstSave') name.value = state.ch?.details.name === UNNAMED ? '' : state.ch?.details.name || ''; newFolder.value = k === 'folderName' ? (lib.dlg.old || '') : '' })
 const folderErr = computed(() => (folderTaken(newFolder.value.trim(), lib.dlg?.old) ? 'There is already a folder with this name' : ''))
-const folderCount = computed(() => lib.chars.filter((c) => sameFolder(c.folder, lib.dlg?.name || '')).length)
 function submitFolder() { if (!newFolder.value.trim() || folderErr.value) return; if (lib.dlg.old) renameFolder(lib.dlg.old, newFolder.value); else createFolder(newFolder.value) }
 const moveToNewFolder = () => { const name = newFolder.value.trim(); if (name) setFolder(ids(), name) }
 import { vRoving } from '../a11y/roving.js'
@@ -116,11 +115,11 @@ import { vRoving } from '../a11y/roving.js'
     </q-card>
   </q-dialog>
 
-  <!-- Delete folder: its characters move to No folder -->
+  <!-- Delete folder: its characters move to No folder, except cloud ones while signed out -->
   <q-dialog aria-label="Delete folder" :model-value="kind === 'folderDel'" @update:model-value="close">
     <q-card class="tt-dialog-card" style="width:420px">
       <q-card-section class="text-h6">Delete the folder “{{ lib.dlg?.name }}”?</q-card-section>
-      <q-card-section class="q-pt-none">{{ folderCount ? `Its ${folderCount} character${folderCount === 1 ? '' : 's'} move${folderCount === 1 ? 's' : ''} to No folder. No character is deleted.` : 'It is empty.' }}</q-card-section>
+      <q-card-section class="q-pt-none">{{ deleteFolderText(lib.dlg?.name || '') }}</q-card-section>
       <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /><q-btn unelevated no-caps color="negative" icon="delete" label="Delete folder" @click="deleteFolder(lib.dlg.name)" /></q-card-actions>
     </q-card>
   </q-dialog>

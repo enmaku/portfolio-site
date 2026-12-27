@@ -1,6 +1,7 @@
 // { type: 'rest', kind, max?, pets? }: a rest, applied at once, and always one entry of the history. Table state.
 // `kind`: 'refocus', '8h', '24h' or 'extended'. A night gives back the Constitution modifier (at least 1) × level HP, a day and night twice that
 // (Player Core, "Rest and Daily Preparations"); an extended rest gives back all of them. All but Refocus end temp HP.
+// A 24 h rest then gives the character the temporary HP of an invested item that gives any (#1038).
 // It does to every creature's conditions what the rules say (../conditions/index.js); where drained goes down, current HP doesn't gain
 // what the maximum does.
 // `pets`: [{ who, max, con, repairOnly? }] for those with their own HP, which rest by the same rule with their own Constitution.
@@ -10,6 +11,8 @@
 import { restConditions, drainedLoss } from '../conditions/index.js'
 import { poolOf, withPool } from '../table.js'
 import { omit } from '../omit.js'
+import { gearOf } from '../gear/inventory.js'
+import { itemTempHp } from '../gear/tempHp.js'
 
 /** "Whenever you Refocus, completely refill your focus pool." */
 const REFILLS_POOL = new Set(['feat:domain-focus', 'feat:bonded-focus', 'feat:devoted-focus'])
@@ -44,7 +47,7 @@ export default function rest(character, { kind, max, pets = [] }, view) {
   const conditions = {}
   const full = {}
   /** Rest one creature's HP pool; `who` 'self' or a pet's key. Returns what changed, in words. */
-  const heal = (who, top, con, { bonus = 0, repairOnly = false } = {}) => {
+  const heal = (who, top, con, { bonus = 0, repairOnly = false, given = null } = {}) => {
     const key = who === 'self' ? undefined : who
     const pool = poolOf(table, key)
     const lost = Math.min(pool.damage, top)
@@ -57,10 +60,13 @@ export default function rest(character, { kind, max, pets = [] }, view) {
     if (kind === 'refocus') return []
     const rise = drainedLoss(applied, character.level) - drainedLoss(done.list, character.level)
     const damage = kind === 'extended' ? 0 : lost - back + rise
-    if (damage !== pool.damage || pool.temp) table = withPool(table, key, { damage, temp: 0 })
-    return [...(back ? [`+${back} HP`] : []), ...(pool.temp ? [`${pool.temp} temp HP cleared`] : [])]
+    const temp = given?.amount || 0
+    if (damage !== pool.damage || pool.temp !== temp) table = withPool(table, key, { damage, temp })
+    return [...(back ? [`+${back} HP`] : []), ...(pool.temp > temp ? [`${pool.temp} temp HP cleared`] : []), ...(given ? [`${temp} temp HP from ${given.name}`] : [])]
   }
-  const changes = heal('self', max ?? view.sheet.stats.hp.value, view.sheet.attributes.con.modifier, { bonus: view.sheet.restBonus })
+  const changes = heal('self', max ?? view.sheet.stats.hp.value, view.sheet.attributes.con.modifier, {
+    bonus: view.sheet.restBonus, given: kind === '24h' ? itemTempHp(gearOf(character, view.book)) : null,
+  })
   const healed = Object.fromEntries(pets.map((p) => [p.who, heal(p.who, p.max, p.con, { repairOnly: p.repairOnly })]))
   // Those without HP of their own (an eidolon) go by the character's.
   for (const who of Object.keys(table.conditions)) {

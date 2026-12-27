@@ -128,3 +128,44 @@ test('a pet has its own HP and temp HP, and rests with its own Constitution', as
   s.apply({ type: 'rest', kind: 'extended', pets: [{ ...pet, con: 0 }] })
   assert.equal(of().current, 30)
 })
+
+const belted = async () => give(await fighter(20), { belt: 'equipment:belt-of-long-life' })
+const invest = (s, on = true) => s.apply({ type: 'invest', uid: 'belt', on })
+
+test('investing a Belt of Long Life gives its 15 temporary HP, and says so (#1038)', async () => {
+  const s = await belted()
+  const done = invest(s)
+  assert.equal(s.view.hp().temp, 15)
+  assert.deepEqual(done.tempHp, { amount: 15, name: 'Belt of Long Life' })
+  s.undo()
+  assert.equal(s.view.hp().temp, 0)
+  s.redo()
+  // Accepted: uninvesting and investing again the same day fills it up again.
+  act(s, 'damage', 10)
+  invest(s, false)
+  assert.equal(s.view.hp().temp, 5)
+  assert.ok(invest(s).tempHp)
+  assert.equal(s.view.hp().temp, 15)
+})
+
+test('temporary HP do not add up: a higher pool stays, and the Belt says nothing (#1038)', async () => {
+  const s = await belted()
+  act(s, 'temp', 20)
+  assert.equal(invest(s).tempHp, undefined)
+  assert.equal(s.view.hp().temp, 20)
+})
+
+test('a 24 h rest gives an invested Belt of Long Life its temporary HP again; 8 h and Refocus do not (#1038)', async () => {
+  const s = await belted()
+  const rest = (kind) => s.apply({ type: 'rest', kind })
+  assert.deepEqual(rest('24h').changes, [], 'not invested')
+  invest(s)
+  act(s, 'damage', 15)
+  assert.deepEqual(rest('24h').changes, ['15 temp HP from Belt of Long Life'])
+  assert.equal(s.view.hp().temp, 15)
+  act(s, 'damage', 4)
+  rest('refocus')
+  assert.equal(s.view.hp().temp, 11)
+  assert.deepEqual(rest('8h').changes, ['11 temp HP cleared'])
+  assert.equal(s.view.hp().temp, 0)
+})
