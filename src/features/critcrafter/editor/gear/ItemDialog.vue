@@ -6,7 +6,7 @@ import { useQuasar } from 'quasar'
 import { state } from '../store/index.js'
 import { money } from './gearData.js'
 import BulkVal from './BulkVal.vue'
-import { gs, cat, fullName, setQty, moveItem, containers, contents, sellItem, removeItem, itemMagic, noSourceWhy, bulkOf, containerLoad, destName, setNick, valueOf, sellPrice, shown, choicesOf, chooseForItem } from './gear.js'
+import { gs, cat, fullName, setQty, moveItem, contents, sellItem, removeItem, itemMagic, noSourceWhy, bulkOf, containerLoad, setNick, valueOf, sellPrice, shown, choicesOf, chooseForItem, whereOf, whereOptions, whereName } from './gear.js'
 import EquipControls from './EquipControls.vue'
 import { takesRunes } from '../runes/runeRules.js' // #673
 const $q = useQuasar()
@@ -14,9 +14,9 @@ const it = computed(() => state.gear.find((g) => g.uid === gs.detail))
 const c = computed(() => (it.value ? cat(it.value) : {}))
 const showQty = computed(() => !!it.value.stackable)
 const val = computed(() => (it.value ? valueOf(it.value) : { cp: 0, level: 0, lines: [] }))
-const dests = computed(() => [{ label: 'Carried (loose)', value: null }, ...containers().filter((x) => x.uid !== it.value?.uid).map((x) => ({ label: 'In ' + shown(x), value: x.uid })), { label: 'Not carried (stash)', value: 'stash' }])
+const dests = computed(() => (it.value ? whereOptions(it.value) : []))
 const choices = computed(() => (it.value ? choicesOf(it.value) : []))
-const where = computed({ get: () => it.value.in ?? null, set: (v) => moveItem(it.value, v) })
+const where = computed({ get: () => (it.value ? whereOf(it.value) : null), set: (v) => { if (v !== 'in-use') moveItem(it.value, v) } })
 function sell() { const n = it.value.qty; $q.dialog({ title: 'Sell', message: `Sell ${n > 1 ? n + ' × ' : ''}${shown(it.value)} for ${money(sellPrice(it.value))} (half its value)?`, cancel: true, ok: { label: 'Sell', flat: true }, dark: true }).onOk(() => sellItem(it.value)) }
 function del() { $q.dialog({ title: 'Delete item', message: `Delete ${shown(it.value)}${contents(it.value).length ? '? What is inside stays, loose' : ''}? No coins come back.`, cancel: true, ok: { label: 'Delete', color: 'negative', flat: true }, dark: true }).onOk(() => removeItem(it.value)) }
 function openSpells() { state.refTabReq = 'Spells'; gs.detail = null }
@@ -50,7 +50,7 @@ import { vRoving } from '../a11y/roving.js'
           <q-btn v-if="takesRunes(it)" data-edit flat dense no-caps color="deep-purple-3" class="q-px-sm" @click="gs.runes = it.uid; gs.detail = null"><span class="ep-rune q-mr-xs" aria-hidden="true">ᚱ</span>Runes</q-btn>
           <EquipControls :it="it" size="28px" />
         </div>
-        <div class="text-caption text-grey-5 q-mb-md">Counts <BulkVal :v="bulkOf(it)" /> where it is ({{ destName(it.in) }}).</div>
+        <div class="text-caption text-grey-5 q-mb-md">Counts <BulkVal :v="bulkOf(it)" /> where it is ({{ whereName(it) }}).</div>
         <template v-if="c.container">
           <div class="cc-label">Contents · <BulkVal :v="containerLoad(it)" :max="c.container.cap" /><span v-if="c.container.extradimensional"> · contents don't count toward your Bulk</span><span v-else-if="c.container.wornIgnores"> · worn: first {{ c.container.wornIgnores }} Bulk don't count</span></div>
           <q-list v-roving role="group" dense class="q-mb-md"><q-item v-for="x in contents(it)" :key="x.uid" clickable role="button" @click="gs.detail = x.uid"><q-item-section>{{ fullName(x) }}</q-item-section><q-item-section side>{{ x.qty > 1 ? '×' + x.qty : '' }}</q-item-section></q-item>

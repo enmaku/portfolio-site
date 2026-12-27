@@ -149,8 +149,19 @@ export const isCaster = (it) => !!itemMagic(it)?.spells.length
 /** Why an item has no source on the Spells tab ('' when it has one). */
 export const noSourceWhy = (it) => itemMagic(it)?.why ?? 'No spells yet'
 
-// Where the item is, for a picker's caption: "held", "worn", "in your Backpack", "carried".
-export const whereText = (it) => (it.on ? 'held' : it.worn ? 'worn' : it.in ? `in your ${destName(it.in)}` : 'carried')
+// Where the item is, for a caption: "held", "worn", "invested", "in your Backpack", "Not carried", "carried".
+export const whereText = (it) => (it.in ? (it.in === 'stash' ? 'Not carried' : `in your ${destName(it.in)}`) : it.worn || (it.kind === 'armor' && it.on) ? 'worn' : it.on ? 'held' : it.invested ? 'invested' : 'carried')
+/** Where an item is, as the item dialog's Where select reads it: `it.in`, or 'in-use' when worn, held or invested (#915). */
+export const whereOf = (it) => it.in ?? (inUse(it) ? 'in-use' : null)
+/** The item dialog's Where options: Worn and held while it is, then carried loose, its containers, and not carried (#915). */
+export const whereOptions = (it) => [
+  ...(whereOf(it) === 'in-use' ? [{ label: 'Worn and held', value: 'in-use' }] : []),
+  { label: 'Carried (loose)', value: null },
+  ...containers().filter((x) => x.uid !== it?.uid).map((x) => ({ label: 'In ' + shown(x), value: x.uid })),
+  { label: 'Not carried (stash)', value: 'stash' },
+]
+/** The item dialog's caption for where it is: "worn", "held", "invested", a container's name, "Not carried" or "carried" (#915). */
+export const whereName = (it) => (whereOf(it) === 'in-use' ? whereText(it) : destName(it.in))
 /** A Gear tab section header's line: the count in the singular or plural, then its note (#890). */
 export const headerText = (n, note) => `${n} item${n === 1 ? '' : 's'}${note ? ' · ' + note : ''}`
 

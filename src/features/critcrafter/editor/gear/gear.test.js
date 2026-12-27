@@ -1,9 +1,10 @@
 import test, { before, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { state, engine, view, openPreset, apply, proficiencyText, undo, redo, toggleEquip, toggleGrip, toggleRaise, handsInUse, isHeldItem, tableState } from '../store/index.js'
-import { addItem, removeItem, sellItem, sellPrice, valueOf, coinsCp, moveItem, toggleWorn, setNick, contents, homeOf, setCoins, setCoin, containers, containerIgnores } from './gear.js'
+import { addItem, removeItem, sellItem, sellPrice, valueOf, coinsCp, moveItem, toggleWorn, setNick, contents, homeOf, setCoins, setCoin, containers, containerIgnores, whereOf, whereOptions, whereName } from './gear.js'
 import { catalog, itemNamed } from './catalog.js'
 import { etch, toStone, transfer } from '../runes/runes.js'
 
@@ -179,6 +180,41 @@ test('a negative or empty coin entry is refused and the coin keeps its amount', 
   assert.deepEqual([setCoin('gp', ''), state.money.gp, state.history.length], [false, 12000, steps])
   assert.equal(state.notice, 'Coins must be a whole number, 0 or more')
   assert.deepEqual([setCoin('gp', '7'), state.money.gp], [true, 7])
+})
+
+test('the item dialog says where a worn or held item is, matching the Worn and held section (#915)', () => {
+  const label = (it) => whereOptions(it).find((o) => o.value === whereOf(it))?.label
+  // A worn item reads Worn and held, not Carried (loose), and its caption says worn.
+  const bracers = add('Bracers of Strength')
+  toggleWorn(bracers)
+  assert.deepEqual([whereOf(bracers), label(bracers), whereName(bracers)], ['in-use', 'Worn and held', 'worn'])
+  // A held weapon reads Worn and held; its caption says held.
+  const staff = row('Staff')
+  assert.deepEqual([whereOf(staff), label(staff), whereName(staff)], ['in-use', 'Worn and held', 'held'])
+  // Worn armor reads Worn and held; its caption says worn.
+  const armor = row("Explorer's Clothing")
+  assert.deepEqual([whereOf(armor), label(armor), whereName(armor)], ['in-use', 'Worn and held', 'worn'])
+  // A worn container reads Worn and held.
+  const pack = row('Backpack')
+  assert.deepEqual([whereOf(pack), label(pack), whereName(pack)], ['in-use', 'Worn and held', 'worn'])
+  // Carried loose still reads Carried (loose), with no Worn and held option.
+  const crossbow = row('Crossbow')
+  assert.deepEqual([whereOf(crossbow), label(crossbow), whereName(crossbow)], [null, 'Carried (loose)', 'carried'])
+  assert.equal(whereOptions(crossbow).some((o) => o.value === 'in-use'), false)
+  // In a container: the container's name.
+  const bedroll = row('Bedroll')
+  assert.deepEqual([whereOf(bedroll), label(bedroll), whereName(bedroll)], [pack.uid, 'In Backpack', 'Backpack'])
+  // Not carried: the stash option and caption.
+  const tent = row('Tent (Pup)')
+  assert.deepEqual([whereOf(tent), label(tent), whereName(tent)], ['stash', 'Not carried (stash)', 'Not carried'])
+})
+
+test('the item dialog reads its Where line and caption through the gear helpers', () => {
+  const src = readFileSync(new URL('./ItemDialog.vue', import.meta.url), 'utf8')
+  assert.match(src, /whereOptions\(/)
+  assert.match(src, /whereOf\(/)
+  assert.match(src, /whereName\(/)
+  assert.doesNotMatch(src, /destName\(it\.in\)/)
 })
 
 test('a nickname follows the item into the pickers, history and Strikes, and clears', () => {
