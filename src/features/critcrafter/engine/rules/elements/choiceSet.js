@@ -206,10 +206,15 @@ function label(entry, flag, rule) {
   const again = entry.system.rules.some((r) => r !== rule && r.key === 'ChoiceSet' && shortLabel(entry, flagOf(r, entry), r) === text)
   return again ? `${entry.name}: ${words(flag).toLowerCase()}` : text
 }
+/** The element of a kinetic gate ("Air Gate"), whose every impulse choice its flag names alike. */
+const GATE = 'kineticist-kinetic-gate'
+const elementOf = (entry) => (entry.system.traits?.otherTags?.includes(GATE) ? words(entry.id.split(':')[1].replace(/-gate$/, '')) : null)
 function shortLabel(entry, flag, rule) {
   const same = flag === camel(entry.id.split(':')[1])
   if (rule.choices?.ownedItems && flag.endsWith('Item')) return `${entry.name}: your item`
-  if (['class', 'classFeature'].includes(entry.category)) return same ? entry.name : words(flag)
+  // A gate's impulses go by their element, so that a dual gate's two read apart ("Impulse one (Air)", "Impulse one (Earth)").
+  const element = same ? null : elementOf(entry)
+  if (['class', 'classFeature'].includes(entry.category)) return element ? `${words(flag)} (${element})` : same ? entry.name : words(flag)
   const what = rule.choices?.config === 'skills' || flag === 'skill' ? 'skill' : same ? 'choice' : words(flag).toLowerCase()
   return `${entry.name}: ${what}`
 }
