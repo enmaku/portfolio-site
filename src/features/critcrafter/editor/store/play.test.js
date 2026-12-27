@@ -4,6 +4,7 @@ import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { state, openPreset, writeSaved, openSaved, curHp, maxHp, tempHp, undo, redo, changes, apply, setPick, slotById } from './index.js'
 import { applyHp, restAll, setCond, removeCond, takeOffer, hpOf } from '../conditions/condActions.js'
+import { highlight } from '../conditions/condPick.js'
 import { sp, castSlot, byKey } from '../spells/spells.js'
 
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
@@ -73,6 +74,20 @@ test('conditions reach the table state as plain data the table can be cloned fro
   setCond('self', 'clumsy', 1)
   const stored = writeSaved({ id: '22222222-2222-4222-8222-222222222222', now: '2027-01-01T00:00:00Z' })
   assert.deepEqual(stored.table.play.conditions.self.map((c) => c.id), ['frightened', 'clumsy'])
+})
+
+test('the picker applies the row it highlights, with the value typed after the search (#941)', () => {
+  // Enter applies the picker's highlight: the search's first row, or the row clicked under that search.
+  const apply = (text, n, firstId) => setCond('self', highlight({ text, firstId, picked: { id: null, text: '' } }), n || 1)
+  const shown = () => state.conds.self.map((c) => [c.id, c.value])
+  // Clumsy is the empty picker's first row, and searching "clumsy" leaves it there.
+  apply('clumsy', null, 'clumsy')
+  assert.deepEqual(shown(), [['clumsy', 1]])
+  apply('clumsy', 2, 'clumsy')
+  assert.deepEqual(shown(), [['clumsy', 2]], 'a value after the search replaces it')
+  // #940's ranking puts Frightened first for "fri".
+  apply('fri', 2, 'frightened')
+  assert.deepEqual(shown(), [['clumsy', 2], ['frightened', 2]])
 })
 
 test('a saved character reopens with its table state', () => {
