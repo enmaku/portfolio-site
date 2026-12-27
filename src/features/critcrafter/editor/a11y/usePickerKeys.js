@@ -2,6 +2,7 @@
 import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
 import { pickerKeyOf } from './shortcuts.js'
 import { focusNear } from './roving.js'
+import { claimFocus } from './pickerFocus.js'
 
 const elOf = (r) => r?.value?.$el || r?.value || null
 
@@ -40,8 +41,9 @@ export function usePickerKeys({ search, list, move, accept, listbox }) {
     }
     e.preventDefault()
     move({ up: -1, down: 1, first: -Infinity, last: Infinity }[key])
-    // The focus follows the selection when it was in the list; from the search box it stays there.
-    if (at === 'list') nextTick(() => requestAnimationFrame(() => elOf(list)?.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true })))
+    // The focus follows the selection when it was in the list; from the search box it stays there. On a virtual-scroll list the
+    // row arrives a frame or two later (and the list takes the focus back while it re-renders), so it is asked for until it stays.
+    if (at === 'list') nextTick(() => claimFocus(() => elOf(list)?.querySelector('[aria-selected="true"]')))
   }
   onMounted(() => window.addEventListener('keydown', onKey))
   onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
