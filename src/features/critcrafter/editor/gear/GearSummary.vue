@@ -3,6 +3,10 @@
 // here (owner, #673: it forced the Gear tab wider than its column); the switch is in Settings.
 import { state } from '../store/index.js'
 import { bulk, encumbered, overMax, investment, setCoins } from './gear.js'
+// #886: the Bulk card writes the carried Bulk and the limits as words, not only on hover, and the bar is a meter that names its value.
+import { computed } from 'vue'
+import { bulkWords } from './gearData.js'
+const bulkSay = computed(() => bulkWords(bulk.value))
 // Coins: one small input per denomination, each after a coin-coloured dot. An edit is one undo step (debounced). Focusing an input
 // selects its number, so typing replaces it; the arrow keys still move the caret to add a digit. Enter sets the value at once (no debounce wait) and leaves the box (owner, #673).
 const COINS = [
@@ -20,7 +24,7 @@ import { ro } from '../viewerLink/view.js' // #709
     <div v-if="!state.variants.noBulk">
       <div class="row items-center no-wrap cursor-help">
         <span class="cc-label q-mr-sm" style="margin:0">Bulk</span>
-        <div class="col relative-position" style="height:10px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.08)">
+        <div class="col relative-position" role="meter" aria-label="Bulk carried" aria-valuemin="0" :aria-valuemax="bulk.max" :aria-valuenow="bulk.total" :aria-valuetext="bulkSay" style="height:10px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.08)">
           <div class="row no-wrap fit">
             <div :style="{ width: Math.min(100, (Math.min(bulk.total, bulk.enc) / bulk.max) * 100) + '%', background: overMax ? 'var(--q-negative)' : 'var(--q-primary)' }" />
             <div :style="{ width: Math.min(100 - (bulk.enc / bulk.max) * 100, (Math.max(0, Math.min(bulk.total, bulk.max) - bulk.enc) / bulk.max) * 100) + '%', background: overMax ? 'var(--q-negative)' : '#ffb300' }" />
@@ -34,6 +38,7 @@ import { ro } from '../viewerLink/view.js' // #709
           <div class="q-mt-xs text-grey-4">Limits are 5 and 10 plus your Strength modifier ({{ bulk.str >= 0 ? '+' : '' }}{{ bulk.str }}), raised by some feats and items. A light item is 0.1 Bulk, and a leftover fraction rounds down against the limits; {{ state.variants.weightlessCoins ? 'Coins count no Bulk (Weightless coins, in Settings)' : `1,000 coins make 1 Bulk${bulk.coins ? ` (yours: ${bulk.coins})` : ''}` }}. A worn backpack ignores its first 2 Bulk; an extradimensional container's contents don't count. Items not carried don't count.</div>
         </q-tooltip>
       </div>
+      <div class="text-caption q-mt-xs" :class="overMax ? 'text-red-3' : encumbered ? 'text-amber-3' : 'text-grey-5'">{{ bulkSay }}</div>
     </div>
     <div class="row items-center no-wrap">
       <div class="row items-center no-wrap q-mr-sm ep-coins">

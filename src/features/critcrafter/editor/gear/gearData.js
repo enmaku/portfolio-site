@@ -7,6 +7,10 @@ export function money(cp) {
   return [g && `${g.toLocaleString()} gp`, s && `${s} sp`, c && `${c} cp`].filter(Boolean).join(' ') || '0 gp'
 }
 export const bulkText = (b) => String(Math.round(b * 10) / 10)
+// #886: the Gear tab's one line of words: what is carried, where Encumbered starts and the maximum, then the state once reached.
+export const bulkWords = ({ total, enc, max, encumbered, overMax }) =>
+  `${bulkText(total)} Bulk carried · encumbered over ${enc} · maximum ${max}` +
+  (overMax ? " · over your maximum: you can't carry this much" : encumbered ? ' · encumbered' : '')
 // Full wording for the tooltip: the book's notation spelled out, so the decimal never needs decoding.
 export const bulkTip = (b) => {
   const t = Math.round(b * 10), whole = Math.floor(t / 10), lights = t % 10
