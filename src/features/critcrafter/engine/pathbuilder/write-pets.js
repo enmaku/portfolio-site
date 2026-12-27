@@ -47,15 +47,16 @@ export function writePets(view) {
       })
     } else if (pet.kind === 'familiar') {
       const specific = pet.label === 'Pet' ? null : record?.familiar?.specific?.name || null
-      // An ability the rules bundle lacks is still the player's pick: Pathbuilder gets its name back.
-      const unknown = (record?.familiar?.abilities || []).filter((a) => !view.build.book.get(a.ability.id)).map((a) => a.ability.name)
+      // Every ability the record holds, including one the rules bundle lacks and a specific familiar's fixed ones:
+      // Pathbuilder's list gets them back (the card may not show a fixed ability among the picks).
+      const held = (record?.familiar?.abilities || []).map((a) => a.ability.name).filter(Boolean)
       // Pathbuilder writes "<specific or Familiar> (<name>)"; an imported name already carries the base.
       const base = specific || 'Familiar'
       const full = pet.name === base || pet.name === 'Familiar' || (pet.name.startsWith(`${base} (`) && pet.name.endsWith(')'))
       const chosen = full ? pet.name : `${base}${pet.name ? ` (${pet.name})` : ''}`
       familiars.push({
         type: 'Familiar', name: chosen, equipment: [], specific,
-        abilities: [...new Set([...pet.picked.map((a) => a.name), ...unknown])],
+        abilities: [...new Set([...held, ...pet.picked.map((a) => a.name)])],
       })
       for (const a of pet.picked) if (a.option && !a.fixed) losses.push(alt(`${shown}: ${a.name}`, `Without its choice (${a.option})`))
       if (pet.shape) losses.push(out(`${shown}: ${pet.shape}`, 'Its form'))
