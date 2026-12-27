@@ -2,7 +2,7 @@
 // Runes and automatic bonus progression are the engine's.
 import { state, shown } from './state.js'
 import { view } from './session.js'
-import { itemInfo } from '../gear/catalog.js'
+import { itemInfo, traitText } from '../gear/catalog.js'
 import { damageText } from '../../engine/index.js'
 import { propStatus, statusNote } from '../runes/runeRules.js'
 import { line, situational } from './rows.js'
@@ -44,7 +44,7 @@ export function strikes({ add, byKey, sheet }) {
       // Its flat damage as a number of its own, for the custom modifier dialog. Not in `rows`: it shows inside the Strike's row.
       byKey[s.damage] = { key: s.damage, label: `${name} damage`, value: damage.value, who: 'self' }
     }
-    return { item, name, granted: !!s.granted, situational: !!s.situational, key: s.attack, atk: row.value, dmg: row.dmg, rank: RANK[attack.rank], ...(s.dc ? { dc: true } : {}), traits: s.granted ? s.traits : itemInfo(item.id).weapon.traits }
+    return { item, name, granted: !!s.granted, situational: !!s.situational, key: s.attack, atk: row.value, dmg: row.dmg, rank: RANK[attack.rank], ...(s.dc ? { dc: true } : {}), traits: s.granted ? s.traits.map(traitText) : itemInfo(item.id).weapon.traits }
   })
 }
 

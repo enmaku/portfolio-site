@@ -39,7 +39,7 @@ function categoryOf({ foundry: { type }, system: { traits, usage, level } }, inv
 }
 
 /** "thrown-10" as the books write it: "thrown 10 ft". */
-const traitText = (t) => t.replace(/^(thrown|volley)-(\d+)$/, '$1 $2 ft').replace(/^versatile-([a-z])$/, (_, x) => `versatile ${x.toUpperCase()}`).replace(/-(d\d+)$/, ' $1')
+export const traitText = (t) => t.replace(/^(thrown|volley)-(\d+)$/, '$1 $2 ft').replace(/^versatile-([a-z])$/, (_, x) => `versatile ${x.toUpperCase()}`).replace(/-(d\d+)$/, ' $1')
 const price = ({ value = {}, per = 1 } = {}) => Math.ceil(Object.entries(value).reduce((t, [coin, n]) => t + n * COPPER[coin], 0) / per)
 
 function infoOf(entry) {

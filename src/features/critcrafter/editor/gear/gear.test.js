@@ -113,6 +113,17 @@ test('runes still count on top of the engine numbers', () => {
   assert.equal(row('Dagger').runes.pot, 1)
 })
 
+test('an item-granted Strike reads its name and traits as the books write them (#900)', () => {
+  apply({ type: 'setLevel', level: 13 })
+  toggleEquip(add("Lion's Shield"))
+  toggleEquip(add('Unholy Plate'))
+  const card = (name) => engine.value.weapons.find((w) => w.granted && w.name === name)
+  const lion = card("Lion's head")
+  assert.ok(lion, engine.value.weapons.map((w) => w.name).join(', '))
+  assert.deepEqual(lion.traits, [])
+  assert.deepEqual(card('Horns').traits, ['deadly d12', 'unholy'])
+})
+
 test('a nickname names the Strike and its Breakdown', () => {
   setNick(row('Dagger'), 'Needle')
   assert.equal(engine.value.byKey[`strike:${row('Dagger').uid}`].label, 'Needle Strike')

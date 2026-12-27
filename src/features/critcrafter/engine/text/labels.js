@@ -30,6 +30,7 @@ const TEXTS = {
   'PF2E.Actor.Creature.Sense.Type.LowLightVision': 'Low-Light Vision', 'PF2E.ProficiencyLevel1': 'Trained', 'PF2E.ProficiencyLevel2': 'Expert',
   'PF2E.PreciousMaterialAdamantine': 'Adamantine', 'PF2E.PreciousMaterialColdIron': 'Cold Iron', 'PF2E.PreciousMaterialSilver': 'Silver',
   'PF2E.TraitVersatileB': 'Versatile B', 'PF2E.TraitVersatileP': 'Versatile P', 'PF2E.TraitVersatileS': 'Versatile S',
+  'PF2E.SpecificRule.Equipment.LionsShield.LionsHeadLabel': "Lion's head",
 }
 const VAGUE = /^(label|title|name|grant|prompt)$/i
 /** An option's label: a real text as it is, a localisation key by its last telling part, or else the value. */
