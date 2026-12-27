@@ -993,6 +993,17 @@
             }
           ]
         },
+        "speed:travel": {
+          "label": "Travel Speed",
+          "value": 25,
+          "breakdown": [
+            {
+              "label": "Human",
+              "amount": 25,
+              "type": "base"
+            }
+          ]
+        },
         "strike:unarmed:fist": {
           "label": "Fist attack",
           "value": 13,

@@ -681,6 +681,20 @@ test('clearing the search empties it, and every character is listed, sorted and 
   assert.equal(listed.value.length, 3)
 })
 
+test('the search finds a character by class and level, as the Class column shows them (F-library-12)', (t) => {
+  t.after(() => { lib.view.search = '' })
+  addEntry({ name: 'Cora', cls: 'Cleric', level: 1 })
+  addEntry({ name: 'Brakka', cls: 'Fighter', level: 3 })
+  addEntry({ name: 'Nobody', level: 2 })
+  const found = (q) => { setSearch(q); return listed.value.map((c) => c.name).sort() }
+  assert.deepEqual(found('cleric 1'), ['Cora'])
+  assert.deepEqual(found('level 1'), ['Cora'])
+  // A character with no class yet reads "Level 2" in that column.
+  assert.deepEqual(found('Level 2'), ['Nobody'])
+  assert.deepEqual(found('fighter 3'), ['Brakka'])
+  assert.deepEqual(found('cleric 3'), [])
+})
+
 test('a folder made by moving a character into it stays after the character leaves it (#841)', async (t) => {
   const kept = new Map()
   globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) }
