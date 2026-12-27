@@ -4,7 +4,7 @@
 import { reactive, computed, watch } from 'vue'
 import { state, apply, act, view, draft, isWeapon, isHeldItem, notCarried, shown } from '../store/index.js'
 import { spellInfo } from '../spells/spells.js'
-import { L } from './gearData.js'
+import { L, encumberedNoteText } from './gearData.js'
 import { RUNES } from '../runes/runeData.js'
 import { itemInfo, itemNamed } from './catalog.js'
 import { toyPart } from '../store/gearRows.js'
@@ -78,6 +78,9 @@ export const bulk = computed(() => {
 })
 export const encumbered = computed(() => bulk.value.encumbered)
 export const overMax = computed(() => bulk.value.overMax)
+// #887: over the limit the engine puts Encumbered on the strip, but the player can take it off; the tooltip says which it is.
+export const encumberedOn = computed(() => encumbered.value && state.conds.self.some((c) => c.id === 'encumbered'))
+export const encumberedNote = computed(() => encumberedNoteText({ overMax: overMax.value, encumbered: encumbered.value, onStrip: encumberedOn.value }))
 export const bulkOf = (it) => bulk.value.of[it.uid] ?? 0
 export const containerLoad = (c) => bulk.value.containers[c.uid]?.load ?? 0
 /** The Bulk inside a container that doesn't count against its wearer now. */

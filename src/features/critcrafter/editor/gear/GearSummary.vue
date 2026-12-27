@@ -2,7 +2,7 @@
 // #668: bulk against the limits, coins (an input per denomination) and invested count. No automatic bonus progression chip
 // here (owner, #673: it forced the Gear tab wider than its column); the switch is in Settings.
 import { state } from '../store/index.js'
-import { bulk, encumbered, overMax, investment, setCoins } from './gear.js'
+import { bulk, encumbered, encumberedNote, overMax, investment, setCoins } from './gear.js'
 // #886: the Bulk card writes the carried Bulk and the limits as words, not only on hover, and the bar is a meter that names its value.
 import { computed } from 'vue'
 import { bulkWords } from './gearData.js'
@@ -34,7 +34,7 @@ import { ro } from '../viewerLink/view.js' // #709
         <q-tooltip max-width="340px">
           <div class="text-weight-bold">{{ Math.round(bulk.total * 10) / 10 }} bulk carried</div>
           <div>Encumbered over {{ bulk.enc }} · maximum {{ bulk.max }}</div>
-          <div v-if="encumbered" class="q-mt-xs text-weight-bold" :class="overMax ? 'text-red-3' : 'text-amber-3'">{{ overMax ? "Over your maximum: you can't carry this much." : 'Encumbered: clumsy 1 and −10 ft Speed (on your condition strip).' }}</div>
+          <div v-if="encumberedNote" class="q-mt-xs text-weight-bold" :class="overMax ? 'text-red-3' : 'text-amber-3'">{{ encumberedNote }}</div>
           <div class="q-mt-xs text-grey-4">Limits are 5 and 10 plus your Strength modifier ({{ bulk.str >= 0 ? '+' : '' }}{{ bulk.str }}), raised by some feats and items. A light item is 0.1 Bulk, and a leftover fraction rounds down against the limits; {{ state.variants.weightlessCoins ? 'Coins count no Bulk (Weightless coins, in Settings)' : `1,000 coins make 1 Bulk${bulk.coins ? ` (yours: ${bulk.coins})` : ''}` }}. A worn backpack ignores its first 2 Bulk; an extradimensional container's contents don't count. Items not carried don't count.</div>
         </q-tooltip>
       </div>

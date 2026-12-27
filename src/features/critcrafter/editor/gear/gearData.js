@@ -11,6 +11,13 @@ export const bulkText = (b) => String(Math.round(b * 10) / 10)
 export const bulkWords = ({ total, enc, max, encumbered, overMax }) =>
   `${bulkText(total)} Bulk carried · encumbered over ${enc} · maximum ${max}` +
   (overMax ? " · over your maximum: you can't carry this much" : encumbered ? ' · encumbered' : '')
+// #887: the tooltip's Encumbered line. Over the limit the engine has Encumbered on the condition strip, but the player can take it
+// off by hand, so the strip is named only while the condition is really there; the rules explanation stays either way.
+export const encumberedNoteText = ({ overMax, encumbered, onStrip }) =>
+  overMax ? "Over your maximum: you can't carry this much."
+    : !encumbered ? ''
+      : onStrip ? 'Encumbered: clumsy 1 and −10 ft Speed (on your condition strip).'
+        : "Encumbered: clumsy 1 and −10 ft Speed. You removed it from your condition strip, so it isn't applied."
 // Full wording for the tooltip: the book's notation spelled out, so the decimal never needs decoding.
 export const bulkTip = (b) => {
   const t = Math.round(b * 10), whole = Math.floor(t / 10), lights = t % 10
