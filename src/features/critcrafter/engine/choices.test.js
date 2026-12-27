@@ -91,6 +91,18 @@ test('a rise from -1 to 0 adds nothing', async () => {
   assert.deepEqual([5, 10].map((l) => ids(s, l).filter((id) => /:int-/.test(id))), [[], ['skills:int-10', 'languages:int-10']])
 })
 
+test('a languages step with no picks to make is ok and lists the languages known', async () => {
+  const s = choose(await open(), {
+    ancestry: 'Bugbear', heritage: 'Kardan Bugbear', background: 'Farmhand', class: 'Fighter', 'class#fighterSkill': 'Acrobatics',
+    'boosts-1': { ancestry: ['str', 'dex'], background: ['con'], backgroundFree: ['str'], class: ['str'], free: ['str', 'dex', 'con', 'wis'] },
+  })
+  assert.equal(s.view.sheet.attributes.int.modifier, -1)
+  assert.equal(s.view.choice('languages:start').count, 0)
+  const slot = s.view.slot('languages:start')
+  assert.equal(slot.status, 'ok')
+  assert.equal(slot.text, 'Common, Goblin')
+})
+
 test('a feat granted twice counts twice: each Additional Lore has its own Lore', async () => {
   const s = choose(await open(), { ...HUMAN_FIGHTER, 'skill-2': 'Additional Lore', 'skill-2#lore': 'Engineering Lore', 'skill-4': 'Settlement Scholastics' })
   level(s, 4)

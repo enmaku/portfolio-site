@@ -3,7 +3,7 @@
 // #664: all 20 levels are always listed, unreached ones dimmed; a level header opens that level's choices; each
 // flagged row says why in one line; a row just added by a level-up is marked New.
 import { computed, onMounted, ref } from 'vue'
-import { state, slotText, slotById, petName, lv, statusOf, firstStep, LEVELS, removePicks } from '../store/index.js'
+import { state, slotText, rowAnswer, slotById, petName, lv, statusOf, firstStep, LEVELS, removePicks } from '../store/index.js'
 import { choicesFor, petIds, openChoice, iconOf, iconTint, STATUS_ICON } from '../pets/pets.js'
 import { RULES, ruleOfSlot, rowTint, rowRule, deleteDormant } from './variants.js' // #675
 // #675: the dormant rows of a rule's group at one level (its slots and what they grant).
@@ -57,8 +57,9 @@ function why(s) {
   if (!first || !['unmet', 'unchecked', 'shaky', 'acked'].includes(s.status)) return ''
   return `${first.text}: ${first.why}${s.problems.length > 1 ? ` (+${s.problems.length - 1})` : ''}${s.status === 'acked' ? ' · kept' : ''}`
 }
-// What a screen reader hears for a row: the choice, its answer, its tags and the reason for its status icon.
-const say = (s) => [`${s.label}: ${slotText(s) || 'not selected'}`, ...tags(s), ro.value ? '' : why(s)].filter(Boolean).join(', ')
+// What a screen reader hears for a row: the choice, its answer (unfinished, while more is still to choose: #855), its tags
+// and the reason for its status icon.
+const say = (s) => [`${s.label}: ${rowAnswer(s, ro.value)}`, ...tags(s), ro.value ? '' : why(s)].filter(Boolean).join(', ')
 function tags(s) {
   const t = []
   if (ro.value) return t // #709

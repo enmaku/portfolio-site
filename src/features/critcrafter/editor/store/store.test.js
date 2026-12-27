@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { readExport } from '../importing/pathbuilder.js'
-import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS, openSaved, writeSaved, commitGear, proficiencyText, problemsOf, checksOf, neededBy, totalText, view } from './index.js'
+import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS, openSaved, writeSaved, commitGear, proficiencyText, problemsOf, checksOf, neededBy, totalText, view, rowAnswer } from './index.js'
 
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
 beforeEach(() => openPreset('levelup', 'Pip'))
@@ -105,6 +105,21 @@ test('a blank character starts at level 1 with nothing chosen', () => {
   assert.equal(slotText(slotById('ancestry')) || '', '')
 })
 
+test('a row with some answers in place but more to choose still reads as unfinished', () => {
+  openPreset('new', '')
+  setPick(slotById('class'), 'Wizard') // the class fixes Int; the boosts themselves are still to assign
+  const boosts = () => slotById('boosts-1')
+  assert.equal(slotStatus(boosts()), 'todo')
+  assert.equal(slotText(boosts()), 'Int')
+  assert.equal(rowAnswer(boosts()), 'Int, not selected', 'a screen reader hears the step is unfinished, not just its one answer')
+  assert.equal(rowAnswer(boosts(), true), 'Int', 'the shared view says nothing about status')
+  setPick(slotById('ancestry'), 'Dwarf')
+  setPick(slotById('background'), 'Acrobat')
+  setPick(boosts(), { ancestry: ['str'], background: ['dex'], backgroundFree: ['str'], class: ['int'], free: ['str', 'dex', 'con', 'wis'] })
+  assert.equal(slotStatus(boosts()), 'ok')
+  assert.equal(rowAnswer(boosts()), 'Str ×3, Dex ×2, Con ×2, Int, Wis ×2')
+})
+
 test('undo, redo and revert wait until a walk is finished', () => {
   setPick(slotById('ancestry-5'), 'Clever Improviser')
   const walk = startWalk()
@@ -156,6 +171,30 @@ test('an unmet prerequisite offers its repairs on the pick and on a staged entry
   const staged = optionsFor(slot).find((o) => o.name === 'Wizard Dedication')
   assert.equal(checksOf(slot, staged)[0].fixes[0].open, 'boosts-1')
   assert.deepEqual(neededBy(slotById('class'), 'class:fighter'), [])
+})
+
+// #867: the trash button's clear ran the choose action on a slot the plan no longer has, which throws.
+test('an orphaned pick is cleared by deleting it, as the "Remove this choice" repair does', () => {
+  openPreset('new', '')
+  setPick(slotById('class'), 'Kineticist')
+  setPick(slotById('class:kinetic-gate#kineticGate'), 'Dual gate')
+  setLevel(5)
+  setPick(slotById('granted:class:kinetic-gate:elementOne'), 'Air Gate')
+  setPick(slotById('granted:class:kinetic-gate:elementTwo'), 'Earth Gate')
+  setPick(slotById('class:gates-threshold#gatesThreshold'), 'Expand the portal')
+  const impulse = 'granted:class:gates-threshold:impulseExpand'
+  setPick(slotById(impulse), 'Calcifying Sand')
+  // Forking the path takes the expansion's slot away, and the pick stays as an orphan.
+  setPick(slotById('class:gates-threshold#gatesThreshold'), 'Fork the path')
+  assert.equal(slotById(impulse).orphan, true)
+  assert.equal(slotById(impulse).value, 'Calcifying Sand')
+  assert.deepEqual(problemsOf(slotById(impulse)).flatMap((p) => p.fixes.map((f) => f.label)), ['Remove this choice'])
+  assert.doesNotThrow(() => clearSlot(slotById(impulse)))
+  assert.equal(slotById(impulse), undefined)
+  undo()
+  assert.equal(slotById(impulse).value, 'Calcifying Sand')
+  problemsOf(slotById(impulse))[0].fixes[0].run()
+  assert.equal(slotById(impulse), undefined)
 })
 
 test('a choice inside what a feat grants sits under the feat, and takes a Lore by any name', () => {

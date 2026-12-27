@@ -3,6 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, ids, status, value, stat, HUMAN_FIGHTER } from './testing.js'
 import { loadBundleFromDisk } from '../editor/rules/bundleFromDisk.js'
+import { character } from './ladders/ladder.js'
 
 test('the slots come in the order the choices depend on each other', async () => {
   const s = choose(await open(), HUMAN_FIGHTER)
@@ -141,6 +142,27 @@ test('a heritage of another ancestry is flagged, and accepting it stops the flag
   assert.equal(status(s, 'heritage'), 'acked')
 })
 
+test('a feat of another ancestry says whose it is, as a heritage row does', async () => {
+  const s = choose(await open(), { ...HUMAN_FIGHTER, 'ancestry-1': 'Cooperative Nature' })
+  s.apply({ type: 'setLevel', level: 3 })
+  choose(s, { 'general-3': 'Ancestral Paragon', 'granted:general-3': 'Natural Ambition' })
+  const r = s.apply({ type: 'choose', slot: 'ancestry', value: 'ancestry:dwarf' })
+  assert.deepEqual(r.flagged, ['heritage', 'ancestry-1', 'granted:general-3'])
+  const said = (slot) => s.view.slot(slot).problems.map((p) => `${p.text}: ${p.why}`)
+  assert.deepEqual(said('heritage'), ['Human heritage: your ancestry is another one'])
+  assert.deepEqual(said('ancestry-1'), ['Human feat: your ancestry is another one'])
+  assert.deepEqual(said('granted:general-3'), ['Human feat: your ancestry is another one'])
+})
+
+test('a pick outside its slot reads with the article the slot takes: an ancestry feat slot, an archetype feat slot', async () => {
+  const s = choose(await open(), { ...HUMAN_FIGHTER, 'ancestry-1': 'Toughness' })
+  assert.deepEqual(s.view.slot('ancestry-1').problems.map((p) => `${p.text}: ${p.why}`), ['General feat: doesn\'t belong in an ancestry feat slot'])
+  s.apply({ type: 'setVariant', key: 'freeArchetype', on: true })
+  s.apply({ type: 'setLevel', level: 2 })
+  choose(s, { 'archetype-2': 'Toughness' })
+  assert.deepEqual(s.view.slot('archetype-2').problems.map((p) => `${p.text}: ${p.why}`), ['General feat: doesn\'t belong in an archetype feat slot'])
+})
+
 test('Free Archetype adds a slot at every even level; switched off, its picks stay but don\'t count', async () => {
   const s = choose(await open(), HUMAN_FIGHTER)
   s.apply({ type: 'setLevel', level: 4 })
@@ -195,4 +217,75 @@ test('retraining is choosing again at the same slot', async () => {
   assert.equal(status(s, 'general-7'), 'ok')
   assert.equal(value(s, 'speed'), 30)
   assert.equal(s.view.plan.filter((x) => x.text === 'Toughness').length, 0)
+})
+
+test('an orphaned granted feat names the feature that granted it, not the slot id', async () => {
+  const s = await character({ class: 'Wizard', key: 'int' })
+  const slot = (re) => s.view.plan.find((x) => re.test(x.label))?.id
+  choose(s, { [slot(/arcane school/i)]: 'classFeature:school-of-battle-magic', [slot(/thesis/i)]: 'Experimental Spellshaping' })
+  choose(s, { [slot(/arcane thesis feat/i)]: 'Reach Spell' })
+  s.apply({ type: 'choose', slot: 'class', value: 'class:fighter' })
+  const row = s.view.plan.find((x) => x.text === 'Reach Spell')
+  assert.equal(row.orphan, true)
+  assert.equal(row.problems[0].text, 'Slot no longer granted')
+  assert.match(row.problems[0].why, /Arcane Thesis/)
+  assert.doesNotMatch(row.problems[0].why, /granted:|class:|feat:/)
+})
+
+test('lowering the level keeps a daily feat above it as a plan, under its own name, and raising it brings the slot back', async () => {
+  const s = await character({ class: 'Exemplar', key: 'str' })
+  s.apply({ type: 'setLevel', level: 20 })
+  choose(s, { 'granted:class:divine-spark-and-ikons:firstIkon': 'Skin Hard as Horn', 'class-20': 'Cutting Without Blade', 'daily:cutting-without-blade': 'Gift of the Immortal Herb' })
+  const r = s.apply({ type: 'setLevel', level: 7 })
+  const row = s.view.plan.find((x) => x.text === 'Gift of the Immortal Herb')
+  assert.deepEqual(r.flagged, [])
+  assert.equal(row.status, 'ok')
+  assert.notEqual(row.orphan, true)
+  assert.equal(row.label, 'Daily feat')
+  assert.equal(row.level, 20)
+  s.apply({ type: 'setLevel', level: 20 })
+  assert.equal(status(s, 'daily:cutting-without-blade'), 'ok')
+})
+
+test('a daily feat stays an orphan once another class can no longer grant its slot', async () => {
+  const s = await character({ class: 'Exemplar', key: 'str' })
+  s.apply({ type: 'setLevel', level: 20 })
+  choose(s, { 'granted:class:divine-spark-and-ikons:firstIkon': 'Skin Hard as Horn', 'class-20': 'Cutting Without Blade', 'daily:cutting-without-blade': 'Gift of the Immortal Herb' })
+  s.apply({ type: 'choose', slot: 'class', value: 'class:fighter' })
+  s.apply({ type: 'setLevel', level: 7 })
+  const row = s.view.plan.find((x) => x.text === 'Gift of the Immortal Herb')
+  assert.equal(row.orphan, true)
+  assert.equal(row.status, 'unmet')
+  assert.equal(row.label, 'Daily feat')
+  assert.equal(row.problems[0].text, 'Slot no longer granted')
+})
+
+test('lowering the level adds no second slot for a daily feat the character still has one for', async () => {
+  const s = await character({ class: 'Wizard', key: 'int' })
+  s.apply({ type: 'setLevel', level: 20 })
+  const slot = (re) => s.view.plan.find((x) => re.test(x.label))?.id
+  choose(s, { [slot(/arcane school/i)]: 'classFeature:school-of-battle-magic', [slot(/thesis/i)]: 'Experimental Spellshaping' })
+  choose(s, { 'daily:experimental-spellshaping': 'Reach Spell' })
+  const r = s.apply({ type: 'setLevel', level: 7 })
+  const rows = s.view.plan.filter((x) => x.id === 'daily:experimental-spellshaping')
+  assert.equal(rows.length, 1)
+  assert.deepEqual(r.flagged, [])
+  assert.deepEqual([rows[0].level, rows[0].status, rows[0].text], [7, 'ok', 'Reach Spell'])
+  s.apply({ type: 'setLevel', level: 20 })
+  const back = s.view.plan.filter((x) => x.id === 'daily:experimental-spellshaping')
+  assert.deepEqual(back.map((x) => [x.level, x.status]), [[20, 'ok']])
+})
+
+test('a daily feat still open at the character\'s own level keeps one row when the level goes down', async () => {
+  const s = await character({ class: 'Fighter', key: 'str' })
+  s.apply({ type: 'setLevel', level: 20 })
+  const open = (slot, not) => s.view.choice(slot).options.find((o) => !o.why && o.id !== not).id
+  const combat = open('daily:combat-flexibility')
+  choose(s, { 'daily:combat-flexibility': combat, 'daily:improved-flexibility': open('daily:improved-flexibility', combat) })
+  const r = s.apply({ type: 'setLevel', level: 12 })
+  const rows = (id) => s.view.plan.filter((x) => x.id === id).map((x) => [x.level, x.status])
+  assert.deepEqual(r.flagged, [])
+  assert.deepEqual(rows('daily:combat-flexibility'), [[12, 'ok']])
+  // Improved Flexibility comes at 15, so its answered slot stays a plan at the level it was answered.
+  assert.deepEqual(rows('daily:improved-flexibility'), [[20, 'ok']])
 })

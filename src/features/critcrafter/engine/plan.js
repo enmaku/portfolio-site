@@ -21,16 +21,16 @@ export function planOf(build) {
     if (!isOrphan(build, id, stored)) continue
     if (isAsleep(build, id)) {
       out.splice(out.findIndex((s) => s.id === stored.grantedBy) + 1 || out.length, 0, {
-        id, level: stored.level, kind: stored.kind, category: stored.category || null, label: stored.category ? `${words(stored.category)} feat` : 'Feat', grantedBy: stored.grantedBy, imported: stored.imported,
+        id, level: stored.level, kind: stored.kind, category: stored.category || null, label: orphanLabel(build, id, stored), grantedBy: stored.grantedBy, imported: stored.imported,
         value: stored.value, text: KINDS.feat.text({ build, value: stored.value }), dormant: true, problems: [], status: 'dormant',
       })
       continue
     }
     const at = out.findIndex((s) => s.level > stored.level)
     const by = stored.grantedBy
-    const problem = { code: 'no-longer-granted', ok: false, text: 'Slot no longer granted', why: by ? `what granted it (${KINDS.pick.text({ build, value: answerOf(character, by) }) || by}) doesn't give it now` : "the character's class or level plan doesn't have it now", remove: true }
+    const problem = { code: 'no-longer-granted', ok: false, text: 'Slot no longer granted', why: by ? `what granted it (${granterName(build, character, by)}) doesn't give it now` : "the character's class or level plan doesn't have it now", remove: true }
     out.splice(at < 0 ? out.length : at, 0, {
-      id, level: stored.level, kind: stored.kind, category: stored.category || null, label: stored.category ? `${words(stored.category)} feat` : 'Feat', grantedBy: by, imported: stored.imported,
+      id, level: stored.level, kind: stored.kind, category: stored.category || null, label: orphanLabel(build, id, stored), grantedBy: by, imported: stored.imported,
       value: stored.value, text: KINDS.feat.text({ build, value: stored.value }), orphan: true, problems: [problem], status: accepted(build.character, id, [problem]) ? 'acked' : 'unmet',
     })
   }
@@ -71,6 +71,11 @@ export const isAsleep = (build, id) => build.slots.some((s) => s.dormant && isIn
 export const isOrphan = (build, id, stored) => stored.kind === 'feat' && !!stored.value && !stored.value.unsupported && !build.bySlot.has(id)
 /** An Unsupported entry an import brought that no slot of the plan holds (a second class, an awarded feat). It stays until it is deleted. */
 export const isExtra = (build, id, stored) => !!stored.value?.unsupported && !build.bySlot.has(id)
+/** The name of the slot an orphaned pick sat in: a daily slot keeps its own (the character's level is below it, not its class). */
+function orphanLabel(build, id, stored) {
+  const daily = id.startsWith('daily:') && build.book.featSlots.find((r) => r.daily && id === `daily:${r.from.split(':')[1]}`)
+  return daily ? daily.label || 'Daily feat' : stored.category ? `${words(stored.category)} feat` : 'Feat'
+}
 /** Problems by code, as a slot's record keeps the accepted ones. Those of a choice inside an entry are kept with the entry, by its flag. */
 export const codesOf = (id, problems) => { const inner = splitChoice(id); return problems.map((p) => (inner ? `#${inner.flag}:` : '') + p.code) }
 function accepted(character, id, problems) {
@@ -82,6 +87,17 @@ function accepted(character, id, problems) {
 function ownerOf(build, slot) {
   for (let inst = slot.inst; inst; inst = inst.parent) if (build.bySlot.has(inst.home)) return inst.home
   return null
+}
+
+const GRANTERS = ['classFeature', 'feat', 'action', 'ancestryFeature', 'heritage', 'ancestry', 'background']
+/** What granted a slot, named in words: its pick's answer, its slot's label, or the entry its id names. */
+function granterName(build, character, id) {
+  const picked = KINDS.pick.text({ build, value: answerOf(character, id) })
+  if (picked) return picked
+  const slot = build.bySlot.get(id)
+  if (slot?.label) return slot.label
+  const slug = id.split(':').pop()
+  return GRANTERS.map((category) => build.book.get(`${category}:${slug}`)).find(Boolean)?.name || words(slug)
 }
 
 function view(build, slot) {

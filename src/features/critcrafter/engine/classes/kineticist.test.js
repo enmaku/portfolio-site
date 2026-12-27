@@ -36,6 +36,15 @@ test('a single gate gives two impulses of its element, a dual gate one of each',
   assert.equal(dual.view.choice(`granted:${GATE}:elementOne:impulseTwo`), null)
 })
 
+// #862: every gate's choice is called "Impulse one" by its flag, so a dual gate's two rows read alike.
+test('a gate names its impulses with its element, and a dual gate’s rows read apart', async () => {
+  const impulses = (s) => s.view.plan.filter((p) => /:impulse(One|Two)$/.test(p.id)).map((p) => p.label)
+  const dual = await kineticist(['Air', 'Earth'])
+  assert.deepEqual(impulses(dual), ['Impulse one (Air)', 'Impulse one (Earth)'])
+  const single = await kineticist(['Air'])
+  assert.deepEqual(impulses(single), ['Impulse one (Air)', 'Impulse two (Air)'])
+})
+
 test("an impulse needs its elements among the character's own", async () => {
   const s = await kineticist(['Fire', 'Earth'], 6)
   assert.equal(option(s, 'class-4', 'Lava Leap').status, 'ok') // fire and earth

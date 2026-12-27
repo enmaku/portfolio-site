@@ -16,6 +16,16 @@ export const statusOf = (s) => s.status
 export const slotText = (s) => s.text
 /** An accepted warning counts as fine. */
 export function slotStatus(s) { const st = statusOf(s); return st === 'acked' ? 'ok' : st }
+/**
+ * What a plan row says it has. #855: a step with some of its answers in place but more to choose (the class's key attribute
+ * before any boost is assigned) still says "not selected" as an empty one does, or its text alone would read as answered.
+ * The shared view says nothing about status (#709), so it leaves the words off.
+ */
+export function rowAnswer(s, readOnly = false) {
+  const text = slotText(s)
+  if (!text) return 'not selected'
+  return readOnly || statusOf(s) !== 'todo' ? text : `${text}, not selected`
+}
 const upToNow = (s) => s.level <= state.level
 /** Flagged picks, and open choices, up to the current level. */
 export const issues = computed(() => state.slots.filter((s) => upToNow(s) && ['unmet', 'unchecked', 'shaky'].includes(statusOf(s))))
@@ -82,7 +92,9 @@ function change(s, action) {
   lv.broke = broken.length || done.removed.length ? { label: done.label, broken, gone: done.removed, at: Date.now() } : null
 }
 export const setPick = (s, value) => change(s, choose(s, value))
-export const clearSlot = (s) => change(s, { type: 'choose', slot: s.id, value: null })
+/** #867: a pick whose granted slot the plan no longer has (an orphaned feat) has nothing to choose for: clearing it deletes the pick,
+ *  as the "Remove this choice" repair does. */
+export const clearSlot = (s) => (view.value.choice(s.id) ? change(s, { type: 'choose', slot: s.id, value: null }) : removePicks([s]))
 export const ackSlot = (s) => apply({ type: 'acknowledge', slot: s.id })
 export function setLevel(n) {
   const was = state.level
