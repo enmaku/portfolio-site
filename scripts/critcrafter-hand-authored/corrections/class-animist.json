@@ -1,0 +1,314 @@
+[
+ {
+  "id": "classFeature:crafter-in-the-vault",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder War of Immortals",
+  "source": "Animist, apparitions pg. 17-24: \"Crafter in the Vault\" (its apparition skills, its apparition spells and its vessel spell)",
+  "reason": "Foundry gives each apparition its vessel spell as a focus spell whenever the apparition is attuned, and its apparition skills and spells in text only. The vessel spell is the primary apparition's alone (Apparition Attunement), so it comes from table:apparitions with the day's attunement.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Apparition"
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:custodian-of-groves-and-gardens",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder War of Immortals",
+  "source": "Animist, apparitions pg. 17-24: \"Custodian of Groves and Gardens\" (its apparition skills, its apparition spells and its vessel spell)",
+  "reason": "Foundry gives each apparition its vessel spell as a focus spell whenever the apparition is attuned, and its apparition skills and spells in text only. The vessel spell is the primary apparition's alone (Apparition Attunement), so it comes from table:apparitions with the day's attunement.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Apparition"
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:echo-of-lost-moments",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder War of Immortals",
+  "source": "Animist, apparitions pg. 17-24: \"Echo of Lost Moments\" (its apparition skills, its apparition spells and its vessel spell)",
+  "reason": "Foundry gives each apparition its vessel spell as a focus spell whenever the apparition is attuned, and its apparition skills and spells in text only. The vessel spell is the primary apparition's alone (Apparition Attunement), so it comes from table:apparitions with the day's attunement.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Apparition"
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:impostor-in-hidden-places",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder War of Immortals",
+  "source": "Animist, apparitions pg. 17-24: \"Impostor in Hidden Places\" (its apparition skills, its apparition spells and its vessel spell)",
+  "reason": "Foundry gives each apparition its vessel spell as a focus spell whenever the apparition is attuned, and its apparition skills and spells in text only. The vessel spell is the primary apparition's alone (Apparition Attunement), so it comes from table:apparitions with the day's attunement.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Apparition"
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:lamentation-of-sinister-deals",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder #223: Hell's Destiny",
+  "source": "Animist, apparitions pg. 17-24: \"Lamentation of Sinister Deals\" (its apparition skills, its apparition spells and its vessel spell)",
+  "reason": "Foundry gives each apparition its vessel spell as a focus spell whenever the apparition is attuned, and its apparition skills and spells in text only. The vessel spell is the primary apparition's alone (Apparition Attunement), so it comes from table:apparitions with the day's attunement.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Apparition"
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:lurker-in-devouring-dark",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder War of Immortals",
+  "source": "Animist, apparitions pg. 17-24: \"Lurker in Devouring Dark\" (its apparition skills, its apparition spells and its vessel spell)",
+  "reason": "Foundry gives each apparition its vessel spell as a focus spell whenever the apparition is attuned, and its apparition skills and spells in text only. The vessel spell is the primary apparition's alone (Apparition Attunement), so it comes from table:apparitions with the day's attunement.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Apparition"
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:monarch-of-the-fey-courts",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder War of Immortals",
+  "source": "Animist, apparitions pg. 17-24: \"Monarch of the Fey Courts\" (its apparition skills, its apparition spells and its vessel spell)",
+  "reason": "Foundry gives each apparition its vessel spell as a focus spell whenever the apparition is attuned, and its apparition skills and spells in text only. The vessel spell is the primary apparition's alone (Apparition Attunement), so it comes from table:apparitions with the day's attunement.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Apparition"
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:reveler-in-lost-glee",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder War of Immortals",
+  "source": "Animist, apparitions pg. 17-24: \"Reveler in Lost Glee\" (its apparition skills, its apparition spells and its vessel spell)",
+  "reason": "Foundry gives each apparition its vessel spell as a focus spell whenever the apparition is attuned, and its apparition skills and spells in text only. The vessel spell is the primary apparition's alone (Apparition Attunement), so it comes from table:apparitions with the day's attunement.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Apparition"
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:shepherd-of-errant-winds",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder #216: The Acropolis Pyre",
+  "source": "Animist, apparitions pg. 17-24: \"Shepherd of Errant Winds\" (its apparition skills, its apparition spells and its vessel spell)",
+  "reason": "Foundry gives each apparition its vessel spell as a focus spell whenever the apparition is attuned, and its apparition skills and spells in text only. The vessel spell is the primary apparition's alone (Apparition Attunement), so it comes from table:apparitions with the day's attunement.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Apparition"
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:speaker-in-sibilance",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder #216: The Acropolis Pyre",
+  "source": "Animist, apparitions pg. 17-24: \"Speaker in Sibilance\" (its apparition skills, its apparition spells and its vessel spell)",
+  "reason": "Foundry gives each apparition its vessel spell as a focus spell whenever the apparition is attuned, and its apparition skills and spells in text only. The vessel spell is the primary apparition's alone (Apparition Attunement), so it comes from table:apparitions with the day's attunement.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Apparition"
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:stalker-in-darkened-boughs",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder War of Immortals",
+  "source": "Animist, apparitions pg. 17-24: \"Stalker in Darkened Boughs\" (its apparition skills, its apparition spells and its vessel spell)",
+  "reason": "Foundry gives each apparition its vessel spell as a focus spell whenever the apparition is attuned, and its apparition skills and spells in text only. The vessel spell is the primary apparition's alone (Apparition Attunement), so it comes from table:apparitions with the day's attunement.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Apparition"
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:steward-of-stone-and-fire",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder War of Immortals",
+  "source": "Animist, apparitions pg. 17-24: \"Steward of Stone and Fire\" (its apparition skills, its apparition spells and its vessel spell)",
+  "reason": "Foundry gives each apparition its vessel spell as a focus spell whenever the apparition is attuned, and its apparition skills and spells in text only. The vessel spell is the primary apparition's alone (Apparition Attunement), so it comes from table:apparitions with the day's attunement.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Apparition"
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:vanguard-of-roaring-waters",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder War of Immortals",
+  "source": "Animist, apparitions pg. 17-24: \"Vanguard of Roaring Waters\" (its apparition skills, its apparition spells and its vessel spell)",
+  "reason": "Foundry gives each apparition its vessel spell as a focus spell whenever the apparition is attuned, and its apparition skills and spells in text only. The vessel spell is the primary apparition's alone (Apparition Attunement), so it comes from table:apparitions with the day's attunement.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Apparition"
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:witness-to-ancient-battles",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder War of Immortals",
+  "source": "Animist, apparitions pg. 17-24: \"Witness to Ancient Battles\" (its apparition skills, its apparition spells and its vessel spell)",
+  "reason": "Foundry gives each apparition its vessel spell as a focus spell whenever the apparition is attuned, and its apparition skills and spells in text only. The vessel spell is the primary apparition's alone (Apparition Attunement), so it comes from table:apparitions with the day's attunement.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "Apparition"
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:animist-dedication",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder War of Immortals",
+  "source": "Animist archetype, Animist Dedication: \"Choose a single apparition from those available to the animist. You become bound to that apparition and can attune to it each day during your daily preparations to become trained in its apparition skills.\"",
+  "reason": "Foundry names the bonded apparition in text only: the player chooses it and the sheet needs which one for its skills and spells.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "apparition",
+     "choices": [
+      {
+       "value": "classFeature:crafter-in-the-vault"
+      },
+      {
+       "value": "classFeature:custodian-of-groves-and-gardens"
+      },
+      {
+       "value": "classFeature:echo-of-lost-moments"
+      },
+      {
+       "value": "classFeature:impostor-in-hidden-places"
+      },
+      {
+       "value": "classFeature:lamentation-of-sinister-deals"
+      },
+      {
+       "value": "classFeature:lurker-in-devouring-dark"
+      },
+      {
+       "value": "classFeature:monarch-of-the-fey-courts"
+      },
+      {
+       "value": "classFeature:reveler-in-lost-glee"
+      },
+      {
+       "value": "classFeature:shepherd-of-errant-winds"
+      },
+      {
+       "value": "classFeature:speaker-in-sibilance"
+      },
+      {
+       "value": "classFeature:stalker-in-darkened-boughs"
+      },
+      {
+       "value": "classFeature:steward-of-stone-and-fire"
+      },
+      {
+       "value": "classFeature:vanguard-of-roaring-waters"
+      },
+      {
+       "value": "classFeature:witness-to-ancient-battles"
+      }
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "GrantItem",
+     "uuid": "{item|flags.system.rulesSelections.apparition}"
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:incredible-familiar-animist",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder War of Immortals",
+  "source": "Animist, Incredible Familiar: \"You can select a base of six familiar or master abilities each day, instead of four.\" (the same as the other classes' Incredible Familiar, which Foundry gives as a rule)",
+  "reason": "Foundry gives the animist's six familiar abilities in text only.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.attributes.familiarAbilities.value",
+     "priority": 9,
+     "value": 6
+    }
+   }
+  ]
+ }
+]

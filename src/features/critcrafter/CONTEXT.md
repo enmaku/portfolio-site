@@ -164,6 +164,12 @@ _Avoid_: "Pet data" or "corpus pets".
 
 A pet that regains Hit Points only through repair (a construct companion, or a familiar with the Construct ability), so ordinary 8 h and 24 h rests do not heal it; an Extended rest does. Its HP keypad says Repair, not Heal.
 
+### Thrall
+
+A necromancer's temporary undead: created in play by the Create Thrall grave cantrip or the Necromancer Dedication's own action, and destroyed after a minute. **Not a pet**: no card on the Pets tab and nothing of it is kept. The Spells tab shows its hand-authored stat block and the limit that creates it (`engine/thralls.js`, `tables/thralls-necromancer.json`).
+
+_Avoid_: "minion" (the rules say a thrall is not one).
+
 ### Legacy
 
 Pre-Remaster rules printings (OGL books such as Secrets of Magic). The corpus prefers remaster entries; a pet the function can tell was built from legacy rules (today only an eidolon) is computed with the legacy numbers and labelled legacy.

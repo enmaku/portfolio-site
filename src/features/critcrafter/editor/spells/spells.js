@@ -39,7 +39,7 @@ function unsupportedRow(c) {
   }
 }
 
-const none = () => ({ focus: { pool: 0, used: 0, sources: [] }, innate: [] })
+const none = () => ({ focus: { pool: 0, used: 0, sources: [] }, innate: [], thralls: [] })
 export const sp = reactive({
   casters: [],
   ...none(),
@@ -77,6 +77,12 @@ function syncGranted(view) {
     groups.get(key).rows.push({ id: r.spell, n: r.name, from: r.from, rank: r.rank, per: r.per, max: r.max, used: r.used, key: r.key })
   }
   sp.innate = [...groups.values()]
+  // A necromancer's thralls: a stat block and the limit that source creates them by, never a pet (engine/thralls.js).
+  sp.thralls = view.thralls.map((t) => ({
+    key: t.key, kind: t.kind, name: t.name, attack: t.attack, dice: t.dice, limit: t.limit, also: t.also, notes: t.notes, enhancement: t.enhancement,
+    level: t.stats.level, hp: t.stats.hp, speed: t.stats.speed, size: t.stats.size, duration: t.stats.duration, note: t.stats.note,
+    traits: t.stats.traits.join(', '), immunities: t.stats.immunities.join(', '), damage: t.stats.damage.length > 1 ? `${t.stats.damage.slice(0, -1).join(', ')} or ${t.stats.damage.at(-1)}` : t.stats.damage[0],
+  }))
 }
 
 /** A spontaneous caster's lists by name. `granted`: "<rank>:<name>" of what the class gives, which can't be deleted. */

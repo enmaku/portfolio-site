@@ -7,6 +7,7 @@ import adjustStrike from './adjustStrike.js'
 import activeEffectLike from './activeEffectLike.js'
 import actorTraits from './actorTraits.js'
 import ancestryBoostSwap from './ancestryBoostSwap.js'
+import apparition from './apparition.js'
 import naturalArmor from './naturalArmor.js'
 import innateSpell from './innateSpell.js'
 import innateTradition from './innateTradition.js'
@@ -27,7 +28,7 @@ import skillIncrease from './skillIncrease.js'
 import splinterFaith from './splinterFaith.js'
 import strike from './strike.js'
 
-const HANDLERS = { ...NUMERIC, ActiveEffectLike: activeEffectLike, ActorTraits: actorTraits, AdjustModifier: adjustModifier, ChoiceSet: choiceSet, DexterityModifierCap: dexterityModifierCap, FlatModifier: flatModifier, FocusSpell: focusSpell, GrantItem: grantItem, MartialProficiency: martialProficiency, RollOption: rollOption, SkillIncrease: skillIncrease,
+const HANDLERS = { ...NUMERIC, ActiveEffectLike: activeEffectLike, Apparition: apparition, ActorTraits: actorTraits, AdjustModifier: adjustModifier, ChoiceSet: choiceSet, DexterityModifierCap: dexterityModifierCap, FlatModifier: flatModifier, FocusSpell: focusSpell, GrantItem: grantItem, MartialProficiency: martialProficiency, RollOption: rollOption, SkillIncrease: skillIncrease,
   AdjustStrike: adjustStrike, AncestryBoostSwap: ancestryBoostSwap, NaturalArmor: naturalArmor, InnateSpell: innateSpell, InnateTradition: innateTradition, CriticalSpecialization: criticalSpecialization, DamageAlteration: damageAlteration, DamageDice: damageDice, Deity: deity, ItemAlteration: itemAlteration, Strike: strike, SplinterFaith: splinterFaith }
 
 export const isModelled = (key) => key in HANDLERS

@@ -11,6 +11,8 @@ import { matching, nameKey } from './names.js'
 
 /** Pathbuilder's own casters that belong to a source the character already has: the Cleric Font is the cleric's choice. */
 const PSEUDO = { 'cleric font': 'font' }
+/** Pathbuilder's names for the animist's two sources, which are not named for the class. */
+const NAMED = { 'animist prepared': 'class:animist', 'animist apparition': 'class:animist-apparition' }
 
 const list = (v) => (Array.isArray(v) ? v : [])
 const text = (v) => String(v ?? '').trim()
@@ -54,7 +56,7 @@ function readCaster(reading, entry, casters) {
   if (pseudo) return // the font is evidence for the cleric's own choice; the animist's and the eidolon's are other tickets'
   // Item spells: Pathbuilder writes them all under one pseudo-caster, so they become one source of the player's own.
   if (/^other spells/i.test(name)) return readItems(reading, entry)
-  const caster = sourceOf(name, casters)
+  const caster = NAMED[nameKey(name)] ? casters.find((c) => c.key === NAMED[nameKey(name)]) : sourceOf(name, casters)
   if (!caster) return keepCaster(reading, entry, name)
   readLists(reading, caster, entry)
   return caster
@@ -112,6 +114,8 @@ function readLists(reading, caster, entry) {
 
 /** A spontaneous caster's repertoire: the picks in the level steps, what no level holds beside them. */
 function readSpontaneous(reading, caster, rows) {
+  // A source whose repertoire is its attuned apparitions' (the animist's): the file's spells are a check on the choices.
+  if (caster.apparitions) return readApparitions(reading, caster, rows)
   const gifts = grantedOf(reading, caster)
   const pool = []
   for (const row of rows) {
@@ -132,6 +136,30 @@ function readSpontaneous(reading, caster, rows) {
   const spare = fillSteps(reading, caster, pool)
   for (const p of spare) addTo(reading, caster, p.rank ? 'repertoire' : 'cantrips', { id: p.id, name: p.name }, p.rank)
   if (pool.length) guess(reading, caster, 'Level learned')
+}
+
+/**
+ * The animist's apparition source: each apparition gives one spell a rank and a cantrip, so the file's spells are evidence
+ * for which apparitions are attuned, never picks of their own. A spell no apparition gives is kept by name.
+ */
+function readApparitions(reading, caster, rows) {
+  const apparitions = reading.book.get(caster.table.apparitions)?.apparitions || []
+  const known = () => new Set(repertoireNames(reading, caster.key))
+  for (const row of rows) {
+    if (known().has(row.name)) continue
+    const entry = spellOf(reading, row.name)
+    if (!entry) { reading.spellKept.push({ key: caster.key, name: row.name, from: caster.name, kind: 'spell', level: row.rank }); continue }
+    const owners = apparitions.filter((r) => r.cantrip === entry.id || Object.values(r.spells || {}).includes(entry.id)).map((r) => r.from)
+    const offer = owners.map((key) => offerOf(reading, key, () => true)).find(Boolean)
+    if (offer) { reading.choose(offer.slot.id, offer.id); guess(reading, caster, 'Attuned apparitions') }
+    if (!known().has(entry.name)) reading.spellKept.push({ key: caster.key, name: entry.name, from: caster.name, kind: 'spell', level: row.rank })
+  }
+}
+
+/** What the character's view already gives a source as known spells and cantrips, by name. */
+function repertoireNames(reading, key) {
+  const c = reading.view.casting.find((x) => x.key === key)
+  return c ? [...(c.cantrips || []), ...Object.values(c.repertoire || {}).flat()].map((r) => r.name) : []
 }
 
 /** A prepared caster: the book into the level steps, and what is prepared on the source's record. */
@@ -380,5 +408,6 @@ function readFocus(reading) {
 function guess(reading, caster, cc) {
   const had = reading.spellGuess.find((g) => g.key === caster.key)
   if (had) { if (!had.why.includes(cc)) had.why.push(cc); return }
-  reading.spellGuess.push({ key: caster.key, title: `${caster.name} spells`, why: [cc] })
+  const title = /spells?$/i.test(caster.name) ? caster.name : `${caster.name} spells`
+  reading.spellGuess.push({ key: caster.key, title, why: [cc] })
 }

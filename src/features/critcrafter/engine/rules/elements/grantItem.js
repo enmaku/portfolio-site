@@ -23,7 +23,11 @@ export default {
     const id = inject(rule.uuid, ctx)
     const entry = typeof id === 'string' ? build.book.get(id) : null
     if (!entry) { if (id) build.unmodelled.push({ entry: inst.entry, key: `GrantItem ${id}` }); return }
-    if (test(injectPredicate(rule.predicate, ctx), build.options) !== true) return
+    if (test(injectPredicate(rule.predicate, ctx), build.options) !== true) {
+      // "At 2nd level, you gain Enhanced Familiar": the grant waits for the level its predicate names (sources/later.js).
+      if (rule.predicate) (build.later ??= []).push({ inst, rule, id })
+      return
+    }
     // Foundry gives a second copy (another Additional Lore) unless the rule says not to.
     const once = rule.allowDuplicate === false || (rule.reevaluateOnUpdate && !rule.inMemoryOnly)
     if (once && build.entries.some((e) => e.entry === entry && !e.form)) return

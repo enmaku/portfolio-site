@@ -1,0 +1,250 @@
+{
+ "id": "table:spellcasting-animist",
+ "name": "Animist spells per day",
+ "license": "ORC",
+ "remaster": true,
+ "title": "Pathfinder War of Immortals",
+ "source": "Animist class, pg. 14-16: Animist Spells per Day (the number before the plus sign: two cantrips and one 1st-rank spell at 1st level, prepared from the divine list), Animist Spellcasting; True Channel Spell (a 10th-rank slot for animist spells at 20th level) pg. 26",
+ "class": "class:animist",
+ "casting": "prepared",
+ "tradition": "divine",
+ "ability": "wis",
+ "label": "Animist spells",
+ "extra": {
+  "feat": "feat:true-channel-spell",
+  "rank": 10,
+  "slots": 1
+ },
+ "rows": [
+  {
+   "level": 1,
+   "cantrips": 2,
+   "slots": [
+    1
+   ]
+  },
+  {
+   "level": 2,
+   "cantrips": 2,
+   "slots": [
+    2
+   ]
+  },
+  {
+   "level": 3,
+   "cantrips": 2,
+   "slots": [
+    2,
+    1
+   ]
+  },
+  {
+   "level": 4,
+   "cantrips": 2,
+   "slots": [
+    2,
+    2
+   ]
+  },
+  {
+   "level": 5,
+   "cantrips": 2,
+   "slots": [
+    2,
+    2,
+    1
+   ]
+  },
+  {
+   "level": 6,
+   "cantrips": 2,
+   "slots": [
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "level": 7,
+   "cantrips": 2,
+   "slots": [
+    2,
+    2,
+    2,
+    1
+   ]
+  },
+  {
+   "level": 8,
+   "cantrips": 2,
+   "slots": [
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "level": 9,
+   "cantrips": 2,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    1
+   ]
+  },
+  {
+   "level": 10,
+   "cantrips": 2,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "level": 11,
+   "cantrips": 2,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    1
+   ]
+  },
+  {
+   "level": 12,
+   "cantrips": 2,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "level": 13,
+   "cantrips": 2,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1
+   ]
+  },
+  {
+   "level": 14,
+   "cantrips": 2,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "level": 15,
+   "cantrips": 2,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1
+   ]
+  },
+  {
+   "level": 16,
+   "cantrips": 2,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "level": 17,
+   "cantrips": 2,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1
+   ]
+  },
+  {
+   "level": 18,
+   "cantrips": 2,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "level": 19,
+   "cantrips": 2,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    0
+   ]
+  },
+  {
+   "level": 20,
+   "cantrips": 2,
+   "slots": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    0
+   ]
+  }
+ ]
+}

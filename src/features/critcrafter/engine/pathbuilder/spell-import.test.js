@@ -139,18 +139,13 @@ test('a spell written below its own rank, or a cantrip in a rank group, is left 
   assert.deepEqual(names(value(s, 'spells:class:oracle:1')).sort(), ['Bullhorn', 'Command', 'Message'])
 })
 
-test('an animist\'s two Pathbuilder casters are casters the editor has no source for: kept as sent (no export seen)', () => {
+test('the animist\'s two Pathbuilder casters fill its two sources: the prepared list, and the apparitions its repertoire names', () => {
   const s = read(load('pathmuncher/exports/generated/animist-02'))
-  const kept = s.view.casting.filter((c) => c.unsupported)
-  assert.deepEqual(kept.map((c) => c.name).sort(), ['Animist Apparition', 'Animist Prepared'])
-  const [prepared] = kept.filter((c) => c.name === 'Animist Prepared')
-  const record = s.view.character.spellcasting.sources.find((x) => x.key === prepared.key)
-  assert.equal(record.type, 'prepared')
-  assert.ok(record.spellbook.some((r) => r.name === 'Sanctuary' && r.rank === 1))
-  const apparition = kept.find((c) => c.name === 'Animist Apparition')
-  const other = s.view.character.spellcasting.sources.find((x) => x.key === apparition.key)
-  assert.equal(other.type, 'spontaneous')
-  assert.deepEqual(Object.keys(other.repertoire).slice(0, 2), ['1', '2'])
-  // Ill Omen twice at rank 1 is kept twice: the file said so.
-  assert.deepEqual(other.repertoire[1].map((r) => r.name), ['Grim Tendrils', 'Ill Omen', 'Sure Strike', 'Ill Omen'])
+  assert.equal(s.view.casting.some((c) => c.unsupported), false)
+  const prepared = s.view.casting.find((c) => c.key === 'class:animist')
+  assert.deepEqual(names(prepared.prepared[1]), ['Sanctuary', 'Infuse Vitality'])
+  const apparition = s.view.casting.find((c) => c.key === 'class:animist-apparition')
+  assert.ok(apparition.repertoire[1].some((r) => r.name === 'Grim Tendrils'))
+  // Which apparitions are attuned is guessed from the spells the file lists.
+  assert.deepEqual(s.importReport.spells.guessed.find((g) => g.key === 'class:animist-apparition').why, ['Attuned apparitions'])
 })
