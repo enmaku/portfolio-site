@@ -1,0 +1,201 @@
+[
+ {
+  "as": "modelled",
+  "reason": "The class's numbers, feature levels, feat and skill slots are on the sheet and in the plan (engine/ladders/necromancer.test.js).",
+  "ids": [
+   "class:necromancer",
+   "classFeature:necromancer-spellcasting",
+   "classFeature:undead-lore",
+   "classFeature:fatal-method",
+   "classFeature:grim-fascination",
+   "classFeature:puppeteer",
+   "classFeature:reaper",
+   "classFeature:inevitable-return"
+  ]
+ },
+ {
+  "as": "modelled",
+  "reason": "A thrall's extra Speed is listed on the thralls card (tables/thralls-necromancer.json).",
+  "ids": [
+   "feat:mobile-thralls"
+  ]
+ },
+ {
+  "as": "modelled",
+  "reason": "The spellcasting ranks are on the sheet; a success becoming a critical success is applied at the roll.",
+  "ids": [
+   "classFeature:expert-necromancy",
+   "classFeature:master-necromancy",
+   "classFeature:legendary-necromancy",
+   "classFeature:mental-wards",
+   "classFeature:unnatural-fortitude",
+   "classFeature:undying-resilience"
+  ]
+ },
+ {
+  "as": "modelled",
+  "reason": "The 10th-rank slot from 19th is in the class's spells-per-day table, and Epitaph grants it.",
+  "ids": [
+   "classFeature:epitaph"
+  ]
+ },
+ {
+  "as": "modelled",
+  "reason": "Its grave spell is a focus spell on the sheet and its thrall enhancement is on the thralls card (corrections/focus-spells-orc.json, tables/thralls-necromancer.json).",
+  "ids": [
+   "classFeature:blood",
+   "classFeature:bone",
+   "classFeature:flesh",
+   "classFeature:spirit"
+  ]
+ },
+ {
+  "as": "modelled",
+  "reason": "Necrotic Bomb, Create Thrall and Thrall Charge are focus spells on the sheet, and Command a Thrall is granted (corrections/focus-spells-orc.json).",
+  "ids": [
+   "classFeature:grave-spells"
+  ]
+ },
+ {
+  "as": "no-numeric-effect",
+  "reason": "Changes no number of the sheet: the void-or-vitality choice is a toggle, and the sheet doesn't compute spell damage.",
+  "ids": [
+   "classFeature:mastery-of-life-and-death"
+  ]
+ },
+ {
+  "as": "modelled",
+  "reason": "Its grave spell is a focus spell on the sheet (corrections/focus-spells-orc.json).",
+  "ids": [
+   "feat:bind-heroic-spirit",
+   "feat:bloody-tendrils",
+   "feat:blossoming-gore",
+   "feat:bony-barrage",
+   "feat:bridge-of-graves",
+   "feat:calcification",
+   "feat:conglomerate-of-limbs",
+   "feat:deathly-scream",
+   "feat:dread-mosquito-storm",
+   "feat:flesh-tsunami",
+   "feat:living-graveyard",
+   "feat:muscle-barrier",
+   "feat:perfected-thrall",
+   "feat:reanimate-foe",
+   "feat:recurring-nightmare",
+   "feat:sanguine-transference",
+   "feat:skeletal-lancers",
+   "feat:song-of-the-soul",
+   "feat:temporary-possession",
+   "feat:zombie-horde-necromancer",
+   "feat:necrotic-bomber",
+   "feat:thrall-charger"
+  ]
+ },
+ {
+  "as": "modelled",
+  "reason": "The spells it adds to the dirge are taught rows of the class's casting table, and the Spellbook shows them granted.",
+  "ids": [
+   "feat:expanded-necromancy"
+  ]
+ },
+ {
+  "as": "modelled",
+  "reason": "Adds its spell to the dirge and an extra slot at the highest rank to the Spells tab (the casting table's taught and extras).",
+  "ids": [
+   "feat:conjurer-of-corpses",
+   "feat:unholy-resurrection"
+  ]
+ },
+ {
+  "as": "modelled",
+  "reason": "A second 10th-rank slot, in the class's casting table.",
+  "ids": [
+   "feat:mortem-ultimatum"
+  ]
+ },
+ {
+  "as": "modelled",
+  "reason": "Refocus fills the focus pool: the class's casting table names it as refocusAll.",
+  "ids": [
+   "feat:grave-focus"
+  ]
+ },
+ {
+  "as": "modelled",
+  "reason": "The choice of another grim fascination and the grave spell it gives are on the sheet (a correction's ChoiceSet and focus spells).",
+  "ids": [
+   "feat:widespread-fascination"
+  ]
+ },
+ {
+  "as": "modelled",
+  "reason": "The dedication is the archetype's casting source: four dirge cantrips, two prepared a day, and a slot a rank from Basic, Expert and Master Necromancer Spellcasting (tables/spellcasting-archetype.json).",
+  "ids": [
+   "feat:basic-necromancer-spellcasting"
+  ]
+ },
+ {
+  "as": "modelled",
+  "reason": "A feat slot for a necromancer feat of up to half the character's level (tables/feat-slots-necromancer.json).",
+  "ids": [
+   "feat:advanced-death-dealing"
+  ]
+ },
+ {
+  "as": "modelled",
+  "reason": "A feat slot for a 1st- or 2nd-level necromancer feat (Foundry's own choice and grant).",
+  "ids": [
+   "feat:basic-death-dealing"
+  ]
+ },
+ {
+  "as": "no-numeric-effect",
+  "reason": "Changes no number of the sheet: read at the table (a spell's damage or area, a save's outcome, healing, a condition, an extra reaction).",
+  "ids": [
+   "feat:bone-speaker",
+   "feat:invert-harm",
+   "feat:overwhelming-harm",
+   "feat:infuse-void",
+   "feat:power-hungry",
+   "feat:final-union",
+   "feat:speak-with-days-long-dead",
+   "feat:endless-return"
+  ]
+ },
+ {
+  "as": "prose",
+  "reason": "An activity that stays as its text: no number of the sheet changes.",
+  "ids": [
+   "feat:amalgamate",
+   "feat:anatomical-quartering",
+   "feat:beckoning-dirge",
+   "feat:blood-pool",
+   "feat:bone-burst",
+   "feat:collateral-reinforcement",
+   "feat:corrupted-ground",
+   "feat:desperate-revival",
+   "feat:desperate-surge",
+   "feat:ectoplasmic-aura",
+   "feat:final-spite",
+   "feat:ghostly-stride",
+   "feat:hallowed-earth",
+   "feat:instant-army",
+   "feat:instinctual-creation",
+   "feat:march-of-the-dead",
+   "feat:ocular-flesh",
+   "feat:osteo-armaments",
+   "feat:poison-drinker",
+   "feat:reclaim-power",
+   "feat:soul-thief",
+   "feat:wings-of-bone-and-sinew"
+  ]
+ },
+ {
+  "as": "modelled",
+  "reason": "Raises the necromancer archetype's spell attack and DC to expert (12th) and master (18th): tables/spellcasting-archetype.json, read by engine/casting/archetype.js.",
+  "ids": [
+   "feat:expert-necromancer-spellcasting",
+   "feat:master-necromancer-spellcasting"
+  ]
+ }
+]

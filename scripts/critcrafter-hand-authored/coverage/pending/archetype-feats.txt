@@ -1,6 +1,5 @@
 feat:acquired-tolerance
 feat:additional-companion
-feat:advanced-death-dealing
 feat:advanced-devotion
 feat:advanced-dogma
 feat:advanced-element-control
@@ -54,7 +53,6 @@ feat:endemic-herbs
 feat:enterprising-ritualist
 feat:expert-animist-spellcasting
 feat:expert-eldritch-archer-spellcasting
-feat:expert-necromancer-spellcasting
 feat:expert-scroll-cache
 feat:expert-witch-spellcasting
 feat:familiar-conduit
@@ -88,7 +86,6 @@ feat:makeshift-strike
 feat:many-guises-vigilante
 feat:master-animist-spellcasting
 feat:master-eldritch-archer-spellcasting
-feat:master-necromancer-spellcasting
 feat:master-scroll-cache
 feat:master-witch-spellcasting
 feat:mature-beastmaster-companion

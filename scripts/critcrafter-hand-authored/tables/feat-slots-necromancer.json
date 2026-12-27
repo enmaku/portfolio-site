@@ -1,0 +1,16 @@
+{
+ "id": "table:feat-slots-necromancer",
+ "name": "Feat slots: necromancer",
+ "license": "ORC",
+ "remaster": true,
+ "title": "Pathfinder Impossible Magic",
+ "source": "Necromancer multiclass archetype, Advanced Death Dealing, pg. 89: a necromancer feat, your necromancer level being half your character level",
+ "rows": [
+  {
+   "from": "feat:advanced-death-dealing",
+   "trait": "necromancer",
+   "maxLevel": "half",
+   "label": "Advanced Death Dealing feat"
+  }
+ ]
+}
