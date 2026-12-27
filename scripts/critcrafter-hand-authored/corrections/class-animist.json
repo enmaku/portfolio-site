@@ -290,5 +290,25 @@
     }
    }
   ]
+ },
+ {
+  "id": "feat:incredible-familiar-animist",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder War of Immortals",
+  "source": "Animist, Incredible Familiar: \"You can select a base of six familiar or master abilities each day, instead of four.\" (the same as the other classes' Incredible Familiar, which Foundry gives as a rule)",
+  "reason": "Foundry gives the animist's six familiar abilities in text only.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.attributes.familiarAbilities.value",
+     "priority": 9,
+     "value": 6
+    }
+   }
+  ]
  }
 ]

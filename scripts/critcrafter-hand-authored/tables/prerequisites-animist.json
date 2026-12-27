@@ -1,0 +1,35 @@
+{
+ "id": "table:prerequisites-animist",
+ "license": "ORC",
+ "remaster": true,
+ "title": "Pathfinder War of Immortals",
+ "source": "Animist class feats' prerequisites that name the class's own options: Cycle of Souls (\"liturgist practice, at least one animist stance\" pg. 26: Channeler's Stance, and the wandering stances Forest's Heart, Jester's Gambol and Spiritual Spellshape Stance) and Echoing Channel (\"Embodiment of Balance or Cleric\")",
+ "name": "Prerequisites: animist",
+ "rows": [
+  {
+   "text": "liturgist practice, at least one animist stance",
+   "predicate": {
+    "and": [
+     "feature:liturgist",
+     {
+      "or": [
+       "feat:channelers-stance",
+       "feat:forests-heart",
+       "feat:jesters-gambol",
+       "feat:spiritual-spellshape-stance"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "text": "Embodiment of Balance or Cleric",
+   "predicate": {
+    "or": [
+     "feat:embodiment-of-the-balance",
+     "class:cleric"
+    ]
+   }
+  }
+ ]
+}

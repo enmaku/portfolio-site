@@ -6,7 +6,6 @@
  "title": "Pathfinder War of Immortals",
  "source": "Animist class, pg. 14-16: Animist Spells per Day (the number before the plus sign: two cantrips and one 1st-rank spell at 1st level, prepared from the divine list), Animist Spellcasting; True Channel Spell (a 10th-rank slot for animist spells at 20th level) pg. 26",
  "class": "class:animist",
- "key": "animist",
  "casting": "prepared",
  "tradition": "divine",
  "ability": "wis",

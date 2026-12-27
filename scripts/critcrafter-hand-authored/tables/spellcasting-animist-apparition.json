@@ -6,7 +6,7 @@
  "title": "Pathfinder War of Immortals",
  "source": "Animist class, pg. 14-16: Animist Spells per Day (the number after the plus sign: two apparition cantrips and one 1st-rank apparition spell at 1st level, and the apparition slots by rank), Apparition Spellcasting (a repertoire of the attuned apparitions' spells, all of them signature spells), Supreme Incarnation (a 10th-rank apparition slot, Avatar among its spells) pg. 24; Apparitions pg. 17-24",
  "class": "class:animist",
- "key": "animist-apparition",
+ "key": "class:animist-apparition",
  "casting": "spontaneous",
  "tradition": "divine",
  "ability": "wis",

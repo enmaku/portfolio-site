@@ -6,8 +6,8 @@ import assert from 'node:assert/strict'
 import { open, choose, stat } from '../testing.js'
 import { hero } from '../ladders/ladder.js'
 
-const PREPARED = 'animist'
-const APPARITION = 'animist-apparition'
+const PREPARED = 'class:animist'
+const APPARITION = 'class:animist-apparition'
 const animist = async (level = 1, choices = {}) => {
   const s = await hero({ class: 'Animist', key: 'wis', choices: { 'class#natureOrOccultism': 'Nature', 'granted:class:animistic-practice': 'Liturgist' } })
   s.apply({ type: 'setLevel', level })
