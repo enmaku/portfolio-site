@@ -24,9 +24,13 @@ export function isStackable(entry) {
   const { type } = entry.foundry
   return type === 'ammo' || ((type === 'consumable' || type === 'weapon') && hasTrait(entry, 'consumable')) || ['equipment:torch', 'equipment:chalk'].includes(entry.id)
 }
-/** A named magic weapon, armor or shield, not a plain one with runes. */
-export const isSpecific = (entry) => !!entry?.system.baseItem && hasTrait(entry, 'magical') && entry.id !== `equipment:${entry.system.baseItem}`
-export const isInvestable = (entry) => !!entry && hasTrait(entry, 'invested')
+/**
+ * A named magic weapon, armor or shield, not a plain one with runes. The data marks most with `specific`; some of those have no magical
+ * trait or base item (Blackaxe, Serithtial), and some named items, staves among them, have no mark.
+ */
+export const isSpecific = (entry) => !!entry?.system.specific || (!!entry?.system.baseItem && hasTrait(entry, 'magical') && entry.id !== `equipment:${entry.system.baseItem}`)
+/** An apex item grants its attribute only to the character who invested it, so it is invested whatever its traits list (GM Core, "Apex Items"). */
+export const isInvestable = (entry) => !!entry && (hasTrait(entry, 'invested') || hasTrait(entry, 'apex'))
 /** What a container holds and hides: { capacity, ignored, extradimensional }, null for anything else. */
 export function containerOf(entry) {
   if (entry?.foundry.type !== 'backpack' || !entry.system.bulk.capacity) return null

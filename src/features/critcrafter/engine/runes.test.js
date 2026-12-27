@@ -2,6 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { open, choose, give, item, stat, HUMAN_FIGHTER } from './testing.js'
+import { strikingText } from './index.js'
 
 // Str +4, Dex +2; expert with martial weapons, trained with light armor.
 const fighter = async (level = 1) => {
@@ -45,6 +46,13 @@ test('striking adds weapon dice and property runes add their damage', async () =
   etch(s, 'sword', 'property', 'equipment:flaming')
   assert.equal(strike(s, 'sword').damage.number, 3)
   assert.deepEqual(strike(s, 'sword').damage.extra, [{ number: 1, faces: 6, bonus: 0, type: 'fire', from: 'Flaming rune' }])
+})
+
+test('each striking tier says the weapon damage dice it raises the weapon to', () => {
+  assert.equal(strikingText(1), 'A striking rune stores destructive magic in the weapon, increasing the weapon damage dice it deals to two instead of one.')
+  assert.equal(strikingText(2), 'A striking rune stores destructive magic in the weapon, increasing the weapon damage dice it deals to three instead of one.')
+  assert.equal(strikingText(3), 'A striking rune stores destructive magic in the weapon, increasing the weapon damage dice it deals to four instead of one.')
+  assert.equal(strikingText(0), '')
 })
 
 test('slots are potency, one more for orichalcum, four at most', async () => {

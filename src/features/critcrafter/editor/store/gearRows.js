@@ -70,6 +70,10 @@ export function gearRows(view, rows) {
       on: equipment && (g.held > 0 || g.worn), worn: !equipment && g.worn, invested: g.invested, raised: g.raised, shieldDamage: g.shieldDamage, grip: g.grip, versatile: g.canRegrip, buckler: g.buckler,
       material: g.material, stackable: g.stackable, investable: g.investable, wearable: g.wearable,
     })
+    // An item the rules don't have (#908): the row carries the Unsupported mark and the name the import gave, so the Gear tab marks it and
+    // its dialog shows no numbers the bundle can't supply. What the import said of it stays in the stored item.
+    if (g.unsupported) row.unsupported = g.name
+    else delete row.unsupported
     // A container the rules don't have (#799): its capacity is unknown, so the screens show no maximum.
     if (g.container && !info.container) row.container = { wornIgnores: g.container.ignored, extradimensional: g.container.extradimensional }
     else delete row.container

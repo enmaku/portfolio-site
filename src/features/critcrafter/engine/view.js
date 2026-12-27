@@ -20,7 +20,7 @@ import { runeChoices } from './gear/etching.js'
 import { itemValue } from './gear/value.js'
 import { runeContext } from './numbers/stats/index.js'
 import { weigh, coinTenths } from './gear/bulk.js'
-import { itemChoices } from './gear/itemRules.js'
+import { itemChoices, withItemConditions } from './gear/itemRules.js'
 import { lightMortarOf } from './gear/lightMortar.js'
 import { planOf } from './plan.js'
 import { petsOf } from './pets/index.js'
@@ -155,11 +155,12 @@ export class View {
   /** The most Cursebound can be here; 0 without an oracular curse. */
   get curseboundMax() { return curseboundMax(this.build.inPlay(this.level)) }
 
-  /** The conditions on the character, or on the pet `who`: what was applied, and Encumbered while the Bulk says so. */
+  /** The conditions on the character, or on the pet `who`: what was applied, what the items in use bring, and Encumbered while the Bulk says so. */
   conditions(who = 'self') {
     const own = this.character.table.conditions?.[who] || []
-    const applied = who === 'self' ? withCurse(own, this.build.inPlay(this.level)) : own
-    if (who !== 'self' || this.character.table.unburdened || !this.bulk.encumbered || applied.some((c) => c.id === 'encumbered')) return applied
+    if (who !== 'self') return own
+    const applied = withItemConditions(withCurse(own, this.build.inPlay(this.level)), this.gear, this.build.at(this.level))
+    if (this.character.table.unburdened || !this.bulk.encumbered || applied.some((c) => c.id === 'encumbered')) return applied
     return [...applied, { id: 'encumbered', auto: 'Bulk' }]
   }
 

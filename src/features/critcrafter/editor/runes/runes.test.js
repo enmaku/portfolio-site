@@ -4,8 +4,8 @@ import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { state, apply, view, openPreset, engine, setPick, slotById, setLevel } from '../store/index.js'
-import { etch, choices, swapProps, transfer, toStone, find, removeRune, stonePlan, targets, fundActions, transferWhat } from './runes.js'
-import { propStatus, builtInProps, armamentProps, offersPropSlot, slotCount, takesRunes, isBuiltInFund } from './runeRules.js'
+import { etch, choices, swapProps, transfer, toStone, find, removeRune, stonePlan, targets, fundActions, transferWhat, runeName, fundFx, hasUpgrade } from './runes.js'
+import { propStatus, builtInProps, armamentProps, offersPropSlot, slotCount, takesRunes, isBuiltInFund, fundName } from './runeRules.js'
 import { RUNES } from './runeData.js'
 
 rules.bundle.value = await loadBundleFromDisk()
@@ -20,6 +20,14 @@ test('the rune list is the rules bundle’s', () => {
   assert.equal(RUNES.weapon.pot[2].price, 93500)
   assert.equal(RUNES.shield.reinf[1].name, 'Minor reinforcing')
   assert.ok(RUNES.armor.props.some((r) => r.name === 'Greater energy-resistant' && r.base === 'Energy-resistant'))
+})
+
+test('the striking picker names each tier’s own weapon damage dice', () => {
+  assert.deepEqual(RUNES.weapon.str.slice(1).map((r) => [r.name, r.dice, r.fx]), [
+    ['Striking', 2, 'A striking rune stores destructive magic in the weapon, increasing the weapon damage dice it deals to two instead of one.'],
+    ['Greater striking', 3, 'A striking rune stores destructive magic in the weapon, increasing the weapon damage dice it deals to three instead of one.'],
+    ['Major striking', 4, 'A striking rune stores destructive magic in the weapon, increasing the weapon damage dice it deals to four instead of one.'],
+  ])
 })
 
 test('a rune is bought, picked from a list with reasons, swapped and removed', () => {
@@ -137,4 +145,17 @@ test('a champion’s blessed armament rune shows on the weapon, beside its prope
   assert.deepEqual(state.gear.find((g) => g.uid === 'sword').runes.props, ['Flaming'])
   assert.deepEqual(stored('sword').property.map((r) => r.id), ['equipment:flaming'])
   assert.equal(armamentProps(sword).map((x) => x.name).join(), 'Ghost touch')
+})
+
+// F-runes-14 (#951): Blackaxe's +4 is past the last potency rune, so the screens name it without one.
+test('a built-in +4 potency is named on the board', () => {
+  apply({ type: 'addItem', uid: 'axe', item: 'equipment:blackaxe' })
+  const { pot, str } = find('axe').runes
+  assert.deepEqual([pot, str], [4, 3])
+  assert.equal(runeName('weapon', 'pot', pot), '+4 weapon potency')
+  assert.equal(fundName('weapon', 'pot', pot), '+4 weapon potency')
+  assert.equal(fundFx('weapon', 'pot', pot), '+4 item bonus to attack · 4 property-rune slots')
+  assert.equal(hasUpgrade('weapon', 'pot', pot), false)
+  // Nothing below the built-in rune can replace it, and asking doesn't throw.
+  assert.ok(choices(find('axe'), 'pot').every((c) => c.whys.length))
 })

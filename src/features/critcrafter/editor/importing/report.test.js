@@ -309,6 +309,18 @@ test('a rune the rules lack on an item they have is named with its item, and is 
   assert.deepEqual(state.gear.filter((g) => g.name === 'Longsword').map((g) => [g.runes.pot, g.runes.props]), [[1, ['Flaming', 'Frost']]])
 })
 
+test('an item the rules don\'t have keeps its Unsupported mark on the Gear row', () => {
+  imported(fixture('many-pets-oracle'))
+  // The Gear tab and its item dialog read the mark off the row: without it they show the rules' numbers, which this item has none of (#908).
+  for (const name of ['Familiar Tattoo', 'Spacious Satchel', 'Exquisite Sword Cane', 'Wasp Guard']) {
+    const row = state.gear.find((g) => g.name === name)
+    assert.ok(row, `${name} is not a row of the Gear tab`)
+    assert.equal(row.unsupported, name)
+  }
+  // An item the rules do have keeps no mark.
+  assert.equal(state.gear.find((g) => g.name === 'Bedroll').unsupported, undefined)
+})
+
 test('a container the rules do not have is a container on the Gear tab, with what was in it', () => {
   imported(fixture('many-pets-oracle'))
   const bag = state.gear.find((g) => g.name === 'Spacious Satchel')

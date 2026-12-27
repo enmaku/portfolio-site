@@ -28,6 +28,7 @@ import { blessed } from '../../gear/blessings.js'
 import { inForm, innovationItem, isSecondForm } from '../../gear/innovation.js'
 import { conditionLines } from '../../conditions/index.js'
 import { withCurse } from '../../conditions/curse.js'
+import { withItemConditions } from '../../gear/itemRules.js'
 
 const GROUPS = [hitPoints, armorClass, saves, perception, classDc, skills, speed, speeds, statistics, strikes, blasts, lightMortar, bulk, spellcasting]
 
@@ -73,7 +74,7 @@ export function statsOf(build, actor, character) {
     proficiency: (rank, from) => proficiency(rank, actor.level, character.variants, from),
   }
   const { out } = ctx
-  const applied = withCurse(character.table.conditions?.self || [], build.inPlay(actor.level))
+  const applied = withItemConditions(withCurse(character.table.conditions?.self || [], build.inPlay(actor.level)), build.gear, actor)
   const add = (group) => { for (const def of [group(ctx)].flat()) if (def) out[def.key] = finish(def, actor, character, applied) }
   // Bulk first: over the limit, the character is encumbered, and that changes other numbers (see View.conditions).
   add(bulk)

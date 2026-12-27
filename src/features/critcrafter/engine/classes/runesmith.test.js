@@ -92,6 +92,22 @@ test('Runic Tattoo is one of the runes known, and Words Fly Free needs it', asyn
   assert.equal(status(s, 'class-6'), 'ok')
 })
 
+test('Runic Tattoo at level 2 takes only the runes the repertoire had by then', async () => {
+  const s = await runesmith(20, { 'class-2': 'Runic Tattoo' })
+  choose(s, {
+    'runes:class:1': runes('atryl', 'esvadir', 'holtrik', 'ledria'),
+    'runes:class:5': runes('en', 'av'),
+    'runes:class:9': runes('astillu', 'cruonign'),
+    'runes:class:13': runes('eck', 'inth'),
+    'runes:class:17': runes('rovan', 'aiuen'),
+  })
+  const offered = s.view.choice('runes:class-2').options.map((o) => o.name.split(',')[0]).sort()
+  assert.deepEqual(offered, ['Atryl', 'Esvadir', 'Holtrik', 'Ledria'])
+  s.apply({ type: 'choose', slot: 'runes:class-2', value: [rune('rovan')] })
+  assert.equal(status(s, 'runes:class-2'), 'unmet')
+  assert.deepEqual(s.view.slot('runes:class-2').problems.map((p) => p.code), ['not-known:runesmithRune:rovan'])
+})
+
 test('Diacritic Fluency needs a diacritic rune in the repertoire', async () => {
   const s = await runesmith(6)
   assert.equal(option(s, 'class-6', 'Diacritic Fluency').status, 'unmet')

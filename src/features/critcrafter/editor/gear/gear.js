@@ -151,7 +151,7 @@ export const draftWhy = (it, magic) => draft(spellsAction(it.uid, magic)).itemMa
 /* ---------- encumbered ---------- */
 // Over the limit the engine has the character Encumbered; this says so as it happens.
 function syncEncumbered(on) {
-  if (on && state.conds.self.some((c) => c.auto)) state.notice = `Encumbered: carrying ${Math.round(bulk.value.total * 10) / 10} Bulk, limit ${bulk.value.enc}`
+  if (on && state.conds.self.some((c) => c.id === 'encumbered')) state.notice = `Encumbered: carrying ${Math.round(bulk.value.total * 10) / 10} Bulk, limit ${bulk.value.enc}`
 }
 
 // Started by the editor root: keeps the Encumbered condition in step with the gear.
