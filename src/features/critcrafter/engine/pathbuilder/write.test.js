@@ -123,6 +123,21 @@ test('under Automatic Bonus Progression every weapon and body armor row carries 
   assert.ok(!JSON.stringify(built(s).mods).includes('Potency'))
 })
 
+test('an ABP character below level 7 reads back with the rule on, its clothing potency the rule\'s and not a rune', async () => {
+  const s = await fighter(6)
+  give(s, { clothes: 'equipment:explorers-clothing' })
+  apply(s, { type: 'setVariant', key: 'abp', on: true }, { type: 'equip', uid: 'clothes', on: true })
+  const b = built(s)
+  // Below level 7 the saves and Perception have no potency bonus: the attack line is the only one in mods.
+  assert.deepEqual(b.mods, { 'Kineticist Impulse Attack': { 'Potency Bonus': 1 } })
+  assert.equal(b.armor[0].pot, 1)
+  const again = await open({ pathbuilder: { build: b } })
+  assert.equal(again.view.character.variants.abp, true)
+  const clothes = again.view.gear.find((g) => g.name === "Explorer's Clothing")
+  assert.equal(clothes.runes, null)
+  assert.deepEqual(again.view.runesOn(clothes.uid).counts, { potency: 1, striking: 0, resilient: 0, reinforcing: 0 })
+})
+
 test('custom modifiers: by name, a weapon\'s attack only on the weapon, negative amounts as they are', async () => {
   const s = await probeGear(5)
   const before = built(s)
