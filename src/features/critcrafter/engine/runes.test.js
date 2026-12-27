@@ -212,6 +212,13 @@ test('transfer targets carry their cost and why not', async () => {
   assert.deepEqual(targets.map((t) => [t.uid, t.cp, t.whys.map((w) => w.text)]), [['b', 30000, []], ['club', 30000, ['Piercing or slashing melee weapons only']]])
 })
 
+test('a specific magic item is not offered as a target for a property rune, and says why', async () => {
+  const s = await twoSwords()
+  give(s, { blade: 'equipment:searing-blade' })
+  const targets = s.view.runeTargets('a', 'property', 0)
+  assert.deepEqual(targets.map((t) => [t.uid, t.whys.map((w) => w.text)]), [['b', []], ['blade', ["Specific magic item: it can't take property runes (GM Core p. 225)"]]])
+})
+
 const graded = (s, uid, grade) => {
   const items = s.view.character.inventory.items.map((it) => (it.uid === uid ? { ...it, material: { material: { id: 'equipment:silver-chunk', name: 'Silver' }, grade } } : it))
   s.apply({ type: 'mark', label: 'material', items })

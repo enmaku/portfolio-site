@@ -1,6 +1,7 @@
 // Moving a rune off an item: onto another of its kind, like for like, or into a runestone (GM Core p. 225; owner rulings #672).
 // A transfer costs 10% of the rune's Price and a day, a swap 10% of the dearer one; a rune comes out of a runestone for free.
 import { FUNDAMENTAL, RUNESTONE, hostOf, runeHost, runeName, usageProblem, gradeProblem } from './runes.js'
+import { isSpecific } from './items.js'
 import { costOf } from './value.js'
 import { copperOf } from './money.js'
 
@@ -37,7 +38,8 @@ function runeAt(view, g, slot, index) {
 function problems(g, rune) {
   const usage = rune.slot === 'property' ? usageProblem(g.entry, rune.entry) : ''
   const grade = gradeProblem(g, rune.entry)
-  return [...(usage ? [{ k: 'usage', text: usage }] : []), ...(grade ? [{ k: 'grade', text: grade }] : [])]
+  const specific = rune.slot === 'property' && isSpecific(g.entry) ? "Specific magic item: it can't take property runes (GM Core p. 225)" : ''
+  return [...(usage ? [{ k: 'usage', text: usage }] : []), ...(specific ? [{ k: 'specific', text: specific }] : []), ...(grade ? [{ k: 'grade', text: grade }] : [])]
 }
 
 /**
