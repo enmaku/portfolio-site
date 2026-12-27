@@ -18,6 +18,17 @@ test('a companion feat gives a pet with its choices, and no numbers until an ani
   assert.deepEqual(pet(s).choices.map((c) => [c.key, c.level, c.status]), [['name', 1, 'ok'], ['animal', 1, 'todo'], ['barding', 1, 'ok']])
 })
 
+// #962 (F-pets-03): a companion with no animal chosen says what its numbers wait on, as the follower card does, so the card
+// doesn't read as broken; the note goes once an animal is chosen, and a different one says an animal isn't known here.
+test('a companion with no animal chosen says what its numbers wait on', async () => {
+  const s = await ranger()
+  assert.equal(pet(s).note, 'Choose an animal to see its numbers.')
+  set(s, 'animal', 'animal:wolf')
+  assert.equal(pet(s).note, null)
+  set(s, 'animal', null)
+  assert.equal(pet(s).note, 'Choose an animal to see its numbers.')
+})
+
 test('a young wolf has its Player Core numbers, each with a Breakdown', async () => {
   const s = await ranger()
   set(s, 'animal', 'animal:wolf')

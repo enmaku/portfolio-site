@@ -115,7 +115,8 @@ function card({ build, record, key, level, grant }) {
   const sub = `${age} ${own.animal?.name || 'companion'}${specs.length ? ` · ${specs.map((s) => SPECIALIZATIONS[s]?.name || s).join(', ')}` : ''}`
   // An animal, type or specialization this editor doesn't know: the choice is kept, and no numbers are made up.
   const unknown = !row || (advanced.incredible && own.incredible && !incredible) || specs.some((s) => !SPECIALIZATIONS[s])
-  const note = own.animal && unknown ? 'Numbers not available' : null
+  // No animal chosen yet: the card says so, as the follower's does, rather than show no numbers and no reason (#962).
+  const note = !own.animal ? 'Choose an animal to see its numbers.' : unknown ? 'Numbers not available' : null
   const advances = { mature, incredible: incredible?.name || null, specializations: specs.map((s) => SPECIALIZATIONS[s]?.name).filter(Boolean) }
   if (unknown) return { choices: list, sub, advances, note, stats: null, abilities: [], attacks: [], speeds: [], senses: [], size: '', mods: {}, credit: null }
   const armor = bardingOf(record)
