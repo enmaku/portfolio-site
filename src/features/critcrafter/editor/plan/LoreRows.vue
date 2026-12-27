@@ -9,7 +9,7 @@ import RankDot from './RankDot.vue'
   <q-list v-if="engine.lores.length" v-roving role="group" aria-label="Lore skills" dense class="cc-list">
     <q-item v-for="l in engine.lores" :key="l.key" clickable role="button" dense @click="inspect(l.key)">
       <q-item-section avatar><RankDot :rank="l.rank" /></q-item-section>
-      <q-item-section side class="ep-num" :class="[l.lines.some((x) => x.override) ? 'text-info' : '']"><CondNum :row="l">{{ fmt(l.value) }}</CondNum></q-item-section>
+      <q-item-section side class="ep-num" :class="[l.custom ? 'text-info' : '']"><CondNum :row="l">{{ fmt(l.value) }}</CondNum></q-item-section>
       <q-item-section><q-item-label>{{ l.label }}</q-item-label><q-item-label caption>from {{ l.from }}</q-item-label></q-item-section>
       <q-item-section side class="text-caption">{{ l.abil }}</q-item-section>
     </q-item>

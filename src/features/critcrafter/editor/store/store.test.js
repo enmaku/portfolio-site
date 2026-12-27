@@ -3,10 +3,16 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS, openSaved, writeSaved, commitGear, proficiencyText, problemsOf, checksOf, neededBy } from './index.js'
+import { readExport } from '../importing/pathbuilder.js'
+import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS, openSaved, writeSaved, commitGear, proficiencyText, problemsOf, checksOf, neededBy, totalText } from './index.js'
 
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
 beforeEach(() => openPreset('levelup', 'Pip'))
+
+const openFixture = (name) => {
+  const json = JSON.parse(readFileSync(new URL(`../../../../../docs/critcrafter/fixtures/pathmuncher/exports/generated/${name}.json`, import.meta.url), 'utf8'))
+  openSaved({ document: readExport(json, rules.bundle.value).document })
+}
 
 test('opening a character fills the store and starts an empty undo stack', () => {
   assert.equal(state.ch.details.name, 'Pip')
@@ -183,6 +189,62 @@ test('senses and other numbers the rules give reach the screens', () => {
   assert.deepEqual([engine.value.weaknesses, engine.value.immunities, engine.value.conditional], [[], [], []])
 })
 
+// #875: Details "Depends on play" listed the raw ActiveEffectLike path ("initiative tiebreakPriority: 0") and the bare
+// fact kind ("Critical (Weapon Expertise)") instead of plain wording.
+test('"Depends on play" names the initiative tie rule in words, not its internal field', () => {
+  openFixture('alchemist-03')
+  const lines = engine.value.conditional
+  const pilgrim = lines.find((c) => /Pilgrim's Token/.test(c))
+  assert.ok(pilgrim, lines.join('\n'))
+  assert.doesNotMatch(pilgrim, /tiebreakPriority/i)
+  assert.match(pilgrim, /initiative/i)
+  assert.match(pilgrim, /go first/i)
+})
+
+test('"Depends on play" says what critical specialization does for the weapons that qualify', () => {
+  openFixture('swashbuckler-06')
+  const lines = engine.value.conditional
+  const critical = lines.find((c) => /Weapon Expertise/.test(c))
+  assert.ok(critical, lines.join('\n'))
+  assert.notEqual(critical, 'Critical (Weapon Expertise)')
+  assert.match(critical, /critical specialization/i)
+  assert.match(critical, /weapons/i)
+  assert.match(critical, /expert/i)
+})
+
+// #877: a skill's Stylish Combatant line named the actions it helps with a stray trailing comma ("(Tumble Through,)").
+test('Stylish Combatant names the actions it helps without a trailing comma', () => {
+  const lines = (key) => engine.value.byKey[key].situational.map((s) => s.label)
+  openFixture('swashbuckler-06')
+  assert.ok(lines('skill:acrobatics').includes('Stylish Combatant (Tumble Through): +2 circumstance'), lines('skill:acrobatics').join('\n'))
+  assert.ok(lines('skill:diplomacy').includes('Stylish Combatant (Bon Mot): +2 circumstance'), lines('skill:diplomacy').join('\n'))
+  // Several actions still read as a list.
+  openFixture('swashbuckler-03')
+  assert.ok(lines('skill:deception').includes('Stylish Combatant (Create a Diversion, Feint): +2 circumstance'), lines('skill:deception').join('\n'))
+})
+
+test('a Speed that is not the land Speed reads as a distance, with its feet, like the header', () => {
+  openPreset('new', '')
+  setPick(slotById('ancestry'), 'Merfolk')
+  const row = () => engine.value.byKey['speed:swim']
+  assert.equal(row().label, 'Swim Speed')
+  assert.equal(row().flat, true)
+  assert.equal(totalText(row()), '25 ft')
+  // A movement Speed still takes a modifier, which reads with its feet too.
+  setModifier('speed:swim', 10, 'Swim Speed')
+  assert.equal(totalText(row()), '35 ft')
+})
+
+// #873 review: a pet's land Speed is `pet:<pet>:speed`, and reads as a distance too.
+test('a pet’s land Speed reads flat, with its feet, in the rows its card and the Breakdown share', () => {
+  const row = () => engine.value.byKey['pet:companion:speed']
+  assert.equal(row().label, 'Ashfang Speed')
+  assert.equal(engine.value.pets.find((p) => p.id === 'companion').speeds[0].row.key, 'pet:companion:speed')
+  assert.equal(row().flat, true)
+  assert.equal(totalText(row()), '40 ft')
+  assert.equal(String(row().value), '40')
+})
+
 test('an unarmed attack a feature gives is listed with the Strikes, and goes with it', () => {
   setPick(slotById('class'), 'Barbarian')
   setPick(slotById('granted:class:instinct'), 'Animal Instinct')
@@ -193,6 +255,19 @@ test('an unarmed attack a feature gives is listed with the Strikes, and goes wit
   assert.ok(proficiencyText())
   undo()
   assert.equal(jaws(), undefined)
+})
+
+// #869: a Strike's situational lines that only say what something does (Sneak Attack's dice, critical specialization's sentence) ended
+// with a modifier of 0; one worth a number still says how much.
+test('a situational line that only says what a thing does says no amount', () => {
+  const listed = (key) => engine.value.byKey[key].situational.map((l) => l.label)
+  assert.ok(engine.value.rows.some((r) => r.situational.some((l) => l.label === 'Cooperative Nature: +4 circumstance')), 'a line worth a number keeps it')
+  setPick(slotById('class'), 'Rogue')
+  setPick(slotById('granted:class:rogues-racket'), 'Thief')
+  const lines = listed(engine.value.weapons.find((w) => w.name === 'Dagger').key)
+  assert.ok(lines.includes('Damage, Sneak Attack: 2d6'), lines.join('\n'))
+  assert.ok(lines.some((l) => l.startsWith('Damage, Critical specialization')), lines.join('\n'))
+  assert.deepEqual(lines.filter((l) => l.endsWith(': +0')), [])
 })
 
 test("a custom modifier on a granted unarmed Strike's attack and damage survives save and reopen", async () => {

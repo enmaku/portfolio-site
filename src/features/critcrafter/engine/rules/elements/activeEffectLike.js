@@ -8,6 +8,8 @@ import { test } from '../predicate.js'
 import { loreId, words } from '../../text/labels.js'
 
 const PRIORITY = { multiply: 10, add: 20, subtract: 20, remove: 20, downgrade: 30, upgrade: 40, override: 50 }
+// Paths with no field of their own on the sheet, said in the rules' words when play decides them.
+const PLAIN = { 'system.initiative.tiebreakPriority': 'You go first when you tie an initiative roll' }
 const MODES = {
   add: (now, v) => (Array.isArray(now) ? [...now, v] : typeof now === 'number' || now === undefined ? (typeof v === 'number' ? (now || 0) + v : [v]) : now),
   subtract: (now, v) => (now || 0) - v,
@@ -37,7 +39,7 @@ function applies(ctx, path, value) {
   const asks = JSON.stringify(predicate || [])
   // What an Elemental Blast is, is worked out as when it is made: with the kinetic aura active, and in no battle form.
   const blast = path.startsWith('flags.system.kineticist.elementalBlast.')
-  if (!blast && !asks.includes('parent:')) return holds(ctx, `${path.split('.').slice(1).join(' ')}: ${typeof value === 'object' ? 'changed' : value}`)
+  if (!blast && !asks.includes('parent:')) return holds(ctx, PLAIN[path] ?? `${path.split('.').slice(1).join(' ')}: ${typeof value === 'object' ? 'changed' : value}`)
   const options = actor.options.with([...parentage(inst), ...(blast ? ['self:effect:kinetic-aura'] : [])])
   options.close('parent:')
   options.close('battle-form')

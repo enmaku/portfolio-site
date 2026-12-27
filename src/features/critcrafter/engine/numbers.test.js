@@ -1,6 +1,7 @@
 // Breakdowns: every stat is the sum of its lines, and only the best bonus of a type counts.
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { open, choose, stat, value, HUMAN_FIGHTER } from './testing.js'
 
 const TYPES = ['base', 'ability', 'proficiency', 'level', 'item', 'status', 'circumstance', 'untyped']
@@ -50,6 +51,18 @@ test('Untrained Improvisation replaces the untrained proficiency only', async ()
   assert.equal(value(s, 'skill:stealth'), 2 + 2) // Dex, and level minus 2 below level 5
   assert.equal(value(s, 'skill:athletics'), 4 + 2 + 4) // trained as before
   assert.ok(stat(s, 'skill:athletics').lines.find((l) => l.label === 'Untrained Improvisation').struck)
+})
+
+test('the same feat granted twice shows one Untrained Improvisation line, and the totals stand', async () => {
+  // Clever Improviser (Human feat 9) grants Untrained Improvisation, which the character also took as a general feat at 3.
+  const pathbuilder = JSON.parse(readFileSync(new URL('../../../../docs/critcrafter/fixtures/pathmuncher/exports/generated/kineticist-10.json', import.meta.url), 'utf8'))
+  const s = await open({ pathbuilder })
+  const arcana = stat(s, 'skill:arcana')
+  assert.deepEqual(arcana.lines.filter((l) => l.label === 'Untrained Improvisation').map((l) => [l.value, !!l.struck]), [[20, false]])
+  assert.equal(arcana.value, 23)
+  const acrobatics = stat(s, 'skill:acrobatics')
+  assert.deepEqual(acrobatics.lines.filter((l) => l.label === 'Untrained Improvisation').map((l) => [l.value, !!l.struck]), [[20, true]])
+  assert.equal(acrobatics.value, 27)
 })
 
 test('a bonus that depends on the moment is listed apart, not added', async () => {

@@ -2,11 +2,20 @@
 // on play goes to `situational`, never into the field.
 import { applies } from './actor.js'
 import { evaluate } from '../rules/formula.js'
-import { words } from '../text/labels.js'
+import { words, RANKS } from '../text/labels.js'
 
 const ACUITY = { precise: 2, imprecise: 1, vague: 0 }
 const HALF_LAND = /^floor\(@actor\.system\.movement\.speeds\.land\.value\/2\)$/
 const reach = (f) => f.range ?? Infinity
+
+/** The proficiency rank a CriticalSpecialization predicate asks of a weapon, if it names one. */
+function rankAsked(predicate) {
+  return [predicate].flat().map((s) => {
+    if (!s || typeof s !== 'object') return null
+    if (s.gte?.[0] === 'item:proficiency:rank') return s.gte[1]
+    return rankAsked(Object.values(s).flat())
+  }).find(Boolean) ?? null
+}
 
 function text(f) {
   if (f.kind === 'sense') return `${words(f.type)}${f.range ? ` ${f.range} ft` : ''}`
@@ -17,6 +26,10 @@ function text(f) {
   if (f.kind === 'change') return f.what
   if (f.kind === 'tempHp') return `${f.value} temporary Hit Points`
   if (f.kind === 'fastHealing') return `Fast healing ${f.value}`
+  if (f.kind === 'critical') {
+    const rank = rankAsked(f.predicate)
+    return rank ? `Critical specialization effects for weapons you have ${RANKS[rank]?.toLowerCase() ?? `rank ${rank}`} proficiency with` : 'Critical specialization effects'
+  }
   return words(f.slug || f.kind)
 }
 

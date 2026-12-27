@@ -1,7 +1,7 @@
 <script setup>
 // Click-any-number breakdown. Editing a modifier is the pencil icon on the stat itself.
 import { computed } from 'vue'
-import { state, engine, fmt, editMod, setModifier } from '../store/index.js'
+import { state, engine, fmt, totalText, editMod, setModifier } from '../store/index.js'
 import { items, matchPb } from '../importing/imp.js' // #698
 import CondNum from '../conditions/CondNum.vue'
 import { ro } from '../viewerLink/view.js' // #709
@@ -24,12 +24,11 @@ const row = computed(() => engine.value.byKey[state.inspect])
         <!-- #666: condition lines in red with their bonus type; a penalty that doesn't stack is struck through and not summed; situational lines are listed apart. -->
         <div v-for="(l, i) in row.lines" :key="i" class="row no-wrap items-baseline" :class="[l.override ? 'text-info' : '', l.struck ? 'text-grey-7' : '']" :style="l.cond && !l.struck ? { color: l.color } : {}">
           <span class="ep-num" :style="l.struck ? 'text-decoration:line-through' : ''">{{ fmt(l.v) }}</span>
-          <span class="q-ml-sm" :class="l.cond ? '' : 'text-grey-5'" :style="l.struck ? 'text-decoration:line-through' : ''">{{ l.label }}</span>
-          <span v-if="l.type && l.type !== 'untyped'" class="q-ml-xs text-caption text-grey-6">{{ l.type }}</span>
-          <span v-if="l.note" class="q-ml-xs text-caption text-grey-6">· {{ l.note }}</span>
+          <!-- #883: the type and the "doesn't stack" note are words in the label's sentence, so they stay inside its span; as flex children they wrapped beside it as a second column. -->
+          <span class="q-ml-sm" :class="l.cond ? '' : 'text-grey-5'" :style="l.struck ? 'text-decoration:line-through' : ''">{{ l.label }}<span v-if="l.type && l.type !== 'untyped'" class="q-ml-xs text-caption text-grey-6">{{ l.type }}</span><span v-if="l.note" class="q-ml-xs text-caption text-grey-6">· {{ l.note }}</span></span>
           <template v-if="l.override"><q-space /><q-btn data-edit flat round dense size="sm" icon="delete" color="negative" aria-label="Remove modifier" @click="dropMod"><q-tooltip>Remove modifier</q-tooltip></q-btn></template>
         </div>
-        <div class="row no-wrap text-weight-bold q-mt-xs" style="border-top:1px solid rgba(142,141,139,.3)"><span class="ep-num">{{ row.flat ? row.value : fmt(row.value) }}</span><span class="q-ml-sm">Total</span></div>
+        <div class="row no-wrap text-weight-bold q-mt-xs" style="border-top:1px solid rgba(142,141,139,.3)"><span class="ep-num">{{ totalText(row) }}</span><span class="q-ml-sm">Total</span></div>
         <!-- #673: a Strike's damage: dice and where they come from, the ability, each property rune (dormant or not-counted ones struck through). -->
         <template v-if="row.dmgLines">
           <div class="cc-label q-mt-sm">Damage · {{ row.dmg }}</div>

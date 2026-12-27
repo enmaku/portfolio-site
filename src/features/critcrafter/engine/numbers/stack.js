@@ -5,7 +5,7 @@ const LIMITED = ['item', 'potency', 'status', 'circumstance', 'proficiency']
 /** @param {Line[]} base lines that always count @param modifiers lines that compete with each other and with the base
  *  Returns every line in order; one that lost has `struck` and a `note`. */
 export function stack(base, modifiers) {
-  const lines = [...base, ...modifiers].map((l) => ({ ...l }))
+  const lines = [...base, ...unique(modifiers)].map((l) => ({ ...l }))
   // One attribute counts: the best, when something offers another in its place.
   if (lines.some((l) => l.modifier && l.type === 'ability')) {
     const offered = lines.filter((l) => l.type === 'ability')
@@ -30,5 +30,16 @@ function bestProficiency(own) {
   for (const l of own) if (l.modifier ? l !== top || top.value <= sum : top.value > sum) lose(l, l.modifier && l !== top ? top : l.modifier ? { label: 'the proficiency bonus' } : top)
 }
 const lose = (line, winner) => { line.struck = true; line.note = `doesn't stack with ${winner.label}` }
+/** The same rule entry taken and granted gives its modifier once; different entries still compete as duplicates. */
+function unique(modifiers) {
+  const seen = new Set()
+  return modifiers.filter((l) => {
+    if (!l.modifier) return true
+    const key = JSON.stringify([l.entry, l.slug, l.label, l.value, l.type, l.note, l.cond])
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
 
 export const total = (lines) => lines.reduce((t, l) => t + (l.struck ? 0 : l.value), 0)

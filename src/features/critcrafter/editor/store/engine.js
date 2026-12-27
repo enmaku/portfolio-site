@@ -9,6 +9,8 @@ import { petRows } from './petRows.js'
 
 const sg = (n) => (n >= 0 ? `+${n}` : `${n}`)
 export const fmt = sg
+/** A row's total as the sheet writes it: bonuses signed, flat numbers bare (AC, DCs), a Speed in feet (#873). */
+export const totalText = (row) => `${row.flat ? row.value : fmt(row.value)}${row.unit ? ` ${row.unit}` : ''}`
 const BASIC_ACTIONS = ['Stride', 'Strike', 'Step', 'Interact', 'Seek', 'Raise a Shield', 'Aid', 'Recall Knowledge']
 const ACTIONS = { action: (e) => String(e.system.actions?.value || 1), reaction: () => 'R', free: () => 'F' }
 const capital = (s) => s[0].toUpperCase() + s.slice(1)
@@ -24,7 +26,15 @@ function supplies({ resources, crafting, formulas, repertoire }) {
   ].filter(Boolean)
 }
 
-const EMPTY = { weaknesses: [], immunities: [], senses: [], conditional: [], mods: Object.fromEntries(ABILS.map((a) => [a, 0])), rows: [], byKey: {}, skills: [], lores: [], weapons: [], basic: BASIC_ACTIONS, featList: [], L: 1, pets: [], resist: [], supplies: [], languages: [], size: '', className: '' }
+/** The vitals list under Perception: the class's spell DC and attack, then its class DC and any archetype's, statistic and Speed (#874). */
+function dcsOf(rows) {
+  const keys = rows.map((r) => r.key)
+  const present = new Set(keys)
+  const casters = keys.filter((k) => k.startsWith('spell-dc:class:')).flatMap((k) => [k, k.replace('spell-dc:', 'spell-attack:')])
+  return ['perception', 'initiative', ...casters, 'class-dc', ...keys.filter((k) => /^(class-dc|statistic|speed):/.test(k))].filter((k) => present.has(k))
+}
+
+const EMPTY = { weaknesses: [], immunities: [], senses: [], conditional: [], mods: Object.fromEntries(ABILS.map((a) => [a, 0])), rows: [], byKey: {}, dcs: [], skills: [], lores: [], weapons: [], basic: BASIC_ACTIONS, featList: [], L: 1, pets: [], resist: [], supplies: [], languages: [], size: '', className: '' }
 
 export const engine = computed(() => {
   if (!view.value) return EMPTY
@@ -50,7 +60,7 @@ export const engine = computed(() => {
   const skills = rows.filter((r) => r.key.startsWith('skill:'))
   const own = (s) => view.value.book.get(s.ref)
   return {
-    mods, rows, byKey, L, weapons, pets, basic: BASIC_ACTIONS,
+    mods, rows, byKey, dcs: dcsOf(rows), L, weapons, pets, basic: BASIC_ACTIONS,
     skills: skills.filter((r) => !r.key.startsWith('skill:lore:')), lores: skills.filter((r) => r.key.startsWith('skill:lore:')),
     featList: state.slots.filter((s) => s.kind === 'feat' && s.level <= L && !s.offBy && s.status !== 'dormant').map((s) => ({ slot: s, name: s.value, cat: s.cat, level: s.level, act: ACTIONS[own(s)?.system.actionType?.value]?.(own(s)) || null })),
     languages: sheet.languages.map((l) => l.name),

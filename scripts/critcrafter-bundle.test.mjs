@@ -328,6 +328,17 @@ test('every committed correction and table is cited and licence-tagged', () => {
   for (const item of [...committed.corrections, ...committed.tables]) assertCited(item)
 })
 
+// #877: a hand-written label listed its actions with a comma before the bracket ("Stylish Combatant (Tumble Through,)"),
+// and the sheet showed it as written.
+test('no hand-authored text leaves a comma before a closing bracket', () => {
+  const committed = readHandAuthored(fileURLToPath(new URL('./critcrafter-hand-authored', import.meta.url)))
+  const strings = (value) =>
+    typeof value === 'string' ? [value]
+      : Array.isArray(value) ? value.flatMap(strings)
+        : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : []
+  assert.deepEqual(strings([...committed.corrections, ...committed.tables]).filter((s) => /,\s*\)/.test(s)), [])
+})
+
 test("the text a rule element adds to a description is taken from Foundry's localisation", () => {
   const rules = [
     { key: 'ItemAlteration', property: 'description', mode: 'add', value: [{ title: 'PF2E.A.Title', text: 'PF2E.A.Text' }, 'PF2E.B'] },

@@ -56,7 +56,7 @@
             "value": 1,
             "slug": "stylish-combatant-skill",
             "selector": "acrobatics",
-            "label": "Stylish Combatant (Tumble Through,)",
+            "label": "Stylish Combatant (Tumble Through)",
             "predicate": [
               {
                 "or": [
@@ -77,7 +77,7 @@
             "value": 1,
             "slug": "stylish-combatant-skill",
             "selector": "performance",
-            "label": "Stylish Combatant (Perform,)",
+            "label": "Stylish Combatant (Perform)",
             "predicate": [
               "feature:battledancer",
               {
@@ -99,7 +99,7 @@
             "value": 1,
             "slug": "stylish-combatant-skill",
             "selector": "intimidation",
-            "label": "Stylish Combatant (Demoralize,)",
+            "label": "Stylish Combatant (Demoralize)",
             "predicate": [
               "feature:braggart",
               {
@@ -121,7 +121,7 @@
             "value": 1,
             "slug": "stylish-combatant-skill",
             "selector": "deception",
-            "label": "Stylish Combatant (Create a Diversion, Feint,)",
+            "label": "Stylish Combatant (Create a Diversion, Feint)",
             "predicate": [
               "feature:fencer",
               {
@@ -144,7 +144,7 @@
             "value": 1,
             "slug": "stylish-combatant-skill",
             "selector": "athletics",
-            "label": "Stylish Combatant (Grapple, Reposition, Shove, Trip,)",
+            "label": "Stylish Combatant (Grapple, Reposition, Shove, Trip)",
             "predicate": [
               "feature:gymnast",
               {
@@ -169,7 +169,7 @@
             "value": 1,
             "slug": "stylish-combatant-skill",
             "selector": "thievery",
-            "label": "Stylish Combatant (Dirty Trick,)",
+            "label": "Stylish Combatant (Dirty Trick)",
             "predicate": [
               "feature:rascal",
               {
@@ -191,7 +191,7 @@
             "value": 1,
             "slug": "stylish-combatant-skill",
             "selector": "diplomacy",
-            "label": "Stylish Combatant (Bon Mot,)",
+            "label": "Stylish Combatant (Bon Mot)",
             "predicate": [
               "feature:wit",
               {
@@ -213,7 +213,7 @@
             "value": 1,
             "slug": "stylish-combatant-skill",
             "selector": "athletics",
-            "label": "Stylish Combatant (Disarm,)",
+            "label": "Stylish Combatant (Disarm)",
             "predicate": [
               "feat:disarming-flair",
               {

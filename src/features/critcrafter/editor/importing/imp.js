@@ -147,16 +147,20 @@ function enterRows(r, push) {
   for (const u of r.unplaced) loose(`${u.name}:${u.level}`, u.name, `${u.type}, level ${u.level}: no place for it here`)
   for (const s of r.short) if (!engine.value.byKey[`skill:${s.skill}`]) loose(s.skill, s.skill.replace(/^lore:(.*)/, '$1 Lore'), 'Ranks the rules don\'t give')
 }
-// The comparison leaves conditions out. `base` is CritCrafter's number without the modifier that matches Pathbuilder.
+// The custom modifiers on a number — the user's own and the one matching Pathbuilder — as the row's total adds them.
+// Conditions are worked out apart (condDelta), so theirs are left out here.
+const customTotal = (e) => e.lines.filter((l) => l.override && !l.struck && !l.cond).reduce((t, l) => t + l.v, 0)
+// The comparison leaves conditions out, and custom modifiers with them: a number raised by one of the user's own is
+// their change, not a difference from Pathbuilder (#879). `base` is the number the rules give.
 function differRows(r, push, missing) {
   for (const [k, fact] of Object.entries(r.numbers)) {
     const e = engine.value.byKey[k]
     if (!e) continue
-    const v = e.value - (e.condDelta || 0); const o = pbMod(k); const add = o ? o.delta - (r.before[k] || 0) : 0; const base = v - add
+    const v = e.value - (e.condDelta || 0); const o = pbMod(k); const base = v - customTotal(e)
     if (!o && base === fact.value) continue
     const f = (n) => (k === 'ac' || k === 'hp' || k === 'class-dc' || k === 'speed' ? n : sg(n))
     const why = whyDiffers(fact, { rank: e.rank, modifier: fact.attribute && engine.value.mods[fact.attribute[0].toUpperCase() + fact.attribute.slice(1)] })
-    push({ id: k, group: 'differ', title: e.label, why, stat: k, label: e.label, wait: missing && !o, on: !!o, base: f(base), delta: o ? add : fact.value - base, pb: f(fact.value) })
+    push({ id: k, group: 'differ', title: e.label, why, stat: k, label: e.label, wait: missing && !o, on: !!o, base: f(base), delta: fact.value - base, pb: f(fact.value) })
   }
 }
 // A source's spell slots that differ: its switch adds the slot modifiers that give Pathbuilder's counts.
@@ -220,7 +224,7 @@ export const flags = computed(() => (rep.value ? state.slots.filter((s) => ['unm
 export const inGroup = (g) => items.value.filter((i) => i.group === g)
 export const ok = (i) => { rep.value.ok[i.id] = !rep.value.ok[i.id] }
 export const okAll = () => { for (const i of items.value) if (!must(i) && !i.wait) rep.value.ok[i.id] = true }
-// Matching Pathbuilder is a custom modifier labelled as such, on top of any the user already had; taking it off restores theirs.
+// Matching Pathbuilder is a custom modifier labelled as such, the difference from the rules; taking it off restores the user's own.
 const PB_LINE = 'Custom modifier, to match Pathbuilder'
 /** The variant rules the import can only guess at, as the Settings panel names them. */
 const VARIANT_NAMES = { proficiencyWithoutLevel: 'Proficiency without level' }
@@ -240,7 +244,8 @@ export function matchPb(i, on) {
   }
   const had = pbMod(i.stat) ? rep.value.before[i.stat] || 0 : state.overrides.find((o) => o.stat === i.stat)?.delta ?? 0
   rep.value.before[i.stat] = had
-  if (on) setModifier(i.stat, had + i.delta, i.title, PB_LINE)
+  // The row's delta is Pathbuilder's number less the number the rules give, so it is the whole modifier it takes.
+  if (on) setModifier(i.stat, i.delta, i.title, PB_LINE)
   else setModifier(i.stat, had, i.title)
 }
 // A row opens what fixes or explains it: the choice's own dialog, the stat's detail dialog, or the tab that holds it. No scrolling.
