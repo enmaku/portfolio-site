@@ -9,6 +9,8 @@ import { petRows } from './petRows.js'
 
 const sg = (n) => (n >= 0 ? `+${n}` : `${n}`)
 export const fmt = sg
+/** A row's total as the sheet writes it: bonuses signed, flat numbers bare (AC, DCs), a Speed in feet (#873). */
+export const totalText = (row) => `${row.flat ? row.value : fmt(row.value)}${row.unit ? ` ${row.unit}` : ''}`
 const BASIC_ACTIONS = ['Stride', 'Strike', 'Step', 'Interact', 'Seek', 'Raise a Shield', 'Aid', 'Recall Knowledge']
 const ACTIONS = { action: (e) => String(e.system.actions?.value || 1), reaction: () => 'R', free: () => 'F' }
 const capital = (s) => s[0].toUpperCase() + s.slice(1)

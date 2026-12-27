@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS, openSaved, writeSaved, commitGear, proficiencyText, problemsOf, checksOf, neededBy } from './index.js'
+import { state, engine, openPreset, optionsFor, choiceFor, slotById, slotText, slotStatus, setPick, clearSlot, ackSlot, explain, undo, redo, revertTo, issues, todos, commit, startWalk, setModifier, setLevel, firstStep, LEVELS, openSaved, writeSaved, commitGear, proficiencyText, problemsOf, checksOf, neededBy, totalText } from './index.js'
 
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
 beforeEach(() => openPreset('levelup', 'Pip'))
@@ -181,6 +181,18 @@ test('senses and other numbers the rules give reach the screens', () => {
   setPick(slotById('ancestry'), 'Dwarf')
   assert.deepEqual(engine.value.senses, ['Darkvision'])
   assert.deepEqual([engine.value.weaknesses, engine.value.immunities, engine.value.conditional], [[], [], []])
+})
+
+test('a Speed that is not the land Speed reads as a distance, with its feet, like the header', () => {
+  openPreset('new', '')
+  setPick(slotById('ancestry'), 'Merfolk')
+  const row = () => engine.value.byKey['speed:swim']
+  assert.equal(row().label, 'Swim Speed')
+  assert.equal(row().flat, true)
+  assert.equal(totalText(row()), '25 ft')
+  // A movement Speed still takes a modifier, which reads with its feet too.
+  setModifier('speed:swim', 10, 'Swim Speed')
+  assert.equal(totalText(row()), '35 ft')
 })
 
 test('an unarmed attack a feature gives is listed with the Strikes, and goes with it', () => {

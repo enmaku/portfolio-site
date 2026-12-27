@@ -16,6 +16,11 @@ export function withConditions(parts, selectors, applied, level) {
   return { lines: done.lines.map((l) => (l.cond ? line(l) : (({ value, ...p }) => ({ ...p, v: value }))(l))), situational: done.situational.map(situational), condDelta: done.delta }
 }
 
+/** A Speed, the land one or another kind, is a distance in feet: it reads unsigned and with its unit. */
+const SPEED = /^speed(:|$)/
+/** The other flat numbers: AC, HP, DCs. A bonus (saves, Perception) is signed. */
+const FLAT = /(^|:)(ac|hp|class-dc)$|^spell-dc:/
+
 /** Collects rows. */
 export function rowBuilder(level) {
   const rows = []; const byKey = {}
@@ -33,7 +38,7 @@ export function rowBuilder(level) {
     const row = {
       key, label, value: lines.filter((l) => !l.struck).reduce((t, p) => t + p.v, 0), lines, situational: all, condDelta,
       condIds: new Set([...behind, ...all].flatMap((x) => x.roots || [])), condColor: top ? top.color : null, condTopId: top ? top.cond : null,
-      selectors, parts: own, who, flat: /(^|:)(ac|hp|speed|class-dc)$|^spell-dc:/.test(key), ...rest,
+      selectors, parts: own, who, flat: FLAT.test(key) || SPEED.test(key), ...(SPEED.test(key) ? { unit: 'ft' } : {}), ...rest,
     }
     rows.push(row); byKey[key] = row
     return row
