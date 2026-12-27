@@ -278,11 +278,11 @@
         "id": {"$ref": "#/$defs/slotId"},
         "level": {"type": "integer", "minimum": 1, "maximum": 20},
         "kind": {
-          "enum": ["pick", "feat", "boosts", "skills", "skill", "languages", "spells", "granted"],
+          "enum": ["pick", "feat", "boosts", "skills", "skill", "languages", "spells", "potency", "apex", "granted"],
           "description": "What `value` holds. 'granted': nothing was picked, the entry (a class feature, say) came by itself, and the slot holds the choices made inside it."
         },
         "value": {
-          "description": "By kind: an entry; boosts by where they come from; skills; one skill; languages; the spells a level adds to a spellcasting source; or a granted entry with its `selections`."
+          "description": "By kind: an entry; boosts by where they come from; skills; one skill; languages; the spells a level adds to a spellcasting source; the skill a skill potency goes to; the attribute an apex raises; or a granted entry with its `selections`."
         },
         "imported": {"$ref": "#/$defs/importMark"},
         "acknowledged": {
@@ -310,7 +310,8 @@
           "then": {"properties": {"value": {"type": "array", "items": {"$ref": "#/$defs/skillId"}}}}
         },
         {"if": {"properties": {"kind": {"const": "spells"}}}, "then": {"properties": {"value": {"type": "array", "items": {"$ref": "#/$defs/ref"}}}}},
-        {"if": {"properties": {"kind": {"const": "skill"}}}, "then": {"properties": {"value": {"$ref": "#/$defs/skillId"}}}},
+        {"if": {"properties": {"kind": {"enum": ["skill", "potency"]}}}, "then": {"properties": {"value": {"$ref": "#/$defs/skillId"}}}},
+        {"if": {"properties": {"kind": {"const": "apex"}}}, "then": {"properties": {"value": {"enum": ["str", "dex", "con", "int", "wis", "cha"]}}}},
         {
           "if": {"properties": {"kind": {"const": "languages"}}},
           "then": {

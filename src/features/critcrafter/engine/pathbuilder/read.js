@@ -17,6 +17,7 @@ import { readSpells } from './spell-import.js'
 import { readGear } from './gear.js'
 import { readVariants } from './variants.js'
 import { isSkillChoice } from './choices.js'
+import { readApex, readSkillPotency } from './abp.js'
 
 export const FEAT_SLOTS = { 'Class Feat': 'class', 'Skill Feat': 'skill', 'General Feat': 'general', 'Ancestry Feat': 'ancestry', 'Summoner Evolution Feat': 'class' }
 const DAILY = /Flexibility|^Arcane Thesis 2$|child$/
@@ -394,6 +395,8 @@ export function readPathbuilder(json, book) {
   reading.origin()
   reading.place()
   reading.boosts()
+  // The apex counts like a boost: an Intelligence one opens trained skills too.
+  readApex(reading)
   // Boosts open the trained skills Intelligence gives, which some picks wait for.
   reading.place()
   reading.dualClass()
@@ -403,6 +406,7 @@ export function readPathbuilder(json, book) {
   readLanguages(reading)
   const beforeSkills = reading.c
   reading.skills()
+  readSkillPotency(reading)
   reading.c = prune(reading.c, book)
   const judged = reading.c
   const marksJudged = { ...reading.marks }

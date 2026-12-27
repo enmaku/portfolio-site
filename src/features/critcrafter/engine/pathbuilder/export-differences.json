@@ -5423,6 +5423,8 @@
         "roundtrip .feats.[\"Kip Up\",null] 1/null"
       ],
       "sheet-abp-679": [
+        "sheet skill Arcana 18/19",
+        "sheet skill Undead Lore 18/20",
         "sheet perception perception 15/16",
         "sheet save fortitude 15/16",
         "sheet save reflex 14/15",
