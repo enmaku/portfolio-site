@@ -2,7 +2,7 @@
 // #695: the library's dialogs: first save (where does it go), unsaved changes on leaving,
 // the Overwrite / Save as copy / Cancel conflict (#694 item 7), delete (final), move to folder.
 import { ref, computed, watch } from 'vue'
-import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, sameFolder, unfinished, importing, entryOf, isDraft, forget } from './library.js'
+import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, sameFolder, unfinished, importing, entryOf, isDraft, saveUnsaved, discardUnsaved, saveFailure } from './library.js'
 import { charName } from '../plan/details.js'
 const kind = computed(() => lib.dlg?.kind)
 const target = computed(() => entryOf(lib.dlg?.ids?.[0] ?? lib.dlg?.id) || current.value)
@@ -17,13 +17,6 @@ const folderErr = computed(() => (folderTaken(newFolder.value.trim(), lib.dlg?.o
 const folderCount = computed(() => lib.chars.filter((c) => sameFolder(c.folder, lib.dlg?.name || '')).length)
 function submitFolder() { if (!newFolder.value.trim() || folderErr.value) return; if (lib.dlg.old) renameFolder(lib.dlg.old, newFolder.value); else createFolder(newFolder.value) }
 const moveToNewFolder = () => { const name = newFolder.value.trim(); if (name) setFolder(ids(), name) }
-async function leave(saveFirst) {
-  const then = lib.dlg.then
-  if (saveFirst && isDraft(lib.openId)) { lib.dlg = { kind: 'firstSave' }; return }
-  if (saveFirst) { lib.dlg = null; if (!await save()) return }
-  else if (importing.value && !isDraft(lib.openId)) { Object.assign(current.value, { rep: null, preset: null, file: null }); forget(lib.openId) } // the replacing import is dropped; the stored character is untouched
-  lib.dlg = null; lib.dirty = false; then()
-}
 import { vRoving } from '../a11y/roving.js'
 </script>
 <template>
@@ -57,10 +50,13 @@ import { vRoving } from '../a11y/roving.js'
       <q-card-section class="text-h6">{{ unfinished ? `Discard the import of “${charName()}”?` : `Save changes to “${charName()}”?` }}</q-card-section>
       <q-card-section v-if="unfinished" class="q-pt-none">It isn't finished, so it can't be saved yet. If you leave now, the import is lost{{ isDraft(lib.openId) ? '' : ' and your saved character stays as it was' }}.</q-card-section>
       <q-card-section v-else class="q-pt-none">{{ isDraft(lib.openId) ? 'This character has never been saved.' : importing ? 'The import has not been saved yet.' : current?.autosave ? 'There are changes since the last save.' : 'Autosave is off and there are changes since the last save.' }} If you don't save, they are lost.</q-card-section>
+      <!-- #973: Save didn't go through. The tab stays, which protects the change, so say the save failed rather than
+           closing as if it had gone through. -->
+      <q-banner v-if="lib.dlg?.failed" role="alert" dense class="bg-negative text-white q-mt-sm">{{ saveFailure.title }}. {{ saveFailure.why }} Your changes are only in this tab.</q-banner>
       <q-card-actions align="right">
         <q-btn flat no-caps label="Cancel" @click="close" />
-        <q-btn flat no-caps color="negative" :label="unfinished ? 'Discard import' : 'Don\'t save'" @click="leave(false)" />
-        <q-btn v-if="!unfinished" unelevated no-caps color="primary" label="Save" @click="leave(true)" />
+        <q-btn flat no-caps color="negative" :label="unfinished ? 'Discard import' : 'Don\'t save'" @click="discardUnsaved()" />
+        <q-btn v-if="!unfinished" unelevated no-caps color="primary" label="Save" @click="saveUnsaved()" />
       </q-card-actions>
     </q-card>
   </q-dialog>

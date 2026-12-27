@@ -12,7 +12,7 @@ import { applyHp, setCond } from '../conditions/condActions.js'
 import { sp } from '../spells/spells.js'
 import { characterStore, STORES, StorageError } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
-import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, createFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, setSearch, shelve, hold, unshelve, isDraft, TABLE_STATE_KEPT } from './library.js'
+import { lib, nav, useStore, useCloud, keepPlay, refresh, read, newChar, firstSave, save, saveAsCopy, setFolder, createFolder, renameFolder, deleteFolder, setAutosave, move, del, guard, markChanged, startSummaries, retryFailed, saveAway, openedToy, addEntry, openChar, goHome, closeTab, folders, listed, setSearch, shelve, hold, unshelve, isDraft, TABLE_STATE_KEPT, saveUnsaved, discardUnsaved } from './library.js'
 import { storedFolders } from './local.js'
 
 let store, said
@@ -539,6 +539,39 @@ test('a retry that finds the character changed elsewhere leaves the choice to th
   await show(a)
   assert.equal(await save(), false)
   assert.equal(lib.dlg.kind, 'conflict')
+})
+
+/* ---------- #973: the unsaved-changes question's own answers ---------- */
+test('answering Save while the cloud cannot be reached keeps the question open and says the save failed', async () => {
+  const { inner, net } = await signedIn()
+  const id = await fighter()
+  await move(id, 'cloud')
+  net.down = true
+  setModifier('ac', 2, 'AC'); markChanged() // Autosave tries and fails: the red Save button
+  await tick()
+  assert.deepEqual([lib.saveFailed, lib.dirty], ['cloud', true])
+  closeTab(id)
+  assert.equal(lib.dlg.kind, 'unsaved')
+  assert.equal(await saveUnsaved(), false)
+  // The question stays, says why, and the tab keeps the change rather than closing as if it was stored.
+  assert.deepEqual([lib.dlg.kind, lib.dlg.failed, lib.openTabs.includes(id), lib.dirty], ['unsaved', true, true, true])
+  assert.deepEqual((await inner.load(id)).document.choices.modifiers.map((m) => m.amount), [1])
+  // Answered again once the cloud answers: the save goes through, and the tab closes.
+  net.down = false
+  assert.equal(await saveUnsaved(), true)
+  assert.deepEqual([lib.dlg, lib.openId, lib.openTabs.includes(id)], [null, null, false])
+  assert.deepEqual((await inner.load(id)).document.choices.modifiers.map((m) => m.amount), [2])
+})
+
+test('answering Don\'t save throws the changes away and closes the tab', async () => {
+  const id = await fighter()
+  setAutosave(lib.chars[0], false)
+  setModifier('ac', 2, 'AC'); markChanged()
+  closeTab(id)
+  assert.equal(lib.dlg.kind, 'unsaved')
+  discardUnsaved()
+  assert.deepEqual([lib.dlg, lib.openId, lib.openTabs.includes(id), lib.dirty], [null, null, false, false])
+  assert.deepEqual((await store.load(id)).document.choices.modifiers.map((m) => m.amount), [1])
 })
 
 test('cloud rows are kept as summaries, and listed again signed out', async (t) => {

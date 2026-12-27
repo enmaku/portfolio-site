@@ -148,6 +148,13 @@ const storageText = (error) => STORAGE_TEXT[error?.code] || STORAGE_TEXT.unavail
 // Autosave says. The setting and the save button say so, so turning Autosave off is not read as freezing the session.
 export const TABLE_STATE_KEPT = 'table state (HP, conditions, slots) is kept as it happens'
 
+/** #973: how a save that failed is put to the user: the red Save button and the unsaved-changes question say it alike. */
+export const saveFailure = computed(() => ({
+  title: current.value?.where === 'cloud' ? "Couldn't save to the cloud" : "Couldn't save in this browser",
+  why: lib.saveFailed !== 'cloud' ? STORAGE_TEXT[lib.saveFailed] || STORAGE_TEXT.unavailable
+    : !lib.signedIn ? 'Sign in to save to the cloud.' : nav.cloudDown() ? "You're offline." : "The cloud didn't answer.",
+}))
+
 /** Bring the list up to date with what is stored: when the editor opens, and when the tab comes back into view. */
 export async function refresh() {
   const had = rowIds()
@@ -340,6 +347,31 @@ export function guard(then) {
     if (lib.openId && lib.dirty) lib.dlg = { kind: 'unsaved', then }
     else then()
   })
+}
+/** The question's "Don't save": throw the changes away and go on. */
+export function discardUnsaved() {
+  const asked = lib.dlg
+  if (asked?.kind !== 'unsaved') return
+  // A replacing import that was never saved is dropped; the stored character is untouched.
+  if (importing.value && !isDraft(lib.openId)) { Object.assign(current.value, { rep: null, preset: null, file: null }); forget(lib.openId) }
+  lib.dlg = null; lib.dirty = false; asked.then()
+}
+/**
+ * The question's "Save": store the changes, then go on. One that can't be stored keeps the question open and says why (#973):
+ * it used to close as if the tab had, leaving the tab open with nothing said about the save that failed.
+ */
+export async function saveUnsaved() {
+  const asked = lib.dlg
+  if (asked?.kind !== 'unsaved') return false
+  if (isDraft(lib.openId)) { lib.dlg = { kind: 'firstSave' }; return false }
+  lib.dlg = null // answered, so the save can run: an open question would be taken for one in progress
+  if (!await save()) {
+    // A conflict has its own question; anything else keeps this one, saying why when there is why to tell.
+    if (!lib.dlg) lib.dlg = { kind: 'unsaved', then: asked.then, ...(lib.saveFailed && { failed: true }) }
+    return false
+  }
+  lib.dlg = null; lib.dirty = false; asked.then()
+  return true
 }
 export function openChar(id) {
   const c = lib.chars.find((x) => x.id === id)
