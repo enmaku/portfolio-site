@@ -20,6 +20,20 @@
       "trait": "wizard",
       "maxLevel": "half",
       "label": "Advanced Arcana feat"
+    },
+    {
+      "from": "classFeature:experimental-spellshaping",
+      "trait": "wizard",
+      "also": "spellshape",
+      "maxLevel": 1,
+      "label": "Arcane thesis feat"
+    },
+    {
+      "from": "classFeature:school-of-unified-magical-theory",
+      "trait": "wizard",
+      "maxLevel": 1,
+      "label": "Unified Magical Theory feat",
+      "classOnly": "class:wizard"
     }
   ]
 }

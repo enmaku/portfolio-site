@@ -1,6 +1,0 @@
-feat:grow-tool
-feat:irresistible-bloom
-feat:one-with-the-wild
-feat:pollinate
-feat:quick-root
-feat:unfettered-growth

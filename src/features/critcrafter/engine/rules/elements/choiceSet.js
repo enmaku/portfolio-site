@@ -162,7 +162,9 @@ export default {
         value = refOf(build.character, id)?.id
         ;(inst.grantSlots ??= {})[flag] = { id, entryId: value }
         const what = granted(rule)
-        build.addSlot({ id, level, inst, ...what, phase: what.kind === 'feat' ? Math.max(inst.phase, PHASE.feats) : inst.phase, grantedBy: home, from: entry.name, options,
+        // Ancient Elf chooses a multiclass dedication "even though you don't meet its level prerequisite" (Player Core).
+        const maxLevel = entry.id === 'heritage:ancient-elf' ? 2 : undefined
+        build.addSlot({ id, level, inst, ...what, ...(maxLevel && { maxLevel }), phase: what.kind === 'feat' ? Math.max(inst.phase, PHASE.feats) : inst.phase, grantedBy: home, from: entry.name, options,
           label: what.kind === 'feat' && what.category ? `${words(what.category)} feat` : label(entry, flag, rule) })
       } else {
         value = inst.selections[flag]

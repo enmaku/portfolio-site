@@ -70,33 +70,47 @@ function prepare(units, skills, at, goal) {
     if (u.type === 'increase' && u.level >= 7) left[i].master++
     if (u.type === 'increase' && u.level >= 15) left[i].legendary++
   }
-  return { units, skills, at, goal, later, left }
+  const allowed = units.map((u) => {
+    if (u.type !== 'pick' && u.type !== 'increase') return null
+    return u.among ? u.among.map((s) => at.get(s)).filter((s) => s !== undefined) : skills.map((_, s) => s)
+  })
+  const pickOrder = units.map((u, i) => {
+    if (u.type !== 'pick') return null
+    return allowed[i].slice().sort((a, b) => (later[i][a] > 0) - (later[i][b] > 0) || goal[b] - goal[a] || a - b)
+  })
+  return { units, skills, at, goal, later, left, allowed, pickOrder }
 }
 
 /** Ranks still to be got by choices: the whole, and the steps that only an increase from level 7 or 15 on can give. */
 function hopeless({ goal, later, left }, i, state) {
   let all = 0, master = 0, legendary = 0
+  const now = later[i]
   for (let s = 0; s < goal.length; s++) {
-    const has = Math.max(state[s], later[i][s])
-    all += Math.max(0, goal[s] - has)
-    master += Math.max(0, goal[s] - Math.max(has, 2))
-    legendary += Math.max(0, goal[s] - Math.max(has, 3))
+    const g = goal[s]
+    const has = state[s] > now[s] ? state[s] : now[s]
+    if (g > has) all += g - has
+    const m = has > 2 ? has : 2
+    if (g > m) master += g - m
+    const l = has > 3 ? has : 3
+    if (g > l) legendary += g - l
   }
   return all > left[i].all || master > left[i].master || legendary > left[i].legendary
 }
 
-/** The moves of a choice, best first. `after` keeps the picks of one slot in one order, so each set of them is tried once. */
-function moves({ units, skills, at, goal, later }, i, state, after) {
+/** The moves of a choice, best first, packed as `skill << 3 | rank`. `after` keeps the picks of one slot in one order. */
+function moves({ units, goal, allowed, pickOrder }, i, state, after) {
   const u = units[i]
-  const allowed = u.among ? u.among.map((s) => at.get(s)).filter((s) => s !== undefined) : skills.map((_, s) => s)
   if (u.type === 'increase') {
-    return allowed.filter((s) => state[s] < goal[s] && state[s] + 1 <= cap(u.level))
-      .sort((a, b) => (goal[b] - state[b]) - (goal[a] - state[a]) || goal[b] - goal[a] || a - b).map((s) => ({ s, rank: state[s] + 1 }))
+    const list = allowed[i].filter((s) => state[s] < goal[s] && state[s] + 1 <= cap(u.level))
+    list.sort((a, b) => (goal[b] - state[b]) - (goal[a] - state[a]) || goal[b] - goal[a] || a - b)
+    return list.map((s) => (s << 3) | (state[s] + 1))
   }
   // A free pick goes first to what no later grant trains.
-  const order = allowed.filter((s) => state[s] < 1).sort((a, b) => (later[i][a] > 0) - (later[i][b] > 0) || goal[b] - goal[a] || a - b)
+  const order = pickOrder[i]
   const from = after === null ? 0 : order.indexOf(after) + 1
-  return order.slice(from).map((s) => ({ s, rank: 1 }))
+  const out = []
+  for (let k = from; k < order.length; k++) { const s = order[k]; if (state[s] < 1) out.push((s << 3) | 1) }
+  return out
 }
 
 const raised = (state, at, ranks) => {
@@ -104,39 +118,64 @@ const raised = (state, at, ranks) => {
   for (const [s, r] of Object.entries(ranks)) if (at.has(s)) next[at.get(s)] = Math.max(next[at.get(s)], r)
   return next
 }
-const meets = (u, at, state) => u.meets((s) => (at.has(s) ? state[at.get(s)] : 0))
 
 /** Depth first in the tie-break's order: the first plan found is the front-loaded one among those that finish. */
 function search(context, { skips }) {
   const { units, at, goal, skills } = context
-  const dead = new Set()
+  const fixed = units.map((u) => u.type === 'fixed' ? Object.entries(u.ranks).map(([s, r]) => [at.get(s), r]).filter(([x]) => x !== undefined) : null)
+  const dead = Array.from({ length: units.length }, () => new Map())
+  const powers = goal.length <= 22 ? goal.map((_, s) => 5 ** s) : null
   let nodes = 0
   const chosen = Array(units.length).fill(null)
-  function visit(i, state, after) {
+  let current = null
+  const rankOf = (s) => { const at_ = at.get(s); return at_ === undefined ? 0 : current[at_] }
+  function visit(i, state, packed, after) {
+    while (i < units.length) {
+      const step = units[i]
+      if (step.type === 'fixed') {
+        for (const [x, r] of fixed[i]) if (state[x] < r) { if (powers) packed += (r - state[x]) * powers[x]; state[x] = r }
+        i++
+        after = null
+      } else if (step.type === 'require') {
+        current = state
+        if (!step.meets(rankOf)) return null
+        i++
+        after = null
+      } else break
+    }
     if (i === units.length) return state.every((r, s) => r >= goal[s]) ? state : null
     const u = units[i]
-    if (u.type === 'fixed') return visit(i + 1, raised(state, at, u.ranks), null)
-    if (u.type === 'require') return meets(u, at, state) ? visit(i + 1, state, null) : null
-    if (++nodes > BUDGET || hopeless(context, i, state)) return null
-    // Without skips every choice must still have somewhere to go.
-    if (!skips && state.reduce((t, r, s) => t + goal[s] - r, 0) < context.left[i].all) return null
+    if (++nodes > BUDGET) return null
     const prior = u.type === 'pick' && u.n > 0 ? after : null
-    const key = `${i} ${prior} ${state.join('')}`
-    if (dead.has(key)) return null
-    for (const { s, rank } of moves(context, i, state, prior)) {
+    const layer = dead[i]
+    let seen = layer.get(prior)
+    const key = powers ? packed : state.join('')
+    if (seen?.has(key)) return null
+    if (hopeless(context, i, state)) return null
+    // Without skips every choice must still have somewhere to go.
+    if (!skips) {
+      let leftToGet = 0
+      for (let s = 0; s < goal.length; s++) leftToGet += goal[s] - state[s]
+      if (leftToGet < context.left[i].all) return null
+    }
+    for (const move of moves(context, i, state, prior)) {
+      const s = move >> 3
+      const rank = move & 7
       const next = state.slice()
+      const old = next[s]
       next[s] = rank
-      const found = visit(i + 1, next, s)
+      const found = visit(i + 1, next, powers ? packed + (rank - old) * powers[s] : 0, s)
       if (found) { chosen[i] = skills[s]; return found }
     }
     if (skips) {
-      const found = visit(i + 1, state, prior)
+      const found = visit(i + 1, state, packed, prior)
       if (found) { chosen[i] = null; return found }
     }
-    dead.add(key)
+    if (!seen) { seen = new Set(); layer.set(prior, seen) }
+    seen.add(key)
     return null
   }
-  const state = visit(0, goal.map(() => 0), null)
+  const state = visit(0, goal.map(() => 0), 0, null)
   return state && { state, chosen }
 }
 
@@ -149,10 +188,11 @@ function greedy(context) {
     if (u.type === 'fixed') state = raised(state, at, u.ranks).map((r, s) => Math.min(r, goal[s]))
     if (u.type !== 'pick' && u.type !== 'increase') return null
     const [move] = moves(context, i, state, u.type === 'pick' && u.n > 0 ? after : null)
-    if (!move) return null
-    state[move.s] = move.rank
-    after = move.s
-    return skills[move.s]
+    if (move === undefined) return null
+    const s = move >> 3
+    state[s] = move & 7
+    after = s
+    return skills[s]
   })
   return { state, chosen }
 }

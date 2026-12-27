@@ -71,6 +71,12 @@ function compareSlots(reading, caster, entry) {
   const now = castersOf(reading.view.build, reading.c.level).find((c) => c.key === caster.key) || caster
   const day = perDay(now, reading.c.level)
   const sent = list(entry.perDay).map((n) => Number(n) || 0)
+  // Pathbuilder keeps a cleric's divine font slots in a caster of its own; the rules count them in the cleric's own source.
+  if (caster.kind === 'class' && nameKey(caster.name) === 'cleric') {
+    // (At 19th level Pathbuilder puts them at its 10th-rank index; Divine Font slots can't be 10th rank, so 9th at most.)
+    const font = list(reading.build.spellCasters).find((e) => e && typeof e === 'object' && nameKey(text(e.name)) === 'cleric font')
+    for (const [i, n] of list(font?.perDay).entries()) if (i) sent[Math.min(i, 9)] = (sent[Math.min(i, 9)] || 0) + (Number(n) || 0)
+  }
   const ranks = new Set([...Object.keys(day.slots), ...Object.keys(day.curriculum), ...sent.map((n, i) => (i && n ? i : 0))].map(Number).filter(Boolean))
   const slots = {}
   const mods = []
@@ -151,7 +157,7 @@ function readApparitions(reading, caster, rows) {
     if (!entry) { reading.spellKept.push({ key: caster.key, name: row.name, from: caster.name, kind: 'spell', level: row.rank }); continue }
     const owners = apparitions.filter((r) => r.cantrip === entry.id || Object.values(r.spells || {}).includes(entry.id)).map((r) => r.from)
     const offer = owners.map((key) => offerOf(reading, key, () => true)).find(Boolean)
-    if (offer) { reading.choose(offer.slot.id, offer.id); guess(reading, caster, 'Attuned apparitions') }
+    if (offer) { reading.choose(offer.slot.id, offer.id); reading.apparitionsGuessed = true; guess(reading, caster, 'Attuned apparitions') }
     if (!known().has(entry.name)) reading.spellKept.push({ key: caster.key, name: entry.name, from: caster.name, kind: 'spell', level: row.rank })
   }
 }
@@ -367,12 +373,22 @@ function readInnate(reading) {
   const have = () => new Set(reading.view.sheet.innate.map((r) => r.name))
   for (const entry of rows) {
     const name = text(entry.name)
+    // The grantor's name: the entry's own, or the slot label the export writes instead of the feat's name.
+    const names = [name, ...list(reading.build.feats).filter((f) => text(f[4]) === name).map((f) => text(f[0]))].filter(Boolean)
+    // A tradition the caster names answers the choice that opens its spell list (Oracular Samsaran's tradition).
+    if (entry.magicTradition) {
+      for (const slot of reading.view.build.slots.filter((s) => s.kind === 'choice' && !reading.c.slots[s.id] && names.some((n) => nameKey(s.from) === nameKey(n)))) {
+        const known = slot.inst?.entry?.system?.rules?.some((r) => r.key === 'InnateSpell')
+        if (!known) continue
+        const options = slot.options().map((o) => ({ id: o.id ?? o.value, name: o.label }))
+        const found = options.find((o) => nameKey(o.name) === nameKey(entry.magicTradition))
+        if (found) reading.choose(slot.id, found.id)
+      }
+    }
     for (const row of rowsOf(entry.spells)) {
       if (have().has(row.name)) continue
       const spell = spellOf(reading, row.name)
       if (!spell) { reading.spellKept.push({ key: null, name: row.name, from: name, kind: 'spell', level: row.rank }); continue }
-      // The grantor's name: the entry's own, or the slot label the export writes instead of the feat's name.
-      const names = [name, ...list(reading.build.feats).filter((f) => text(f[4]) === name).map((f) => text(f[0]))].filter(Boolean)
       const offer = offerOf(reading, spell.id, (slot) => names.some((n) => nameKey(slot.from) === nameKey(n)))
         // A slot label or a variation table names the feat another way: fall back to a grant that itself gives innate spells.
         || offerOf(reading, spell.id, (slot) => (slot.inst?.entry.system.rules || []).some((r) => r.key === 'InnateSpell'))
@@ -397,6 +413,8 @@ function readFocus(reading) {
     if (reading.view.sheet.focus.spells.some((s) => s.name === row.name)) continue
     const spell = spellOf(reading, row.name)
     if (!spell) { reading.spellKept.push({ key: null, name: row.name, from: 'Focus', kind: 'spell' }); continue }
+    // A psychic's psi cantrips are listed with the focus spells; its conscious mind grants them, and no focus spell grants them.
+    if (castersOf(reading.view.build, reading.c.level).some((c) => (c.psiCantrips || []).some((p) => p.id === spell.id))) continue
     const keys = rows.filter((r) => [r.initial, r.advanced, r.greater, r.spell, r.step].includes(spell.id)).map((r) => r.key).filter(Boolean)
     const offer = keys.map((key) => offerOf(reading, key, () => true)).find(Boolean)
     if (offer) reading.choose(offer.slot.id, offer.id)

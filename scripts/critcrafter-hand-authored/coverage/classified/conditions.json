@@ -1,0 +1,57 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The engine’s condition table applies this condition: its value, overrides, implied conditions and sheet numbers are read from the rules bundle and tested against it (engine/conditions/data.js, engine/conditions.test.js).",
+    "ids": [
+      "condition:blinded",
+      "condition:clumsy",
+      "condition:concealed",
+      "condition:confused",
+      "condition:controlled",
+      "condition:cursebound",
+      "condition:dazzled",
+      "condition:deafened",
+      "condition:doomed",
+      "condition:drained",
+      "condition:dying",
+      "condition:encumbered",
+      "condition:enfeebled",
+      "condition:fascinated",
+      "condition:fatigued",
+      "condition:fleeing",
+      "condition:friendly",
+      "condition:frightened",
+      "condition:grabbed",
+      "condition:helpful",
+      "condition:hidden",
+      "condition:hostile",
+      "condition:immobilized",
+      "condition:indifferent",
+      "condition:invisible",
+      "condition:observed",
+      "condition:off-guard",
+      "condition:paralyzed",
+      "condition:persistent-damage",
+      "condition:petrified",
+      "condition:prone",
+      "condition:quickened",
+      "condition:restrained",
+      "condition:sickened",
+      "condition:slowed",
+      "condition:stunned",
+      "condition:stupefied",
+      "condition:unconscious",
+      "condition:undetected",
+      "condition:unfriendly",
+      "condition:unnoticed",
+      "condition:wounded"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "A condition for objects only; characters don’t take it (Player Core “Conditions” appendix).",
+    "ids": [
+      "condition:broken"
+    ]
+  }
+]

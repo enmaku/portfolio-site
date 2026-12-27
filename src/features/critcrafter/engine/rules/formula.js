@@ -24,7 +24,7 @@ function tokens(text) {
   return out
 }
 
-class Unanswered extends Error {}
+const UNANSWERED = { unanswered: true }
 
 /** Does this text hold a formula, rather than a plain word such as "elf"? */
 export const isFormula = (text) => /@|^\s*-?[\d(]|\w+\(/.test(text)
@@ -36,7 +36,7 @@ export function evaluate(value, lookup) {
   if (!list?.length) return null
   let i = 0
   const op = (...ops) => (ops.includes(list[i]?.op) ? list[i++].op : null)
-  const expect = (o) => { if (!op(o)) throw new Unanswered(`expected ${o}`) }
+  const expect = (o) => { if (!op(o)) throw UNANSWERED }
   function atom() {
     if (op('-')) return -atom()
     if (op('(')) { const v = sum(); expect(')'); return v }
@@ -44,7 +44,7 @@ export function evaluate(value, lookup) {
     if (t?.n !== undefined) return t.n
     if (t?.path) {
       const v = lookup(t.path)
-      if (typeof v !== 'number') throw new Unanswered(t.path)
+      if (typeof v !== 'number') throw UNANSWERED
       return v
     }
     if (t?.fn && FUNCTIONS[t.fn]) {
@@ -53,7 +53,7 @@ export function evaluate(value, lookup) {
       if (!op(')')) { do args.push(sum()); while (op(',')); expect(')') }
       return FUNCTIONS[t.fn](...args)
     }
-    throw new Unanswered(value)
+    throw UNANSWERED
   }
   function product() { let v = atom(); for (let o; (o = op('*', '/'));) v = o === '*' ? v * atom() : v / atom(); return v }
   function sum() { let v = product(); for (let o; (o = op('+', '-'));) v = o === '+' ? v + product() : v - product(); return v }
@@ -61,7 +61,7 @@ export function evaluate(value, lookup) {
     const v = sum()
     return i === list.length && typeof v === 'number' && Number.isFinite(v) ? v : null
   } catch (e) {
-    if (e instanceof Unanswered) return null
+    if (e === UNANSWERED) return null
     throw e
   }
 }
