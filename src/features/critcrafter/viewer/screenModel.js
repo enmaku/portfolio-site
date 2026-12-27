@@ -89,6 +89,19 @@ export function damageText(w) {
   return `${w.damage.dice}${b === 0 ? '' : b < 0 ? `−${Math.abs(b)}` : `+${b}`}`
 }
 
+/**
+ * Tap-to-explain targets for a weapon row's two chips. The damage chip shows the whole expression
+ * (`damageText`), but its Stat holds only the flat bonus: the dice string is not part of the breakdown,
+ * so the sheet is titled as the bonus rather than as the damage (#1010).
+ * @param {any} w
+ */
+export function weaponChipTargets(w) {
+  return {
+    attack: { label: `${w.name} attack`, stat: w.attack },
+    damage: { label: `${w.name} damage bonus`, stat: w.damage.bonus },
+  }
+}
+
 const rankLabel = (rank) => (rank === 0 ? 'Cantrips' : `Rank ${rank}`)
 
 /**

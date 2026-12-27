@@ -2,7 +2,7 @@
 /**
  * Gear: tappable "Bulk n / limit", then Weapons, Shields, Armor, Consumables, Gear groups. Equip, grip,
  * raise and consumed controls live in the row `controls` slot and drive the table store (#504); weapon
- * attack and damage chips open breakdowns, the rest of a row opens item detail (shared sheet host).
+ * attack and damage-bonus chips open breakdowns, the rest of a row opens item detail (shared sheet host).
  */
 import { computed } from 'vue'
 import { useQuasar } from 'quasar'
@@ -14,7 +14,7 @@ import StatNumber from '../detail/StatNumber.vue'
 import { openDetail } from '../detail/sheetStack.js'
 import { EQUIP_ICON, RAISE_ICON } from '../components/critcrafterIcons.js'
 import { armorControl, consumableUsage, handsLabel, shieldControl, weaponControl } from '../table/tableView.js'
-import { bulkLine, damageText, gearGroupsView, signed } from '../viewer/screenModel.js'
+import { bulkLine, damageText, gearGroupsView, signed, weaponChipTargets } from '../viewer/screenModel.js'
 
 const props = defineProps({ sheet: { type: Object, required: true } })
 
@@ -64,8 +64,8 @@ function statText(group, e) {
       >
         <template v-if="g.id === 'weapons'" #stats>
           <div class="cc-wstat row items-center text-grey-5 text-caption">
-            <StatNumber :target="{ label: `${e.name} attack`, stat: e.attack }" data-chip="attack">{{ signed(e.attack.value) }}</StatNumber>
-            <StatNumber :target="{ label: `${e.name} damage`, stat: e.damage.bonus }" data-chip="damage">{{ damageText(e) }}</StatNumber>
+            <StatNumber :target="weaponChipTargets(e).attack" data-chip="attack">{{ signed(e.attack.value) }}</StatNumber>
+            <StatNumber :target="weaponChipTargets(e).damage" data-chip="damage">{{ damageText(e) }}</StatNumber>
           </div>
         </template>
         <template v-if="ready" #controls>

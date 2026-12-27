@@ -9,8 +9,10 @@ import {
   gearGroupsView,
   bulkLine,
   damageText,
+  weaponChipTargets,
   spellsView,
 } from './screenModel.js'
+import { breakdownView } from '../detail/breakdownModel.js'
 import { minimalSheet } from '../test/minimalSheet.js'
 
 const entry = (name, cost = null, extra = {}) => ({
@@ -120,6 +122,23 @@ test('damageText shows dice with the signed bonus, omitting a zero bonus', () =>
   assert.equal(damageText({ damage: { dice: '1d8', bonus: { value: 4 } } }), '1d8+4')
   assert.equal(damageText({ damage: { dice: '1d6', bonus: { value: 0 } } }), '1d6')
   assert.equal(damageText({ damage: { dice: '1d6', bonus: { value: -1 } } }), '1d6−1')
+})
+
+test('weapon chips name the stat they open: the damage sheet is the flat bonus, not the dice', () => {
+  const w = {
+    name: 'Wordreaper',
+    attack: { value: 7, breakdown: [] },
+    damage: {
+      dice: '1d4 S',
+      bonus: { value: 0, breakdown: [{ label: 'Pathbuilder damage bonus', amount: 0, type: 'untyped' }] },
+    },
+  }
+  const chips = weaponChipTargets(w)
+  assert.equal(chips.attack.label, 'Wordreaper attack')
+  assert.equal(chips.attack.stat, w.attack)
+  assert.equal(chips.damage.label, 'Wordreaper damage bonus')
+  assert.equal(chips.damage.stat, w.damage.bonus)
+  assert.equal(breakdownView(chips.damage.label, chips.damage.stat).title, 'Wordreaper damage bonus')
 })
 
 test('spellsView: casters by rank (cantrips first), one focus section, rituals last, empties omitted', () => {
