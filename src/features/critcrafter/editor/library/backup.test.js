@@ -7,7 +7,7 @@ import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { characterStore, STORES, StorageError } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
 import { lib, useStore, useCloud } from './library.js'
-import { backupFile, planRestore, restore } from './backup.js'
+import { backupFile, planRestore, restore, newFolders, additionsText, fileText } from './backup.js'
 
 const bundle = await loadBundleFromDisk()
 const NOW = '2026-10-01T10:00:00.000Z'
@@ -148,4 +148,25 @@ test('a plan held in reactive state can be restored, and read again', async () =
   const held = reactive({ ...(await planRestore(json)), json: markRaw(json) })
   assert.deepEqual(states(await planRestore(held.json)), [['Brakka', 'new']])
   assert.equal((await restore(held)).done, 1)
+})
+
+// #945: a backup can hold folders and no characters, and restoring it adds the folders only.
+test('a backup of folders alone adds them, and is described by its folders, not as 0 characters', async () => {
+  await start({ signedIn: false })
+  const plan = await planRestore({ format: 'critcrafter-backup', schemaVersion: 1, made: NOW, folders: ['New Folder From Backup'], characters: [] })
+  assert.equal(plan.total, 0)
+  assert.deepEqual(newFolders(plan), ['New Folder From Backup'])
+  assert.equal(fileText(plan), '1 folder')
+  assert.deepEqual(await restore(plan), { done: 0, replaced: [] })
+  assert.deepEqual(lib.extraFolders, ['New Folder From Backup'])
+})
+
+test('a backup of characters still reads as characters, and one with nothing to add says so', async () => {
+  await start({ signedIn: false })
+  assert.equal(fileText(await planRestore(fileOf(character('Brakka'), character('Pip')))), '2 characters')
+  assert.equal(additionsText(0, 1), '1 folder')
+  assert.equal(additionsText(2, 1), '2 characters and 1 folder')
+  assert.equal(additionsText(0, 0), '')
+  const nothing = await planRestore({ format: 'critcrafter-backup', schemaVersion: 1, made: NOW, folders: [], characters: [] })
+  assert.equal(fileText(nothing), 'Nothing to restore')
 })

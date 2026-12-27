@@ -95,6 +95,17 @@ export async function planRestore(json) {
 export const restores = (r) => (r.state === 'new' && r.on) || (r.state === 'clash' && r.pick !== 'mine')
 export const newFolders = (plan) => plan.folders.filter((name) => !folders.value.some((f) => sameFolder(f, name)))
 
+const counted = (n, one, many) => `${n} ${n === 1 ? one : many}`
+/** What a restore adds, in words: "2 characters", "1 folder", "2 characters and 1 folder". Empty when it adds nothing. */
+export function additionsText(characters, folderCount) {
+  return [characters && counted(characters, 'character', 'characters'), folderCount && counted(folderCount, 'folder', 'folders')].filter(Boolean).join(' and ')
+}
+/**
+ * The dialog's line under its title: the file's characters, or, when it holds none (#945), the folders restoring it adds.
+ * Never counts zero characters.
+ */
+export const fileText = (plan) => additionsText(plan.total, plan.total ? 0 : newFolders(plan).length) || 'Nothing to restore'
+
 /**
  * Carry out a plan. Rows that are stored leave it; one that couldn't be stays, with `why`.
  * Resolves to { done, replaced }: how many were stored, and the ids of those that replaced one.

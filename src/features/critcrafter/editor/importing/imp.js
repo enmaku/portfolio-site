@@ -4,7 +4,7 @@
 // (pathbuilder.js). The report is what the engine said of the export (`rep`, on the character's row until it is finished) read
 // against the character as it is now. It isn't stored: it lasts as long as the page.
 import { reactive, computed, markRaw, toRaw, watch } from 'vue'
-import { planRestore, restore, restores, newFolders } from '../library/backup.js'
+import { planRestore, restore, restores, newFolders, additionsText } from '../library/backup.js'
 import { state, engine, slotText, slotById, petName, statusOf, setModifier, todos as openSlots } from '../store/index.js'
 import { choicesFor, openChoice, petTodos } from '../pets/pets.js'
 import { sp } from '../spells/spells.js'
@@ -276,6 +276,7 @@ export function doRestore() {
       if (imp.restore.rows.map((r) => `${r.key} ${r.state} ${!!r.unread}`).join() !== was) return
       doRestore(); return
     }
+    const addedFolders = newFolders(plan).length
     const { done, replaced } = await restore(plan)
     plan.busy = false
     // A replaced character that is on screen with nothing unsaved is loaded again; one with changes asks when it is saved.
@@ -283,7 +284,8 @@ export function doRestore() {
     const failed = plan.rows.filter((r) => r.why && r.state !== 'bad').length
     // What couldn't be stored stays in the dialog, with the reason.
     if (!failed && imp.restore === plan) imp.restore = null
-    const said = `Restored ${done} character${done === 1 ? '' : 's'}`
+    const words = additionsText(done, addedFolders)
+    const said = words ? `Restored ${words}` : 'Nothing restored'
     nav.notify(failed ? `${said}. ${failed} not restored.` : said, failed ? 'info' : undefined)
   }
   const toCloud = imp.restore.where === 'cloud' && imp.restore.rows.some((r) => restores(r) && r.pick !== 'theirs')
