@@ -872,3 +872,32 @@ test('the Autosave setting says it covers the character, not the table state kep
   assert.match(TABLE_STATE_KEPT, /^table state \(HP, conditions, slots\) is kept as it happens$/, 'and the play kept beside it is named, not left to be guessed')
   assert.match(src, /Autosave is off; \$\{TABLE_STATE_KEPT\}/, 'the tooltip, where the button reads "Saved" and the player looks, says the same')
 })
+
+// #971: signing out with a cloud character's unsaved changes asks whether to save, and its Don't save throws them away.
+// The question said only "Signing out closes it", so nothing told the user the changes were lost; closing a tab says
+// "If you don't save, they are lost." The sign-out question says what its Don't save does in the same words.
+test('the sign-out question says what Don\'t save does, as closing a tab does', () => {
+  const src = readFileSync(new URL('../account/AcctDialogs.vue', import.meta.url), 'utf8')
+  const roots = parse(src.slice(src.indexOf('<template>') + 10, src.lastIndexOf('</template>'))).children
+  const inner = []
+  const collect = (n) => { for (const c of n.children || []) if (c.type === 1) { inner.push(c); collect(c) } }
+  const still = (n, name) => n.props.find((x) => x.type === 6 && x.name === name)?.value?.content
+  const question = roots.find((n) => n.tag === 'q-dialog' && still(n, 'aria-label') === 'Sign out')
+  assert.ok(question, 'the sign-out question is in AcctDialogs.vue')
+  collect(question)
+  const said = []
+  const say = (n) => {
+    for (const c of n.children || []) {
+      if (c.type === 2) said.push(c.content.trim())
+      else if (c.type === 5) said.push(c.content.content.replaceAll("\\'", "'"))
+      else if (c.type === 1) say(c)
+    }
+  }
+  say(question)
+  const words = said.join(' ')
+  assert.match(words, /changes that aren't in the cloud/i, "the question says the character's changes are not saved")
+  assert.match(words, /if you don't save, they are lost/i, 'and, as when closing a tab, what its Don\'t save does to them')
+  assert.match(words, /the import is lost/i, 'an unfinished import, which cannot be saved, still says it is lost')
+  const bound = (n) => n.props.find((p) => p.type === 7 && p.name === 'bind' && p.arg?.content === 'label')?.exp?.content || ''
+  assert.ok(inner.some((n) => n.tag === 'q-btn' && bound(n).replaceAll("\\'", "'").includes("Don't save")), 'the Don\'t save button the question explains is there')
+})

@@ -41,7 +41,7 @@ async function delAccount() {
 
   <q-dialog aria-label="Sign out" :model-value="kind === 'signout'" @update:model-value="close"><q-card class="tt-dialog-card" style="width:460px">
     <q-card-section class="text-h6">{{ savable ? `Save ${outWhat} before signing out?` : `Discard the unsaved changes to ${outWhat}?` }}</q-card-section>
-    <q-card-section class="q-pt-none">{{ !savable ? 'An unfinished import can\'t be saved yet. Signing out closes it and the import is lost.' : out.length > 1 ? 'They have changes that aren\'t in the cloud. Signing out closes them.' : 'It has changes that aren\'t in the cloud. Signing out closes it.' }}</q-card-section>
+    <q-card-section class="q-pt-none">{{ !savable ? 'An unfinished import can\'t be saved yet. Signing out closes it and the import is lost.' : out.length > 1 ? 'They have changes that aren\'t in the cloud. Signing out closes them, and if you don\'t save, they are lost.' : 'It has changes that aren\'t in the cloud. Signing out closes it, and if you don\'t save, they are lost.' }}</q-card-section>
     <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /><q-btn flat no-caps color="negative" :label="savable ? 'Don\'t save' : 'Discard and sign out'" @click="signOut" /><q-btn v-if="savable" unelevated no-caps color="primary" label="Save and sign out" :loading="lib.saving" @click="saveAllAndSignOut" /></q-card-actions></q-card></q-dialog>
 
   <q-dialog aria-label="Move to the cloud" :model-value="kind === 'move'" @update:model-value="close"><q-card class="tt-dialog-card" style="width:480px">
