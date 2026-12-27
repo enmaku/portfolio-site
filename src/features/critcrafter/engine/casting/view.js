@@ -53,6 +53,7 @@ export function castingOf(view) {
       ...(font && { font: font.name }),
     })
     if (fromList) Object.assign(source, atHand(build.book, caster, source, ranks))
+    Object.assign(source, { uses: extraUses(view, caster, ranks) })
     return { ...source, issues: issuesOf(build.book, source) }
   })
 }
@@ -99,6 +100,21 @@ function repertoire({ build, character, level }, caster, record, day, adapted) {
 const EXTRA_RANK = 9
 
 /**
+ * What feats add to a source's day as a count (table `extras`: `kind` "slot" or "uses"): [{ key, name, hint, max, used, rank, spells }].
+ * An extra slot is a rank the highest the source has (Conjurer of Corpses), for the spells named only.
+ */
+function extraUses(view, caster, ranks, topRank = Math.min(EXTRA_RANK, Math.max(0, ...ranks))) {
+  const { build, character } = view
+  const spent = character.table.casting?.[caster.key]?.extra || {}
+  return (caster.extras || []).filter((x) => (x.kind === 'slot' && (!x.spells || x.spells.length)) || x.kind === 'uses').map((x) => {
+    const max = x.uses || 1
+    const slot = x.kind === 'slot'
+    const spells = (x.spells || []).map((id) => ({ id, name: build.book.get(id)?.name })).filter((s) => s.name)
+    return { key: x.feat, name: x.name, hint: slot ? `An extra rank ${topRank} slot for ${spells.map((s) => s.name).join(' or ')} only` : x.hint, max, used: Math.min(spent[x.feat] || 0, max), ...(slot && { rank: topRank, spells }) }
+  })
+}
+
+/**
  * What feats add to a spontaneous source (table `extras`):
  *   uses         [{ key, name, hint, max, used, rank?, spells? }] counted a day; an extra slot names its rank and spells
  *   daily        [{ key, name, hint, tradition, trait, unknown, spell: { id, name, rank } | null }] chosen each day
@@ -109,13 +125,7 @@ function evolve(view, caster, record, source) {
   const book = build.book
   const extras = caster.extras || []
   const top = Math.min(EXTRA_RANK, Math.max(0, ...source.ranks))
-  const spent = character.table.casting?.[caster.key]?.extra || {}
-  source.uses = extras.filter((x) => (x.kind === 'slot' && (!x.spells || x.spells.length)) || x.kind === 'uses').map((x) => {
-    const max = x.uses || 1
-    const slot = x.kind === 'slot'
-    const spells = (x.spells || []).map((id) => ({ id, name: book.get(id)?.name })).filter((s) => s.name)
-    return { key: x.feat, name: x.name, hint: slot ? `An extra rank ${top} slot for ${spells.map((s) => s.name).join(' or ')} only` : x.hint, max, used: Math.min(spent[x.feat] || 0, max), ...(slot && { rank: top, spells }) }
-  })
+  source.uses = extraUses(view, caster, source.ranks, top)
 
   const second = extras.find((x) => x.kind === 'crossblooded')
   if (second) {

@@ -1,3 +1,0 @@
-feat:advanced-death-dealing
-feat:expert-necromancer-spellcasting
-feat:master-necromancer-spellcasting
