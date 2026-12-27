@@ -4,6 +4,10 @@
  */
 import test, { after, beforeEach, mock } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { parse } from '@vue/compiler-dom'
+import { faceHead } from './signInFace.js'
 
 for (const [k, v] of Object.entries({ API_KEY: 'k', AUTH_DOMAIN: 'demo.test', DATABASE_URL: 'https://demo-default-rtdb.firebaseio.com', PROJECT_ID: 'demo', APP_ID: '1:1:web:1' })) process.env[`VITE_FIREBASE_${k}`] = v
 
@@ -51,7 +55,7 @@ mock.module('../../../account-owner/firebase/deleteAccount.js', { namedExports: 
 mock.module('../storage/cloudStore.js', { namedExports: { CAP: 100, cloudStore: () => ({ list: async () => [] }) } })
 
 const { acct, startAccount, signInGoogle, signInEmail, signUp, sendReset, sendLink, verified, signOut, askSignOut, askSignIn, closeSurface, startSaveRetry, confirmIdentity, deleteAccount } = await import('./account.js')
-const { lib, nav, addEntry } = await import('../library/library.js')
+const { lib, nav, addEntry, openChar } = await import('../library/library.js')
 
 let stop = () => {}
 let notes = []
@@ -111,6 +115,22 @@ test('cancelling drops the action, even if the sign-in still completes', async (
   assert.equal(acct.then, null)
   askSignIn()
   assert.equal(runs(), 0)
+})
+
+test('signing in with another account says the character asked for isn\'t in it (F-account-01, #979)', async (t) => {
+  t.after(() => Object.assign(lib, { chars: [], openTabs: [] }))
+  users.set('ann@example.com', { u: person('ann@example.com', 'password', true), password: 'right one' })
+  assert.equal(await signInEmail('ann@example.com', 'right one'), '')
+  const row = addEntry({ name: 'Ash', where: 'cloud' })
+  await signOut()
+  notes = []
+  openChar(row.id)
+  assert.equal(acct.open, true)
+  assert.equal(acct.why, 'Sign in to open “Ash”.')
+  assert.equal(await signInGoogle(), '')
+  assert.equal(acct.user.email, 'robin@example.com')
+  assert.deepEqual(lib.chars, [])
+  assert.deepEqual(notes, ['Signed in as robin@example.com', '“Ash” isn\'t in the account you signed in with.'])
 })
 
 test('closing the Google window is not an error', async () => {
@@ -234,4 +254,84 @@ test('a deletion that fails says so, and stays signed in to try again', async (t
   assert.equal(await deleteAccount(), "Confirm it's you again, then delete.")
   assert.equal(acct.user?.email, 'robin@example.com')
   Object.assign(lib, { chars: [] })
+})
+
+// #1004: the sign-in dialog's heading and the line over the form used to stay "Sign in" and "Keep characters in the
+// cloud..." on the password-reset face. The copy lives in signInFace.js, so it reads without a browser; the parse below
+// checks the dialog and the form are wired to it.
+const ELEMENT = 1
+const INTERPOLATION = 5
+const sfc = (name) => readFileSync(fileURLToPath(new URL(`./${name}`, import.meta.url)), 'utf8')
+const body = (src) => src.replace(/<(script|style)[\s\S]*?<\/\1>/g, (x) => x.replace(/[^\n]/g, ' '))
+const kids = (n) => (n.children || []).filter((c) => c.type === ELEMENT)
+const inside = (n) => kids(n).flatMap((c) => [c, ...inside(c)])
+const attr = (n, name) => n.props.find((p) => p.type === 6 ? p.name === name : p.type === 7 && p.name === 'bind' && p.arg?.content === name)
+const of = (n, name) => { const a = attr(n, name); return a?.type === 6 ? a.value?.content : a?.exp?.content }
+const words = (n) => (n.children || []).filter((c) => c.type === INTERPOLATION).map((c) => c.content?.content ?? c.content ?? '').join('')
+
+test('the reset face is titled for the reset, with a line about setting a new password', () => {
+  const head = faceHead('reset', 'Sign in to save to the cloud.')
+  assert.equal(head.label, 'Reset your password')
+  assert.match(head.lead, /new password/)
+  assert.doesNotMatch(head.lead, /Keep characters in the cloud/)
+})
+
+test('the sign-in face keeps its heading and the line about the cloud, or why it opened', () => {
+  assert.deepEqual(faceHead('in'), { label: 'Sign in', lead: 'Keep characters in the cloud and open them on any device.' })
+  assert.deepEqual(faceHead('in', 'Sign in to save to the cloud.'), { label: 'Sign in', lead: 'Sign in to save to the cloud.' })
+})
+
+test('the face after sending the link is still the reset, and says nothing twice', () => {
+  assert.equal(faceHead('sent').label, 'Reset your password')
+  assert.equal(faceHead('sent').lead, '')
+})
+
+test('the sign-in dialog takes its name, heading and line from the face (F-account-03)', () => {
+  const src = sfc('SignInDialogs.vue')
+  const dialog = parse(body(src)).children.filter((c) => c.type === ELEMENT).flatMap(inside).find((n) => n.tag === 'q-dialog' && inside(n).some((c) => c.tag === 'AuthForm'))
+  assert.ok(dialog, 'no <q-dialog> holds <AuthForm>')
+  const heading = inside(dialog).find((n) => n.tag === 'div' && /(^| )text-h6( |$)/.test(of(n, 'class') ?? ''))
+  assert.ok(heading, 'the sign-in dialog has no text-h6 heading')
+  assert.ok(words(heading), 'the heading is a fixed word, so it cannot follow the face')
+  assert.equal(of(dialog, 'aria-label'), words(heading), 'the name a screen reader hears must be the heading shown')
+  const lead = inside(dialog).find((n) => /(^| )text-grey-5( |$)/.test(of(n, 'class') ?? ''))
+  assert.ok(lead, 'the line over the form is gone')
+  const guard = lead.props.find((p) => p.type === 7 && p.name === 'if')?.exp?.content ?? ''
+  assert.match(guard, /face|head/, 'the line over the form must change with the face')
+  const form = inside(dialog).find((n) => n.tag === 'AuthForm')
+  assert.ok(form.props.some((p) => p.type === 7 && p.name === 'on' && p.arg?.content === 'face'), 'AuthForm must report its face')
+})
+
+test('the sign-in form reports its face, and the reset line lives above it', () => {
+  const script = /<script[\s\S]*?<\/script>/.exec(sfc('AuthForm.vue'))[0]
+  assert.match(script, /defineEmits\(\['face'\]\)/)
+  assert.match(script, /watch\(mode,[\s\S]*?emit\('face', m\)/)
+  assert.doesNotMatch(body(sfc('AuthForm.vue')), /Enter your email to get a link for setting a new password/, 'the reset line belongs over the form, not inside it')
+})
+
+// #1005: both delete dialogs counted in the plural whatever the count ("1 saved in this browser stay", "1 CritCrafter
+// cloud character and their viewer links"). The sentences live in deleteCopy.js, so they read without a browser; the
+// parse below checks the dialogs say them.
+const copy = await import('./deleteCopy.js')
+
+test('the line under "Delete N cloud characters?" agrees with its counts (F-account-04)', () => {
+  assert.equal(copy.deleteCharsNote(1, 1), 'It is deleted for good, on every device, and its viewer link stops working. 1 saved in this browser stays, and so does your account.')
+  assert.equal(copy.deleteCharsNote(2, 3), 'They are deleted for good, on every device, and their viewer links stop working. 3 saved in this browser stay, and so does your account.')
+  assert.equal(copy.deleteCharsNote(3, 0), 'They are deleted for good, on every device, and their viewer links stop working. 0 saved in this browser stay, and so does your account.')
+})
+
+test('the list of what goes with the account names one viewer link for one character (F-account-04)', () => {
+  assert.equal(copy.deleteAccountChars(1), '1 CritCrafter cloud character and its viewer link')
+  assert.equal(copy.deleteAccountChars(4), '4 CritCrafter cloud characters and their viewer links')
+})
+
+test('the two delete dialogs take their counts from deleteCopy (F-account-04)', () => {
+  const src = body(sfc('AcctDialogs.vue'))
+  const dialogs = parse(src).children.filter((c) => c.type === ELEMENT).flatMap(inside).filter((n) => n.tag === 'q-dialog')
+  const dialog = dialogs.find((d) => of(d, 'aria-label') === 'Delete cloud characters')
+  assert.ok(dialog, 'no "Delete cloud characters" dialog')
+  assert.ok(inside(dialog).some((n) => n.tag === 'q-card-section' && words(n).includes('deleteCharsNote(')), 'the delete-cloud-characters line must come from deleteCharsNote')
+  const account = dialogs.find((d) => of(d, 'aria-label') === 'Delete account')
+  assert.ok(account, 'no "Delete account" dialog')
+  assert.ok(inside(account).some((n) => n.tag === 'li' && words(n).includes('deleteAccountChars(')), 'the cloud characters item must come from deleteAccountChars')
 })

@@ -5,12 +5,12 @@ import { acct, askLink, verified, signOut, saveAllAndSignOut, unsavedCloud, canS
 import { lib, nav, entryOf } from '../library/library.js'
 import { charName } from '../plan/details.js'
 import MoveList from './MoveList.vue'
+import { count, deleteCharsNote, deleteAccountChars } from './deleteCopy.js'
 const kind = computed(() => acct.dlg?.kind)
 const close = () => { acct.dlg = null; acct.then = null }
 const pw = ref(''); const reauthed = ref(false); const err = ref(''); const busy = ref('')
 watch(kind, () => { pw.value = ''; reauthed.value = false; err.value = '' })
 const google = computed(() => acct.user?.provider === 'google')
-const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`
 // The unsaved cloud characters: the one on screen, and those in other tabs.
 const out = computed(() => (kind.value === 'signout' ? unsavedCloud() : []))
 const outWhat = computed(() => (out.value.length > 1 ? `${out.value.length} characters` : `“${out.value[0] === lib.openId ? charName() : entryOf(out.value[0])?.name}”`))
@@ -50,13 +50,13 @@ async function delAccount() {
 
   <q-dialog aria-label="Delete cloud characters" :model-value="kind === 'delChars'" @update:model-value="close"><q-card class="tt-dialog-card" style="width:460px">
     <q-card-section class="text-h6">Delete {{ count(cloudChars.length, 'cloud character') }}?</q-card-section>
-    <q-card-section class="q-pt-none">They are deleted for good, on every device, and their viewer links stop working. {{ browserChars.length }} saved in this browser stay, and so does your account.</q-card-section>
+    <q-card-section class="q-pt-none">{{ deleteCharsNote(cloudChars.length, browserChars.length) }}</q-card-section>
     <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /><q-btn unelevated no-caps color="negative" icon="delete" label="Delete characters" @click="delChars" /></q-card-actions></q-card></q-dialog>
 
   <q-dialog aria-label="Delete account" :model-value="kind === 'delAccount'" :persistent="busy === 'delete'" @update:model-value="close"><q-card v-if="acct.user" class="tt-dialog-card" style="width:480px">
     <q-card-section class="text-h6">Delete your account?</q-card-section>
     <q-card-section class="q-pt-none">This account is shared by every project on this site. Deleting it deletes, for good:
-      <ul class="q-my-sm"><li>{{ count(cloudChars.length, 'CritCrafter cloud character') }} and their viewer links</li><li>Everything in Time Tracker, including shared invoices</li><li>Everything in Game Manager</li></ul>
+      <ul class="q-my-sm"><li>{{ deleteAccountChars(cloudChars.length) }}</li><li>Everything in Time Tracker, including shared invoices</li><li>Everything in Game Manager</li></ul>
       Characters saved in this browser stay.
       <q-banner v-if="err" role="alert" dense rounded class="bg-negative text-white q-mt-md">{{ err }}</q-banner>
       <div class="q-mt-md"><q-btn v-if="google" outline no-caps :disable="reauthed || !!busy" :loading="busy === 'google'" :icon="reauthed ? 'check' : 'img:https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg'" :label="reauthed ? 'Confirmed with Google' : 'Confirm with Google'" @click="withGoogle" /><q-input v-else v-model="pw" data-protonpass-ignore="true" data-1p-ignore data-lpignore="true" dense outlined type="password" label="Your password" autocomplete="current-password" :disable="!!busy" @keyup.enter="delAccount" /></div>

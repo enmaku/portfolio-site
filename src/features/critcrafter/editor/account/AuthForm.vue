@@ -4,8 +4,9 @@
 import { ref, computed, watch } from 'vue'
 import { PRIVACY_PATH } from '../../../account-owner/privacyPath.js'
 import { signInGoogle, signInEmail, signUp, sendReset } from './account.js'
+const emit = defineEmits(['face']) // the dialog titles itself from the face (#1004)
 const mode = ref('in'); const email = ref(''); const pw = ref(''); const show = ref(false); const err = ref(''); const busy = ref('')
-watch(mode, () => { err.value = '' })
+watch(mode, (m) => { err.value = ''; emit('face', m) }, { immediate: true })
 const ok = computed(() => /.+@.+/.test(email.value) && (mode.value === 'reset' || pw.value.length > (mode.value === 'up' ? 7 : 0)))
 async function run(k, fn) { err.value = ''; busy.value = k; try { err.value = await fn() } finally { busy.value = '' } }
 const google = () => run('google', signInGoogle)
@@ -27,7 +28,6 @@ async function submit() {
       <q-btn outline no-caps icon="img:https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" label="Continue with Google" :loading="busy === 'google'" :disable="!!busy" @click="google" />
       <div class="row items-center no-wrap text-grey-5 text-caption"><q-separator class="col" /><span class="q-px-sm">or</span><q-separator class="col" /></div>
     </template>
-    <div v-else>Enter your email to get a link for setting a new password.</div>
     <q-banner v-if="err" role="alert" dense rounded class="bg-negative text-white">{{ err }}</q-banner>
     <q-input v-model="email" dense outlined type="email" label="Email" autocomplete="email" />
     <q-input v-if="mode !== 'reset'" v-model="pw" dense outlined :type="show ? 'text' : 'password'" label="Password" :hint="mode === 'up' ? 'At least 8 characters' : undefined" :autocomplete="mode === 'up' ? 'new-password' : 'current-password'">
