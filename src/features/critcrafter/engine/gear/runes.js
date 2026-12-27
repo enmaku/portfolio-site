@@ -122,6 +122,9 @@ function builtIn(g, book) {
   return { potency: own.potency || 0, striking: own.striking || 0, resilient: own.resilient || 0, reinforcing: own.reinforcing || 0, property }
 }
 
+/** The runes an item comes with, as runesOn reads them: a specific item's and handwraps' own. */
+export const ownRunes = (entry, book) => builtIn({ entry }, book)
+
 const FIELDS = ['potency', 'striking', 'resilient', 'reinforcing']
 
 /**
