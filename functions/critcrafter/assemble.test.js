@@ -25,6 +25,21 @@ const itemDoc = (name, item, over = {}) =>
   entry('equipment', name, { item: { itemType: 'equipment', category: null, group: null, usage: null, range: null, acBonus: null, dexCap: null, hardness: null, hp: null, ...item }, ...over })
 const actionDoc = (name, actionType, actions, over = {}) => entry('action', name, { actionType, actions, ...over })
 
+// ---- sanctification ------------------------------------------------------------
+
+test('the Holy and Unholy sanctifications are their own entries, not the weapon runes of the same name', async () => {
+  for (const name of ['Holy', 'Unholy']) {
+    const sheet = await sheetFor(syntheticBuild({ specials: [name] }), [itemDoc(name, {}, { level: 11, traits: ['magical'] })])
+    const found = sheet.features.groups.flatMap((g) => g.entries).filter((e) => e.name === name)
+    assert.equal(found.length, 1)
+    assert.equal(found[0].level, undefined)
+    assert.equal(found[0].rules, null)
+    assert.deepEqual(found[0].traits, [])
+    assert.match(found[0].aonUrl, /Search/)
+    assertValidSheet(sheet)
+  }
+})
+
 // ---- header and envelope -------------------------------------------------------
 
 test('envelope: version, injected clock, corpus sha and header with placeholders normalised away', async () => {
