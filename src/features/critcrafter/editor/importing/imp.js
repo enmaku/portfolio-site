@@ -172,7 +172,8 @@ function spellRows(r, push, missing) {
     const on = d.mods.length > 0 && d.mods.every((m) => pbMod(m.stat)?.delta === m.amount)
     const why = ranks.map((k) => `rank ${k}: the rules give ${d.slots[k].rules}, Pathbuilder has ${d.slots[k].pb}`).join('; ')
     push({
-      id: `spellslots:${d.key}`, group: 'differ', title: d.title, stat: null, label: d.title, wait: missing && !on, on,
+      // No stat of its own to inspect: the row opens the Spells tab, where the slots are (#933).
+      id: `spellslots:${d.key}`, group: 'differ', title: d.title, stat: null, tab: 'Spells', label: d.title, wait: missing && !on, on,
       slots: d.slots, mods: d.mods, ...(d.cantrips && { cantrips: d.cantrips }),
       why: why || (d.cantrips ? `Cantrips: the rules give ${d.cantrips.rules}, Pathbuilder has ${d.cantrips.pb}` : ''),
     })

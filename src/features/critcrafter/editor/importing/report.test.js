@@ -233,6 +233,16 @@ test('spell slots that differ are listed with a switch that sets the slot modifi
   assert.equal(state.overrides.length, 0)
 })
 
+test('a spell-slot row that differs opens the Spells tab, as a number row opens its breakdown (#933)', () => {
+  imported(fixture('anya'))
+  const row = byId('spellslots:class:summoner')
+  // No stat of its own to inspect: the slots it is about live on the Spells tab.
+  assert.equal(row.stat, null)
+  assert.equal(row.tab, 'Spells')
+  goTo(row)
+  assert.equal(state.refTabReq, 'Spells')
+})
+
 test('an unsupported caster and spells outside the rules are listed as Unsupported', () => {
   imported(fixture('taraan-skyseeker'))
   const kept = inGroup('kept')
