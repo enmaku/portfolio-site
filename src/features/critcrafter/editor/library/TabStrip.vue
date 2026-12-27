@@ -3,8 +3,8 @@
 // changes and a ×. Only the selected tab's character is live (the store holds one character, so a tab you leave keeps no
 // unsaved edits).
 import AcctButton from '../account/AcctButton.vue' // #697
-import { lib, openChar, newChar, closeTab, goHome, entryOf, isDraft } from './library.js'
-const name = (id) => entryOf(id)?.name || (isDraft(id) ? 'New character' : '?')
+import { lib, openChar, newChar, closeTab, goHome, entryOf, displayName } from './library.js'
+const name = (id) => (entryOf(id) ? displayName(id) : '?')
 const unsaved = (t) => (t === lib.openId ? lib.dirty && !lib.busy : lib.unsaved.includes(t))
 const say = (t) => name(t) + (t === 'shared' ? ', read-only' : '') + (unsaved(t) ? ', unsaved changes' : '')
 import HitButton from '../a11y/HitButton.vue'

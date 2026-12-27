@@ -151,7 +151,7 @@ test('a never-saved character stays in its tab: nothing done to it closes at onc
   assert.equal(await page.locator('.lp-dot').count(), 0, 'nothing done to it yet, so no unsaved-changes dot')
   await page.goBack()
   await page.getByText('No characters yet').waitFor()
-  await button(page, 'Close New character').click()
+  await button(page, 'Close Unnamed character').click()
   await page.getByText('No characters yet').waitFor()
   assert.equal(await page.getByRole('button', { name: /^Close/ }).count(), 0)
   // An edit gives it something to lose.
@@ -159,14 +159,28 @@ test('a never-saved character stays in its tab: nothing done to it closes at onc
   await sheet(page)
   await pickClass(page, 'Fighter')
   await page.goBack()
-  await button(page, 'Close New character').click()
+  await button(page, 'Close Unnamed character').click()
   await page.getByText('Save changes to “Unnamed character”?').waitFor()
   await button(page, 'Cancel').click()
   assert.match(page.url(), /\/edit\/new$/)
-  await button(page, 'Close New character').click()
+  await button(page, 'Close Unnamed character').click()
   await button(page, "Don't save").click()
   await page.getByText('No characters yet').waitFor()
   assert.equal(await page.getByRole('button', { name: /^Close/ }).count(), 0)
+})
+
+test('two new characters are told apart, in the tabs, on the sheet and in the dialog (#1055)', async () => {
+  await button(page, 'New character').click()
+  await sheet(page)
+  await button(page, 'New character').click() // the + beside the first tab
+  await button(page, 'Close Unnamed character 2').waitFor()
+  assert.match(await page.locator('.q-toolbar__title').innerText(), /^Unnamed character 2 /)
+  await pickClass(page, 'Fighter')
+  await button(page, 'Close Unnamed character 2').click()
+  await page.getByText('Save changes to “Unnamed character 2”?').waitFor()
+  await button(page, "Don't save").click()
+  await button(page, 'Close Unnamed character').click()
+  await page.getByText('No characters yet').waitFor()
 })
 
 test('each tab keeps its undo while another is on screen, and after a save', async () => {

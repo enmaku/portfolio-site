@@ -2,8 +2,9 @@
 // #695: the library's dialogs: first save (where does it go), unsaved changes on leaving,
 // the Overwrite / Save as copy / Cancel conflict (#694 item 7), delete (final), move to folder.
 import { ref, computed, watch } from 'vue'
-import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, sameFolder, unfinished, importing, entryOf, isDraft, saveUnsaved, discardUnsaved, saveFailure } from './library.js'
+import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, sameFolder, unfinished, importing, entryOf, isDraft, saveUnsaved, discardUnsaved, saveFailure, label, UNNAMED } from './library.js'
 import { charName } from '../plan/details.js'
+import { state } from '../store/index.js'
 const kind = computed(() => lib.dlg?.kind)
 const target = computed(() => entryOf(lib.dlg?.ids?.[0] ?? lib.dlg?.id) || current.value)
 // The dialog is about one row, or about the ticked ones.
@@ -12,7 +13,7 @@ const many = computed(() => (lib.dlg?.ids?.length > 1 ? lib.dlg.ids.length : 0))
 const inFolder = (f) => (many.value ? lib.dlg.ids.every((id) => sameFolder(entryOf(id)?.folder || '', f)) : sameFolder(target.value?.folder || '', f))
 const close = () => { lib.dlg = null }
 const name = ref(''); const newFolder = ref('')
-watch(kind, (k) => { if (k === 'firstSave') name.value = charName() === 'Unnamed character' ? '' : charName(); newFolder.value = k === 'folderName' ? (lib.dlg.old || '') : '' })
+watch(kind, (k) => { if (k === 'firstSave') name.value = state.ch?.details.name === UNNAMED ? '' : state.ch?.details.name || ''; newFolder.value = k === 'folderName' ? (lib.dlg.old || '') : '' })
 const folderErr = computed(() => (folderTaken(newFolder.value.trim(), lib.dlg?.old) ? 'There is already a folder with this name' : ''))
 const folderCount = computed(() => lib.chars.filter((c) => sameFolder(c.folder, lib.dlg?.name || '')).length)
 function submitFolder() { if (!newFolder.value.trim() || folderErr.value) return; if (lib.dlg.old) renameFolder(lib.dlg.old, newFolder.value); else createFolder(newFolder.value) }
@@ -79,7 +80,7 @@ import { vRoving } from '../a11y/roving.js'
   <!-- Delete: confirm, then gone -->
   <q-dialog aria-label="Delete character" :model-value="kind === 'del'" @update:model-value="close">
     <q-card v-if="target" class="tt-dialog-card" style="width:440px">
-      <q-card-section class="text-h6">Delete {{ many ? `${many} characters` : `“${target.name || 'Unnamed character'}”` }}?</q-card-section>
+      <q-card-section class="text-h6">Delete {{ many ? `${many} characters` : `“${label(target)}”` }}?</q-card-section>
       <q-card-section v-if="many" class="q-pt-none">They are deleted for good, with their table state.</q-card-section>
       <q-card-section v-else class="q-pt-none">
         It is deleted for good<template v-if="target.where === 'cloud'">, on every device. Its viewer link stops working and its table state (HP, conditions, slots) goes too</template><template v-else> from this browser, with its table state</template>.

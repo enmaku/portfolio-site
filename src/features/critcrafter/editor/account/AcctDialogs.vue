@@ -2,7 +2,7 @@
 // #697: confirm your email, sign out with unsaved changes, move to cloud, the two deletions.
 import { computed, ref, watch } from 'vue'
 import { acct, askLink, verified, signOut, saveAllAndSignOut, unsavedCloud, canSaveAll, deleteCloudChars, confirmIdentity, deleteAccount, cloudChars, browserChars } from './account.js'
-import { lib, nav, entryOf } from '../library/library.js'
+import { lib, nav, displayName } from '../library/library.js'
 import { charName } from '../plan/details.js'
 import MoveList from './MoveList.vue'
 import { count, deleteCharsNote, deleteAccountChars } from './deleteCopy.js'
@@ -13,7 +13,7 @@ watch(kind, () => { pw.value = ''; reauthed.value = false; err.value = '' })
 const google = computed(() => acct.user?.provider === 'google')
 // The unsaved cloud characters: the one on screen, and those in other tabs.
 const out = computed(() => (kind.value === 'signout' ? unsavedCloud() : []))
-const outWhat = computed(() => (out.value.length > 1 ? `${out.value.length} characters` : `“${out.value[0] === lib.openId ? charName() : entryOf(out.value[0])?.name}”`))
+const outWhat = computed(() => (out.value.length > 1 ? `${out.value.length} characters` : `“${out.value[0] === lib.openId ? charName() : displayName(out.value[0])}”`))
 const savable = computed(() => kind.value === 'signout' && canSaveAll())
 async function delChars() { const n = await deleteCloudChars(); if (n) nav.notify(`Deleted ${n} cloud character${n === 1 ? '' : 's'}`) }
 async function withGoogle() {
