@@ -44,6 +44,7 @@ test('the confirm names the action and can be cancelled', () => {
   assert.equal(opts.message, RESET_TRACKING.message)
   assert.equal(opts.ok.label, RESET_TRACKING.ok)
   assert.ok(opts.cancel, 'a cancel, so nothing is cleared by a mistap')
+  assert.equal(opts.focus, 'cancel', 'Cancel has focus, so a second Enter does not confirm')
   assert.equal(opts.dark, true)
 })
 
@@ -51,6 +52,21 @@ test('what it clears is table state, in the viewer spec and domain terms', () =>
   assert.match(RESET_TRACKING.ok, /^Reset tracking$/)
   assert.match(RESET_TRACKING.message, /table state/i)
   assert.doesNotMatch(RESET_TRACKING.message, /hero/i)
+})
+
+test('the confirm lists everything the reset clears, pets included', () => {
+  const { message } = RESET_TRACKING
+  const parts = [
+    /\bHP\b/,
+    /\btemp HP\b/,
+    /\bshield hit points\b/,
+    /\bspell slots\b/,
+    /\bfocus\b/,
+    /\bconsumables\b/,
+    /\bworn or held\b/,
+    /\bpets\b/,
+  ]
+  for (const part of parts) assert.match(message, part)
 })
 
 test('confirming clears this character once and says so', () => {

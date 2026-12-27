@@ -35,6 +35,8 @@ The chosen design (originally variant D of four) is cards, a floating bottom bar
 
 Three sections separated by horizontal rules and padding, each with a small uppercase label: **Saves**, **Abilities**, **DC & attack**.
 
+- Above them, the **Rest** row and a labelled **Tracking** block with one full-width 48px **Reset tracking** button. Reset tracking asks first, naming the table state it clears (pets' tracked HP included), then clears it and toasts.
+
 ### Skills tab
 
 One column. Each row: name, the full **U T E M L** ladder in fixed 26px slots with the current rank in a filled circle, then a fixed-width right-aligned bonus. The ladder and bonus columns align down the whole list.

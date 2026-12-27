@@ -8,7 +8,7 @@
 export const RESET_TRACKING = {
   title: 'Reset tracking?',
   message:
-    "Clear this character's table state: HP, temp HP, shield hit points, spell slots, focus, consumables and what is worn or held. The sheet's own numbers come back.",
+    "Clear this character's table state: HP, temp HP, shield hit points, spell slots, focus, consumables, what is worn or held, and pets' tracked HP. The sheet's own numbers come back.",
   ok: 'Reset tracking',
   cancel: 'Cancel',
   done: 'Tracking reset',
@@ -24,6 +24,7 @@ export function confirmResetTracking({ dialog, reset, notify }) {
     message: RESET_TRACKING.message,
     cancel: RESET_TRACKING.cancel,
     ok: { label: RESET_TRACKING.ok, color: 'negative', flat: true },
+    focus: 'cancel',
     dark: true,
   }).onOk(() => {
     reset()
