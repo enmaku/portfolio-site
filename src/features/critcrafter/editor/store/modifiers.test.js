@@ -61,3 +61,13 @@ test('a weapon\'s damage takes its own modifier, with its own Breakdown line', (
   assert.equal(engine.value.byKey[key].value, was.atk + 1)
   assert.equal(engine.value.byKey[damage].value, was.flat + 2)
 })
+
+// #1041: the damage modifier dialog shows the full damage, previewing the flat part it is about to save.
+test('a damage modifier\'s row says the full damage with any flat part, for a Strike and a pet\'s attack', () => {
+  const { dmgKey } = engine.value.byKey[engine.value.weapons.find((w) => w.name === 'Dagger').key]
+  assert.equal(engine.value.byKey[dmgKey].damageWith(0), '1d4 piercing')
+  assert.equal(engine.value.byKey[dmgKey].damageWith(4), '1d4+4 piercing')
+  const jaws = engine.value.byKey['pet:companion:strike-damage:unarmed:jaws']
+  assert.equal(jaws.damageWith(jaws.value), '1d8+2 piercing')
+  assert.equal(jaws.damageWith(-1), '1d8-1 piercing')
+})

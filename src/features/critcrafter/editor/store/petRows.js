@@ -1,5 +1,6 @@
 // The pets as the cards show them. Their numbers are the engine's (stats `pet:<key>:<stat>`).
 import { petName } from './state.js'
+import { attackText } from '../../engine/index.js'
 import { view } from './session.js'
 import { line, situational } from './rows.js'
 
@@ -26,7 +27,7 @@ export function petRows({ byKey }) {
         dmgLines: [{ text: `${a.dice.number}d${a.dice.faces}`, label: 'Damage dice' }, ...damage.lines.map(signed), ...a.dice.extra.map((x) => (x.faces ? { text: `+${x.number}d${x.faces} ${x.type}`, label: x.from } : { text: `+${x.bonus} ${x.type}`, label: 'Incredible type' }))],
         situational: [...atk.situational, ...damage.situational.map(situational)],
       })
-      byKey[a.damage] = { key: a.damage, label: `${name} ${damage.label}`, value: damage.value, lines: damage.lines.map(line), who: p.key }
+      byKey[a.damage] = { key: a.damage, label: `${name} ${damage.label}`, value: damage.value, lines: damage.lines.map(line), who: p.key, damageWith: (bonus) => attackText(a.dice, bonus) }
       return { name: a.name, traits: a.traits, atk, text: a.text }
     })
     // A pet that doesn't strike shows a skill in the Strike's place.
