@@ -11,7 +11,7 @@ function put(items, book, { entry, ref, uid, qty, at, nickname }) {
     return null
   }
   const stacks = !!entry && isStackable(entry)
-  const same = stacks && !uid && !nickname ? items.findIndex((it) => it.item.id === entry.id && it.in === at && !it.nickname) : -1
+  const same = stacks && !uid && !nickname ? items.findIndex((it) => it.item.id === entry.id && it.in === at && !it.nickname && !it.granted) : -1
   if (same >= 0) {
     items[same] = { ...items[same], qty: items[same].qty + qty }
     return items[same].uid

@@ -49,7 +49,10 @@ export function itemValue(entry, { material = null, runes = [] } = {}) {
 }
 
 /** What `qty` of an item sells for: half its value (GM Core p. 222; Player Core p. 441). */
-export function salePrice(entry, { qty = 1, material = null, runes = [] } = {}) {
+export function salePrice(entry, { qty = 1, material = null, runes = [], granted = false } = {}) {
   const plain = !material && !runes.length
-  return Math.floor((plain ? costOf(entry, qty) : itemValue(entry, { material, runes }).cp * qty) / 2)
+  const worth = plain ? costOf(entry, qty) : itemValue(entry, { material, runes }).cp * qty
+  // An item that was given (the innovation weapon) was never bought: only what was put into it sells.
+  const given = granted && worth <= costOf(entry, qty) ? costOf(entry) : 0
+  return Math.floor(Math.max(0, worth - given) / 2)
 }

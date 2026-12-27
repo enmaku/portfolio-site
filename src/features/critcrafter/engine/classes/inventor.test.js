@@ -54,14 +54,12 @@ test('the modifications change the one item that is the innovation', async () =>
 
 test('Enhanced Damage does not raise the die again over Complex Simplicity', async () => {
   const s = await inventor('Weapon', 15, { [WEAPON]: 'Club', [INITIAL]: 'Complex Simplicity', [REVOLUTIONARY]: 'Enhanced Damage' })
-  give(s, { club: 'equipment:club' })
-  assert.match(strike(s, 'club').text, /^\dd8/)
+  assert.match(strike(s, 'i1').text, /^\dd8/)
 })
 
 test('an advanced weapon innovation is as trained as a martial one', async () => {
   const s = await inventor('Weapon', 5, { [WEAPON]: 'Dwarven War Axe' })
-  give(s, { sword: 'equipment:dwarven-war-axe' })
-  assert.equal(stat(s, strike(s, 'sword').attack).rank, 2)
+  assert.equal(stat(s, strike(s, 'i1').attack).rank, 2)
 })
 
 test('Overdrive adds Intelligence, more with each rank of it, while it lasts', async () => {
@@ -167,6 +165,8 @@ const second = (what) => `class-4#second:${what}Modification`
 const dualForm = async (first, other, level, choices = {}) => {
   const s = await inventor('Weapon', level, { [WEAPON]: first, 'class-4': 'Dual-Form Weapon' })
   choose(s, { [SECOND]: other, ...choices })
+  // The tests name the weapon themselves, in place of the one the choice gave.
+  s.apply({ type: 'removeItem', uid: 'i1' })
   return give(s, { weapon: `equipment:${first.toLowerCase()}` })
 }
 const offered = (s, slot) => s.view.choice(slot).options.filter((o) => !o.why).map((o) => o.name)
@@ -308,3 +308,67 @@ test('Manifold Modifications gives a light mortar a second initial modification'
   assert.deepEqual([first.name, second.name], ['Contained Shrapnel', 'Spring-Loaded'])
 })
 
+
+const owned = (s) => s.view.character.inventory.items.map((it) => it.item.name)
+
+test('choosing a weapon innovation puts the weapon in the inventory, free, as the innovation', async () => {
+  const s = await inventor('Weapon', 1)
+  s.apply({ type: 'setMoney', money: { gp: 15 } })
+  choose(s, { [WEAPON]: 'Adze' })
+  assert.deepEqual(owned(s), ['Adze'])
+  assert.equal(s.view.character.inventory.money.gp, 15)
+  assert.ok(strike(s, s.view.gear[0].uid))
+  s.undo()
+  assert.deepEqual(owned(s), [])
+})
+
+test('changing the weapon swaps it in place, keeping its runes and name and putting it away', async () => {
+  const s = await inventor('Weapon', 4, { [WEAPON]: 'Longsword' })
+  s.apply({ type: 'etchRune', uid: 'i1', slot: 'potency', value: 1, free: true })
+  s.apply({ type: 'setNickname', uid: 'i1', nickname: 'Bessie' })
+  equip(s, 'i1')
+  choose(s, { [WEAPON]: 'Shortbow' })
+  assert.deepEqual(owned(s), ['Shortbow'])
+  const bow = s.view.gear[0]
+  assert.deepEqual([bow.uid, bow.nickname, bow.held, s.view.runesOn('i1').potency], ['i1', 'Bessie', 0, 1])
+})
+
+test('a weapon innovation given up takes its untouched weapon with it, and leaves one with runes on it', async () => {
+  const plain = await inventor('Weapon', 4, { [WEAPON]: 'Longsword' })
+  choose(plain, { [INNOVATION]: 'Armor Innovation' })
+  assert.deepEqual(owned(plain), [])
+  const runed = await inventor('Weapon', 4, { [WEAPON]: 'Longsword' })
+  runed.apply({ type: 'etchRune', uid: 'i1', slot: 'potency', value: 1, free: true })
+  choose(runed, { [INNOVATION]: 'Armor Innovation' })
+  assert.deepEqual(owned(runed), ['Longsword'])
+  assert.ok(!runed.view.character.inventory.items[0].granted)
+})
+
+test('a weapon already owned is not given twice, and one removed stays removed', async () => {
+  const s = await inventor('Weapon', 4)
+  give(s, { mine: 'equipment:adze' })
+  choose(s, { [WEAPON]: 'Adze' })
+  assert.deepEqual(owned(s), ['Adze'])
+  choose(s, { [WEAPON]: 'Longsword' })
+  assert.deepEqual(owned(s), ['Adze', 'Longsword'])
+  s.apply({ type: 'removeItem', uid: 'i1' })
+  s.apply({ type: 'setLevel', level: 5 })
+  assert.deepEqual(owned(s), ['Adze'])
+})
+
+test('a thrown weapon bought beside the free one stacks apart from it', async () => {
+  const s = await inventor('Weapon', 1, { [WEAPON]: 'Javelin' })
+  s.apply({ type: 'addItem', item: 'equipment:javelin' })
+  assert.deepEqual(s.view.character.inventory.items.map((it) => [!!it.granted, it.qty]), [[true, 1], [false, 1]])
+})
+
+test('the free weapon sells for nothing, and for half of what was put into it', async () => {
+  const s = await inventor('Weapon', 4, { [WEAPON]: 'Longsword' })
+  s.apply({ type: 'sellItem', uid: 'i1' })
+  assert.equal(s.view.character.inventory.money.gp, 0)
+  const t = await inventor('Weapon', 4, { [WEAPON]: 'Longsword' })
+  t.apply({ type: 'etchRune', uid: 'i1', slot: 'potency', value: 1, free: true })
+  t.apply({ type: 'sellItem', uid: 'i1' })
+  // A +1 potency rune is 35 gp.
+  assert.deepEqual(t.view.character.inventory.money, { pp: 0, gp: 17, sp: 5, cp: 0 })
+})

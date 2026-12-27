@@ -140,7 +140,7 @@ export function removeItem(it) {
 export const deleteMessage = (it) => `Delete ${shown(it)}${contents(it).length ? '? What is inside stays, loose. No coins come back.' : '? No coins come back.'}`
 // An item's value with its runes and material, and what `n` of it sell for.
 export const valueOf = (it) => valueWithRunes(it)
-export const sellPrice = (it, n = it.qty) => salePrice(itemInfo(it.id)?.entry, { qty: n, material: it.material, runes: view.value?.runeLines(it.uid) || [] })
+export const sellPrice = (it, n = it.qty) => salePrice(itemInfo(it.id)?.entry, { qty: n, material: it.material, runes: view.value?.runeLines(it.uid) || [], granted: !!view.value?.character.inventory.items.find((x) => x.uid === it.uid)?.granted })
 export function sellItem(it, n = it.qty) {
   const all = n >= it.qty
   apply({ type: 'sellItem', uid: it.uid, qty: n })

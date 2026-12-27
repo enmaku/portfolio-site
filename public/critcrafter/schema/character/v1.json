@@ -447,6 +447,7 @@
         },
         "selections": { "type": "object", "description": "The choices an item asks its owner for, by name: a helm's skill, a charm's damage type.", "additionalProperties": { "type": "string" } },
         "nickname": {"type": "string", "minLength": 1, "description": "Shown instead of its name; the item stays what it is."},
+        "granted": {"const": "weaponInnovation", "description": "Given by a choice at no cost, the Inventor's weapon innovation: it follows that choice, and the item itself sells for nothing."},
         "runes": {
           "type": "object",
           "description": "The runes on the item, whatever Automatic Bonus Progression makes of them.",

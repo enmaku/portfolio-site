@@ -5,6 +5,7 @@ import { repairsFor } from './prerequisites/repairs.js'
 import { writeDocument } from './document/write.js'
 import { writePathbuilder } from './pathbuilder/write.js'
 import { blankTable } from './table.js'
+import { followInnovation } from './gear/innovationWeapon.js'
 
 const BAD = new Set(['unmet', 'unchecked', 'shaky', 'orphan-empty'])
 const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b)
@@ -50,6 +51,7 @@ export class Session {
     const act = ACTIONS[action.type]
     if (!act) throw new Error(`No action "${action.type}"`)
     const next = act(character, action, this.#viewOf(character))
+    next.character = followInnovation(character, next.character, this.#book)
     return same(next.character, character) ? { character, label: '' } : next
   }
 
