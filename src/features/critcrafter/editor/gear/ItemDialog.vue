@@ -6,7 +6,7 @@ import { useQuasar } from 'quasar'
 import { state } from '../store/index.js'
 import { money } from './gearData.js'
 import BulkVal from './BulkVal.vue'
-import { gs, cat, fullName, setQty, moveItem, contents, sellItem, removeItem, itemMagic, noSourceWhy, bulkOf, containerLoad, setNick, valueOf, sellPrice, shown, choicesOf, chooseForItem, whereOf, whereOptions, whereName, flagWhy, deleteMessage } from './gear.js'
+import { gs, cat, fullName, setQty, moveItem, contents, sellItem, removeItem, itemMagic, noSourceWhy, bulkOf, containerLoad, setNick, valueOf, sellPrice, shown, choicesOf, chooseForItem, snareDcOf, whereOf, whereOptions, whereName, flagWhy, deleteMessage } from './gear.js'
 import EquipControls from './EquipControls.vue'
 import { takesRunes } from '../runes/runeRules.js' // #673
 const $q = useQuasar()
@@ -16,6 +16,7 @@ const showQty = computed(() => !!it.value.stackable)
 const val = computed(() => (it.value ? valueOf(it.value) : { cp: 0, level: 0, lines: [] }))
 const dests = computed(() => (it.value ? whereOptions(it.value) : []))
 const choices = computed(() => (it.value ? choicesOf(it.value) : []))
+const snare = computed(() => (it.value ? snareDcOf(it.value) : null))
 const flag = computed(() => (it.value ? flagWhy(it.value) : ''))
 const where = computed({ get: () => (it.value ? whereOf(it.value) : null), set: (v) => { if (v !== 'in-use') moveItem(it.value, v) } })
 function sell() { const n = it.value.qty; $q.dialog({ title: 'Sell', message: `Sell ${n > 1 ? n + ' × ' : ''}${shown(it.value)} for ${money(sellPrice(it.value))} (half its value)?`, cancel: true, ok: { label: 'Sell', flat: true }, dark: true }).onOk(() => sellItem(it.value)) }
@@ -44,6 +45,7 @@ import { vRoving } from '../a11y/roving.js'
         <div v-if="flag" class="text-caption text-warning q-mb-sm"><q-icon name="flag" size="16px" class="q-mr-xs" />{{ flag }}</div>
         <div v-if="c.traits?.length" class="q-mb-xs"><q-chip v-for="t in c.traits" :key="t" dense outline size="sm">{{ t }}</q-chip></div>
         <div v-if="c.fx" class="text-grey-4 q-mb-md" style="white-space:pre-line">{{ c.fx }}</div>
+        <div v-if="snare" class="text-amber q-mb-md">When you set it: DC {{ snare }}</div>
         <div v-for="ch in choices" :key="ch.flag" data-edit><q-select :model-value="ch.value" :options="ch.options" emit-value map-options dense outlined clearable :label="ch.label" class="q-mb-md" @update:model-value="chooseForItem(it, ch.flag, $event)" /></div>
         <div class="row items-center q-gutter-sm q-mb-md no-wrap">
           <!-- #673 (owner): quantity only on consumables and other stackables; anything else is one row per item. -->
