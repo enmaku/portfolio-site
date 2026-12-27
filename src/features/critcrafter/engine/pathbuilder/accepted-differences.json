@@ -160,7 +160,8 @@
       "pathbuilder-mods": [
         "num save:fortitude 10/11",
         "num save:reflex 12/13",
-        "num save:will 16/17"
+        "num save:will 16/17",
+        "num skill:diplomacy 15/16"
       ],
       "pet-kept": [
         "pet companion-2:Hosteling Statuette",
@@ -174,8 +175,6 @@
         "left Phonetic Training@skill-6"
       ],
       "skill-ranks": [
-        "short deception:1",
-        "short intimidation:1",
         "short lore:Academia:1",
         "short lore:Anadi:1",
         "short medicine:1",
@@ -192,23 +191,13 @@
       "spell-not-on-list": [
         "left Shield, Stabilize, Slashing Gust, Heal, Summon Undead@spells:class:oracle:1"
       ],
-      "unsupported-boosts": [
-        "num class-dc 22/23",
-        "num skill:arcana 2/4",
-        "num skill:crafting 11/13",
-        "num skill:deception 3/13",
-        "num skill:diplomacy 14/16",
-        "num skill:intimidation 3/13",
-        "num skill:lore:Poisons & Venoms 15/17",
-        "num skill:occultism 2/4",
-        "num skill:performance 3/13",
-        "num skill:society 11/15"
-      ],
       "unsupported-content": [
         "num skill:lore:Academia null/13",
         "num skill:lore:Anadi null/13",
         "num skill:medicine 11/13",
         "num skill:nature 11/13",
+        "num skill:performance 4/13",
+        "num skill:society 13/15",
         "num skill:stealth 2/11",
         "num skill:survival 2/11",
         "num skill:thievery 2/11",
@@ -282,21 +271,14 @@
     },
     "pathbuilder-exports/taraan-skyseeker.json": {
       "dual-class": [
-        "num class-dc 16/17",
-        "num perception 6/7",
-        "num save:will 8/9",
-        "num skill:arcana 6/8",
-        "num skill:crafting 6/8",
-        "num skill:diplomacy 1/6",
-        "num skill:lore:Tengu 6/8",
-        "num skill:medicine 2/7",
-        "num skill:nature 2/7",
-        "num skill:occultism 2/4",
+        "num skill:arcana 7/8",
+        "num skill:crafting 7/8",
+        "num skill:lore:Tengu 7/8",
+        "num skill:medicine 3/7",
+        "num skill:nature 3/7",
+        "num skill:occultism 3/4",
         "num skill:performance 1/5",
-        "num skill:religion 6/8",
-        "num skill:society 6/8",
-        "num skill:survival 6/7",
-        "short diplomacy:1",
+        "num skill:society 7/8",
         "short lore:Architecture:1",
         "short lore:Fey:1",
         "short lore:Magambya:1",
@@ -343,6 +325,10 @@
         "unsupported Archaeologist@1",
         "unsupported Witch@1"
       ],
+      "pathbuilder-mods": [
+        "num skill:diplomacy 5/6",
+        "num skill:religion 7/8"
+      ],
       "pet-kept": [
         "pet familiar:Elemental Wisp (Earth)"
       ],
@@ -370,15 +356,6 @@
         "short nature:1",
         "short religion:1",
         "short thievery:1"
-      ],
-      "unsupported-boosts": [
-        "num class-dc 16/17",
-        "num hp 18/19",
-        "num save:fortitude 5/6",
-        "num skill:deception 3/4",
-        "num skill:diplomacy 6/7",
-        "num skill:intimidation 6/7",
-        "num skill:performance 3/4"
       ],
       "unsupported-content": [
         "num skill:nature 2/5",
@@ -491,7 +468,7 @@
         "num skill:thievery 0/1"
       ],
       "esoteric-lore": [
-        "num skill:lore:Esoteric 5/3"
+        "num skill:lore:Esoteric 7/3"
       ],
       "gear-kept": [
         "gear Special Unarmed Foxfire"
@@ -510,22 +487,9 @@
       "spell-kept": [
         "spellkept spell Daze from Kitsune Spell Familiarity level 0"
       ],
-      "unsupported-boosts": [
-        "num class-dc 15/17",
-        "num hp 17/18",
-        "num perception 6/7",
-        "num save:fortitude 6/7",
-        "num save:will 6/7",
-        "num skill:deception 5/7",
-        "num skill:diplomacy 2/4",
-        "num skill:intimidation 2/4",
-        "num skill:medicine 1/5",
-        "num skill:nature 4/5",
-        "num skill:performance 2/7",
-        "num skill:religion 4/5",
-        "num skill:survival 1/2"
-      ],
       "unsupported-content": [
+        "num skill:medicine 2/5",
+        "num skill:performance 4/7",
         "unplaced Combat Climber@1:Awarded Feat"
       ]
     },
@@ -541,29 +505,12 @@
         "unsupported Living Weapon@1"
       ],
       "skill-ranks": [
-        "short medicine:1",
         "short survival:1",
         "short thievery:1"
       ],
-      "unsupported-boosts": [
-        "num ac 16/17",
-        "num class-dc 15/16",
-        "num hp 19/20",
-        "num save:fortitude 6/7",
-        "num save:reflex 7/8",
-        "num skill:acrobatics 5/6",
-        "num skill:arcana 0/1",
-        "num skill:athletics 1/2",
-        "num skill:crafting 0/1",
-        "num skill:lore:Underworld 3/4",
-        "num skill:occultism 0/1",
-        "num skill:society 0/1",
-        "num skill:stealth 2/3",
-        "num skill:thievery 2/6"
-      ],
       "unsupported-content": [
-        "num skill:medicine 1/4",
         "num skill:survival 1/4",
+        "num skill:thievery 3/6",
         "unplaced Risky Surgery@1:Awarded Feat"
       ]
     },
@@ -1495,8 +1442,14 @@
       ]
     },
     "pathmuncher/exports/edge/thaumaturge-02.json": {
+      "ability-boost-duplicate": [
+        "num skill:athletics 1/2"
+      ],
       "ancestry-hp": [
         "num hp 186/188"
+      ],
+      "boost-duplicate": [
+        "left Background: Driver (Driving): Str@boosts-1"
       ],
       "esoteric-lore": [
         "num skill:lore:Esoteric 29/27"
@@ -1526,9 +1479,6 @@
       "rules-granted-skill": [
         "differs society:1/0",
         "num skill:society 21/-1"
-      ],
-      "unsupported-boosts": [
-        "num skill:athletics 0/2"
       ],
       "unsupported-content": [
         "num skill:lore:Awakened Animal 23/27",
@@ -2368,9 +2318,8 @@
       ]
     },
     "pathmuncher/exports/generated/fighter-01.json": {
-      "ability-boost-duplicate": [
-        "num class-dc 39/40",
-        "num skill:athletics 25/26"
+      "boost-duplicate": [
+        "left Background: Driver (Piloting): Str@boosts-1"
       ],
       "outside-boundary": [
         "unsupported Acupuncturist@16",
@@ -3072,8 +3021,8 @@
       ]
     },
     "pathmuncher/exports/generated/oracle-03.json": {
-      "ability-boost-duplicate": [
-        "num skill:athletics 25/26"
+      "boost-duplicate": [
+        "left Background: Driver (Piloting): Str@boosts-1"
       ],
       "outside-boundary": [
         "spellkept spell Awaken Entropy from Oracle level 6",
@@ -3162,8 +3111,8 @@
       ]
     },
     "pathmuncher/exports/generated/oracle-06.json": {
-      "ability-boost-duplicate": [
-        "num skill:athletics 25/26"
+      "boost-duplicate": [
+        "left Background: Driver (Driving): Str@boosts-1"
       ],
       "outside-boundary": [
         "spellkept spell Awaken Entropy from Oracle level 6",
@@ -3445,6 +3394,12 @@
       ]
     },
     "pathmuncher/exports/generated/psychic-05.json": {
+      "ability-boost-duplicate": [
+        "num skill:athletics 31/32"
+      ],
+      "boost-duplicate": [
+        "left Background: Driver (Piloting): Str@boosts-1"
+      ],
       "outside-boundary": [
         "spellkept spell Albatross Curse from Psychic level 2",
         "spellkept spell Connective Current from Psychic level 1",
@@ -3469,9 +3424,6 @@
       "skill-ranks": [
         "short society:1",
         "short survival:1"
-      ],
-      "unsupported-boosts": [
-        "num skill:athletics 30/32"
       ],
       "unsupported-content": [
         "num skill:society 24/26",
@@ -3551,9 +3503,8 @@
       ]
     },
     "pathmuncher/exports/generated/ranger-02.json": {
-      "ability-boost-duplicate": [
-        "num class-dc 40/41",
-        "num skill:athletics 26/27"
+      "boost-duplicate": [
+        "left Background: Driver (Driving): Str@boosts-1"
       ],
       "outside-boundary": [
         "unsupported Driver (Driving)@1"
@@ -4880,11 +4831,11 @@
       ]
     },
     "pathmuncher/exports/generated/thaumaturge-02.json": {
-      "ability-boost-duplicate": [
-        "num skill:athletics 27/30"
-      ],
       "ancestry-hp": [
         "num hp 266/268"
+      ],
+      "boost-duplicate": [
+        "left Background: Driver (Driving): Str@boosts-1"
       ],
       "esoteric-lore": [
         "num skill:lore:Esoteric 33/29"
@@ -4898,6 +4849,7 @@
         "short survival:1"
       ],
       "unsupported-content": [
+        "num skill:athletics 28/30",
         "num skill:lore:Awakened Animal 23/29",
         "num skill:medicine 24/26",
         "num skill:survival 24/26",
@@ -5821,7 +5773,11 @@
         "unsupported Undead Empathy@1"
       ],
       "pathbuilder-mods": [
-        "num save:will 16/17"
+        "num hp 105/109",
+        "num save:fortitude 17/18",
+        "num save:reflex 18/19",
+        "num save:will 16/17",
+        "num skill:arcana 19/20"
       ],
       "prerequisite": [
         "left Contortionist@archetype-4",
@@ -5832,36 +5788,22 @@
         "left Kip Up@skill-8"
       ],
       "skill-ranks": [
-        "short religion:1",
         "short stealth:1"
       ],
-      "unsupported-boosts": [
-        "num ac 25/27",
-        "num class-dc 24/25",
-        "num hp 96/109",
-        "num save:fortitude 16/18",
-        "num save:reflex 16/19",
-        "num skill:acrobatics 11/19",
-        "num skill:arcana 18/20",
-        "num skill:crafting 12/4",
-        "num skill:lore:Necromancy 14/15",
-        "num skill:lore:Undead 18/19",
-        "num skill:occultism 14/15",
-        "num skill:society 16/17",
-        "num skill:stealth 11/15",
-        "num skill:thievery 11/4"
-      ],
       "unsupported-content": [
-        "num skill:religion 11/13",
+        "num skill:acrobatics 13/19",
+        "num skill:stealth 13/15",
         "unplaced Diehard@1:Awarded Feat",
         "unplaced Quick Identification@1:Awarded Feat"
       ],
       "untrained-improvisation": [
+        "num skill:crafting 13/4",
         "num skill:intimidation 9/0",
         "num skill:medicine 11/2",
         "num skill:nature 11/2",
         "num skill:performance 9/0",
-        "num skill:survival 11/2"
+        "num skill:survival 11/2",
+        "num skill:thievery 13/4"
       ]
     },
     "pathmuncher/exports/mythic-sorcerer12.json": {

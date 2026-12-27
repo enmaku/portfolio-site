@@ -78,3 +78,21 @@ test('the languages the export lists fill the language steps', () => {
   const known = s.view.sheet.languages.map((l) => l.name || l.custom)
   for (const language of exported('pathbuilder-exports/anya').build.languages) assert.ok(known.includes(language), language)
 })
+
+// F-sharing-05 (#952): an Unsupported ancestry and background still give two free boosts each, so the step can be finished.
+test("an Unsupported ancestry and background leave attribute boosts that can be filled, as the export has them", () => {
+  const json = exported('pathbuilder-exports/many-pets-oracle')
+  const s = open(json)
+  const groups = Object.fromEntries(s.view.choice('boosts-1').groups.map((g) => [g.key, g]))
+  assert.deepEqual([groups.ancestry.missing, groups.ancestry.count, groups.ancestry.taken], [null, 2, ['cha', 'int']])
+  assert.deepEqual([groups.backgroundFree.missing, groups.backgroundFree.count, groups.backgroundFree.taken], [null, 2, ['int', 'cha']])
+  assert.equal(s.view.slot('boosts-1').status, 'ok')
+  for (const a of ['str', 'dex', 'con', 'int', 'wis', 'cha']) assert.equal(10 + 2 * s.view.sheet.attributes[a].modifier + (s.view.sheet.attributes[a].partial ? 1 : 0), json.build.abilities[a], a)
+  roundTrip(s)
+  assert.deepEqual(open(s.pathbuilder().file).view.sheet.attributes, s.view.sheet.attributes)
+})
+
+test("an Unsupported ancestry's own and free boosts both fill its two", () => {
+  const s = open(exported('pathmuncher/exports/304883-thaumaturge1'))
+  assert.deepEqual(s.view.choice('boosts-1').groups.find((g) => g.key === 'ancestry').taken, ['cha', 'wis'])
+})

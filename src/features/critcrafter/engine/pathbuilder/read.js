@@ -9,7 +9,7 @@ import { KINDS } from '../build/kinds/index.js'
 import { MAX_LEVEL } from '../build/levels.js'
 import { ATTRIBUTES, ATTRIBUTE_LABEL, SKILLS } from '../text/labels.js'
 import { matching, nameKey } from './names.js'
-import { keepUnsupported } from './unsupported.js'
+import { keepOrigin, keepUnsupported } from './unsupported.js'
 import { readLanguages } from './languages.js'
 import { skillPlan } from './skills.js'
 import { readPets } from './pets.js'
@@ -78,6 +78,7 @@ class Reading {
       if (choice && entry.name !== said) this.answers[slot] = choice
       this.choose(slot, entry.id)
     }
+    keepOrigin(this)
     this.c = { ...this.c, level: Math.min(MAX_LEVEL, Math.max(1, build.level || 1)) }
     // The deity is a line of its own in the export: a cleric's or champion's class asks for it, others only name it.
     if (build.deity && build.deity !== 'Not set') {
@@ -292,7 +293,9 @@ class Reading {
             if (group.canAlternate && chosen.length === 2 && !breakdown.ancestryBoosts?.length && !breakdown.ancestryFlaws?.length) {
               value.alternateAncestryBoosts = true
               put({ ...group, count: 2, options: ATTRIBUTES }, chosen)
-            } else put(group, chosen.length ? chosen : list(breakdown.ancestryBoosts).filter((a) => !group.fixed.includes(a)))
+            } else if (group.unsupported && !breakdown.ancestryFlaws?.length) put(group, [...list(breakdown.ancestryBoosts), ...chosen].slice(0, group.count))
+            // An Unsupported ancestry with a flaw has more boosts than the two it gets here: its free ones only.
+            else put(group, chosen.length ? chosen : list(breakdown.ancestryBoosts).filter((a) => !group.fixed.includes(a)))
           }
           if (group.key === 'class') put(group, list(breakdown.classBoosts).slice(0, group.count))
           if (group.key === 'free') put(group, free)

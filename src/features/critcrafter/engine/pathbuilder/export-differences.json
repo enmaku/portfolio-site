@@ -129,8 +129,8 @@
         "roundtrip .equipment.[\"Explorer's Clothing\",1] 1/null"
       ],
       "sheet-kept-content": [
-        "sheet caster-missing-engine Cleric Font:attack 6/null",
-        "sheet caster-missing-engine Cleric Font:dc 16/null",
+        "sheet caster-missing-engine Cleric Font:attack 7/null",
+        "sheet caster-missing-engine Cleric Font:dc 17/null",
         "sheet focus-missing-engine focus {\"attack\":8,\"dc\":18}/null"
       ],
       "unarmed-attack": [
@@ -164,8 +164,8 @@
         "roundtrip .spellCasters.{\"name\":\"Summoner\",\"magicTradition\":\"arcane\",\"spellcastingType\":\"spontaneous\",\"ability\":\"cha\",\"innate\":false,\"spells\":[\"Caustic Blast\",\"Daze\",\"Flourishing Flora\",\"Protect Companion\",\"Root Reading\",\"Timber\",\"Weave Wood\"],\"prepared\":[]} 1/null"
       ],
       "sheet-kept-content": [
-        "sheet caster-missing-engine Homing Drake:attack 6/null",
-        "sheet caster-missing-engine Homing Drake:dc 16/null"
+        "sheet caster-missing-engine Homing Drake:attack 7/null",
+        "sheet caster-missing-engine Homing Drake:dc 17/null"
       ],
       "unarmed-attack": [
         "roundtrip .weapons.{\"name\":\"Jaws\",\"qty\":1,\"mat\":null,\"display\":\"Jaws\",\"runes\":[],\"isInventor\":false,\"grade\":\"\"} null/1"
@@ -238,7 +238,7 @@
         "sheet skill Thievery 1/0"
       ],
       "esoteric-lore": [
-        "sheet skill Esoteric Lore 3/5"
+        "sheet skill Esoteric Lore 3/7"
       ],
       "outside-boundary": [
         "roundtrip .feats.[\"Empty Sky Kitsune\",null] 1/null",
@@ -246,8 +246,8 @@
         "roundtrip .feats.[\"Kitsune\",null] null/1"
       ],
       "sheet-kept-content": [
-        "sheet caster-missing-engine Kitsune Spell Familiarity:attack 5/null",
-        "sheet caster-missing-engine Kitsune Spell Familiarity:dc 15/null"
+        "sheet caster-missing-engine Kitsune Spell Familiarity:attack 7/null",
+        "sheet caster-missing-engine Kitsune Spell Familiarity:dc 17/null"
       ],
       "unsupported-content": [
         "roundtrip .feats.[\"Combat Climber\",null] 1/null"
@@ -5424,8 +5424,8 @@
       ],
       "sheet-abp-679": [
         "sheet perception perception 15/16",
-        "sheet save fortitude 15/16",
-        "sheet save reflex 14/15",
+        "sheet save fortitude 16/17",
+        "sheet save reflex 16/17",
         "sheet save will 15/16"
       ],
       "sheet-kept-content": [
@@ -5435,24 +5435,21 @@
       "spell-kept": [
         "roundtrip .spellCasters.{\"name\":\"Caster Arcane Sense\",\"magicTradition\":\"arcane\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":true,\"spells\":[\"Detect Magic\"],\"prepared\":[]} 1/null"
       ],
-      "unsupported-boosts": [
-        "sheet skill Acrobatics 1/10",
-        "sheet skill Crafting 3/12",
-        "sheet skill Stealth 1/10",
-        "sheet skill Thievery 1/10"
-      ],
       "unsupported-content": [
         "roundtrip .feats.[\"Diehard\",null] 1/null",
         "roundtrip .feats.[\"Quick Identification\",null] 1/null",
         "roundtrip .feats.[\"Quick Squeeze\",null] 1/null",
-        "sheet skill Religion 2/11"
+        "sheet skill Acrobatics 3/12",
+        "sheet skill Stealth 3/12"
       ],
       "untrained-improvisation": [
+        "sheet skill Crafting 4/13",
         "sheet skill Intimidation 0/9",
         "sheet skill Medicine 2/11",
         "sheet skill Nature 2/11",
         "sheet skill Performance 0/9",
-        "sheet skill Survival 2/11"
+        "sheet skill Survival 2/11",
+        "sheet skill Thievery 3/12"
       ]
     },
     "pathmuncher/exports/mythic-sorcerer12.json": {
