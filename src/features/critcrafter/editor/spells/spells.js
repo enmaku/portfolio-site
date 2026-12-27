@@ -205,6 +205,14 @@ export function setSpell(pick, name) {
   else if (pick.list === 'book') engine.apply({ type: 'learnSpell', source: c.key, spell })
   else engine.apply({ type: 'prepare', source: c.key, rank: pick.rank, spell })
 }
+/** Takes the spell staged in the spell picker and closes it: the Accept button's path and Enter's. Nothing without one, or when it is already known. */
+export function acceptPick({ staged, known = false, pick, rank }) {
+  if (!staged || known) return false
+  if (pick.draft) pick.draft.onPick(staged, pick.idx)
+  else setSpell(rank == null ? pick : { ...pick, rank }, staged)
+  sp.pickFor = null
+  return true
+}
 export function removeSpell(c, list, rank, idx) {
   if (c.type === 'item') return engine.apply({ type: 'removeSourceSpell', source: c.key, index: c.spells[idx].index })
   if (c.type !== 'spontaneous') return engine.apply({ type: 'setCantrip', source: c.key, spell: null, index: idx })

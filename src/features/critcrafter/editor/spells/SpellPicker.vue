@@ -5,10 +5,9 @@ import { usePickerKeys } from '../a11y/usePickerKeys.js'
 import { vRoving } from '../a11y/roving.js'
 import { view } from '../store/index.js'
 import { rulesText } from '../store/rulesText.js'
-import { sp, byKey, catalog, setSpell, eligible, rl, spellInfo, slotCount, preparedCount, isKnown } from './spells.js'
+import { sp, byKey, catalog, acceptPick, eligible, rl, spellInfo, slotCount, preparedCount, isKnown } from './spells.js'
 const textOf = (name) => (view.value && rulesText(view.value, { category: 'spell', name })?.text) || ''
 const search = ref(null); const list = ref(null)
-usePickerKeys({ search, list })
 const pick = computed(() => sp.pickFor)
 // #668: `draft` lets another dialog (Attach spells on an item) use this picker: { name, tradition, slots, adj, onPick(name, idx) }.
 const c = computed(() => pick.value.draft || byKey(pick.value.key))
@@ -31,8 +30,10 @@ const rows = computed(() => fromBook.value ? bookRows.value : catalog().filter((
 const cur = computed(() => rows.value.find((r) => r.n === staged.value) || catalog().find((r) => r.n === staged.value))
 // A repertoire holds a spell once at each rank.
 const known = computed(() => !!cur.value && pick.value.list !== 'daily' && isKnown(c.value, pick.value.list === 'cantrips' ? 0 : askRank.value ? learnRank.value : pick.value.rank, cur.value.n))
+const canAccept = computed(() => !!staged.value && !known.value)
 const title = computed(() => ({ cantrips: 'Cantrip', book: c.value.fromList ? 'Add a spell to prepare from' : 'Add to spellbook', prep: `Prepare in a rank ${pick.value.rank} slot`, daily: 'Spell for today', rep: pick.value.rank == null ? 'Add to repertoire' : `Repertoire, rank ${pick.value.rank}`, item: 'Add a spell', heighten: `Heighten into a rank ${pick.value.rank} slot`, again: `Prepare again in a rank ${pick.value.rank} slot` })[pick.value.list])
-function accept() { if (staged.value && pick.value.draft) { pick.value.draft.onPick(staged.value, pick.value.idx); sp.pickFor = null; return } if (staged.value) setSpell(askRank.value ? { ...pick.value, rank: learnRank.value } : pick.value, staged.value); sp.pickFor = null }
+function take() { acceptPick({ staged: staged.value, known: known.value, pick: pick.value, rank: askRank.value ? learnRank.value : undefined }) }
+usePickerKeys({ search, list, accept: take })
 </script>
 <template>
   <q-dialog :aria-label="title" :model-value="true" @hide="sp.pickFor = null">
@@ -56,7 +57,7 @@ function accept() { if (staged.value && pick.value.draft) { pick.value.draft.onP
           <div class="q-mt-md" style="white-space:pre-line">{{ textOf(cur.n) }}</div></template>
           <div v-else class="text-grey-6">Choose a spell.</div></div>
       </div>
-      <q-card-actions align="right"><q-btn flat no-caps label="Cancel" v-close-popup /><q-btn color="primary" no-caps label="Accept" :disable="!staged || known" @click="accept" /></q-card-actions>
+      <q-card-actions align="right"><q-btn flat no-caps label="Cancel" v-close-popup /><q-btn color="primary" no-caps label="Accept" :disable="!canAccept" @click="take" /></q-card-actions>
     </q-card>
   </q-dialog>
 </template>
