@@ -9,21 +9,7 @@ import OptionsList from '../account/OptionsList.vue'
 import { LICENCES_PATH } from '../../licences/notices.js' // #804
 import { setAbp } from '../gear/gear.js'
 import { untrained, setRule, RULES as VR } from '../plan/variants.js'
-const RULES = [
-  { key: 'abp', name: 'Automatic bonus progression', flag: 'abp',
-    text: 'Potency, striking and resilient runes go away; their bonuses come with level instead. Property rune slots equal the automatic potency bonus.' },
-  { key: 'freeArchetype', name: 'Free Archetype', flag: 'freeArchetype',
-    text: 'An extra feat at 2nd level and every even level after, for archetype feats only.' },
-  { key: 'ancestryParagon', name: 'Ancestry Paragon', flag: 'ancestryParagon',
-    text: 'A second ancestry feat at 1st level, and one more at every odd level (3, 7, 11, 15, 19).' },
-  { key: 'pwl', name: 'Proficiency without level', flag: 'addLevelToProficiency (off)',
-    text: "Proficiency bonuses don't add your level: trained +2, expert +4, master +6, legendary +8." },
-  // #673 (owner): Bulk house rules, off by default. Pathbuilder's export has no flag for them; they travel in CritCrafter's own format.
-  { key: 'weightlessCoins', name: 'Weightless coins', flag: null,
-    text: 'Coins count no Bulk, however many you carry.' },
-  { key: 'noBulk', name: 'No bulk tracking', flag: null,
-    text: "Bulk isn't tracked: you're never encumbered, there's no maximum, and the Gear tab shows no Bulk." },
-]
+import { RULES } from './settingsRules.js'
 const on = (r) => (r.key === 'abp' ? state.abp : !!state.variants[r.key])
 const set = (r, v) => { if (r.key === 'abp') setAbp(v); else setRule(r.key, v) }
 const kept = (k) => state.slots.filter((s) => s.offBy === k).length
