@@ -133,6 +133,22 @@ test('unknown schemaVersion is a hard reload-to-update state', async () => {
   assert.match(r.message, /reload/i)
 })
 
+test('every failure offers a way back to the landing (tryAnother)', async () => {
+  const pb = async () => res(200, pbBody)
+  const cases = [
+    { pb: async () => { throw new TypeError('Failed to fetch') } },
+    { pb: async () => res(500, 'x') },
+    { pb: async () => res(404, 'x') },
+    { pb, fn: async () => res(500, { error: { code: 'internal' } }) },
+    { pb, fn: async () => res(422, { error: { code: 'invalid_build' } }) },
+    { pb, fn: async () => res(200, { ...minimalSheet(), schemaVersion: 2 }) },
+  ]
+  for (const routes of cases) {
+    const r = await failure(routes)
+    assert.equal(r.tryAnother, true, `${r.state} offers a way back`)
+  }
+})
+
 const HERO_URL = 'https://sot.example/heroes/anya.json'
 const heroFile = { pathbuilderId: 1, displayName: 'Anya', build: { name: 'Anya', level: 2 } }
 
@@ -170,6 +186,7 @@ test('hero source failures: unreachable is retryable, 404 or no build is "hero n
     const r = await loadSheet(opts(fetchImpl, { heroUrl: HERO_URL }))
     assert.equal(r.state, 'hero-unreachable')
     assert.equal(r.retry, true)
+    assert.equal(r.tryAnother, true)
   }
   for (const hero of [async () => res(404, 'nope'), async () => res(200, { displayName: 'x' }), async () => res(200, 'not json')]) {
     const { fetchImpl } = heroRouter({ hero, fn: async () => res(200, minimalSheet()) })

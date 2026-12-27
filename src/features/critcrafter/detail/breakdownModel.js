@@ -18,9 +18,10 @@ export function formatAmount(n, signed = true) {
 /**
  * @param {string} title Stat name for the sheet header.
  * @param {Stat} stat
- * @param {{ signed?: boolean }} [opts] `signed: false` for flat totals such as AC.
+ * @param {{ signed?: boolean, note?: string|null }} [opts] `signed: false` for flat totals such as AC;
+ * `note` for context the rows cannot carry (the Bulk limit, say) — shown under the Total.
  */
-export function breakdownView(title, stat, { signed = true } = {}) {
+export function breakdownView(title, stat, { signed = true, note = null } = {}) {
   return {
     title,
     total: formatAmount(stat.value, signed),
@@ -34,5 +35,6 @@ export function breakdownView(title, stat, { signed = true } = {}) {
       }
     }),
     actions: stat.actions ?? [],
+    note,
   }
 }

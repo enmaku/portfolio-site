@@ -94,3 +94,16 @@ Entry format: `N. **Short title** (date logged; where it bit). Symptom, cause, w
      test directory, and Node treats an unmatched pattern as an empty run rather than an error.
    - **Fix:** name the file you changed, then run `ls <dir>` or the product glob (`engine/*.test.js`,
      `engine/pathbuilder/*.test.js`, `editor/**/*.test.js`) and check `ℹ tests` is not 0.
+
+7. **The CritCrafter engine sub-suite looks stalled when it is only slow** (2026-12-27, viewer a11y fix, #1011).
+   - **Symptom:** `node --test "src/features/critcrafter/engine/**/*.test.js" "src/features/critcrafter/editor/**/*.test.js"`
+     gives no output for minutes, and `ps` reports 0.0% CPU for the runner, which `run-tests.mdc` reads as the
+     Firebase-socket stall.
+   - **Cause:** `engine/boundary.test.js` runs 24 import shards at about 70 s each (~11 minutes for the two groups,
+     1,586 tests), and `ps -p <runner>` shows the parent, not the child processes the runner spawns per file. Piping
+     the run through `tail` hides the ✔ lines until the run ends, so a healthy run looks frozen.
+   - **Why it repeats:** the stall heuristic in the test rule is right for `p2p` tests and wrong here, and the cheap
+     `ps -p` reading confirms the wrong conclusion.
+   - **Fix:** give that group `initial_wait` of 300 s or more, write the output to a log file and `tail` the log, and
+     check `ps -eo pid,ppid,pcpu` for children of the runner rather than the runner's own CPU. Do not stop the run
+     and start over.

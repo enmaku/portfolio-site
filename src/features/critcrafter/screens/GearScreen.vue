@@ -2,7 +2,7 @@
 /**
  * Gear: tappable "Bulk n / limit", then Weapons, Shields, Armor, Consumables, Gear groups. Equip, grip,
  * raise and consumed controls live in the row `controls` slot and drive the table store (#504); weapon
- * attack and damage chips open breakdowns, the rest of a row opens item detail (shared sheet host).
+ * attack and damage-bonus chips open breakdowns, the rest of a row opens item detail (shared sheet host).
  */
 import { computed } from 'vue'
 import { useQuasar } from 'quasar'
@@ -14,7 +14,7 @@ import StatNumber from '../detail/StatNumber.vue'
 import { openDetail } from '../detail/sheetStack.js'
 import { EQUIP_ICON, RAISE_ICON } from '../components/critcrafterIcons.js'
 import { armorControl, consumableUsage, handsLabel, shieldControl, weaponControl } from '../table/tableView.js'
-import { bulkLine, damageText, gearGroupsView, signed } from '../viewer/screenModel.js'
+import { bulkView, damageText, gearGroupsView, signed, weaponChipTargets } from '../viewer/screenModel.js'
 
 const props = defineProps({ sheet: { type: Object, required: true } })
 
@@ -22,6 +22,7 @@ const $q = useQuasar()
 const table = useCritcrafterTableStore()
 const viewer = useCritcrafterViewerStore()
 const groups = computed(() => gearGroupsView(props.sheet.gear))
+const bulk = computed(() => bulkView(props.sheet.gear.bulk))
 const state = computed(() => table.table)
 const ready = computed(() => table.sheet === props.sheet && state.value !== null)
 
@@ -48,8 +49,11 @@ function statText(group, e) {
 
 <template>
   <div data-testid="cc-screen-gear">
-    <div class="row items-center no-wrap q-mb-xs text-grey-5" data-testid="cc-bulk">
-      <StatNumber :target="{ label: 'Bulk', stat: sheet.gear.bulk, signed: false }">{{ bulkLine(sheet.gear.bulk) }}</StatNumber>
+    <div class="q-mb-xs" data-testid="cc-bulk">
+      <div class="row items-center no-wrap" :class="bulk.over ? 'text-amber-3' : 'text-grey-5'">
+        <StatNumber :target="{ label: 'Bulk', stat: sheet.gear.bulk, signed: false, note: bulk.note }">{{ bulk.line }}</StatNumber>
+      </div>
+      <div v-if="bulk.note" class="text-caption text-amber-3" data-testid="cc-bulk-note">{{ bulk.note }}</div>
     </div>
     <div v-if="groups.length === 0" class="text-body2 cc-muted" data-testid="cc-empty">No gear in this build</div>
     <q-expansion-item v-for="g in groups" :key="g.id" v-bind="viewer.expand(`gear:${g.id}`, true)" dark expand-separator class="cc-exp" header-class="cc-exp-head" :label="g.label" :caption="caption(g)" data-testid="cc-gear-group">
@@ -64,8 +68,8 @@ function statText(group, e) {
       >
         <template v-if="g.id === 'weapons'" #stats>
           <div class="cc-wstat row items-center text-grey-5 text-caption">
-            <StatNumber :target="{ label: `${e.name} attack`, stat: e.attack }" data-chip="attack">{{ signed(e.attack.value) }}</StatNumber>
-            <StatNumber :target="{ label: `${e.name} damage`, stat: e.damage.bonus }" data-chip="damage">{{ damageText(e) }}</StatNumber>
+            <StatNumber :target="weaponChipTargets(e).attack" data-chip="attack">{{ signed(e.attack.value) }}</StatNumber>
+            <StatNumber :target="weaponChipTargets(e).damage" data-chip="damage">{{ damageText(e) }}</StatNumber>
           </div>
         </template>
         <template v-if="ready" #controls>
@@ -77,6 +81,8 @@ function statText(group, e) {
               :aria-label="`${e.name}: ${weapon(e).hands} hands, tap to switch grip`"
               data-testid="cc-grip"
               @click.stop="act(() => table.toggleGrip(e.key))"
+              @keyup.enter.stop
+              @keyup.space.stop
             >
               <q-icon name="swap_horiz" size="16px" class="q-mr-xs" />
               <q-icon v-for="i in weapon(e).hands" :key="i" name="pan_tool" size="20px" />
@@ -93,6 +99,8 @@ function statText(group, e) {
               :aria-label="`${weapon(e).held ? 'Put away' : 'Hold'} ${e.name}`"
               data-testid="cc-hold"
               @click.stop="act(() => table.toggleWeapon(e.key))"
+              @keyup.enter.stop
+              @keyup.space.stop
             ><q-icon :name="EQUIP_ICON.weapon" size="30px" /></button>
           </template>
           <template v-else-if="g.id === 'shields'">
@@ -108,6 +116,8 @@ function statText(group, e) {
               :aria-label="`${shield(e).raised ? 'Lower' : 'Raise'} ${e.name}`"
               data-testid="cc-raise"
               @click.stop="act(() => table.setShieldRaised(!shield(e).raised))"
+              @keyup.enter.stop
+              @keyup.space.stop
             ><q-icon :name="RAISE_ICON" size="30px" /></button>
             <button
               type="button"
@@ -117,6 +127,8 @@ function statText(group, e) {
               :aria-label="`${shield(e).equipped ? 'Unequip' : 'Equip'} ${e.name}`"
               data-testid="cc-equip-shield"
               @click.stop="act(() => table.toggleShield(e.key))"
+              @keyup.enter.stop
+              @keyup.space.stop
             ><q-icon :name="EQUIP_ICON.shield" size="30px" /></button>
           </template>
           <button
@@ -128,6 +140,8 @@ function statText(group, e) {
             :aria-label="`${armor(e).worn ? 'Take off' : 'Wear'} ${e.name}`"
             data-testid="cc-wear"
             @click.stop="act(() => table.toggleArmor(e.key))"
+            @keyup.enter.stop
+            @keyup.space.stop
           ><q-icon :name="EQUIP_ICON.armor" size="30px" /></button>
           <CritcrafterUsageBoxes
             v-else-if="g.id === 'consumables'"

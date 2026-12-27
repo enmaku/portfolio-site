@@ -23,6 +23,8 @@ const text = computed(() => formatAmount(props.target.stat.value, props.target.s
     :data-testid="`cc-stat-${target.label}`"
     :aria-label="`${target.label} ${text}, show breakdown`"
     @click.stop="openBreakdown(target)"
+    @keyup.enter.stop
+    @keyup.space.stop
   >
     <span class="cc-statnum__v"><slot>{{ text }}</slot></span>
   </button>

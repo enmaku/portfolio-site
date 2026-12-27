@@ -37,3 +37,10 @@ test('close clears the whole stack; a fresh openBreakdown replaces, not stacks',
   s.back()
   assert.equal(s.top.value, null)
 })
+
+test('openBreakdown passes a target note through to the sheet (#1015)', () => {
+  const s = createSheetStack()
+  s.openBreakdown({ label: 'Bulk', stat, signed: false, note: 'Over the Bulk limit of 5: encumbered' })
+  assert.equal(s.top.value.view.note, 'Over the Bulk limit of 5: encumbered')
+  assert.equal(s.top.value.view.total, '5')
+})

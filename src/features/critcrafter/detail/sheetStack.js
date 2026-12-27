@@ -13,9 +13,9 @@ export function createSheetStack() {
   return {
     top,
     canGoBack,
-    /** @param {{ label: string, stat: any, signed?: boolean }} target A tappable stat. */
-    openBreakdown({ label, stat, signed = true }) {
-      stack.value = [{ kind: 'breakdown', view: breakdownView(label, stat, { signed }) }]
+    /** @param {{ label: string, stat: any, signed?: boolean, note?: string|null }} target A tappable stat. */
+    openBreakdown({ label, stat, signed = true, note = null }) {
+      stack.value = [{ kind: 'breakdown', view: breakdownView(label, stat, { signed, note }) }]
     },
     /** @param {any} entry Any sheet entry (feat, action, item, spell). Stacks on what is open. */
     openDetail(entry) {
