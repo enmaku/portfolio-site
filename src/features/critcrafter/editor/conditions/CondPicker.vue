@@ -4,6 +4,7 @@
 import { ref, computed, watch } from 'vue'
 import { immuneTo } from '../../engine/index.js'
 import { CONDITIONS, COMMON, BY_ID, SUMMARY, setCondition, condText } from './conditions.js'
+import { parseConditionQuery, rankConditions } from './condSearch.js'
 import { state, fmt } from '../store/index.js'
 import { usePickerKeys } from '../a11y/usePickerKeys.js'
 import { vRoving } from '../a11y/roving.js'
@@ -18,18 +19,16 @@ const dmg = ref('1d6')
 const dtype = ref('fire')
 const DTYPES = ['bleed', 'fire', 'acid', 'cold', 'electricity', 'poison', 'mental', 'spirit', 'vitality', 'void', 'piercing', 'slashing', 'bludgeoning']
 const who = computed({ get: () => state.condPicker?.who || 'self', set: (v) => { state.condPicker = { who: v } } })
-const parsed = computed(() => { const m = q.value.trim().match(/^(.*?)\s*(\d+)?$/); return { text: (m?.[1] || '').toLowerCase(), n: m?.[2] ? Number(m[2]) : null } })
+const parsed = computed(() => parseConditionQuery(q.value))
 // Conditions the creature is immune to are hidden until "Show ineligible" (site standard).
 const immune = computed(() => cardOf(who.value)?.immune)
 const showBad = ref(false)
 const isImmune = (c) => immuneTo(immune.value, { id: c.id })
 const match = (c) => (showBad.value || !isImmune(c)) && (!parsed.value.text || c.name.toLowerCase().includes(parsed.value.text) || (SUMMARY[c.id] || '').toLowerCase().includes(parsed.value.text))
 const groups = computed(() => {
-  // Name matches first, then matches on the summary only.
-  const named = (c) => c.name.toLowerCase().includes(parsed.value.text)
   // Cursebound is only an oracle's ("pickers hide ineligible": no other creature can have it).
   const can = (c) => !c.oracle || (who.value === 'self' && state.curseboundMax > 0)
-  const all = CONDITIONS.filter(can).sort((a, b) => (parsed.value.text ? named(b) - named(a) : 0) || a.name.localeCompare(b.name)).filter(match)
+  const all = rankConditions(CONDITIONS.filter(can).filter(match), parsed.value.text)
   const byName = (a, b) => a.name.localeCompare(b.name)
   return parsed.value.text ? [{ label: 'Matches', items: all }] : [{ label: 'Common', items: COMMON.filter(match).sort(byName) }, { label: 'All conditions', items: all }]
 })

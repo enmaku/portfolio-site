@@ -248,6 +248,12 @@ export function perDay(caster, level) {
   }
 }
 
+/** The cantrip picks Pathbuilder's per-day row counts: the table's and the feats' extra ones, not the gifts that come on top. */
+export function pickedCantrips(caster, level) {
+  const day = perDay(caster, level)
+  return day.cantrips - (caster.onTop || []).filter((x) => !x.rank).length
+}
+
 /** What a spontaneous caster's level adds by choice: the growth of the repertoire less what is granted. All new spells of a
  * level are of one rank, `cap`. */
 function repertoireAt(source, level) {
