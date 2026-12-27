@@ -212,6 +212,17 @@ test('"Depends on play" says what critical specialization does for the weapons t
   assert.match(critical, /expert/i)
 })
 
+// #877: a skill's Stylish Combatant line named the actions it helps with a stray trailing comma ("(Tumble Through,)").
+test('Stylish Combatant names the actions it helps without a trailing comma', () => {
+  const lines = (key) => engine.value.byKey[key].situational.map((s) => s.label)
+  openFixture('swashbuckler-06')
+  assert.ok(lines('skill:acrobatics').includes('Stylish Combatant (Tumble Through): +2 circumstance'), lines('skill:acrobatics').join('\n'))
+  assert.ok(lines('skill:diplomacy').includes('Stylish Combatant (Bon Mot): +2 circumstance'), lines('skill:diplomacy').join('\n'))
+  // Several actions still read as a list.
+  openFixture('swashbuckler-03')
+  assert.ok(lines('skill:deception').includes('Stylish Combatant (Create a Diversion, Feint): +2 circumstance'), lines('skill:deception').join('\n'))
+})
+
 test('a Speed that is not the land Speed reads as a distance, with its feet, like the header', () => {
   openPreset('new', '')
   setPick(slotById('ancestry'), 'Merfolk')
