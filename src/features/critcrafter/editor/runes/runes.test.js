@@ -159,3 +159,16 @@ test('a built-in +4 potency is named on the board', () => {
   // Nothing below the built-in rune can replace it, and asking doesn't throw.
   assert.ok(choices(find('axe'), 'pot').every((c) => c.whys.length))
 })
+
+test('each potency, resilient and reinforcing row in a picker states its bonus, also when it is ineligible', () => {
+  for (const [uid, item] of [['bonus-mail', 'equipment:chain-mail'], ['bonus-shield', 'equipment:steel-shield']]) apply({ type: 'addItem', uid, item })
+  const captions = (uid, slot) => choices(find(uid), slot, null, 'free').map((r) => r.caption.split(' · ').filter((part) => !r.whys.some((w) => w.text === part)).join(' · '))
+  assert.deepEqual(captions('bonus-mail', 'pot'), ['+1 item bonus to AC · 1 property-rune slot', '+2 item bonus to AC · 2 property-rune slots', '+3 item bonus to AC · 3 property-rune slots'])
+  assert.deepEqual(captions('bonus-mail', 'str'), ['+1 item bonus to saves', '+2 item bonus to saves', '+3 item bonus to saves'])
+  const shield = captions('bonus-shield', 'reinf')
+  assert.equal(shield.length, 6)
+  assert.equal(shield[0], 'Hardness +3, HP +44 (up to 8 and 64)')
+  assert.equal(new Set(shield).size, 6)
+  const refused = choices(find('bonus-mail'), 'pot', null, 'buy').find((r) => r.why)
+  assert.ok(refused.caption.startsWith('+') && refused.caption.endsWith(refused.why), refused.caption)
+})
