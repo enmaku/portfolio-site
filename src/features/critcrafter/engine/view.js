@@ -211,8 +211,8 @@ export class View {
       // A leftover fraction rounds down against the limits.
       encumbered: tracked && Math.floor(total) > limit, overMax: tracked && Math.floor(total) > max,
       of: Object.fromEntries(Object.entries(of).map(([uid, n]) => [uid, n / 10])),
-      // Pack Rat fits more into mundane containers.
-      containers: Object.fromEntries(Object.entries(containers).map(([uid, c]) => [uid, { ...c, load: c.load / 10, capacity: c.extradimensional ? c.capacity : c.capacity * (this.sheet.bulk.containerMultiplier ?? 1) }])),
+      // Pack Rat fits more into mundane containers, and a container with no capacity (Chair Storage, #907) keeps none.
+      containers: Object.fromEntries(Object.entries(containers).map(([uid, c]) => [uid, { ...c, load: c.load / 10, capacity: c.capacity === null || c.extradimensional ? c.capacity : c.capacity * (this.sheet.bulk.containerMultiplier ?? 1) }])),
     }
   }
   /** Invested items against the day's limit: 10, unless a feat raises it (Player Core, "Investing Magic Items"). */

@@ -6,7 +6,7 @@
 // it. The only toggle left here is the invest gem.
 import { computed } from 'vue'
 import { state } from '../store/index.js'
-import { gs, stash, dropInto, inUse } from './gear.js'
+import { gs, stash, dropInto, inUse, headerText } from './gear.js'
 import GearSummary from './GearSummary.vue'
 import GearRow from './GearRow.vue'
 const loose = computed(() => state.gear.filter((g) => !g.in))
@@ -27,7 +27,7 @@ import { vRoving } from '../a11y/roving.js'
       @dragover.prevent="gs.drag && (gs.over = gr.key)" @drop.prevent="dropInto(gr.dest)">
       <template #header="{ expanded }">
         <q-item-section><div class="row items-center no-wrap"><q-icon v-if="gr.dest === 'stash'" name="warehouse" class="q-mr-xs text-grey-5" /><HitButton :aria-expanded="expanded"><b>{{ gr.label }}</b></HitButton>
-          <span class="text-caption text-grey-5 q-ml-sm">{{ gr.items.length }} items{{ gr.note ? ' · ' + gr.note : '' }}</span></div></q-item-section>
+          <span class="text-caption text-grey-5 q-ml-sm">{{ headerText(gr.items.length, gr.note) }}</span></div></q-item-section>
         <q-item-section v-if="gr.dest === 'stash'" side @click.stop @keyup.stop><q-btn data-edit dense flat round size="sm" icon="add" aria-label="Add an item to Not carried" @click="gs.picker = { mode: 'buy', into: 'stash' }"><q-tooltip>Add an item to Not carried</q-tooltip></q-btn></q-item-section>
       </template>
       <q-list role="group" dense separator>

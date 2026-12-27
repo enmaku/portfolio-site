@@ -23,7 +23,7 @@ const otherWorn = computed(() => carriedGear().filter(isWearable))
       <EquipToggle :on="!!g.on" :icon="EQUIP_ICON.shield" :label="`${fullName(g)}: equipped`" :tip="g.on ? 'Equipped: tap to remove' : 'Tap to equip'" @toggle="toggleEquip(g)" /></div></div>
   <q-expansion-item v-if="otherWorn.length" v-model="gs.otherOpen.Defense" dense dark class="cc-card q-mt-md q-mb-sm" header-class="q-px-sm" :label="`Other worn items · ${otherWorn.length}`">
     <q-list v-roving dense separator><q-item v-for="g in otherWorn" :key="g.uid" :data-gear-uid="g.uid" clickable tabindex="-1" class="q-px-sm ep-hitcard" :class="[flash(g.uid), g.worn ? '' : 'ep-off']" @click="gs.detail = g.uid">
-      <q-item-section><q-item-label><HitButton>{{ fullName(g) }}</HitButton></q-item-label><q-item-label caption>{{ g.worn ? 'Worn' : 'Not worn' }}{{ g.invested ? ' · invested' : '' }}{{ cat(g).usage ? ' · ' + cat(g).usage : '' }}</q-item-label></q-item-section>
+      <q-item-section><q-item-label><HitButton>{{ fullName(g) }}</HitButton></q-item-label><q-item-label caption>{{ g.worn ? 'Worn' : 'Not worn' }}{{ g.invested ? ' · invested' : '' }}{{ g.unsupported ? ' · unsupported, kept as imported' : '' }}{{ cat(g).usage ? ' · ' + cat(g).usage : '' }}</q-item-label></q-item-section>
       <q-item-section side><EquipToggle :on="!!g.worn" :icon="cat(g).container ? 'backpack' : 'checkroom'" size="26px" :label="`${fullName(g)}: worn`" :tip="g.worn ? 'Worn: tap to take off' : 'Tap to wear'" @toggle="toggleWorn(g)" /></q-item-section>
     </q-item></q-list>
   </q-expansion-item>

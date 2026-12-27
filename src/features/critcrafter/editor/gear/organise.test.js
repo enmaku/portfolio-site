@@ -1,11 +1,13 @@
 // What the Gear tab does, through the store: moving, settings and coins saved with the character.
 import test, { before, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { state, view, openPreset, undo } from '../store/index.js'
 import { setRule } from '../plan/variants.js'
-import { bulk, bulkOf, containerLoad, investment, moveItem, toggleInvest, setCoins } from './gear.js'
+import { bulk, bulkOf, containerLoad, investment, moveItem, toggleInvest, setCoins, headerText } from './gear.js'
 
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
 beforeEach(() => { openPreset('levelup', 'Pip') })
@@ -49,4 +51,18 @@ test('the invested chip counts, and storing an invested item ends it', () => {
   assert.deepEqual([investment.value.count, bracers.invested], [0, false])
   toggleInvest(bracers)
   assert.deepEqual([investment.value.count, bracers.in, bracers.worn], [1, null, true])
+})
+
+test('a Gear section header counts its items in the singular and the plural', () => {
+  assert.equal(headerText(1, ''), '1 item')
+  assert.equal(headerText(2, ''), '2 items')
+  assert.equal(headerText(0, ''), '0 items')
+  assert.equal(headerText(2, "doesn't count toward Bulk"), "2 items · doesn't count toward Bulk")
+  assert.equal(headerText(1, "doesn't count toward Bulk"), "1 item · doesn't count toward Bulk")
+})
+
+test('the Gear tab headers spell the count with headerText', () => {
+  const tab = readFileSync(fileURLToPath(new URL('./GearTab.vue', import.meta.url)), 'utf8')
+  assert.match(tab, /headerText\(gr\.items\.length/, 'the section header must count through headerText, not "N items"')
+  assert.doesNotMatch(tab, /\}\}\s*items/, 'a header still writes "N items" by hand')
 })

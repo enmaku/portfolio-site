@@ -39,7 +39,7 @@ function categoryOf({ foundry: { type }, system: { traits, usage, level } }, inv
 }
 
 /** "thrown-10" as the books write it: "thrown 10 ft". */
-const traitText = (t) => t.replace(/^(thrown|volley)-(\d+)$/, '$1 $2 ft').replace(/^versatile-([a-z])$/, (_, x) => `versatile ${x.toUpperCase()}`).replace(/-(d\d+)$/, ' $1')
+export const traitText = (t) => t.replace(/^(thrown|volley)-(\d+)$/, '$1 $2 ft').replace(/^versatile-([a-z])$/, (_, x) => `versatile ${x.toUpperCase()}`).replace(/-(d\d+)$/, ' $1')
 const price = ({ value = {}, per = 1 } = {}) => Math.ceil(Object.entries(value).reduce((t, [coin, n]) => t + n * COPPER[coin], 0) / per)
 
 function infoOf(entry) {
@@ -67,9 +67,11 @@ function infoOf(entry) {
   }
   if (type === 'armor' && !/barding/.test(s.category)) info.armor = { ac: s.acBonus || 0, dexCap: s.dexCap, cat: s.category }
   if (type === 'shield') info.shield = { ac: s.acBonus, hardness: s.hardness, hp: s.hp.max, bt: Math.floor(s.hp.max / 2), buckler: s.baseItem === 'buckler' }
-  if (type === 'backpack' && s.bulk.capacity) {
+  // A container the data gives no capacity holds any amount, and its row shows no maximum (#907, Chair Storage).
+  if (type === 'backpack') {
     const extradimensional = traits.includes('extradimensional')
-    info.container = { cap: s.bulk.capacity, wornIgnores: extradimensional ? 0 : s.bulk.ignored, extradimensional }
+    const cap = s.bulk.capacity || null
+    if (cap || s.bulk.ignored) info.container = { cap, wornIgnores: extradimensional ? 0 : s.bulk.ignored, extradimensional }
   }
   return info
 }

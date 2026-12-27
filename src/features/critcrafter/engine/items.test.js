@@ -119,6 +119,7 @@ test('a specific item adds its Strike and its alterations while in use, and not 
   assert.equal(lion(), undefined)
   s.apply({ type: 'equip', uid: 'shield', on: true })
   assert.ok(lion())
+  assert.equal(lion().name, "Lion's head", 'named as Foundry\'s localisation names it (#900)')
   assert.equal(stat(s, lion().damage).damage.number, 2)
 })
 

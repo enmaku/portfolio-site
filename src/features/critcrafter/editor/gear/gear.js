@@ -4,7 +4,7 @@
 import { reactive, computed, watch } from 'vue'
 import { state, apply, act, view, draft, isWeapon, isHeldItem, notCarried, shown } from '../store/index.js'
 import { spellInfo } from '../spells/spells.js'
-import { L } from './gearData.js'
+import { L, encumberedNoteText } from './gearData.js'
 import { RUNES } from '../runes/runeData.js'
 import { itemInfo, itemNamed } from './catalog.js'
 import { toyPart } from '../store/gearRows.js'
@@ -65,6 +65,14 @@ export const coinsCp = () => copperOf(state.money)
 // For the runes (#735), inside commitGear, after checking the coins reach.
 export function pay(cp) { state.money = spend(state.money, cp) || state.money }
 export function setCoins(money) { apply({ type: 'setMoney', money }) }
+// #889: a coin box takes a whole number, zero or more. A negative or empty entry is refused: the old amount stays and a toast says why.
+export function setCoin(k, v) {
+  const s = String(v ?? '').trim(); const n = s === '' ? NaN : Number(s)
+  if (!Number.isFinite(n) || n < 0) { state.notice = 'Coins must be a whole number, 0 or more'; return false }
+  const whole = Math.max(0, Math.floor(n))
+  if (whole !== state.money[k]) setCoins({ ...state.money, [k]: whole })
+  return true
+}
 
 export const containers = () => state.gear.filter((g) => cat(g).container)
 export const contents = (c) => state.gear.filter((g) => g.in === c.uid)
@@ -78,6 +86,9 @@ export const bulk = computed(() => {
 })
 export const encumbered = computed(() => bulk.value.encumbered)
 export const overMax = computed(() => bulk.value.overMax)
+// #887: over the limit the engine puts Encumbered on the strip, but the player can take it off; the tooltip says which it is.
+export const encumberedOn = computed(() => encumbered.value && state.conds.self.some((c) => c.id === 'encumbered'))
+export const encumberedNote = computed(() => encumberedNoteText({ overMax: overMax.value, encumbered: encumbered.value, onStrip: encumberedOn.value }))
 export const bulkOf = (it) => bulk.value.of[it.uid] ?? 0
 export const containerLoad = (c) => bulk.value.containers[c.uid]?.load ?? 0
 /** The Bulk inside a container that doesn't count against its wearer now. */
@@ -98,6 +109,19 @@ export function runeLabel(it) {
 }
 export { shown }
 export const fullName = (it) => it.nick || (runeLabel(it) ? `${runeLabel(it).replace(/^./, (c) => c.toUpperCase())} ${it.name.toLowerCase()}` : it.name)
+
+/* ---------- flags (#918) ---------- */
+// The item picker tells the player an item above their level, or one needing their GM's access, "can still be added; it will be
+// flagged". These are the phrases it says, and the flag itself: the Gear row's mark, the item dialog's line, and nothing to store.
+export const levelWhy = (lvl) => `Item ${lvl}, above your level`
+export const rarityWhy = (rarity) => `${rarity[0].toUpperCase() + rarity.slice(1)}: needs access from your GM`
+/** Why this item is flagged: above the character's level, not common, both, or '' for neither. An item the rules don't have has
+ * no level or rarity to read, so it is never flagged. */
+export function flagWhy(it) {
+  const c = cat(it)
+  if (!it.id) return ''
+  return [c.lvl > state.level ? levelWhy(c.lvl) : '', c.rarity && c.rarity !== 'common' ? rarityWhy(c.rarity) : ''].filter(Boolean).join(' · ')
+}
 /* ---------- actions (each one undo entry), all the engine's ---------- */
 const place = (dest) => (dest === 'stash' ? 'not-carried' : dest)
 /** What `qty` of a catalogue entry costs. */
@@ -112,6 +136,8 @@ export function removeItem(it) {
   apply({ type: 'removeItem', uid: it.uid })
   if (gs.detail === it.uid) gs.detail = null
 }
+/** The item dialog's delete confirmation: what stays loose if it holds anything, and that no coins come back (#919). */
+export const deleteMessage = (it) => `Delete ${shown(it)}${contents(it).length ? '? What is inside stays, loose. No coins come back.' : '? No coins come back.'}`
 // An item's value with its runes and material, and what `n` of it sell for.
 export const valueOf = (it) => valueWithRunes(it)
 export const sellPrice = (it, n = it.qty) => salePrice(itemInfo(it.id)?.entry, { qty: n, material: it.material, runes: view.value?.runeLines(it.uid) || [] })
@@ -138,8 +164,21 @@ export const isCaster = (it) => !!itemMagic(it)?.spells.length
 /** Why an item has no source on the Spells tab ('' when it has one). */
 export const noSourceWhy = (it) => itemMagic(it)?.why ?? 'No spells yet'
 
-// Where the item is, for a picker's caption: "held", "worn", "in your Backpack", "carried".
-export const whereText = (it) => (it.on ? 'held' : it.worn ? 'worn' : it.in ? `in your ${destName(it.in)}` : 'carried')
+// Where the item is, for a caption: "held", "worn", "invested", "in your Backpack", "Not carried", "carried".
+export const whereText = (it) => (it.in ? (it.in === 'stash' ? 'Not carried' : `in your ${destName(it.in)}`) : it.worn || (it.kind === 'armor' && it.on) ? 'worn' : it.on ? 'held' : it.invested ? 'invested' : 'carried')
+/** Where an item is, as the item dialog's Where select reads it: `it.in`, or 'in-use' when worn, held or invested (#915). */
+export const whereOf = (it) => it.in ?? (inUse(it) ? 'in-use' : null)
+/** The item dialog's Where options: Worn and held while it is, then carried loose, its containers, and not carried (#915). */
+export const whereOptions = (it) => [
+  ...(whereOf(it) === 'in-use' ? [{ label: 'Worn and held', value: 'in-use' }] : []),
+  { label: 'Carried (loose)', value: null },
+  ...containers().filter((x) => x.uid !== it?.uid).map((x) => ({ label: 'In ' + shown(x), value: x.uid })),
+  { label: 'Not carried (stash)', value: 'stash' },
+]
+/** The item dialog's caption for where it is: "worn", "held", "invested", a container's name, "Not carried" or "carried" (#915). */
+export const whereName = (it) => (whereOf(it) === 'in-use' ? whereText(it) : destName(it.in))
+/** A Gear tab section header's line: the count in the singular or plural, then its note (#890). */
+export const headerText = (n, note) => `${n} item${n === 1 ? '' : 's'}${note ? ' · ' + note : ''}`
 
 /* ---------- attach spells to any item ---------- */
 /** The action that sets an item's spells: { kind, attached, tradition, charges, spells: [{ n, r }] }, or null to take them off. */
@@ -166,12 +205,14 @@ export const isWearable = (it) => it.wearable
 /** In hand or on the body, or invested: what the Gear tab lists under Worn and held. */
 export const inUse = (it) => it.on || it.worn || it.invested
 export const canUse = (it) => it.wearable || ['weapon', 'held', 'armor', 'shield'].includes(it.kind)
-// Carried gear the Weapons and Defense tabs list, and the class of a row or card that was just jumped to.
-export const carriedGear = () => state.gear.filter((g) => !notCarried(g) && !g.unsupported)
+// Carried gear the Weapons and Defense tabs list, and the class of a row or card that was just jumped to. An item the rules don't
+// have is listed when it can be worn: armor or a shield from an import is a worn item here (#913).
+export const carriedGear = () => state.gear.filter((g) => !notCarried(g) && (!g.unsupported || g.wearable))
 export const flashOf = (uid) => (gs.flash === uid ? 'ep-flash' : '')
-// The tab (and whether it's under the "Other ..." expansion) that holds this item's toggles, or null. Not carried items have none.
+// The tab (and whether it's under the "Other ..." expansion) that holds this item's toggles, or null. Not carried items have none,
+// and an item the rules don't have has one only where its worn toggle is (#913).
 export function homeOf(it) {
-  if (notCarried(it) || it.unsupported) return null
+  if (notCarried(it) || (it.unsupported && !isWearable(it))) return null
   if (isWeapon(it)) return { tab: 'Weapons', other: false }
   if (isHeldItem(it)) return { tab: 'Weapons', other: true }
   if (it.kind === 'armor' || it.kind === 'shield') return { tab: 'Defense', other: false }

@@ -149,6 +149,23 @@ test('"Invested" is read on an item that can be invested, and on no other', asyn
   assert.deepEqual(named(s, 'Rope').map((g) => g.invested), [false])
 })
 
+test('a qualifier in the rules\' name is part of it: the export\'s "Clothing (Desert)" keeps its own name', async () => {
+  const s = await read(real(ABP))
+  // The rules list cold-weather, fine, high-fashion fine and ordinary clothing; desert clothing is not any of them, so the
+  // export's item is kept as it is named rather than swapped for another kind of clothing (#911).
+  assert.deepEqual(named(s, 'Clothing (Cold-Weather)'), [])
+  const desert = one(s, 'Clothing (Desert)')
+  assert.deepEqual([desert.entry, desert.unsupported], [null, { kind: 'item' }])
+  assert.ok(keptNames(s).includes('Clothing (Desert)'))
+  // Clothing the export does name with a rules qualifier is still that item.
+  const build = copy(ANYA)
+  build.weapons = []
+  build.armor = []
+  build.equipment = [['Clothing (Cold-Weather)', 1, 'Invested']]
+  build.equipmentContainers = {}
+  assert.equal(one(await read(build), 'Clothing (Cold-Weather)').entry.id, 'equipment:clothing-cold-weather')
+})
+
 test('a container the rules do not have still holds what was in it', async () => {
   const build = copy(ANYA)
   build.weapons = []
@@ -174,6 +191,29 @@ test('an empty container the export names is left out', async () => {
   const s = await read(build)
   assert.deepEqual(named(s, 'Nothing In Here'), [])
   assert.deepEqual(keptNames(s), [])
+})
+
+test('a container the export marks a backpack arrives worn, so it ignores its first 2 Bulk (#914)', async () => {
+  const s = await read(real(ABP))
+  const pack = one(s, 'Backpack')
+  // Pathbuilder's container says it is worn on the back (`backpack`), which is what lets it ignore Bulk (Player Core, "Bulk").
+  assert.deepEqual([pack.worn, pack.container.ignored], [true, 2])
+  assert.deepEqual(s.view.bulk.containers[pack.uid].ignored, 2)
+  // A worn backpack weighs nothing itself, and its contents are inside the 2 Bulk it ignores: it adds none of the carried load.
+  assert.equal(s.view.bulk.of[pack.uid], 0)
+  assert.equal(s.view.bulk.total, 8.6)
+  // Wearing is saved with the character, as a worn item's wearing is.
+  assert.equal(s.view.character.inventory.items.find((it) => it.uid === pack.uid).worn, true)
+})
+
+test('a container the export does not mark a backpack arrives carried, and ignores nothing (#914)', async () => {
+  const build = copy(ABP)
+  build.equipmentContainers = Object.fromEntries(Object.entries(build.equipmentContainers).map(([id, c]) => [id, { ...c, backpack: false }]))
+  const s = await read(build)
+  const pack = one(s, 'Backpack')
+  assert.deepEqual([pack.worn, s.view.bulk.containers[pack.uid].ignored], [false, 0])
+  // Carried, it weighs what is stowed on it and hides nothing (Player Core, "Bulk").
+  assert.equal(s.view.bulk.of[pack.uid], 1.4)
 })
 
 test('Proficiency without Level is recognised from the armor totals, and listed as guessed', async () => {
@@ -208,4 +248,33 @@ test('the ABP export writes its own values back, and an item the rules lack keep
   // A "Corset Knife" the rules don't have has no Strike to write, so it is kept as a gear row under its name.
   assert.deepEqual(written.weapons, [])
   assert.deepEqual(written.equipment[0], ['Corset Knife', 1])
+})
+
+test('armor and a shield the rules do not have keep the export\'s own reading of how they are worn (#913)', async () => {
+  const build = copy(ANYA)
+  build.weapons = []
+  build.equipment = []
+  build.equipmentContainers = {}
+  build.armor = [armorRow({ name: 'Kilted Breastplate', display: 'Kilted Breastplate', worn: true }), armorRow({ name: "Caster's Targe", prof: 'shield', display: '', worn: true })]
+  const s = await read(build)
+  const suit = one(s, 'Kilted Breastplate')
+  const shield = one(s, "Caster's Targe")
+  // Neither is a rules entry, so each keeps what the export said it is: the screens can offer the right toggle for it.
+  assert.deepEqual([suit.unsupported, shield.unsupported], [{ kind: 'item', use: 'armor' }, { kind: 'item', use: 'shield' }])
+  // The editor has no AC, Hardness or hand for either, so both are kept as worn: one toggle, worn or carried.
+  assert.deepEqual([suit.worn, suit.wearable, shield.worn, shield.held, shield.wearable], [true, true, true, 0, true])
+  // Which is saved with the character, as a worn item's wearing is.
+  const stored = s.view.character.inventory.items.filter((it) => [suit.uid, shield.uid].includes(it.uid))
+  assert.deepEqual(stored.map((it) => [it.item.name, it.worn, it.held]), [['Kilted Breastplate', true, undefined], ["Caster's Targe", true, undefined]])
+  // They stay Unsupported, and stay out of the armor and shield numbers, which the rules have nothing for.
+  assert.deepEqual(keptNames(s).sort(), ["Caster's Targe", 'Kilted Breastplate'])
+  assert.deepEqual(s.view.gear.filter((g) => g.kind === 'armor' || g.kind === 'shield'), [])
+})
+
+test('an armor or shield the rules do have is unchanged by #913', async () => {
+  const build = copy(ANYA)
+  build.armor = [armorRow({ name: 'Leather Armor', worn: true }), armorRow({ name: 'Steel Shield', prof: 'shield', display: '', worn: true })]
+  const s = await read(build)
+  assert.deepEqual([one(s, 'Leather Armor').unsupported, one(s, 'Leather Armor').kind, one(s, 'Leather Armor').worn], [undefined, 'armor', true])
+  assert.deepEqual([one(s, 'Steel Shield').kind, one(s, 'Steel Shield').held, one(s, 'Steel Shield').worn], ['shield', 1, false])
 })

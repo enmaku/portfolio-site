@@ -85,3 +85,12 @@ Entry format: `N. **Short title** (date logged; where it bit). Symptom, cause, w
 5. **Playwright's headless shell drops Google's popup sign-in** (2026-12-25, CritCrafter browser suite, #721). Against the Auth
    emulator, the popup posts its result to the emulator's iframe and it often never arrives, so the page stays signed out.
    Launch the full build (`chromium.launch({ channel: 'chromium' })`, as `e2e/critcrafter-editor/harness.mjs` does).
+
+6. **A `--test` glob that matches no file is a green run of nothing** (2026-12-27, CritCrafter gear fix #913, worktree
+   `../portfolio-site-wt/fix-gear-913`).
+   - **Symptom:** `node --experimental-test-module-mocks --test "src/features/critcrafter/engine/gear/*.test.js"` printed
+     `ℹ tests 0 … ℹ fail 0` and exited 0. The gear engine had looked tested.
+   - **Cause:** the engine's tests sit flat in `engine/*.test.js` (`armor`, `bulk`, `items`); there is no `engine/gear/`
+     test directory, and Node treats an unmatched pattern as an empty run rather than an error.
+   - **Fix:** name the file you changed, then run `ls <dir>` or the product glob (`engine/*.test.js`,
+     `engine/pathbuilder/*.test.js`, `editor/**/*.test.js`) and check `ℹ tests` is not 0.

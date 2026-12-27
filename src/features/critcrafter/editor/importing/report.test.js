@@ -4,17 +4,18 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, openSaved, writeSaved, documentSaved, setPick, clearSlot, optionsFor, choiceFor, engine, setModifier } from '../store/index.js'
+import { state, openSaved, writeSaved, documentSaved, setPick, clearSlot, optionsFor, choiceFor, engine, setModifier, view } from '../store/index.js'
 import { characterStore, STORES } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
 import { lib, nav, useStore, hold, shelve, current, save } from '../library/library.js'
 import { readExport } from './pathbuilder.js'
 import { choicesFor, petTodos, setChoice } from '../pets/pets.js'
-import { cat, contents, moveItem } from '../gear/gear.js'
+import { cat, contents, moveItem, isWearable, inUse, carriedGear, homeOf, toggleWorn, containerIgnores, bulkOf } from '../gear/gear.js'
 import { imp, submitId, finish, openReport, rep, items, left, flags, matchPb, ok, okAll, must, inGroup, goTo } from './imp.js'
 import { sp, deletable } from '../spells/spells.js'
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../../../../../docs/critcrafter/fixtures/pathbuilder-exports/${name}.json`, import.meta.url), 'utf8'))
+const anyExport = (name) => JSON.parse(readFileSync(new URL(`../../../../../docs/critcrafter/fixtures/${name}.json`, import.meta.url), 'utf8'))
 let bundle
 
 before(async () => {
@@ -332,6 +333,46 @@ test('a container the rules do not have is a container on the Gear tab, with wha
   moveItem(bag, 'stash')
   const moved = state.gear.find((g) => g.uid === bag.uid)
   assert.deepEqual([cat(moved).container.extradimensional, moved.in, contents(moved).length], [true, 'stash', contents(bag).length])
+})
+
+test('armor and a shield the rules lack show as worn on the row, in the dialog and on the Defense tab, and toggle (#913)', () => {
+  imported(fixture('taraan-skyseeker'))
+  const suit = state.gear.find((g) => g.name === 'Kilted Breastplate')
+  const shield = state.gear.find((g) => g.name === "Caster's Targe")
+  // Both keep the Unsupported mark, and the row, its dialog and the Defense tab read one worn state.
+  assert.deepEqual([suit.unsupported, shield.unsupported], ['Kilted Breastplate', "Caster's Targe"])
+  assert.deepEqual([suit.worn, suit.on, isWearable(suit), inUse(suit)], [true, false, true, true])
+  assert.deepEqual([shield.worn, shield.on, isWearable(shield), inUse(shield)], [true, false, true, true])
+  // They are worn items on the Defense tab, not armor or a shield: the rules have no AC, Hardness or hand for them.
+  assert.deepEqual([suit, shield].map(homeOf), [{ tab: 'Defense', other: true }, { tab: 'Defense', other: true }])
+  assert.deepEqual(carriedGear().filter(isWearable).map((g) => g.name).filter((n) => /Kilted|Targe/.test(n)), ['Kilted Breastplate', "Caster's Targe"])
+  assert.equal(carriedGear().some((g) => ['armor', 'shield'].includes(g.kind) && /Kilted|Targe/.test(g.name)), false)
+  // The player can take it off and put it back on.
+  toggleWorn(suit)
+  assert.deepEqual([suit.worn, inUse(suit)], [false, false])
+  toggleWorn(suit)
+  assert.deepEqual([suit.worn, inUse(suit)], [true, true])
+  // Worn with no numbers: it changes no AC line, the accepted difference the import reports.
+  assert.equal(engine.value.byKey.ac.lines.some((l) => /Kilted|Targe/.test(l.label)), false)
+  // The export keeps the item as Pathbuilder sent it, with the reading the screens use kept on it.
+  assert.deepEqual(view.value.character.inventory.items.find((it) => it.uid === suit.uid).item, { name: 'Kilted Breastplate', unsupported: { kind: 'item', use: 'armor' } })
+  assert.deepEqual(view.value.character.inventory.items.find((it) => it.uid === shield.uid).item, { name: "Caster's Targe", unsupported: { kind: 'item', use: 'shield' } })
+})
+
+test('an imported backpack arrives worn, with its first 2 Bulk free, and its contents inside it (#914)', () => {
+  imported(anyExport('pathmuncher/exports/jack-necromancer9'))
+  const pack = state.gear.find((g) => g.name === 'Backpack')
+  assert.ok(pack, JSON.stringify(state.gear.map((g) => g.name)))
+  // The export's container says it is worn on the back, so the Gear tab lists it under Worn and held, not under Carried,
+  // and the Defense tab holds its worn toggle.
+  assert.deepEqual([pack.worn, inUse(pack), homeOf(pack)], [true, true, { tab: 'Defense', other: true }])
+  assert.deepEqual(containerIgnores(pack), 2)
+  assert.ok(contents(pack).length > 0)
+  // A worn backpack adds nothing to the carried Bulk, so it is not what puts the character over the limit.
+  assert.equal(bulkOf(pack), 0)
+  // It is still the player's to take off, as any worn item is.
+  toggleWorn(pack)
+  assert.deepEqual([pack.worn, inUse(pack), containerIgnores(pack)], [false, false, 0])
 })
 
 test('a character under Proficiency without Level is guessed, and the row opens Settings', () => {

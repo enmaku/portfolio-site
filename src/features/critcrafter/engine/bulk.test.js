@@ -55,6 +55,19 @@ test('a worn backpack ignores the first 2 Bulk; stowed or carried it has light B
   assert.deepEqual(s.view.bulk.containers.pack, { capacity: 4, load: 3, ignored: 2, extradimensional: false })
 })
 
+test('a worn Chair Storage ignores the first 2 Bulk and gives no limit on what it holds (#907)', async () => {
+  const s = await fighter()
+  add(s, 'chair', 'chair-storage')
+  add(s, 'a', 'club', { in: 'chair' })
+  add(s, 'b', 'club', { in: 'chair' })
+  add(s, 'c', 'club', { in: 'chair' })
+  assert.equal(value(s, 'bulk'), 3)
+  s.apply({ type: 'equip', uid: 'chair', on: true })
+  assert.equal(value(s, 'bulk'), 1)
+  // The description gives no capacity, so the container has none: 3 Bulk of clubs still fit.
+  assert.deepEqual(s.view.bulk.containers.chair, { capacity: null, load: 3, ignored: 2, extradimensional: false })
+})
+
 test('contents of an extradimensional container do not count, and what is not carried counts nothing', async () => {
   const s = await fighter()
   add(s, 'pouch', 'spacious-pouch-type-i') // 1 Bulk

@@ -4,7 +4,7 @@
 import { ref, computed } from 'vue'
 import { state, notCarried } from '../store/index.js'
 import { money } from './gearData.js'
-import { gs, cat, containers, homeOf, goTo, moveItem, investable, toggleInvest, addItem, sellItem, removeItem, isCaster, itemMagic, shown, sellPrice, priceOf, coinsCp, inUse, canUse } from './gear.js'
+import { gs, cat, containers, homeOf, goTo, moveItem, investable, toggleInvest, addItem, sellItem, removeItem, isCaster, itemMagic, shown, sellPrice, priceOf, coinsCp, canUse, whereOf } from './gear.js'
 import { takesRunes } from '../runes/runeRules.js'
 const props = defineProps({ it: { type: Object, required: true } })
 const open = ref(false)
@@ -15,7 +15,7 @@ const all = computed(() => sellPrice(props.it))
 const inside = (box, it) => { for (let d = box.uid; d && d !== 'stash'; d = state.gear.find((g) => g.uid === d)?.in) if (d === it.uid) return true; return false }
 const dests = computed(() => {
   const it = props.it
-  const here = it.in ?? (inUse(it) ? 'in-use' : null)
+  const here = whereOf(it)
   // Body armor is only taken off by wearing another, so a suit that is on can't just be carried.
   const worn = it.kind === 'armor' && it.on
   const boxes = containers().filter((b) => !inside(b, props.it)).map((b) => ({ dest: b.uid, label: shown(b), caption: notCarried(b) ? 'Not carried' : b.worn ? 'Worn' : 'Carried', icon: 'backpack' }))
