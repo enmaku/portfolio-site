@@ -63,3 +63,31 @@ test('an answered row shows the green tick, and the count drops', () => {
   assert.equal(rowColor(named), 'positive')
   assert.ok(!choicesFor('companion').filter((r) => r.key === 'name').some(unanswered))
 })
+
+// #969 (F-pets-10): a specific familiar can leave more abilities a day than fit. The row must say the player has to
+// remove one ("choose 2 of 3"); "choose more" points the wrong way. Under the limit it still asks for more, and at the
+// limit it is answered.
+test('more daily abilities than fit read "choose 2 of 3", not "choose more"', () => {
+  setChoice('familiar', 'specific', 'Poppet')
+  const r = row('familiar', 'abilities')
+  assert.equal(r.label, 'Abilities today (3 of 2)')
+  assert.equal(r.count, 2)
+  assert.deepEqual(r.selected, ['Darkvision', 'Skilled', 'Cantrip Connection'])
+  assert.equal(r.status, 'todo', 'still unfinished: one has to go')
+  assert.equal(choiceText(r), 'Darkvision, Skilled, Cantrip Connection · choose 2 of 3')
+})
+
+test('fewer daily abilities than fit still read "choose more"', () => {
+  setChoice('familiar', 'abilities', ['Darkvision'])
+  const r = row('familiar', 'abilities')
+  assert.equal(r.selected.length < r.count, true)
+  assert.equal(choiceText(r), 'Darkvision · choose more')
+})
+
+test('exactly as many daily abilities as fit are answered', () => {
+  const r = row('familiar', 'abilities')
+  assert.equal(r.selected.length, r.count)
+  assert.equal(r.status, 'ok')
+  assert.equal(unanswered(r), false)
+  assert.equal(choiceText(r), 'Darkvision, Skilled, Cantrip Connection')
+})
