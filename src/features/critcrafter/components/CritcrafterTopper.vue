@@ -29,9 +29,9 @@ const t = computed(() => {
       {{ sheet.header.ancestry }} · {{ sheet.header.classLine }}
     </div>
     <div class="row text-center items-center">
-      <div class="col-5 cc-hp" role="button" tabindex="0" @click="$emit('open-hp')" @keydown.enter="$emit('open-hp')">
+      <div class="col-5 cc-hp" @click="$emit('open-hp')">
         <div class="text-h4" data-testid="cc-hp">
-          <span v-if="hp !== null" :class="{ 'text-red-3': hp <= 0 }">{{ hp }}</span><span class="text-h6 text-grey-4"><template v-if="hp !== null"> / </template><StatNumber :target="t.hp" class="cc-hp__max">{{ sheet.header.hp.value }}</StatNumber></span>
+          <button v-if="hp !== null" type="button" class="cc-hp__open" :class="{ 'text-red-3': hp <= 0 }" :aria-label="`HP ${hp} of ${sheet.header.hp.value}, change HP`">{{ hp }}</button><span class="text-h6 text-grey-4"><template v-if="hp !== null"> / </template><StatNumber :target="t.hp" class="cc-hp__max">{{ sheet.header.hp.value }}</StatNumber></span>
         </div>
         <div class="text-caption">HP <span v-if="tempHp">· +{{ tempHp }} temp</span></div>
       </div>
@@ -60,6 +60,16 @@ const t = computed(() => {
   flex: none;
 }
 .cc-hp {
+  cursor: pointer;
+}
+/* The current HP is the block's own control (its click bubbles to the block); the max beside it keeps its
+   breakdown button. */
+.cc-hp__open {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
 }
 .cc-hp__max {
