@@ -3,7 +3,7 @@
 import { test } from '../rules/predicate.js'
 import { capital, words } from './labels.js'
 
-const SMALL = new Set(['a', 'an', 'and', 'of', 'on', 'or', 'the', 'to'])
+const SMALL = new Set(['a', 'an', 'and', 'in', 'of', 'on', 'or', 'the', 'to'])
 /** "make-an-impression" -> "Make an Impression". */
 const name = (slug) => String(slug).replace(/[{}]/g, '').split(/[-_]/).map((w, i) => (i && SMALL.has(w) ? w : capital(w))).join(' ')
 const plain = (slug) => words(slug).toLowerCase()
@@ -61,13 +61,15 @@ const LEAD = {
 }
 
 /** The statements of an "or" (or an "and"), those of one group under one lead. */
-function join(parts, and, defence) {
-  const out = []
+function join(parts, and, defence, named = '') {
+  let out = []
   for (const p of parts) {
     const was = p.group && out.find((x) => x.group === p.group)
     if (was) was.list.push(p.text)
     else out.push(p.group ? { group: p.group, list: [p.text] } : { text: p.text })
   }
+  // Actions the line's own label names ("Stylish Combatant (Tumble Through)") are not said twice.
+  out = out.filter((x) => x.group !== 'action' || !x.list.every((a) => named.toLowerCase().includes(a.toLowerCase())))
   const said = out.map((x) => (x.group ? LEAD[x.group](x.list, defence) : x.text))
   return and ? said.join(' and ') : either(said)
 }
@@ -98,6 +100,7 @@ function open(s, options, defence) {
 /**
  * @param options the Options of the statistic asked about
  * @param defence whether the statistic is one used against what happens to the character (AC, a save)
+ * @param named the label the words will follow
  * @returns {string} '' when nothing is left to say
  */
-export const whenText = (predicate, options, defence = false) => join([predicate || []].flat().flatMap((s) => open(s, options, defence)), true, defence)
+export const whenText = (predicate, options, defence = false, named = '') => join([predicate || []].flat().flatMap((s) => open(s, options, defence)), true, defence, named)

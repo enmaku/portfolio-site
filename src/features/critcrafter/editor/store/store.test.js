@@ -342,11 +342,11 @@ test('an unarmed attack a feature gives is listed with the Strikes, and goes wit
 // with a modifier of 0; one worth a number still says how much.
 test('a situational line that only says what a thing does says no amount', () => {
   const listed = (key) => engine.value.byKey[key].situational.map((l) => l.label)
-  assert.ok(engine.value.rows.some((r) => r.situational.some((l) => l.label === 'Cooperative Nature: +4 circumstance')), 'a line worth a number keeps it')
+  assert.ok(engine.value.rows.some((r) => r.situational.some((l) => l.label === 'Cooperative Nature: +4 circumstance to Aid')), 'a line worth a number keeps it')
   setPick(slotById('class'), 'Rogue')
   setPick(slotById('granted:class:rogues-racket'), 'Thief')
   const lines = listed(engine.value.weapons.find((w) => w.name === 'Dagger').key)
-  assert.ok(lines.includes('Damage, Sneak Attack: 2d6'), lines.join('\n'))
+  assert.ok(lines.some((l) => l.startsWith('Damage, Sneak Attack: 2d6')), lines.join('\n'))
   assert.ok(lines.some((l) => l.startsWith('Damage, Critical specialization')), lines.join('\n'))
   assert.deepEqual(lines.filter((l) => l.endsWith(': +0')), [])
 })

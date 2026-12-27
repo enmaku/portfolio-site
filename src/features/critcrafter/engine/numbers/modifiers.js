@@ -24,8 +24,8 @@ export function modifiersFor(actor, { selectors, options, numbers, lookup = () =
   const out = { lines: [], situational: [], extra: [] }
   const asked = actor.options.with(options, numbers)
   const defence = selectors.some((s) => s === 'ac' || s === 'saving-throw')
-  const whenOf = (...predicates) => {
-    const said = [...new Set(predicates.map((p) => whenText(p, asked, defence)).filter(Boolean))].join(' and ')
+  const whenOf = (label, ...predicates) => {
+    const said = [...new Set(predicates.map((p) => whenText(p, asked, defence, label)).filter(Boolean))].join(' and ')
     return said ? { when: said } : {}
   }
   const mine = (x) => x.selectors.some((s) => selectors.includes(s))
@@ -49,11 +49,11 @@ export function modifiersFor(actor, { selectors, options, numbers, lookup = () =
     const line = { label, value, type: m.type, entry: m.entry, slug: m.slug, modifier: true, ...(m.cursed ? { cond: 'cursebound', roots: ['cursebound'] } : {}), ...(m.note && m.note !== label ? { note: m.note } : {}) }
     const apart = m.category || (m.damageType && damageType && m.damageType !== damageType)
     const what = [m.category === 'persistent' && 'persistent', m.damageType, m.category === 'splash' && 'splash', m.critical && 'on a critical hit'].filter(Boolean).join(' ')
-    const depends = () => { for (const source of maybe) if (worked(source) !== value) { const { a } = its.find((x) => x.a.source === source && x.holds === null); out.situational.push({ ...line, label: source, value: worked(source) - value, dependsOn: a.entry, ...whenOf(answer === null ? m.predicate : null, a.predicate) }) } }
+    const depends = () => { for (const source of maybe) if (worked(source) !== value) { const { a } = its.find((x) => x.a.source === source && x.holds === null); out.situational.push({ ...line, label: source, value: worked(source) - value, dependsOn: a.entry, ...whenOf(source, answer === null ? m.predicate : null, a.predicate) }) } }
     if (answer === null || m.critical) {
       // What the same entry takes away in that moment: a bonus that is "instead of" another line.
       const replaces = answer === null ? adjustments.filter((a) => a.entry === m.entry && a.slug !== m.slug && applies(actor, a, options, numbers) !== true && applies(actor, a, then, numbers) === true) : []
-      out.situational.push({ ...line, ...(answer === null ? whenOf(m.predicate) : {}), ...(replaces.length ? { replaces } : {}), label: [label, m.ability && m.type === 'ability' ? `(${ATTRIBUTE_LABEL[m.ability]} instead)` : what && `(${what})`].filter(Boolean).join(' ') })
+      out.situational.push({ ...line, ...(answer === null ? whenOf(label, m.predicate) : {}), ...(replaces.length ? { replaces } : {}), label: [label, m.ability && m.type === 'ability' ? `(${ATTRIBUTE_LABEL[m.ability]} instead)` : what && `(${what})`].filter(Boolean).join(' ') })
       depends()
       continue
     }
