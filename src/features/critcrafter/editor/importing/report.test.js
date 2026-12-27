@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
-import { state, openSaved, writeSaved, documentSaved, setPick, clearSlot, optionsFor, choiceFor, engine } from '../store/index.js'
+import { state, openSaved, writeSaved, documentSaved, setPick, clearSlot, optionsFor, choiceFor, engine, setModifier } from '../store/index.js'
 import { characterStore, STORES } from '../storage/characterStore.js'
 import { memoryDatabase } from '../storage/database.js'
 import { lib, nav, useStore, hold, shelve, current, save } from '../library/library.js'
@@ -80,6 +80,35 @@ test('a number that differs follows the rules until switched, and the switch is 
   matchPb(byId('save:will'), false)
   assert.equal(engine.value.byKey['save:will'].value, rules)
   assert.equal(state.overrides.length, 0)
+})
+
+test('a number that differs only by your own custom modifier is not listed (#879)', () => {
+  imported(fixture('dwarf-fighter-toughness'))
+  const will = byId('save:will')
+  assert.equal(will, undefined) // the rules give what Pathbuilder has
+  const rules = engine.value.byKey['save:will'].value
+  setModifier('save:will', 2, 'Will')
+  assert.equal(engine.value.byKey['save:will'].value, rules + 2)
+  assert.equal(inGroup('differ').some((i) => i.stat === 'save:will'), false)
+})
+
+test('a custom modifier of your own does not hide a number that really differs', () => {
+  const json = fixture('anya')
+  json.build.mods = { Will: { 'Item Bonus': 1 } }
+  imported(json)
+  const rules = engine.value.byKey['save:will'].value
+  const pb = rep.value.numbers['save:will'].value
+  assert.notEqual(rules, pb)
+  setModifier('save:will', 3, 'Will')
+  const row = byId('save:will')
+  assert.equal(row.group, 'differ')
+  // Both sides are the numbers the rules and Pathbuilder give, not yours with your modifier on top.
+  assert.deepEqual([Number(row.base), Number(row.pb)], [rules, pb])
+  matchPb(row, true)
+  assert.equal(engine.value.byKey['save:will'].value, pb)
+  matchPb(byId('save:will'), false)
+  assert.equal(engine.value.byKey['save:will'].value, rules + 3)
+  assert.equal(state.overrides[0].delta, 3)
 })
 
 test('Finish and Save wait until all is settled and Needs attention is empty', async () => {
