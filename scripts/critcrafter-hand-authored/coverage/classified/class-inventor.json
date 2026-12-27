@@ -110,5 +110,13 @@
       "table:prerequisites-inventor",
       "feat:advanced-breakthrough"
     ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The light mortar innovation: its class DC advances at 7th and 15th (Foundry's ActiveEffectLike), its prose-only modifications and the siege weapon's Launch (tables/light-mortar.json; engine/gear/lightMortar.js).",
+    "ids": [
+      "classFeature:light-mortar-innovation",
+      "table:light-mortar"
+    ]
   }
 ]

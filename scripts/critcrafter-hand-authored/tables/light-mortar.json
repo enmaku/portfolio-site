@@ -1,0 +1,35 @@
+{
+  "id": "table:light-mortar",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Battlecry!",
+  "source": "Battlecry! pg. 64, Light Mortar Innovation: \"Your light mortar begins as a 1st-level siege weapon with the statistics shown below\" (the light mortar siege weapon, its Launch, and the initial, breakthrough and revolutionary light mortar modifications; all prose only, as Foundry ships no entries for them)",
+  "name": "Light mortar",
+  "weapon": {
+    "level": 1,
+    "bulk": 2,
+    "traits": ["uncommon", "medium", "mounted"],
+    "usage": "mounted",
+    "crew": 1,
+    "proficiency": "martial",
+    "speed": 20,
+    "range": 120,
+    "burst": 10,
+    "damage": { "dice": 2, "die": "d6", "type": "bludgeoning" },
+    "damageLevels": [5, 9, 13, 17],
+    "hardness": { "1": 5, "5": 10, "10": 15, "15": 20 },
+    "saves": { "1": 1, "10": 2, "15": 3 },
+    "hp": { "base": 10, "perLevel": 2 }
+  },
+  "rows": [
+    { "id": "contained-shrapnel", "name": "Contained Shrapnel", "grade": 1, "traits": ["nonlethal"], "text": "Your innovation gains the nonlethal trait. You can choose whether to apply the nonlethal trait on each Launch." },
+    { "id": "enhanced-shrapnel", "name": "Enhanced Shrapnel", "grade": 1, "traits": ["versatile-p", "versatile-s"], "text": "Your innovation gains the versatile P and versatile S traits. You can choose whether to apply one of these traits on each Launch with your innovation." },
+    { "id": "spring-loaded", "name": "Spring-Loaded", "grade": 1, "text": "You can deploy your light mortar as a free action." },
+    { "id": "blanching-chamber", "name": "Blanching Chamber", "grade": 2, "text": "Your ammunition counts as cold iron and silver." },
+    { "id": "earthbreaker", "name": "Earthbreaker", "grade": 2, "text": "Each time you Launch, you can choose to deal half damage and create difficult terrain in the blast area." },
+    { "id": "narrow-blast", "name": "Narrow Blast", "grade": 2, "text": "Each time you Launch, you can choose to have the explosion form a 20-foot cone instead of a 10-foot burst." },
+    { "id": "enhanced-damage", "name": "Enhanced Damage", "grade": 3, "faces": 1, "text": "As the revolutionary weapon modification of the same name: increase the damage die by one step (d6 to d8)." },
+    { "id": "impossible-alloy", "name": "Impossible Alloy", "grade": 3, "text": "As the revolutionary weapon modification of the same name, except that the alloy is embedded in your ammunition on launch: it is treated as all seven skymetals." },
+    { "id": "precise-blast", "name": "Precise Blast", "grade": 3, "text": "When you Launch, you can select a number of squares up to your Intelligence modifier to exclude from the blast area." }
+  ]
+}

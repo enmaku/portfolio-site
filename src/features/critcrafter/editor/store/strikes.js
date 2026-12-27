@@ -33,16 +33,18 @@ export function strikes({ add, byKey, sheet }) {
     const name = s.granted ? s.name : shown(item)
     const attack = sheet.stats[s.attack]
     const damage = s.damage && sheet.stats[s.damage]
-    const row = add(s.attack, `${name} Strike`, attack.lines.map(line),
+    // A save-based attack (the light mortar's Launch) is rolled against its DC, not an attack roll.
+    const row = add(s.attack, s.dc ? `${name} Launch` : `${name} Strike`, attack.lines.map(line),
       { rank: attack.rank * 2, situational: [...attack.situational, ...(damage?.situational || []).map((l) => ({ ...l, label: `Damage, ${l.label}` }))].map(situational), ...(attack.condDelta === undefined ? {} : { condDelta: attack.condDelta }) })
     const runes = s.granted ? [] : propStatus(item)
     row.dmg = '—'
     if (damage) {
-      Object.assign(row, damageOf({ name, damage, runes }), { dmgKey: s.damage })
+      const dealt = damageOf({ name, damage, runes })
+      Object.assign(row, dealt, { dmgKey: s.damage, ...(s.save ? { dmg: `${dealt.dmg}, ${s.save}` } : {}) })
       // Its flat damage as a number of its own, for the custom modifier dialog. Not in `rows`: it shows inside the Strike's row.
       byKey[s.damage] = { key: s.damage, label: `${name} damage`, value: damage.value, who: 'self' }
     }
-    return { item, name, granted: !!s.granted, situational: !!s.situational, key: s.attack, atk: row.value, dmg: row.dmg, rank: RANK[attack.rank], traits: s.granted ? s.traits : itemInfo(item.id).weapon.traits }
+    return { item, name, granted: !!s.granted, situational: !!s.situational, key: s.attack, atk: row.value, dmg: row.dmg, rank: RANK[attack.rank], ...(s.dc ? { dc: true } : {}), traits: s.granted ? s.traits : itemInfo(item.id).weapon.traits }
   })
 }
 
