@@ -1,7 +1,7 @@
 <script setup>
 // The bar over an open character: plan toggle, name, undo and redo, Add condition, Save (or Save a copy), Settings; the
 // character's conditions sit in a second bar while there are any.
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { state, engine, undo, redo, todos, issues } from '../store/index.js'
 import { petTodos } from '../pets/pets.js'
 import SaveButton from '../library/SaveButton.vue'
@@ -13,8 +13,13 @@ import CondStrip from '../conditions/CondStrip.vue'
 import { clearConds } from '../conditions/condActions.js'
 import { ro } from '../viewerLink/view.js' // #709
 import CopyButton from '../viewerLink/CopyButton.vue'
+import ChipBtn from '../a11y/ChipBtn.vue'
 const open = computed(() => todos.value.length + issues.value.length + petTodos.value.length)
 defineEmits(['plan'])
+// #975: the explanation is the chip's name, and its tooltip also shows on focus and on a press.
+const roText = 'HP, conditions and slots you change here are gone when you close the tab.'
+const roTip = ref(null)
+const showRo = (e) => { if (e.target.matches(':focus-visible')) roTip.value?.show() }
 </script>
 <template>
   <q-header elevated>
@@ -23,7 +28,7 @@ defineEmits(['plan'])
         <q-badge v-if="!ro && open" color="warning" text-color="black" floating>{{ open }}</q-badge>
         <q-tooltip>Plan</q-tooltip>
       </q-btn>
-      <q-toolbar-title class="text-subtitle1">{{ charName() }} <span class="text-grey-5">· {{ engine.className || 'Level' }} {{ state.level }}</span><q-chip v-if="ro" dense outline icon="visibility" color="grey-5" class="q-ml-sm">Read-only<q-tooltip>HP, conditions and slots you change here are gone when you close the tab.</q-tooltip></q-chip></q-toolbar-title>
+      <q-toolbar-title class="text-subtitle1">{{ charName() }} <span class="text-grey-5">· {{ engine.className || 'Level' }} {{ state.level }}</span><ChipBtn v-if="ro" dense outline icon="visibility" color="grey-5" class="q-ml-sm" :aria-label="`Read-only: ${roText}`" @click="roTip?.show()" @focus="showRo" @blur="roTip?.hide()">Read-only<q-tooltip ref="roTip">{{ roText }}</q-tooltip></ChipBtn></q-toolbar-title>
       <q-btn flat dense round icon="undo" :aria-label="state.history.length ? `Undo ${state.history[state.history.length - 1].label}` : 'Undo'" :disable="!state.history.length" @click="undo"><q-tooltip>{{ state.history.length ? `Undo “${state.history[state.history.length - 1].label}”` : 'Nothing to undo' }}</q-tooltip></q-btn>
       <q-btn flat dense round icon="redo" aria-label="Redo" :disable="!state.future.length" @click="redo"><q-tooltip>Redo</q-tooltip></q-btn>
       <q-btn flat dense no-caps icon="add" label="Add condition" class="q-mr-sm" @click="state.condPicker = { who: 'self' }" />
