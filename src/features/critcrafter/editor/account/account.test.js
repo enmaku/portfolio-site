@@ -292,3 +292,30 @@ test('the sign-in form reports its face, and the reset line lives above it', () 
   assert.match(script, /watch\(mode,[\s\S]*?emit\('face', m\)/)
   assert.doesNotMatch(body(sfc('AuthForm.vue')), /Enter your email to get a link for setting a new password/, 'the reset line belongs over the form, not inside it')
 })
+
+// #1005: both delete dialogs counted in the plural whatever the count ("1 saved in this browser stay", "1 CritCrafter
+// cloud character and their viewer links"). The sentences live in deleteCopy.js, so they read without a browser; the
+// parse below checks the dialogs say them.
+const copy = await import('./deleteCopy.js')
+
+test('the line under "Delete N cloud characters?" agrees with its counts (F-account-04)', () => {
+  assert.equal(copy.deleteCharsNote(1, 1), 'It is deleted for good, on every device, and its viewer link stops working. 1 saved in this browser stays, and so does your account.')
+  assert.equal(copy.deleteCharsNote(2, 3), 'They are deleted for good, on every device, and their viewer links stop working. 3 saved in this browser stay, and so does your account.')
+  assert.equal(copy.deleteCharsNote(3, 0), 'They are deleted for good, on every device, and their viewer links stop working. 0 saved in this browser stay, and so does your account.')
+})
+
+test('the list of what goes with the account names one viewer link for one character (F-account-04)', () => {
+  assert.equal(copy.deleteAccountChars(1), '1 CritCrafter cloud character and its viewer link')
+  assert.equal(copy.deleteAccountChars(4), '4 CritCrafter cloud characters and their viewer links')
+})
+
+test('the two delete dialogs take their counts from deleteCopy (F-account-04)', () => {
+  const src = body(sfc('AcctDialogs.vue'))
+  const dialogs = parse(src).children.filter((c) => c.type === ELEMENT).flatMap(inside).filter((n) => n.tag === 'q-dialog')
+  const dialog = dialogs.find((d) => of(d, 'aria-label') === 'Delete cloud characters')
+  assert.ok(dialog, 'no "Delete cloud characters" dialog')
+  assert.ok(inside(dialog).some((n) => n.tag === 'q-card-section' && words(n).includes('deleteCharsNote(')), 'the delete-cloud-characters line must come from deleteCharsNote')
+  const account = dialogs.find((d) => of(d, 'aria-label') === 'Delete account')
+  assert.ok(account, 'no "Delete account" dialog')
+  assert.ok(inside(account).some((n) => n.tag === 'li' && words(n).includes('deleteAccountChars(')), 'the cloud characters item must come from deleteAccountChars')
+})
