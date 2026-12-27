@@ -15,6 +15,7 @@ import { rememberRecent } from '../../viewer/recent.js'
 import { createPetAnswerStorage } from '../../viewer/petAnswers.js'
 import { rules } from '../rules/rules.js'
 import { readId, fetchExport, readExport, importedAs } from './pathbuilder.js'
+import { isLore, skillName, titleCase } from '../../engine/text/labels.js'
 
 export const imp = reactive({
   start: false, // the popover on the Import button
@@ -139,6 +140,9 @@ export const GROUPS = {
 export const must = (i) => (i.group === 'enter' || i.group === 'choose') && !i.optional
 const sg = (n) => (n >= 0 ? '+' : '') + n
 const slotTitle = (s) => (s.level > 1 ? `${s.label}, level ${s.level}` : s.label)
+// A skill named as a player reads it: the export writes some Lores in lowercase ("ancient mwangi expanse") and others
+// with capitals of their own ("Fey"), which are kept, and its core skills are lowercase ids (#935).
+const skillTitle = (id) => (isLore(id) ? `${titleCase(id.slice(5))} Lore` : skillName(id))
 
 // What the export had that the rules don't allow: one row a slot, or a row of its own for what has no slot here.
 function enterRows(r, push) {
@@ -151,7 +155,7 @@ function enterRows(r, push) {
   }
   for (const [id, names] of bySlot) { const s = slotById(id); push({ id: `left:${id}`, group: 'enter', title: slotTitle(s), pb: names.join(', '), slot: id, fixed: statusOf(s) !== 'todo' }) }
   for (const u of r.unplaced) loose(`${u.name}:${u.level}`, u.name, `${u.type}, level ${u.level}: no place for it here`)
-  for (const s of r.short) if (!engine.value.byKey[`skill:${s.skill}`]) loose(s.skill, s.skill.replace(/^lore:(.*)/, '$1 Lore'), 'Ranks the rules don\'t give')
+  for (const s of r.short) if (!engine.value.byKey[`skill:${s.skill}`]) loose(s.skill, skillTitle(s.skill), 'Ranks the rules don\'t give')
 }
 // The comparison leaves conditions out. `base` is CritCrafter's number without the modifier that matches Pathbuilder.
 function differRows(r, push, missing) {

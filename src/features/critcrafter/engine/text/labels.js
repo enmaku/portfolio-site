@@ -12,6 +12,8 @@ export const SKILLS = {
 }
 
 export const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1)
+/** Every word starts with a capital, the other letters as written: "ancient mwangi expanse" -> "Ancient Mwangi Expanse". */
+export const titleCase = (s) => String(s).replace(/(^|\s)([a-z])/g, (_, gap, c) => gap + c.toUpperCase())
 /** "dragonBloodline" or "arcane-school" as words: "Dragon bloodline". */
 export const words = (s) => capital(String(s).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[-_]+/g, ' ').trim().toLowerCase())
 export const signed = (n) => (n >= 0 ? `+${n}` : `${n}`)

@@ -243,6 +243,18 @@ test('a spell-slot row that differs opens the Spells tab, as a number row opens 
   assert.equal(state.refTabReq, 'Spells')
 })
 
+test('a Lore the rules do not grant is named as a player reads it (#935)', () => {
+  imported(fixture('taraan-skyseeker'))
+  const titles = Object.fromEntries(inGroup('enter').map((i) => [i.id, i.title]))
+  // The export writes this one in lowercase, unlike its other Lores.
+  assert.equal(titles['left:lore:ancient mwangi expanse'], 'Ancient Mwangi Expanse Lore')
+  // A Lore the export capitalises keeps its own capitals.
+  assert.deepEqual(
+    ['Architecture', 'Fey', 'Magambya'].map((name) => titles[`left:lore:${name}`]),
+    ['Architecture Lore', 'Fey Lore', 'Magambya Lore'],
+  )
+})
+
 test('an unsupported caster and spells outside the rules are listed as Unsupported', () => {
   imported(fixture('taraan-skyseeker'))
   const kept = inGroup('kept')
