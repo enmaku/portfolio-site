@@ -173,6 +173,48 @@ test('an unmet prerequisite offers its repairs on the pick and on a staged entry
   assert.deepEqual(neededBy(slotById('class'), 'class:fighter'), [])
 })
 
+// #1043: the step dialog drops only the pick staged in it on Cancel, X or Escape; a repair made there stays.
+const breakCurseWizard = () => {
+  openPreset('new', '')
+  setPick(slotById('class'), 'Wizard')
+  setLevel(20)
+  setPick(slotById('skills:class'), ['Arcana', 'Occultism'])
+  setPick(slotById('skill-increase-3'), 'Arcana')
+  setPick(slotById('skill-increase-5'), 'Occultism')
+  setPick(slotById('skill-increase-7'), 'Arcana')
+  setPick(slotById('skill-increase-9'), 'Occultism')
+  setPick(slotById('skill-increase-11'), 'Stealth')
+}
+const changeToOccultism = (list) => list.flatMap((p) => p.fixes || []).find((f) => f.label === 'Change Skill increase (L5) from Athletics to Occultism')
+
+test('a repair made in the step dialog stays when the dialog is cancelled', () => {
+  breakCurseWizard()
+  setPick(slotById('general-11'), 'Break Curse')
+  setPick(slotById('skill-increase-5'), 'Athletics')
+  assert.equal(slotStatus(slotById('general-11')), 'unmet')
+  const walk = startWalk()
+  changeToOccultism(problemsOf(slotById('general-11'))).run()
+  walk.cancel()
+  walk.finish()
+  assert.equal(slotById('skill-increase-5').value, 'Occultism')
+  assert.equal(slotStatus(slotById('general-11')), 'ok')
+  undo()
+  assert.equal(slotById('skill-increase-5').value, 'Athletics')
+})
+
+test('cancelling after a repair on a staged entry keeps the repair and drops the entry', () => {
+  breakCurseWizard()
+  setPick(slotById('skill-increase-5'), 'Athletics')
+  const walk = startWalk()
+  const staged = optionsFor(slotById('general-11')).find((o) => o.name === 'Break Curse')
+  changeToOccultism(checksOf(slotById('general-11'), staged)).run()
+  assert.equal(slotById('general-11').value, 'Break Curse', 'the dialog shows the entry taken')
+  walk.cancel()
+  walk.finish()
+  assert.equal(slotById('skill-increase-5').value, 'Occultism')
+  assert.ok(!slotById('general-11').value)
+})
+
 // #867: the trash button's clear ran the choose action on a slot the plan no longer has, which throws.
 test('an orphaned pick is cleared by deleting it, as the "Remove this choice" repair does', () => {
   openPreset('new', '')

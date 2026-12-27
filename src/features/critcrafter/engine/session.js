@@ -117,20 +117,27 @@ export class Session {
 
   /**
    * Several actions as one history entry (the step dialog's walk through a level).
-   * @returns {{ step(): void, cancel(): void, finish(): { changed: boolean, label: string } }} `step` starts the next step; `cancel` drops the
-   *   current step only; `finish` closes the walk, as the one action or as "3 choices". Any action applied meanwhile belongs to the
-   *   current step. After `finish` all three do nothing.
+   * @returns {{ step(): void, keep(action): object, cancel(): void, finish(): { changed: boolean, label: string } }} `step` starts the next step;
+   *   `keep` does an action that `cancel` won't drop (a repair), and returns what `apply` does; `cancel` drops the rest of the current step only;
+   *   `finish` closes the walk, as the one action or as "3 choices". Any other action applied meanwhile belongs to the current step.
+   *   After `finish` all four do nothing.
    */
   walk() {
     if (this.#walk) throw new Error('A walk is already open')
     const start = this.#present
     const walk = this.#walk = { labels: [] }
-    let entered = { character: start, labels: 0 }
+    let entered = { character: start, labels: [] }
     return {
-      step: () => { if (this.#walk === walk) entered = { character: this.#present, labels: walk.labels.length } },
+      step: () => { if (this.#walk === walk) entered = { character: this.#present, labels: [...walk.labels] } },
+      keep: (action) => {
+        if (this.#walk !== walk) return { changed: false, label: '', flagged: [], removed: [] }
+        const done = this.apply(action)
+        if (done.changed) entered = { character: this.#run(entered.character, action).character, labels: [...entered.labels, done.label] }
+        return done
+      },
       cancel: () => {
         if (this.#walk !== walk) return
-        this.#present = entered.character; walk.labels.length = entered.labels
+        this.#present = entered.character; walk.labels = [...entered.labels]
       },
       finish: () => {
         if (this.#walk !== walk) return { changed: false, label: '' }
