@@ -15,7 +15,9 @@ export const focusSource = (book, as) => tables(book).flatMap((t) => t.sources |
 function rowsOf(book, entries, line, domain) {
   const rows = tables(book).flatMap((t) => t.focusLines).filter((r) => r.from === line)
   if (line === 'domain') return rows.filter((r) => r.key === domain)
-  const own = entries.map((e) => e.entry.id)
+  // Order Explorer grants another order's feature, but "you don't gain any of the other benefits of the order you chose":
+  // that order's spell comes only from Order Magic.
+  const own = entries.filter((e) => e.parent?.entry.id !== 'feat:order-explorer').map((e) => e.entry.id)
   return rows.filter((r) => own.includes(r.key))
 }
 

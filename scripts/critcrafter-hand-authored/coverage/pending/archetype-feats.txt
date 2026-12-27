@@ -10,7 +10,6 @@ feat:advanced-martial-magic
 feat:advanced-mysteries
 feat:advanced-thoughtform
 feat:advanced-trickery
-feat:advanced-wilding
 feat:advanced-witchcraft
 feat:animists-power
 feat:apparition-magic
@@ -56,7 +55,6 @@ feat:eldritch-reload
 feat:endemic-herbs
 feat:enterprising-ritualist
 feat:expert-animist-spellcasting
-feat:expert-druid-spellcasting
 feat:expert-eldritch-archer-spellcasting
 feat:expert-magus-spellcasting
 feat:expert-necromancer-spellcasting
@@ -93,7 +91,6 @@ feat:magical-scrounger
 feat:makeshift-strike
 feat:many-guises-vigilante
 feat:master-animist-spellcasting
-feat:master-druid-spellcasting
 feat:master-eldritch-archer-spellcasting
 feat:master-magus-spellcasting
 feat:master-necromancer-spellcasting
@@ -118,7 +115,6 @@ feat:poisoners-twist
 feat:posse
 feat:poultice-preparation
 feat:precious-ammunition
-feat:primal-breadth
 feat:quick-shot
 feat:rallying-charge-marshal
 feat:remote-trigger

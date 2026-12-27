@@ -4,7 +4,7 @@
   "license": "ORC",
   "remaster": true,
   "title": "Pathfinder Player Core",
-  "source": "Archetypes, Spellcasting Archetypes, from pg. 215: Basic, Expert and Master Spellcasting Benefits; Wizard Dedication, Basic, Expert and Master Wizard Spellcasting and Arcane Breadth; Cleric Dedication, Basic, Expert and Master Cleric Spellcasting and Divine Breadth; Bard Dedication, Basic, Expert and Master Bard Spellcasting and Occult Breadth; Witch Dedication, Basic, Expert and Master Witch Spellcasting, Patron's Breadth; Pathfinder Player Core 2: Sorcerer Dedication, Basic, Expert and Master Sorcerer Spellcasting and Bloodline Breadth; Oracle Dedication, Basic, Expert and Master Oracle Spellcasting and Mysterious Breadth; Pathfinder Impossible Magic: Summoner Dedication, Basic, Expert and Master Summoner Spellcasting",
+  "source": "Archetypes, Spellcasting Archetypes, from pg. 215: Basic, Expert and Master Spellcasting Benefits; Wizard Dedication, Basic, Expert and Master Wizard Spellcasting and Arcane Breadth; Cleric Dedication, Basic, Expert and Master Cleric Spellcasting and Divine Breadth; Bard Dedication, Basic, Expert and Master Bard Spellcasting and Occult Breadth; Witch Dedication, Basic, Expert and Master Witch Spellcasting, Patron's Breadth; Pathfinder Player Core 2: Sorcerer Dedication, Basic, Expert and Master Sorcerer Spellcasting and Bloodline Breadth; Oracle Dedication, Basic, Expert and Master Oracle Spellcasting and Mysterious Breadth; Pathfinder Impossible Magic: Summoner Dedication, Basic, Expert and Master Summoner Spellcasting; Druid Dedication, Basic, Expert and Master Druid Spellcasting and Primal Breadth",
   "casting": "archetype",
   "rows": [
     { "benefit": "basic", "rank": 1, "slots": { "1": 1, "2": 6, "3": 8 }, "signatureAt": 6 },
@@ -58,6 +58,16 @@
       "casting": "spontaneous",
       "ability": "cha",
       "tradition": "occult",
+      "cantrips": 2
+    },
+    {
+      "slug": "druid",
+      "dedication": "feat:druid-dedication",
+      "benefits": { "basic": "feat:basic-druid-spellcasting", "expert": "feat:expert-druid-spellcasting", "master": "feat:master-druid-spellcasting" },
+      "breadth": "feat:primal-breadth",
+      "casting": "prepared",
+      "tradition": "primal",
+      "ability": "wis",
       "cantrips": 2
     }
   ]

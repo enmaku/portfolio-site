@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-druid",
+  "name": "Feat slots: druid",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Druid multiclass archetype, Advanced Wilding",
+  "rows": [
+    {
+      "from": "feat:advanced-wilding",
+      "trait": "druid",
+      "maxLevel": "half",
+      "label": "Advanced Wilding feat"
+    }
+  ]
+}
