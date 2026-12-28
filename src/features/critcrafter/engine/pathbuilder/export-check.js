@@ -412,11 +412,14 @@ function reasonFor(item, context) {
     return 'rules-granted-skill'
   }
   if (path.startsWith('.spellCasters')) {
+    if (name === 'Eidolon') return 'eidolon-innate'
     if (item.side === 'removed' || boundaryName(names, name)) return acceptedReason(file, name) || 'spell-kept'
     if (item.side === 'added') return 'exported-granted-spell'
     return 'spell-placement'
   }
   if (path.startsWith('.focus')) {
+    // A focus spell nothing here grants, written back where Pathbuilder puts one without a tradition.
+    if (item.side === 'added' && path.startsWith('.focus.Unassigned')) return 'spell-kept'
     if (item.side === 'removed' || boundaryName(names, name)) return acceptedReason(file, name) || 'spell-kept'
     return 'focus-source'
   }
@@ -442,6 +445,7 @@ function sheetReason(item, context) {
   if (item.kind === 'focus-second-tradition') return 'sheet-focus-688'
   if (item.kind === 'caster-missing-engine') {
     const name = item.name || ''
+    if (name === 'Eidolon') return 'eidolon-innate'
     if (context.session.view.character.spellcasting?.kept?.innate?.some((row) => nameKey(row.name) === nameKey(name))) return 'sheet-kept-content'
     const reason = acceptedReason(context.file, `caster ${name}`) || acceptedReason(context.file, name)
     return reason || 'sheet-kept-content'
@@ -536,6 +540,9 @@ function assertNoFailures(failures) {
 
 // The reasons this check adds to #806's import reasons.
 const REASONS = {
+  'eidolon-innate': {
+    citation: 'Pathfinder Impossible Magic, Summoner Evolution Feats (innate spells): the eidolon\'s spells are read onto its card, not as a caster of the character, and written back as Pathbuilder\'s Eidolon caster without what no feat has room for (#1048).',
+  },
   'sheet-abp-679': {
     citation: 'Issue #679 (open 2026-12-26): Pathfinder GM Core, Automatic Bonus Progression (p. 83) makes a potency bonus to saves, Perception and skills; the sheet function drops "Potency Bonus" from build.mods, so its numbers are lower. Remove this reason and its entries when #679 is fixed.',
   },

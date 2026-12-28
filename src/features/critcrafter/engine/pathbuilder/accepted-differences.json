@@ -352,7 +352,6 @@
       "caster-kept": [
         "spellkept caster Archetype Cleric",
         "spellkept caster Caster Arcane Sense",
-        "spellkept caster Focus Spells",
         "spellkept caster Magical Edification"
       ],
       "legacy-export": [
@@ -442,6 +441,10 @@
         "short stealth:1",
         "short survival:1",
         "short thievery:1"
+      ],
+      "spell-kept": [
+        "spellkept spell Loremaster's Etude from Focus",
+        "spellkept spell Magic's Vessel from Focus"
       ]
     },
     "pathmuncher/exports/304883-thaumaturge1.json": {
@@ -4418,9 +4421,6 @@
       ]
     },
     "pathmuncher/exports/generated/summoner-06.json": {
-      "caster-kept": [
-        "spellkept caster Eidolon"
-      ],
       "natural-armor": [
         "num ac 15/36"
       ],
@@ -4477,9 +4477,6 @@
       ]
     },
     "pathmuncher/exports/generated/summoner-09.json": {
-      "caster-kept": [
-        "spellkept caster Eidolon"
-      ],
       "outside-boundary": [
         "spellkept spell Dividing Trench from Summoner level 3",
         "spellkept spell Expeditious Excavation from Summoner level 2",
@@ -4499,10 +4496,8 @@
       ]
     },
     "pathmuncher/exports/generated/summoner-10.json": {
-      "caster-kept": [
-        "spellkept caster Eidolon"
-      ],
       "outside-boundary": [
+        "left Create Earthen Facsimile",
         "spellkept spell Approximate from Summoner level 0",
         "spellkept spell Bone Moth's Kiss from Summoner level 3",
         "spellkept spell Burning Blossoms from Summoner level 8",
@@ -4580,9 +4575,6 @@
       ]
     },
     "pathmuncher/exports/generated/summoner-14.json": {
-      "caster-kept": [
-        "spellkept caster Eidolon"
-      ],
       "outside-boundary": [
         "spellkept spell Acid Storm from Summoner level 5",
         "spellkept spell Corpse Bloom from Summoner level 3",
@@ -4597,10 +4589,13 @@
       "awarded-feat-no-slot": [
         "unplaced Magical Adept@7:Awarded Feat"
       ],
-      "caster-kept": [
-        "spellkept caster Eidolon"
+      "eidolon-spell-no-room": [
+        "left Execute",
+        "left Know the Way",
+        "left Prestidigitation"
       ],
       "outside-boundary": [
+        "left Silver Spear",
         "spellkept spell Coral Eruption from Summoner level 4",
         "spellkept spell Cryostasis from Summoner level 6",
         "spellkept spell Disorienting Flash from Summoner level 2",
@@ -4614,9 +4609,6 @@
       ]
     },
     "pathmuncher/exports/generated/summoner-16.json": {
-      "caster-kept": [
-        "spellkept caster Eidolon"
-      ],
       "desert-rat-speed": [
         "num speed 30/25"
       ],

@@ -179,8 +179,6 @@
         "roundtrip .feats.[\"Magical Edification\",null] 1/null",
         "roundtrip .spellCasters.{\"name\":\"Caster Arcane Sense\",\"magicTradition\":\"arcane\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":false,\"spells\":[\"Detect Magic\"],\"prepared\":[]} 1/null",
         "roundtrip .spellCasters.{\"name\":\"Caster Arcane Sense\",\"magicTradition\":\"arcane\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":false,\"spells\":[],\"prepared\":[\"Detect Magic\"]} null/1",
-        "roundtrip .spellCasters.{\"name\":\"Focus Spells\",\"magicTradition\":\"focus\",\"spellcastingType\":\"\",\"ability\":\"int\",\"innate\":false,\"spells\":[\"Loremaster's Etude\",\"Magic's Vessel\"],\"prepared\":[]} 1/null",
-        "roundtrip .spellCasters.{\"name\":\"Focus Spells\",\"magicTradition\":\"focus\",\"spellcastingType\":\"prepared\",\"ability\":\"int\",\"innate\":false,\"spells\":[\"Loremaster's Etude\",\"Magic's Vessel\"],\"prepared\":[]} null/1",
         "roundtrip .spellCasters.{\"name\":\"Magical Edification\",\"magicTradition\":\"occult\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":false,\"spells\":[\"Guidance\",\"Message\",\"Sigil\"],\"prepared\":[]} 1/null",
         "roundtrip .spellCasters.{\"name\":\"Magical Edification\",\"magicTradition\":\"occult\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":false,\"spells\":[],\"prepared\":[\"Guidance\",\"Message\",\"Sigil\"]} null/1",
         "sheet caster-missing-engine Arcane Sense:attack 27/null",
@@ -223,6 +221,13 @@
         "roundtrip .feats.[\"Legendary Professional\",null] 1/null",
         "roundtrip .feats.[\"Multilingual\",null] 1/null",
         "roundtrip .feats.[\"Unified Theory\",null] 1/null"
+      ],
+      "sheet-kept-content": [
+        "sheet focus-missing-engine focus {\"attack\":0,\"dc\":10}/null"
+      ],
+      "spell-kept": [
+        "roundtrip .focus.Unassigned/General null/{\"{\\\"cantrips\\\":[],\\\"spells\\\":[\\\"Loremaster's Etude\\\",\\\"Magic's Vessel\\\"]}\":1}",
+        "roundtrip .spellCasters.{\"name\":\"Focus Spells\",\"magicTradition\":\"focus\",\"spellcastingType\":\"\",\"ability\":\"int\",\"innate\":false,\"spells\":[\"Loremaster's Etude\",\"Magic's Vessel\"],\"prepared\":[]} 1/null"
       ],
       "unsupported-content": [
         "roundtrip .feats.[\"Additional Lore\",null] 1/null",
@@ -3998,9 +4003,9 @@
       ]
     },
     "pathmuncher/exports/generated/summoner-06.json": {
-      "caster-kept": [
-        "roundtrip .spellCasters.{\"name\":\"Eidolon\",\"magicTradition\":\"divine\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":false,\"spells\":[\"Forbidding Ward\",\"Shield\"],\"prepared\":[]} 1/null",
-        "roundtrip .spellCasters.{\"name\":\"Eidolon\",\"magicTradition\":\"divine\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":false,\"spells\":[],\"prepared\":[\"Forbidding Ward\",\"Shield\"]} null/1"
+      "eidolon-innate": [
+        "sheet caster-missing-engine Eidolon:attack 31/null",
+        "sheet caster-missing-engine Eidolon:dc 41/null"
       ],
       "exported-granted-spell": [
         "roundtrip .spellCasters.{\"name\":\"Summoner\",\"magicTradition\":\"divine\",\"spellcastingType\":\"spontaneous\",\"ability\":\"cha\",\"innate\":false,\"spells\":[\"Bullhorn\",\"Canticle of Everlasting Grief\",\"Darkvision\",\"Divine Immolation\",\"Eclipse Burst\",\"Fiendish Rift\",\"Forbidding Ward\",\"Implement of Destruction\",\"Incarnate Deific Herald\",\"Infuse Vitality\",\"Know the Way\",\"Lively Flight\",\"Lucky Number\",\"Necrotize\",\"Pierce the Sky\",\"Read Aura\",\"Sanctuary\",\"Sending\",\"Shield\",\"Spirit Blast\",\"Warding Aggression\",\"Weapon of Judgment\",\"Whispers of the Void\"],\"prepared\":[]} null/1"
@@ -4038,9 +4043,9 @@
       ]
     },
     "pathmuncher/exports/generated/summoner-09.json": {
-      "caster-kept": [
-        "roundtrip .spellCasters.{\"name\":\"Eidolon\",\"magicTradition\":\"primal\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":false,\"spells\":[\"Read Aura\",\"Scatter Scree\"],\"prepared\":[]} 1/null",
-        "roundtrip .spellCasters.{\"name\":\"Eidolon\",\"magicTradition\":\"primal\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":false,\"spells\":[],\"prepared\":[\"Read Aura\",\"Scatter Scree\"]} null/1"
+      "eidolon-innate": [
+        "sheet caster-missing-engine Eidolon:attack 31/null",
+        "sheet caster-missing-engine Eidolon:dc 41/null"
       ],
       "exported-granted-spell": [
         "roundtrip .spellCasters.{\"name\":\"Appraiser’s Eye\",\"magicTradition\":\"primal\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":true,\"spells\":[\"Read Aura\"],\"prepared\":[]} null/1",
@@ -4072,9 +4077,11 @@
       ]
     },
     "pathmuncher/exports/generated/summoner-10.json": {
-      "caster-kept": [
+      "eidolon-innate": [
         "roundtrip .spellCasters.{\"name\":\"Eidolon\",\"magicTradition\":\"primal\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":false,\"spells\":[\"Create Earthen Facsimile\",\"Ignition\"],\"prepared\":[]} 1/null",
-        "roundtrip .spellCasters.{\"name\":\"Eidolon\",\"magicTradition\":\"primal\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":false,\"spells\":[],\"prepared\":[\"Create Earthen Facsimile\",\"Ignition\"]} null/1"
+        "roundtrip .spellCasters.{\"name\":\"Eidolon\",\"magicTradition\":\"primal\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":false,\"spells\":[\"Ignition\"],\"prepared\":[]} null/1",
+        "sheet caster-missing-engine Eidolon:attack 30/null",
+        "sheet caster-missing-engine Eidolon:dc 40/null"
       ],
       "exported-granted-spell": [
         "roundtrip .spellCasters.{\"name\":\"Siphon Torment\",\"magicTradition\":\"divine\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":true,\"spells\":[\"Claim Curse\"],\"prepared\":[]} null/1"
@@ -4125,9 +4132,9 @@
       ]
     },
     "pathmuncher/exports/generated/summoner-14.json": {
-      "caster-kept": [
-        "roundtrip .spellCasters.{\"name\":\"Eidolon\",\"magicTradition\":\"primal\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":false,\"spells\":[\"Frostbite\",\"Gouging Claw\"],\"prepared\":[]} 1/null",
-        "roundtrip .spellCasters.{\"name\":\"Eidolon\",\"magicTradition\":\"primal\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":false,\"spells\":[],\"prepared\":[\"Frostbite\",\"Gouging Claw\"]} null/1"
+      "eidolon-innate": [
+        "sheet caster-missing-engine Eidolon:attack 31/null",
+        "sheet caster-missing-engine Eidolon:dc 41/null"
       ],
       "unarmed-attack": [
         "roundtrip .weapons.{\"name\":\"Jaws\",\"qty\":1,\"mat\":null,\"display\":\"Jaws\",\"runes\":[],\"isInventor\":false,\"grade\":\"\"} null/1"
@@ -4137,18 +4144,17 @@
       "awarded-feat-no-slot": [
         "roundtrip .feats.[\"Magical Adept\",null] 1/null"
       ],
-      "caster-kept": [
-        "roundtrip .spellCasters.{\"name\":\"Eidolon\",\"magicTradition\":\"primal\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":false,\"spells\":[\"Execute\",\"Know the Way\",\"Prestidigitation\",\"Silver Spear\"],\"prepared\":[]} 1/null",
-        "roundtrip .spellCasters.{\"name\":\"Eidolon\",\"magicTradition\":\"primal\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":false,\"spells\":[\"Execute\",\"Silver Spear\"],\"prepared\":[\"Know the Way\",\"Prestidigitation\"]} null/1"
+      "eidolon-innate": [
+        "roundtrip .spellCasters.{\"name\":\"Eidolon\",\"magicTradition\":\"primal\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":false,\"spells\":[\"Execute\",\"Know the Way\",\"Prestidigitation\",\"Silver Spear\"],\"prepared\":[]} 1/null"
       ],
       "unarmed-attack": [
         "roundtrip .weapons.{\"name\":\"Claw\",\"qty\":1,\"mat\":null,\"display\":\"Claw\",\"runes\":[],\"isInventor\":false,\"grade\":\"\"} null/1"
       ]
     },
     "pathmuncher/exports/generated/summoner-16.json": {
-      "caster-kept": [
-        "roundtrip .spellCasters.{\"name\":\"Eidolon\",\"magicTradition\":\"arcane\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":false,\"spells\":[\"Frostbite\",\"Shield\"],\"prepared\":[]} 1/null",
-        "roundtrip .spellCasters.{\"name\":\"Eidolon\",\"magicTradition\":\"arcane\",\"spellcastingType\":\"prepared\",\"ability\":\"cha\",\"innate\":false,\"spells\":[],\"prepared\":[\"Frostbite\",\"Shield\"]} null/1"
+      "eidolon-innate": [
+        "sheet caster-missing-engine Eidolon:attack 31/null",
+        "sheet caster-missing-engine Eidolon:dc 41/null"
       ],
       "sheet-kept-content": [
         "sheet caster-missing-engine Blessed:attack 31/null",

@@ -5,6 +5,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { openSession } from '../index.js'
+import { writePathbuilder } from './write.js'
 import { loadBundleFromDisk } from '../../editor/rules/bundleFromDisk.js'
 
 const bundle = await loadBundleFromDisk()
@@ -157,4 +158,43 @@ test('the animist\'s two Pathbuilder casters fill its two sources: the prepared 
   assert.ok(apparition.repertoire[1].some((r) => r.name === 'Grim Tendrils'))
   // Which apparitions are attuned is guessed from the spells the file lists.
   assert.deepEqual(s.importReport.spells.guessed.find((g) => g.key === 'class:animist-apparition').why, ['Attuned apparitions'])
+})
+
+// F-spells-07 (#1048): Pathbuilder lists an eidolon's innate spells and some focus spells as casters of their own.
+test('the Eidolon pseudo-caster fills the eidolon\'s innate spell choices, not a caster of its own', () => {
+  const s = read(load('pathmuncher/exports/generated/summoner-06'))
+  assert.equal(s.view.casting.some((c) => c.unsupported), false)
+  const eidolon = s.view.character.pets.find((p) => p.kind === 'eidolon').eidolon
+  assert.deepEqual(Object.values(eidolon.spells).map((x) => x.name).sort(), ['Forbidding Ward', 'Shield'])
+  assert.deepEqual(s.importReport.spells.folded, [{ name: 'Eidolon', into: 'the eidolon\u2019s innate spells', spells: ['Shield', 'Forbidding Ward'] }])
+})
+
+test('an eidolon spell with no evolution feat to hold it is listed, not dropped', () => {
+  // summoner-15: Magical Adept only, yet cantrips and spells of ranks 6 and 7.
+  const s = read(load('pathmuncher/exports/generated/summoner-15'))
+  assert.equal(s.view.casting.some((c) => c.unsupported), false)
+  const left = s.importReport.left.map((l) => l.name)
+  for (const name of ['Prestidigitation', 'Know the Way', 'Silver Spear', 'Execute']) assert.ok(left.includes(name), name)
+  assert.deepEqual(s.importReport.spells.folded, [])
+})
+
+test('a re-imported CritCrafter summoner gains no caster', () => {
+  const s = read(load('pathmuncher/exports/generated/summoner-09'))
+  const again = read({ build: writePathbuilder(s.view).file.build })
+  assert.equal(again.view.casting.length, s.view.casting.length)
+  assert.equal(again.view.casting.some((c) => c.unsupported), false)
+  assert.deepEqual(again.view.character.pets.find((p) => p.kind === 'eidolon').eidolon.spells, s.view.character.pets.find((p) => p.kind === 'eidolon').eidolon.spells)
+})
+
+test('the Focus Spells pseudo-caster\'s spells are read as focus spells', () => {
+  const s = read(load('pathmuncher/exports/142926-wizard20'))
+  // Its other casters are other findings'.
+  assert.equal(s.view.casting.some((c) => c.name === 'Focus Spells'), false)
+  const report = s.importReport.spells
+  const focus = s.view.sheet.focus.spells.map((x) => x.name)
+  const kept = report.kept.filter((k) => k.from === 'Focus').map((k) => k.name)
+  for (const name of ['Magic\'s Vessel', 'Loremaster\'s Etude']) assert.ok(focus.includes(name) || kept.includes(name), name)
+  assert.deepEqual(report.folded, [{ name: 'Focus Spells', into: 'the focus spells', spells: ['Magic\'s Vessel', 'Loremaster\'s Etude'] }])
+  // What nothing here grants goes back to Pathbuilder's own place for a spell without a tradition.
+  assert.deepEqual(writePathbuilder(s.view).file.build.focus.Unassigned.General.focusSpells, ['Magic\'s Vessel', 'Loremaster\'s Etude'])
 })

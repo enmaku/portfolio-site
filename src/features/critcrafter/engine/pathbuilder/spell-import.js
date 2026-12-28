@@ -7,12 +7,16 @@
 // with its type, tradition, ability, slots and lists as sent.
 import { castersOf, wantedAt, perDay, pickedCantrips } from '../casting/casters.js'
 import { spellRank, isCantrip, spellRef } from '../casting/spells.js'
+import { eidolonSpellSlots } from '../pets/eidolon/evolutions.js'
+import { KINDS } from '../pets/index.js'
 import { matching, nameKey } from './names.js'
 
 /** Pathbuilder's own casters that belong to a source the character already has: the Cleric Font is the cleric's choice. */
 const PSEUDO = { 'cleric font': 'font' }
 /** Pathbuilder's names for the animist's two sources, which are not named for the class. */
 const NAMED = { 'animist prepared': 'class:animist', 'animist apparition': 'class:animist-apparition' }
+/** Pathbuilder's pseudo-caster for focus spells that no tradition block holds. */
+const FOCUS_CASTER = 'focus spells'
 
 const list = (v) => (Array.isArray(v) ? v : [])
 const text = (v) => String(v ?? '').trim()
@@ -22,7 +26,8 @@ const rowsOf = (rows) => list(rows).flatMap((g) => list(g?.list).map((name) => (
 /**
  * Read every `spellCasters` entry, then check the focus and innate spells the file names against what the choices give.
  * Writes `reading.c`, and the report's `spellDiffers` (slots that differ), `spellGuess` (the level a spell was learned at),
- * `spellKept` (casters and spells kept by name) and `spellLeft` (spells with no legal place).
+ * `spellKept` (casters and spells kept by name), `spellLeft` (spells with no legal place) and `spellFolded` (Pathbuilder's
+ * pseudo-casters read into the character's own sources).
  */
 export function readSpells(reading) {
   const casters = castersOf(reading.view.build, reading.c.level)
@@ -30,6 +35,7 @@ export function readSpells(reading) {
   reading.spellGuess = []
   reading.spellKept = []
   reading.spellLeft = []
+  reading.spellFolded = []
   const paired = []
   for (const entry of list(reading.build.spellCasters).filter((e) => e && typeof e === 'object')) {
     const caster = readCaster(reading, entry, casters)
@@ -56,7 +62,9 @@ function readCaster(reading, entry, casters) {
   const name = text(entry.name)
   if (!name || entry.innate) return // innate spells come from the picks that grant them: see readInnate
   const pseudo = PSEUDO[nameKey(name)]
-  if (pseudo) return // the font is evidence for the cleric's own choice; the animist's and the eidolon's are other tickets'
+  if (pseudo) return // the font is evidence for the cleric's own choice
+  // The eidolon's innate spells go on its card, after the pets are read; the focus spells are read with `focus`.
+  if (nameKey(name) === 'eidolon' || nameKey(name) === FOCUS_CASTER) return
   // Item spells: Pathbuilder writes them all under one pseudo-caster, so they become one source of the player's own.
   if (/^other spells/i.test(name)) return readItems(reading, entry)
   const caster = NAMED[nameKey(name)] ? casters.find((c) => c.key === NAMED[nameKey(name)]) : sourceOf(name, casters)
@@ -434,6 +442,7 @@ function readFocus(reading) {
       for (const name of list(block?.focusSpells)) named.push({ name: text(name), tradition, ability, block, cantrip: false })
     }
   }
+  const listed = readFocusCaster(reading, named)
   if (!named.length) return
   const tables = reading.book.list('table').filter((t) => t.focusLines)
   const rows = tables.flatMap((t) => t.focusLines)
@@ -449,6 +458,55 @@ function readFocus(reading) {
     if (!reading.view.sheet.focus.spells.some((s) => s.name === spell.name)) reading.spellKept.push({ key: null, name: spell.name, from: 'Focus', kind: 'spell' })
   }
   keepFocus(reading, named)
+  if (listed.length) reading.spellFolded.push({ name: 'Focus Spells', into: 'the focus spells', spells: listed })
+}
+
+/** The `Focus Spells` caster's spells, added to those `focus` names: they have no tradition of their own. */
+function readFocusCaster(reading, named) {
+  const rows = list(reading.build.spellCasters)
+    .filter((e) => e && nameKey(e.name) === FOCUS_CASTER)
+    .flatMap((e) => [...rowsOf(e.spells), ...rowsOf(e.prepared)])
+  for (const row of rows) {
+    if (named.some((n) => nameKey(n.name) === nameKey(row.name))) continue
+    const spell = spellOf(reading, row.name)
+    named.push({ name: row.name, tradition: null, ability: null, block: null, cantrip: Boolean(spell && isCantrip(spell)) })
+  }
+  return [...new Set(rows.map((r) => r.name))]
+}
+
+/**
+ * The `Eidolon` caster: the innate spells of the summoner's evolution feats, each into a choice of that rank on the eidolon's
+ * card. One no feat has room for is left out and listed. Runs once the pets are read.
+ */
+export function readEidolonSpells(reading) {
+  const rows = list(reading.build.spellCasters)
+    .filter((e) => e && nameKey(e.name) === 'eidolon')
+    .flatMap((e) => rowsOf(e.spells))
+  if (!rows.length) return
+  const { build } = reading.view
+  const [grant] = KINDS.find((k) => k.kind === 'eidolon').grants(build)
+  const free = grant ? eidolonSpellSlots(build, reading.c.level) : []
+  const tradition = build.at(reading.c.level).data.flags.system.eidolon?.tradition
+  const spells = {}
+  const placed = []
+  for (const row of rows) {
+    const spell = spellOf(reading, row.name)
+    const leave = (why) => reading.left.push({ name: spell?.name || row.name, why })
+    if (!spell) { leave('not a spell the rules have'); continue }
+    const rank = isCantrip(spell) ? 0 : spellRank(spell)
+    if (rank !== row.rank) { leave(`written at rank ${row.rank}; an eidolon's innate spell is of its own rank, ${rank}`); continue }
+    if (tradition && !spell.system.traits?.traditions?.includes(tradition)) { leave(`not on the ${tradition} spell list of the eidolon`); continue }
+    const at = free.findIndex(([, r]) => r === rank)
+    if (at < 0) { leave(`no evolution feat leaves room for the eidolon to have it`); continue }
+    const [[key]] = free.splice(at, 1)
+    spells[key] = { id: spell.id, name: spell.name }
+    placed.push(spell.name)
+  }
+  if (!placed.length) return
+  const had = reading.c.pets.find((p) => p.kind === 'eidolon') || { key: 'eidolon', kind: 'eidolon', grantedBy: grant.home, imported: true }
+  const record = { ...had, eidolon: { ...had.eidolon, spells } }
+  reading.c = { ...reading.c, pets: [...reading.c.pets.filter((p) => p.kind !== 'eidolon'), record] }
+  reading.spellFolded.push({ name: 'Eidolon', into: 'the eidolon’s innate spells', spells: placed })
 }
 
 /** Focus spells and blocks the rules don't grant are kept as Pathbuilder wrote them, and a source's own tradition when it has none. */
@@ -465,12 +523,13 @@ function keepFocus(reading, named) {
     if (hit) {
       const source = sources[hit.as]
       if (source && !source.tradition && row.tradition) overrides[hit.as] = { tradition: row.tradition, ability: row.ability }
-      else if (source && source.tradition && source.attribute && (source.tradition !== row.tradition || source.attribute !== row.ability)) overrides[hit.as] = { tradition: row.tradition, ability: row.ability }
+      else if (row.tradition && source && source.tradition && source.attribute && (source.tradition !== row.tradition || source.attribute !== row.ability)) overrides[hit.as] = { tradition: row.tradition, ability: row.ability }
       continue
     }
     const key = `${row.tradition}|${row.ability}`
     const block = blocks.get(key) || {
-      tradition: row.tradition, ability: row.ability,
+      // Pathbuilder's own place for a spell without a tradition.
+      tradition: row.tradition || 'Unassigned', ability: row.ability || 'General',
       abilityBonus: Number(row.block?.abilityBonus) || 0, proficiency: Number(row.block?.proficiency) || 0, itemBonus: Number(row.block?.itemBonus) || 0,
       focusCantrips: [], focusSpells: [],
     }

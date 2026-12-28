@@ -13,7 +13,7 @@ import { keepOrigin, keepUnsupported } from './unsupported.js'
 import { readLanguages } from './languages.js'
 import { skillPlan } from './skills.js'
 import { readPets } from './pets.js'
-import { readSpells } from './spell-import.js'
+import { readSpells, readEidolonSpells } from './spell-import.js'
 import { readGear } from './gear.js'
 import { readVariants, GUESSABLE_VARIANTS } from './variants.js'
 import { isSkillChoice } from './choices.js'
@@ -354,6 +354,7 @@ class Reading {
     this.left.push(...this.spellLeft)
     const unplaced = keepUnsupported(this)
     const petKept = readPets(this)
+    readEidolonSpells(this)
     const gear = readGear(this)
     const gearKept = gear.kept
     const slots = Object.fromEntries(Object.entries(this.c.slots).map(([id, s]) => [id, { ...s, imported: this.marks[id] ? { confidence: this.marks[id] } : true }]))
@@ -367,7 +368,7 @@ class Reading {
     return {
       status, guessed: Object.keys(this.marks), left: this.left, unsupported: this.outside.map(({ name, level }) => ({ name, level })), unplaced, empty, short,
       differs: this.differs, petKept, gearKept: gearKept.map((name) => ({ name, ...(gear.lost.has(name) ? { runes: gear.lost.get(name) } : {}) })), runesLost: gear.runesLost, guessedVariants,
-      spells: { differs: this.spellDiffers, guessed: this.spellGuess, kept: this.spellKept },
+      spells: { differs: this.spellDiffers, guessed: this.spellGuess, kept: this.spellKept, folded: this.spellFolded },
     }
   }
 }

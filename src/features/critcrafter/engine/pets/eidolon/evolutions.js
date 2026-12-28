@@ -133,10 +133,14 @@ export function chooseEvolution(own, key, option) {
   return next
 }
 
+/** The innate spell choices the evolution feats had give, as [[key, rank]], 0 a cantrip. */
+export function eidolonSpellSlots(build, level) {
+  return Object.entries(SPELLS).filter(([id]) => build.entries.some((e) => e.entry.id === id && e.level <= level)).flatMap(([, list]) => list)
+}
+
 /** The innate spells chosen under the evolution feats had, as [{ name, rank }], 0 a cantrip. */
 export function eidolonSpells(build, level, own) {
-  return Object.entries(SPELLS).filter(([id]) => build.entries.some((e) => e.entry.id === id && e.level <= level))
-    .flatMap(([, list]) => list).map(([key, rank]) => ({ name: own.spells?.[key]?.name, rank })).filter((s) => s.name)
+  return eidolonSpellSlots(build, level).map(([key, rank]) => ({ name: own.spells?.[key]?.name, rank })).filter((s) => s.name)
 }
 
 /** The abilities the answers add to the card: [[name, text]]. */

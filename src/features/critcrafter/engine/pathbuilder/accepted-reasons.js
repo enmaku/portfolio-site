@@ -150,6 +150,9 @@ export const REASONS = {
   'feat-level-mismatch': {
     citation: 'Pathfinder Player Core, Feats: a feat is taken in a slot of its own level or higher; this Pathbuilder row puts the feat below its rules level.',
   },
+  'eidolon-spell-no-room': {
+    citation: 'Pathfinder Impossible Magic, Summoner Evolution Feats (Magical Understudy, Adept and Master): an eidolon has only the innate spells these feats give, at their ranks; the export\'s Eidolon caster lists more, or other ranks, which have no place and are left out and listed (#1048).',
+  },
   'eidolon-without-source': {
     citation: 'Pathfinder Impossible Magic, Summoner (Eidolon) and Summoner Dedication: an eidolon comes from the Summoner class or dedication; the export\'s dedication prerequisite is unmet, so the eidolon feature has no source.',
   },
@@ -265,6 +268,8 @@ export function reasonFor(item, ctx) {
     if (/not on the .* list/.test(why || '')) return 'spell-not-on-list'
     if (/already learned/.test(why || '')) return 'spell-already-known'
     if (/already trained/.test(why || '')) return 'skill-already-trained'
+    if (/no evolution feat leaves room for the eidolon|an eidolon's innate spell is of its own rank|spell list of the eidolon/.test(why || '')) return 'eidolon-spell-no-room'
+    if (why === 'not a spell the rules have') return 'outside-boundary'
     if (/against the boost rules/.test(why || '')) return 'boost-duplicate'
     if (/Nothing here gives the eidolon/.test(why || '')) return 'eidolon-without-source'
     if (/^rank \d+, (above|below)|a cantrip in a rank group/.test(why || '')) return 'spell-rank'

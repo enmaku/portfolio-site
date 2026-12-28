@@ -533,3 +533,12 @@ test('a skill picked twice names each choice in Needs attention and says why it 
   assert.deepEqual(doubled.map((s) => attentionName(s, flagged)), ['Natural Skill: skill one', 'Natural Skill: skill two'])
   assert.deepEqual(doubled.map((s) => s.problems.map((p) => p.why).join('; ')), ['already trained', 'each skill takes a different one'])
 })
+
+// F-spells-07 (#1048): Pathbuilder's Eidolon and Focus Spells casters are no casters here; the report says where they went.
+test('the report says where Pathbuilder\'s pseudo-casters went, and nothing has to be done about it', () => {
+  imported(pathmuncher('generated/summoner-09'))
+  assert.equal(sp.casters.some((c) => c.name === 'Eidolon'), false)
+  const [row] = inGroup('folded')
+  assert.deepEqual([row.title, row.pb, row.done, row.tab], ['Eidolon', 'Now in the eidolon’s innate spells: Scatter Scree, Read Aura', true, 'Pets'])
+  assert.equal(must(row), false)
+})

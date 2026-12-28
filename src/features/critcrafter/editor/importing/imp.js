@@ -141,6 +141,7 @@ export const GROUPS = {
   differ: { label: 'Numbers that differ', icon: 'compare', color: 'warning', css: 'var(--q-warning)', note: 'CritCrafter follows the rules.' },
   choose: { label: 'Not chosen', icon: 'checklist', color: 'warning', css: 'var(--q-warning)', note: "Pathbuilder doesn't record these." },
   guess: { label: 'Guessed', icon: 'help', color: 'info', css: 'var(--q-info)', note: "Pathbuilder doesn't say when these were picked. Your current numbers are right either way." },
+  folded: { label: 'Moved', icon: 'merge', color: 'info', css: 'var(--q-info)', note: "Pathbuilder lists these as casters of their own. Here they belong to what you already have." },
   kept: { label: 'Unsupported', icon: 'extension', color: 'info', css: 'var(--q-info)', note: "Kept as they came. They can't be edited, and their numbers aren't checked." },
 }
 // These can't be ticked off, only filled in. `optional`: nothing has to be there (signature spells, a pick with no place left).
@@ -237,6 +238,8 @@ export const items = computed(() => {
   // A rune the rules lack on an item they have is no item of the character's: the row names the item it was on (#917).
   for (const k of r.runesLost || []) push({ id: `kept:rune:${k.item}:${k.name}`, group: 'kept', title: k.name, pb: `Rune on the ${k.item}, not brought over`, cc: 'Not brought over', tab: 'Gear' })
   for (const g of r.spells?.guessed || []) push({ id: `spellguess:${g.key}`, group: 'guess', title: g.title, pb: 'Not recorded', cc: g.why.join('; '), tab: 'Spells' })
+  // Pathbuilder's pseudo-casters, read into what the character already has (F-spells-07).
+  for (const f of r.spells?.folded || []) push({ id: `folded:${f.name}`, group: 'folded', title: f.name, pb: `Now in ${f.into}: ${f.spells.join(', ')}`, tab: f.name === 'Eidolon' ? 'Pets' : 'Spells', fixed: true })
   const keptKeys = new Map()
   const keptId = (base) => {
     const n = (keptKeys.get(base) || 0) + 1
