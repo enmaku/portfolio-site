@@ -8,7 +8,7 @@ export const RULES_META_COLLECTION = 'rulesMeta'
 export const RULES_META_DOC = 'current'
 
 /**
- * The foundryvtt/pf2e commit (2026-12-23) both the corpus and the bundle are built from. Additional Lore
+ * The foundryvtt/pf2e commit (2026-12-23) the corpus is built from. Additional Lore
  * has rule elements from here on; at a70593f7 it had none (#690).
  */
 export const PINNED_FOUNDRY_SHA = '909e0d084efa09a58c66da24c75f85d2fcc7ced1'
@@ -353,7 +353,7 @@ function buildData(type, json) {
 }
 
 /**
- * Mints the ids of the rules corpus and of the rules bundle (`<type>:<slug>`). The only place ids are made.
+ * Mints the ids of the rules corpus (`<type>:<slug>`). The only place ids are made.
  * Pass every document of a pack, not only the ones you want: a slug two documents share gets a pack suffix.
  * Documents without a publication title or a known pack get no id and are returned in `untagged`.
  * @param {{pack: string, slug: string, relPath?: string, json: object}[]} docs
@@ -544,8 +544,6 @@ const FLAGS = { '--apply': 'apply', '--force': 'force', '--compare': 'compare' }
 const VALUE_FLAGS = {
   '--packs': 'packs',
   '--sha': 'sha',
-  '--bundle-out': 'bundleOut',
-  '--hand-authored': 'handAuthored',
 }
 
 export function parseArgs(argv) {

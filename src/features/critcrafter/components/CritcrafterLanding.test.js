@@ -18,7 +18,7 @@ test('the Recent chip is a control with the button role', () => {
   const chip = walk(recent.children).find((n) => n.type === ELEMENT && (n.tag === 'q-chip' || n.tag === 'ChipBtn'))
   assert.ok(chip, 'the Recent row has a chip')
   if (chip.tag === 'ChipBtn') {
-    const chipBtn = readFileSync(new URL('../editor/a11y/ChipBtn.vue', import.meta.url), 'utf8')
+    const chipBtn = readFileSync(new URL('./ChipBtn.vue', import.meta.url), 'utf8')
     assert.match(chipBtn, /<q-chip[^>]*\brole="button"/)
   } else {
     assert.equal(attr(chip, 'role')?.value?.content, 'button', 'the Recent q-chip has role="button"')

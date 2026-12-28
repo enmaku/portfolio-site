@@ -1,12 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { fileURLToPath } from 'node:url'
 import { FAVICON_IDS, INSTALLABLE_APPS, getShareEntryForPath } from '../share-metadata.js'
 import { portfolioDocumentTitle } from './routes.js'
 import {
-  EDITOR_VIEWPORT,
-  SITE_VIEWPORT,
   applyRouteDocumentChrome,
   resolveRouteFaviconId,
 } from './routeDocumentChrome.js'
@@ -95,7 +91,6 @@ function installDocumentStub() {
   }
 
   for (const [attr, key] of [
-    ['name', 'viewport'],
     ['name', 'description'],
     ['property', 'og:site_name'],
     ['property', 'og:title'],
@@ -113,7 +108,6 @@ function installDocumentStub() {
         if (name === 'content') this.content = value
       },
     }
-    if (key === 'viewport') el.content = SITE_VIEWPORT
     metas.set(`${attr}:${key}`, el)
   }
 
@@ -232,33 +226,4 @@ test('applyRouteDocumentChrome keeps Game Manager install chrome on the linked t
   assert.equal(manifest?.href, `/${app.manifestHref}`)
   assert.equal(appleIcon?.href, `/icons/apps/${app.iconId}-192.png`)
   assert.equal(metas.get('property:og:title')?.content, ogTitleBefore)
-})
-
-test('editor routes may zoom, the rest of the site keeps its fixed viewport', () => {
-  const { metas } = installDocumentStub()
-  for (const path of ['/projects/critcrafter/edit', '/projects/critcrafter/edit/c101', '/projects/critcrafter/view/7f3ac21b', '/projects/critcrafter/licences']) {
-    applyRouteDocumentChrome({ path })
-    assert.equal(metas.get('name:viewport')?.content, EDITOR_VIEWPORT, path)
-  }
-  for (const path of ['/', '/projects/critcrafter', '/about', '/privacy']) {
-    applyRouteDocumentChrome({ path })
-    assert.equal(metas.get('name:viewport')?.content, SITE_VIEWPORT, path)
-  }
-})
-
-test('editor routes carry the CritCrafter tab title and icon, without a share card', () => {
-  const { favicon, metas } = installDocumentStub()
-  for (const path of ['/projects/critcrafter/edit', '/projects/critcrafter/edit/c101', '/projects/critcrafter/view/7f3ac21b', '/projects/critcrafter/licences']) {
-    applyRouteDocumentChrome({ path: '/about' })
-    applyRouteDocumentChrome({ path })
-    assert.equal(document.title, 'CritCrafter', path)
-    assert.equal(favicon.href, '/icons/favicon-critcrafter.svg', path)
-  }
-  applyRouteDocumentChrome({ path: '/projects/critcrafter/edit' })
-  assert.equal(metas.get('property:og:title')?.content, getShareEntryForPath('/about').title)
-})
-
-test('index.html ships the fixed site viewport as its default', () => {
-  const html = readFileSync(fileURLToPath(new URL('../../index.html', import.meta.url)), 'utf8')
-  assert.match(html, /content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width/)
 })

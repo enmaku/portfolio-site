@@ -204,10 +204,10 @@ const projectSections = [
         navigateInTab: true,
       },
       {
-        to: '/projects/critcrafter/edit',
+        // Separate site on its own domain (repo: github.com/enmaku/critcrafter)
+        href: 'https://critcrafter.com/',
         label: 'CritCrafter',
         icon: CRITCRAFTER_ICON_NAME,
-        navigateInTab: true,
       },
       {
         // Separate site on its own domain (repo: github.com/enmaku/wayfinder-code-aquarium)

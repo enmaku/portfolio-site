@@ -81,8 +81,6 @@ export default defineConfig((/* ctx */) => {
           : viteConf.server.watch.ignored
             ? [viteConf.server.watch.ignored]
             : []
-        // The browser tests' dev server has its own dependency cache, so it never disturbs one already running here.
-        if (process.env.CRITCRAFTER_E2E) viteConf.cacheDir += '-e2e'
 
         viteConf.resolve ??= {}
         viteConf.resolve.alias ??= {}
@@ -123,7 +121,7 @@ export default defineConfig((/* ctx */) => {
     // Full list of options: https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#devserver
     devServer: {
       // https: true,
-      open: !process.env.CRITCRAFTER_E2E, // opens browser window automatically, except for the browser tests
+      open: true, // opens browser window automatically
     },
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#framework

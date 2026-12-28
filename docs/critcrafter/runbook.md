@@ -8,7 +8,7 @@ Firebase project: `enmaku-portfolio-site` (`.firebaserc`). Region `us-central1`.
 
 ## What the ingest does
 
-A manually run Node script, `scripts/critcrafter-ingest.mjs`, reads a local clone of `foundryvtt/pf2e` at a **pinned SHA** (`packs/pf2e/` only). One run builds the Desktop editor's static rules bundle (see "Rules bundle" below) and, with `--apply`, writes the `rulesEntries` collection and `rulesMeta/current` with the Admin SDK.
+A manually run Node script, `scripts/critcrafter-ingest.mjs`, reads a local clone of `foundryvtt/pf2e` at a **pinned SHA** (`packs/pf2e/` only) and builds the Firestore rules corpus. The Desktop editor's static rules bundle is built in [enmaku/critcrafter](https://github.com/enmaku/critcrafter), from the same ids: keep `PINNED_FOUNDRY_SHA` the same in both.
 
 - Every run upserts every entry that is new or changed (unchanged docs are not rewritten), then deletes documents not seen in that run, so the corpus **mirrors the pinned SHA exactly**. Re-running the same SHA is safe (idempotent).
 - Aliases are built at ingest from AoN `legacy_id`/`remaster_id` pairs (same category, distinct names; fetched server-side from `elasticsearch.aonprd.com`, politely, once per run) plus the committed Pathbuilder label table `scripts/critcrafter-hand-authored/pathbuilder-names.json` (`label -> {type, name}`, shared with the bundle's alias table; the script warns about labels with no matching entry). Aliases are stored as `nameKey`s (lowercase, accents and apostrophes dropped, other punctuation collapsed to a space), the same normalisation as the `nameKey` field.
@@ -19,14 +19,12 @@ A manually run Node script, `scripts/critcrafter-ingest.mjs`, reads a local clon
 
 | Flag | Meaning |
 | --- | --- |
-| *(none)* | **Dry run.** Builds the rules bundle and writes its files to `--bundle-out`. Offline: Firestore, AoN and `.env` are not touched. |
+| *(none)* | **Dry run.** Reads the packs and counts the corpus entries. Offline: Firestore, AoN and `.env` are not touched. |
 | `--compare` | Also prints the target banner, per-type counts, alias counts and the diff against the stored corpus (added, changed, deleted, with the first few ids). Reads Firestore, writes nothing to it. |
-| `--apply` | Everything `--compare` does, then writes the corpus. A bundle error stops the run before Firestore is reached. |
+| `--apply` | Everything `--compare` does, then writes the corpus. |
 | `--force` | With `--apply`, bypass the guard below. |
 | `--packs <dir>` | Required. Path to the local `foundryvtt/pf2e` clone (`packs/pf2e/` and `static/lang/` inside it). |
 | `--sha <sha>` | The full 40-character commit the clone must be at; the script refuses to run if `HEAD` differs. Defaults to `PINNED_FOUNDRY_SHA` in `scripts/critcrafter-ingest-lib.mjs`, the one pin for corpus and bundle. |
-| `--bundle-out <dir>` | Where the bundle goes. Defaults to the gitignored `.tmp-critcrafter-bundle/`. |
-| `--hand-authored <dir>` | The hand-authored layer. Defaults to `scripts/critcrafter-hand-authored/`. |
 
 **Guard:** `--apply` refuses if more than 10% of existing documents would be deleted, or the total count drops by more than 10%, unless `--force`.
 
@@ -35,47 +33,6 @@ A manually run Node script, `scripts/critcrafter-ingest.mjs`, reads a local clon
 - **Emulator:** `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080` (the Admin SDK honours it; nothing reaches production).
 - **Production:** unset that variable. The script loads the repo-root `.env` (gitignored), reads `VITE_FIREBASE_PROJECT_ID` and uses Application Default Credentials from the `GOOGLE_APPLICATION_CREDENTIALS` service account key that `.env` already sets, the same route as `npm run bgg-update`. **From a git worktree** (agents work in them) the gitignored `.env` is not checked out: the script falls back to the main checkout's `.env`, so no `gcloud` login or copied key is needed; just run the same command. Never print, log or commit the key. **Credentials are never a blocker for this script: do not ask the owner to run `gcloud auth`; `.env` already has them.** If it fails with `Could not load the default credentials`, it prints the same hint as the BGG scripts. Check the banner (`TARGET: EMULATOR ...` or `TARGET: PRODUCTION project <id>`) before passing `--apply`.
 - Wrap every command as `npm run critcrafter:ingest -- <flags>` (or `node scripts/critcrafter-ingest.mjs <flags>`).
-
-## Rules bundle
-
-The Desktop editor's static copy of the rules ([ADR 0033](../adr/0033-critcrafter-editor-ships-static-rules-bundle.md)), built from the same clone, commit and ids as the corpus. `npm run critcrafter:ingest -- --packs <clone>` writes `manifest.json` plus one file per licence and category, `orc/feat.<hash>.json`.
-
-- **Unchanged input gives identical files.** The hash is of the content, and no file holds a date or commit. Changing one entry renames only its category's file.
-- **`bundle` is `<version>-<hash>`.** The version rises by one when the content differs from the committed manifest (`public/critcrafter/rules/manifest.json`).
-- **What is in** (`critcrafter-boundary-lib.mjs`): the four core books; every remastered class and ancestry with its features, class feats, focus spells, multiclass archetype, heritages and ancestry feats; and whatever those grant, offer in a closed choice list, or give in their text (spells and activities only), legacy tags included. Class archetypes and other archetypes from outside the core books are out, with the options that lead to them. Decisions about single entries are in `boundary.json`. Counts against the research: [rules-bundle-coverage.md](rules-bundle-coverage.md).
-- **References are bundle ids.** Where Foundry has `Compendium.pf2e.feats-srd.Item.Toughness`, the entry's `system` has `feat:toughness` in the same field. One that resolves to nothing fails the build. One that leads out of the bundle on purpose (the effect compendiums, class archetypes) is removed with the option or rule element it belongs to, and the run says how many. Links in descriptions and `text` fields keep Foundry's form and may lead out of the bundle.
-- **The alias table** is the `alias` category: rows `{ kind, from, to: [ids] }`. `kind: "id"` maps an old entry id to its new one: found by Foundry `_id` against the published bundle, carried from then on, or written by hand in `renamed-ids.json`. `kind: "name"` maps the `nameKey` of a Pathbuilder display name; with several ids the importer chooses. The run warns about ids that vanished without an alias.
-- **Tags are carried as shipped.** ORC and OGL entries never share a file. A missing licence, remaster or title tag fails the build. Foundry ships two documents without a title in the bundle's packs: one is out (`KNOWN_UNTITLED`), the other gets its book from `boundary.json`. A new one fails the build until it has been read.
-- **Licence notices.** The run writes `orc/NOTICE.txt` and `ogl/LICENSE.txt` beside the files, crediting every book in them. A shipped book without a row in `attributions.json` fails the build before anything is written. When the notices change, commit them in `public/critcrafter/rules/` with the bundle.
-- **Setting names.** The run warns about entries that name Paizo's setting and have no recommendation in `setting-names.json`. Add one, then run `npm run critcrafter:setting-names` to rewrite [setting-names-review.md](setting-names-review.md).
-- **Left out:** images, journals, deities, hazards, effects, and all Monster Core prose (creatures carry statistics and Strikes only).
-- **Hand-authored corrections and tables** are merged in last: `scripts/critcrafter-hand-authored/README.md`.
-
-### The committed bundle
-
-The site serves `public/critcrafter/rules/`, which is committed because CI has no Foundry clone. After any change to the ingest scripts, the pin or the hand-authored layer, regenerate it and commit the result with the change:
-
-```bash
-npm run critcrafter:bundle -- --packs ~/code/foundry-pf2e-909e0d0
-```
-
-The clone must be at `PINNED_FOUNDRY_SHA`. Running it again without a change leaves the folder as it was.
-
-**Conflicts: regenerate, never merge by hand.** Two branches that both regenerated leave files of both bundles side by side, sometimes without git reporting a conflict. When you merge a branch whose bundle differs, take the other side's folder whole, then regenerate:
-
-```bash
-git merge --no-commit <other-branch>                             # resolve the sources (scripts, hand-authored layer) first
-git rm -rfq public/critcrafter/rules
-git checkout <other-branch> -- public/critcrafter/rules
-npm run critcrafter:bundle -- --packs ~/code/foundry-pf2e-909e0d0
-git add -A public/critcrafter/rules && git commit
-```
-
-`editor/rules/publishedBundle.test.js` fails if a listed file is missing or altered, or if a file of another bundle was left behind. It can't tell that a source changed without a regeneration.
-
-### How the editor loads it
-
-`src/features/critcrafter/editor/rules/`: the manifest is always fetched, then the files it lists that aren't in IndexedDB (`critcrafter-rules`), all at once, each checked against its `sha256`. If a listed file is gone or wrong, the manifest is read again, and a new release starts the load over on the new manifest. So a bundle is always put together from one manifest. Any static host works; there is no service worker.
 
 ## When to run
 
@@ -92,7 +49,7 @@ Record the SHA you ran in the table at the bottom of this file.
 1. **Clone and pin.**
    ```bash
    git clone --filter=blob:none --sparse https://github.com/foundryvtt/pf2e.git ~/code/foundry-pf2e   # first time only
-   cd ~/code/foundry-pf2e && git sparse-checkout set packs/pf2e static/lang
+   cd ~/code/foundry-pf2e && git sparse-checkout set packs/pf2e
    git fetch origin && git checkout <sha>
    ```
    Use a full 40-character SHA. Never track a branch.

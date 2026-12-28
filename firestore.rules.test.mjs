@@ -7,8 +7,8 @@ import {
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing'
 import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore'
-import { cloudStore } from './src/features/critcrafter/editor/storage/cloudStore.js'
-import { newShareKey, readShare } from './src/features/critcrafter/editor/storage/shareLink.js'
+import { cloudStore } from './test-support/critcrafter-cloud/cloudStore.js'
+import { newShareKey, readShare } from './test-support/critcrafter-cloud/shareLink.js'
 
 const PROJECT_ID = 'demo-portfolio-firestore-rules'
 
@@ -308,7 +308,7 @@ test('movie vote debug log header is create-only and logs are not listable', asy
   await assertFails(getDocs(collection(db, 'movieVoteDebugLogs')))
 })
 
-// CritCrafter cloud characters (#752), through the editor's own cloud store wherever a real client would do the same.
+// CritCrafter cloud characters (#752), through a copy of the editor's cloud store wherever a real client would do the same.
 const OWNERS = 'critcrafterOwners'
 const signedIn = (uid, claims = {}) =>
   testEnv.authenticatedContext(uid, { email_verified: true, firebase: { sign_in_provider: 'password' }, ...claims }).firestore()

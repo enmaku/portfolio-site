@@ -41,12 +41,6 @@ When you change one of these, also run the sub-suites of the products that use i
 The Firestore and database rules files cover every app, so run their rules tests when you change them. `deleteAccount`
 removes data belonging to several apps.
 
-## Browser tests (CritCrafter editor)
-
-`npm run test:critcrafter-editor` starts its own app and Firebase emulators and drives the editor in Chromium. Not part
-of `npm test` or the deploy. Required before a CritCrafter editor release, and after changing the editor's screens,
-saving or sign-in. Details: `e2e/critcrafter-editor/README.md`.
-
 ## Expensive groups
 
 `world-builder` is the largest group. Run it only when you change world-builder, and as its own step.

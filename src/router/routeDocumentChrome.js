@@ -12,11 +12,6 @@ const faviconIdSet = new Set(FAVICON_IDS)
 /** Site base path (`publicPath`), so head links resolve from any route depth. */
 const BASE_PATH = import.meta.env?.BASE_URL ?? '/'
 
-/** The site's viewport stays fixed; the CritCrafter Desktop editor (and its viewer link) may zoom (WCAG 1.4.4). */
-export const SITE_VIEWPORT = 'user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width'
-export const EDITOR_VIEWPORT = 'initial-scale=1, width=device-width'
-const EDITOR_PATH = /^\/projects\/critcrafter\/(?:edit|view|licences)(?:\/|$)/
-
 /** @param {string} relPath Path relative to the site base. @returns {string} */
 function baseUrl(relPath) {
   return `${BASE_PATH.replace(/\/+$/, '/')}${relPath.replace(/^\/+/, '')}`
@@ -124,33 +119,12 @@ function setCanonicalHref(href) {
 }
 
 /**
- * @param {string} path
- */
-function applyViewport(path) {
-  if (typeof document === 'undefined') return
-  const el = document.querySelector('meta[name="viewport"]')
-  if (!el) return
-  const fit = /viewport-fit=cover/.test(el.getAttribute?.('content') || '') ? ', viewport-fit=cover' : ''
-  const content = (EDITOR_PATH.test(path) ? EDITOR_VIEWPORT : SITE_VIEWPORT) + fit
-  if (el.getAttribute?.('content') !== content) el.setAttribute('content', content)
-}
-
-/**
  * @param {Pick<import('vue-router').RouteLocationNormalized, 'path'>} to
  */
 export function applyRouteDocumentChrome(to) {
   if (typeof document === 'undefined') return
-  applyViewport(to.path)
   const entry = getShareEntryForPath(to.path)
   const app = getInstallableAppForPath(to.path)
-  if (EDITOR_PATH.test(to.path)) {
-    // The Desktop editor's pages have no share card of their own; they only borrow CritCrafter's tab title and icon.
-    const critcrafter = getShareEntryForPath('/projects/critcrafter')
-    document.title = critcrafter.title
-    applyFavicon(critcrafter.favicon)
-    applyInstallChrome(null)
-    return
-  }
   if (entry) {
     document.title = entry.title
     applyFavicon(entry.favicon)

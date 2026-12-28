@@ -1,6 +1,10 @@
 # CritCrafter
 
-A mobile-first **character viewer** for Pathbuilder 2e characters: a table-play companion for a player who forgot their sheet. The **character viewer** shows a character; it does not create or edit one. Character creation and editing belong to the planned **Desktop editor** (below). Settled spec: [docs/critcrafter/SPEC.md](../../../docs/critcrafter/SPEC.md); operations: [docs/critcrafter/runbook.md](../../../docs/critcrafter/runbook.md). Say "character", never Strength of Thousands' "hero".
+A mobile-first **character viewer** for Pathbuilder 2e characters: a table-play companion for a player who forgot their sheet. The **character viewer** shows a character; it does not create or edit one. Character creation and editing belong to the planned **Desktop editor** (below).
+
+The **Desktop editor** now lives in its own repo, [enmaku/critcrafter](https://github.com/enmaku/critcrafter), at [critcrafter.com](https://critcrafter.com). The terms below that belong to it are kept here because the **sheet function**, `firestore.rules` and account deletion for both are deployed from this repo.
+
+Settled spec: [docs/critcrafter/SPEC.md](../../../docs/critcrafter/SPEC.md); operations: [docs/critcrafter/runbook.md](../../../docs/critcrafter/runbook.md). Say "character", never Strength of Thousands' "hero".
 
 ## Language
 

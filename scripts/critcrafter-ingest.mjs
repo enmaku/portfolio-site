@@ -2,17 +2,15 @@
 /**
  * CritCrafter rules ingest (docs/critcrafter/SPEC.md "Corpus", ADR 0033, runbook.md).
  *
- * Reads a local foundryvtt/pf2e clone (packs/pf2e/) at a pinned SHA and builds two things from it:
- * the Desktop editor's static rules bundle (files on disk), and the Firestore rules corpus
+ * Reads a local foundryvtt/pf2e clone (packs/pf2e/) at a pinned SHA and builds the Firestore rules corpus from it
  * (rulesEntries/{type:slug}, then rulesMeta/current last).
  *
  * Usage:
- *   npm run critcrafter:ingest -- --packs <clone>                      # dry run: bundle files only, offline
+ *   npm run critcrafter:ingest -- --packs <clone>                      # dry run, offline
  *   npm run critcrafter:ingest -- --packs <clone> --compare            # and diff against the stored corpus
  *   npm run critcrafter:ingest -- --packs <clone> --apply [--force]    # and write the corpus
  *
- * Options: --sha <40-char sha> (default: the pin in critcrafter-ingest-lib.mjs), --bundle-out <dir>
- * (default .tmp-critcrafter-bundle/, gitignored), --hand-authored <dir>.
+ * Options: --sha <40-char sha> (default: the pin in critcrafter-ingest-lib.mjs).
  *
  * Emulator rehearsal: prefix with FIRESTORE_EMULATOR_HOST=127.0.0.1:8080.
  * Production: root .env supplies VITE_FIREBASE_PROJECT_ID and GOOGLE_APPLICATION_CREDENTIALS
@@ -39,26 +37,11 @@ import {
   diffCorpus,
   parseArgs,
 } from './critcrafter-ingest-lib.mjs'
-import { BUNDLE_PACK_TYPES, buildRulesBundle } from './critcrafter-bundle-lib.mjs'
-import { bundleReportLines } from './critcrafter-bundle-report.mjs'
-import {
-  PATHBUILDER_NAMES,
-  readEntries,
-  readHandAuthored,
-  readManifest,
-  writeBundle,
-  writeNotices,
-} from './critcrafter-bundle-io.mjs'
-import { findSettingNames, unreviewed } from './critcrafter-setting-names-lib.mjs'
-import { buildNotices } from './critcrafter-notices-lib.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
 const HAND_AUTHORED_DIR = path.join(__dirname, 'critcrafter-hand-authored')
-const LABELS_PATH = path.join(HAND_AUTHORED_DIR, PATHBUILDER_NAMES)
-/** Where the site serves the bundle from; its manifest decides the next bundle version. */
-const PUBLISHED_BUNDLE_DIR = path.join(ROOT, 'public', 'critcrafter', 'rules')
-const DEFAULT_BUNDLE_OUT = path.join(ROOT, '.tmp-critcrafter-bundle')
+const LABELS_PATH = path.join(HAND_AUTHORED_DIR, 'pathbuilder-names.json')
 const AON_URL = 'https://elasticsearch.aonprd.com/aon/_search'
 const AON_PAGE = 1000
 const AON_DELAY_MS = 400
@@ -168,7 +151,7 @@ function walkJson(dir, out = []) {
 function readPackDocs(clone) {
   const root = path.join(clone, 'packs', 'pf2e')
   const docs = []
-  for (const pack of Object.keys({ ...PACK_TYPES, ...BUNDLE_PACK_TYPES })) {
+  for (const pack of Object.keys(PACK_TYPES)) {
     const dir = path.join(root, pack)
     if (!existsSync(dir)) throw new Error(`Missing pack directory ${dir}`)
     for (const file of walkJson(dir)) {
@@ -181,11 +164,6 @@ function readPackDocs(clone) {
     }
   }
   return docs
-}
-
-/** Foundry's English strings, for the text its rule elements add. A sparse checkout needs `static/lang` added. */
-function readLang(clone) {
-  return ['en.json', 're-en.json'].map((name) => path.join(clone, 'static', 'lang', name)).filter(existsSync).map((file) => JSON.parse(readFileSync(file, 'utf8')))
 }
 
 // ---- AoN (server-side only, polite) --------------------------------------------
@@ -240,38 +218,11 @@ async function fetchAonAliasPairs() {
 
 // ---- Firestore ----------------------------------------------------------------
 
-function writeRulesBundle(docs, args, lang) {
-  const { boundary, attributions, oglText, settingNames, ...handAuthored } = readHandAuthored(path.resolve(args.handAuthored ?? HAND_AUTHORED_DIR))
-  const bundle = buildRulesBundle({
-    docs,
-    sha: args.sha,
-    lang,
-    handAuthored,
-    boundary,
-    previous: readManifest(PUBLISHED_BUNDLE_DIR),
-    previousEntries: readEntries(PUBLISHED_BUNDLE_DIR),
-  })
-  const notices = buildNotices({ books: bundle.report.counts, attributions, oglText })
-  const out = path.resolve(args.bundleOut ?? DEFAULT_BUNDLE_OUT)
-  writeNotices(out, notices)
-  writeBundle(out, bundle)
-  console.log(`Rules bundle ${bundle.manifest.bundle} -> ${out}`)
-  for (const f of bundle.manifest.files) {
-    console.log(`  ${f.path.padEnd(42)} ${String(f.entries).padStart(5)} entries ${String(Math.ceil(f.bytes / 1024)).padStart(6)} KB`)
-  }
-  for (const line of bundleReportLines(bundle.report)) console.log(`  ${line}`)
-  if (settingNames.names.length) {
-    const entries = readEntries(out).filter((row) => row.category !== 'alias')
-    const { missing } = unreviewed(findSettingNames(entries, settingNames.names), settingNames.review)
-    if (missing.length) console.log(`  WARNING: entries with setting names and no recommendation: ${missing.join(', ')}`)
-  }
-}
-
 async function main() {
   const args = parseArgs(process.argv.slice(2))
   if (!args.packs) {
     console.error(
-      'Usage: npm run critcrafter:ingest -- --packs <foundry clone> [--sha <40-char sha>] [--bundle-out <dir>] [--compare | --apply [--force]]',
+      'Usage: npm run critcrafter:ingest -- --packs <foundry clone> [--sha <40-char sha>] [--compare | --apply [--force]]',
     )
     process.exit(1)
   }
@@ -282,11 +233,10 @@ async function main() {
   assertPinnedSha(clone, args.sha)
   console.log('Reading pack files…')
   const docs = readPackDocs(clone)
-  const { entries, skipped } = buildEntries(docs.filter((d) => PACK_TYPES[d.pack]))
-  writeRulesBundle(docs, args, readLang(clone))
+  const { entries, skipped } = buildEntries(docs)
   console.log(`Rules corpus: ${entries.length} entries, ${skipped} skipped (no publication data)`)
   if (!args.apply && !args.compare) {
-    console.log('\nDry run: bundle files written, Firestore not contacted. --compare diffs the corpus, --apply writes it.')
+    console.log('\nDry run: Firestore not contacted. --compare diffs the corpus, --apply writes it.')
     return
   }
   await syncCorpus(entries, args)

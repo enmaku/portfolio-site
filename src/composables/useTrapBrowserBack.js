@@ -4,9 +4,6 @@ import { pushMergedHistoryState } from './vueRouterHistoryState.js'
 /** @type {{ portfolioProjectBrowserBackTrap: true }} */
 const TRAP_HISTORY_STATE = { portfolioProjectBrowserBackTrap: true }
 
-// The CritCrafter editor has no project shell and keeps unsaved characters in memory: Back has to reach it (#999).
-const UNTRAPPED_PREVIOUS = /^\/projects\/critcrafter\/(?:edit|view)(?:[/?#]|$)/
-
 function onTrapPopState() {
   pushMergedHistoryState(TRAP_HISTORY_STATE)
 }
@@ -18,8 +15,6 @@ function onTrapPopState() {
 export function useTrapBrowserBack() {
   onMounted(() => {
     if (typeof window === 'undefined') return
-    // vue-router records the previous in-app address on the entry.
-    if (UNTRAPPED_PREVIOUS.test(history.state?.back ?? '')) return
     pushMergedHistoryState(TRAP_HISTORY_STATE)
     window.addEventListener('popstate', onTrapPopState)
   })

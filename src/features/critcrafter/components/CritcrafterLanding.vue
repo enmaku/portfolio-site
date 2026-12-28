@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { parsePathbuilderId } from '../viewer/pathbuilderId.js'
 import { loadRecent } from '../viewer/recent.js'
-import ChipBtn from '../editor/a11y/ChipBtn.vue'
+import ChipBtn from './ChipBtn.vue'
 
 const props = defineProps({ badId: { type: Boolean, default: false } })
 const emit = defineEmits(['open'])

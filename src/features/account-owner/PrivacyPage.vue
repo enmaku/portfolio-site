@@ -3,7 +3,6 @@
  * What the site stores, where, who can read it and how to delete it (#805), at /privacy. Every statement here describes the
  * code: change the page when what is stored, who may read it (firestore.rules) or what a deletion removes changes.
  */
-import { LIBRARY_PATH } from '../critcrafter/editor/library/paths.js'
 </script>
 <template>
   <q-layout view="hHh lpR fFf">
@@ -60,7 +59,7 @@ import { LIBRARY_PATH } from '../critcrafter/editor/library/paths.js'
         </ul>
 
         <h2 class="text-h6 q-mb-xs">Deleting your cloud characters</h2>
-        <p>In the <router-link class="text-light-blue-3" :to="LIBRARY_PATH">CritCrafter editor</router-link>, sign in, open the account menu, choose <b>Account…</b>, then <b>Delete my cloud characters</b>. This deletes every cloud character with its table state and viewer link. Your account, your browser characters, and your Time Tracker and Game Manager data stay. To delete one character, delete it in the library.</p>
+        <p>In the <a class="text-light-blue-3" href="https://critcrafter.com/" target="_blank" rel="noopener noreferrer">CritCrafter editor</a>, sign in, open the account menu, choose <b>Account…</b>, then <b>Delete my cloud characters</b>. This deletes every cloud character with its table state and viewer link. Your account, your browser characters, and your Time Tracker and Game Manager data stay. To delete one character, delete it in the library.</p>
 
         <h2 class="text-h6 q-mb-xs">Deleting your account</h2>
         <p>In the same <b>Account…</b> window, choose <b>Delete my account</b> and confirm with Google or your password. This works for Time Tracker and Game Manager users too. It deletes, for good:</p>
