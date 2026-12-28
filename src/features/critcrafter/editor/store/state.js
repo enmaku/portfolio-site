@@ -40,4 +40,10 @@ export function editMod(key) { state.editing = key }
 
 // A pet's key is its kind of pet, numbered from the second on: "companion", "companion-2".
 export const petKind = (id) => id.replace(/-\d+$/, '')
-export const petName = (id) => state.pets[id]?.name || { companion: 'Animal companion', construct: 'Construct companion', familiar: 'Familiar', eidolon: 'Eidolon', follower: 'Follower', swarm: 'Swarm', horde: 'Undead horde' }[petKind(id)] || id
+/** A pet's title: its name, else its kind and number ("Follower 2"), counted among the pets of that kind. */
+export function petName(id) {
+  const pet = state.pets[id]
+  if (!pet || pet.name) return pet?.name || id
+  const alike = Object.keys(state.pets).filter((k) => state.pets[k].label === pet.label).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+  return `${pet.label} ${alike.indexOf(id) + 1}`
+}

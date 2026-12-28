@@ -30,7 +30,7 @@ export function toyRestore(json) {
 }
 
 /** Every pet by key: see state.pets. */
-const petsOf = ({ pets }) => Object.fromEntries(pets.map((p) => [p.key, { name: p.name, planned: p.planned }]))
+const petsOf = ({ pets }) => Object.fromEntries(pets.map((p) => [p.key, { name: p.name, label: p.label, planned: p.planned }]))
 
 function publish() {
   const { character } = session.view
