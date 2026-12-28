@@ -24,9 +24,9 @@ const choice = (s, pet, key) => s.view.pets.find((p) => p.key === pet).choices.f
 const todo = (s, pet) => s.view.pets.find((p) => p.key === pet).choices.filter((c) => c.status === 'todo').map((c) => c.key)
 const said = (s, pet, ...keys) => keys.map((k) => choice(s, pet, k)?.value)
 
-test('animal companions keep their names, animals, incredible types, specializations and barding', () => {
+test('animal companions keep their animals, incredible types, specializations and barding', () => {
   const s = read('animal-companions-incredible')
-  assert.deepEqual(s.view.pets.map((p) => p.name), ['Nimble Horse', 'Savage Beetle', 'Indomitable Bear', 'Genie-Touched Wolf'])
+  assert.deepEqual(s.view.pets.map((p) => p.name), ['', '', '', ''])
   assert.deepEqual(said(s, 'companion', 'animal', 'incredible', 'barding'), ['Horse', 'Nimble', 'Light Barding'])
   assert.deepEqual(said(s, 'companion-2', 'animal', 'incredible', 'spec:0', 'spec:1'), ['Beetle', 'Savage', 'Racer (Swimming)', 'Ambusher'])
   assert.deepEqual(said(s, 'companion-3', 'incredible', 'barding'), ['Indomitable', 'Unarmored'])
@@ -39,7 +39,7 @@ test('animal companions keep their names, animals, incredible types, specializat
 test('a companion that is not incredible takes no type, and gear the rules lack is kept by name', () => {
   const mature = read('animal-companions-mature')
   assert.deepEqual(mature.view.character.pets.map((p) => p.animalCompanion.incredible), [undefined, undefined, undefined, undefined])
-  assert.equal(mature.view.pets[0].name, 'Dusty - Mature Horse')
+  assert.deepEqual(mature.view.pets.map((p) => p.name), ['Dusty', '', '', ''])
   const s = read('many-pets-oracle')
   assert.deepEqual(kinds(s), ['animalCompanion', 'animalCompanion', 'animalCompanion', 'familiar'])
   assert.deepEqual(said(s, 'companion-3', 'animal'), ['Riding Tarantula'])
@@ -48,11 +48,21 @@ test('a companion that is not incredible takes no type, and gear the rules lack 
   assert.deepEqual(s.view.unresolved, [])
 })
 
+test('the kind Pathbuilder glues to a pet\u2019s name is taken off', () => {
+  const names = (name, change) => read(name, change).view.pets.map((p) => p.name)
+  assert.deepEqual(names('many-pets-oracle'), ['Giant Widow (Nyame)', 'Orb Weaver (Asase)', 'Obaara', 'Spider Mask (Adaze)'])
+  assert.equal(names('taraan-skyseeker')[0], 'Erudite (Eru)')
+  // A hyphen of the player's own stays: only the age and the pet's own animal are Pathbuilder's.
+  const renamed = (to) => (x) => { x.build.pets[0].name = to; return x }
+  assert.equal(names('animal-companions-mature', renamed('Jean - Luc - Mature Horse'))[0], 'Jean - Luc')
+  assert.equal(names('animal-companions-mature', renamed('Dusty - Old Faithful'))[0], 'Dusty - Old Faithful')
+})
+
 test('a familiar keeps its abilities, even when what gives it has no rules here', () => {
   const s = read('many-pets-oracle')
   const card = s.view.pets.find((p) => p.key === 'familiar')
   assert.equal(card.label, 'Familiar')
-  assert.equal(card.name, 'Familiar (Spider Mask (Adaze))')
+  assert.equal(card.name, 'Spider Mask (Adaze)')
   assert.deepEqual(choice(s, 'familiar', 'abilities').selected, ['Darkvision', 'Share Senses', 'Tattoo Transformation', 'Manual Dexterity'])
   assert.deepEqual(s.view.character.pets.at(-1).familiar.abilities.map((a) => a.ability.name), ['Darkvision', 'Share Senses', 'Tattoo Transformation', 'Manual Dexterity'])
   assert.equal(card.abilities.length, 4)
