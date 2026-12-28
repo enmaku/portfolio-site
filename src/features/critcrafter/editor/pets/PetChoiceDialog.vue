@@ -33,9 +33,12 @@ const opts = computed(() => (row.value?.options || []).filter((o) => o.name.toLo
 const ineligible = computed(() => (row.value?.options || []).some(whyNot))
 const cur = computed(() => (row.value?.options || []).find((o) => o.name === focus.value))
 const groups = computed(() => [...new Set(opts.value.map((o) => o.group || ''))])
+// An option that can be taken again (Skilled) is in the list once a take.
+const takes = (n) => (Array.isArray(staged.value) ? staged.value.filter((x) => x === n).length : 0)
+const takeAgain = (n) => { if (staged.value.length < row.value.count) staged.value.push(n) }
+const takeLess = (n) => staged.value.splice(staged.value.lastIndexOf(n), 1)
 function toggle(n) {
-  const i = staged.value.indexOf(n)
-  if (i >= 0) staged.value.splice(i, 1)
+  if (staged.value.includes(n)) staged.value = staged.value.filter((x) => x !== n)
   else if (staged.value.length < row.value.count) staged.value.push(n)
   focus.value = n
 }
@@ -73,13 +76,16 @@ defineExpose({ filled, apply, clear, canClear: computed(() => !!row.value && !['
               <q-item v-for="o in opts.filter((x) => (x.group || '') === g)" :key="o.name" clickable v-ripple role="option" :aria-selected="row.kind === 'multi' ? staged.includes(o.name) : staged === o.name" :active="row.kind === 'single' ? staged === o.name : focus === o.name" active-class="bg-primary text-white"
                 @click="row.kind === 'multi' ? toggle(o.name) : (staged = o.name, focus = o.name)">
                 <q-item-section v-if="row.kind === 'multi'" side><q-checkbox :model-value="staged.includes(o.name)" dense tabindex="-1" aria-hidden="true" style="pointer-events:none" /></q-item-section>
-                <q-item-section>{{ o.name }}<q-item-label v-if="whyNot(o)" caption class="text-warning">{{ whyNot(o) }}</q-item-label></q-item-section>
+                <q-item-section>{{ o.name }}<q-item-label v-if="o.repeat && takes(o.name) > 1" caption>Taken {{ takes(o.name) }} times</q-item-label><q-item-label v-if="whyNot(o)" caption class="text-warning">{{ whyNot(o) }}</q-item-label></q-item-section>
               </q-item>
             </template>
           </q-list></q-scroll-area>
           <q-separator vertical />
           <q-scroll-area class="col-6" style="height:100%"><div class="q-pa-md">
-            <template v-if="cur"><div class="text-h6">{{ cur.name }}</div><div class="text-grey-4 q-my-sm">{{ cur.fx }}</div></template>
+            <template v-if="cur"><div class="text-h6">{{ cur.name }}</div><div class="text-grey-4 q-my-sm">{{ cur.fx }}</div>
+              <div v-if="cur.repeat && takes(cur.name)" class="row items-center q-gutter-sm"><div>Taken {{ takes(cur.name) === 1 ? 'once' : `${takes(cur.name)} times` }}, each for another skill</div>
+                <q-btn outline dense no-caps color="primary" label="Take again" :disable="staged.length >= row.count" @click="takeAgain(cur.name)" />
+                <q-btn flat dense no-caps label="Take once less" :disable="takes(cur.name) < 2" @click="takeLess(cur.name)" /></div></template>
             <div v-else class="text-grey-6">Select an entry to see its details.</div>
           </div></q-scroll-area>
         </div>

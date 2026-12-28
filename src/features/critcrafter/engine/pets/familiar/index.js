@@ -12,7 +12,6 @@ import { numbers, speedsOf, castingAttribute } from './numbers.js'
 const full = (slug) => `familiarAbility:${slug}`
 const short = (id) => id.slice(id.indexOf(':') + 1)
 const specificId = (key) => `specific:${key}`
-const ORDINAL = ['', ' (2nd)', ' (3rd)']
 const slotOf = (e) => (e.home.includes('#') ? e.home.split('#')[0] : e.home)
 const plain = (html) => html.replace(/<\/(p|li|h\d)>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
 
@@ -73,7 +72,7 @@ function abilityState(build, record, level, grant) {
   const granted = [...new Set([...(spec?.granted || []), ...must])].filter((s) => !free.includes(s))
   const given = [...new Set([...free, ...(bonus ? [bonus] : []), ...granted])]
   const fixedOptions = { 'damage-avoidance': about.by.includes('feat:elver-pet') ? 'reflex' : undefined, ...spec?.options }
-  // Picks the grants don't already give; Skilled can be had again, for another skill.
+  // Picks the grants don't already give; Skilled can be taken again, for another skill.
   const picks = (own.abilities || []).filter((a) => { const s = short(a.ability.id); return s === 'skilled' || (!given.includes(s) && (!patron || build.book.get(a.ability.id)?.name !== patron.name)) })
   const open = Math.max(0, count - granted.length - patrons)
   const applied = picks.slice(0, open)
@@ -105,26 +104,31 @@ function barred(build, level, slug, st) {
 
 function abilityOptions(build, level, st) {
   const list = build.book.list('familiarAbility').filter((e) => !e.name.startsWith('Familiar of ') && (!st.about.pet || PET_ABILITIES.has(e.id)) && !st.given.filter((s) => s !== 'skilled').includes(short(e.id)))
+  // A pick the rules don't have (an import's) is listed too, so it can be named and unticked.
+  const unknown = st.picks.filter((a) => !build.book.get(a.ability.id))
+    .map((a) => ({ id: a.ability.id, name: a.ability.name, fx: '', group: 'familiar', why: 'Not in the rules here' }))
   return list.flatMap((e) => {
     const slug = short(e.id)
     const needs = (NEEDS[slug] || []).filter((n) => !st.given.includes(n))
-    const option = (n) => ({
-      id: n ? `${e.id}#${n + 1}` : e.id, name: `${e.name}${ORDINAL[n]}`, fx: plain(e.description), group: MASTER_ABILITIES.has(e.id) ? 'master' : 'familiar',
+    return [{
+      id: e.id, name: e.name, fx: plain(e.description), group: MASTER_ABILITIES.has(e.id) ? 'master' : 'familiar',
       why: barred(build, level, slug, st),
+      // Skilled alone is taken more than once, each time for another skill.
+      ...(slug === 'skilled' ? { repeat: true } : {}),
       // Beside what else is ticked: the dialog asks as the player ticks.
       ...(needs.length ? { needs: needs.map((s) => build.book.get(full(s)).name), needsWhy: `Needs ${needs.map((s) => build.book.get(full(s)).name).join(' and ')}` } : {}),
-    })
-    return slug === 'skilled' ? [0, 1, 2].map(option) : [option(0)]
-  })
+    }]
+  }).concat(unknown)
 }
 
-/** The picks as the options name them: the second Skilled is "Skilled (2nd)". */
-function pickNames(build, picks) {
-  const seen = {}
-  return picks.map((a) => {
-    const n = (seen[a.ability.id] = (seen[a.ability.id] ?? -1) + 1)
-    return `${build.book.get(a.ability.id)?.name || a.ability.name}${ORDINAL[n] || ''}`
-  })
+/** A pick as its option names it, one name a take. */
+const pickName = (build, a) => build.book.get(a.ability.id)?.name || a.ability.name
+
+/** Skilled however often it is taken, in one: "Skilled (Arcana, Nature)", or "Skilled ×2 (Arcana)" while a skill is open. */
+function skilledText(name, options) {
+  const skills = options.filter(Boolean).map(skillName)
+  const times = options.length > 1 && skills.length < options.length ? ` ×${options.length}` : ''
+  return `${name}${times}${skills.length ? ` (${skills.join(', ')})` : ''}`
 }
 
 const single = (key, level, label, options, value, more) => ({ key, level, label, kind: 'single', value, options, ...more })
@@ -137,7 +141,9 @@ function optionRows(build, level, st) {
   const skills = st.all.filter((a) => a.slug === 'skilled')
   skills.forEach((a, i) => {
     if (a.granted && st.fixedOptions.skilled) return
-    rows.push(single(`skill:${i}`, level, `Skilled${ORDINAL[i]}: skill`, skillOptions(skills.map((x) => x.option), a.option), a.option ? skillName(a.option) : null, { sub: true, source: 'Skilled (familiar ability)' }))
+    // A skill an earlier take already has leaves this one unanswered.
+    const clash = !!a.option && skills.slice(0, i).some((x) => x.option === a.option)
+    rows.push(single(`skill:${i}`, level, skills.length > 1 ? `Skilled: skill ${i + 1}` : 'Skilled: skill', skillOptions(skills.map((x) => x.option), clash ? null : a.option), a.option ? skillName(a.option) : null, { sub: true, source: 'Skilled (familiar ability)', ...(clash ? { short: true, clash } : {}) }))
   })
   for (const a of st.all) {
     if (a.slug === 'resistance' && !(a.granted && st.fixedOptions.resistance)) {
@@ -181,14 +187,16 @@ function choices(build, record, level, grant, st) {
   const aquatic = about.by.some((id) => id === 'feat:friend-of-the-sea' || id === 'feat:elver-pet')
   if (!aquatic && !fixedForm && !spec) out.push(single('movement', from, 'Habitat', [{ id: 'movement:land', name: 'Land', fx: 'Speed 25 feet.' }, { id: 'movement:aquatic', name: 'Aquatic', fx: 'Breathes water: a swim Speed of 25 feet and no land Speed.' }], own.aquatic ? 'Aquatic' : 'Land', { sub: true, optional: true }))
   if (st.choiceOf) out.push(single('bonus', from, st.choiceOf.label, st.choiceOf.of.map((s) => ({ id: full(s), name: build.book.get(full(s)).name, fx: plain(build.book.get(full(s)).description) })), st.bonus ? build.book.get(full(st.bonus)).name : null, { source: 'Free, beside the daily abilities' }))
-  const names = pickNames(build, st.picks)
+  const names = st.picks.map((a) => pickName(build, a))
+  const skilled = st.picks.filter((a) => short(a.ability.id) === 'skilled')
+  const said = [...new Set(st.picks.map((a) => (short(a.ability.id) === 'skilled' ? skilledText(pickName(build, a), skilled.map((x) => x.option)) : pickName(build, a))))]
   const fixed = [st.patron?.name, ...st.given.map((s) => build.book.get(full(s))?.name)].filter(Boolean)
   const note = fixed.length ? `; always ${fixed.join(', ')}` : ''
   if (st.open > 0 || names.length) {
     const lost = st.applied.map((a) => short(a.ability.id)).filter((s) => barred(build, level, s, st) || (NEEDS[s] || []).some((n) => !st.all.some((a) => a.slug === n)))
     out.push({
       key: 'abilities', level: from, label: `Abilities today (${st.picks.length} of ${st.open})`, kind: 'multi', count: st.open, daily: true,
-      value: names.join(', ') || null, selected: names, short: names.length !== st.open || lost.length > 0,
+      value: said.join(', ') || null, selected: names, short: names.length !== st.open || lost.length > 0,
       source: `${count} a day${note}`, options: abilityOptions(build, level, st),
     })
   } else out.push({ key: 'abilities', level: from, label: 'Abilities', kind: 'info', value: fixed.join(', ') || 'None', source, text: 'Nothing to choose.' })
@@ -220,12 +228,11 @@ function choose(record, key, option, { build, level }) {
     if (option) own.bonus = ref(option)
     else delete own.bonus
   } else if (key === 'abilities') {
-    // Each pick keeps the option it had; the second Skilled keeps the second skill.
+    // Each pick keeps the option it had; the second take of Skilled keeps the second skill.
     const had = {}
     for (const a of list) (had[a.ability.id] ??= []).push(a)
     const picked = (option || []).map((o) => {
-      const id = o.id.split('#')[0]
-      return had[id]?.shift() || { ability: { id, name: build.book.get(id).name } }
+      return had[o.id]?.shift() || { ability: { id: o.id, name: build.book.get(o.id).name } }
     })
     // Options of granted abilities stay.
     const st = abilityState(build, record, level, grantsOf(build, record))
@@ -250,6 +257,15 @@ const grantsOf = (build, record) => grants(build).find((g) => (g.entry.id === PE
 const activities = (build, level) => build.entries.filter((e) => e.level <= level && FEAT_ACTIVITIES[e.entry.id])
   .map((e) => build.book.get(FEAT_ACTIVITIES[e.entry.id])).filter(Boolean).map((a) => [a.name, plain(a.description)])
 
+/** The abilities as the card lists them: Skilled once, with every skill it was taken for. */
+function listed(build, st, level) {
+  const skilled = st.all.filter((a) => a.slug === 'skilled')
+  return st.all.filter((a) => a.slug !== 'skilled' || a === skilled[0]).map((a) => {
+    const [name, text] = described(build, a, st, level)
+    return a.slug === 'skilled' ? [skilledText(build.book.get(full(a.slug))?.name || 'Skilled', skilled.map((x) => x.option)), text] : [name, text]
+  })
+}
+
 /** An ability as the card lists it: its name with its option, and its text. */
 function described(build, { slug, option }, st, level) {
   const entry = build.book.get(full(slug))
@@ -272,7 +288,7 @@ function card({ build, record, level, grant, master }) {
   const form = about.by.includes('feat:corgi-mount') ? 'Corgi' : own.form
   const abilities = [
     ...(st.patron ? [[st.patron.name, st.patron.text]] : []),
-    ...st.all.map((a) => described(build, a, st, level)),
+    ...listed(build, st, level),
     ...(spec?.unique || []),
     ...(about.pet ? [] : activities(build, level)),
   ]
