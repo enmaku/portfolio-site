@@ -2,7 +2,7 @@
 // #699: the viewer link itself: the link, Copy, Open and New link; or what a character
 // without a link gets instead.
 import { computed, ref, watch } from 'vue'
-import { lib, viewerUrl, isDraft, newLink, label } from '../library/library.js'
+import { lib, viewerUrl, isDraft, newLink, characterName } from '../library/library.js'
 import { charOf, exp, copyLink, visit, moveForLink, saveForLink } from './exp.js'
 const props = defineProps({ id: { type: String, required: true } })
 const c = computed(() => charOf(props.id))
@@ -17,7 +17,7 @@ watch(() => c.value?.where === 'cloud' && !c.value.preset && !c.value.shareKey &
     <q-spinner v-else size="24px" aria-label="Making the link" />
   </template>
   <template v-else-if="c?.where === 'cloud' && !isDraft(id)">
-    <div class="q-mb-md">Anyone with this link can see “{{ label(c) }}” as last saved, and make their own copy. They can't change yours.</div>
+    <div class="q-mb-md">Anyone with this link can see “{{ characterName(c) }}” as last saved, and make their own copy. They can't change yours.</div>
     <q-input :model-value="viewerUrl(c)" dense outlined readonly aria-label="Viewer link" @focus="(e) => e.target.select()" />
     <div class="row items-center q-mt-sm">
       <q-btn unelevated no-caps color="primary" icon="content_copy" label="Copy link" @click="copyLink(c)" />
@@ -30,7 +30,7 @@ watch(() => c.value?.where === 'cloud' && !c.value.preset && !c.value.shareKey &
     <q-btn unelevated no-caps color="primary" label="Save…" @click="saveForLink" />
   </template>
   <template v-else-if="c">
-    <div class="q-mb-md">“{{ label(c) }}” is saved in this browser. Only characters in the cloud have a viewer link.</div>
+    <div class="q-mb-md">“{{ characterName(c) }}” is saved in this browser. Only characters in the cloud have a viewer link.</div>
     <q-btn unelevated no-caps color="primary" icon="cloud_upload" :label="lib.signedIn ? 'Move to cloud' : 'Sign in and move to cloud'" @click="moveForLink(id)" />
   </template>
 </template>

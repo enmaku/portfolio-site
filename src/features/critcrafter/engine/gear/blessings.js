@@ -45,7 +45,7 @@ function armamentRune(build, has, uid) {
   return entry && { ref: { id, name: entry.name }, index: null, name: `${runeName(entry)} (blessed)`, entry, status: 'active', blessed: true }
 }
 
-function armed(build, has, g) {
+function withArmament(build, has, g) {
   if (!has.has('classFeature:blessed-armament') || !g.etched || valueOf(build.character, ARMAMENT_ITEM) !== g.uid) return g
   // It doesn't count toward the item's property runes, so it works whatever the slots hold.
   const rune = armamentRune(build, has, g.uid)
@@ -54,7 +54,7 @@ function armed(build, has, g) {
 }
 
 /** The armament's rune beside an item's runes as runesOn gives them (the rune screens); null for an item that takes none. */
-export function armamentOn(build, level, g, runes) {
+export function withArmamentRune(build, level, g, runes) {
   if (!runes || valueOf(build.character, ARMAMENT_ITEM) !== g.uid) return runes
   const rune = armamentRune(build, inPlay(build, level), g.uid)
   return rune ? { ...runes, property: activeOnce([...runes.property, rune]) } : runes
@@ -73,5 +73,5 @@ function shielded(build, has, level, g) {
 export function blessed(build, level, gear) {
   const has = inPlay(build, level)
   if (!['classFeature:blessed-armament', 'classFeature:blessed-shield', 'feat:shield-paragon'].some((id) => has.has(id))) return gear
-  return gear.map((g) => shielded(build, has, level, armed(build, has, g)))
+  return gear.map((g) => shielded(build, has, level, withArmament(build, has, g)))
 }

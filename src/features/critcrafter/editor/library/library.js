@@ -44,7 +44,7 @@ function ownName(row) {
   return name === UNNAMED ? '' : name
 }
 /** What a character is called in tabs, lists, the sheet and dialogs: unnamed ones are numbered when there are several. */
-export function label(row) {
+export function characterName(row) {
   const own = ownName(row)
   if (own) return own
   const all = [...lib.chars, ...Object.values(lib.drafts), ...(lib.shared && lib.openTabs.includes('shared') ? [lib.shared] : [])]
@@ -53,7 +53,7 @@ export function label(row) {
   return all.length > 1 && i >= 0 ? `${UNNAMED} ${i + 1}` : UNNAMED
 }
 /** The same, by tab or row id. */
-export const displayName = (id) => (entryOf(id) ? label(entryOf(id)) : UNNAMED)
+export const displayName = (id) => (entryOf(id) ? characterName(entryOf(id)) : UNNAMED)
 
 let made = 0 // rows in the order they were made, which is what unnamed ones are numbered by
 // A row of the Library. `preset`: a toy character (an import, a viewer link) that opens from a sample; its first save makes it a real one.
@@ -132,8 +132,8 @@ export function setSearch(text) { lib.view.search = typeof text === 'string' ? t
 export const listed = computed(() => {
   const v = lib.view; const q = (v.search || '').trim().toLowerCase()
   let xs = visible.value.filter((c) => (v.folder === '*' || sameFolder(c.folder, v.folder)) && (v.where === '*' || c.where === v.where) &&
-    (!q || [label(c), classLine(c), `Level ${c.level}`, c.ancestry, c.heritage, c.folder].join(' ').toLowerCase().includes(q)))
-  const by = { edited: (a, b) => b.edited - a.edited, name: (a, b) => label(a).localeCompare(label(b)), level: (a, b) => b.level - a.level || label(a).localeCompare(label(b)), cls: (a, b) => a.cls.localeCompare(b.cls) || label(a).localeCompare(label(b)) }
+    (!q || [characterName(c), classLine(c), `Level ${c.level}`, c.ancestry, c.heritage, c.folder].join(' ').toLowerCase().includes(q)))
+  const by = { edited: (a, b) => b.edited - a.edited, name: (a, b) => characterName(a).localeCompare(characterName(b)), level: (a, b) => b.level - a.level || characterName(a).localeCompare(characterName(b)), cls: (a, b) => a.cls.localeCompare(b.cls) || characterName(a).localeCompare(characterName(b)) }
   return [...xs].sort(by[v.sort])
 })
 
@@ -401,7 +401,7 @@ export async function saveUnsaved() {
 export function openChar(id) {
   const c = lib.chars.find((x) => x.id === id)
   // #697: a cloud character needs sign-in and a connection, unless its tab is already open.
-  if (c && c.where === 'cloud' && !lib.openTabs.includes(id) && !nav.cloudGate(() => openAfterSignIn(id, label(c)), `Sign in to open “${label(c)}”.`)) return
+  if (c && c.where === 'cloud' && !lib.openTabs.includes(id) && !nav.cloudGate(() => openAfterSignIn(id, characterName(c)), `Sign in to open “${characterName(c)}”.`)) return
   lib.closing = null
   afterSave(() => nav.open(id))
 }
@@ -503,7 +503,7 @@ async function saveOnce(c, force) {
   try {
     // #759: "Overwrite" never puts older rules over a character that newer ones have saved since.
     if (force && nav.newerRules((await storeFor(c.where).load(c.id))?.document)) {
-      nav.notify(`Not saved. “${label(c)}” was saved with newer rules. Reload to open it.`, 'info')
+      nav.notify(`Not saved. “${characterName(c)}” was saved with newer rules. Reload to open it.`, 'info')
       return false
     }
     // #697: with no connection, don't wait for Firestore to give up. The changes stay unsaved in the tab.
@@ -516,7 +516,7 @@ async function saveOnce(c, force) {
     Object.assign(lib, { saveFailed: '', dirty: changes !== at })
     return true
   } catch (error) {
-    if (current.value !== c) { nav.notify(`Couldn't save “${label(c)}”. ${storageText(error)}`, 'info'); return false }
+    if (current.value !== c) { nav.notify(`Couldn't save “${characterName(c)}”. ${storageText(error)}`, 'info'); return false }
     lib.dirty = true
     if (error.code === 'conflict') lib.dlg = { kind: 'conflict' }
     else { console.error(error); lib.saveFailed = error.code || 'unavailable' }
@@ -582,7 +582,7 @@ export async function firstSave(where, name) {
   lib.dlg = null
   if (lib.openId === from) { becomes(from, c.id); delete lib.drafts[from]; nav.open(c.id, { replace: true, keep: true }) }
   if (lib.dirty) save()
-  nav.notify(where === 'cloud' ? `Saved “${label(c)}” to the cloud` : `Saved “${label(c)}” in this browser`)
+  nav.notify(where === 'cloud' ? `Saved “${characterName(c)}” to the cloud` : `Saved “${characterName(c)}” in this browser`)
 }
 
 /** Ask the browser not to clear the characters when it runs low on space. It may ask the user, or decide by itself. */
@@ -601,12 +601,12 @@ export async function saveAsCopy(id) {
   if (id) return duplicate(src)
   if (unfinished.value) { refuse(); return }
   if (isDraft(lib.openId)) { lib.dlg = { kind: 'firstSave' }; return }
-  return keepCopy(src, src.where, (c) => `Saved as “${label(c)}”; you are now editing the copy`)
+  return keepCopy(src, src.where, (c) => `Saved as “${characterName(c)}”; you are now editing the copy`)
 }
 // #697: the way out of a failed cloud save. The copy lives in this browser; the cloud character keeps its last saved state.
 export function saveCopyInBrowser() {
   const src = current.value; if (!src) return
-  return keepCopy(src, 'browser', (c) => `Saved “${label(c)}” in this browser; you are now editing the copy`)
+  return keepCopy(src, 'browser', (c) => `Saved “${characterName(c)}” in this browser; you are now editing the copy`)
 }
 async function keepCopy(src, where, say) {
   const c = await saveAsNew({ name: `${src.name} (copy)`, where, folder: src.folder, autosave: src.autosave, rep: src.rep && { ...src.rep, finished: true }, copy: true })
@@ -636,7 +636,7 @@ async function duplicate(src) {
       c = addEntry({ ...told(e), where: src.where })
     } catch (error) { nav.notify(`Not duplicated. ${storageText(error)}`, 'info'); return }
   }
-  nav.notify(`Duplicated as “${label(c)}”`)
+  nav.notify(`Duplicated as “${characterName(c)}”`)
 }
 
 const moving = new Set() // ids on their way between the two places: a list taken meanwhile says nothing about them
@@ -647,10 +647,10 @@ const moving = new Set() // ids on their way between the two places: a list take
 export async function move(id, where, o = {}) {
   const c = lib.chars.find((x) => x.id === id)
   if (!c || c.where === where || moving.has(id)) return false
-  if (!nav.cloudGate(() => move(id, where), `Sign in to move “${label(c)}” to the cloud.`)) return false
+  if (!nav.cloudGate(() => move(id, where), `Sign in to move “${characterName(c)}” to the cloud.`)) return false
   const arrived = () => {
     if (where === 'browser') askStorage()
-    if (!o.quiet) nav.notify(where === 'cloud' ? `Moved “${label(c)}” to the cloud` : `Moved “${label(c)}” to this browser. Its viewer link no longer works.`)
+    if (!o.quiet) nav.notify(where === 'cloud' ? `Moved “${characterName(c)}” to the cloud` : `Moved “${characterName(c)}” to this browser. Its viewer link no longer works.`)
     return true
   }
   // A toy character (an import) isn't stored yet, so only its row changes place.
@@ -677,7 +677,7 @@ export async function move(id, where, o = {}) {
       } catch (error) {
         console.error(error)
         const why = error.code === 'conflict' ? 'It changed somewhere else.' : error.code === 'gone' ? 'It was deleted somewhere else.' : storageText(error)
-        nav.notify(error.unsure ? `Couldn't tell whether “${label(c)}” moved. It is settled when the cloud answers.` : `“${label(c)}” wasn't moved. ${why}`, 'info')
+        nav.notify(error.unsure ? `Couldn't tell whether “${characterName(c)}” moved. It is settled when the cloud answers.` : `“${characterName(c)}” wasn't moved. ${why}`, 'info')
         return false
       }
     })

@@ -52,7 +52,7 @@ function scrollOf(book, said) {
 }
 
 /** 1 to 3 for "Striking", "greaterStriking", "Striking (Greater)" …; 0 for none. */
-function tier(said) {
+export function tier(said) {
   const key = nameKey(said)
   if (!/striking|resilient/.test(key)) return 0
   return /major/.test(key) ? 3 : /greater/.test(key) ? 2 : 1

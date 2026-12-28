@@ -3,7 +3,7 @@
 // The Pathbuilder file and what it loses are worked out from the last saved version (library/files.js). The backup is library/backup.js.
 import { reactive, computed } from 'vue'
 import { copyToClipboard } from 'quasar'
-import { lib, nav, locked, move, viewerUrl, save, newLink, entryOf, label, STORAGE_TEXT } from '../library/library.js'
+import { lib, nav, locked, move, viewerUrl, save, newLink, entryOf, characterName, STORAGE_TEXT } from '../library/library.js'
 import { savedFile, savedPathbuilder, fileNameFor } from '../library/files.js'
 import { backupFile } from '../library/backup.js'
 import { rules } from '../rules/rules.js'
@@ -30,9 +30,9 @@ export async function exportFile(id, fmt) {
   const c = charOf(id); if (!c) return
   let file
   try { file = fmt === 'pb' ? await savedPathbuilder(id, rules.bundle.value) : await savedFile(id) } catch (error) { nav.notify(`Not exported. ${whyNot(error)}`, 'info'); return }
-  if (!file) { nav.notify(`Save “${label(c)}” first, then export it.`, 'info'); return }
+  if (!file) { nav.notify(`Save “${characterName(c)}” first, then export it.`, 'info'); return }
   download(file.name, file.text)
-  nav.notify(`Exported “${label(c)}”`)
+  nav.notify(`Exported “${characterName(c)}”`)
 }
 
 /* ---------- backup ---------- */

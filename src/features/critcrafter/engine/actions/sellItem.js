@@ -10,7 +10,7 @@ export default function sellItem(character, { uid, qty }, view) {
   if (!found?.item.entry) return { character }
   const n = Math.min(qty ?? stored.qty, stored.qty)
   if (!Number.isInteger(n) || n < 1) return { character }
-  const price = salePrice(found.item.entry, { qty: n, material: stored.material, runes: view.runeLines(uid), granted: !!stored.granted })
+  const price = salePrice(found.item.entry, { qty: n, material: stored.material, runes: view.runeLines(uid), granted: view.isGranted(uid) })
   const left = n < stored.qty
     ? { ...character, inventory: { ...character.inventory, items: character.inventory.items.map((it) => (it.uid === uid ? { ...it, qty: it.qty - n } : it)) } }
     : removeItem(character, { uid }, view).character

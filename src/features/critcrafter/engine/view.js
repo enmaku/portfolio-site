@@ -14,7 +14,7 @@ import { strikesOf } from './numbers/stats/strikes.js'
 import { answerOf, withSlot, splitChoice } from './character.js'
 import { handsInUse, MAX_HANDS, wornArmor } from './gear/inventory.js'
 import { activeRunes, runeLines, runesOn, shieldNumbers } from './gear/runes.js'
-import { armamentOn, blessedShield } from './gear/blessings.js'
+import { withArmamentRune, blessedShield } from './gear/blessings.js'
 import { runeTargets, transferPlan } from './gear/transfer.js'
 import { runeChoices } from './gear/etching.js'
 import { itemValue } from './gear/value.js'
@@ -174,8 +174,10 @@ export class View {
   get hands() { return { used: handsInUse(this.gear), max: MAX_HANDS } }
 
   /** The runes on an item and what they do there (gear/runes.js), or null for one that takes none. */
-  runesOn(uid) { return this.#onItem(uid, (g, ctx) => armamentOn(this.build, this.level, g, runesOn(g, this.book, ctx))) }
+  runesOn(uid) { return this.#onItem(uid, (g, ctx) => withArmamentRune(this.build, this.level, g, runesOn(g, this.book, ctx))) }
   /** The price lines of an item's runes (gear/runes.js). */
+  /** Whether the item came free with a choice, so it sells for nothing of its own (#1040). */
+  isGranted(uid) { return !!this.character.inventory.items.find((x) => x.uid === uid)?.granted }
   runeLines(uid) { return this.#onItem(uid, (g, ctx) => runeLines(g, this.book, ctx)) || [] }
   /** What could be etched into one place of an item, with why not: see gear/etching.js. */
   runeChoices(uid, slot, index, free) { return runeChoices(this, uid, slot, index, free) }

@@ -5,7 +5,7 @@ import { conditioned } from '../../engine/index.js'
 import { condColor } from '../conditions/conditions.js'
 
 /** The engine's lines as a row's. */
-export const line = ({ label, value, type, struck, note, custom, cond, roots }) => ({ label, v: value, type, ...(struck ? { struck, note } : {}), ...(custom ? { override: true, note } : {}), ...(cond ? { cond, roots, color: condColor({ id: cond }) } : {}) })
+export const line = ({ label, value, type, struck, note, custom, cond, roots }) => ({ label, v: value, type, ...(struck ? { struck, note } : {}), ...(custom ? { custom: true, note } : {}), ...(cond ? { cond, roots, color: condColor({ id: cond }) } : {}) })
 // A line that only says what something does (`text`, or no amount at all: Sneak Attack's dice, critical specialization's sentence) keeps its
 // words; one worth a number says how much, and of what type.
 export const situational = ({ label, value, type, text, when, cond, roots = [] }) => {
@@ -29,8 +29,8 @@ export function rowBuilder(level) {
   const rows = []; const byKey = {}
   /** `selectors`: what a toy number is known by (none for the engine's). `who`: whose conditions act on it. `parts`: lines { label, v, struck?, note?, type? }. */
   function add(key, label, parts, extra = {}, selectors = null, who = 'self') {
-    const custom = who === 'self' ? state.overrides.filter((o) => o.stat === key && !parts.some((p) => p.override)) : [] // a toy number's; the engine lists its own
-    const own = [...parts, ...custom.map((o) => ({ label: o.label || 'Custom modifier', v: o.delta, override: true }))]
+    const custom = who === 'self' ? state.overrides.filter((o) => o.stat === key && !parts.some((p) => p.custom)) : [] // a toy number's; the engine lists its own
+    const own = [...parts, ...custom.map((o) => ({ label: o.label || 'Custom modifier', v: o.delta, custom: true }))]
     const cond = selectors ? withConditions(own, selectors, state.conds[who] || [], level) : null
     const lines = cond?.lines || own
     const { situational: listed = [], condDelta = cond?.condDelta || 0, ...rest } = extra
@@ -39,7 +39,7 @@ export function rowBuilder(level) {
     // The condition changing the number most.
     const top = behind.filter((l) => !l.struck).sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0]
     // #878: a custom modifier is one of the row's own lines; every surface marks it, not the saves and skills alone.
-    const changed = lines.some((l) => l.override)
+    const changed = lines.some((l) => l.custom)
     const row = {
       key, label, value: lines.filter((l) => !l.struck).reduce((t, p) => t + p.v, 0), lines, situational: all, condDelta,
       condIds: new Set([...behind, ...all].flatMap((x) => x.roots || [])), condColor: top ? top.color : null, condTopId: top ? top.cond : null,

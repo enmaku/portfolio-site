@@ -4,7 +4,7 @@ import { attackText } from '../../engine/index.js'
 import { view } from './session.js'
 import { line, situational } from './rows.js'
 
-const signed = (l) => ({ text: l.value >= 0 ? `+${l.value}` : `${l.value}`, label: l.label, struck: l.struck, note: l.note, ...(l.custom ? { override: true } : {}) })
+const signed = (l) => ({ text: l.value >= 0 ? `+${l.value}` : `${l.value}`, label: l.label, struck: l.struck, note: l.note, ...(l.custom ? { custom: true } : {}) })
 const ATTRIBUTE = { str: 'Str', dex: 'Dex', con: 'Con', int: 'Int', wis: 'Wis', cha: 'Cha' }
 
 /** The engine's pets the character has at this level, in the cards' shape. `byKey`: the rows being built (engine.js). */

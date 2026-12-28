@@ -7,7 +7,7 @@ import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vu
 import { useQuasar } from 'quasar'
 import { sp } from '../spells/spells.js'
 import { state, view, openPreset, openSaved, writeSaved, tableNow, documentSaved, renameCharacter, changes, keepOpen, reopenKept } from '../store/index.js'
-import { lib, nav, current, locked, markChanged, keepPlay, openChar, goHome, entryOf, isDraft, label, shelve, hold, unshelve, closeNow, read, openedToy, refresh, STORAGE_TEXT, opensAddress } from '../library/library.js'
+import { lib, nav, current, locked, markChanged, keepPlay, openChar, goHome, entryOf, isDraft, characterName, shelve, hold, unshelve, closeNow, read, openedToy, refresh, STORAGE_TEXT, opensAddress } from '../library/library.js'
 import { acct } from '../account/account.js'
 import { LIBRARY_PATH, editPath, viewPath } from '../library/paths.js'
 import { imp, openReport, finishSave } from '../importing/imp.js'
@@ -148,7 +148,7 @@ export function useOpenCharacter() {
     lib.openId = null
     lib.dirty = false
     go('replace', LIBRARY_PATH)
-    nav.notify(`Couldn't open “${label(e)}”. ${why || 'Something went wrong.'}`, 'info')
+    nav.notify(`Couldn't open “${characterName(e)}”. ${why || 'Something went wrong.'}`, 'info')
     if (error.reason === 'gone') refresh()
   }
   const listed = () => lib.ready && lib.cloudReady

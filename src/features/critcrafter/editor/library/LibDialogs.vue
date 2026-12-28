@@ -2,7 +2,7 @@
 // #695: the library's dialogs: first save (where does it go), unsaved changes on leaving,
 // the Overwrite / Save as copy / Cancel conflict (#694 item 7), delete (final), move to folder.
 import { ref, computed, watch } from 'vue'
-import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, deleteFolderText, sameFolder, unfinished, importing, entryOf, isDraft, saveUnsaved, discardUnsaved, saveFailure, label, UNNAMED } from './library.js'
+import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, deleteFolderText, sameFolder, unfinished, importing, entryOf, isDraft, saveUnsaved, discardUnsaved, saveFailure, characterName, UNNAMED } from './library.js'
 import { charName } from '../plan/details.js'
 import { state } from '../store/index.js'
 const kind = computed(() => lib.dlg?.kind)
@@ -79,7 +79,7 @@ import { vRoving } from '../a11y/roving.js'
   <!-- Delete: confirm, then gone -->
   <q-dialog aria-label="Delete character" :model-value="kind === 'del'" @update:model-value="close">
     <q-card v-if="target" class="tt-dialog-card" style="width:440px">
-      <q-card-section class="text-h6">Delete {{ many ? `${many} characters` : `“${label(target)}”` }}?</q-card-section>
+      <q-card-section class="text-h6">Delete {{ many ? `${many} characters` : `“${characterName(target)}”` }}?</q-card-section>
       <q-card-section v-if="many" class="q-pt-none">They are deleted for good, with their table state.</q-card-section>
       <q-card-section v-else class="q-pt-none">
         It is deleted for good<template v-if="target.where === 'cloud'">, on every device. Its viewer link stops working and its table state (HP, conditions, slots) goes too</template><template v-else> from this browser, with its table state</template>.

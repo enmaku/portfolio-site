@@ -9,7 +9,7 @@ import { state, engine, slotText, slotById, petName, statusOf, setModifier, todo
 import { choicesFor, openChoice, petTodos } from '../pets/pets.js'
 import { sp } from '../spells/spells.js'
 import { whyDiffers } from '../../engine/pathbuilder/numbers.js'
-import { lib, nav, current, guard, openDraft, forget, isDraft, freeName, save, STORAGE_TEXT, label } from '../library/library.js'
+import { lib, nav, current, guard, openDraft, forget, isDraft, freeName, save, STORAGE_TEXT, characterName } from '../library/library.js'
 import { openedFile, BACKUP_FORMAT } from '../library/files.js'
 import { rememberRecent } from '../../viewer/recent.js'
 import { createPetAnswerStorage } from '../../viewer/petAnswers.js'
@@ -110,12 +110,12 @@ export function finish(src, { replace = null, pets = false } = {}) {
 }
 
 // The Finish import button: the same as the save button, which works too once nothing is left.
-export async function finishImport() { const old = !isDraft(lib.openId); if (await save() && old) nav.notify(`Replaced “${label(current.value)}”`) }
+export async function finishImport() { const old = !isDraft(lib.openId); if (await save() && old) nav.notify(`Replaced “${characterName(current.value)}”`) }
 // A CritCrafter file has nothing to settle, so this runs as soon as it is on screen (useOpenCharacter.js): a new character asks where to save; one that replaced yours already has a place, so with Autosave on it just saves there.
 export function finishSave() {
   if (!lib.dirty) return
   if (isDraft(lib.openId)) lib.dlg = { kind: 'firstSave', imported: true }
-  else if (current.value?.autosave) save().then((ok) => { if (ok) nav.notify(`Replaced “${label(current.value)}”`) })
+  else if (current.value?.autosave) save().then((ok) => { if (ok) nav.notify(`Replaced “${characterName(current.value)}”`) })
 }
 
 /* ---------- the report ---------- */
@@ -171,7 +171,7 @@ function enterRows(r, push) {
 }
 // The custom modifiers on a number — the user's own and the one matching Pathbuilder — as the row's total adds them.
 // Conditions are worked out apart (condDelta), so theirs are left out here.
-const customTotal = (e) => e.lines.filter((l) => l.override && !l.struck && !l.cond).reduce((t, l) => t + l.v, 0)
+const customTotal = (e) => e.lines.filter((l) => l.custom && !l.struck && !l.cond).reduce((t, l) => t + l.v, 0)
 // The comparison leaves conditions out, and custom modifiers with them: a number raised by one of the user's own is
 // their change, not a difference from Pathbuilder (#879). `base` is the number the rules give.
 function differRows(r, push, missing) {

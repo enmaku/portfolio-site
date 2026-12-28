@@ -8,7 +8,7 @@ import { modDraft } from '../shell/modDraft.js'
 before(async () => { rules.bundle.value = await loadBundleFromDisk() })
 beforeEach(() => openPreset('levelup', 'Pip'))
 
-const custom = (lines) => lines.filter((l) => l.override).map((l) => [l.label, l.v ?? l.text, l.note])
+const custom = (lines) => lines.filter((l) => l.custom).map((l) => [l.label, l.v ?? l.text, l.note])
 
 test('a new modifier replaces the stat\'s old one, and its line carries the note', () => {
   const before = engine.value.byKey.ac.value

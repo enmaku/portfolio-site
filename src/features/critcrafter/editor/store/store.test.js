@@ -95,7 +95,7 @@ test('a custom modifier is a line of the Breakdown', () => {
   const before = engine.value.byKey['save:will'].value
   setModifier('save:will', 2, 'Will', 'Blessing')
   assert.equal(engine.value.byKey['save:will'].value, before + 2)
-  assert.deepEqual(engine.value.byKey['save:will'].lines.filter((l) => l.override).map((l) => [l.label, l.v]), [['Blessing', 2]])
+  assert.deepEqual(engine.value.byKey['save:will'].lines.filter((l) => l.custom).map((l) => [l.label, l.v]), [['Blessing', 2]])
 })
 
 test('a blank character starts at level 1 with nothing chosen', () => {

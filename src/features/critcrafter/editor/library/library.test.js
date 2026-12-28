@@ -102,7 +102,7 @@ test('custom modifiers and their notes are saved in the published format and reo
   setModifier(dmgKey, 2, 'Damage', undefined, 'flaming oil')
   setModifier('ac', -1, 'Armor Class', 'Cursed ring', 'until removed')
   const custom = () => [engine.value.byKey[key].lines, engine.value.byKey[key].dmgLines, engine.value.byKey.ac.lines]
-    .map((lines) => lines.filter((l) => l.override).map((l) => [l.label, l.v ?? l.text, l.note]))
+    .map((lines) => lines.filter((l) => l.custom).map((l) => [l.label, l.v ?? l.text, l.note]))
   const was = [numbers(), engine.value.byKey[dmgKey].value, custom()]
   await firstSave('browser', 'Pip')
 
@@ -893,7 +893,7 @@ test('a long character name is shortened in the Library table, so the other colu
   const still = (n, name) => n.props.find((x) => x.type === 6 && x.name === name)?.value?.content
   const says = (n, exp) => n.children.some((c) => c.type === 5 && c.content.content.trim() === exp)
   const under = (n, x) => n === x || (n.children || []).some((c) => c.type === 1 && under(c, x))
-  const name = inner.find((n) => n.tag === 'HitButton' && says(n, 'label(c)'))
+  const name = inner.find((n) => n.tag === 'HitButton' && says(n, 'characterName(c)'))
   assert.ok(name, 'the name cell keeps its HitButton, the keyboard way into the row')
   const cell = inner.find((n) => n.tag === 'td' && under(n, name))
   assert.ok((still(name, 'class') || '').split(/\s+/).includes('ellipsis'), 'the name says it is shortened with an ellipsis')
@@ -901,7 +901,7 @@ test('a long character name is shortened in the Library table, so the other colu
   assert.ok(cap, 'a bounded width, or the cell grows to the whole name and takes the other columns with it')
   assert.ok(Number(cap[1]) <= 480, `the cap leaves the Class, Saved, Last edited and action columns in a 1,150px card (got ${cap[1]}px)`)
   const tip = cell.children.find((c) => c.type === 1 && c.tag === 'q-tooltip')
-  assert.ok(tip && says(tip, 'label(c)'), 'the whole name is in a tooltip, which is where the shortened part is read')
+  assert.ok(tip && says(tip, 'characterName(c)'), 'the whole name is in a tooltip, which is where the shortened part is read')
   const conditional = tip.props.some((p) => p.type === 7 && p.name === 'if')
   assert.ok(conditional, 'only a name too long for the cell needs the tooltip')
 })
