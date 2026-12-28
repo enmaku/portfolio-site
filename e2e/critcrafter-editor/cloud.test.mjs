@@ -445,6 +445,28 @@ test('a visitor plays with a shared character, changes nothing of the original, 
   assert.equal(await everything(), was)
 })
 
+test('at phone width a viewer link says it needs a desktop browser, to a visitor and to its owner', async () => {
+  const { owner, address } = await sharedWizard()
+  const says = (p) => p.getByText('This link needs a desktop browser')
+  const visitor = await computer()
+  await visitor.setViewportSize({ width: 390, height: 844 })
+  await visitor.goto(address)
+  await says(visitor).waitFor()
+  assert.equal(await visitor.getByRole('button').count(), 0, 'nothing of the editor')
+  assert.equal(await visitor.getByRole('tab').count(), 0)
+  await audit(visitor, 'a viewer link on a phone')
+
+  await owner.setViewportSize({ width: 390, height: 844 })
+  await owner.goto(address)
+  await says(owner).waitFor()
+  assert.equal(owner.url(), address)
+
+  // With the room of a desktop the character is there, without reading the link again.
+  await visitor.setViewportSize({ width: 1500, height: 950 })
+  await sheet(visitor)
+  assert.equal(await says(visitor).count(), 0)
+})
+
 test('another account saves a copy to its own cloud, signing in on the way', async () => {
   const { address } = await sharedWizard()
   const was = await everything()

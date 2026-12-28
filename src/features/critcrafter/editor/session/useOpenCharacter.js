@@ -15,10 +15,14 @@ import { rules } from '../rules/rules.js'
 import { checkRelease, lockFor, isNewer } from '../release/release.js'
 import { view as link, ro, isOwn, problem, setLink, editOwn } from '../viewerLink/view.js'
 
+// A viewer link on a phone-width screen (#1058).
+export const needsDesktop = ref(false)
+
 export function useOpenCharacter() {
   const route = useRoute()
   const router = useRouter()
   const $q = useQuasar()
+  watch(() => !!route.params.shareKey && $q.screen.lt.sm, (on) => { needsDesktop.value = on }, { immediate: true, flush: 'sync' })
 
   let loading = false // the store is being filled, which is not an edit
   let going = false // the address is changed by the editor, which has already put the character on screen away
@@ -160,8 +164,8 @@ export function useOpenCharacter() {
   watch(rules.ready, () => { if (!loaded.value) load() })
   rules.start()
 
-  // Your own link opens your character for editing, not a read-only view of it.
-  watch([isOwn, ro], () => { if (ro.value && isOwn.value) { editOwn({ replace: true }); nav.notify('This is your character, so it opened for editing') } }, { immediate: true })
+  // Your own link opens your character for editing, not a read-only view of it. On a phone it stays at the link.
+  watch([isOwn, ro, needsDesktop], () => { if (!needsDesktop.value && ro.value && isOwn.value) { editOwn({ replace: true }); nav.notify('This is your character, so it opened for editing') } }, { immediate: true })
   // A cloud character can't stay open signed out. After a sign-out it closes; reached by its address, it asks for a sign-in and
   // opens again once that is done.
   watch([() => acct.ready && !!current.value && locked(current.value) && !lib.dirty, () => lib.signedIn], ([shut], [, wasIn]) => {
