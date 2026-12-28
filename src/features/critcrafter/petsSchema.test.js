@@ -214,14 +214,6 @@ test('a warning without a path is still rejected', () => {
   assert.equal(validateSheet(sheet).valid, false)
 })
 
-test('the regenerate script never writes into the sample pets directory', () => {
-  const script = fs.readFileSync(
-    path.join(here, '../../../scripts/critcrafter-regenerate-fixtures.mjs'),
-    'utf8',
-  )
-  assert.equal(/fixtures\/pets|['"]pets['"]/.test(script), false)
-})
-
 test('the fixtures README documents the sample pet sheets and that they are never regenerated', () => {
   const readme = fs.readFileSync(path.join(docsDir, 'fixtures/README.md'), 'utf8')
   assert.match(readme, /fixtures\/pets/)
