@@ -143,6 +143,14 @@ export function applyRouteDocumentChrome(to) {
   applyViewport(to.path)
   const entry = getShareEntryForPath(to.path)
   const app = getInstallableAppForPath(to.path)
+  if (EDITOR_PATH.test(to.path)) {
+    // The Desktop editor's pages have no share card of their own; they only borrow CritCrafter's tab title and icon.
+    const critcrafter = getShareEntryForPath('/projects/critcrafter')
+    document.title = critcrafter.title
+    applyFavicon(critcrafter.favicon)
+    applyInstallChrome(null)
+    return
+  }
   if (entry) {
     document.title = entry.title
     applyFavicon(entry.favicon)
