@@ -172,6 +172,17 @@ export function restoreSpells(text) {
   Object.assign(sp, { used: kept.used, casters: kept.casters.filter((c) => !c.engine && c.type === 'unsupported') })
 }
 
+/** The rows of the plan step that learns or picks spells, from the engine's choice. `chosen` is the staged ids. A row with
+ * `why` can't be chosen and is hidden until Show ineligible: where each pick is of another rank, a rank already picked. */
+export function learnRows(w, chosen, { q, showHigh, showBad } = {}) {
+  const needle = (q || '').trim().toLowerCase()
+  const used = new Set(w.pick?.distinct ? w.options.filter((o) => o.rank > 0 && chosen.has(o.id)).map((o) => o.rank) : [])
+  return w.options
+    .filter((o) => (!needle || o.name.toLowerCase().includes(needle)) && (showHigh || o.rank <= w.cap || chosen.has(o.id)))
+    .map((o) => ({ ...o, why: used.has(o.rank) && !chosen.has(o.id) ? `rank ${o.rank} already picked` : '' }))
+    .filter((o) => showBad || !o.why)
+}
+
 export const byKey = (k) => sp.casters.find((c) => c.key === k)
 export const slotCount = (c, r) => (c.slots[r] || 0) + (c.adj[r] || 0)
 export const usedAt = (c, r) => (c.engine ? c.used?.[r] : sp.used[`${c.key}:${r}`]) || 0
