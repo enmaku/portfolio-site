@@ -1,0 +1,122 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The second weapon and its own modifications are steps of the plan, the configuration in use a choice on the item. The two actions to switch, and being stranded between them, are played at the table.",
+    "ids": [
+      "feat:dual-form-weapon"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Ranks, Hit Points, skills and class DC are on the sheet and in the plan; what a success on a save becomes is applied at the table.",
+    "ids": [
+      "class:inventor",
+      "classFeature:anvils-hardness",
+      "classFeature:churning-mind",
+      "classFeature:inventive-expertise",
+      "classFeature:inventive-mastery",
+      "classFeature:inventor-weapon-expertise",
+      "classFeature:inventor-weapon-mastery"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The construct companion card gives the construct and its advancement.",
+    "ids": [
+      "classFeature:construct-innovation",
+      "feat:prototype-companion",
+      "feat:advanced-construct-companion",
+      "feat:incredible-construct-companion",
+      "feat:paragon-companion"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Overdrive is an action whose added damage the Strikes show for the moment it lasts.",
+    "ids": [
+      "action:overdrive"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Rune Capacity is a slot on the innovation item; Variable Core and Boost Modulation are choices, the damage types being used at the table.",
+    "ids": [
+      "classFeature:rune-capacity",
+      "feat:variable-core",
+      "feat:boost-modulation",
+      "feat:visual-fidelity"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Changes to modifications, boosts and the innovation are made by editing the plan.",
+    "ids": [
+      "classFeature:reconfigure",
+      "classFeature:complete-reconfiguration",
+      "classFeature:infinite-invention"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Applies at the table: nothing on the sheet changes.",
+    "ids": [
+      "classFeature:automated-impediments",
+      "classFeature:camouflage-pigmentation",
+      "classFeature:impossible-alloy",
+      "feat:built-in-tools",
+      "feat:construct-shell",
+      "feat:contingency-gadgets",
+      "feat:gigaton-strike",
+      "feat:gigavolt",
+      "feat:just-the-thing",
+      "feat:shared-overdrive",
+      "feat:ubiquitous-overdrive"
+    ]
+  },
+  {
+    "as": "prose",
+    "reason": "An action, reaction or free action the player uses at the table; its text is shown.",
+    "ids": [
+      "feat:celestial-cacophony",
+      "feat:clockwork-celerity",
+      "feat:collapse-armor",
+      "feat:collapse-construct",
+      "feat:devastating-weaponry",
+      "feat:electrify-armor",
+      "feat:engine-of-destruction",
+      "feat:explosive-leap",
+      "feat:explosive-maneuver",
+      "feat:geobukseon-retaliation",
+      "feat:haphazard-repair",
+      "feat:helpful-tinkering",
+      "feat:lock-on",
+      "feat:megavolt",
+      "feat:no-no-i-created-you",
+      "feat:oil-fire",
+      "feat:overdrive-ally",
+      "feat:searing-restoration",
+      "feat:silk-bracelet",
+      "feat:tamper",
+      "feat:unstable-redundancies",
+      "feat:wukong-extension",
+      "feat:you-failed-to-account-for-this"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Feat slots and prerequisites the engine reads; Advanced Breakthrough is a slot for an inventor feat.",
+    "ids": [
+      "table:feat-slots-inventor",
+      "table:prerequisites-inventor",
+      "feat:advanced-breakthrough"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The light mortar innovation: its class DC advances at 7th and 15th (Foundry's ActiveEffectLike), its prose-only modifications and the siege weapon's Launch (tables/light-mortar.json; engine/gear/lightMortar.js).",
+    "ids": [
+      "classFeature:light-mortar-innovation",
+      "table:light-mortar"
+    ]
+  }
+]

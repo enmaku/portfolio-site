@@ -1,0 +1,5 @@
+{"license":"OGL","category":"alias","entries":[
+{"category":"alias","from":"elemental familiar","kind":"name","to":["feat:elemental-familiar-kineticist"]},
+{"category":"alias","from":"initiate benefit","kind":"name","to":["classFeature:initiate-benefit-chalice"]},
+{"category":"alias","from":"paragon benefit","kind":"name","to":["classFeature:paragon-benefit-chalice"]}
+]}

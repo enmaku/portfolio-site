@@ -1,0 +1,97 @@
+[
+  {
+    "as": "modelled",
+    "reason": "Ranks, Hit Points, the subconscious and conscious minds, the spellcasting table, psi cantrips, slots and repertoire are on the sheet and in the plan.",
+    "ids": [
+      "class:psychic",
+      "classFeature:extrasensory-perception",
+      "classFeature:infinite-mind",
+      "classFeature:personal-barrier",
+      "classFeature:precognitive-reflexes",
+      "classFeature:psychic-spellcasting",
+      "classFeature:the-distant-grasp",
+      "classFeature:the-infinite-eye",
+      "classFeature:the-oscillating-wave",
+      "classFeature:the-silent-whisper",
+      "classFeature:the-tangible-dream",
+      "classFeature:the-unbound-step",
+      "table:spellcasting-psychic"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The proficiency rank is applied; what a result on the save becomes is applied at the table.",
+    "ids": [
+      "classFeature:fortress-of-will",
+      "classFeature:walls-of-will"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The spells per day table gives what each feat changes: the archetype's slots and repertoire, psi cantrips and their amp text, the focus pool, Refocus filling it, extra slots and signature spells.",
+    "ids": [
+      "feat:amp-focus",
+      "feat:basic-psychic-spellcasting",
+      "feat:conscious-spell-specialization",
+      "feat:mind-over-matter",
+      "feat:parallel-breakthrough",
+      "feat:psi-development",
+      "feat:signature-spell-expansion-psychic",
+      "feat:expert-psychic-spellcasting",
+      "feat:master-psychic-spellcasting"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The resistance and weakness are on the sheet; its change of appearance and return to life are play.",
+    "ids": [
+      "feat:become-thought"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Quickened is listed with its source; the extra action is limited to psyche actions at the table.",
+    "ids": [
+      "feat:autonomic-psychic-action"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Changes how a spell is cast or what happens in a moment of play: no lasting number, choice or slot of the sheet.",
+    "ids": [
+      "feat:ancestral-mind",
+      "feat:constant-levitation",
+      "feat:deep-roots",
+      "feat:sixth-sense",
+      "feat:twin-psyche"
+    ]
+  },
+  {
+    "as": "prose",
+    "reason": "An action, reaction or free action the player uses at the table; its text is shown.",
+    "ids": [
+      "feat:all-in-your-head",
+      "feat:astral-tether",
+      "feat:brain-drain",
+      "feat:counter-thought",
+      "feat:dark-personas-presence",
+      "feat:dream-guise",
+      "feat:emotional-surge",
+      "feat:foreseen-failure",
+      "feat:impose-order-psychic",
+      "feat:mental-static",
+      "feat:no",
+      "feat:psi-strikes",
+      "feat:scour-the-library",
+      "feat:wandering-thoughts"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The plan adds a psychic feat slot capped at half the level, for Advanced Thoughtform (table:feat-slots-psychic).",
+    "ids": [
+      "feat:advanced-thoughtform",
+      "table:feat-slots-psychic"
+    ]
+  }
+]

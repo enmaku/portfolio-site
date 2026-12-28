@@ -1,0 +1,141 @@
+[
+  {
+    "as": "modelled",
+    "reason": "Ranks, features, saves and feat slots are on the sheet and in the plan. What a save result becomes is rolled at the table.",
+    "ids": [
+      "class:ranger",
+      "classFeature:natural-reflexes",
+      "classFeature:greater-natural-reflexes",
+      "classFeature:wardens-endurance",
+      "classFeature:ranger-weapon-expertise"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The sheet lists Hunt Prey's Seek and Track bonuses, raised by Masterful Hunter.",
+    "ids": [
+      "action:hunt-prey"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "A warden spell is chosen, and the focus pool, spell DC and attack follow.",
+    "ids": [
+      "feat:initiate-warden",
+      "feat:advanced-warden",
+      "feat:masterful-warden",
+      "feat:peerless-warden"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The focus pool, ranks and Wisdom come from the feats that give a warden spell.",
+    "ids": [
+      "classFeature:warden-spells"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Refocus gives every focus point back (engine/actions/rest.js).",
+    "ids": [
+      "feat:wardens-focus"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The choice is a slot, and Unimpeded Journey adds its Speeds as situational.",
+    "ids": [
+      "feat:favored-terrain"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The category is chosen; the free Hunt Prey on initiative is play.",
+    "ids": [
+      "feat:favored-prey"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The pet card gives and advances the companion (engine/pets/companion).",
+    "ids": [
+      "feat:mature-animal-companion-ranger",
+      "feat:incredible-companion-ranger",
+      "feat:specialized-companion-ranger",
+      "feat:stealthy-companion"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Master in Perception comes from its data, and it counts for Ranger Resiliency.",
+    "ids": [
+      "feat:master-spotter-ranger"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Not granted by the class, which has Medium Armor Mastery at 19th level, and nothing offers it.",
+    "ids": [
+      "classFeature:second-skin"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "What it changes happens at the table: terrain, conditions of an enemy, when an action may be used, or what a check can do.",
+    "ids": [
+      "classFeature:natures-edge",
+      "classFeature:swift-prey",
+      "classFeature:trackless-journey",
+      "feat:animal-empathy-ranger",
+      "feat:camouflage",
+      "feat:companions-cry",
+      "feat:distracting-shot",
+      "feat:greater-distracting-shot",
+      "feat:improved-twin-riposte-ranger",
+      "feat:legendary-shot",
+      "feat:manifold-edge",
+      "feat:nature-prowler",
+      "feat:obscured-emergence",
+      "feat:shadow-hunter",
+      "feat:snap-shot",
+      "feat:swift-tracker",
+      "feat:terrain-master",
+      "feat:to-the-ends-of-the-earth",
+      "feat:ultimate-skirmisher",
+      "feat:wardens-guidance",
+      "feat:wardens-step",
+      "feat:wolf-in-sheeps-clothing"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "A one-off bonus against one creature after a Recall Knowledge check, given at the table.",
+    "ids": [
+      "feat:monster-hunter",
+      "feat:monster-warden",
+      "feat:master-monster-hunter",
+      "feat:legendary-monster-hunter"
+    ]
+  },
+  {
+    "as": "prose",
+    "reason": "An activity: its text is what it does.",
+    "ids": [
+      "feat:additional-recollection",
+      "feat:crossbow-ace",
+      "feat:disrupt-prey",
+      "feat:galloping-launch",
+      "feat:hunted-shot",
+      "feat:impossible-flurry",
+      "feat:natural-conduit",
+      "feat:penetrating-shot",
+      "feat:perfect-shot",
+      "feat:scouts-warning",
+      "feat:second-sting",
+      "feat:skirmish-strike",
+      "feat:twin-takedown",
+      "feat:wardens-boon",
+      "feat:wardens-reload"
+    ]
+  }
+]

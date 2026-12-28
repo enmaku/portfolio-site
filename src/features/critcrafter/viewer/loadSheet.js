@@ -25,7 +25,7 @@ export const FAILURE_MESSAGES = {
  * @returns {LoadFailure}
  */
 function fail(state, retry) {
-  return { ok: false, state, retry, tryAnother: state === 'not-found' || state === 'hero-not-found', message: FAILURE_MESSAGES[state] }
+  return { ok: false, state, retry, tryAnother: true, message: FAILURE_MESSAGES[state] }
 }
 
 async function safeJson(res) {
@@ -37,7 +37,7 @@ async function safeJson(res) {
 }
 
 /** @returns {Promise<{ ok: true, body: string } | { ok: false, failure: LoadFailure }>} */
-async function fetchPathbuilderBody(id, fetchImpl) {
+export async function fetchPathbuilderBody(id, fetchImpl) {
   let body
   try {
     const res = await fetchImpl(pathbuilderJsonUrl(id))

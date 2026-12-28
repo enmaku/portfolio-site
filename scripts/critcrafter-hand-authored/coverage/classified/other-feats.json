@@ -1,0 +1,26 @@
+[
+  {
+    "as": "prose",
+    "reason": "An action or reaction the player uses at the table; its text is shown.",
+    "ids": [
+      "feat:grow-tool",
+      "feat:irresistible-bloom",
+      "feat:pollinate",
+      "feat:quick-root"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Changes what the character does in play (blending in with the wilderness); nothing on the sheet changes.",
+    "ids": [
+      "feat:one-with-the-wild"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Its text grants a choice of innate enlarge used in play; its rule element only tags that spell, and no sheet number changes.",
+    "ids": [
+      "feat:unfettered-growth"
+    ]
+  }
+]

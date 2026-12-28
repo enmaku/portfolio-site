@@ -24,6 +24,8 @@ const icon = (on) => (on ? 'check_box' : 'check_box_outline_blank')
     data-testid="cc-usage"
     :aria-label="`${label}: ${used} of ${max} used. Tap to change.`"
     @click.stop="emit('cycle')"
+    @keyup.enter.stop
+    @keyup.space.stop
   >
     <span v-if="compact" class="text-body1">
       <q-icon :name="icon(used > 0)" size="32px" :color="used > 0 ? 'white' : 'grey-6'" /> {{ used }} / {{ max }} used

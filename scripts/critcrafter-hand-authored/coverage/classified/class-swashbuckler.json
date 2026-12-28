@@ -1,0 +1,89 @@
+[
+  {
+    "as": "modelled",
+    "reason": "Ranks, skills, feat slots, Stylish Tricks, Stylish Combatant, panache's Speed and precise strike are on the sheet and in the plan.",
+    "ids": [
+      "class:swashbuckler",
+      "classFeature:stylish-tricks",
+      "classFeature:eternal-confidence",
+      "classFeature:exemplary-finisher",
+      "classFeature:continuous-flair",
+      "classFeature:weapon-expertise-swashbuckler"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The proficiency rank is applied; what a result on the save becomes is applied at the table.",
+    "ids": [
+      "classFeature:confident-evasion",
+      "classFeature:assured-evasion",
+      "classFeature:reinforced-ego"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The sheet shows the bonus or the damage in the situation it depends on; the class tests check it.",
+    "ids": [
+      "feat:flashy-roll",
+      "feat:flying-blade"
+    ]
+  },
+  {
+    "as": "prose",
+    "reason": "An action, reaction or free action the player uses at the table; its text is shown.",
+    "ids": [
+      "action:opportune-riposte",
+      "feat:after-you",
+      "feat:brandishing-draw",
+      "feat:buckler-dance",
+      "feat:cheat-death",
+      "feat:dastardly-dash",
+      "feat:distracting-toss",
+      "feat:even-the-odds",
+      "feat:extravagant-parry",
+      "feat:flamboyant-leap",
+      "feat:get-used-to-disappointment",
+      "feat:guardians-deflection-swashbuckler",
+      "feat:impaling-finisher",
+      "feat:leading-dance",
+      "feat:mobile-finisher",
+      "feat:one-for-all",
+      "feat:perfect-finisher",
+      "feat:retreating-finisher",
+      "feat:revitalizing-finisher",
+      "feat:stumbling-finisher",
+      "feat:stunning-finisher",
+      "feat:swan-dive",
+      "feat:switcheroo",
+      "feat:targeting-finisher",
+      "feat:the-bigger-they-are",
+      "feat:twirling-throw",
+      "feat:unbalancing-finisher",
+      "feat:vexing-tumble",
+      "feat:vivacious-bravado"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Changes what happens in a moment of play; no number, choice or slot of the sheet.",
+    "ids": [
+      "classFeature:keen-flair",
+      "feat:agile-maneuvers",
+      "feat:antagonize",
+      "feat:derring-do",
+      "feat:enjoy-the-show",
+      "feat:felicitous-riposte",
+      "feat:finishing-follow-through",
+      "feat:focused-fascination",
+      "feat:goading-feint",
+      "feat:impossible-riposte",
+      "feat:incredible-luck-swashbuckler",
+      "feat:inexhaustible-countermoves",
+      "feat:panache-paragon",
+      "feat:parry-and-riposte",
+      "feat:precise-finisher",
+      "feat:reflexive-riposte",
+      "feat:tumble-behind-swashbuckler"
+    ]
+  }
+]

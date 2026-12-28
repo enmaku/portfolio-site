@@ -1,0 +1,125 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The class's ranks, hex, prepared casting from the familiar's spells and features are on the sheet and in the plan.",
+    "ids": [
+      "class:witch",
+      "classFeature:hex-spells",
+      "classFeature:witch-spellcasting",
+      "classFeature:patrons-gift",
+      "classFeature:will-of-the-pupil",
+      "feat:basic-witch-spellcasting",
+      "feat:patrons-truth",
+      "feat:cackle",
+      "feat:hex-focus",
+      "table:spellcasting-witch",
+      "table:feat-slots-witch",
+      "table:formulas-witch",
+      "table:take-levels-witch"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The patron's tradition, skill and hex cantrip are on the sheet, the familiar knows its spell and lists its ability. What the ability does when a hex is cast is play.",
+    "ids": [
+      "classFeature:baba-yaga",
+      "classFeature:choir-politic",
+      "classFeature:cobyslarni",
+      "classFeature:devourer-of-decay",
+      "classFeature:faiths-flamekeeper",
+      "classFeature:mosquito-witch",
+      "classFeature:paradox-of-opposites",
+      "classFeature:ripple-in-the-deep",
+      "classFeature:silence-in-snow",
+      "classFeature:spinner-of-threads",
+      "classFeature:starless-shadow",
+      "classFeature:the-inscribed-one",
+      "classFeature:the-resentment",
+      "classFeature:the-unseen-broker",
+      "classFeature:whisper-of-wings",
+      "classFeature:wilding-steward"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The lesson's hex is a focus spell and its spell is in the familiar's, chosen where there is a choice.",
+    "ids": [
+      "classFeature:lesson-of-bargains",
+      "classFeature:lesson-of-calamity",
+      "classFeature:lesson-of-death",
+      "classFeature:lesson-of-decay",
+      "classFeature:lesson-of-dreams",
+      "classFeature:lesson-of-elements",
+      "classFeature:lesson-of-favors",
+      "classFeature:lesson-of-life",
+      "classFeature:lesson-of-memory",
+      "classFeature:lesson-of-mischief",
+      "classFeature:lesson-of-protection",
+      "classFeature:lesson-of-renewal",
+      "classFeature:lesson-of-shadow",
+      "classFeature:lesson-of-snow",
+      "classFeature:lesson-of-the-flock",
+      "classFeature:lesson-of-the-frozen-queen",
+      "classFeature:lesson-of-the-shark",
+      "classFeature:lesson-of-vengeance",
+      "classFeature:lesson-of-vows"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The familiar lists the activity the feat gives it.",
+    "ids": [
+      "feat:spirit-familiar-witch",
+      "feat:stitched-familiar",
+      "feat:patrons-presence",
+      "feat:patrons-claim"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The chosen or named spell is among those the familiar can be prepared from.",
+    "ids": [
+      "feat:rites-of-convocation",
+      "feat:rites-of-transfiguration"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The unarmed attack's extra is a situational line on its Strikes.",
+    "ids": [
+      "feat:sympathetic-strike"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Describes the class's lessons or patrons; choosing one is its own entry.",
+    "ids": [
+      "classFeature:patron-theme",
+      "classFeature:witch-lessons"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Changes what can be done at the table: nothing on the sheet, plan or choices moves.",
+    "ids": [
+      "feat:ceremonial-knife",
+      "feat:familiars-language",
+      "feat:hex-master",
+      "feat:murksight",
+      "feat:witchs-broom",
+      "feat:witchs-communion",
+      "feat:witchs-hut",
+      "feat:witchs-bottle"
+    ]
+  },
+  {
+    "as": "prose",
+    "reason": "An activity, read where it is used.",
+    "ids": [
+      "feat:counterspell-prepared",
+      "feat:coven-spell",
+      "feat:portents-of-the-haruspex",
+      "feat:scatter-swarm"
+    ]
+  }
+]

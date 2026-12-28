@@ -1,0 +1,52 @@
+{
+  "id": "table:spellcasting-sorcerer",
+  "name": "Sorcerer spells per day",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Sorcerer class, from pg. 144: Sorcerer Spells per Day table, Sorcerer Spellcasting, Spell Repertoire, Signature Spells, Bloodline, Bloodline Paragon; the Arcane, Occult, Divine, Primal, Greater Crossblooded, Greater Mental, Greater Physical and Greater Vital Evolution, Bloodline Focus, Bloodline Perfection and Signature Spell Expansion feats",
+  "class": "class:sorcerer",
+  "casting": "spontaneous",
+  "ability": "cha",
+  "bloodline": "sorcerer-bloodline",
+  "gifts": { "maxRank": 9 },
+  "signature": {
+    "from": "classFeature:signature-spells",
+    "more": { "feat": "feat:signature-spell-expansion", "count": 2, "maxRank": 3 }
+  },
+  "more": [{ "feat": "feat:cantrip-expansion", "cantrips": 2 }],
+  "repertoireFeat": { "feat": "feat:greater-mental-evolution", "perRank": 1 },
+  "refocusAll": "feat:bloodline-focus",
+  "extras": [
+    { "feat": "feat:divine-evolution", "kind": "slot", "spells": ["spell:heal", "spell:harm"] },
+    { "feat": "feat:primal-evolution", "kind": "slot", "spells": ["spell:summon-animal", "spell:summon-plant-or-fungus"] },
+    { "feat": "feat:greater-physical-evolution", "kind": "uses", "uses": 1, "hint": "A common polymorph battle form spell from a slot of its rank, once per day" },
+    { "feat": "feat:greater-vital-evolution", "kind": "uses", "uses": 2, "hint": "Cast a spell with no slot of its rank left; the two must differ in rank" },
+    { "feat": "feat:arcane-evolution", "kind": "daily", "tradition": "arcane", "hint": "A repertoire spell is a signature spell for the day; any other is added for the day" },
+    { "feat": "feat:occult-evolution", "kind": "daily", "tradition": "occult", "trait": "mental", "unknown": true, "hint": "A mental occult spell you don't know, added until your next daily preparations" },
+    { "feat": "feat:bloodline-perfection", "kind": "slots", "rank": 10, "count": 1 },
+    { "feat": "feat:greater-crossblooded-evolution", "kind": "crossblooded", "from": "feat:crossblooded-evolution", "count": 3 }
+  ],
+  "rows": [
+    { "level": 1, "cantrips": 5, "slots": [3], "repertoire": [3] },
+    { "level": 2, "cantrips": 5, "slots": [4], "repertoire": [4] },
+    { "level": 3, "cantrips": 5, "slots": [4, 3], "repertoire": [4, 3] },
+    { "level": 4, "cantrips": 5, "slots": [4, 4], "repertoire": [4, 4] },
+    { "level": 5, "cantrips": 5, "slots": [4, 4, 3], "repertoire": [4, 4, 3] },
+    { "level": 6, "cantrips": 5, "slots": [4, 4, 4], "repertoire": [4, 4, 4] },
+    { "level": 7, "cantrips": 5, "slots": [4, 4, 4, 3], "repertoire": [4, 4, 4, 3] },
+    { "level": 8, "cantrips": 5, "slots": [4, 4, 4, 4], "repertoire": [4, 4, 4, 4] },
+    { "level": 9, "cantrips": 5, "slots": [4, 4, 4, 4, 3], "repertoire": [4, 4, 4, 4, 3] },
+    { "level": 10, "cantrips": 5, "slots": [4, 4, 4, 4, 4], "repertoire": [4, 4, 4, 4, 4] },
+    { "level": 11, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 3], "repertoire": [4, 4, 4, 4, 4, 3] },
+    { "level": 12, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 4], "repertoire": [4, 4, 4, 4, 4, 4] },
+    { "level": 13, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 4, 3], "repertoire": [4, 4, 4, 4, 4, 4, 3] },
+    { "level": 14, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 4, 4], "repertoire": [4, 4, 4, 4, 4, 4, 4] },
+    { "level": 15, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 4, 4, 3], "repertoire": [4, 4, 4, 4, 4, 4, 4, 3] },
+    { "level": 16, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 4, 4, 4], "repertoire": [4, 4, 4, 4, 4, 4, 4, 4] },
+    { "level": 17, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 4, 4, 4, 3], "repertoire": [4, 4, 4, 4, 4, 4, 4, 4, 3] },
+    { "level": 18, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 4, 4, 4, 4], "repertoire": [4, 4, 4, 4, 4, 4, 4, 4, 4] },
+    { "level": 19, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 4, 4, 4, 4, 1], "repertoire": [4, 4, 4, 4, 4, 4, 4, 4, 4, 2] },
+    { "level": 20, "cantrips": 5, "slots": [4, 4, 4, 4, 4, 4, 4, 4, 4, 1], "repertoire": [4, 4, 4, 4, 4, 4, 4, 4, 4, 2] }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "table:prerequisites-deity",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Prerequisite lines of the feats that ask about a deity or divine font: Deadly Simplicity, Versatile Font, Domain Focus, Replenishment of War, Sanctify Water, Martyr, Forge-Blessed Shot, Pilgrim's Token, Exhort the Faithful and Evangelize",
+  "name": "Prerequisites: deity",
+  "rows": [
+    { "text": "deity with a simple or unarmed attack favored weapon", "predicate": { "or": ["deity:favored-category:simple", "deity:favored-category:unarmed"] } },
+    { "text": "trained with your deity's favored weapon", "predicate": { "gte": ["deity-favored-weapon:rank", 1] } },
+    { "text": "expert in your deity's favoured weapon", "predicate": { "gte": ["deity-favored-weapon:rank", 2] } },
+    { "text": "deity that allows clerics to have both fonts", "predicate": { "and": ["deity:primary:font:heal", "deity:primary:font:harm"] } },
+    { "text": "one or more domain spells", "predicate": { "or": ["feat:domain-initiate", "feat:deitys-domain", "feat:advanced-domain", "feat:expanded-domain-initiate"] } },
+    { "text": "divine font", "predicate": { "or": ["divine-font:heal", "divine-font:harm"] } },
+    { "text": "must worship a deity that lists \"holy\" or \"unholy\" in their sanctification", "predicate": { "or": ["deity:primary:sanctification:can:holy", "deity:primary:sanctification:must:holy", "deity:primary:sanctification:can:unholy", "deity:primary:sanctification:must:unholy"] } },
+    { "text": "worshipper of torag or angradd", "predicate": { "or": ["deity:torag", "deity:angradd"] } },
+    { "text": "follower of a specific religion", "predicate": "deity:any" },
+    { "text": "follower of a specific religion or philosophy", "predicate": "deity:any" }
+  ]
+}

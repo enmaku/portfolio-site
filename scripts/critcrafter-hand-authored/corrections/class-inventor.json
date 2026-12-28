@@ -1,0 +1,465 @@
+[
+  {
+    "id": "action:overdrive",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Guns & Gears (Remastered) pg. 16-17, Overdrive: \"Your Strikes deal additional damage equal to your Intelligence modifier\" (half on a success); Expert, Master and Legendary Overdrive raise it by 1, 2 and 3",
+    "reason": "Foundry gives the damage to the Overdrive effect, which isn't a rules entry.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "label": "Overdrive (critical success)",
+          "predicate": [
+            "self:effect:overdrive-critical-success"
+          ],
+          "selector": "strike-damage",
+          "slug": "overdrive",
+          "type": "untyped",
+          "value": "@actor.abilities.int.mod + ternary(gte(@actor.level, 15), 3, ternary(gte(@actor.level, 7), 2, ternary(gte(@actor.level, 3), 1, 0)))"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "label": "Overdrive (success)",
+          "predicate": [
+            "self:effect:overdrive-success"
+          ],
+          "selector": "strike-damage",
+          "slug": "overdrive",
+          "type": "untyped",
+          "value": "floor(@actor.abilities.int.mod/2) + ternary(gte(@actor.level, 15), 3, ternary(gte(@actor.level, 7), 2, ternary(gte(@actor.level, 3), 1, 0)))"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:basic-modification",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Guns & Gears (Remastered) pg. 49, Basic Modification: you gain a basic (initial) modification for your innovation",
+    "reason": "Foundry has nothing for it. The choices are those of Manifold Modifications; a construct takes its modification on its card.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "adjustName": false,
+          "allowedDrops": {
+            "label": "PF2E.SpecificRule.Inventor.Modification.Initial.AllowedDrops",
+            "predicate": [
+              "item:level:1",
+              "item:type:feature",
+              "item:trait:inventor"
+            ]
+          },
+          "choices": [
+            {
+              "predicate": [
+                "feature:armor-innovation",
+                {
+                  "not": "feature:harmonic-oscillator"
+                }
+              ],
+              "value": "classFeature:harmonic-oscillator"
+            },
+            {
+              "predicate": [
+                "feature:armor-innovation",
+                {
+                  "not": "feature:metallic-reactance"
+                }
+              ],
+              "value": "classFeature:metallic-reactance"
+            },
+            {
+              "predicate": [
+                "armor-innovation:power-suit",
+                {
+                  "not": "feature:muscular-exoskeleton"
+                }
+              ],
+              "value": "classFeature:muscular-exoskeleton"
+            },
+            {
+              "predicate": [
+                "feature:armor-innovation",
+                {
+                  "not": "feature:otherworldly-protection"
+                }
+              ],
+              "value": "classFeature:otherworldly-protection"
+            },
+            {
+              "predicate": [
+                "feature:armor-innovation",
+                {
+                  "not": "feature:phlogistonic-regulator"
+                }
+              ],
+              "value": "classFeature:phlogistonic-regulator"
+            },
+            {
+              "predicate": [
+                "feature:armor-innovation",
+                {
+                  "not": "feature:speed-boosters"
+                }
+              ],
+              "value": "classFeature:speed-boosters"
+            },
+            {
+              "predicate": [
+                "armor-innovation:subterfuge-suit",
+                {
+                  "not": "feature:subtle-dampeners"
+                }
+              ],
+              "value": "classFeature:subtle-dampeners"
+            },
+            {
+              "predicate": [
+                "weapon-innovation:ranged",
+                {
+                  "nor": [
+                    "weapon-innovation:thrown",
+                    "feature:blunt-shot"
+                  ]
+                }
+              ],
+              "value": "classFeature:blunt-shot"
+            },
+            {
+              "predicate": [
+                "weapon-innovation:category:simple",
+                {
+                  "not": "feature:complex-simplicity"
+                }
+              ],
+              "value": "classFeature:complex-simplicity"
+            },
+            {
+              "predicate": [
+                "weapon-innovation:usage:hands:1",
+                "weapon-innovation:melee",
+                {
+                  "nor": [
+                    "weapon-innovation:trait:agile",
+                    "weapon-innovation:trait:attached",
+                    "weapon-innovation:trait:free-hand",
+                    "feature:dynamic-weighting"
+                  ]
+                }
+              ],
+              "value": "classFeature:dynamic-weighting"
+            },
+            {
+              "predicate": [
+                "weapon-innovation:melee",
+                {
+                  "not": "feature:entangling-form"
+                }
+              ],
+              "value": "classFeature:entangling-form"
+            },
+            {
+              "predicate": [
+                "weapon-innovation:melee",
+                {
+                  "not": "feature:hampering-spikes"
+                }
+              ],
+              "value": "classFeature:hampering-spikes"
+            },
+            {
+              "predicate": [
+                "weapon-innovation:melee",
+                {
+                  "not": "feature:hefty-composition"
+                }
+              ],
+              "value": "classFeature:hefty-composition"
+            },
+            {
+              "predicate": [
+                "feature:weapon-innovation",
+                {
+                  "not": "feature:modular-head"
+                }
+              ],
+              "value": "classFeature:modular-head"
+            },
+            {
+              "predicate": [
+                "weapon-innovation:melee",
+                {
+                  "not": "feature:pacification-tools"
+                }
+              ],
+              "value": "classFeature:pacification-tools"
+            },
+            {
+              "predicate": [
+                "weapon-innovation:melee",
+                {
+                  "not": "feature:razor-prongs"
+                }
+              ],
+              "value": "classFeature:razor-prongs"
+            },
+            {
+              "predicate": [
+                "feature:weapon-innovation",
+                {
+                  "not": "feature:segmented-frame"
+                }
+              ],
+              "value": "classFeature:segmented-frame"
+            }
+          ],
+          "flag": "basicModification",
+          "key": "ChoiceSet",
+          "prompt": "PF2E.SpecificRule.Inventor.Modification.Initial.Prompt",
+          "predicate": [
+            {
+              "not": "feature:construct-innovation"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "GrantItem",
+          "allowDuplicate": false,
+          "uuid": "{item|flags.system.rulesSelections.basicModification}",
+          "predicate": [
+            {
+              "not": "feature:construct-innovation"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:manifold-modifications",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Guns & Gears (Remastered), Manifold Modifications; a construct takes its modification on its card",
+    "reason": "Foundry asks a construct innovator too, with nothing to choose from. The light mortar's modifications are its own (tables/light-mortar.json).",
+    "changes": [
+      {
+        "path": "/system/rules/0/predicate",
+        "to": [
+          {
+            "not": "feature:construct-innovation"
+          }
+        ]
+      },
+      {
+        "path": "/system/rules/0/predicate/-",
+        "to": {
+          "not": "feature:light-mortar-innovation"
+        }
+      }
+    ]
+  },
+  {
+    "id": "classFeature:revolutionary-innovation",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Guns & Gears (Remastered) pg. 24-29: Hyper Boosters needs speed boosters; Tangle Line may be taken as a revolutionary modification",
+    "reason": "Foundry offers Speed Boosters where it means Hyper Boosters, and Tangle Line only to one who has it.",
+    "changes": [
+      {
+        "path": "/system/rules/0/choices/12/value",
+        "from": "classFeature:speed-boosters",
+        "to": "classFeature:hyper-boosters"
+      },
+      {
+        "path": "/system/rules/0/choices/12/predicate/0",
+        "from": "feature:armor-innovation",
+        "to": "feature:speed-boosters"
+      },
+      {
+        "path": "/system/rules/0/choices/28/predicate/2",
+        "from": "feature:tangle-line",
+        "to": {
+          "not": "feature:tangle-line"
+        }
+      }
+    ]
+  },
+  {
+    "id": "classFeature:enhanced-damage",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Guns & Gears (Remastered), Enhanced Damage: \"you can't increase your die by more than one size, so this modification isn't cumulative with complex simplicity\"",
+    "reason": "Foundry raises the die twice.",
+    "changes": [
+      {
+        "path": "/system/rules/0/predicate",
+        "to": [
+          {
+            "not": "feature:complex-simplicity"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:incredible-resistance",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Guns & Gears (Remastered), Incredible Resistance: \"Choose one of the following breakthrough modifications your innovation has\"",
+    "reason": "Foundry raises the resistance of every one of them the armor has.",
+    "changes": [
+      {
+        "path": "/system/rules/0/predicate/1",
+        "from": "feature:dense-plating",
+        "to": "incredible-resistance:dense-plating"
+      },
+      {
+        "path": "/system/rules/1/predicate/1",
+        "from": "feature:layered-mesh",
+        "to": "incredible-resistance:layered-mesh"
+      },
+      {
+        "path": "/system/rules/2/predicate/1",
+        "from": "feature:tensile-absorption",
+        "to": "incredible-resistance:tensile-absorption"
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "adjustName": false,
+          "flag": "incredibleResistance",
+          "rollOption": "incredible-resistance",
+          "choices": [
+            {
+              "predicate": [
+                "feature:dense-plating"
+              ],
+              "value": "classFeature:dense-plating"
+            },
+            {
+              "predicate": [
+                "feature:layered-mesh"
+              ],
+              "value": "classFeature:layered-mesh"
+            },
+            {
+              "predicate": [
+                "feature:tensile-absorption"
+              ],
+              "value": "classFeature:tensile-absorption"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:paragon-companion",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Guns & Gears (Remastered), Paragon Companion (inventor feat 14): prerequisite Incredible Construct Companion",
+    "reason": "Foundry says \"Incredible Companion\", which reads as a druid's or ranger's.",
+    "changes": [
+      {
+        "path": "/system/prerequisites/value/0/value",
+        "from": "Incredible Companion",
+        "to": "Incredible Construct Companion"
+      }
+    ]
+  },
+  {
+    "id": "feat:dual-form-weapon",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Guns & Gears (Remastered) pg. 26, Dual-Form Weapon: \"choose a level 0 weapon. It must be either a common weapon or another to which you have access\"",
+    "reason": "Foundry asks nothing.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "adjustName": false,
+          "flag": "secondConfiguration",
+          "prompt": "PF2E.SpecificRule.Inventor.Innovation.Weapon.Prompt",
+          "choices": {
+            "itemType": "weapon",
+            "filter": [
+              "item:level:0",
+              {
+                "or": [
+                  "item:category:advanced",
+                  "item:category:martial",
+                  "item:category:simple"
+                ]
+              },
+              {
+                "not": "item:trait:consumable"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "classFeature:light-mortar-innovation",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Battlecry! pg. 64, Light Mortar Innovation: \"It begins as a 1st-level siege weapon with the statistics shown below\" (the light mortar siege weapon)",
+    "reason": "Foundry ships the light mortar innovation without its siege weapon's statistics: the embedded stat block is missing (item level, traits, ammunition, usage, space, crew, proficiency, Speed, Aim, Load and Launch).",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ItemAlteration",
+          "itemId": "{item|id}",
+          "mode": "add",
+          "property": "description",
+          "value": [
+            {
+              "text": "<h3>Light Mortar (Siege Weapon 1)</h3><p><strong>Traits</strong> uncommon, Medium, mounted. <strong>Source</strong> Battlecry! pg. 64.</p><p><strong>Price</strong> \u2014. <strong>Ammunition</strong> carry shot (5 sp for 10, 1 Bulk). <strong>Usage</strong> mounted. <strong>Space</strong> 5 feet long, 5 feet wide, 3 feet high. <strong>Crew</strong> 1. <strong>Proficiency</strong> martial. <strong>Speed</strong> 20 feet (pulled or pushed).</p><p><strong>Aim</strong> one action: unlimited, minimum distance 10 feet.</p><p><strong>Load</strong> one action (manipulate): 1 time.</p><p><strong>Launch</strong> one action (attack, manipulate, range increment 120 feet): 2d6 bludgeoning, 10-foot burst, DC 15 basic Reflex.</p>"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "classFeature:offensive-boost",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Battlecry!",
+    "source": "Battlecry! pg. 64, Light Mortar Innovation: \"The offensive boost you choose applies to Launches made with your light mortar, as if they were Strikes.\"",
+    "reason": "Foundry's Offensive Boost reaches only a weapon innovation's weapon and an armor innovation's unarmed Strikes; the light mortar's Launch is neither.",
+    "changes": [
+      {
+        "path": "/system/rules/1/predicate/0/or/-",
+        "to": {
+          "and": [
+            "feature:light-mortar-innovation",
+            "item:id:{actor|flags.system.innovationId}"
+          ]
+        }
+      }
+    ]
+  }
+]

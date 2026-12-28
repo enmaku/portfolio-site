@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { parsePathbuilderId } from '../viewer/pathbuilderId.js'
 import { loadRecent } from '../viewer/recent.js'
+import ChipBtn from '../editor/a11y/ChipBtn.vue'
 
 const props = defineProps({ badId: { type: Boolean, default: false } })
 const emit = defineEmits(['open'])
@@ -41,10 +42,9 @@ function submit() {
     <div v-if="recent.length" class="q-mt-lg" data-testid="cc-recent">
       <div class="cc-label">Recent</div>
       <div class="row q-gutter-sm">
-        <q-chip
+        <ChipBtn
           v-for="r in recent"
           :key="r.id"
-          clickable
           color="dark"
           text-color="white"
           :label="r.name"

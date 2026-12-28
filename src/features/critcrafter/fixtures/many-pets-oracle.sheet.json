@@ -2,14 +2,9 @@
   "schemaVersion": 1,
   "generatedAt": "2026-01-01T00:00:00.000Z",
   "corpus": {
-    "sha": "a70593f7d52ba6357c3bdc05c09dcb9d4f2765dc"
+    "sha": "909e0d084efa09a58c66da24c75f85d2fcc7ced1"
   },
   "warnings": [
-    {
-      "code": "bulk_unknown",
-      "path": "gear.bulk",
-      "detail": "1 item(s) without corpus Bulk"
-    },
     {
       "code": "other_spells_no_dc",
       "path": "spells.casters[1]",
@@ -19,11 +14,6 @@
       "code": "name_unmatched",
       "path": "features[feat 13]",
       "detail": "No rules entry found for \"Reincarnation Feat\""
-    },
-    {
-      "code": "name_unmatched",
-      "path": "gear.gear[8]",
-      "detail": "No rules entry found for \"Spacious Pouch I\""
     }
   ],
   "header": {
@@ -1986,8 +1976,13 @@
   ],
   "gear": {
     "bulk": {
-      "value": 5,
+      "value": 6,
       "breakdown": [
+        {
+          "label": "Spacious Pouch I",
+          "amount": 1,
+          "type": "base"
+        },
         {
           "label": "Alchemist's Toolkit",
           "amount": 1,
@@ -2001,11 +1996,6 @@
         {
           "label": "Light items (35 L)",
           "amount": 3,
-          "type": "base"
-        },
-        {
-          "label": "Unknown bulk, counted 0: Spacious Pouch I",
-          "amount": 0,
           "type": "base"
         }
       ],
@@ -2660,13 +2650,22 @@
         "key": "gear:spacious-pouch-i#1",
         "name": "Spacious Pouch I",
         "kind": "equipment",
-        "traits": [],
+        "traits": [
+          "extradimensional",
+          "magical"
+        ],
         "cost": null,
-        "rules": null,
-        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Spacious%20Pouch%20I",
+        "level": 4,
+        "rules": {
+          "html": "<p>Though it appears to be a cloth bag decorated with panels of richly colored silk or stylish embroidery, a <em>spacious pouch</em> opens into a magical space larger than its outside dimensions. The Bulk held inside the bag doesn't change the Bulk of the <em>spacious pouch</em> itself. The amount of Bulk the bag's extradimensional space can hold depends on its type.</p>\n<p>You can Interact with the <em>spacious pouch</em> to stow items in it or remove them just like a mundane sack. Though the bag can hold a great amount of material, an object still needs to be able to fit through the opening of the sack to be stored inside.</p>\n<p>If the bag is overloaded or broken, it ruptures and is ruined, causing the items inside to be lost forever. If it's turned inside out, the items inside spill out unharmed, but the bag must be put right before it can be used again. A living creature placed inside the bag has enough air for 10 minutes before it begins to suffocate, and it can attempt to Escape against a DC of 13. An item inside the bag provides no benefits unless it's retrieved first. An item in the bag can't be detected by magic that detects only things on the same plane.</p>\n<hr>\n<p><strong>Capacity</strong> 25 Bulk</p>",
+          "license": "ORC",
+          "remaster": true,
+          "source": "Pathfinder GM Core"
+        },
+        "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Spacious%20Pouch%20(Type%20I)",
         "qty": 1,
-        "bulk": null,
-        "price": null
+        "bulk": 1,
+        "price": "75 gp"
       },
       {
         "key": "gear:bedroll#1",

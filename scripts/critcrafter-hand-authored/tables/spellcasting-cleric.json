@@ -1,0 +1,270 @@
+{
+  "id": "table:spellcasting-cleric",
+  "name": "Cleric spells per day",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Cleric class, pg. 108-117: Cleric Spells per Day table, Cleric Spellcasting, Deity, Divine Font, Miraculous Spell; Maker of Miracles feat",
+  "class": "class:cleric",
+  "casting": "prepared",
+  "tradition": "divine",
+  "ability": "wis",
+  "deity": true,
+  "font": {
+    "feature": "classFeature:divine-font",
+    "versatile": "feat:versatile-font",
+    "spells": {
+      "heal": "spell:heal",
+      "harm": "spell:harm"
+    },
+    "slots": {
+      "1": 4,
+      "5": 5,
+      "15": 6
+    },
+    "maxRank": 9
+  },
+  "extra": {
+    "feat": "feat:maker-of-miracles",
+    "rank": 10,
+    "slots": 1
+  },
+  "rows": [
+    {
+      "level": 1,
+      "cantrips": 5,
+      "slots": [
+        2
+      ]
+    },
+    {
+      "level": 2,
+      "cantrips": 5,
+      "slots": [
+        3
+      ]
+    },
+    {
+      "level": 3,
+      "cantrips": 5,
+      "slots": [
+        3,
+        2
+      ]
+    },
+    {
+      "level": 4,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3
+      ]
+    },
+    {
+      "level": 5,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 6,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 7,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 8,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 9,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 10,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 11,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 12,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 13,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 14,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 15,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 16,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 17,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 18,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 19,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "level": 20,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        1
+      ]
+    }
+  ],
+  "more": [
+    {
+      "feat": "feat:cantrip-expansion",
+      "cantrips": 2
+    }
+  ]
+}

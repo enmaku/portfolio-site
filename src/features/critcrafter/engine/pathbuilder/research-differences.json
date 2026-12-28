@@ -1,0 +1,776 @@
+{
+ "reasons": {
+  "boosts": "A background boosts one attribute twice (or a boost is otherwise against the rules). The research applied it as Pathbuilder did; the import leaves the second boost empty, so Intelligence or a score can be lower.",
+  "content": "The export uses content outside the rules bundle (a heritage, background or feat), which the research read from all of Foundry. Its grants are unknown here (Unsupported entries: #797).",
+  "cleared": "A feat's prerequisite doesn't hold at its level (skills the export never assigned, or a grant not modelled yet). The research ignored prerequisites; the import takes the feat out, with what it gave.",
+  "apparitions": "The animist's attuned apparitions are guessed from the spells the export lists for its Apparition source; the Lores they train change the skill plan (#800).",
+  "bloodline": "The engine doesn't apply a sorcerer bloodline's skills yet (#781).",
+  "eidolon": "A summoner's eidolon trains its type's two skills; the research solver counted them otherwise.",
+  "fewer-grants": "The research counts a pick (a Lore or skill named only in text) that the engine has no slot for, so nothing is left empty.",
+  "prerequisites": "Increases are ordered so each feat's skill prerequisite holds at its level; the research didn't look at prerequisites. Without them these read exactly as the research's.",
+  "slots": "The engine's choices at a level are not the same as the research's events, so the tie-break lands differently."
+ },
+ "exports": {
+  "pathbuilder-exports/anya.json": {
+   "plan": "legal",
+   "why": "eidolon"
+  },
+  "pathbuilder-exports/cy-an-copperbottom.json": {
+   "plan": "illegal",
+   "why": "content"
+  },
+  "pathbuilder-exports/dwarf-fighter-toughness.json": {
+   "increases": "prerequisites"
+  },
+  "pathbuilder-exports/many-pets-oracle.json": {
+   "plan": "illegal",
+   "why": "content"
+  },
+  "pathbuilder-exports/yggostrus.json": {
+   "plan": "illegal",
+   "why": "content"
+  },
+  "pathmuncher/exports/304883-thaumaturge1.json": {
+   "plan": "illegal",
+   "why": "content"
+  },
+  "pathmuncher/exports/314710-gunslinger1.json": {
+   "plan": "illegal",
+   "why": "content"
+  },
+  "pathmuncher/exports/315329-magus9.json": {
+   "plan": "illegal",
+   "why": "content",
+   "increases": "content"
+  },
+  "pathmuncher/exports/422753-fighter5.json": {
+   "plan": "legal",
+   "why": "content"
+  },
+  "pathmuncher/exports/generated/alchemist-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/alchemist-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/alchemist-03.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/alchemist-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/animist-01.json": {
+   "plan": "illegal",
+   "why": "cleared",
+   "increases": "cleared"
+  },
+  "pathmuncher/exports/generated/animist-02.json": {
+   "plan": "legal",
+   "why": "apparitions",
+   "increases": "cleared"
+  },
+  "pathmuncher/exports/generated/animist-03.json": {
+   "plan": "unfinished",
+   "why": "apparitions",
+   "increases": "cleared"
+  },
+  "pathmuncher/exports/generated/animist-04.json": {
+   "plan": "illegal",
+   "why": "boosts",
+   "increases": "boosts"
+  },
+  "pathmuncher/exports/generated/barbarian-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/barbarian-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/barbarian-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/barbarian-05.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/barbarian-06.json": {
+   "plan": "illegal",
+   "why": "cleared",
+   "increases": "cleared"
+  },
+  "pathmuncher/exports/generated/barbarian-07.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/barbarian-08.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/barbarian-09.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/barbarian-10.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/bard-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/bard-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/bard-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/bard-05.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/champion-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/champion-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/champion-03.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/champion-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/champion-05.json": {
+   "plan": "illegal",
+   "why": "cleared",
+   "increases": "cleared"
+  },
+  "pathmuncher/exports/generated/champion-06.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/champion-07.json": {
+   "plan": "unfinished",
+   "why": "cleared",
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/cleric-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/cleric-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/cleric-03.json": {
+   "plan": "illegal",
+   "why": "cleared",
+   "increases": "cleared"
+  },
+  "pathmuncher/exports/generated/cleric-04.json": {
+   "increases": "slots"
+  },
+  "pathmuncher/exports/generated/commander-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/commander-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/commander-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/druid-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/druid-03.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/druid-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/druid-05.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/druid-06.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/druid-07.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/druid-08.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/druid-09.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/exemplar-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/exemplar-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/exemplar-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/exemplar-05.json": {
+   "plan": "illegal",
+   "why": "boosts",
+   "increases": "boosts"
+  },
+  "pathmuncher/exports/generated/exemplar-06.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/exemplar-07.json": {
+   "plan": "unfinished",
+   "why": "cleared",
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/fighter-01.json": {
+   "plan": "illegal",
+   "why": "content",
+   "increases": "content"
+  },
+  "pathmuncher/exports/generated/fighter-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/guardian-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/guardian-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/gunslinger-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/gunslinger-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/gunslinger-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/gunslinger-05.json": {
+   "plan": "legal",
+   "why": "fewer-grants"
+  },
+  "pathmuncher/exports/generated/inventor-01.json": {
+   "plan": "legal",
+   "why": "content"
+  },
+  "pathmuncher/exports/generated/inventor-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/inventor-03.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/investigator-01.json": {
+   "plan": "legal",
+   "why": "content"
+  },
+  "pathmuncher/exports/generated/investigator-03.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/investigator-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/kineticist-01.json": {
+   "plan": "illegal",
+   "why": "boosts",
+   "increases": "boosts"
+  },
+  "pathmuncher/exports/generated/kineticist-02.json": {
+   "plan": "illegal",
+   "why": "content",
+   "increases": "content"
+  },
+  "pathmuncher/exports/generated/kineticist-03.json": {
+   "plan": "illegal",
+   "why": "content"
+  },
+  "pathmuncher/exports/generated/kineticist-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/kineticist-05.json": {
+   "plan": "illegal",
+   "why": "boosts"
+  },
+  "pathmuncher/exports/generated/kineticist-06.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/kineticist-07.json": {
+   "plan": "illegal",
+   "why": "content"
+  },
+  "pathmuncher/exports/generated/kineticist-08.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/kineticist-09.json": {
+   "plan": "illegal",
+   "why": "content",
+   "increases": "content"
+  },
+  "pathmuncher/exports/generated/kineticist-10.json": {
+   "increases": "slots"
+  },
+  "pathmuncher/exports/generated/kineticist-11.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/kineticist-12.json": {
+   "plan": "illegal",
+   "why": "boosts",
+   "increases": "boosts"
+  },
+  "pathmuncher/exports/generated/kineticist-14.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/magus-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/magus-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/magus-03.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/magus-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/magus-05.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/magus-06.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/magus-07.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/magus-08.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/magus-09.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/magus-10.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/monk-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/monk-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/necromancer-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/necromancer-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/necromancer-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/oracle-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/oracle-02.json": {
+   "plan": "legal",
+   "why": "fewer-grants"
+  },
+  "pathmuncher/exports/generated/oracle-03.json": {
+   "plan": "illegal",
+   "why": "content",
+   "increases": "content"
+  },
+  "pathmuncher/exports/generated/oracle-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/oracle-05.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/oracle-06.json": {
+   "plan": "illegal",
+   "why": "content",
+   "increases": "content"
+  },
+  "pathmuncher/exports/generated/oracle-07.json": {
+   "plan": "legal",
+   "why": "cleared"
+  },
+  "pathmuncher/exports/generated/oracle-08.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/oracle-09.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/oracle-10.json": {
+   "plan": "illegal",
+   "why": "boosts",
+   "increases": "boosts"
+  },
+  "pathmuncher/exports/generated/oracle-11.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/psychic-01.json": {
+   "plan": "illegal",
+   "why": "boosts",
+   "increases": "boosts"
+  },
+  "pathmuncher/exports/generated/psychic-02.json": {
+   "plan": "legal",
+   "why": "boosts"
+  },
+  "pathmuncher/exports/generated/psychic-03.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/psychic-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/psychic-05.json": {
+   "plan": "illegal",
+   "why": "content",
+   "increases": "content"
+  },
+  "pathmuncher/exports/generated/psychic-06.json": {
+   "plan": "unfinished",
+   "why": "content",
+   "increases": "content"
+  },
+  "pathmuncher/exports/generated/ranger-01.json": {
+   "plan": "legal",
+   "why": "content"
+  },
+  "pathmuncher/exports/generated/ranger-03.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/rogue-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/rogue-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/rogue-03.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/rogue-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/rogue-05.json": {
+   "plan": "legal",
+   "why": "boosts"
+  },
+  "pathmuncher/exports/generated/runesmith-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/runesmith-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-03.json": {
+   "plan": "illegal",
+   "why": "bloodline",
+   "increases": "bloodline"
+  },
+  "pathmuncher/exports/generated/sorcerer-05.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-06.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-07.json": {
+   "plan": "illegal",
+   "why": "cleared",
+   "increases": "cleared"
+  },
+  "pathmuncher/exports/generated/sorcerer-08.json": {
+   "plan": "illegal",
+   "why": "bloodline",
+   "increases": "bloodline"
+  },
+  "pathmuncher/exports/generated/sorcerer-09.json": {
+   "plan": "illegal",
+   "why": "bloodline",
+   "increases": "bloodline"
+  },
+  "pathmuncher/exports/generated/sorcerer-10.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-11.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-12.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-13.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-14.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-15.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-16.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-18.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-19.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-20.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-21.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-22.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-23.json": {
+   "plan": "legal",
+   "why": "content"
+  },
+  "pathmuncher/exports/generated/sorcerer-24.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-25.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-26.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-27.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-28.json": {
+   "plan": "legal",
+   "why": "cleared"
+  },
+  "pathmuncher/exports/generated/sorcerer-29.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/sorcerer-30.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-03.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-05.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-06.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-07.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-08.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-09.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-10.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-11.json": {
+   "plan": "illegal",
+   "why": "eidolon",
+   "increases": "eidolon"
+  },
+  "pathmuncher/exports/generated/summoner-12.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-13.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-14.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-15.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-16.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-17.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-18.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-19.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/summoner-20.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/swashbuckler-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/swashbuckler-03.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/swashbuckler-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/swashbuckler-05.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/swashbuckler-06.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/thaumaturge-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/thaumaturge-02.json": {
+   "plan": "illegal",
+   "why": "content",
+   "increases": "content"
+  },
+  "pathmuncher/exports/generated/thaumaturge-03.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/thaumaturge-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/thaumaturge-05.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/thaumaturge-06.json": {
+   "plan": "illegal",
+   "why": "boosts"
+  },
+  "pathmuncher/exports/generated/thaumaturge-07.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/thaumaturge-08.json": {
+   "plan": "unfinished",
+   "why": "boosts"
+  },
+  "pathmuncher/exports/generated/thaumaturge-09.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/thaumaturge-10.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/thaumaturge-11.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/witch-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/witch-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/witch-03.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/witch-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/witch-05.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/witch-06.json": {
+   "plan": "legal",
+   "why": "content"
+  },
+  "pathmuncher/exports/generated/witch-08.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/witch-09.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/witch-10.json": {
+   "plan": "legal",
+   "why": "fewer-grants"
+  },
+  "pathmuncher/exports/generated/witch-11.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/witch-12.json": {
+   "plan": "legal",
+   "why": "content"
+  },
+  "pathmuncher/exports/generated/witch-13.json": {
+   "plan": "illegal",
+   "why": "cleared",
+   "increases": "cleared"
+  },
+  "pathmuncher/exports/generated/witch-14.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/witch-15.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/witch-16.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/wizard-01.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/wizard-02.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/wizard-03.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/wizard-04.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/wizard-05.json": {
+   "increases": "slots"
+  },
+  "pathmuncher/exports/generated/wizard-06.json": {
+   "plan": "unfinished",
+   "why": "cleared",
+   "increases": "cleared"
+  },
+  "pathmuncher/exports/generated/wizard-07.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/wizard-08.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/wizard-09.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/wizard-10.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/wizard-11.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/wizard-12.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/wizard-13.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/wizard-14.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/wizard-15.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/wizard-16.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/wizard-17.json": {
+   "increases": "prerequisites"
+  },
+  "pathmuncher/exports/generated/wizard-18.json": {
+   "plan": "illegal",
+   "why": "cleared",
+   "increases": "cleared"
+  },
+  "pathmuncher/exports/jack-necromancer9.json": {
+   "plan": "illegal",
+   "why": "content",
+   "increases": "content"
+  }
+ }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-bard",
+  "name": "Feat slots: bard",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Advanced Muse's Whispers (Bard archetype, pg. 217)",
+  "rows": [
+    {
+      "from": "feat:advanced-muses-whispers",
+      "trait": "bard",
+      "maxLevel": "half",
+      "label": "Advanced Muse's Whispers feat"
+    }
+  ]
+}

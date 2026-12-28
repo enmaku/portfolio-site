@@ -1,0 +1,165 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The class’s ranks, features, prepared primal casting from the primal list, its orders, order spells and companion are on the sheet and in the plan; the archetype’s casting and feat slots come from the tables.",
+    "ids": [
+      "class:druid",
+      "classFeature:druid-spellcasting",
+      "classFeature:primal-hierophant",
+      "classFeature:wild-willpower",
+      "classFeature:wildsong",
+      "classFeature:voice-of-nature",
+      "classFeature:animal-order",
+      "classFeature:cultivation-order",
+      "classFeature:flame-order",
+      "classFeature:leaf-order",
+      "classFeature:spore-order",
+      "classFeature:stone-order",
+      "classFeature:storm-order",
+      "classFeature:untamed-order",
+      "classFeature:wave-order",
+      "feat:hierophants-power",
+      "feat:basic-druid-spellcasting",
+      "feat:expert-druid-spellcasting",
+      "feat:master-druid-spellcasting",
+      "feat:primal-breadth",
+      "feat:advanced-wilding",
+      "table:spellcasting-druid",
+      "table:feat-slots-druid",
+      "table:prerequisites-druid"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The focus spell is on the sheet and in the focus pool (tables/focus-spells-orc.json, focus-spells-ogl.json); Order Magic offers the spells of the orders taken with Order Explorer.",
+    "ids": [
+      "feat:fungal-exhalation",
+      "feat:hedge-prison",
+      "feat:impaling-briars",
+      "feat:invoke-disaster",
+      "feat:primal-summons",
+      "feat:wind-caller",
+      "feat:untamed-form",
+      "feat:order-magic"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The animal companion is on the sheet and advances with the companion’s feats (engine/pets/companion).",
+    "ids": [
+      "feat:animal-companion",
+      "feat:mature-animal-companion-druid",
+      "feat:incredible-companion-druid",
+      "feat:specialized-companion-druid"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The leshy familiar is on the sheet, and the feat adds one daily ability among the leshy’s (engine/pets/familiar).",
+    "ids": [
+      "feat:leshy-familiar-secrets"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The spells join the druid’s spell list as primal spells (corrections/class-druid.json).",
+    "ids": [
+      "feat:fey-caller",
+      "feat:forgotten-presence"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The innate spell is on the sheet (corrections/class-druid.json).",
+    "ids": [
+      "feat:grown-of-oak",
+      "feat:true-shapeshifter"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Primal Focus makes Refocus fill the focus pool (table:spellcasting-druid).",
+    "ids": [
+      "feat:primal-focus"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Changes what the character can do at the table (anathema, forms, spell swaps, terrain, checks); no number on the sheet changes.",
+    "ids": [
+      "classFeature:anathema-druid",
+      "feat:animal-empathy",
+      "feat:plant-empathy",
+      "feat:anthropomorphic-shape",
+      "feat:call-of-the-wild",
+      "feat:cant-you-see",
+      "feat:cleansing-transformation",
+      "feat:dragon-shape",
+      "feat:eerie-environs",
+      "feat:eerie-traces",
+      "feat:elemental-summons",
+      "feat:elemental-shape",
+      "feat:ferocious-shape",
+      "feat:forest-passage",
+      "feat:insect-shape",
+      "feat:monstrosity-shape",
+      "feat:perfect-form-control",
+      "feat:plant-shape",
+      "feat:shore-step",
+      "feat:soaring-shape",
+      "feat:steadying-stone",
+      "feat:storm-born",
+      "feat:wandering-oasis"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Changes how a condition or a spell is handled at the table: the editor doesn’t model condition alterations or spell descriptions.",
+    "ids": [
+      "feat:fire-lung",
+      "feat:uplifting-winds"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "The 30-foot aura’s resistance is situational in play, on the character and their allies; no number on the sheet changes.",
+    "ids": [
+      "feat:primal-aegis"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "The companion’s added advanced maneuver is prose; the companion’s numbers don’t include it.",
+    "ids": [
+      "feat:primal-howl"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Not granted by the class: its Weapon Expertise feature is the shared Weapon Expertise entry, which carries the same simple and unarmed rank increase.",
+    "ids": [
+      "classFeature:druid-weapon-expertise"
+    ]
+  },
+  {
+    "as": "prose",
+    "reason": "An action, reaction, free action or spellshape the player uses at the table; its text is shown.",
+    "ids": [
+      "feat:bizarre-transformation",
+      "feat:defensive-dismissal",
+      "feat:deimatic-display",
+      "feat:eerie-proclamation",
+      "feat:explosive-metamorphosis",
+      "feat:floral-restoration",
+      "feat:instinctive-support",
+      "feat:intensified-element-stance",
+      "feat:misty-transformation",
+      "feat:overwhelming-energy",
+      "feat:raise-menhir",
+      "feat:reactive-transformation",
+      "feat:storm-retribution",
+      "feat:too-much-to-swallow",
+      "feat:toppling-transformation"
+    ]
+  }
+]

@@ -1,0 +1,39 @@
+{
+  "id": "table:feat-slots-wizard",
+  "name": "Feat slots: wizard",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Experimental Spellshaping arcane thesis (pg. 198); Advanced Arcana (Wizard archetype)",
+  "rows": [
+    {
+      "from": "classFeature:experimental-spellshaping",
+      "trait": "wizard",
+      "also": "spellshape",
+      "since": 4,
+      "maxLevel": "half",
+      "daily": true,
+      "label": "Daily spellshape feat"
+    },
+    {
+      "from": "feat:advanced-arcana",
+      "trait": "wizard",
+      "maxLevel": "half",
+      "label": "Advanced Arcana feat"
+    },
+    {
+      "from": "classFeature:experimental-spellshaping",
+      "trait": "wizard",
+      "also": "spellshape",
+      "maxLevel": 1,
+      "label": "Arcane thesis feat"
+    },
+    {
+      "from": "classFeature:school-of-unified-magical-theory",
+      "trait": "wizard",
+      "maxLevel": 1,
+      "label": "Unified Magical Theory feat",
+      "classOnly": "class:wizard"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+[
+  {
+    "as": "modelled",
+    "reason": "Ranks, features and feat slots are on the sheet and in the plan. What a save result becomes, and rolling Warfare Lore for initiative, happen at the table.",
+    "ids": [
+      "class:commander",
+      "classFeature:military-expertise",
+      "classFeature:warfare-expertise",
+      "classFeature:commanding-will",
+      "classFeature:battlefield-intuition"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Prepared tactics are daily picks from the folio (tables/tactics-commander.json).",
+    "ids": [
+      "feat:efficient-preparation"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The pet card gives and advances the companion (engine/pets/companion).",
+    "ids": [
+      "feat:commanders-companion",
+      "feat:battle-tested-companion",
+      "feat:battle-hardened-companion",
+      "feat:peerless-mascot-companion"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Changes what happens in a moment of play, or what allies or foes get; no number, choice or slot of the sheet. Fortunate Blow, Targeting Strike and Unrivaled Analysis add their text to the feat they build on.",
+    "ids": [
+      "classFeature:drilled-reactions",
+      "feat:claim-the-field",
+      "feat:contact-with-the-enemy",
+      "feat:drilled-reflexes",
+      "feat:practiced-reflexes",
+      "feat:perfected-evaluations",
+      "feat:unrivaled-analysis",
+      "feat:fortunate-blow",
+      "feat:targeting-strike",
+      "feat:shielded-recovery",
+      "feat:observational-analysis"
+    ]
+  },
+  {
+    "as": "prose",
+    "reason": "An action, reaction or free action the player uses at the table; its text is shown.",
+    "ids": [
+      "action:cry-havoc",
+      "feat:adaptive-stratagem",
+      "feat:banner-twirl",
+      "feat:banners-inspiration",
+      "feat:confusing-commands",
+      "feat:defensive-swap",
+      "feat:defiant-banner",
+      "feat:demand-surrender",
+      "feat:desperate-resuscitation",
+      "feat:guiding-shot",
+      "feat:mercenary-reversal",
+      "feat:pennant-of-victory",
+      "feat:plant-banner",
+      "feat:quickening-banner",
+      "feat:rallying-banner",
+      "feat:rapid-assessment",
+      "feat:reactive-interference",
+      "feat:set-up-strike",
+      "feat:standard-bearers-sacrifice",
+      "feat:unsteadying-strike"
+    ]
+  }
+]

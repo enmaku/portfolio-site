@@ -8,6 +8,15 @@ The consolidated "Rules text licence" notice carries: the ORC notice, the OGL 1.
 
 The Section 15 list in the notice is a baseline (Pathfinder Core Rulebook, Second Edition). The owner or counsel should confirm it is the complete list required for the OGL-tagged legacy entries shipped.
 
+## Desktop editor: rules bundle notices
+
+The editor's page `/projects/critcrafter/licences` shows the notices published beside the rules files, `public/critcrafter/rules/orc/NOTICE.txt` and `ogl/LICENSE.txt`. The ingest writes both from the books in the bundle and `scripts/critcrafter-hand-authored/attributions.json`. The hand-authored tables and corrections are offered under `scripts/critcrafter-hand-authored/LICENSE.md`.
+
+For the owner to check before release:
+
+- [licence-tag-review.md](licence-tag-review.md): tags that disagree with Foundry's lists, and credit lines that need a second look.
+- [setting-names-review.md](setting-names-review.md): entries that name Paizo's setting, with a recommendation for each.
+
 ## Pet base tables: Section 15 list (generated)
 
 The OGL-tagged pet base-table rows (`functions/critcrafter/data/pets/`) come from these books. `scripts/critcrafter-pets-extract.mjs` rewrites the list between the markers from the distinct OGL `title`s whenever it runs, collapsing spelling variants of one book (for example "Pathfinder: Secrets of Magic" and "Pathfinder Secrets of Magic") to the most frequent spelling. `aboutContent.test.js` fails when this list and `PET_OGL_BOOKS` in `aboutContent.js` (which feeds the notice's Section 15 line) disagree, so after a re-run merge any new title into `PET_OGL_BOOKS`. The per-row tag review is `pets-licence-review.md`.

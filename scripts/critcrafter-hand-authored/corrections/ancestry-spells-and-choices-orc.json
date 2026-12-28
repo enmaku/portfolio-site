@@ -1,0 +1,3020 @@
+[
+  {
+    "id": "ancestryFeature:greater-darkvision",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Greater Darkvision (feat)",
+    "reason": "Upstream gives the sense only through the items that grant this feature.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "Sense",
+          "selector": "greater-darkvision"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:adapted-cantrip",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Adapted Cantrip (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "adaptedCantripTradition",
+          "prompt": "Tradition",
+          "choices": [
+            {
+              "label": "PF2E.TraitArcane",
+              "value": "arcane",
+              "predicate": [
+                {
+                  "not": "spellcasting:tradition:arcane"
+                }
+              ]
+            },
+            {
+              "label": "PF2E.TraitDivine",
+              "value": "divine",
+              "predicate": [
+                {
+                  "not": "spellcasting:tradition:divine"
+                }
+              ]
+            },
+            {
+              "label": "PF2E.TraitOccult",
+              "value": "occult",
+              "predicate": [
+                {
+                  "not": "spellcasting:tradition:occult"
+                }
+              ]
+            },
+            {
+              "label": "PF2E.TraitPrimal",
+              "value": "primal",
+              "predicate": [
+                {
+                  "not": "spellcasting:tradition:primal"
+                }
+              ]
+            }
+          ],
+          "actorFlag": true
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "cantrip",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              "item:trait:cantrip",
+              "item:tradition:{item|flags.system.rulesSelections.adaptedCantripTradition}"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.cantrip}",
+          "tradition": "{item|flags.system.rulesSelections.adaptedCantripTradition}",
+          "casting": "class"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:adaptive-adept",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Adaptive Adept (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "spell",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "lte": [
+                  "item:rank",
+                  1
+                ]
+              },
+              "item:tradition:{actor|flags.system.adaptedCantripTradition}"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.spell}",
+          "tradition": "{actor|flags.system.adaptedCantripTradition}",
+          "casting": "class"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:anarchic-arcana",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder War of Immortals",
+    "source": "Anarchic Arcana (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "first",
+          "prompt": "Spell",
+          "choices": [
+            {
+              "value": "spell:acid-grip",
+              "label": "Acid Grip"
+            },
+            {
+              "value": "spell:blur",
+              "label": "Blur"
+            },
+            {
+              "value": "spell:gecko-grip",
+              "label": "Gecko Grip"
+            },
+            {
+              "value": "spell:humanoid-form",
+              "label": "Humanoid Form"
+            },
+            {
+              "value": "spell:illusory-object",
+              "label": "Illusory Object"
+            },
+            {
+              "value": "spell:laughing-fit",
+              "label": "Laughing Fit"
+            },
+            {
+              "value": "spell:noise-blast",
+              "label": "Noise Blast"
+            },
+            {
+              "value": "spell:resist-energy",
+              "label": "Resist Energy"
+            },
+            {
+              "value": "spell:see-the-unseen",
+              "label": "See the Unseen"
+            },
+            {
+              "value": "spell:shatter",
+              "label": "Shatter"
+            },
+            {
+              "value": "spell:shrink",
+              "label": "Shrink"
+            },
+            {
+              "value": "spell:telekinetic-maneuver",
+              "label": "Telekinetic Maneuver"
+            }
+          ],
+          "rollOption": "chosen"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "second",
+          "prompt": "Spell",
+          "choices": [
+            {
+              "value": "spell:acid-grip",
+              "label": "Acid Grip"
+            },
+            {
+              "value": "spell:blur",
+              "label": "Blur"
+            },
+            {
+              "value": "spell:gecko-grip",
+              "label": "Gecko Grip"
+            },
+            {
+              "value": "spell:humanoid-form",
+              "label": "Humanoid Form"
+            },
+            {
+              "value": "spell:illusory-object",
+              "label": "Illusory Object"
+            },
+            {
+              "value": "spell:laughing-fit",
+              "label": "Laughing Fit"
+            },
+            {
+              "value": "spell:noise-blast",
+              "label": "Noise Blast"
+            },
+            {
+              "value": "spell:resist-energy",
+              "label": "Resist Energy"
+            },
+            {
+              "value": "spell:see-the-unseen",
+              "label": "See the Unseen"
+            },
+            {
+              "value": "spell:shatter",
+              "label": "Shatter"
+            },
+            {
+              "value": "spell:shrink",
+              "label": "Shrink"
+            },
+            {
+              "value": "spell:telekinetic-maneuver",
+              "label": "Telekinetic Maneuver"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.first}",
+          "tradition": "divine",
+          "rank": 2,
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.second}",
+          "tradition": "divine",
+          "rank": 2,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:ancestors-rage",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Ancestor's Rage (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:animal-form",
+          "tradition": "occult",
+          "rank": 5,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:ancestral-form",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Ancestral Form (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:animal-form",
+          "tradition": "primal",
+          "rank": 3,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:answer-the-first-worlds-call",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Answer the First World's Call (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:interplanar-teleport",
+          "tradition": "primal",
+          "uses": 2,
+          "per": "week"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:arboreal-conversationalist",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Arboreal Conversationalist (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:speak-with-plants",
+          "tradition": "primal",
+          "rank": 4,
+          "uses": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:arise-ye-worthy",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder War of Immortals",
+    "source": "Arise, Ye Worthy! (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:breath-of-life",
+          "tradition": "divine",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:ascendant-blood",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Draconic Codex",
+    "source": "Ascendant Blood (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:interplanar-teleport",
+          "tradition": "{actor|flags.system.dragonblood.tradition}",
+          "uses": 2,
+          "per": "week"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:auf-fadrim",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Auf Fadrim (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:telekinetic-hand",
+          "tradition": "primal"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:bark-and-tendril",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Bark and Tendril (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:entangling-flora",
+          "tradition": "primal",
+          "rank": 2,
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:oaken-resilience",
+          "tradition": "primal",
+          "rank": 2,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:bestial-brutality",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder War of Immortals",
+    "source": "Bestial Brutality (feat)",
+    "reason": "Upstream adds no trait to the chosen Bestial Manifestation attack.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ItemAlteration",
+          "itemType": "weapon",
+          "mode": "add",
+          "property": "traits",
+          "value": "deadly-d6",
+          "predicate": [
+            "item:slug:bestial-manifestation"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:blood-must-have-blood",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Blood Must Have Blood (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:blood-vendetta",
+          "tradition": "primal",
+          "rank": 2,
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:share-life",
+          "tradition": "primal",
+          "rank": 2,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:bone-investiture",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Bone Investiture (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:dinosaur-form",
+          "tradition": "primal",
+          "rank": 5,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:bone-magic",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Bone Magic (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "tradition",
+          "prompt": "Tradition",
+          "choices": [
+            {
+              "label": "PF2E.TraitOccult",
+              "value": "occult"
+            },
+            {
+              "label": "PF2E.TraitPrimal",
+              "value": "primal"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "cantrip",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              "item:trait:cantrip",
+              "item:tradition:{item|flags.system.rulesSelections.tradition}"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.cantrip}",
+          "tradition": "{item|flags.system.rulesSelections.tradition}"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateTradition",
+          "trait": "lizardfolk",
+          "prerequisite": "Bone Magic",
+          "to": "{item|flags.system.rulesSelections.tradition}"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:boneyards-call",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Boneyard's Call (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:interplanar-teleport",
+          "tradition": "divine",
+          "uses": 2,
+          "per": "week"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:breath-like-honey",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Breath Like Honey (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:enthrall",
+          "tradition": "occult",
+          "rank": 3,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:call-of-the-green-man",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Call of the Green Man (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:plant-form",
+          "tradition": "primal",
+          "rank": "ternary(gte(@actor.level,17),6,5)",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:cautious-curiosity",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Cautious Curiosity (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "tradition",
+          "prompt": "Tradition",
+          "choices": [
+            {
+              "label": "PF2E.TraitArcane",
+              "value": "arcane"
+            },
+            {
+              "label": "PF2E.TraitOccult",
+              "value": "occult"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:disguise-magic",
+          "tradition": "{item|flags.system.rulesSelections.tradition}",
+          "rank": 2,
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:silence",
+          "tradition": "{item|flags.system.rulesSelections.tradition}",
+          "rank": 2,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:celestial-magic",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Celestial Magic (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "second",
+          "prompt": "Spell",
+          "choices": [
+            {
+              "value": "spell:clear-mind",
+              "label": "Clear Mind"
+            },
+            {
+              "value": "spell:everlight",
+              "label": "Everlight"
+            },
+            {
+              "value": "spell:humanoid-form",
+              "label": "Humanoid Form"
+            },
+            {
+              "value": "spell:revealing-light",
+              "label": "Revealing Light"
+            },
+            {
+              "value": "spell:share-life",
+              "label": "Share Life"
+            },
+            {
+              "value": "spell:sure-footing",
+              "label": "Sure Footing"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:spell:{item|flags.system.rulesSelections.spell}",
+          "tradition": "divine",
+          "rank": 2,
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.second}",
+          "tradition": "divine",
+          "rank": 2,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:celestial-mercy",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Celestial Mercy (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:cleanse-affliction",
+          "tradition": "divine",
+          "rank": 4,
+          "uses": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:distant-cackle",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Distant Cackle (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:ventriloquism",
+          "tradition": "occult",
+          "rank": 1,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:divine-declaration",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Divine Declaration (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:divine-decree",
+          "tradition": "divine",
+          "rank": 7,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:dokkaebi-fire",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Dokkaebi Fire (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:ignition",
+          "tradition": "occult"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:dongun-education",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Guns & Gears",
+    "source": "Dongun Education (feat)",
+    "reason": "The entry’s training is not in the upstream rules.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "first",
+          "prompt": "Lore",
+          "choices": [
+            {
+              "label": "Engineering Lore",
+              "value": "lore:Engineering"
+            },
+            {
+              "label": "Explosive Lore",
+              "value": "lore:Explosive"
+            },
+            {
+              "label": "Firearm Lore",
+              "value": "lore:Firearm"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ActiveEffectLike",
+          "mode": "upgrade",
+          "path": "system.skills.{item|flags.system.rulesSelections.first}.rank",
+          "value": "ternary(gte(@actor.level,15),4,ternary(gte(@actor.level,7),3,ternary(gte(@actor.level,2),2,1)))"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "second",
+          "prompt": "Lore",
+          "choices": [
+            {
+              "label": "Engineering Lore",
+              "value": "lore:Engineering"
+            },
+            {
+              "label": "Explosive Lore",
+              "value": "lore:Explosive"
+            },
+            {
+              "label": "Firearm Lore",
+              "value": "lore:Firearm"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ActiveEffectLike",
+          "mode": "upgrade",
+          "path": "system.skills.{item|flags.system.rulesSelections.second}.rank",
+          "value": "ternary(gte(@actor.level,15),4,ternary(gte(@actor.level,7),3,ternary(gte(@actor.level,2),2,1)))"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:dracomancer",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Draconic Codex",
+    "source": "Dracomancer (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "GrantItem",
+          "uuid": "ancestryFeature:draconic-benefactor",
+          "allowDuplicate": false,
+          "predicate": [
+            {
+              "not": "feature:draconic-benefactor"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "rank1",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "not": "item:trait:cantrip"
+              },
+              {
+                "eq": [
+                  "item:rank",
+                  1
+                ]
+              },
+              "item:tradition:{actor|flags.system.draconicBenefactor.tradition}"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.rank1}",
+          "tradition": "{actor|flags.system.draconicBenefactor.tradition}",
+          "rank": 1,
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "rank2",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "not": "item:trait:cantrip"
+              },
+              {
+                "eq": [
+                  "item:rank",
+                  2
+                ]
+              },
+              "item:tradition:{actor|flags.system.draconicBenefactor.tradition}"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.rank2}",
+          "tradition": "{actor|flags.system.draconicBenefactor.tradition}",
+          "rank": 2,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:draconic-veil",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Draconic Veil (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:humanoid-form",
+          "tradition": "{actor|flags.system.dragonblood.tradition}",
+          "rank": 5,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:duskwalker-magic",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Duskwalker Magic (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:augury",
+          "tradition": "divine",
+          "rank": 2,
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:peaceful-rest",
+          "tradition": "divine",
+          "rank": 2,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:elite-dracomancer",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Draconic Codex",
+    "source": "Elite Dracomancer (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "GrantItem",
+          "uuid": "ancestryFeature:draconic-benefactor",
+          "allowDuplicate": false,
+          "predicate": [
+            {
+              "not": "feature:draconic-benefactor"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "rank3",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "not": "item:trait:cantrip"
+              },
+              {
+                "eq": [
+                  "item:rank",
+                  3
+                ]
+              },
+              "item:tradition:{actor|flags.system.draconicBenefactor.tradition}"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.rank3}",
+          "tradition": "{actor|flags.system.draconicBenefactor.tradition}",
+          "rank": 3,
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "rank4",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "not": "item:trait:cantrip"
+              },
+              {
+                "eq": [
+                  "item:rank",
+                  4
+                ]
+              },
+              "item:tradition:{actor|flags.system.draconicBenefactor.tradition}"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.rank4}",
+          "tradition": "{actor|flags.system.draconicBenefactor.tradition}",
+          "rank": 4,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:enthralling-allure",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Enthralling Allure (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:charm",
+          "tradition": "divine",
+          "rank": "ceil(@actor.level/2)",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:evolved-spellhorn",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Evolved Spellhorn (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "rank1",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "not": "item:trait:cantrip"
+              },
+              {
+                "eq": [
+                  "item:rank",
+                  1
+                ]
+              },
+              "item:tradition:arcane",
+              "item:rarity:common"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.rank1}",
+          "tradition": "arcane",
+          "rank": 1,
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "rank2",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "not": "item:trait:cantrip"
+              },
+              {
+                "eq": [
+                  "item:rank",
+                  2
+                ]
+              },
+              "item:tradition:arcane",
+              "item:rarity:common"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.rank2}",
+          "tradition": "arcane",
+          "rank": 2,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:extraplanar-supplication",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Extraplanar Supplication (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "spell",
+          "prompt": "Spell",
+          "choices": [
+            {
+              "value": "spell:bless",
+              "label": "Bless"
+            },
+            {
+              "value": "spell:bane",
+              "label": "Bane"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.spell}",
+          "tradition": "divine",
+          "rank": 1,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:eyes-of-the-sea",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens High Seas",
+    "source": "Eyes of the Sea (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:truesight",
+          "tradition": "primal",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:fiendish-magic",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Fiendish Magic (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "second",
+          "prompt": "Spell",
+          "choices": [
+            {
+              "value": "spell:disguise-magic",
+              "label": "Disguise Magic"
+            },
+            {
+              "value": "spell:false-vitality",
+              "label": "False Vitality"
+            },
+            {
+              "value": "spell:invisibility",
+              "label": "Invisibility"
+            },
+            {
+              "value": "spell:see-the-unseen",
+              "label": "See the Unseen"
+            },
+            {
+              "value": "spell:shatter",
+              "label": "Shatter"
+            },
+            {
+              "value": "spell:paranoia",
+              "label": "Paranoia"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:spell:{item|flags.system.rulesSelections.spell}",
+          "tradition": "divine",
+          "rank": 2,
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.second}",
+          "tradition": "divine",
+          "rank": 2,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:first-world-adept",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "First World Adept (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:invisibility",
+          "tradition": "primal",
+          "rank": 2,
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:revealing-light",
+          "tradition": "primal",
+          "rank": 2,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:first-world-magic",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "First World Magic (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "cantrip",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              "item:trait:cantrip",
+              "item:tradition:primal"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.cantrip}",
+          "tradition": "primal"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:flames-of-vision",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Flames of Vision (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:clairvoyance",
+          "tradition": "occult",
+          "rank": 4,
+          "uses": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:flourish-and-ruin",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Flourish and Ruin (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:field-of-life",
+          "tradition": "primal",
+          "rank": 6,
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:tangling-creepers",
+          "tradition": "primal",
+          "rank": 6,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:flower-chimera",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Flower Chimera (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:spiritual-guardian",
+          "tradition": "primal",
+          "rank": "ternary(gte(@actor.level,17),7,5)",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:form-of-the-dragon",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Form of the Dragon (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:dragon-form",
+          "tradition": "{actor|flags.system.dragonblood.tradition}",
+          "rank": 8,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:fossil-rider",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Fossil Rider (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:mask-of-terror",
+          "tradition": "primal",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:grandmothers-wisdom",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Grandmother's Wisdom (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:augury",
+          "tradition": "occult",
+          "rank": 2,
+          "uses": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:greater-than-the-sum",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Greater than the Sum (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:enlarge",
+          "tradition": "primal",
+          "rank": 6,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:hag-magic",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Hag Magic (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.hagMagic}",
+          "tradition": "occult",
+          "rank": 4,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:homeward-bound",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Homeward Bound (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:interplanar-teleport",
+          "tradition": "primal",
+          "uses": 2,
+          "per": "week"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:impaling-bone",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Impaling Bone (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:impaling-spike",
+          "tradition": "occult",
+          "rank": 7,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:kaijus-footfalls",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Kaiju's Footfalls (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:enlarge",
+          "tradition": "primal",
+          "rank": "ternary(gte(@actor.level,17),4,2)",
+          "uses": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:kijimuna-whistle",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Kijimuna Whistle (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:summon-plant-or-fungus",
+          "tradition": "primal",
+          "rank": 5,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:kodama-call",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Kodama Call (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:helpful-wood-spirits",
+          "tradition": "primal",
+          "rank": 2,
+          "uses": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:mariners-fire",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Mariner's Fire (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:ignition",
+          "tradition": "primal"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:methodical-magic",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder War of Immortals",
+    "source": "Methodical Magic (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "second",
+          "prompt": "Spell",
+          "choices": [
+            {
+              "value": "spell:calm",
+              "label": "Calm"
+            },
+            {
+              "value": "spell:dispel-magic",
+              "label": "Dispel Magic"
+            },
+            {
+              "value": "spell:lock",
+              "label": "Lock"
+            },
+            {
+              "value": "spell:mending",
+              "label": "Mending"
+            },
+            {
+              "value": "spell:shape-wood",
+              "label": "Shape Wood"
+            },
+            {
+              "value": "spell:translate",
+              "label": "Translate"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:spell:{item|flags.system.rulesSelections.spell}",
+          "tradition": "divine",
+          "rank": 2,
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.second}",
+          "tradition": "divine",
+          "rank": 2,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:mooneater",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Mooneater (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:eclipse-burst",
+          "tradition": "primal",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:night-magic",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Night Magic (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:animal-form",
+          "tradition": "divine",
+          "rank": 2,
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:mist",
+          "tradition": "divine",
+          "rank": 2,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:onis-mask",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Oni's Mask (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:illusory-disguise",
+          "tradition": "primal",
+          "rank": 1,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:otherworldly-acumen",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Otherworldly Acumen (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "tradition",
+          "prompt": "Tradition",
+          "choices": [
+            {
+              "label": "PF2E.TraitArcane",
+              "value": "arcane"
+            },
+            {
+              "label": "PF2E.TraitDivine",
+              "value": "divine"
+            },
+            {
+              "label": "PF2E.TraitOccult",
+              "value": "occult"
+            },
+            {
+              "label": "PF2E.TraitPrimal",
+              "value": "primal"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "spell",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "not": "item:trait:cantrip"
+              },
+              {
+                "eq": [
+                  "item:rank",
+                  2
+                ]
+              },
+              "item:tradition:{item|flags.system.rulesSelections.tradition}",
+              "item:rarity:common"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.spell}",
+          "tradition": "{item|flags.system.rulesSelections.tradition}",
+          "rank": 2,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:otherworldly-magic",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Otherworldly Magic (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "cantrip",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              "item:trait:cantrip",
+              "item:tradition:arcane"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.cantrip}",
+          "tradition": "arcane"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:pack-rat",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pack Rat (feat)",
+    "reason": "Upstream records no change to what containers hold.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ActiveEffectLike",
+          "mode": "override",
+          "path": "inventory.bulk.containerMultiplier",
+          "value": 1.5
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:primal-rampage",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Primal Rampage (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:unfettered-movement",
+          "tradition": "primal",
+          "rank": 4,
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:mountain-resilience",
+          "tradition": "primal",
+          "rank": 4,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:rat-magic",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Rat Magic (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:animal-messenger",
+          "tradition": "primal",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:reflect-foe",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Dark Archive (Remastered)",
+    "source": "Reflect Foe (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:duplicate-foe",
+          "tradition": "occult",
+          "rank": "ternary(gte(@actor.level,20),8,7)",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:regrowth",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Regrowth (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:regenerate",
+          "tradition": "primal",
+          "rank": 7,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:replicate",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Dark Archive (Remastered)",
+    "source": "Replicate (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:illusory-disguise",
+          "tradition": "occult",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:resist-ruin",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Resist Ruin (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:false-vitality",
+          "tradition": "divine",
+          "rank": 5,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:resplendent-spellhorn",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Resplendent Spellhorn (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "rank3",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "not": "item:trait:cantrip"
+              },
+              {
+                "eq": [
+                  "item:rank",
+                  3
+                ]
+              },
+              "item:tradition:arcane",
+              "item:rarity:common"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.rank3}",
+          "tradition": "arcane",
+          "rank": 3,
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "rank4",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "not": "item:trait:cantrip"
+              },
+              {
+                "eq": [
+                  "item:rank",
+                  4
+                ]
+              },
+              "item:tradition:arcane",
+              "item:rarity:common"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.rank4}",
+          "tradition": "arcane",
+          "rank": 4,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:river-adaptation",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "River Adaptation (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:feet-to-fins",
+          "tradition": "divine",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:sash-of-the-wind",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Sash of the Wind (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:fly",
+          "tradition": "primal",
+          "rank": 4,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:scarlet-strands",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Scarlet Strands (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:web",
+          "tradition": "primal",
+          "rank": 4,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:slip-sideways",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Slip Sideways (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:translocate",
+          "tradition": "divine",
+          "rank": 5,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:spiritual-headhunter",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Spiritual Headhunter (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:talking-corpse",
+          "tradition": "primal",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:stonegate",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Stonegate (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:magic-passage",
+          "tradition": "divine",
+          "rank": 7,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:stonewalker",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Stonewalker (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:one-with-stone",
+          "tradition": "divine",
+          "rank": 3,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:storms-lash",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Storm's Lash (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:electric-arc",
+          "tradition": "primal"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:summon-nephilim-kin",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Summon Nephilim Kin (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "spell",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              {
+                "or": [
+                  "item:slug:summon-celestial",
+                  "item:slug:summon-fiend",
+                  "item:slug:summon-monitor"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.spell}",
+          "tradition": "divine",
+          "rank": 5,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:supernatural-charm",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Supernatural Charm (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:charm",
+          "tradition": "arcane",
+          "rank": 1,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:symphony-of-blood",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Symphony of Blood (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:vampiric-exsanguination",
+          "tradition": "divine",
+          "rank": 7,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:tengu-feather-fan",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Tengu Feather Fan (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:gust-of-wind",
+          "tradition": "primal",
+          "rank": 1,
+          "uses": 1,
+          "pool": "tengu-fan"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:thunder-gods-fan",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Thunder God's Fan (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:lightning-bolt",
+          "tradition": "primal",
+          "rank": 5,
+          "uses": 1,
+          "pool": "tengu-fan"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:touch-of-the-sea",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens High Seas",
+    "source": "Touch of the Sea (feat)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "cantrip",
+          "prompt": "Spell",
+          "choices": [
+            {
+              "value": "spell:gale-blast",
+              "label": "Gale Blast"
+            },
+            {
+              "value": "spell:spout",
+              "label": "Spout"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.cantrip}",
+          "tradition": "primal"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:trickster-fadrim",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Trickster Fadrim (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:figment",
+          "tradition": "primal"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:trickster-tengu",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Trickster Tengu (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:aerial-form",
+          "tradition": "primal",
+          "rank": 7,
+          "uses": 1,
+          "pool": "trickster-tengu"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:cursed-metamorphosis",
+          "tradition": "primal",
+          "rank": 7,
+          "uses": 1,
+          "pool": "trickster-tengu"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:unconventional-weaponry",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Unconventional Weaponry (feat)",
+    "reason": "Upstream records no weapon for this familiarity.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "weapon",
+          "prompt": "Weapon",
+          "choices": {
+            "itemType": "weapon",
+            "slugsAsValues": true,
+            "filter": [
+              "item:rarity:uncommon",
+              {
+                "or": [
+                  "item:category:simple",
+                  "item:category:martial",
+                  "item:category:advanced"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "MartialProficiency",
+          "slug": "unconventional-martial",
+          "label": "Unconventional Weaponry",
+          "definition": [
+            "item:base:{item|flags.system.rulesSelections.weapon}",
+            "item:category:martial"
+          ],
+          "sameAs": "simple"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "MartialProficiency",
+          "slug": "unconventional-advanced",
+          "label": "Unconventional Weaponry",
+          "definition": [
+            "item:base:{item|flags.system.rulesSelections.weapon}",
+            "item:category:advanced"
+          ],
+          "sameAs": "martial"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:unhampered-passage",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Unhampered Passage (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:unfettered-movement",
+          "tradition": "primal",
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:warrior-fadrim",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Warrior Fadrim (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:shield",
+          "tradition": "primal"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:whispers-in-the-night",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Whispers in the Night (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:darkness",
+          "tradition": "occult",
+          "rank": 2,
+          "uses": 1
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:ventriloquism",
+          "tradition": "occult",
+          "rank": 2,
+          "uses": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:wind-gods-fan",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Wind God's Fan (feat)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:wall-of-wind",
+          "tradition": "primal",
+          "rank": 3,
+          "uses": 1,
+          "pool": "tengu-fan"
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:ambitious-human",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Beginner Box: Secrets of the Unlit Star",
+    "source": "Ambitious Human (heritage)",
+    "reason": "Upstream grants only Fleet; the second feat depends on the class.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "GrantItem",
+          "uuid": "feat:raging-intimidation",
+          "predicate": [
+            "class:barbarian"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "GrantItem",
+          "uuid": "feat:well-versed",
+          "predicate": [
+            "class:bard"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "GrantItem",
+          "uuid": "feat:toughness",
+          "predicate": [
+            "class:monk"
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "GrantItem",
+          "uuid": "feat:cantrip-expansion",
+          "predicate": [
+            "class:sorcerer"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:dokkaebi-goblin",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Dokkaebi Goblin (heritage)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:figment",
+          "tradition": "occult"
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:fadrim",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Feybound",
+    "source": "Fadrim (heritage)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:light",
+          "tradition": "primal",
+          "predicate": [
+            {
+              "not": "feat:auf-fadrim"
+            },
+            {
+              "not": "feat:trickster-fadrim"
+            },
+            {
+              "not": "feat:warrior-fadrim"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:liminal-catfolk",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Liminal Catfolk (heritage)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:detect-magic",
+          "tradition": "occult"
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:makari-lizardfolk",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+    "source": "Makari Lizardfolk (heritage)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:{item|flags.system.rulesSelections.cantrip}",
+          "tradition": "divine"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateTradition",
+          "trait": "lizardfolk",
+          "to": "divine"
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:mountainkeeper-tengu",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Mountainkeeper Tengu (heritage)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:vitality-lash",
+          "tradition": "primal"
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:seer-elf",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Seer Elf (heritage)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:detect-magic",
+          "tradition": "arcane"
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:spellhorn-kobold",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Spellhorn Kobold (heritage)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "cantrip",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              "item:trait:cantrip",
+              "item:tradition:arcane",
+              "item:rarity:common"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.cantrip}",
+          "tradition": "arcane"
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:wellspring-gnome",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Wellspring Gnome (heritage)",
+    "reason": "Upstream leaves this choice to be made by hand. Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "tradition",
+          "prompt": "Tradition",
+          "choices": [
+            {
+              "label": "PF2E.TraitArcane",
+              "value": "arcane"
+            },
+            {
+              "label": "PF2E.TraitDivine",
+              "value": "divine"
+            },
+            {
+              "label": "PF2E.TraitOccult",
+              "value": "occult"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "cantrip",
+          "prompt": "Spell",
+          "choices": {
+            "itemType": "spell",
+            "filter": [
+              {
+                "not": "item:trait:focus"
+              },
+              "item:trait:cantrip",
+              "item:tradition:{item|flags.system.rulesSelections.tradition}"
+            ]
+          }
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "{item|flags.system.rulesSelections.cantrip}",
+          "tradition": "{item|flags.system.rulesSelections.tradition}"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateTradition",
+          "trait": "gnome",
+          "from": "primal",
+          "to": "{item|flags.system.rulesSelections.tradition}"
+        }
+      }
+    ]
+  },
+  {
+    "id": "heritage:witch-kholo",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Witch Kholo (heritage)",
+    "reason": "Upstream tags the spell but gives the character no innate spell: its rank, tradition and uses are written from the entry’s text.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:figment",
+          "tradition": "occult"
+        }
+      }
+    ]
+  }
+]

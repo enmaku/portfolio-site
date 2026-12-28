@@ -1,0 +1,1700 @@
+[
+ {
+  "id": "background:animal-whisperer",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Pathfinder Player Core, Animal Whisperer: \"You're trained in the Nature skill and a Lore skill related to one terrain inhabited by animals you like (such as Plains Lore or Swamp Lore). You gain the Train Animal skill feat.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:bandit",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Pathfinder Player Core, Bandit: \"You're trained in the Intimidation skill and a Lore skill related to the terrain you worked in (such as Desert Lore or Plains Lore). You gain the Group Coercion skill feat.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:courier",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Courier: \"You're trained in the Society skill and the Lore skill for the city in which you were raised. You gain the Glean Contents skill feat.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:emissary",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Pathfinder Player Core, Emissary: \"You're trained in the Society skill and a Lore skill related to one city you've visited often. You gain the Multilingual skill feat.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:hermit",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Pathfinder Player Core, Hermit: \"You're trained in the Nature or Occultism skill, plus a Lore skill related to the terrain you lived in as a hermit (such as Cave Lore or Desert Lore). You gain the Dubious Knowledge skill feat.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:nomad",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Pathfinder Player Core, Nomad: \"You're trained in the Survival skill and a Lore skill related to one terrain you traveled in (such as Desert Lore or Swamp Lore). You gain the Assurance skill feat with Survival.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:refugee",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Refugee: \"You're trained in the Society skill and a Lore skill related to the settlement you came from. You gain the Streetwise skill feat.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:scavenger",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Scavenger: \"You're trained in the Survival skill and the Lore skill for the settlement you grew up scavenging in. You gain the Forager skill feat.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:scout",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Pathfinder Player Core, Scout: \"You're trained in the Survival skill and a Lore skill related to one terrain you scouted in (such as Forest Lore or Cavern Lore). You gain the Forager skill feat.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:street-urchin",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Pathfinder Player Core, Street Urchin: \"You're trained in the Thievery skill and a Lore skill for the city you lived in as a street urchin (such as Absalom Lore or Magnimar Lore). You gain the Pickpocket skill feat.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:tax-collector",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Tax Collector: \"You're trained in the Intimidation skill and the Lore skill for the settlement that employed you. You gain the Quick Coercion skill feat.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:guard",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Pathfinder Player Core, Guard: \"However you left the guard, you might think of adventuring as a way to use your skills on a wider stage.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": [
+      {
+       "value": "lore:Legal",
+       "label": "Legal Lore"
+      },
+      {
+       "value": "lore:Warfare",
+       "label": "Warfare Lore"
+      }
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:noble",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Pathfinder Player Core, Noble: \"You're trained in the Society skill and the Genealogy Lore or Heraldry Lore skill.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": [
+      {
+       "value": "lore:Genealogy",
+       "label": "Genealogy Lore"
+      },
+      {
+       "value": "lore:Heraldry",
+       "label": "Heraldry Lore"
+      }
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:squire",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Squire: \"You trained at the feet of a knight, maintaining their gear and supporting them at tourneys and in battle.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": [
+      {
+       "value": "lore:Heraldry",
+       "label": "Heraldry Lore"
+      },
+      {
+       "value": "lore:Warfare",
+       "label": "Warfare Lore"
+      }
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:blessed",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Blessed: \"You are trained in a Lore skill associated with the deity who blessed you (such as Shelyn Lore) if you know their identity, or else in a Lore skill of the GM's choice if you don't.\"",
+  "reason": "Foundry gives this training in text only (research #690). The player names the Lore after the deity.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "deityLore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.deityLore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:cultist",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Pathfinder Player Core, Cultist: \"You're trained in the Occultism skill and a Lore skill related to your deity or cult.\"",
+  "reason": "Foundry gives this training in text only (research #690). The player names the Lore after the deity.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "deityLore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.deityLore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:pilgrim",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Pilgrim: \"You're trained in the Religion skill and the Lore skill for your patron deity.\"",
+  "reason": "Foundry gives this training in text only (research #690). The player names the Lore after the deity.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "deityLore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.deityLore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:raised-by-belief",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Pathfinder Player Core, Raised by Belief: \"You're trained in the deity's listed Divine Skill and gain the Assurance feat with that skill. You gain a Lore skill related to your deity (Abadar Lore, for example).\"",
+  "reason": "Foundry gives this training in text only (research #690). The player picks the deity’s Divine Skill; Assurance takes it.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "deitySkill",
+     "choices": {
+      "config": "skills"
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.deitySkill}.rank",
+     "value": 1
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "deityLore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.deityLore}.rank",
+     "value": 1
+    }
+   },
+   {
+    "path": "/system/items/ihbaq",
+    "from": {
+     "level": 1,
+     "name": "Assurance",
+     "uuid": "feat:assurance"
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "GrantItem",
+     "uuid": "feat:assurance",
+     "preselectChoices": {
+      "assurance": "{item|flags.system.rulesSelections.deitySkill}"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:haunted",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Haunted: \"You are trained in Occultism and an additional skill in which the haunting entity is well-versed, determined by the GM.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "extraSkill",
+     "choices": {
+      "config": "skills",
+      "predicate": [
+       "skill:{choice|value}:rank:0"
+      ]
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.extraSkill}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:returned",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Returned: \"You gain the Diehard feat and the Additional Lore feat for Boneyard Lore.\"",
+  "reason": "The Additional Lore feat this gives is for Boneyard Lore, which the pack does not say.",
+  "changes": [
+   {
+    "path": "/system/items/k29rl",
+    "from": {
+     "level": 1,
+     "name": "Additional Lore",
+     "uuid": "feat:additional-lore"
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "GrantItem",
+     "uuid": "feat:additional-lore",
+     "preselectChoices": {
+      "lore": "lore:Boneyard"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "background:miner",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Pathfinder Player Core, Miner: \"You gain the Terrain Expertise skill feat with underground terrain.\"",
+  "reason": "The Terrain Expertise feat this gives is for underground terrain, which the pack does not say.",
+  "changes": [
+   {
+    "path": "/system/items/kvkjl",
+    "from": {
+     "level": 1,
+     "name": "Terrain Expertise",
+     "uuid": "feat:terrain-expertise"
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "GrantItem",
+     "uuid": "feat:terrain-expertise",
+     "preselectChoices": {
+      "terrain": "underground"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:arcane-evolution",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Arcane Evolution: \"You become trained in one skill of your choice.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "extraSkill",
+     "choices": {
+      "config": "skills",
+      "predicate": [
+       "skill:{choice|value}:rank:0"
+      ]
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.extraSkill}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:occult-evolution",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Occult Evolution: \"You become trained in one skill of your choice.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "extraSkill",
+     "choices": {
+      "config": "skills",
+      "predicate": [
+       "skill:{choice|value}:rank:0"
+      ]
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.extraSkill}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:underworld-investigator",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Underworld Investigator: \"You become trained in Underworld Lore, and you gain your Pursue a Lead investigation bonus to Thievery checks to investigate a case (such as checks to Steal a clue from a suspect or Pick a Lock to open a safe with damning documents).\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.lore:Underworld.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:investigator-dedication",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Investigator Dedication: \"You become trained in Society and another skill of your choice.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "extraSkill",
+     "choices": {
+      "config": "skills",
+      "predicate": [
+       "skill:{choice|value}:rank:0"
+      ]
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.extraSkill}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:rogue-dedication",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Pathfinder Player Core, Rogue Dedication: \"In addition, you become trained in Stealth or Thievery plus one skill of your choice; if you are already trained in both Stealth and Thievery, you become trained in an additional skill of your choice.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "extraSkill",
+     "choices": {
+      "config": "skills",
+      "predicate": [
+       "skill:{choice|value}:rank:0"
+      ]
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.extraSkill}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:gladiator-dedication",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Gladiator Dedication: \"You gain the Additional Lore general feat for Gladiatorial Lore.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "GrantItem",
+     "uuid": "feat:additional-lore",
+     "preselectChoices": {
+      "lore": "lore:Gladiatorial"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:viking-dedication",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Viking Dedication: \"You gain the Additional Lore general feat for Sailing Lore and Warfare Lore.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "GrantItem",
+     "uuid": "feat:additional-lore",
+     "preselectChoices": {
+      "lore": "lore:Sailing"
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "GrantItem",
+     "uuid": "feat:additional-lore",
+     "preselectChoices": {
+      "lore": "lore:Warfare"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:hellspawn",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Pathfinder Player Core, Hellspawn: \"You're as skilled at noticing lies and twisted wordings as you are at constructing them.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.lore:Legal.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:progenitor-lore",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Progenitor Lore: \"You also become trained in a Lore corresponding to your ancestry (e.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:avowed-insight",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Pathfinder Lost Omens Tian Xia Character Guide, Avowed Insight: \"You become trained in the Lore skill corresponding to one creature type mentioned by your vow (for example, Fey Lore if your heritage is deny the firstborn pursuit).\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:spiritual-echo",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Pathfinder Lost Omens Tian Xia Character Guide, Spiritual Echo: \"In addition, choose a Lore skill to represent knowledge the deceased had.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage:born-of-item",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Pathfinder Lost Omens Tian Xia Character Guide, Born of Item: \"Choose one Lore skill related to what kind of tool you were; for instance, Cooking Lore for a cleaver or Farming Lore for a rake.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage:half-moon-sarangay",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Pathfinder Lost Omens Tian Xia Character Guide, Half Moon Sarangay: \"You become trained in two Lore skills of your choice, and you gain a +1 circumstance bonus to Recall Knowledge checks using those skills.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "loreOne",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.loreOne}.rank",
+     "value": 1
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "loreTwo",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.loreTwo}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage:respite-of-a-thousand-roofs",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Tian Xia Character Guide",
+  "source": "Pathfinder Lost Omens Tian Xia Character Guide, Respite of a Thousand Roofs: \"Your vow grants you adroitness with carpentry, cook pot, and cloth; you become trained in Crafting and Cooking Lore, and you gain the Improvise Tool skill feat.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.lore:Cooking.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:lore",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Lore: \"Mystery Skill Occultism and one Lore skill of your choice\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "lore",
+     "choices": {
+      "config": "specificLore"
+     },
+     "allowCustom": true
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.lore}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:free-heart",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Shining Kingdoms",
+  "source": "Pathfinder Lost Omens Shining Kingdoms, Free Heart: \"Choose a common background that relates to a passion you've pursued; you're trained in the skills and gain the skill feat associated with that background in addition to those in your normal background.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "background",
+     "choices": {
+      "itemType": "background",
+      "filter": [
+       "item:rarity:common"
+      ]
+     }
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "GrantItem",
+     "uuid": "{item|flags.system.rulesSelections.background}"
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:lizardfolk-lore",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Lizardfolk Lore: \"You gain the trained proficiency rank in Survival and either Nature or Occultism.\"",
+  "reason": "Foundry always trains Nature; the text says Nature or Occultism.",
+  "changes": [
+   {
+    "path": "/system/rules/0",
+    "from": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.nature.rank",
+     "value": 1
+    },
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "natureOrOccultism",
+     "choices": [
+      {
+       "value": "nature",
+       "label": "Nature"
+      },
+      {
+       "value": "occultism",
+       "label": "Occultism"
+      }
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.natureOrOccultism}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "class:animist",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder War of Immortals",
+  "source": "Pathfinder War of Immortals, Animist, \"Initial Proficiencies\": trained in your choice of Nature or Occultism",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "natureOrOccultism",
+     "choices": [
+      {
+       "value": "nature",
+       "label": "Nature"
+      },
+      {
+       "value": "occultism",
+       "label": "Occultism"
+      }
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.natureOrOccultism}.rank",
+     "value": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:thaumaturgic-expertise",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Thaumaturgic Expertise: \"You also gain an additional skill increase, which you can apply only to Arcana, Nature, Occultism, or Religion.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "SkillIncrease",
+     "skills": [
+      "arcana",
+      "nature",
+      "occultism",
+      "religion"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:thaumaturgic-mastery",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Thaumaturgic Mastery: \"You also gain an additional skill increase, which you can apply only to Arcana, Nature, Occultism, or Religion.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "SkillIncrease",
+     "skills": [
+      "arcana",
+      "nature",
+      "occultism",
+      "religion"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:stylish-tricks",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Stylish Tricks: \"At 3rd level, 7th level, and 15th level, you gain an additional skill increase you can apply only to Acrobatics or the skill from your swashbuckler's style.\"",
+  "reason": "Foundry gives this training in text only (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "SkillIncrease",
+     "skills": [
+      "acrobatics"
+     ],
+     "alsoTrainedBy": "swashbuckler-style",
+     "levels": [
+      3,
+      7,
+      15
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:initiate-benefit-tome",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Initiate Benefit (Tome): \"During your daily preparations, you can gain the trained proficiency rank in two skills of your choice until you prepare again.\"",
+  "reason": "The Tome’s skills are chosen at daily preparations and last a day: they are no training of the level plan (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/8",
+    "from": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.secondTomeSkill}.rank",
+     "phase": "beforeDerived",
+     "predicate": [
+      "feature:paragon-benefit-tome"
+     ],
+     "priority": 50,
+     "value": 4
+    }
+   },
+   {
+    "path": "/system/rules/7",
+    "from": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.secondTomeSkill}.rank",
+     "phase": "beforeDerived",
+     "predicate": [
+      "feature:adept-benefit-tome",
+      {
+       "gte": [
+        "self:level",
+        9
+       ]
+      }
+     ],
+     "priority": 50,
+     "value": 3
+    }
+   },
+   {
+    "path": "/system/rules/6",
+    "from": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.secondTomeSkill}.rank",
+     "phase": "beforeDerived",
+     "priority": 50,
+     "value": "ternary(gte(@actor.level,5),2,1)"
+    }
+   },
+   {
+    "path": "/system/rules/5",
+    "from": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.firstTomeSkill}.rank",
+     "phase": "beforeDerived",
+     "predicate": [
+      "feature:paragon-benefit-tome"
+     ],
+     "priority": 50,
+     "value": 4
+    }
+   },
+   {
+    "path": "/system/rules/4",
+    "from": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.firstTomeSkill}.rank",
+     "phase": "beforeDerived",
+     "predicate": [
+      "feature:adept-benefit-tome"
+     ],
+     "priority": 50,
+     "value": 3
+    }
+   },
+   {
+    "path": "/system/rules/3",
+    "from": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.{item|flags.system.rulesSelections.firstTomeSkill}.rank",
+     "phase": "beforeDerived",
+     "priority": 50,
+     "value": "ternary(gte(@actor.level,3),2,1)"
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:cultivation-order",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder #202: Severed at the Root",
+  "source": "Pathfinder #202: Severed at the Root, Cultivation Order; Pathfinder Player Core, Order Explorer: \"You don't gain any other benefits of the order\"",
+  "reason": "Foundry’s predicates name the Leaf Order, copied from it (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/0",
+    "from": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.crafting.rank",
+     "predicate": [
+      {
+       "not": "feat:order-explorer:leaf-order"
+      }
+     ],
+     "value": 1
+    },
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.crafting.rank",
+     "predicate": [
+      {
+       "not": "feat:order-explorer:cultivation-order"
+      }
+     ],
+     "value": 1
+    }
+   },
+   {
+    "path": "/system/rules/1",
+    "from": {
+     "key": "GrantItem",
+     "predicate": [
+      {
+       "or": [
+        "class:druid",
+        "feat:order-explorer:leaf-order"
+       ]
+      }
+     ],
+     "uuid": "feat:leshy-familiar"
+    },
+    "to": {
+     "key": "GrantItem",
+     "predicate": [
+      {
+       "or": [
+        "class:druid",
+        "feat:order-explorer:cultivation-order"
+       ]
+      }
+     ],
+     "uuid": "feat:leshy-familiar"
+    }
+   }
+  ]
+ },
+ {
+  "id": "classFeature:spore-order",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder #202: Severed at the Root",
+  "source": "Pathfinder #202: Severed at the Root, Spore Order; Pathfinder Player Core, Order Explorer: \"You don't gain any other benefits of the order\"",
+  "reason": "Foundry’s predicates name the Leaf Order, copied from it (research #690).",
+  "changes": [
+   {
+    "path": "/system/rules/0",
+    "from": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.intimidation.rank",
+     "predicate": [
+      {
+       "not": "feat:order-explorer:leaf-order"
+      }
+     ],
+     "value": 1
+    },
+    "to": {
+     "key": "ActiveEffectLike",
+     "mode": "upgrade",
+     "path": "system.skills.intimidation.rank",
+     "predicate": [
+      {
+       "not": "feat:order-explorer:spore-order"
+      }
+     ],
+     "value": 1
+    }
+   },
+   {
+    "path": "/system/rules/1",
+    "from": {
+     "key": "GrantItem",
+     "predicate": [
+      {
+       "or": [
+        "class:druid",
+        "feat:order-explorer:leaf-order"
+       ]
+      }
+     ],
+     "uuid": "feat:leshy-familiar"
+    },
+    "to": {
+     "key": "GrantItem",
+     "predicate": [
+      {
+       "or": [
+        "class:druid",
+        "feat:order-explorer:spore-order"
+       ]
+      }
+     ],
+     "uuid": "feat:leshy-familiar"
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:automatic-knowledge",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Pathfinder Player Core, Automatic Knowledge: \"Choose a skill you're an expert in that has the Recall Knowledge action and for which you have the Assurance feat.\"",
+  "reason": "The feat asks for a choice the pack does not offer.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "skill",
+     "choices": {
+      "config": "skills",
+      "predicate": [
+       {
+        "gte": [
+         "skill:{choice|value}:rank",
+         2
+        ]
+       }
+      ]
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:consult-the-spirits",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Consult the Spirits: \"Choose Nature, Occultism, or Religion when you select this feat.\" Special: \"You can select this feat multiple times, each time picking a different skill in which you have the master proficiency rank.\"",
+  "reason": "The feat asks for a choice the pack does not offer: Nature, Occultism or Religion, each a different one in which the character is master.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "skill",
+     "distinct": true,
+     "choices": [
+      {
+       "value": "nature",
+       "label": "Nature",
+       "predicate": [
+        {
+         "gte": [
+          "skill:{choice|value}:rank",
+          3
+         ]
+        }
+       ]
+      },
+      {
+       "value": "occultism",
+       "label": "Occultism",
+       "predicate": [
+        {
+         "gte": [
+          "skill:{choice|value}:rank",
+          3
+         ]
+        }
+       ]
+      },
+      {
+       "value": "religion",
+       "label": "Religion",
+       "predicate": [
+        {
+         "gte": [
+          "skill:{choice|value}:rank",
+          3
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:weapon-proficiency",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Pathfinder Player Core, Weapon Proficiency: \"If you were already trained in all martial weapons, you become trained in one advanced weapon of your choice.\"",
+  "reason": "The advanced weapon it gives a character already trained in martial weapons is in text only.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "ChoiceSet",
+     "flag": "advancedWeapon",
+     "choices": {
+      "itemType": "weapon",
+      "filter": [
+       "item:category:advanced"
+      ],
+      "slugsAsValues": true
+     },
+     "predicate": [
+      {
+       "or": [
+        "class:barbarian",
+        "class:bard",
+        "class:champion",
+        "class:commander",
+        "class:exemplar",
+        "class:fighter",
+        "class:guardian",
+        "class:gunslinger",
+        "class:inventor",
+        "class:investigator",
+        "class:magus",
+        "class:ranger",
+        "class:rogue",
+        "class:runesmith",
+        "class:swashbuckler",
+        "class:thaumaturge"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "MartialProficiency",
+     "slug": "advanced-weapon-training",
+     "definition": [
+      "item:base:{item|flags.system.rulesSelections.advancedWeapon}"
+     ],
+     "value": "ternary(gte(@actor.level,11),2,1)",
+     "predicate": [
+      {
+       "or": [
+        "class:barbarian",
+        "class:bard",
+        "class:champion",
+        "class:commander",
+        "class:exemplar",
+        "class:fighter",
+        "class:guardian",
+        "class:gunslinger",
+        "class:inventor",
+        "class:investigator",
+        "class:magus",
+        "class:ranger",
+        "class:rogue",
+        "class:runesmith",
+        "class:swashbuckler",
+        "class:thaumaturge"
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "feat:reverse-engineering",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Pathfinder Player Core 2, Reverse Engineering: \"You gain a +2 circumstance bonus to Crafting checks to reverse engineer a formula from an item, and you can attempt a Crafting check to reverse engineer an item after spending 1 day of work setting up instead of 2.\"",
+  "reason": "The circumstance bonus is in text only.",
+  "changes": [
+   {
+    "path": "/system/rules/-",
+    "to": {
+     "key": "FlatModifier",
+     "selector": "crafting",
+     "type": "circumstance",
+     "value": 2,
+     "predicate": [
+      "action:reverse-engineer"
+     ]
+    }
+   }
+  ]
+ }
+]

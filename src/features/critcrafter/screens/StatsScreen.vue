@@ -1,5 +1,5 @@
 <script setup>
-/** Stats: Rest row, then Saves, Abilities, DC & attack as card grids in ruled sections, then a collapsed Features expansion. */
+/** Stats: Rest row, Reset tracking, then Saves, Abilities, DC & attack as card grids in ruled sections, then a collapsed Features expansion. */
 import { computed } from 'vue'
 import { useCritcrafterViewerStore } from '../../../stores/critcrafterViewer.js'
 import StatNumber from '../detail/StatNumber.vue'
@@ -7,6 +7,7 @@ import { openDetail } from '../detail/sheetStack.js'
 import { statsScreenView } from '../detail/statsModel.js'
 import { featureGroups } from '../detail/featuresModel.js'
 import CritcrafterRests from '../components/CritcrafterRests.vue'
+import CritcrafterResetTracking from '../components/CritcrafterResetTracking.vue'
 
 const props = defineProps({ sheet: { type: Object, required: true } })
 const viewer = useCritcrafterViewerStore()
@@ -17,6 +18,7 @@ const groups = computed(() => featureGroups(props.sheet.features))
 <template>
   <div class="cc-stats" data-testid="cc-stats">
     <CritcrafterRests />
+    <CritcrafterResetTracking />
     <q-separator dark class="cc-sep" />
 
     <div class="cc-label">Saves</div>

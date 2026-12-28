@@ -1,0 +1,28 @@
+{
+  "id": "table:prerequisites-inventor",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Guns & Gears",
+  "source": "Guns & Gears (Remastered) pg. 15-49: a construct companion is a construct innovation's or Prototype Companion's; an initial modification is an inventor's innovation's or Basic Modification's",
+  "name": "Inventor prerequisites",
+  "rows": [
+    {
+      "text": "construct companion",
+      "predicate": {
+        "or": [
+          "feature:construct-innovation",
+          "feat:prototype-companion"
+        ]
+      }
+    },
+    {
+      "text": "initial modification",
+      "predicate": {
+        "or": [
+          "class:inventor",
+          "feat:basic-modification"
+        ]
+      }
+    }
+  ]
+}

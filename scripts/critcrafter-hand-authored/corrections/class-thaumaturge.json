@@ -1,0 +1,1436 @@
+[
+ {
+  "id": "feat:thaumaturge-dedication",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Thaumaturge Dedication: \"You become trained in thaumaturge class DC. … You become trained in your choice of Arcana, Nature, Occultism, or Religion; if you were already trained in these, you become trained in a skill of your choice.\"",
+  "reason": "Foundry gives no class DC, offers a skill already trained and has no fourth choice for a character trained in all four.",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [
+     {
+      "adjustName": false,
+      "choices": {
+       "filter": [
+        "item:tag:thaumaturge-implement"
+       ]
+      },
+      "flag": "implement",
+      "key": "ChoiceSet",
+      "prompt": "PF2E.SpecificRule.Thaumaturge.Implement.Prompt"
+     },
+     {
+      "key": "GrantItem",
+      "uuid": "{item|flags.system.rulesSelections.implement}"
+     },
+     {
+      "adjustName": false,
+      "choices": [
+       {
+        "label": "PF2E.Skill.Arcana",
+        "value": "arcana"
+       },
+       {
+        "label": "PF2E.Skill.Nature",
+        "value": "nature"
+       },
+       {
+        "label": "PF2E.Skill.Occultism",
+        "value": "occultism"
+       },
+       {
+        "label": "PF2E.Skill.Religion",
+        "value": "religion"
+       }
+      ],
+      "flag": "skill",
+      "key": "ChoiceSet",
+      "prompt": "PF2E.SpecificRule.Prompt.Skill",
+      "rollOption": "thaumaturge-dedication"
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.{item|flags.system.rulesSelections.skill}.rank",
+      "value": 1
+     },
+     {
+      "key": "GrantItem",
+      "uuid": "action:glimpse-vulnerability"
+     }
+    ],
+    "to": [
+     {
+      "adjustName": false,
+      "choices": {
+       "filter": [
+        "item:tag:thaumaturge-implement"
+       ]
+      },
+      "flag": "implement",
+      "key": "ChoiceSet",
+      "prompt": "PF2E.SpecificRule.Thaumaturge.Implement.Prompt"
+     },
+     {
+      "key": "GrantItem",
+      "uuid": "{item|flags.system.rulesSelections.implement}"
+     },
+     {
+      "adjustName": false,
+      "choices": [
+       {
+        "label": "PF2E.Skill.Arcana",
+        "value": "arcana",
+        "predicate": [
+         "skill:arcana:rank:0"
+        ]
+       },
+       {
+        "label": "PF2E.Skill.Nature",
+        "value": "nature",
+        "predicate": [
+         "skill:nature:rank:0"
+        ]
+       },
+       {
+        "label": "PF2E.Skill.Occultism",
+        "value": "occultism",
+        "predicate": [
+         "skill:occultism:rank:0"
+        ]
+       },
+       {
+        "label": "PF2E.Skill.Religion",
+        "value": "religion",
+        "predicate": [
+         "skill:religion:rank:0"
+        ]
+       }
+      ],
+      "flag": "skill",
+      "key": "ChoiceSet",
+      "prompt": "PF2E.SpecificRule.Prompt.Skill",
+      "rollOption": "thaumaturge-dedication",
+      "predicate": [
+       {
+        "not": {
+         "and": [
+          {
+           "gte": [
+            "elsewhere:skill:arcana:rank",
+            1
+           ]
+          },
+          {
+           "gte": [
+            "elsewhere:skill:nature:rank",
+            1
+           ]
+          },
+          {
+           "gte": [
+            "elsewhere:skill:occultism:rank",
+            1
+           ]
+          },
+          {
+           "gte": [
+            "elsewhere:skill:religion:rank",
+            1
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "key": "ChoiceSet",
+      "adjustName": false,
+      "flag": "otherSkill",
+      "prompt": "PF2E.SpecificRule.Prompt.Skill",
+      "choices": {
+       "config": "skills",
+       "predicate": [
+        "skill:{choice|value}:rank:0"
+       ]
+      },
+      "predicate": [
+       {
+        "gte": [
+         "elsewhere:skill:arcana:rank",
+         1
+        ]
+       },
+       {
+        "gte": [
+         "elsewhere:skill:nature:rank",
+         1
+        ]
+       },
+       {
+        "gte": [
+         "elsewhere:skill:occultism:rank",
+         1
+        ]
+       },
+       {
+        "gte": [
+         "elsewhere:skill:religion:rank",
+         1
+        ]
+       }
+      ]
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.{item|flags.system.rulesSelections.otherSkill}.rank",
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.{item|flags.system.rulesSelections.skill}.rank",
+      "value": 1
+     },
+     {
+      "key": "GrantItem",
+      "uuid": "action:glimpse-vulnerability"
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.classDCs.thaumaturge.rank",
+      "value": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "feat:resolute",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Resolute: \"Your proficiency rank for Will saves increases to master.\"",
+  "reason": "Foundry has no rule element for the rank.",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [],
+    "to": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.saves.will.rank",
+      "value": 3
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "feat:magical-knowledge",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Magical Knowledge: \"Increase your proficiency rank in one of Arcana, Nature, Occultism, or Religion from expert to master and in another from trained to expert. You gain a skill feat associated with each of the skills you chose.\"",
+  "reason": "Foundry has no rule elements for the ranks or the feats.",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [],
+    "to": [
+     {
+      "key": "ChoiceSet",
+      "adjustName": false,
+      "flag": "skillMaster",
+      "prompt": "PF2E.SpecificRule.SkillMastery.MasterPrompt",
+      "choices": [
+       {
+        "value": "arcana",
+        "label": "PF2E.Skill.Arcana",
+        "predicate": [
+         "skill:arcana:rank:2"
+        ]
+       },
+       {
+        "value": "nature",
+        "label": "PF2E.Skill.Nature",
+        "predicate": [
+         "skill:nature:rank:2"
+        ]
+       },
+       {
+        "value": "occultism",
+        "label": "PF2E.Skill.Occultism",
+        "predicate": [
+         "skill:occultism:rank:2"
+        ]
+       },
+       {
+        "value": "religion",
+        "label": "PF2E.Skill.Religion",
+        "predicate": [
+         "skill:religion:rank:2"
+        ]
+       }
+      ]
+     },
+     {
+      "key": "ChoiceSet",
+      "adjustName": false,
+      "flag": "skillExpert",
+      "prompt": "PF2E.SpecificRule.SkillMastery.ExpertPrompt",
+      "choices": [
+       {
+        "value": "arcana",
+        "label": "PF2E.Skill.Arcana",
+        "predicate": [
+         "skill:arcana:rank:1"
+        ]
+       },
+       {
+        "value": "nature",
+        "label": "PF2E.Skill.Nature",
+        "predicate": [
+         "skill:nature:rank:1"
+        ]
+       },
+       {
+        "value": "occultism",
+        "label": "PF2E.Skill.Occultism",
+        "predicate": [
+         "skill:occultism:rank:1"
+        ]
+       },
+       {
+        "value": "religion",
+        "label": "PF2E.Skill.Religion",
+        "predicate": [
+         "skill:religion:rank:1"
+        ]
+       }
+      ]
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.{item|flags.system.rulesSelections.skillExpert}.rank",
+      "value": 2
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.{item|flags.system.rulesSelections.skillMaster}.rank",
+      "value": 3
+     },
+     {
+      "key": "ChoiceSet",
+      "adjustName": false,
+      "flag": "masterFeat",
+      "prompt": "PF2E.SpecificRule.Prompt.SkillFeat",
+      "choices": {
+       "filter": [
+        "item:trait:skill"
+       ],
+       "itemType": "feat"
+      }
+     },
+     {
+      "key": "GrantItem",
+      "uuid": "{item|flags.system.rulesSelections.masterFeat}"
+     },
+     {
+      "key": "ChoiceSet",
+      "adjustName": false,
+      "flag": "expertFeat",
+      "prompt": "PF2E.SpecificRule.Prompt.SkillFeat",
+      "choices": {
+       "filter": [
+        "item:trait:skill"
+       ],
+       "itemType": "feat"
+      }
+     },
+     {
+      "key": "GrantItem",
+      "uuid": "{item|flags.system.rulesSelections.expertFeat}"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "feat:esoteric-warden",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Esoteric Warden: \"you gain a +1 status bonus to your AC against the creature’s next attack and a +1 status bonus to your next saving throw against the creature; if you critically succeed, these bonuses are +2 instead.\"",
+  "reason": "Foundry has no rule element for the bonuses.",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [],
+    "to": [
+     {
+      "key": "FlatModifier",
+      "selector": [
+       "ac",
+       "saving-throw"
+      ],
+      "value": 1,
+      "type": "status",
+      "label": "Esoteric Warden (next attack or save, +2 on a critical success)",
+      "predicate": [
+       "esoteric-warden"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "equipment:amulet-implement",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Implements: a benefit applies while you hold the implement",
+  "reason": "The roll options say the implement is in hand, which only play knows: its bonuses counted all the time (and the censer’s said the regalia was held).",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [
+     {
+      "key": "RollOption",
+      "option": "implement-held"
+     },
+     {
+      "key": "RollOption",
+      "option": "implement:amulet:equipped"
+     }
+    ],
+    "to": []
+   }
+  ]
+ },
+ {
+  "id": "equipment:bell-implement",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Implements: a benefit applies while you hold the implement",
+  "reason": "The roll options say the implement is in hand, which only play knows: its bonuses counted all the time (and the censer’s said the regalia was held).",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [
+     {
+      "key": "RollOption",
+      "option": "implement-held"
+     },
+     {
+      "key": "RollOption",
+      "option": "implement:bell:equipped"
+     }
+    ],
+    "to": []
+   }
+  ]
+ },
+ {
+  "id": "equipment:chalice-implement",
+  "license": "OGL",
+  "remaster": false,
+  "title": "Pathfinder Dark Archive",
+  "source": "Pathfinder Dark Archive (Remastered), Implements: a benefit applies while you hold the implement",
+  "reason": "The roll options say the implement is in hand, which only play knows: its bonuses counted all the time (and the censer’s said the regalia was held).",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [
+     {
+      "key": "RollOption",
+      "option": "implement-held"
+     },
+     {
+      "key": "RollOption",
+      "option": "implement:chalice:equipped"
+     }
+    ],
+    "to": []
+   }
+  ]
+ },
+ {
+  "id": "equipment:lantern-implement",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Implements: a benefit applies while you hold the implement",
+  "reason": "The roll options say the implement is in hand, which only play knows: its bonuses counted all the time (and the censer’s said the regalia was held).",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [
+     {
+      "key": "RollOption",
+      "option": "implement-held"
+     },
+     {
+      "key": "RollOption",
+      "option": "implement:lantern:equipped"
+     }
+    ],
+    "to": []
+   }
+  ]
+ },
+ {
+  "id": "equipment:mirror-implement",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Implements: a benefit applies while you hold the implement",
+  "reason": "The roll options say the implement is in hand, which only play knows: its bonuses counted all the time (and the censer’s said the regalia was held).",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [
+     {
+      "key": "RollOption",
+      "option": "implement-held"
+     },
+     {
+      "key": "RollOption",
+      "option": "implement:mirror:equipped"
+     }
+    ],
+    "to": []
+   }
+  ]
+ },
+ {
+  "id": "equipment:regalia-implement",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Implements: a benefit applies while you hold the implement",
+  "reason": "The roll options say the implement is in hand, which only play knows: its bonuses counted all the time (and the censer’s said the regalia was held).",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [
+     {
+      "key": "RollOption",
+      "option": "implement-held"
+     },
+     {
+      "key": "RollOption",
+      "option": "implement:regalia:equipped"
+     }
+    ],
+    "to": []
+   }
+  ]
+ },
+ {
+  "id": "equipment:tome-implement",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Implements: a benefit applies while you hold the implement",
+  "reason": "The roll options say the implement is in hand, which only play knows: its bonuses counted all the time (and the censer’s said the regalia was held).",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [
+     {
+      "key": "RollOption",
+      "option": "implement-held"
+     },
+     {
+      "key": "RollOption",
+      "option": "implement:tome:equipped"
+     }
+    ],
+    "to": []
+   }
+  ]
+ },
+ {
+  "id": "equipment:wand-implement",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Implements: a benefit applies while you hold the implement",
+  "reason": "The roll options say the implement is in hand, which only play knows: its bonuses counted all the time (and the censer’s said the regalia was held).",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [
+     {
+      "key": "RollOption",
+      "option": "implement-held"
+     },
+     {
+      "key": "RollOption",
+      "option": "implement:wand:equipped"
+     }
+    ],
+    "to": []
+   }
+  ]
+ },
+ {
+  "id": "classFeature:censer-implement",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Lost Omens Cheliax, Infernal Inheritance",
+  "source": "Pathfinder Dark Archive (Remastered), Implements: a benefit applies while you hold the implement",
+  "reason": "The roll options say the implement is in hand, which only play knows: its bonuses counted all the time (and the censer’s said the regalia was held).",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [
+     {
+      "key": "RollOption",
+      "option": "implement-held"
+     },
+     {
+      "key": "RollOption",
+      "option": "implement:regalia:equipped"
+     }
+    ],
+    "to": []
+   }
+  ]
+ },
+ {
+  "id": "classFeature:initiate-benefit-regalia",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Regalia, Initiate Benefit: \"granting them a +1 status bonus to saving throws against fear.\"",
+  "reason": "Foundry has no rule element for the aura’s bonus.",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [
+     {
+      "key": "FlatModifier",
+      "predicate": [
+       "implement:regalia:equipped"
+      ],
+      "selector": [
+       "deception",
+       "diplomacy",
+       "intimidation"
+      ],
+      "slug": "regalia",
+      "type": "circumstance",
+      "value": 1
+     },
+     {
+      "effects": [],
+      "key": "Aura",
+      "predicate": [
+       "implement:regalia:equipped",
+       {
+        "not": "feature:adept-benefit-regalia"
+       }
+      ],
+      "radius": 15,
+      "slug": "regalia-aura",
+      "traits": [
+       "emotion",
+       "visual",
+       "mental"
+      ]
+     }
+    ],
+    "to": [
+     {
+      "key": "FlatModifier",
+      "predicate": [
+       "implement:regalia:equipped"
+      ],
+      "selector": [
+       "deception",
+       "diplomacy",
+       "intimidation"
+      ],
+      "slug": "regalia",
+      "type": "circumstance",
+      "value": 1
+     },
+     {
+      "effects": [],
+      "key": "Aura",
+      "predicate": [
+       "implement:regalia:equipped",
+       {
+        "not": "feature:adept-benefit-regalia"
+       }
+      ],
+      "radius": 15,
+      "slug": "regalia-aura",
+      "traits": [
+       "emotion",
+       "visual",
+       "mental"
+      ]
+     },
+     {
+      "key": "FlatModifier",
+      "selector": "saving-throw",
+      "value": 1,
+      "type": "status",
+      "label": "Regalia aura (against fear)",
+      "predicate": [
+       "implement:regalia:equipped",
+       "save-against:fear",
+       {
+        "not": "feature:adept-benefit-regalia"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "classFeature:adept-benefit-regalia",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Regalia, Adept Benefit: \"The circumstance bonus … increases to +2, as long as you have master proficiency in each skill. … The +1 status bonus now applies to all saving throws against mental effects … a +2 status bonus to damage rolls. At 11th level, this increases to a +3 … and at 17th level … +4\"",
+  "reason": "Foundry raises the bonus without master proficiency and has no rule elements for the aura’s bonuses.",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "add",
+      "path": "flags.system.thaumaturge.paragonChoices",
+      "priority": 20,
+      "value": {
+       "label": "PF2E.SpecificRule.Thaumaturge.Implement.Regalia.Label",
+       "value": "classFeature:paragon-benefit-regalia"
+      }
+     },
+     {
+      "key": "AdjustModifier",
+      "mode": "upgrade",
+      "selectors": [
+       "deception",
+       "diplomacy",
+       "intimidation"
+      ],
+      "slug": "regalia",
+      "value": 2
+     },
+     {
+      "effects": [],
+      "key": "Aura",
+      "predicate": [
+       "implement:regalia:equipped",
+       {
+        "not": "feature:paragon-benefit-regalia"
+       }
+      ],
+      "radius": 15,
+      "slug": "regalia-aura",
+      "traits": [
+       "emotion",
+       "visual",
+       "mental"
+      ]
+     }
+    ],
+    "to": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "add",
+      "path": "flags.system.thaumaturge.paragonChoices",
+      "priority": 20,
+      "value": {
+       "label": "PF2E.SpecificRule.Thaumaturge.Implement.Regalia.Label",
+       "value": "classFeature:paragon-benefit-regalia"
+      }
+     },
+     {
+      "key": "AdjustModifier",
+      "mode": "upgrade",
+      "selectors": [
+       "deception"
+      ],
+      "slug": "regalia",
+      "value": 2,
+      "predicate": [
+       {
+        "gte": [
+         "skill:deception:rank",
+         3
+        ]
+       }
+      ]
+     },
+     {
+      "key": "AdjustModifier",
+      "mode": "upgrade",
+      "selectors": [
+       "diplomacy"
+      ],
+      "slug": "regalia",
+      "value": 2,
+      "predicate": [
+       {
+        "gte": [
+         "skill:diplomacy:rank",
+         3
+        ]
+       }
+      ]
+     },
+     {
+      "key": "AdjustModifier",
+      "mode": "upgrade",
+      "selectors": [
+       "intimidation"
+      ],
+      "slug": "regalia",
+      "value": 2,
+      "predicate": [
+       {
+        "gte": [
+         "skill:intimidation:rank",
+         3
+        ]
+       }
+      ]
+     },
+     {
+      "effects": [],
+      "key": "Aura",
+      "predicate": [
+       "implement:regalia:equipped",
+       {
+        "not": "feature:paragon-benefit-regalia"
+       }
+      ],
+      "radius": 15,
+      "slug": "regalia-aura",
+      "traits": [
+       "emotion",
+       "visual",
+       "mental"
+      ]
+     },
+     {
+      "key": "FlatModifier",
+      "selector": "saving-throw",
+      "value": 1,
+      "type": "status",
+      "label": "Regalia aura (against mental effects)",
+      "predicate": [
+       "implement:regalia:equipped",
+       "save-against:mental"
+      ]
+     },
+     {
+      "key": "FlatModifier",
+      "selector": "strike-damage",
+      "value": "ternary(gte(@actor.level,17),4,ternary(gte(@actor.level,11),3,2))",
+      "type": "status",
+      "label": "Regalia aura",
+      "predicate": [
+       "implement:regalia:equipped"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "classFeature:amulet",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Amulet, Intensify Vulnerability: \"You gain a +2 status bonus to AC and saves against the target of your Exploit Vulnerability.\"",
+  "reason": "Foundry has no rule element for the bonus.",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [
+     {
+      "allowDuplicate": false,
+      "key": "GrantItem",
+      "uuid": "equipment:amulet-implement"
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "override",
+      "path": "flags.system.thaumaturge.initiateBenefit",
+      "predicate": [
+       "feat:thaumaturge-dedication"
+      ],
+      "value": "classFeature:initiate-benefit-amulet"
+     },
+     {
+      "key": "GrantItem",
+      "predicate": [
+       "class:thaumaturge"
+      ],
+      "uuid": "classFeature:initiate-benefit-amulet"
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "add",
+      "path": "flags.system.thaumaturge.adeptChoices",
+      "predicate": [
+       "class:thaumaturge"
+      ],
+      "priority": 20,
+      "value": {
+       "label": "{item|name}",
+       "predicate": [
+        {
+         "not": "feature:adept-benefit-amulet"
+        }
+       ],
+       "value": "classFeature:adept-benefit-amulet"
+      }
+     }
+    ],
+    "to": [
+     {
+      "allowDuplicate": false,
+      "key": "GrantItem",
+      "uuid": "equipment:amulet-implement"
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "override",
+      "path": "flags.system.thaumaturge.initiateBenefit",
+      "predicate": [
+       "feat:thaumaturge-dedication"
+      ],
+      "value": "classFeature:initiate-benefit-amulet"
+     },
+     {
+      "key": "GrantItem",
+      "predicate": [
+       "class:thaumaturge"
+      ],
+      "uuid": "classFeature:initiate-benefit-amulet"
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "add",
+      "path": "flags.system.thaumaturge.adeptChoices",
+      "predicate": [
+       "class:thaumaturge"
+      ],
+      "priority": 20,
+      "value": {
+       "label": "{item|name}",
+       "predicate": [
+        {
+         "not": "feature:adept-benefit-amulet"
+        }
+       ],
+       "value": "classFeature:adept-benefit-amulet"
+      }
+     },
+     {
+      "key": "FlatModifier",
+      "selector": [
+       "ac",
+       "saving-throw"
+      ],
+      "value": 2,
+      "type": "status",
+      "label": "Intensify Vulnerability: amulet (against the target)",
+      "predicate": [
+       "class:thaumaturge",
+       {
+        "gte": [
+         "self:level",
+         9
+        ]
+       },
+       "intensify-vulnerability:amulet"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "classFeature:weapon",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Weapon, Intensify Vulnerability: \"You gain a +2 status bonus to attack rolls against the target of your Exploit Vulnerability.\"",
+  "reason": "Foundry has no rule element for the bonus.",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [
+     {
+      "adjustName": false,
+      "allowedDrops": {
+       "label": "PF2E.SpecificRule.AllowedDrops.OneHandedWeapon",
+       "predicate": [
+        "item:usage:hands:1",
+        {
+         "not": "item:trait:consumable"
+        }
+       ]
+      },
+      "choices": {
+       "filter": [
+        "item:usage:hands:1",
+        {
+         "nor": [
+          "item:magical",
+          "item:trait:consumable"
+         ]
+        }
+       ],
+       "itemType": "weapon"
+      },
+      "flag": "weaponImplement",
+      "key": "ChoiceSet",
+      "prompt": "PF2E.SpecificRule.Prompt.Weapon"
+     },
+     {
+      "flag": "weaponImplement",
+      "key": "GrantItem",
+      "track": true,
+      "uuid": "{item|flags.system.rulesSelections.weaponImplement}"
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "override",
+      "path": "flags.system.thaumaturge.weaponImplement",
+      "priority": 5,
+      "value": "{item|flags.system.itemGrants.weaponImplement.id}"
+     },
+     {
+      "key": "RollOption",
+      "option": "implement-held",
+      "predicate": [
+       "weapon-implement:equipped"
+      ]
+     },
+     {
+      "key": "RollOption",
+      "option": "implement:weapon:equipped",
+      "predicate": [
+       "weapon-implement:equipped"
+      ]
+     },
+     {
+      "itemId": "{item|flags.system.itemGrants.weaponImplement.id}",
+      "key": "ItemAlteration",
+      "mode": "add",
+      "property": "description",
+      "value": [
+       {
+        "divider": true,
+        "text": "@Embed[Compendium.pf2e.classfeatures.Item.YiDkrwaxiF7Gao7y inline]"
+       }
+      ]
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "override",
+      "path": "flags.system.thaumaturge.initiateBenefit",
+      "predicate": [
+       "feat:thaumaturge-dedication"
+      ],
+      "value": "classFeature:initiate-benefit-weapon"
+     },
+     {
+      "key": "GrantItem",
+      "predicate": [
+       "class:thaumaturge"
+      ],
+      "uuid": "classFeature:initiate-benefit-weapon"
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "add",
+      "path": "flags.system.thaumaturge.adeptChoices",
+      "predicate": [
+       "class:thaumaturge"
+      ],
+      "priority": 20,
+      "value": {
+       "label": "{item|name}",
+       "predicate": [
+        {
+         "not": "feature:adept-benefit-weapon"
+        }
+       ],
+       "value": "classFeature:adept-benefit-weapon"
+      }
+     }
+    ],
+    "to": [
+     {
+      "adjustName": false,
+      "allowedDrops": {
+       "label": "PF2E.SpecificRule.AllowedDrops.OneHandedWeapon",
+       "predicate": [
+        "item:usage:hands:1",
+        {
+         "not": "item:trait:consumable"
+        }
+       ]
+      },
+      "choices": {
+       "filter": [
+        "item:usage:hands:1",
+        {
+         "nor": [
+          "item:magical",
+          "item:trait:consumable"
+         ]
+        }
+       ],
+       "itemType": "weapon"
+      },
+      "flag": "weaponImplement",
+      "key": "ChoiceSet",
+      "prompt": "PF2E.SpecificRule.Prompt.Weapon"
+     },
+     {
+      "flag": "weaponImplement",
+      "key": "GrantItem",
+      "track": true,
+      "uuid": "{item|flags.system.rulesSelections.weaponImplement}"
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "override",
+      "path": "flags.system.thaumaturge.weaponImplement",
+      "priority": 5,
+      "value": "{item|flags.system.itemGrants.weaponImplement.id}"
+     },
+     {
+      "key": "RollOption",
+      "option": "implement-held",
+      "predicate": [
+       "weapon-implement:equipped"
+      ]
+     },
+     {
+      "key": "RollOption",
+      "option": "implement:weapon:equipped",
+      "predicate": [
+       "weapon-implement:equipped"
+      ]
+     },
+     {
+      "itemId": "{item|flags.system.itemGrants.weaponImplement.id}",
+      "key": "ItemAlteration",
+      "mode": "add",
+      "property": "description",
+      "value": [
+       {
+        "divider": true,
+        "text": "@Embed[Compendium.pf2e.classfeatures.Item.YiDkrwaxiF7Gao7y inline]"
+       }
+      ]
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "override",
+      "path": "flags.system.thaumaturge.initiateBenefit",
+      "predicate": [
+       "feat:thaumaturge-dedication"
+      ],
+      "value": "classFeature:initiate-benefit-weapon"
+     },
+     {
+      "key": "GrantItem",
+      "predicate": [
+       "class:thaumaturge"
+      ],
+      "uuid": "classFeature:initiate-benefit-weapon"
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "add",
+      "path": "flags.system.thaumaturge.adeptChoices",
+      "predicate": [
+       "class:thaumaturge"
+      ],
+      "priority": 20,
+      "value": {
+       "label": "{item|name}",
+       "predicate": [
+        {
+         "not": "feature:adept-benefit-weapon"
+        }
+       ],
+       "value": "classFeature:adept-benefit-weapon"
+      }
+     },
+     {
+      "key": "FlatModifier",
+      "selector": "attack-roll",
+      "value": 2,
+      "type": "status",
+      "label": "Intensify Vulnerability: weapon (against the target)",
+      "predicate": [
+       "class:thaumaturge",
+       {
+        "gte": [
+         "self:level",
+         9
+        ]
+       },
+       "intensify-vulnerability:weapon"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "classFeature:initiate-benefit-lantern",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Lantern, Initiate Benefit: \"You and your allies in the lantern’s aura gain a +1 status bonus to visual Perception checks to notice anything that is also within the aura\"",
+  "reason": "Foundry has no rule element for the bonus.",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [
+     {
+      "disabledIf": [
+       {
+        "not": "implement:lantern:equipped"
+       }
+      ],
+      "key": "RollOption",
+      "label": "PF2E.SpecificRule.Thaumaturge.Implement.Lantern.LightToggle",
+      "option": "light-lantern-implement",
+      "toggleable": true
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "override",
+      "path": "flags.system.thaumaturge.lantern",
+      "value": 20
+     },
+     {
+      "key": "TokenLight",
+      "predicate": [
+       "light-lantern-implement"
+      ],
+      "value": {
+       "alpha": 0.2,
+       "animation": {
+        "intensity": 2,
+        "speed": 3,
+        "type": "pulse"
+       },
+       "bright": "@actor.flags.system.thaumaturge.lantern",
+       "color": "#fff285",
+       "coloration": 101,
+       "dim": "2*@actor.flags.system.thaumaturge.lantern"
+      }
+     },
+     {
+      "effects": [],
+      "key": "Aura",
+      "predicate": [
+       "light-lantern-implement"
+      ],
+      "radius": "@actor.flags.system.thaumaturge.lantern",
+      "traits": [
+       "light",
+       "magical"
+      ]
+     }
+    ],
+    "to": [
+     {
+      "disabledIf": [
+       {
+        "not": "implement:lantern:equipped"
+       }
+      ],
+      "key": "RollOption",
+      "label": "PF2E.SpecificRule.Thaumaturge.Implement.Lantern.LightToggle",
+      "option": "light-lantern-implement",
+      "toggleable": true
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "override",
+      "path": "flags.system.thaumaturge.lantern",
+      "value": 20
+     },
+     {
+      "key": "TokenLight",
+      "predicate": [
+       "light-lantern-implement"
+      ],
+      "value": {
+       "alpha": 0.2,
+       "animation": {
+        "intensity": 2,
+        "speed": 3,
+        "type": "pulse"
+       },
+       "bright": "@actor.flags.system.thaumaturge.lantern",
+       "color": "#fff285",
+       "coloration": 101,
+       "dim": "2*@actor.flags.system.thaumaturge.lantern"
+      }
+     },
+     {
+      "effects": [],
+      "key": "Aura",
+      "predicate": [
+       "light-lantern-implement"
+      ],
+      "radius": "@actor.flags.system.thaumaturge.lantern",
+      "traits": [
+       "light",
+       "magical"
+      ]
+     },
+     {
+      "key": "FlatModifier",
+      "selector": "perception",
+      "value": 1,
+      "type": "status",
+      "label": "Lantern (to notice things in its light)",
+      "predicate": [
+       "light-lantern-implement"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "classFeature:adept-benefit-tome",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Pathfinder Dark Archive (Remastered), Tome, Adept Benefit: \"If this check succeeds, you gain a +1 circumstance bonus to your next attack roll against that creature\"",
+  "reason": "Foundry has this only as a temporary effect.",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "add",
+      "path": "flags.system.thaumaturge.paragonChoices",
+      "priority": 20,
+      "value": {
+       "label": "PF2E.SpecificRule.Thaumaturge.Implement.Tome.Label",
+       "value": "classFeature:paragon-benefit-tome"
+      }
+     }
+    ],
+    "to": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "add",
+      "path": "flags.system.thaumaturge.paragonChoices",
+      "priority": 20,
+      "value": {
+       "label": "PF2E.SpecificRule.Thaumaturge.Implement.Tome.Label",
+       "value": "classFeature:paragon-benefit-tome"
+      }
+     },
+     {
+      "key": "FlatModifier",
+      "selector": "attack-roll",
+      "value": 1,
+      "type": "circumstance",
+      "label": "Tome (after its Recall Knowledge succeeds)",
+      "predicate": [
+       "tome-adept-success"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "classFeature:adept-benefit-shield",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Battlecry!",
+  "source": "Pathfinder Dark Archive (Remastered), Shield, Adept Benefit: \"you gain a status bonus to your saves against spells and other magic effects equal to your circumstance bonus to AC from your shield\"",
+  "reason": "Foundry asks for a magical item, which a save never is here, so the bonus never showed.",
+  "changes": [
+   {
+    "path": "/system/rules",
+    "from": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "add",
+      "path": "flags.system.thaumaturge.paragonChoices",
+      "priority": 20,
+      "value": {
+       "label": "PF2E.SpecificRule.Thaumaturge.Implement.Shield.Label",
+       "value": "classFeature:paragon-benefit-shield"
+      }
+     },
+     {
+      "key": "FlatModifier",
+      "predicate": [
+       "item:magical",
+       "shield-implement:equipped",
+       "self:shield:raised"
+      ],
+      "selector": "saving-throw",
+      "type": "status",
+      "value": "@actor.system.attributes.shield.ac"
+     }
+    ],
+    "to": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "add",
+      "path": "flags.system.thaumaturge.paragonChoices",
+      "priority": 20,
+      "value": {
+       "label": "PF2E.SpecificRule.Thaumaturge.Implement.Shield.Label",
+       "value": "classFeature:paragon-benefit-shield"
+      }
+     },
+     {
+      "key": "FlatModifier",
+      "predicate": [
+       "save-against:magic",
+       "shield-implement:equipped",
+       "self:shield:raised"
+      ],
+      "selector": "saving-throw",
+      "type": "status",
+      "value": "@actor.system.attributes.shield.ac",
+      "label": "Shield adept (against spells and magic)"
+     }
+    ]
+   }
+  ]
+ }
+]

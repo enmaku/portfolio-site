@@ -1,4 +1,5 @@
 import { SITE_NAME } from '../share-metadata.js'
+import { PRIVACY_PATH } from '../features/account-owner/privacyPath.js'
 
 /**
  * Default `document.title` when no share catalog row matches the route path.
@@ -59,6 +60,25 @@ const routes = [
         component: () => import('pages/projects/CritcrafterPage.vue'),
       },
     ],
+  },
+  // The CritCrafter editor fills the window, so it has no project shell. One component serves both addresses, which keeps
+  // open tabs and undo when moving between them. Linked from Projects -> Desktop in MainLayout.vue, and no share card:
+  // a link says nothing about a character.
+  {
+    path: '/projects/critcrafter/edit/:id?',
+    component: () => import('pages/projects/CritcrafterEditorPage.vue'),
+  },
+  {
+    path: '/projects/critcrafter/view/:shareKey',
+    component: () => import('pages/projects/CritcrafterEditorPage.vue'),
+  },
+  {
+    path: '/projects/critcrafter/licences',
+    component: () => import('pages/projects/CritcrafterLicencesPage.vue'),
+  },
+  {
+    path: PRIVACY_PATH,
+    component: () => import('pages/PrivacyPage.vue'),
   },
   {
     path: '/projects/game-timer',

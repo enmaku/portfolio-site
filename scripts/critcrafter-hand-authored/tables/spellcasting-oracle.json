@@ -1,0 +1,438 @@
+{
+  "id": "table:spellcasting-oracle",
+  "name": "Oracle spells per day",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Oracle class, from pg. 128: Oracle Spells per Day table, Oracle Spellcasting, Spell Repertoire, Signature Spells; Mysteries, Reading a Mystery Entry, pg. 134 (granted spells are added to the repertoire); Divine Access; Gifted Power, Mysterious Repertoire, Divine Effusion, Oracular Providence and Revelations Focus feats",
+  "class": "class:oracle",
+  "casting": "spontaneous",
+  "ability": "cha",
+  "tradition": "divine",
+  "bloodline": "oracle-mystery",
+  "gifts": {
+    "maxRank": 9,
+    "extra": true
+  },
+  "access": {
+    "from": "classFeature:divine-access",
+    "flag": "divineAccess",
+    "count": 3
+  },
+  "signature": {
+    "from": "classFeature:signature-spells"
+  },
+  "refocusAll": "feat:revelations-focus",
+  "extras": [
+    {
+      "feat": "feat:gifted-power",
+      "kind": "slot",
+      "spells": "granted"
+    },
+    {
+      "feat": "feat:divine-effusion",
+      "kind": "uses",
+      "uses": 2,
+      "hint": "Cast a spell after that rank's slots run out; two different ranks"
+    },
+    {
+      "feat": "feat:oracular-providence",
+      "kind": "slots",
+      "rank": 10,
+      "count": 1
+    },
+    {
+      "feat": "feat:mysterious-repertoire",
+      "kind": "offlist",
+      "count": 1
+    }
+  ],
+  "rows": [
+    {
+      "level": 1,
+      "cantrips": 5,
+      "slots": [
+        3
+      ],
+      "repertoire": [
+        3
+      ]
+    },
+    {
+      "level": 2,
+      "cantrips": 5,
+      "slots": [
+        4
+      ],
+      "repertoire": [
+        4
+      ]
+    },
+    {
+      "level": 3,
+      "cantrips": 5,
+      "slots": [
+        4,
+        3
+      ],
+      "repertoire": [
+        4,
+        3
+      ]
+    },
+    {
+      "level": 4,
+      "cantrips": 5,
+      "slots": [
+        4,
+        4
+      ],
+      "repertoire": [
+        4,
+        4
+      ]
+    },
+    {
+      "level": 5,
+      "cantrips": 5,
+      "slots": [
+        4,
+        4,
+        3
+      ],
+      "repertoire": [
+        4,
+        4,
+        3
+      ]
+    },
+    {
+      "level": 6,
+      "cantrips": 5,
+      "slots": [
+        4,
+        4,
+        4
+      ],
+      "repertoire": [
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "level": 7,
+      "cantrips": 5,
+      "slots": [
+        4,
+        4,
+        4,
+        3
+      ],
+      "repertoire": [
+        4,
+        4,
+        4,
+        3
+      ]
+    },
+    {
+      "level": 8,
+      "cantrips": 5,
+      "slots": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "repertoire": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "level": 9,
+      "cantrips": 5,
+      "slots": [
+        4,
+        4,
+        4,
+        4,
+        3
+      ],
+      "repertoire": [
+        4,
+        4,
+        4,
+        4,
+        3
+      ]
+    },
+    {
+      "level": 10,
+      "cantrips": 5,
+      "slots": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "repertoire": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "level": 11,
+      "cantrips": 5,
+      "slots": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        3
+      ],
+      "repertoire": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        3
+      ]
+    },
+    {
+      "level": 12,
+      "cantrips": 5,
+      "slots": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "repertoire": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "level": 13,
+      "cantrips": 5,
+      "slots": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3
+      ],
+      "repertoire": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3
+      ]
+    },
+    {
+      "level": 14,
+      "cantrips": 5,
+      "slots": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "repertoire": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "level": 15,
+      "cantrips": 5,
+      "slots": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3
+      ],
+      "repertoire": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3
+      ]
+    },
+    {
+      "level": 16,
+      "cantrips": 5,
+      "slots": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "repertoire": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "level": 17,
+      "cantrips": 5,
+      "slots": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3
+      ],
+      "repertoire": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3
+      ]
+    },
+    {
+      "level": 18,
+      "cantrips": 5,
+      "slots": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "repertoire": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "level": 19,
+      "cantrips": 5,
+      "slots": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1
+      ],
+      "repertoire": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        2
+      ]
+    },
+    {
+      "level": 20,
+      "cantrips": 5,
+      "slots": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1
+      ],
+      "repertoire": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        2
+      ]
+    }
+  ],
+  "more": [
+    {
+      "feat": "feat:cantrip-expansion",
+      "cantrips": 2
+    }
+  ]
+}

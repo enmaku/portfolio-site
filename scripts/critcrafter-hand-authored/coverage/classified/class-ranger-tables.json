@@ -1,0 +1,10 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The engine reads it: Advanced Hunter's Trick's feat slot, and what warden spell prerequisites ask.",
+    "ids": [
+      "table:feat-slots-ranger",
+      "table:prerequisites-ranger"
+    ]
+  }
+]

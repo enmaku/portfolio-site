@@ -1,0 +1,126 @@
+<script setup>
+// #695: the library's dialogs: first save (where does it go), unsaved changes on leaving,
+// the Overwrite / Save as copy / Cancel conflict (#694 item 7), delete (final), move to folder.
+import { ref, computed, watch } from 'vue'
+import { lib, current, folders, firstSave, save, saveAsCopy, del, setFolder, folderTaken, createFolder, renameFolder, deleteFolder, deleteFolderText, sameFolder, unfinished, importing, entryOf, isDraft, saveUnsaved, discardUnsaved, saveFailure, characterName, UNNAMED } from './library.js'
+import { charName } from '../plan/details.js'
+import { state } from '../store/index.js'
+const kind = computed(() => lib.dlg?.kind)
+const target = computed(() => entryOf(lib.dlg?.ids?.[0] ?? lib.dlg?.id) || current.value)
+// The dialog is about one row, or about the ticked ones.
+const ids = () => lib.dlg.ids || lib.dlg.id || lib.openId
+const many = computed(() => (lib.dlg?.ids?.length > 1 ? lib.dlg.ids.length : 0))
+const inFolder = (f) => (many.value ? lib.dlg.ids.every((id) => sameFolder(entryOf(id)?.folder || '', f)) : sameFolder(target.value?.folder || '', f))
+const close = () => { lib.dlg = null }
+const name = ref(''); const newFolder = ref('')
+watch(kind, (k) => { if (k === 'firstSave') name.value = state.ch?.details.name === UNNAMED ? '' : state.ch?.details.name || ''; newFolder.value = k === 'folderName' ? (lib.dlg.old || '') : '' })
+const folderErr = computed(() => (folderTaken(newFolder.value.trim(), lib.dlg?.old) ? 'There is already a folder with this name' : ''))
+function submitFolder() { if (!newFolder.value.trim() || folderErr.value) return; if (lib.dlg.old) renameFolder(lib.dlg.old, newFolder.value); else createFolder(newFolder.value) }
+const moveToNewFolder = () => { const name = newFolder.value.trim(); if (name) setFolder(ids(), name) }
+import { vRoving } from '../a11y/roving.js'
+</script>
+<template>
+  <!-- First save -->
+  <q-dialog aria-label="Save character" :model-value="kind === 'firstSave'" @update:model-value="close">
+    <q-card class="tt-dialog-card" style="width:480px">
+      <q-card-section class="row items-center"><div class="text-h6">Save character</div><q-space /><q-btn flat round dense icon="close" aria-label="Close" @click="close" /></q-card-section>
+      <q-card-section class="q-pt-none">
+        <div v-if="lib.dlg?.imported" class="q-mb-md">The import is done, but this character isn't saved yet.</div>
+        <q-input v-model="name" dense outlined autofocus label="Name" placeholder="Unnamed character" class="q-mb-md" />
+        <div class="cc-label q-mb-xs">Where should it be saved?</div>
+        <q-list role="group" aria-label="Where should it be saved?" bordered separator class="rounded-borders">
+          <q-item clickable role="button" @click="firstSave('browser', name)">
+            <q-item-section avatar><q-icon name="computer" /></q-item-section>
+            <q-item-section><q-item-label>Save in this browser</q-item-label><q-item-label caption>Only on this device. Clearing this browser's site data deletes it.</q-item-label></q-item-section>
+          </q-item>
+          <q-item clickable role="button" @click="firstSave('cloud', name)">
+            <q-item-section avatar><q-icon name="cloud" /></q-item-section>
+            <q-item-section><q-item-label>Save to cloud</q-item-label><q-item-label caption>{{ lib.signedIn ? 'On every device you sign in on, with a viewer link to share.' : 'Sign in to save to the cloud.' }}</q-item-label></q-item-section>
+          </q-item>
+        </q-list>
+      </q-card-section>
+      <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /></q-card-actions>
+    </q-card>
+  </q-dialog>
+
+  <!-- Unsaved changes when closing, switching or starting a new character. Escape cancels, as Cancel does (#846);
+       `persistent` would swallow it, so the backdrop and the route are guarded on their own. -->
+  <q-dialog aria-label="Unsaved changes" :model-value="kind === 'unsaved'" no-backdrop-dismiss no-route-dismiss @update:model-value="close">
+    <q-card class="tt-dialog-card" style="width:440px">
+      <q-card-section class="text-h6">{{ unfinished ? `Discard the import of “${charName()}”?` : `Save changes to “${charName()}”?` }}</q-card-section>
+      <q-card-section v-if="unfinished" class="q-pt-none">It isn't finished, so it can't be saved yet. If you leave now, the import is lost{{ isDraft(lib.openId) ? '' : ' and your saved character stays as it was' }}.</q-card-section>
+      <q-card-section v-else class="q-pt-none">{{ isDraft(lib.openId) ? 'This character has never been saved.' : importing ? 'The import has not been saved yet.' : current?.autosave ? 'There are changes since the last save.' : 'Autosave is off and there are changes since the last save.' }} If you don't save, they are lost.</q-card-section>
+      <!-- #973: Save didn't go through. The tab stays, which protects the change, so say the save failed rather than
+           closing as if it had gone through. -->
+      <q-banner v-if="lib.dlg?.failed" role="alert" dense class="bg-negative text-white q-mt-sm">{{ saveFailure.title }}. {{ saveFailure.why }} Your changes are only in this tab.</q-banner>
+      <q-card-actions align="right">
+        <q-btn flat no-caps label="Cancel" @click="close" />
+        <q-btn flat no-caps color="negative" :label="unfinished ? 'Discard import' : 'Don\'t save'" @click="discardUnsaved()" />
+        <q-btn v-if="!unfinished" unelevated no-caps color="primary" label="Save" @click="saveUnsaved()" />
+      </q-card-actions>
+    </q-card>
+  </q-dialog>
+
+  <!-- The stored copy changed since this one was opened (another tab, or another device for cloud characters).
+       #972: a conflict is a save, but Save as copy stores a new character, and table state sits beside the character it was
+       played on, so the copy starts fresh; the prompt says so rather than leaving it to be discovered. -->
+  <q-dialog aria-label="Changed somewhere else" :model-value="kind === 'conflict'" persistent>
+    <q-card class="tt-dialog-card" style="width:480px">
+      <q-card-section class="text-h6">“{{ charName() }}” changed somewhere else</q-card-section>
+      <q-card-section class="q-pt-none">The saved copy {{ current?.where === 'cloud' ? 'in the cloud was changed on another device or tab' : 'in this browser was changed in another tab' }} after you opened it here. Saving now replaces those changes. Save as copy instead keeps the character as it is here and starts fresh: no table state (HP, conditions, slots), so it opens at full hit points, with no conditions or slot marks.</q-card-section>
+      <q-card-actions align="right">
+        <q-btn flat no-caps label="Cancel" @click="close" />
+        <q-btn flat no-caps label="Save as copy" @click="saveAsCopy()" />
+        <q-btn unelevated no-caps color="negative" label="Overwrite" @click="close(); save({ force: true })" />
+      </q-card-actions>
+    </q-card>
+  </q-dialog>
+
+  <!-- Delete: confirm, then gone -->
+  <q-dialog aria-label="Delete character" :model-value="kind === 'del'" @update:model-value="close">
+    <q-card v-if="target" class="tt-dialog-card" style="width:440px">
+      <q-card-section class="text-h6">Delete {{ many ? `${many} characters` : `“${characterName(target)}”` }}?</q-card-section>
+      <q-card-section v-if="many" class="q-pt-none">They are deleted for good, with their table state.</q-card-section>
+      <q-card-section v-else class="q-pt-none">
+        It is deleted for good<template v-if="target.where === 'cloud'">, on every device. Its viewer link stops working and its table state (HP, conditions, slots) goes too</template><template v-else> from this browser, with its table state</template>.
+      </q-card-section>
+      <q-card-actions align="right">
+        <q-btn flat no-caps label="Cancel" @click="close" />
+        <q-btn unelevated no-caps color="negative" icon="delete" label="Delete" @click="del(ids())" />
+      </q-card-actions>
+    </q-card>
+  </q-dialog>
+
+  <!-- Move to folder -->
+  <q-dialog aria-label="Move to folder" :model-value="kind === 'folder'" @update:model-value="close">
+    <q-card v-if="target" class="tt-dialog-card" style="width:400px">
+      <q-card-section class="row items-center"><div class="text-h6">Move to folder</div><q-space /><q-btn flat round dense icon="close" aria-label="Close" @click="close" /></q-card-section>
+      <q-list v-roving role="group" aria-label="Folders" dense>
+        <q-item clickable role="button" :aria-pressed="inFolder('')" :active="inFolder('')" @click="setFolder(ids(), '')"><q-item-section avatar><q-icon name="inventory_2" /></q-item-section><q-item-section>No folder</q-item-section></q-item>
+        <q-item v-for="f in folders" :key="f" clickable role="button" :aria-pressed="inFolder(f)" :active="inFolder(f)" @click="setFolder(ids(), f)"><q-item-section avatar><q-icon name="folder" /></q-item-section><q-item-section>{{ f }}</q-item-section></q-item>
+      </q-list>
+      <q-card-section class="row no-wrap q-gutter-sm items-center">
+        <q-input v-model="newFolder" dense outlined class="col" label="New folder" @keyup.enter="moveToNewFolder" />
+        <q-btn unelevated no-caps color="primary" icon="create_new_folder" label="Create" :disable="!newFolder.trim()" @click="moveToNewFolder" />
+      </q-card-section>
+    </q-card>
+  </q-dialog>
+
+  <!-- New folder / rename folder -->
+  <q-dialog :aria-label="lib.dlg?.old ? 'Rename folder' : 'New folder'" :model-value="kind === 'folderName'" @update:model-value="close">
+    <q-card class="tt-dialog-card" style="width:400px">
+      <q-card-section class="row items-center"><div class="text-h6">{{ lib.dlg?.old ? 'Rename folder' : 'New folder' }}</div><q-space /><q-btn flat round dense icon="close" aria-label="Close" @click="close" /></q-card-section>
+      <q-card-section class="q-pt-none"><q-input v-model="newFolder" dense outlined autofocus label="Folder name" :error="!!folderErr" :error-message="folderErr" @keyup.enter="submitFolder" /></q-card-section>
+      <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /><q-btn unelevated no-caps color="primary" :label="lib.dlg?.old ? 'Rename' : 'Create'" :disable="!newFolder.trim() || !!folderErr || newFolder.trim() === lib.dlg?.old" @click="submitFolder" /></q-card-actions>
+    </q-card>
+  </q-dialog>
+
+  <!-- Delete folder: its characters move to No folder, except cloud ones while signed out -->
+  <q-dialog aria-label="Delete folder" :model-value="kind === 'folderDel'" @update:model-value="close">
+    <q-card class="tt-dialog-card" style="width:420px">
+      <q-card-section class="text-h6">Delete the folder “{{ lib.dlg?.name }}”?</q-card-section>
+      <q-card-section class="q-pt-none">{{ deleteFolderText(lib.dlg?.name || '') }}</q-card-section>
+      <q-card-actions align="right"><q-btn flat no-caps label="Cancel" @click="close" /><q-btn unelevated no-caps color="negative" icon="delete" label="Delete folder" @click="deleteFolder(lib.dlg.name)" /></q-card-actions>
+    </q-card>
+  </q-dialog>
+</template>

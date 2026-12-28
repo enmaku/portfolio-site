@@ -1,0 +1,135 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The class gives its ranks, skills, features and feat levels.",
+    "ids": [
+      "class:runesmith"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Raises the class DC or Fortitude rank; a success becoming a critical success is play.",
+    "ids": [
+      "classFeature:expert-runes",
+      "classFeature:forged-endurance",
+      "classFeature:legendary-runes",
+      "classFeature:masterful-runes",
+      "feat:runic-expertise"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The plan adds rune steps and the sheet shows the maximum etched runes (tables/repertoire-runesmith.json).",
+    "ids": [
+      "classFeature:runic-repertoire",
+      "feat:expanded-glossary",
+      "feat:expanded-repertoire",
+      "feat:greater-expanded-repertoire",
+      "feat:living-lexicon",
+      "feat:runic-tattoo"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Its innate spells are on the sheet, with the tradition a choice (corrections/class-runesmith.json).",
+    "ids": [
+      "feat:backup-runic-enhancement",
+      "feat:writing-on-the-wall",
+      "feat:maze-of-runes"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The spell of the forged rune is a choice, and the repertoire shows it. Naming the rune is play.",
+    "ids": [
+      "feat:forge-new-word"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The plan adds a runesmith feat slot capped at half the level (tables/feat-slots-runesmith.json).",
+    "ids": [
+      "feat:advanced-rune-magic"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The runes, their rules text and who learns how many.",
+    "ids": [
+      "table:runesmith-runes",
+      "table:runic-repertoire"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Formulas given are counted on the sheet.",
+    "ids": [
+      "table:formulas-runesmith"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The plan gives the feat slot it names.",
+    "ids": [
+      "table:feat-slots-runesmith"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Checked against the runic repertoire.",
+    "ids": [
+      "table:prerequisites-runesmith"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Changes what happens at the table (ranges, targets, senses, crafting outcomes), not a number on the sheet.",
+    "ids": [
+      "classFeature:assured-runic-crafter",
+      "feat:distant-invocation",
+      "feat:ghostly-resonance",
+      "feat:invisible-ink",
+      "feat:overloaded-ammunition",
+      "feat:runesight",
+      "feat:runic-correspondence",
+      "feat:runic-reprisal",
+      "feat:shades-of-meaning",
+      "feat:unbounded-invocations"
+    ]
+  },
+  {
+    "as": "prose",
+    "reason": "An activity: its rules text is what the sheet needs.",
+    "ids": [
+      "feat:annihilating-compound-invocation",
+      "feat:artists-attendance",
+      "feat:astral-compound-invocation",
+      "feat:by-your-name",
+      "feat:chain-of-words",
+      "feat:clashing-compound-invocation",
+      "feat:dance-of-bloody-ink",
+      "feat:define-the-canvas",
+      "feat:diacritic-fluency",
+      "feat:drawn-in-vital-ink",
+      "feat:edifying-trace",
+      "feat:elemental-revision",
+      "feat:engraving-maneuver",
+      "feat:engraving-strike",
+      "feat:fortifying-knock",
+      "feat:henge-gate",
+      "feat:orbiting-runestone",
+      "feat:pattern-flight",
+      "feat:remote-detonation",
+      "feat:return-unto-runes",
+      "feat:song-of-glorious-invocation",
+      "feat:stone-forge-of-the-first",
+      "feat:swiping-trace",
+      "feat:terrifying-invocation",
+      "feat:tracing-trance",
+      "feat:transpose-etching",
+      "feat:unerring-runic-attraction",
+      "feat:vital-compound-invocation",
+      "feat:words-fly-free"
+    ]
+  }
+]

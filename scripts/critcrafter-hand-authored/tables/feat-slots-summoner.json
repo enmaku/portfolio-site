@@ -1,0 +1,41 @@
+{
+ "id": "table:feat-slots-summoner",
+ "name": "Feat slots: summoner",
+ "license": "ORC",
+ "remaster": true,
+ "title": "Pathfinder Impossible Magic",
+ "source": "Summoner: Flexible Transmogrification; Summoner archetype, pg. 91: Advanced Synergy (and the Dedication's bar on tandem actions); Construct Eidolon: Symbiosis (7th) Reconfigured Evolution (one evolution feat of 6th level or lower) and Transcendence (17th) Ultimate Reconfiguration (one evolution feat of 16th level or lower)",
+ "rows": [
+  {
+   "from": "feat:advanced-synergy",
+   "trait": "summoner",
+   "not": "tandem",
+   "maxLevel": "half",
+   "label": "Advanced Synergy feat"
+  },
+  {
+   "from": "feat:flexible-transmogrification",
+   "trait": "summoner",
+   "also": "evolution",
+   "maxLevel": 6,
+   "daily": true,
+   "label": "Daily evolution feat"
+  },
+  {
+   "from": "classFeature:eidolon-symbiosis",
+   "eidolon": "classFeature:construct-eidolon",
+   "trait": "summoner",
+   "also": "evolution",
+   "maxLevel": 6,
+   "label": "Reconfigured Evolution feat"
+  },
+  {
+   "from": "classFeature:eidolon-transcendence",
+   "eidolon": "classFeature:construct-eidolon",
+   "trait": "summoner",
+   "also": "evolution",
+   "maxLevel": 16,
+   "label": "Ultimate Reconfiguration feat"
+  }
+ ]
+}

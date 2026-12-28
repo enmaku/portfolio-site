@@ -1,0 +1,99 @@
+[
+  {
+    "id": "feat:eldritch-archer-dedication",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Eldritch Archer Dedication: \"You gain a spell repertoire with one cantrip of your choice, from a tradition of your choice\"",
+    "reason": "Foundry asks for no tradition; the archetype's spells are of the one chosen.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "adjustName": false,
+          "flag": "tradition",
+          "prompt": "Magic tradition",
+          "choices": {
+            "config": "magicTraditions"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:magical-scholastics",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Magical Scholastics: \"You can cast detect magic, guidance, and read aura as occult innate cantrips\"",
+    "reason": "Foundry only tags the spells; nothing on the entry casts them.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:detect-magic",
+          "tradition": "occult"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:guidance",
+          "tradition": "occult"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:read-aura",
+          "tradition": "occult"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feat:greater-magical-scholastics",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Greater Magical Scholastics: \"You can cast augury, locate, and veil of privacy as occult innate spells, each once per day ... this veil of privacy ... automatically heightened to half your level rounded up\"",
+    "reason": "Foundry only tags the spells; nothing on the entry casts them.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:augury",
+          "tradition": "occult",
+          "uses": 1,
+          "per": "day"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:locate",
+          "tradition": "occult",
+          "uses": 1,
+          "per": "day"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "InnateSpell",
+          "uuid": "spell:veil-of-privacy",
+          "tradition": "occult",
+          "rank": "max(3, ceil(@actor.level/2))",
+          "uses": 1,
+          "per": "day"
+        }
+      }
+    ]
+  }
+]

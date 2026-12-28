@@ -78,15 +78,39 @@ export function gearGroupsView(gear) {
     .map((g) => ({ ...g, count: g.entries.length }))
 }
 
-/** "Bulk n / limit": the limit is where the character becomes encumbered. @param {{ value: number, encumberedAt: number }} bulk */
-export function bulkLine(bulk) {
-  return `Bulk ${bulk.value} / ${bulk.encumberedAt}`
+/**
+ * "Bulk n / limit": the limit is where the character becomes encumbered. Over it, the screen says so —
+ * the sheet's own breakdown rows only sum to the total, so the limit and the encumbered state ride as
+ * `note` (shown under the line and again under the breakdown's Total). A leftover fraction rounds down
+ * against the limits, as the limits themselves do.
+ * @param {{ value: number, encumberedAt: number }} bulk
+ */
+export function bulkView(bulk) {
+  const over = Math.floor(bulk.value) > bulk.encumberedAt
+  return {
+    line: `Bulk ${bulk.value} / ${bulk.encumberedAt}`,
+    over,
+    note: over ? `Over the Bulk limit of ${bulk.encumberedAt}: encumbered` : null,
+  }
 }
 
 /** Weapon damage chip text, e.g. "1d8+4". @param {any} w */
 export function damageText(w) {
   const b = w.damage.bonus.value
   return `${w.damage.dice}${b === 0 ? '' : b < 0 ? `−${Math.abs(b)}` : `+${b}`}`
+}
+
+/**
+ * Tap-to-explain targets for a weapon row's two chips. The damage chip shows the whole expression
+ * (`damageText`), but its Stat holds only the flat bonus: the dice string is not part of the breakdown,
+ * so the sheet is titled as the bonus rather than as the damage (#1010).
+ * @param {any} w
+ */
+export function weaponChipTargets(w) {
+  return {
+    attack: { label: `${w.name} attack`, stat: w.attack },
+    damage: { label: `${w.name} damage bonus`, stat: w.damage.bonus },
+  }
 }
 
 const rankLabel = (rank) => (rank === 0 ? 'Cantrips' : `Rank ${rank}`)

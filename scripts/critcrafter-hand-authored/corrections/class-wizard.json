@@ -1,0 +1,235 @@
+[
+  {
+    "id": "feat:wizard-dedication",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Wizard Dedication: \"You become trained in Arcana; if you were already trained in Arcana, you instead become trained in a skill of your choice\"",
+    "reason": "Foundry has no choice of the other skill.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.arcana.rank",
+            "value": 1
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:tag:wizard-arcane-school"
+              ]
+            },
+            "flag": "arcaneSchool",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Wizard.ArcaneSchool.Prompt"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "{item|flags.system.rulesSelections.arcaneSchool}"
+          }
+        ],
+        "to": [
+          {
+            "key": "ChoiceSet",
+            "adjustName": false,
+            "flag": "extraSkill",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "predicate": [
+              {
+                "gte": [
+                  "elsewhere:skill:arcana:rank",
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.extraSkill}.rank",
+            "value": 1
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.arcana.rank",
+            "value": 1
+          },
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:tag:wizard-arcane-school"
+              ]
+            },
+            "flag": "arcaneSchool",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Wizard.ArcaneSchool.Prompt"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "{item|flags.system.rulesSelections.arcaneSchool}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:school-of-unified-magical-theory",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Wizard Dedication: \"you don't gain any abilities from your choice of school\". Unified Magical Theory's feat is one.",
+    "reason": "Foundry gives it to an archetype's member too.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:type:feat",
+                "item:trait:wizard",
+                "item:level:1"
+              ]
+            },
+            "flag": "feat",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Wizard.UnifiedMagicalTheory.Prompt"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "{item|flags.system.rulesSelections.feat}"
+          }
+        ],
+        "to": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:type:feat",
+                "item:trait:wizard",
+                "item:level:1"
+              ]
+            },
+            "flag": "feat",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Wizard.UnifiedMagicalTheory.Prompt",
+            "predicate": [
+              "class:wizard"
+            ]
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "{item|flags.system.rulesSelections.feat}",
+            "predicate": [
+              "class:wizard"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:school-of-rooted-wisdom",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Lost Omens Rival Academies",
+    "source": "Wizard Dedication: \"you don't gain any abilities from your choice of school\". A branch of Rooted Wisdom only adds curriculum spells.",
+    "reason": "Foundry gives it to an archetype's member too.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "value": "classFeature:cascade-bearers"
+              },
+              {
+                "value": "classFeature:emerald-boughs"
+              },
+              {
+                "value": "classFeature:rain-scribes"
+              },
+              {
+                "value": "classFeature:tempest-sun-mages"
+              },
+              {
+                "value": "classFeature:uzunjati"
+              }
+            ],
+            "flag": "branch",
+            "key": "ChoiceSet"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "{item|flags.system.rulesSelections.branch}"
+          }
+        ],
+        "to": [
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "value": "classFeature:cascade-bearers"
+              },
+              {
+                "value": "classFeature:emerald-boughs"
+              },
+              {
+                "value": "classFeature:rain-scribes"
+              },
+              {
+                "value": "classFeature:tempest-sun-mages"
+              },
+              {
+                "value": "classFeature:uzunjati"
+              }
+            ],
+            "flag": "branch",
+            "key": "ChoiceSet",
+            "predicate": [
+              "class:wizard"
+            ]
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "{item|flags.system.rulesSelections.branch}",
+            "predicate": [
+              "class:wizard"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:school-of-breathtaking-influence",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Impossible Magic",
+    "source": "School of Breathtaking Influence: an arcane school, with a curriculum and school spells",
+    "reason": "Foundry leaves off the tag that makes it a school to choose.",
+    "changes": [
+      {
+        "path": "/system/traits/otherTags",
+        "to": [
+          "wizard-arcane-school"
+        ]
+      }
+    ]
+  }
+]

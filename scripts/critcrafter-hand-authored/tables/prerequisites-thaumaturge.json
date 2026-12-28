@@ -1,0 +1,13 @@
+{
+  "id": "table:prerequisites-thaumaturge",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Dark Archive (Remastered)",
+  "source": "Dark Archive (Remastered), Thaumaturge: Exploit Vulnerability (mortal weakness, personal antithesis); the implements whose initiate benefit gives a reaction (Amulet's Abeyance, Ring Bell, Implement's Interruption, Shield Block)",
+  "name": "Thaumaturge prerequisites",
+  "rows": [
+    { "text": "mortal weakness", "predicate": "class:thaumaturge" },
+    { "text": "mortal weakness or personal antithesis", "predicate": "class:thaumaturge" },
+    { "text": "an implement that grants a reaction", "predicate": { "or": ["action:amulets-abeyance", "action:ring-bell", "action:implements-interruption", "feature:initiate-benefit-shield"] } }
+  ]
+}

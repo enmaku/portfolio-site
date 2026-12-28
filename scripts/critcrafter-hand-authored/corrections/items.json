@@ -1,0 +1,139 @@
+[
+  {
+    "id": "equipment:sanguine-pendant",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Sanguine Pendant: \"The pendant grants a +2 item bonus to both of your bloodline skills\"",
+    "reason": "Foundry gives the pendant no rule elements (#764). The player names the two bloodline skills.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "skill1",
+          "choices": "skills"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "{item|flags.system.rulesSelections.skill1}",
+          "type": "item",
+          "value": 2
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "skill2",
+          "choices": "skills"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "{item|flags.system.rulesSelections.skill2}",
+          "type": "item",
+          "value": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "equipment:sanguine-pendant-greater",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Sanguine Pendant (Greater): \"The pendant grants a +3 item bonus to both of your bloodline skills\"",
+    "reason": "Foundry gives the pendant no rule elements (#764). The player names the two bloodline skills.",
+    "changes": [
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "skill1",
+          "choices": "skills"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "{item|flags.system.rulesSelections.skill1}",
+          "type": "item",
+          "value": 3
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "ChoiceSet",
+          "flag": "skill2",
+          "choices": "skills"
+        }
+      },
+      {
+        "path": "/system/rules/-",
+        "to": {
+          "key": "FlatModifier",
+          "selector": "{item|flags.system.rulesSelections.skill2}",
+          "type": "item",
+          "value": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "equipment:helm-of-zeal",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Helm of Zeal: the item's heading prints \"of\" in lower case",
+    "reason": "Foundry capitalises the word after \"Helm\" (#898). The book's heading is \"Helm of Zeal\".",
+    "changes": [
+      {
+        "path": "/name",
+        "from": "Helm Of Zeal",
+        "to": "Helm of Zeal"
+      }
+    ]
+  },
+  {
+    "id": "equipment:helm-of-zeal-greater",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2, Helm of Zeal (Greater): the item's heading prints \"of\" in lower case",
+    "reason": "Foundry capitalises the word after \"Helm\" (#898). The book's heading is \"Helm of Zeal (Greater)\".",
+    "changes": [
+      {
+        "path": "/name",
+        "from": "Helm Of Zeal (Greater)",
+        "to": "Helm of Zeal (Greater)"
+      }
+    ]
+  },
+  {
+    "id": "equipment:chair-storage",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core",
+    "source": "Pathfinder Player Core, Chair Storage: \"This reduces the amount of Bulk the items weigh when stored within the chair, much like a backpack. The first 2 Bulk of items stowed in your chair don't count against your Bulk limit.\"",
+    "reason": "Foundry gives it a capacity of 0 and no ignored Bulk (#907), so the editor made it a plain row that held nothing. The description gives the 2 Bulk it hides and no capacity, so the entry hides 2 and keeps none: the editor shows no maximum.",
+    "changes": [
+      {
+        "path": "/system/bulk/ignored",
+        "from": 0,
+        "to": 2
+      },
+      {
+        "path": "/system/bulk/capacity",
+        "from": 0
+      }
+    ]
+  }
+]

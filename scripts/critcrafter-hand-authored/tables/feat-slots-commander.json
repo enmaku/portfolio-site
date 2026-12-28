@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-commander",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Battlecry!",
+  "source": "Commander archetype, Advanced Field Training: \"your commander level is equal to half your character level\"; it can be selected more than once",
+  "name": "Feat slots: commander",
+  "rows": [
+    {
+      "from": "feat:advanced-field-training",
+      "trait": "commander",
+      "label": "Advanced Field Training feat",
+      "maxLevel": "half"
+    }
+  ]
+}

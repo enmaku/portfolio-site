@@ -1,0 +1,415 @@
+{
+  "id": "table:spellcasting-witch",
+  "name": "Witch spells per day",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Witch class, pg. 178-193: Witch Spells per Day table, Witch Spellcasting, Familiar (spells known), patrons and lessons, Patron's Gift; Cantrip Expansion, Hex Focus, Patron's Truth, Rites of Convocation and Rites of Transfiguration feats; patrons and lessons from other books as their entries say",
+  "class": "class:witch",
+  "casting": "prepared",
+  "traditionFrom": "patron",
+  "ability": "int",
+  "book": {
+    "start": {
+      "cantrips": 10,
+      "spells": 5
+    },
+    "perLevel": 2
+  },
+  "refocusAll": "feat:hex-focus",
+  "more": [
+    {
+      "feat": "feat:cantrip-expansion",
+      "cantrips": 2
+    },
+    {
+      "feat": "feat:patrons-truth",
+      "slots": {
+        "10": 1
+      }
+    }
+  ],
+  "taught": [
+    {
+      "from": "classFeature:baba-yaga",
+      "spell": "spell:chilling-spray"
+    },
+    {
+      "from": "classFeature:choir-politic",
+      "spell": "spell:share-lore"
+    },
+    {
+      "from": "classFeature:cobyslarni",
+      "spell": "spell:déjà-vu"
+    },
+    {
+      "from": "classFeature:devourer-of-decay",
+      "spell": "spell:enfeeble"
+    },
+    {
+      "from": "classFeature:faiths-flamekeeper",
+      "spell": "spell:command"
+    },
+    {
+      "from": "classFeature:mosquito-witch",
+      "spell": "spell:pest-form"
+    },
+    {
+      "from": "classFeature:paradox-of-opposites",
+      "spell": "spell:sleep"
+    },
+    {
+      "from": "classFeature:silence-in-snow",
+      "spell": "spell:gust-of-wind"
+    },
+    {
+      "from": "classFeature:spinner-of-threads",
+      "spell": "spell:sure-strike"
+    },
+    {
+      "from": "classFeature:starless-shadow",
+      "spell": "spell:fear"
+    },
+    {
+      "from": "classFeature:the-inscribed-one",
+      "spell": "spell:runic-weapon"
+    },
+    {
+      "from": "classFeature:the-resentment",
+      "spell": "spell:enfeeble"
+    },
+    {
+      "from": "classFeature:the-unseen-broker",
+      "spell": "spell:command"
+    },
+    {
+      "from": "classFeature:whisper-of-wings",
+      "spell": "spell:gentle-landing"
+    },
+    {
+      "from": "classFeature:lesson-of-bargains",
+      "spell": "spell:subconscious-suggestion"
+    },
+    {
+      "from": "classFeature:lesson-of-calamity",
+      "spell": "spell:ill-omen"
+    },
+    {
+      "from": "classFeature:lesson-of-death",
+      "spell": "spell:raise-dead"
+    },
+    {
+      "from": "classFeature:lesson-of-decay",
+      "spell": "spell:insect-form"
+    },
+    {
+      "from": "classFeature:lesson-of-dreams",
+      "spell": "spell:sleep"
+    },
+    {
+      "from": "classFeature:lesson-of-favors",
+      "spell": "spell:mind-of-menace"
+    },
+    {
+      "from": "classFeature:lesson-of-life",
+      "spell": "spell:spirit-link"
+    },
+    {
+      "from": "classFeature:lesson-of-memory",
+      "spell": "spell:hypercognition"
+    },
+    {
+      "from": "classFeature:lesson-of-mischief",
+      "spell": "spell:mad-monkeys"
+    },
+    {
+      "from": "classFeature:lesson-of-protection",
+      "spell": "spell:mystic-armor"
+    },
+    {
+      "from": "classFeature:lesson-of-renewal",
+      "spell": "spell:field-of-life"
+    },
+    {
+      "from": "classFeature:lesson-of-shadow",
+      "spell": "spell:chilling-darkness"
+    },
+    {
+      "from": "classFeature:lesson-of-snow",
+      "spell": "spell:wall-of-wind"
+    },
+    {
+      "from": "classFeature:lesson-of-the-flock",
+      "spell": "spell:levitate"
+    },
+    {
+      "from": "classFeature:lesson-of-the-frozen-queen",
+      "spell": "spell:wall-of-ice"
+    },
+    {
+      "from": "classFeature:lesson-of-the-shark",
+      "spell": "spell:feet-to-fins"
+    },
+    {
+      "from": "classFeature:lesson-of-vengeance",
+      "spell": "spell:phantom-pain"
+    },
+    {
+      "from": "classFeature:lesson-of-vows",
+      "spell": "spell:ring-of-truth"
+    },
+    {
+      "from": "classFeature:ripple-in-the-deep",
+      "choice": "familiarSpell"
+    },
+    {
+      "from": "classFeature:wilding-steward",
+      "choice": "familiarSpell"
+    },
+    {
+      "from": "classFeature:lesson-of-elements",
+      "choice": "familiarSpell"
+    },
+    {
+      "from": "feat:rites-of-convocation",
+      "choice": "summonSpell",
+      "onList": true
+    },
+    {
+      "from": "feat:rites-of-transfiguration",
+      "spell": "spell:cursed-metamorphosis"
+    }
+  ],
+  "rows": [
+    {
+      "level": 1,
+      "cantrips": 5,
+      "slots": [
+        2
+      ]
+    },
+    {
+      "level": 2,
+      "cantrips": 5,
+      "slots": [
+        3
+      ]
+    },
+    {
+      "level": 3,
+      "cantrips": 5,
+      "slots": [
+        3,
+        2
+      ]
+    },
+    {
+      "level": 4,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3
+      ]
+    },
+    {
+      "level": 5,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 6,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 7,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 8,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 9,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 10,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 11,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 12,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 13,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 14,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 15,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 16,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 17,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2
+      ]
+    },
+    {
+      "level": 18,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "level": 19,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "level": 20,
+      "cantrips": 5,
+      "slots": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        1
+      ]
+    }
+  ]
+}

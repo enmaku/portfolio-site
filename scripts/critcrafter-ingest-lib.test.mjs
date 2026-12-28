@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
+  PACK_TYPES,
   buildAliasPairs,
   buildEntries,
   checkGuard,
@@ -394,10 +395,12 @@ test('aliasReportLines prints no warning when every label resolved', () => {
 
 test('the committed Pathbuilder label table resolves against a corpus that holds its targets', () => {
   const labels = JSON.parse(
-    readFileSync(new URL('./critcrafter-pathbuilder-aliases.json', import.meta.url), 'utf8'),
+    readFileSync(new URL('./critcrafter-hand-authored/pathbuilder-names.json', import.meta.url), 'utf8'),
   )
-  const docs = Object.values(labels).map((t, i) => ({
-    pack: t.type === 'feat' ? 'feats' : 'equipment',
+  const packOf = Object.fromEntries(Object.entries(PACK_TYPES).map(([pack, type]) => [type, pack]))
+  const targets = new Map(Object.values(labels).map((t) => [`${t.type} ${t.name}`, t]))
+  const docs = [...targets.values()].map((t, i) => ({
+    pack: packOf[t.type],
     slug: `x-${i}`,
     json: {
       name: t.name,

@@ -1,0 +1,9 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The plan adds an investigator feat slot capped at half the level (tables/feat-slots-investigator.json).",
+    "ids": [
+      "feat:advanced-deduction"
+    ]
+  }
+]

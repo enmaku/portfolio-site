@@ -1,0 +1,134 @@
+[
+  {
+    "as": "modelled",
+    "reason": "The bounded Magus Spells per Day table, spellbook and five prepared cantrips a day are on the sheet; Spellstrike is granted as an activity, Studious Spells add their spells to the spellbook, and the two mastery features raise Fortitude and Will (what a success becomes is applied at the table).",
+    "ids": [
+      "class:magus",
+      "classFeature:magus-spellcasting",
+      "classFeature:spellstrike",
+      "classFeature:studious-spells",
+      "classFeature:twofold-will",
+      "classFeature:spell-tempered-body"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The hybrid study chosen grants its entry, conflux spell and studious spells on the sheet; the study's own modifiers, weapon changes and granted feats that the rules carry are applied, and the rest is table play.",
+    "ids": [
+      "classFeature:aloof-firmament",
+      "classFeature:inexorable-iron",
+      "classFeature:laughing-shadow",
+      "classFeature:resurgent-maelstrom",
+      "classFeature:sparkling-targe",
+      "classFeature:starlit-span",
+      "classFeature:twisting-tree",
+      "classFeature:twofold-tine",
+      "classFeature:unfurling-brocade",
+      "classFeature:volatile-spark"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The feat adds its conflux focus spell to the focus source and pool.",
+    "ids": [
+      "feat:conjurers-countermeasure",
+      "feat:force-fang",
+      "feat:hasted-assault",
+      "feat:runic-impression"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "The archetype's Basic, Expert and Master Spellcasting benefits add its slots and spellbook spells from the spellcasting archetype table; Advanced Martial Magic opens a slot for a magus class feat.",
+    "ids": [
+      "feat:basic-magus-spellcasting",
+      "feat:expert-magus-spellcasting",
+      "feat:master-magus-spellcasting",
+      "feat:advanced-martial-magic"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Refocus fills the focus pool completely, as the spellcasting table says for this feat.",
+    "ids": [
+      "feat:conflux-focus"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Quickened is granted on the sheet by the entry's rule.",
+    "ids": [
+      "feat:supreme-spellstrike"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Changes no number on the sheet: its benefit depends on the table situation or is used at daily preparations; its text is shown.",
+    "ids": [
+      "feat:arcane-shroud",
+      "feat:convergent-tides",
+      "feat:dimensional-disappearance",
+      "feat:expansive-spellstrike",
+      "feat:fused-staff",
+      "feat:heaven-earth-encompassing-sleeves",
+      "feat:knowledge-is-power",
+      "feat:magic-sense-magus",
+      "feat:raise-a-tome",
+      "feat:resounding-cascade",
+      "feat:shielded-tome",
+      "feat:spirit-sheath",
+      "feat:sprinting-spellstrike",
+      "feat:standby-spell",
+      "feat:starlit-eyes",
+      "feat:steady-spellcasting-magus",
+      "feat:strikers-scroll",
+      "feat:versatile-spellstrike"
+    ]
+  },
+  {
+    "as": "prose",
+    "reason": "An activity: its effect happens in play and its text is shown.",
+    "ids": [
+      "action:spellstrike",
+      "feat:capture-magic",
+      "feat:cascading-ray",
+      "feat:crosscurrent-counter",
+      "feat:dazzling-block",
+      "feat:devastating-spellstrike",
+      "feat:dispelling-spellstrike",
+      "feat:distant-waterbirds-poise",
+      "feat:distracting-spellstrike",
+      "feat:emergency-targe",
+      "feat:exploding-bullet",
+      "feat:killshots-report",
+      "feat:lunging-spellstrike",
+      "feat:maelstrom-flow",
+      "feat:meteoric-spellstrike",
+      "feat:overwhelming-spellstrike",
+      "feat:preternatural-parry",
+      "feat:rapid-recharge",
+      "feat:running-recharge",
+      "feat:shattering-spellstrike",
+      "feat:spell-crash",
+      "feat:spell-retaliation",
+      "feat:spell-swipe",
+      "feat:split-spellstrike",
+      "feat:stolen-spell",
+      "feat:surface-tension",
+      "feat:sustaining-steel",
+      "feat:unsheathing-the-sword-light",
+      "feat:vermillion-threads",
+      "feat:whirlpools-pull",
+      "feat:whirlwind-spell"
+    ]
+  },
+  {
+    "as": "modelled",
+    "reason": "Hand-written tables: the spellcasting table is read for slots, spellbook, studious spells and Refocus; the feat-slot table opens Advanced Martial Magic's feat slot and the prerequisite table checks Dimensional Disappearance's focus spell.",
+    "ids": [
+      "table:spellcasting-magus",
+      "table:feat-slots-magus",
+      "table:prerequisites-magus"
+    ]
+  }
+]

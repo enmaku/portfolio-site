@@ -72,8 +72,8 @@ export const LICENCE_SECTIONS = [
   {
     title: 'Source and attribution',
     body:
-      'Rules text is derived from the Foundry VTT Pathfinder 2e system data (foundryvtt/pf2e), published with permission of '
-      + 'Paizo Inc. and the Foundry VTT project, and reflects their work. Reserved Material (setting proper nouns, art and logos) is not used.',
+      'Rules text is derived from the data of the open Foundry VTT Pathfinder 2e system (github.com/foundryvtt/pf2e), and is used '
+      + 'under the licences above. Reserved Material (setting proper nouns, art and logos) is not used.',
   },
   {
     title: 'Pet base tables',

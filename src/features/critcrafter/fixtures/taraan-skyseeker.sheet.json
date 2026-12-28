@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generatedAt": "2026-01-01T00:00:00.000Z",
   "corpus": {
-    "sha": "a70593f7d52ba6357c3bdc05c09dcb9d4f2765dc"
+    "sha": "909e0d084efa09a58c66da24c75f85d2fcc7ced1"
   },
   "warnings": [
     {
@@ -6357,6 +6357,15 @@
         "defaultOpen": true,
         "entries": [
           {
+            "key": "features:holy#1",
+            "name": "Holy",
+            "kind": "feature",
+            "traits": [],
+            "cost": null,
+            "rules": null,
+            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Holy"
+          },
+          {
             "key": "features:cleric-spellcasting#1",
             "name": "Cleric Spellcasting",
             "kind": "feature",
@@ -6461,23 +6470,6 @@
               "source": "Pathfinder Player Core"
             },
             "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Basic%20Lesson"
-          },
-          {
-            "key": "features:holy#1",
-            "name": "Holy",
-            "kind": "feature",
-            "traits": [
-              "magical"
-            ],
-            "cost": null,
-            "level": 11,
-            "rules": {
-              "html": "<p>A holy weapon commands powerful celestial energy. Strikes made with it gain the holy trait and deal an extra 1d4 spirit damage, or an extra 2d4 against an unholy target. If you are unholy, you are <a data-ref=\"Compendium.pf2e.conditionitems.Item.Enfeebled\">Enfeebled 2</a> while carrying or wielding this weapon.</p>\n<p><strong>Activate—Holy Healing</strong> <span class=\"action-glyph\">R</span> (concentrate, healing, vitality)</p>\n<p><strong>Frequency</strong> once per day</p>\n<p><strong>Trigger</strong> You critically succeed at a Strike against an unholy creature with the weapon</p><hr><p><strong>Effect</strong> You regain HP equal to double the unholy creature's level.</p>\n<p><strong>Craft Requirements</strong> You are holy.</p>",
-              "license": "ORC",
-              "remaster": true,
-              "source": "Pathfinder GM Core"
-            },
-            "aonUrl": "https://2e.aonprd.com/Search.aspx?q=Holy"
           }
         ]
       },

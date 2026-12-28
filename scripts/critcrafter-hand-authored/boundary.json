@@ -1,0 +1,116 @@
+{
+  "include": [
+    { "id": "spell:vital-luminance", "reason": "The Sun domain's advanced domain spell (Domains). Nothing else in the boundary reaches it (#739)." },
+    {"id": "spell:animus-mine", "reason": "Arazni's granted cleric spell (table:deities). Arazni is one of Player Core's twenty deities, and Divine Mysteries prints the spell."},
+    {"id": "spell:endure", "reason": "Arazni's granted cleric spell (table:deities). Arazni is one of Player Core's twenty deities, and Divine Mysteries prints the spell."},
+    {
+      "id": "classFeature:second-implement",
+      "reason": "The remastered thaumaturge gains a second implement at 5th level (Dark Archive (Remastered), Thaumaturge: Class Features), but Foundry has only the legacy OGL entry, with the same rule. Carried with its tags as shipped (#671, #706)."
+    },
+    {
+      "id": "classFeature:stubborn",
+      "reason": "The remastered gunslinger gains Stubborn at 3rd level (Guns & Gears (Remastered) pg. 105), but Foundry has only the legacy OGL entry, with the same text and Will rank. Carried with its tags as shipped (#671, #706)."
+    },
+    {
+      "id": "feat:magus-dedication",
+      "reason": "Magus multiclass archetype. Foundry still tags the dedication as legacy; its follow-up feats are remastered (#706)."
+    },
+    {
+      "id": "feat:signature-synergy",
+      "reason": "Summoner multiclass archetype. Foundry still tags this feat as legacy (#706)."
+    },
+    {
+      "id": "equipment:gamtu-hat",
+      "reason": "The goblin feat Glorious Gamtu conjures this item. Foundry only links it in the text."
+    },
+    {
+      "id": "equipment:bladed-scarf",
+      "reason": "The Unfurling Brocade hybrid study's qi-infused fabric uses this weapon's statistics. Foundry only links it in the text."
+    },
+    {
+      "id": "classFeature:light-mortar-innovation",
+      "reason": "The Inventor's light mortar innovation (Battlecry! pg. 64), named in #783's acceptance criteria. It is an Inventor class innovation (tag inventor-innovation), not a class archetype's feat; the owner on #783 (2026-12-26) said the class-archetype exclusion (#706) does not cover it. The Munitions Master Dedication and the archetype's feats stay out."
+    }
+  ],
+  "exclude": [
+    {
+      "id": "classFeature:envy",
+      "reason": "Runelord, a wizard class archetype (Lost Omens Rival Academies): this sin is one of its features"
+    },
+    {
+      "id": "classFeature:gluttony",
+      "reason": "Runelord, a wizard class archetype (Lost Omens Rival Academies): this sin is one of its features"
+    },
+    {
+      "id": "classFeature:greed",
+      "reason": "Runelord, a wizard class archetype (Lost Omens Rival Academies): this sin is one of its features"
+    },
+    {
+      "id": "classFeature:lust",
+      "reason": "Runelord, a wizard class archetype (Lost Omens Rival Academies): this sin is one of its features"
+    },
+    {
+      "id": "classFeature:pride",
+      "reason": "Runelord, a wizard class archetype (Lost Omens Rival Academies): this sin is one of its features"
+    },
+    {
+      "id": "classFeature:sloth",
+      "reason": "Runelord, a wizard class archetype (Lost Omens Rival Academies): this sin is one of its features"
+    },
+    {
+      "id": "classFeature:wrath",
+      "reason": "Runelord, a wizard class archetype (Lost Omens Rival Academies): this sin is one of its features"
+    },
+    {
+      "id": "classFeature:school-of-thassilonian-rune-magic",
+      "reason": "Runelord, a wizard class archetype (Lost Omens Rival Academies): its replacement for the arcane school"
+    },
+    {
+      "id": "classFeature:initial-creed",
+      "reason": "Battle Harbinger, a cleric class archetype (Lost Omens Divine Mysteries): only its Battle Creed doctrine grants this"
+    },
+    {
+      "id": "classFeature:lesser-creed",
+      "reason": "Battle Harbinger, a cleric class archetype (Lost Omens Divine Mysteries): only its Battle Creed doctrine grants this"
+    },
+    {
+      "id": "classFeature:moderate-creed",
+      "reason": "Battle Harbinger, a cleric class archetype (Lost Omens Divine Mysteries): only its Battle Creed doctrine grants this"
+    },
+    {
+      "id": "classFeature:greater-creed",
+      "reason": "Battle Harbinger, a cleric class archetype (Lost Omens Divine Mysteries): only its Battle Creed doctrine grants this"
+    },
+    {
+      "id": "classFeature:major-creed",
+      "reason": "Battle Harbinger, a cleric class archetype (Lost Omens Divine Mysteries): only its Battle Creed doctrine grants this"
+    },
+    {
+      "id": "classFeature:true-creed",
+      "reason": "Battle Harbinger, a cleric class archetype (Lost Omens Divine Mysteries): only its Battle Creed doctrine grants this"
+    },
+    {
+      "id": "classFeature:final-creed",
+      "reason": "Battle Harbinger, a cleric class archetype (Lost Omens Divine Mysteries): only its Battle Creed doctrine grants this"
+    },
+    {
+      "id": "classFeature:war-magic",
+      "reason": "War Mage, a wizard class archetype (Battlecry!): its replacement for the arcane school"
+    },
+    {
+      "id": "spell:shielding-formation",
+      "reason": "War Mage, a wizard class archetype (Battlecry!): only its Shielding Formation feat grants this focus spell"
+    },
+    {
+      "id": "spell:manifest-will",
+      "reason": "Seneschal, a witch class archetype (War of Immortals): its replacement for the patron's hex cantrip"
+    }
+  ],
+  "titles": [
+    {
+      "path": "class-features/runesmith/assured-runic-crafter.json",
+      "title": "Pathfinder Impossible Magic",
+      "reason": "Granted by the Runesmith at level 9 (Impossible Magic). Foundry ships it with an empty title and its default tags, OGL and legacy."
+    }
+  ]
+}

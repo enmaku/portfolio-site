@@ -1,0 +1,318 @@
+{
+ "id": "table:apparitions",
+ "name": "Apparitions",
+ "license": "ORC",
+ "remaster": true,
+ "title": "Pathfinder War of Immortals",
+ "source": "Animist, Apparition Attunement (two apparitions, one of them the primary; three with Third Apparition, four with Fourth Apparition) and Animist & Apparition Spellcasting (prepared animist slots and a separate apparition repertoire and slots) pg. 15-16; each apparition's apparition skills, apparition spells and vessel spell pg. 17-24; Apparitions, Apparition Skills (trained, expert at 8th level, master at 16th) pg. 17; Pathfinder #223: Hell's Destiny (Lamentation of Sinister Deals); Pathfinder #216: The Acropolis Pyre (Shepherd of Errant Winds, Speaker in Sibilance); the archetype's bond: Animist Dedication (\"Choose a single apparition ... trained in its apparition skills ... expert at 8th level ... master at 16th\")",
+ "rows": [
+  {
+   "from": "class:animist",
+   "attuned": 2
+  },
+  {
+   "from": "classFeature:third-apparition",
+   "attuned": 3
+  },
+  {
+   "from": "classFeature:fourth-apparition",
+   "attuned": 4
+  }
+ ],
+ "ranks": [
+  {
+   "level": 1,
+   "rank": 1
+  },
+  {
+   "level": 8,
+   "rank": 2
+  },
+  {
+   "level": 16,
+   "rank": 3
+  }
+ ],
+ "apparitions": [
+  {
+   "from": "classFeature:crafter-in-the-vault",
+   "skills": [
+    "lore:Architecture",
+    "lore:Engineering"
+   ],
+   "cantrip": "spell:sigil",
+   "spells": {
+    "1": "spell:mending",
+    "2": "spell:knock",
+    "3": "spell:ghostly-weapon",
+    "4": "spell:creation",
+    "5": "spell:impaling-spike",
+    "6": "spell:wall-of-metal",
+    "7": "spell:beheading-buzz-saw",
+    "8": "spell:ferrous-form",
+    "9": "spell:resplendent-mansion"
+   },
+   "vessel": "spell:traveling-workshop"
+  },
+  {
+   "from": "classFeature:custodian-of-groves-and-gardens",
+   "skills": [
+    "lore:Farming",
+    "lore:Herbalism"
+   ],
+   "cantrip": "spell:tangle-vine",
+   "spells": {
+    "1": "spell:protector-tree",
+    "2": "spell:gentle-breeze",
+    "3": "spell:safe-passage",
+    "4": "spell:peaceful-bubble",
+    "5": "spell:truespeech",
+    "6": "spell:field-of-life",
+    "7": "spell:lifewood-cage",
+    "8": "spell:moment-of-renewal",
+    "9": "spell:natures-enmity"
+   },
+   "vessel": "spell:garden-of-healing"
+  },
+  {
+   "from": "classFeature:echo-of-lost-moments",
+   "skills": [
+    "lore:Fortune-Telling",
+    "lore:Genealogy"
+   ],
+   "cantrip": "spell:figment",
+   "spells": {
+    "1": "spell:déjà-vu",
+    "2": "spell:dispel-magic",
+    "3": "spell:curse-of-lost-time",
+    "4": "spell:vision-of-death",
+    "5": "spell:illusory-scene",
+    "6": "spell:phantasmal-calamity",
+    "7": "spell:retrocognition",
+    "8": "spell:quandary",
+    "9": "spell:foresight"
+   },
+   "vessel": "spell:store-time"
+  },
+  {
+   "from": "classFeature:impostor-in-hidden-places",
+   "skills": [
+    "lore:Fortune-Telling",
+    "lore:Underworld"
+   ],
+   "cantrip": "spell:telekinetic-hand",
+   "spells": {
+    "1": "spell:ill-omen",
+    "2": "spell:invisibility",
+    "3": "spell:veil-of-privacy",
+    "4": "spell:liminal-doorway",
+    "5": "spell:strange-geometry",
+    "6": "spell:mislead",
+    "7": "spell:planar-palace",
+    "8": "spell:disappearance",
+    "9": "spell:phantasmagoria"
+   },
+   "vessel": "spell:discomfiting-whispers"
+  },
+  {
+   "from": "classFeature:lamentation-of-sinister-deals",
+   "skills": [
+    "lore:Legal",
+    "lore:Scribing"
+   ],
+   "cantrip": "spell:message",
+   "spells": {
+    "1": "spell:sure-strike",
+    "2": "spell:blistering-invective",
+    "3": "spell:hypercognition",
+    "4": "spell:honeyed-words",
+    "5": "spell:breath-of-life",
+    "6": "spell:sacred-form",
+    "7": "spell:contingency",
+    "8": "spell:moment-of-renewal",
+    "9": "spell:resplendent-mansion"
+   },
+   "vessel": "spell:wish-market"
+  },
+  {
+   "from": "classFeature:lurker-in-devouring-dark",
+   "skills": [
+    "lore:Ocean",
+    "lore:Sailing"
+   ],
+   "cantrip": "spell:caustic-blast",
+   "spells": {
+    "1": "spell:grim-tendrils",
+    "2": "spell:acid-grip",
+    "3": "spell:aqueous-orb",
+    "4": "spell:grasp-of-the-deep",
+    "5": "spell:wall-of-ice",
+    "6": "spell:frost-pillar",
+    "7": "spell:hungry-depths",
+    "8": "spell:arctic-rift",
+    "9": "spell:implosion"
+   },
+   "vessel": "spell:devouring-dark-form"
+  },
+  {
+   "from": "classFeature:monarch-of-the-fey-courts",
+   "skills": [
+    "lore:Art",
+    "lore:Fey"
+   ],
+   "cantrip": "spell:tangle-vine",
+   "spells": {
+    "1": "spell:charm",
+    "2": "spell:create-food",
+    "3": "spell:enthrall",
+    "4": "spell:suggestion",
+    "5": "spell:hallucination",
+    "6": "spell:dominate",
+    "7": "spell:mask-of-terror",
+    "8": "spell:uncontrollable-dance",
+    "9": "spell:unfathomable-song"
+   },
+   "vessel": "spell:nymphs-grace"
+  },
+  {
+   "from": "classFeature:reveler-in-lost-glee",
+   "skills": [
+    "lore:Circus",
+    "lore:Fortune-Telling"
+   ],
+   "cantrip": "spell:prestidigitation",
+   "spells": {
+    "1": "spell:dizzying-colors",
+    "2": "spell:laughing-fit",
+    "3": "spell:hypnotize",
+    "4": "spell:confusion",
+    "5": "spell:illusory-scene",
+    "6": "spell:vibrant-pattern",
+    "7": "spell:warp-mind",
+    "8": "spell:quandary",
+    "9": "spell:wails-of-the-damned"
+   },
+   "vessel": "spell:tricksters-mirrors"
+  },
+  {
+   "from": "classFeature:shepherd-of-errant-winds",
+   "skills": [
+    "lore:Sailing",
+    "lore:Scouting"
+   ],
+   "cantrip": "spell:slashing-gust",
+   "spells": {
+    "1": "spell:tailwind",
+    "2": "spell:propulsive-breeze",
+    "3": "spell:wall-of-wind",
+    "4": "spell:vapor-form",
+    "5": "spell:scouting-eye",
+    "6": "spell:mislead",
+    "7": "spell:vacuum",
+    "8": "spell:punishing-winds",
+    "9": "spell:wrathful-storm"
+   },
+   "vessel": "spell:gift-of-the-anemos"
+  },
+  {
+   "from": "classFeature:speaker-in-sibilance",
+   "skills": [
+    "lore:Fortune-Telling",
+    "lore:Mountain"
+   ],
+   "cantrip": "spell:puff-of-poison",
+   "spells": {
+    "1": "spell:ill-omen",
+    "2": "spell:stupefy",
+    "3": "spell:hypercognition",
+    "4": "spell:snake-fangs",
+    "5": "spell:slither",
+    "6": "spell:petrify",
+    "7": "spell:mask-of-terror",
+    "8": "spell:unrelenting-observation",
+    "9": "spell:unfathomable-song"
+   },
+   "vessel": "spell:crown-of-prophets"
+  },
+  {
+   "from": "classFeature:stalker-in-darkened-boughs",
+   "skills": [
+    "lore:Forest",
+    "lore:Hunting"
+   ],
+   "cantrip": "spell:gouging-claw",
+   "spells": {
+    "1": "spell:runic-body",
+    "2": "spell:vomit-swarm",
+    "3": "spell:wall-of-thorns",
+    "4": "spell:bestial-curse",
+    "5": "spell:moon-frenzy",
+    "6": "spell:tangling-creepers",
+    "7": "spell:unfettered-pack",
+    "8": "spell:monstrosity-form",
+    "9": "spell:wrathful-storm"
+   },
+   "vessel": "spell:darkened-forest-form"
+  },
+  {
+   "from": "classFeature:steward-of-stone-and-fire",
+   "skills": [
+    "lore:Mountain",
+    "lore:Volcano"
+   ],
+   "cantrip": "spell:ignition",
+   "spells": {
+    "1": "spell:interposing-earth",
+    "2": "spell:exploding-earth",
+    "3": "spell:fireball",
+    "4": "spell:wall-of-fire",
+    "5": "spell:wall-of-stone",
+    "6": "spell:petrify",
+    "7": "spell:volcanic-eruption",
+    "8": "spell:earthquake",
+    "9": "spell:falling-stars"
+   },
+   "vessel": "spell:earths-bile"
+  },
+  {
+   "from": "classFeature:vanguard-of-roaring-waters",
+   "skills": [
+    "lore:Mountain",
+    "lore:River"
+   ],
+   "cantrip": "spell:rousing-splash",
+   "spells": {
+    "1": "spell:hydraulic-push",
+    "2": "spell:mist",
+    "3": "spell:crashing-wave",
+    "4": "spell:hydraulic-torrent",
+    "5": "spell:control-water",
+    "6": "spell:personal-ocean",
+    "7": "spell:dancing-fountain",
+    "8": "spell:whirlpool",
+    "9": "spell:wrathful-storm"
+   },
+   "vessel": "spell:river-carving-mountains"
+  },
+  {
+   "from": "classFeature:witness-to-ancient-battles",
+   "skills": [
+    "lore:Battlegrounds",
+    "lore:Heraldry"
+   ],
+   "cantrip": "spell:shield",
+   "spells": {
+    "1": "spell:sure-strike",
+    "2": "spell:enlarge",
+    "3": "spell:ghostly-weapon",
+    "4": "spell:weapon-storm",
+    "5": "spell:invoke-spirits",
+    "6": "spell:phantasmal-calamity",
+    "7": "spell:true-target",
+    "8": "spell:canticle-of-everlasting-grief",
+    "9": "spell:weapon-of-judgment"
+   },
+   "vessel": "spell:embodiment-of-battle"
+  }
+ ]
+}

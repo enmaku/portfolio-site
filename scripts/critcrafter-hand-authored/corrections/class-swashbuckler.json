@@ -1,0 +1,1463 @@
+[
+  {
+    "id": "classFeature:stylish-combatant",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 Swashbuckler, Stylish Combatant and Vivacious Speed: \"+1 circumstance bonus to skill checks with the bravado trait\" and \"When you don't have panache, you still get half this status bonus\"",
+    "reason": "Foundry asks a roll's bravado trait, which a sheet's skill doesn't have, and gives the Speed without panache as an either-or of the same line.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "item:trait:bravado",
+              {
+                "or": [
+                  "encounter",
+                  "feature:continuous-flair"
+                ]
+              }
+            ],
+            "selector": "skill-check",
+            "slug": "stylish-combatant-skill",
+            "type": "circumstance",
+            "value": 1
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              {
+                "or": [
+                  "self:effect:panache",
+                  {
+                    "and": [
+                      "feature:vivacious-speed",
+                      {
+                        "not": "self:effect:panache"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "selector": "speed",
+            "slug": "stylish-combatant-speed",
+            "type": "status",
+            "value": 5
+          }
+        ],
+        "to": [
+          {
+            "key": "FlatModifier",
+            "type": "circumstance",
+            "value": 1,
+            "slug": "stylish-combatant-skill",
+            "selector": "acrobatics",
+            "label": "Stylish Combatant (Tumble Through)",
+            "predicate": [
+              {
+                "or": [
+                  "action:tumble-through"
+                ]
+              },
+              {
+                "or": [
+                  "encounter",
+                  "feature:continuous-flair"
+                ]
+              }
+            ]
+          },
+          {
+            "key": "FlatModifier",
+            "type": "circumstance",
+            "value": 1,
+            "slug": "stylish-combatant-skill",
+            "selector": "performance",
+            "label": "Stylish Combatant (Perform)",
+            "predicate": [
+              "feature:battledancer",
+              {
+                "or": [
+                  "action:perform"
+                ]
+              },
+              {
+                "or": [
+                  "encounter",
+                  "feature:continuous-flair"
+                ]
+              }
+            ]
+          },
+          {
+            "key": "FlatModifier",
+            "type": "circumstance",
+            "value": 1,
+            "slug": "stylish-combatant-skill",
+            "selector": "intimidation",
+            "label": "Stylish Combatant (Demoralize)",
+            "predicate": [
+              "feature:braggart",
+              {
+                "or": [
+                  "action:demoralize"
+                ]
+              },
+              {
+                "or": [
+                  "encounter",
+                  "feature:continuous-flair"
+                ]
+              }
+            ]
+          },
+          {
+            "key": "FlatModifier",
+            "type": "circumstance",
+            "value": 1,
+            "slug": "stylish-combatant-skill",
+            "selector": "deception",
+            "label": "Stylish Combatant (Create a Diversion, Feint)",
+            "predicate": [
+              "feature:fencer",
+              {
+                "or": [
+                  "action:create-a-diversion",
+                  "action:feint"
+                ]
+              },
+              {
+                "or": [
+                  "encounter",
+                  "feature:continuous-flair"
+                ]
+              }
+            ]
+          },
+          {
+            "key": "FlatModifier",
+            "type": "circumstance",
+            "value": 1,
+            "slug": "stylish-combatant-skill",
+            "selector": "athletics",
+            "label": "Stylish Combatant (Grapple, Reposition, Shove, Trip)",
+            "predicate": [
+              "feature:gymnast",
+              {
+                "or": [
+                  "action:grapple",
+                  "action:reposition",
+                  "action:shove",
+                  "action:trip"
+                ]
+              },
+              {
+                "or": [
+                  "encounter",
+                  "feature:continuous-flair"
+                ]
+              }
+            ]
+          },
+          {
+            "key": "FlatModifier",
+            "type": "circumstance",
+            "value": 1,
+            "slug": "stylish-combatant-skill",
+            "selector": "thievery",
+            "label": "Stylish Combatant (Dirty Trick)",
+            "predicate": [
+              "feature:rascal",
+              {
+                "or": [
+                  "action:dirty-trick"
+                ]
+              },
+              {
+                "or": [
+                  "encounter",
+                  "feature:continuous-flair"
+                ]
+              }
+            ]
+          },
+          {
+            "key": "FlatModifier",
+            "type": "circumstance",
+            "value": 1,
+            "slug": "stylish-combatant-skill",
+            "selector": "diplomacy",
+            "label": "Stylish Combatant (Bon Mot)",
+            "predicate": [
+              "feature:wit",
+              {
+                "or": [
+                  "action:bon-mot"
+                ]
+              },
+              {
+                "or": [
+                  "encounter",
+                  "feature:continuous-flair"
+                ]
+              }
+            ]
+          },
+          {
+            "key": "FlatModifier",
+            "type": "circumstance",
+            "value": 1,
+            "slug": "stylish-combatant-skill",
+            "selector": "athletics",
+            "label": "Stylish Combatant (Disarm)",
+            "predicate": [
+              "feat:disarming-flair",
+              {
+                "or": [
+                  "action:disarm"
+                ]
+              },
+              {
+                "or": [
+                  "encounter",
+                  "feature:continuous-flair"
+                ]
+              }
+            ]
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "self:effect:panache"
+            ],
+            "selector": "speed",
+            "slug": "stylish-combatant-speed",
+            "type": "status",
+            "value": 5,
+            "label": "With panache"
+          },
+          {
+            "key": "FlatModifier",
+            "type": "status",
+            "selector": "speed",
+            "slug": "vivacious-speed-without-panache",
+            "label": "Vivacious Speed",
+            "value": "5*floor((@actor.level + 5)/8)",
+            "predicate": [
+              "feature:vivacious-speed"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:vivacious-speed",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 Swashbuckler, Vivacious Speed",
+    "reason": "The half bonus without panache is now Stylish Combatant's own line.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "self:effect:panache"
+            ],
+            "selector": "speed",
+            "slug": "stylish-combatant-speed",
+            "value": "5*(floor((@actor.level + 5)/4))"
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              {
+                "not": "self:effect:panache"
+              }
+            ],
+            "selector": "speed",
+            "slug": "stylish-combatant-speed",
+            "value": "5*(floor((@actor.level + 5)/8))"
+          }
+        ],
+        "to": [
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "self:effect:panache"
+            ],
+            "selector": "speed",
+            "slug": "stylish-combatant-speed",
+            "value": "5*(floor((@actor.level + 5)/4))"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:precise-strike",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 Swashbuckler, Precise Strike: \"you deal 2 additional precision damage. If the Strike is part of a finisher, the additional damage is 2d6 precision damage instead\"",
+    "reason": "Foundry hides the flat damage behind whether a finisher is being used, which leaves it off an ordinary Strike.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.swashbuckler.preciseStrike",
+            "predicate": [
+              "class:swashbuckler"
+            ],
+            "value": "ceil(@actor.level/4) + 1"
+          },
+          {
+            "damageCategory": "precision",
+            "key": "FlatModifier",
+            "predicate": [
+              {
+                "or": [
+                  "item:melee",
+                  {
+                    "and": [
+                      "feat:flying-blade",
+                      "item:thrown",
+                      "target:range-increment:1"
+                    ]
+                  }
+                ]
+              },
+              {
+                "or": [
+                  "item:trait:agile",
+                  "item:trait:finesse"
+                ]
+              },
+              {
+                "not": "finisher"
+              }
+            ],
+            "selector": "strike-damage",
+            "slug": "precise-strike",
+            "value": "@actor.flags.system.swashbuckler.preciseStrike"
+          },
+          {
+            "category": "precision",
+            "diceNumber": "@actor.flags.system.swashbuckler.preciseStrike",
+            "dieSize": "d6",
+            "key": "DamageDice",
+            "predicate": [
+              "finisher",
+              {
+                "or": [
+                  "item:melee",
+                  {
+                    "and": [
+                      "feat:flying-blade",
+                      "item:thrown",
+                      {
+                        "or": [
+                          "target:range-increment:1",
+                          {
+                            "and": [
+                              "finisher:twirling-throw",
+                              {
+                                "lte": [
+                                  "target:range-increment",
+                                  3
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "or": [
+                  "item:trait:agile",
+                  "item:trait:finesse"
+                ]
+              }
+            ],
+            "selector": "strike-damage",
+            "slug": "finisher"
+          }
+        ],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "override",
+            "path": "flags.system.swashbuckler.preciseStrike",
+            "predicate": [
+              "class:swashbuckler"
+            ],
+            "value": "ceil(@actor.level/4) + 1"
+          },
+          {
+            "damageCategory": "precision",
+            "key": "FlatModifier",
+            "predicate": [
+              {
+                "or": [
+                  "item:melee",
+                  {
+                    "and": [
+                      "feat:flying-blade",
+                      "item:thrown",
+                      "target:range-increment:1"
+                    ]
+                  }
+                ]
+              },
+              {
+                "or": [
+                  "item:trait:agile",
+                  "item:trait:finesse"
+                ]
+              }
+            ],
+            "selector": "strike-damage",
+            "slug": "precise-strike",
+            "value": "@actor.flags.system.swashbuckler.preciseStrike",
+            "label": "Precise Strike"
+          },
+          {
+            "category": "precision",
+            "diceNumber": "@actor.flags.system.swashbuckler.preciseStrike",
+            "dieSize": "d6",
+            "key": "DamageDice",
+            "predicate": [
+              "finisher",
+              {
+                "or": [
+                  "item:melee",
+                  {
+                    "and": [
+                      "feat:flying-blade",
+                      "item:thrown",
+                      {
+                        "or": [
+                          "target:range-increment:1",
+                          {
+                            "and": [
+                              "finisher:twirling-throw",
+                              {
+                                "lte": [
+                                  "target:range-increment",
+                                  3
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "or": [
+                  "item:trait:agile",
+                  "item:trait:finesse"
+                ]
+              }
+            ],
+            "selector": "strike-damage",
+            "slug": "finisher",
+            "label": "Precise Strike on a finisher, instead of the flat bonus"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:gymnast",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 Swashbuckler, Exemplary Finisher and finisher trait: \"Finishers can be used only with weapons that deal additional damage with precise strike\"",
+    "reason": "Foundry shows the finisher's damage on weapons that can't make a finisher.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.athletics.rank",
+            "predicate": [
+              "class:swashbuckler"
+            ],
+            "value": 1
+          },
+          {
+            "hideIfDisabled": true,
+            "key": "FlatModifier",
+            "label": "PF2E.SpecificRule.ExemplaryFinisher.Name",
+            "predicate": [
+              "finisher",
+              "feature:exemplary-finisher",
+              {
+                "or": [
+                  "target:condition:grabbed",
+                  "target:condition:restrained",
+                  "target:condition:prone"
+                ]
+              }
+            ],
+            "selector": "strike-damage",
+            "type": "circumstance",
+            "value": "2* @weapon.system.damage.dice"
+          },
+          {
+            "itemType": "action",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              {
+                "or": [
+                  "item:slug:grapple",
+                  "item:slug:reposition",
+                  "item:slug:shove",
+                  "item:slug:trip"
+                ]
+              }
+            ],
+            "property": "traits",
+            "value": "bravado"
+          },
+          {
+            "domain": "skill-check",
+            "key": "RollOption",
+            "option": "item:trait:bravado",
+            "predicate": [
+              {
+                "or": [
+                  "action:grapple",
+                  "action:reposition",
+                  "action:shove",
+                  "action:trip"
+                ]
+              }
+            ]
+          }
+        ],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.athletics.rank",
+            "predicate": [
+              "class:swashbuckler"
+            ],
+            "value": 1
+          },
+          {
+            "hideIfDisabled": true,
+            "key": "FlatModifier",
+            "label": "Exemplary Finisher (on a finisher against a grabbed, restrained or prone foe)",
+            "predicate": [
+              "finisher",
+              "feature:exemplary-finisher",
+              {
+                "or": [
+                  "target:condition:grabbed",
+                  "target:condition:restrained",
+                  "target:condition:prone"
+                ]
+              },
+              {
+                "or": [
+                  "item:trait:agile",
+                  "item:trait:finesse"
+                ]
+              }
+            ],
+            "selector": "strike-damage",
+            "type": "circumstance",
+            "value": "2* @weapon.system.damage.dice"
+          },
+          {
+            "itemType": "action",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              {
+                "or": [
+                  "item:slug:grapple",
+                  "item:slug:reposition",
+                  "item:slug:shove",
+                  "item:slug:trip"
+                ]
+              }
+            ],
+            "property": "traits",
+            "value": "bravado"
+          },
+          {
+            "domain": "skill-check",
+            "key": "RollOption",
+            "option": "item:trait:bravado",
+            "predicate": [
+              {
+                "or": [
+                  "action:grapple",
+                  "action:reposition",
+                  "action:shove",
+                  "action:trip"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:rascal",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 pg. 182, Swashbuckler Dedication: \"You don't gain any other effects of your chosen style\"",
+    "reason": "Foundry trains the style's skill for an archetype character too.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.thievery.rank",
+            "value": 1
+          },
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:swashbuckler"
+            ],
+            "uuid": "feat:dirty-trick"
+          },
+          {
+            "key": "Note",
+            "outcome": [
+              "success",
+              "criticalSuccess"
+            ],
+            "predicate": [
+              "finisher",
+              "feature:exemplary-finisher"
+            ],
+            "selector": "strike-attack-roll",
+            "text": "PF2E.SpecificRule.ExemplaryFinisher.Rascal",
+            "title": "PF2E.SpecificRule.ExemplaryFinisher.Name"
+          },
+          {
+            "itemType": "feat",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              "item:slug:dirty-trick"
+            ],
+            "property": "traits",
+            "value": "bravado"
+          },
+          {
+            "domain": "skill-check",
+            "key": "RollOption",
+            "option": "item:trait:bravado",
+            "predicate": [
+              "action:dirty-trick"
+            ]
+          }
+        ],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.thievery.rank",
+            "value": 1,
+            "predicate": [
+              "class:swashbuckler"
+            ]
+          },
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:swashbuckler"
+            ],
+            "uuid": "feat:dirty-trick"
+          },
+          {
+            "key": "Note",
+            "outcome": [
+              "success",
+              "criticalSuccess"
+            ],
+            "predicate": [
+              "finisher",
+              "feature:exemplary-finisher"
+            ],
+            "selector": "strike-attack-roll",
+            "text": "PF2E.SpecificRule.ExemplaryFinisher.Rascal",
+            "title": "PF2E.SpecificRule.ExemplaryFinisher.Name"
+          },
+          {
+            "itemType": "feat",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              "item:slug:dirty-trick"
+            ],
+            "property": "traits",
+            "value": "bravado"
+          },
+          {
+            "domain": "skill-check",
+            "key": "RollOption",
+            "option": "item:trait:bravado",
+            "predicate": [
+              "action:dirty-trick"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "classFeature:battledancer",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 pg. 182, Swashbuckler Dedication: \"You don't gain any other effects of your chosen style\"",
+    "reason": "Foundry trains the style's skill for an archetype character too.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.performance.rank",
+            "value": 1
+          },
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:swashbuckler"
+            ],
+            "uuid": "feat:fascinating-performance"
+          },
+          {
+            "key": "Note",
+            "outcome": [
+              "success",
+              "criticalSuccess"
+            ],
+            "predicate": [
+              "finisher",
+              "feature:exemplary-finisher"
+            ],
+            "selector": "strike-attack-roll",
+            "text": "PF2E.SpecificRule.ExemplaryFinisher.Battledancer",
+            "title": "PF2E.SpecificRule.ExemplaryFinisher.Name"
+          },
+          {
+            "itemType": "action",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              "item:slug:perform"
+            ],
+            "property": "traits",
+            "value": "bravado"
+          },
+          {
+            "domain": "skill-check",
+            "key": "RollOption",
+            "option": "item:trait:bravado",
+            "predicate": [
+              "action:perform"
+            ]
+          }
+        ],
+        "to": [
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.performance.rank",
+            "value": 1,
+            "predicate": [
+              "class:swashbuckler"
+            ]
+          },
+          {
+            "key": "GrantItem",
+            "predicate": [
+              "class:swashbuckler"
+            ],
+            "uuid": "feat:fascinating-performance"
+          },
+          {
+            "key": "Note",
+            "outcome": [
+              "success",
+              "criticalSuccess"
+            ],
+            "predicate": [
+              "finisher",
+              "feature:exemplary-finisher"
+            ],
+            "selector": "strike-attack-roll",
+            "text": "PF2E.SpecificRule.ExemplaryFinisher.Battledancer",
+            "title": "PF2E.SpecificRule.ExemplaryFinisher.Name"
+          },
+          {
+            "itemType": "action",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              "item:slug:perform"
+            ],
+            "property": "traits",
+            "value": "bravado"
+          },
+          {
+            "domain": "skill-check",
+            "key": "RollOption",
+            "option": "item:trait:bravado",
+            "predicate": [
+              "action:perform"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:swashbucklers-speed",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 pg. 182, Swashbuckler's Speed: \"a +5-foot status bonus to your Speeds; this increases to a +10-foot status bonus while you have panache\"",
+    "reason": "Foundry leaves even the bonus without panache to the moment.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "self:effect:panache"
+            ],
+            "selector": "all-speeds",
+            "slug": "swashbucklers-speed-panache",
+            "type": "status",
+            "value": 10
+          },
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              {
+                "not": "self:effect:panache"
+              }
+            ],
+            "selector": "all-speeds",
+            "slug": "swashbucklers-speed-no-panache",
+            "type": "status",
+            "value": 5
+          }
+        ],
+        "to": [
+          {
+            "key": "FlatModifier",
+            "predicate": [
+              "self:effect:panache"
+            ],
+            "selector": "all-speeds",
+            "slug": "swashbucklers-speed-panache",
+            "type": "status",
+            "value": 10,
+            "label": "With panache"
+          },
+          {
+            "key": "FlatModifier",
+            "selector": "all-speeds",
+            "slug": "swashbucklers-speed-no-panache",
+            "type": "status",
+            "value": 5,
+            "label": "Swashbuckler's Speed"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:deadly-grace",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 Swashbuckler class feats, Deadly Grace",
+    "reason": "The line said only that the damage changes.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "itemType": "weapon",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              "item:equipped",
+              {
+                "or": [
+                  "item:trait:agile",
+                  "item:trait:finesse"
+                ]
+              },
+              {
+                "nor": [
+                  "item:trait:deadly-d4",
+                  "item:trait:deadly-d6",
+                  "item:trait:deadly-d8",
+                  "item:trait:deadly-d10",
+                  "item:trait:deadly-d12"
+                ]
+              }
+            ],
+            "property": "other-tags",
+            "value": "deadly-from-deadly-grace"
+          },
+          {
+            "itemType": "weapon",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              "item:tag:deadly-from-deadly-grace"
+            ],
+            "priority": 121,
+            "property": "traits",
+            "value": "deadly-d8"
+          },
+          {
+            "key": "DamageAlteration",
+            "mode": "multiply",
+            "predicate": [
+              {
+                "not": "item:tag:deadly-from-deadly-grace"
+              },
+              {
+                "or": [
+                  "item:trait:agile",
+                  "item:trait:finesse"
+                ]
+              },
+              {
+                "or": [
+                  "dice:slug:deadly-d4",
+                  "dice:slug:deadly-d6",
+                  "dice:slug:deadly-d8",
+                  "dice:slug:deadly-d10",
+                  "dice:slug:deadly-d12"
+                ]
+              }
+            ],
+            "property": "dice-number",
+            "selectors": [
+              "strike-damage"
+            ],
+            "value": 2
+          }
+        ],
+        "to": [
+          {
+            "itemType": "weapon",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              "item:equipped",
+              {
+                "or": [
+                  "item:trait:agile",
+                  "item:trait:finesse"
+                ]
+              },
+              {
+                "nor": [
+                  "item:trait:deadly-d4",
+                  "item:trait:deadly-d6",
+                  "item:trait:deadly-d8",
+                  "item:trait:deadly-d10",
+                  "item:trait:deadly-d12"
+                ]
+              }
+            ],
+            "property": "other-tags",
+            "value": "deadly-from-deadly-grace"
+          },
+          {
+            "itemType": "weapon",
+            "key": "ItemAlteration",
+            "mode": "add",
+            "predicate": [
+              "item:tag:deadly-from-deadly-grace"
+            ],
+            "priority": 121,
+            "property": "traits",
+            "value": "deadly-d8"
+          },
+          {
+            "key": "DamageAlteration",
+            "mode": "multiply",
+            "predicate": [
+              {
+                "not": "item:tag:deadly-from-deadly-grace"
+              },
+              {
+                "or": [
+                  "item:trait:agile",
+                  "item:trait:finesse"
+                ]
+              },
+              {
+                "or": [
+                  "dice:slug:deadly-d4",
+                  "dice:slug:deadly-d6",
+                  "dice:slug:deadly-d8",
+                  "dice:slug:deadly-d10",
+                  "dice:slug:deadly-d12"
+                ]
+              }
+            ],
+            "property": "dice-number",
+            "selectors": [
+              "strike-damage"
+            ],
+            "value": 2,
+            "label": "Deadly Grace (twice the deadly dice)"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:swashbuckler-dedication",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 pg. 182, Swashbuckler Dedication: \"You become trained in Acrobatics or the skill associated with your style. If you were already trained in both skills, you instead become trained in a skill of your choice\"",
+    "reason": "Foundry has no Performance or Thievery for the Battledancer and Rascal styles, and no other skill for a character already trained in both.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:tag:swashbuckler-style",
+                {
+                  "not": "item:tag:class-archetype"
+                }
+              ]
+            },
+            "flag": "swashbucklersStyle",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Swashbuckler.Style.Prompt"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "{item|flags.system.rulesSelections.swashbucklersStyle}"
+          },
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.Skill.Acrobatics",
+                "value": "acrobatics"
+              },
+              {
+                "label": "PF2E.Skill.Intimidation",
+                "predicate": [
+                  "feature:braggart"
+                ],
+                "value": "intimidation"
+              },
+              {
+                "label": "PF2E.Skill.Deception",
+                "predicate": [
+                  "feature:fencer"
+                ],
+                "value": "deception"
+              },
+              {
+                "label": "PF2E.Skill.Athletics",
+                "predicate": [
+                  "feature:gymnast"
+                ],
+                "value": "athletics"
+              },
+              {
+                "label": "PF2E.Skill.Diplomacy",
+                "predicate": [
+                  "feature:wit"
+                ],
+                "value": "diplomacy"
+              }
+            ],
+            "flag": "skill",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill"
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.skill}.rank",
+            "value": 1
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "classFeature:panache"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "classFeature:stylish-combatant"
+          }
+        ],
+        "to": [
+          {
+            "adjustName": false,
+            "choices": {
+              "filter": [
+                "item:tag:swashbuckler-style",
+                {
+                  "not": "item:tag:class-archetype"
+                }
+              ]
+            },
+            "flag": "swashbucklersStyle",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Swashbuckler.Style.Prompt"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "{item|flags.system.rulesSelections.swashbucklersStyle}"
+          },
+          {
+            "adjustName": false,
+            "choices": [
+              {
+                "label": "PF2E.Skill.Acrobatics",
+                "value": "acrobatics",
+                "predicate": [
+                  "skill:acrobatics:rank:0"
+                ]
+              },
+              {
+                "label": "PF2E.Skill.Performance",
+                "value": "performance",
+                "predicate": [
+                  "feature:battledancer",
+                  "skill:performance:rank:0"
+                ]
+              },
+              {
+                "label": "PF2E.Skill.Intimidation",
+                "value": "intimidation",
+                "predicate": [
+                  "feature:braggart",
+                  "skill:intimidation:rank:0"
+                ]
+              },
+              {
+                "label": "PF2E.Skill.Deception",
+                "value": "deception",
+                "predicate": [
+                  "feature:fencer",
+                  "skill:deception:rank:0"
+                ]
+              },
+              {
+                "label": "PF2E.Skill.Athletics",
+                "value": "athletics",
+                "predicate": [
+                  "feature:gymnast",
+                  "skill:athletics:rank:0"
+                ]
+              },
+              {
+                "label": "PF2E.Skill.Thievery",
+                "value": "thievery",
+                "predicate": [
+                  "feature:rascal",
+                  "skill:thievery:rank:0"
+                ]
+              },
+              {
+                "label": "PF2E.Skill.Diplomacy",
+                "value": "diplomacy",
+                "predicate": [
+                  "feature:wit",
+                  "skill:diplomacy:rank:0"
+                ]
+              }
+            ],
+            "flag": "skill",
+            "key": "ChoiceSet",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "predicate": [
+              {
+                "nand": [
+                  {
+                    "gte": [
+                      "elsewhere:skill:acrobatics:rank",
+                      1
+                    ]
+                  },
+                  {
+                    "or": [
+                      {
+                        "and": [
+                          "feature:battledancer",
+                          {
+                            "gte": [
+                              "elsewhere:skill:performance:rank",
+                              1
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          "feature:braggart",
+                          {
+                            "gte": [
+                              "elsewhere:skill:intimidation:rank",
+                              1
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          "feature:fencer",
+                          {
+                            "gte": [
+                              "elsewhere:skill:deception:rank",
+                              1
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          "feature:gymnast",
+                          {
+                            "gte": [
+                              "elsewhere:skill:athletics:rank",
+                              1
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          "feature:rascal",
+                          {
+                            "gte": [
+                              "elsewhere:skill:thievery:rank",
+                              1
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          "feature:wit",
+                          {
+                            "gte": [
+                              "elsewhere:skill:diplomacy:rank",
+                              1
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.skill}.rank",
+            "value": 1
+          },
+          {
+            "key": "ChoiceSet",
+            "adjustName": false,
+            "flag": "extraSkill",
+            "prompt": "PF2E.SpecificRule.Prompt.Skill",
+            "choices": {
+              "config": "skills",
+              "predicate": [
+                "skill:{choice|value}:rank:0"
+              ]
+            },
+            "predicate": [
+              {
+                "gte": [
+                  "elsewhere:skill:acrobatics:rank",
+                  1
+                ]
+              },
+              {
+                "or": [
+                  {
+                    "and": [
+                      "feature:battledancer",
+                      {
+                        "gte": [
+                          "elsewhere:skill:performance:rank",
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      "feature:braggart",
+                      {
+                        "gte": [
+                          "elsewhere:skill:intimidation:rank",
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      "feature:fencer",
+                      {
+                        "gte": [
+                          "elsewhere:skill:deception:rank",
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      "feature:gymnast",
+                      {
+                        "gte": [
+                          "elsewhere:skill:athletics:rank",
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      "feature:rascal",
+                      {
+                        "gte": [
+                          "elsewhere:skill:thievery:rank",
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      "feature:wit",
+                      {
+                        "gte": [
+                          "elsewhere:skill:diplomacy:rank",
+                          1
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "ActiveEffectLike",
+            "mode": "upgrade",
+            "path": "system.skills.{item|flags.system.rulesSelections.extraSkill}.rank",
+            "value": 1
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "classFeature:panache"
+          },
+          {
+            "key": "GrantItem",
+            "uuid": "classFeature:stylish-combatant"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "feat:elegant-buckler",
+    "license": "ORC",
+    "remaster": true,
+    "title": "Pathfinder Player Core 2",
+    "source": "Pathfinder Player Core 2 Swashbuckler class feats, Elegant Buckler: \"increase the bonus from +1 to +2\"",
+    "reason": "Foundry asks for a switch that says the raised shield is a buckler; the sheet knows the shield.",
+    "changes": [
+      {
+        "path": "/system/rules",
+        "from": [
+          {
+            "key": "RollOption",
+            "label": "PF2E.SpecificRule.Swashbuckler.ElegantBuckler.RollOptionLabel",
+            "option": "elegant-buckler",
+            "toggleable": true
+          },
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "elegant-buckler"
+            ],
+            "selector": "ac",
+            "slug": "raised-shield",
+            "value": 2
+          }
+        ],
+        "to": [
+          {
+            "key": "AdjustModifier",
+            "mode": "upgrade",
+            "predicate": [
+              "self:shield:buckler"
+            ],
+            "selector": "ac",
+            "slug": "raised-shield",
+            "value": 2
+          }
+        ]
+      }
+    ]
+  }
+]

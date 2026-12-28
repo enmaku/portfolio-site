@@ -1,0 +1,9 @@
+[
+  {
+    "as": "no-numeric-effect",
+    "reason": "Changes what a versatile vial does in play (persistent poison damage); nothing on the character sheet changes.",
+    "ids": [
+      "classFeature:advanced-vials-toxicologist"
+    ]
+  }
+]

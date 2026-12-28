@@ -3,6 +3,7 @@
 
 import { defineConfig } from '#q-app/wrappers'
 import { fileURLToPath } from 'node:url'
+import { realpathSync } from 'node:fs'
 
 /** Public path for assets/router. CI sets `GH_PAGES_BASE` (root `/` for custom domain; `/<repo>/` only for github.io without a custom domain). */
 const pagesBase = process.env.GH_PAGES_BASE || '/'
@@ -80,11 +81,20 @@ export default defineConfig((/* ctx */) => {
           : viteConf.server.watch.ignored
             ? [viteConf.server.watch.ignored]
             : []
+        // The browser tests' dev server has its own dependency cache, so it never disturbs one already running here.
+        if (process.env.CRITCRAFTER_E2E) viteConf.cacheDir += '-e2e'
+
         viteConf.resolve ??= {}
         viteConf.resolve.alias ??= {}
         viteConf.resolve.alias['@world-builder'] = fileURLToPath(
           new URL('./world-builder', import.meta.url),
         )
+        // A worktree's node_modules is a link out of the project, and Vite refuses files (the icon fonts) from outside it (#1060).
+        viteConf.server.fs ??= {}
+        viteConf.server.fs.allow = [
+          fileURLToPath(new URL('.', import.meta.url)),
+          realpathSync(new URL('./node_modules', import.meta.url)),
+        ]
         viteConf.server.watch.ignored = [
           ...ignored,
           '**/.venv*/**',
@@ -113,7 +123,7 @@ export default defineConfig((/* ctx */) => {
     // Full list of options: https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#devserver
     devServer: {
       // https: true,
-      open: true, // opens browser window automatically
+      open: !process.env.CRITCRAFTER_E2E, // opens browser window automatically, except for the browser tests
     },
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#framework

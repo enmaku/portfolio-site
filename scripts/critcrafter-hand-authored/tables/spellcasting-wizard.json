@@ -1,0 +1,78 @@
+{
+  "id": "table:spellcasting-wizard",
+  "name": "Wizard spells per day",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core",
+  "source": "Wizard class, pg. 192-200: Wizard Spells per Day table, Wizard Spellcasting, Spellbook, Arcane School; School of Unified Magical Theory, pg. 200; Staff Nexus; Cantrip Expansion, Spell Mastery and Archwizard's Might feats",
+  "class": "class:wizard",
+  "casting": "prepared",
+  "tradition": "arcane",
+  "ability": "int",
+  "book": {
+    "start": {
+      "cantrips": 10,
+      "spells": 5
+    },
+    "perLevel": 2
+  },
+  "school": {
+    "tag": "wizard-arcane-school",
+    "cantrips": 1,
+    "slots": 1,
+    "maxRank": 9,
+    "start": 2,
+    "perNewRank": 1,
+    "withoutCurriculum": {
+      "start": 1
+    }
+  },
+  "more": [
+    { "feat": "feat:cantrip-expansion", "cantrips": 2 },
+    { "feat": "feat:archwizards-might", "slots": { "10": 1 } }
+  ],
+  "picks": [
+    {
+      "id": "staff",
+      "feature": "classFeature:staff-nexus",
+      "label": "Makeshift staff",
+      "note": "Your makeshift staff holds one cantrip and one rank 1 spell from your spellbook.",
+      "cantrips": 1,
+      "spells": 1,
+      "maxRank": 1,
+      "staff": { "name": "Makeshift staff", "expend": [{ "level": 1, "spells": 1 }, { "level": 8, "spells": 2 }, { "level": 16, "spells": 3 }] }
+    },
+    {
+      "id": "mastery",
+      "feature": "feat:spell-mastery",
+      "label": "Spell Mastery",
+      "note": "Choose four spells of rank 9 or lower from your spellbook, each of a different rank. Each adds a slot of its rank.",
+      "spells": 4,
+      "maxRank": 9,
+      "distinct": true,
+      "slots": true
+    }
+  ],
+  "rows": [
+    { "level": 1, "cantrips": 5, "slots": [2] },
+    { "level": 2, "cantrips": 5, "slots": [3] },
+    { "level": 3, "cantrips": 5, "slots": [3, 2] },
+    { "level": 4, "cantrips": 5, "slots": [3, 3] },
+    { "level": 5, "cantrips": 5, "slots": [3, 3, 2] },
+    { "level": 6, "cantrips": 5, "slots": [3, 3, 3] },
+    { "level": 7, "cantrips": 5, "slots": [3, 3, 3, 2] },
+    { "level": 8, "cantrips": 5, "slots": [3, 3, 3, 3] },
+    { "level": 9, "cantrips": 5, "slots": [3, 3, 3, 3, 2] },
+    { "level": 10, "cantrips": 5, "slots": [3, 3, 3, 3, 3] },
+    { "level": 11, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 2] },
+    { "level": 12, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3] },
+    { "level": 13, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 2] },
+    { "level": 14, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3] },
+    { "level": 15, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3, 2] },
+    { "level": 16, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3, 3] },
+    { "level": 17, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3, 3, 2] },
+    { "level": 18, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3, 3, 3] },
+    { "level": 19, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3, 3, 3, 1] },
+    { "level": 20, "cantrips": 5, "slots": [3, 3, 3, 3, 3, 3, 3, 3, 3, 1] }
+  ]
+}

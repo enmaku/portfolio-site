@@ -7,10 +7,12 @@ import {
   costSortKey,
   actionGroupsView,
   gearGroupsView,
-  bulkLine,
+  bulkView,
   damageText,
+  weaponChipTargets,
   spellsView,
 } from './screenModel.js'
+import { breakdownView } from '../detail/breakdownModel.js'
 import { minimalSheet } from '../test/minimalSheet.js'
 
 const entry = (name, cost = null, extra = {}) => ({
@@ -111,15 +113,46 @@ test('gearGroupsView puts Shields between Weapons and Armor', () => {
   assert.deepEqual(gearGroupsView(gear).map((g) => g.id), ['weapons', 'shields', 'armor', 'gear'])
 })
 
-test('bulkLine reads "Bulk n / limit" against the encumbered threshold', () => {
-  assert.equal(bulkLine({ value: 6, encumberedAt: 9, max: 14 }), 'Bulk 6 / 9')
-  assert.equal(bulkLine({ value: 0, encumberedAt: 9, max: 14 }), 'Bulk 0 / 9')
+test('bulkView reads "Bulk n / limit" against the encumbered threshold', () => {
+  assert.deepEqual(bulkView({ value: 6, encumberedAt: 9, max: 14 }), { line: 'Bulk 6 / 9', over: false, note: null })
+  assert.deepEqual(bulkView({ value: 0, encumberedAt: 9, max: 14 }), { line: 'Bulk 0 / 9', over: false, note: null })
+})
+
+test('bulkView says the character is over the Bulk limit and encumbered (#1015)', () => {
+  assert.deepEqual(bulkView({ value: 9, encumberedAt: 5, max: 10 }), {
+    line: 'Bulk 9 / 5',
+    over: true,
+    note: 'Over the Bulk limit of 5: encumbered',
+  })
+})
+
+test('bulkView counts a fraction as under the limit, as the limits round down', () => {
+  assert.equal(bulkView({ value: 5, encumberedAt: 5, max: 10 }).over, false)
+  assert.equal(bulkView({ value: 5.5, encumberedAt: 5, max: 10 }).over, false)
+  assert.equal(bulkView({ value: 6, encumberedAt: 5, max: 10 }).over, true)
 })
 
 test('damageText shows dice with the signed bonus, omitting a zero bonus', () => {
   assert.equal(damageText({ damage: { dice: '1d8', bonus: { value: 4 } } }), '1d8+4')
   assert.equal(damageText({ damage: { dice: '1d6', bonus: { value: 0 } } }), '1d6')
   assert.equal(damageText({ damage: { dice: '1d6', bonus: { value: -1 } } }), '1d6−1')
+})
+
+test('weapon chips name the stat they open: the damage sheet is the flat bonus, not the dice', () => {
+  const w = {
+    name: 'Wordreaper',
+    attack: { value: 7, breakdown: [] },
+    damage: {
+      dice: '1d4 S',
+      bonus: { value: 0, breakdown: [{ label: 'Pathbuilder damage bonus', amount: 0, type: 'untyped' }] },
+    },
+  }
+  const chips = weaponChipTargets(w)
+  assert.equal(chips.attack.label, 'Wordreaper attack')
+  assert.equal(chips.attack.stat, w.attack)
+  assert.equal(chips.damage.label, 'Wordreaper damage bonus')
+  assert.equal(chips.damage.stat, w.damage.bonus)
+  assert.equal(breakdownView(chips.damage.label, chips.damage.stat).title, 'Wordreaper damage bonus')
 })
 
 test('spellsView: casters by rank (cantrips first), one focus section, rituals last, empties omitted', () => {

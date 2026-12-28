@@ -40,6 +40,12 @@ An **Editor character** saved to the signed-in user's account. Always has a **Sh
 
 _Avoid_: "Synced copy" (there is no local working copy behind it).
 
+### Autosave
+
+A **Desktop editor** setting, per character: with it on, a change to the **Editor character** is stored as soon as it is made; with it off, the change waits for Save and the tab shows an unsaved dot. It covers the character and not **table state**, which is kept beside it as it happens: turning Autosave off holds the build still, and the session played on it is still stored.
+
+_Avoid_: Reading it as a freeze on the whole character for a session; expecting it to hold **table state** back.
+
 ### Custom modifier
 
 A number the user adds to one stat of an **Editor character** (a weapon's attack and its damage are separate stats), with an optional note, applied after the engine and shown as its own line in the **Breakdown**. One per stat. Never silently dropped.
@@ -66,7 +72,7 @@ _Avoid_: "Publish" or "unpublish" as user actions; confusing it with the **Pathb
 
 ### Viewer link
 
-The address that shares a **Cloud character**: `/projects/critcrafter/view/<share key>`. Opens the character read-only in the **Desktop editor**, always at its last saved choices and computed with the current **Rules bundle**. A visitor can only save a copy. Carries no **table state** and nothing about the owner's account.
+The address that shares a **Cloud character**: `/projects/critcrafter/view/<share key>`. Opens the character read-only in the **Desktop editor**, always at its last saved choices and computed with the current **Rules bundle**. A visitor can only save a copy. On a phone-width screen the link says it needs a desktop browser. Carries no **table state** and nothing about the owner's account.
 
 _Avoid_: `?c=`; assuming it opens the **Character viewer**.
 
@@ -164,6 +170,12 @@ _Avoid_: "Pet data" or "corpus pets".
 
 A pet that regains Hit Points only through repair (a construct companion, or a familiar with the Construct ability), so ordinary 8 h and 24 h rests do not heal it; an Extended rest does. Its HP keypad says Repair, not Heal.
 
+### Thrall
+
+A necromancer's temporary undead: created in play by the Create Thrall grave cantrip or the Necromancer Dedication's own action, and destroyed after a minute. **Not a pet**: no card on the Pets tab and nothing of it is kept. The Spells tab shows its hand-authored stat block and the limit that creates it (`engine/thralls.js`, `tables/thralls-necromancer.json`).
+
+_Avoid_: "minion" (the rules say a thrall is not one).
+
 ### Legacy
 
 Pre-Remaster rules printings (OGL books such as Secrets of Magic). The corpus prefers remaster entries; a pet the function can tell was built from legacy rules (today only an eidolon) is computed with the legacy numbers and labelled legacy.
@@ -184,7 +196,7 @@ _Avoid_: Treating stored state as the source of truth over the sheet; per-day ab
 
 ### Condition
 
-Planned with the **Desktop editor** (never added to the **character viewer**): a Player Core condition (frightened, drained, off-guard, ...), with its value where it has one, applied to a character or to a **pet** with its own stats. Part of **table state**. Changes by itself only through a **rest**. In the **Desktop editor**, one without a value is lowered away like a valued one at 1: the − on its pill removes it.
+Planned with the **Desktop editor** (never added to the **character viewer**): a Player Core condition (frightened, drained, off-guard, ...), with its value where it has one, applied to a character or to a **pet** with its own stats. Part of **table state**. Changes by itself through a **rest**, or through what the rules bring along while they apply (Bulk's Encumbered, a worn item's Drained): that kind is worked out from the sheet and never stored. In the **Desktop editor**, one without a value is lowered away like a valued one at 1: the − on its pill removes it.
 
 _Avoid_: Calling a situational bonus or a **Custom modifier** a condition; turn tracking.
 
@@ -198,7 +210,7 @@ Two hands. Equipping or raising a shield puts weapons away (earliest first) unti
 
 ### Rest
 
-Refocus, 8 h, 24 h or Extended, applied immediately with a toast (no per-rest prompt). 8 h regains Con modifier (minimum 1) × level HP, 24 h twice that, Extended all HP. Every 8 h or longer rest refills slots and focus and clears temp HP; rests never repair shields or reset consumables. A rest also rests every **pet** with its own HP: same healing rule with the pet's Constitution, temp HP cleared. A construct companion or construct familiar can't be healed like a living creature, only repaired: 8 h and 24 h rests only clear its temp HP, and Extended still restores all HP.
+Refocus, 8 h, 24 h or Extended, applied immediately with a toast (no per-rest prompt). 8 h regains Con modifier (minimum 1) × level HP, 24 h twice that, Extended all HP. Every 8 h or longer rest refills slots and focus and clears temp HP; rests never repair shields or reset consumables. In the **Desktop editor** an item that gives temporary HP by itself (the Belt of Long Life) gives them when it is invested and again after a 24 h rest, with a short message; investing it again the same day refills them (accepted). A rest also rests every **pet** with its own HP: same healing rule with the pet's Constitution, temp HP cleared. A construct companion or construct familiar can't be healed like a living creature, only repaired: 8 h and 24 h rests only clear its temp HP, and Extended still restores all HP.
 
 ### Recent
 
@@ -206,4 +218,4 @@ The landing row of the last three successfully loaded ids, labelled with the cha
 
 ### Failure states
 
-Four distinct load failures: network or CORS (Retry), Pathbuilder HTTP error (Retry), build not found, including a 200 without JSON or a `build` (try another id), and **sheet function** failure (Retry, hidden for `invalid_build`).
+Every load failure offers a way back to the landing (the id box and **Recent**): network or CORS (Retry), Pathbuilder HTTP error (Retry), build not found, including a 200 without JSON or a `build` (no Retry), **sheet function** failure (Retry, hidden for `invalid_build`), unknown `schemaVersion` (no Retry), and the SoT hero source failures (unreachable: Retry; not found: Back, no Retry).

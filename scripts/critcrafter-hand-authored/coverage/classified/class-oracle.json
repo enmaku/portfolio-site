@@ -1,0 +1,81 @@
+[
+ {
+  "as": "modelled",
+  "reason": "Proficiencies, the spellcasting table, choices, granted feats and spells, and each curse's numbers under the Cursebound condition are on the sheet and in the plan. Effects a curse or feat only has in play (healing received, persistent damage, extra uses the table keeps) are shown as its condition or counter.",
+  "ids": [
+   "class:oracle",
+   "classFeature:ancestors",
+   "classFeature:ashes",
+   "classFeature:battle",
+   "classFeature:blight",
+   "classFeature:bones",
+   "classFeature:cosmos",
+   "classFeature:curse-of-outpouring-life",
+   "classFeature:curse-of-the-living-death",
+   "classFeature:divine-access",
+   "classFeature:extreme-curse",
+   "classFeature:flames",
+   "classFeature:greater-mysterious-resolve",
+   "classFeature:life",
+   "classFeature:lore",
+   "classFeature:magical-fortitude",
+   "classFeature:major-curse",
+   "classFeature:mysterious-resolve",
+   "classFeature:oracle-spellcasting",
+   "classFeature:oracular-clarity",
+   "classFeature:oracular-curse",
+   "classFeature:oracular-senses",
+   "classFeature:premonition-reflexes",
+   "classFeature:tempest",
+   "classFeature:time",
+   "feat:basic-oracle-spellcasting",
+   "feat:diverse-mystery",
+   "feat:divine-effusion",
+   "feat:domain-acumen",
+   "feat:domain-fluency",
+   "feat:gifted-power",
+   "feat:lighter-than-air",
+   "feat:mysterious-repertoire",
+   "feat:oracular-providence",
+   "feat:revelations-focus",
+   "feat:expert-oracle-spellcasting",
+   "feat:master-oracle-spellcasting",
+   "table:spellcasting-oracle"
+  ]
+ },
+ {
+  "as": "no-numeric-effect",
+  "reason": "A sense or a way of moving or finding things, with no number on the sheet.",
+  "ids": [
+   "feat:magic-sense",
+   "feat:read-disaster",
+   "feat:spiritual-sense",
+   "feat:water-walker"
+  ]
+ },
+ {
+  "as": "prose",
+  "reason": "An activity: the sheet shows its text. Cursebound is raised by hand with the condition.",
+  "ids": [
+   "feat:blaze-of-revelation",
+   "feat:conduit-of-void-and-vitality",
+   "feat:debilitating-dichotomy",
+   "feat:divine-aegis",
+   "feat:epiphany-at-the-crossroads",
+   "feat:forestall-curse",
+   "feat:foretell-harm",
+   "feat:glean-lore",
+   "feat:knowledge-of-shapes",
+   "feat:meddling-futures",
+   "feat:on-borrowed-time",
+   "feat:oracular-warning",
+   "feat:roll-the-bones-of-fate",
+   "feat:the-dead-walk",
+   "feat:thousand-visions",
+   "feat:trance-of-celerity",
+   "feat:trial-by-skyfire",
+   "feat:waters-of-creation",
+   "feat:whispers-of-weakness"
+  ]
+ }
+]

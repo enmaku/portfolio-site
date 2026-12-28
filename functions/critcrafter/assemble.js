@@ -11,6 +11,8 @@ const {
 } = require('./entries')
 const { GROUPS, BASIC_ACTIONS, EXPLORATION_ACTIONS, SKILL_ACTIONS, HINTS } = require('./tables')
 
+const SANCTIFICATIONS = new Set(['holy', 'unholy'])
+
 const SCHEMA_VERSION = 1
 
 // ---- export reading ----------------------------------------------------------
@@ -214,10 +216,12 @@ function assembleSheet(build, { resolver, corpusSha, now = () => new Date(), pet
     const k = nameKey(name)
     if (seenSpecial.has(k)) continue
     seenSpecial.add(k)
-    const hit = resolver.resolve(name, HINTS.special)
+    let hit = resolver.resolve(name, HINTS.special)
     if (!hit) continue // framework specials, stray tokens and custom content are dropped
+    // A sanctification shares its name with a weapon rune, which is not what the character has: list it as a miss.
+    if (SANCTIFICATIONS.has(k) && hit.entry.data.type === 'equipment') hit = null
     // A patron's "Familiar of ..." ability belongs to the familiar once the character has one.
-    const group = hasFamiliar && /^familiar of /i.test(name) ? 'familiar' : groupOfSpecial(hit.entry.data)
+    const group = hasFamiliar && /^familiar of /i.test(name) ? 'familiar' : hit ? groupOfSpecial(hit.entry.data) : 'class'
     place(group, makeEntry({ key: keyFor('features', name), name, kind: 'feature', hit }), hit)
   }
 

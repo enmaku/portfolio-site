@@ -1,0 +1,16 @@
+{
+  "id": "table:feat-slots-champion",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Player Core 2",
+  "source": "Champion multiclass archetype, Advanced Devotion",
+  "name": "Feat slots: champion",
+  "rows": [
+    {
+      "from": "feat:advanced-devotion",
+      "trait": "champion",
+      "label": "Advanced Devotion feat",
+      "maxLevel": "half"
+    }
+  ]
+}

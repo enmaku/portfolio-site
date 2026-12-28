@@ -1,0 +1,11 @@
+{
+  "id": "table:prerequisites-runesmith",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Impossible Magic",
+  "source": "p. 48, Diacritic Fluency",
+  "name": "Runesmith prerequisites the parser can't read",
+  "rows": [
+    { "text": "one or more Diacritic runes", "predicate": ["rune:diacritic"] }
+  ]
+}

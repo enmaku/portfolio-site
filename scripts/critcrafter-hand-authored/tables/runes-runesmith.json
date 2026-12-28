@@ -1,0 +1,528 @@
+{
+  "id": "table:runesmith-runes",
+  "license": "ORC",
+  "remaster": true,
+  "title": "Pathfinder Impossible Magic",
+  "source": "pp. 55-61, the runesmith rune list (each row has its page); flavour sentences left out",
+  "name": "Runesmith runes",
+  "rows": [
+    {
+      "id": "runesmithRune:atryl",
+      "name": "Atryl, Rune of Fire",
+      "level": 1,
+      "page": 55,
+      "traits": [
+        "fire",
+        "primal",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a creature or object</p><p>The bearer’s fire resistance, if any, is reduced by 5. Its immunities are unaffected.</p><p><strong>Invocation</strong> The bearer takes 1d8 fire damage with a basic Fortitude save. On a critical failure, it's also dazzled for 1 round.</p><hr /><p><strong>Level (+2)</strong> The reduction in fire resistance increases by 1, and the damage of the invocation increases by 1d8.</p>"
+    },
+    {
+      "id": "runesmithRune:baruiel",
+      "name": "Baruiel, Rune of Hold's Bravery",
+      "level": 1,
+      "page": 55,
+      "traits": [
+        "emotion",
+        "magical",
+        "mental",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a willing creature</p><p>As long as the rune-bearer is within 10 feet of one of its allies, whenever it would reduce its frightened condition by 1, it instead reduces it by 2.</p><p><strong>Invocation</strong> The essence of the rune is released outward, easing the minds of others. Each ally of the rune-bearer within a 10-foot emanation reduces their frightened condition by 2.</p>"
+    },
+    {
+      "id": "runesmithRune:camonica",
+      "name": "Camonica, Rune of Perplexity",
+      "level": 1,
+      "page": 55,
+      "traits": [
+        "mental",
+        "occult",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a creature</p><p>The first time each round the rune-bearer takes an action with the concentrate trait, the turmoil increases, dealing it 2 mental damage.</p><p><strong>Invocation</strong> The cacophony fragments and expands rapidly in a mental explosion, dealing 1d4 mental damage to the rune- bearer with a basic Will save. On a failure, the rune-bearer is stupefied 1  for 1 round (or stupefied 2 on a critical failure).</p><hr /><p><strong>Level (+2)</strong> The damage from the mental turmoil increases by 1 and the damage of the invocation increases by 1d4.</p>"
+    },
+    {
+      "id": "runesmithRune:esvadir",
+      "name": "Esvadir, Rune of Whetstones",
+      "level": 1,
+      "page": 55,
+      "traits": [
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a weapon or unarmed attack that deals piercing or slashing damage</p><p>Strikes with the weapon or unarmed attack deal an extra 2 persistent bleed damage per weapon damage die.</p><p><strong>Invocation</strong> A blast of cutting energy is released outward from the rune, dealing 1d8 slashing damage to a creature adjacent to the rune-bearer, with a basic Reflex save.</p><hr /><p><strong>Level (+2)</strong> The damage of the invocation increases by 1d8.</p>"
+    },
+    {
+      "id": "runesmithRune:holtrik",
+      "name": "Holtrik, Rune of Dwarven Ramparts",
+      "level": 1,
+      "page": 55,
+      "traits": [
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a shield</p><p>A creature that has the shield raised gains a +1 status bonus to AC.</p><p><strong>Invocation</strong> You call the shield to its rightful place. You Raise the Shield bearing the rune, as if the rune-bearer had used Raise a Shield, and the shield's status bonus to AC lasts until the beginning of the creature's next turn.</p>"
+    },
+    {
+      "id": "runesmithRune:ledria",
+      "name": "Ledria, Rune of Appeal",
+      "level": 1,
+      "page": 55,
+      "traits": [
+        "occult",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a creature</p><p>The rune-bearer gains a +1 status bonus to Deception, Diplomacy, and Performance checks.</p><p><strong>Invocation</strong> The rune draws creatures closer to the bearer. Each creature within 30 feet of the rune-bearer can Step closer to the rune-bearer as a free action.</p><hr /><p><strong>Level (9th)</strong> The bonus increases to +2.</p><p><strong>Level (17th)</strong> The bonus increases to +3.</p>"
+    },
+    {
+      "id": "runesmithRune:lyskel",
+      "name": "Lyskel, Rune of Frost",
+      "level": 1,
+      "page": 55,
+      "traits": [
+        "cold",
+        "primal",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a creature or object</p><p>The rune-bearer takes a –5-foot circumstance penalty to its Speeds and becomes so cold that movement becomes dangerous; if the bearer takes a move action, it becomes clumsy 1 until the beginning of its next turn.</p><p><strong>Invocation</strong> The rune-bearer takes 1d4 cold damage, with a basic Fortitude save. All squares on the ground in the bearer's space and adjacent squares are covered in snow, becoming difficult terrain for 1 round.</p><hr /><p><strong>Level (+2)</strong> The damage of the invocation increases by 1d4.</p>"
+    },
+    {
+      "id": "runesmithRune:marssyl",
+      "name": "Marssyl, Rune of Impact",
+      "level": 1,
+      "page": 56,
+      "traits": [
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a weapon or unarmed attack that deals bludgeoning damage</p><p>The weapon or unarmed attack deals 1 bludgeoning splash damage per weapon damage die. If the rune is on a melee weapon or melee unarmed attack, you and the rune-bearer are immune to this splash damage.</p><p><strong>Invocation</strong> The rune vibrates as power concentrates within it. The next successful Strike made with the weapon or unarmed attack before the end of its wielder's next turn deals an additional die of damage, and the target must succeed at a Fortitude save against your class DC or be pushed 10 feet away from the attacker (20 feet on a critical failure).</p>"
+    },
+    {
+      "id": "runesmithRune:oljinex",
+      "name": "Oljinex, Rune of Cowards' Bane",
+      "level": 1,
+      "page": 56,
+      "traits": [
+        "arcane",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a shield</p><p>The shield bearing the rune gains a +2 status bonus to its Hardness against physical damage from ranged attacks.</p><p><strong>Invocation</strong> (illusion, mental, visual) The rune creates an illusion in the minds of all creatures adjacent to the rune-bearer that lasts for 1 round. The illusion is of a large, impassable wall blocking all paths away from the rune-bearer. Creatures affected by this invocation can't willingly move farther away from the rune-bearer for 1 round or until they disbelieve the illusion, usually by using a Seek action.</p><hr /><p><strong>Level (+4)</strong> The status bonus to Hardness increases by 1.</p>"
+    },
+    {
+      "id": "runesmithRune:pluuna",
+      "name": "Pluuna, Rune of Illumination",
+      "level": 1,
+      "page": 56,
+      "traits": [
+        "light",
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a creature or armor</p><p>The rune sheds bright light in a 20-foot emanation (and dim light to 40 feet). Creatures in the emanation take a –1 item penalty to Stealth checks.</p><p><strong>Invocation</strong> Each creature in the light must succeed at a Fortitude save against your class DC or be dazzled for 1 round. The light fades, but the target still sheds dim light in a 20-foot emanation for 1 round.</p>"
+    },
+    {
+      "id": "runesmithRune:ranshu",
+      "name": "Ranshu, Rune of Thunder",
+      "level": 1,
+      "page": 57,
+      "traits": [
+        "electricity",
+        "primal",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a creature or object</p><p>If the rune-bearer doesn't take a move action at least once on its turn, a small bolt of static finds it, dealing 3 electricity damage.</p><p><strong>Invocation</strong> The preliminary streaks of lightning braid together into a powerful bolt. The rune-bearer takes 1d8 electricity damage with a basic Fortitude save.</p><hr /><p><strong>Level (+2)</strong> The damage from the bolt of static increases by 1, and the damage of the invocation increases by 1d8.</p>"
+    },
+    {
+      "id": "runesmithRune:rehgog",
+      "name": "Rehgog, Rune of Bestial Might",
+      "level": 1,
+      "page": 57,
+      "traits": [
+        "morph",
+        "primal",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a willing creature</p><p>The target's nose becomes an animal-like snout, giving the rune-bearer scent as an imprecise scent with a range of 30 feet.</p><p><strong>Invocation</strong> The rune-bearer's muscles bulge with the strength of a ferocious beast. The bearer can immediately Step as a free action. The next unarmed Strike the bearer attempts before the start of your next turn deals an additional die of damage.</p>"
+    },
+    {
+      "id": "runesmithRune:sertum",
+      "name": "Sertum, Rune of Preparedness",
+      "level": 1,
+      "page": 57,
+      "traits": [
+        "primal",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a creature</p><p>The rune-bearer gains a +1 status bonus to Survival checks and to Lore checks related to a type of terrain or specific natural location you choose as you draw the rune. The rune-bearer can use Survival to roll initiative, and the status bonus applies to this roll.</p><p><strong>Invocation</strong> The rune reaches out to the surrounding terrain, shifting it to the rune-bearer's advantage. The rune-bearer can Step up to three times as a free action.</p><hr /><p><strong>Level (9th)</strong> The bonus increases to +2.</p><p><strong>Level (17th)</strong> The bonus increases to +3.</p>"
+    },
+    {
+      "id": "runesmithRune:thullax",
+      "name": "Thullax, Rune of Corrosion",
+      "level": 1,
+      "page": 57,
+      "traits": [
+        "acid",
+        "arcane",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a creature or object</p><p>The rune-bearer's resistance to each physical damage type is reduced by 1 (if it has any such resistances). Its immunities are unaffected.</p><p><strong>Invocation</strong> The bearer takes 1d6 acid damage with a basic Fortitude save; on a critical failure, it takes 1 persistent acid damage.</p><hr /><p><strong>Level (+2)</strong>  The reduction in physical resistance increases by 1, the damage of the invocation increases by 1d6, and the persistent damage increases by 1.</p>"
+    },
+    {
+      "id": "runesmithRune:tilus",
+      "name": "Tilus, Rune of Vocabulary",
+      "level": 1,
+      "page": 57,
+      "traits": [
+        "arcane",
+        "mental",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a creature</p><p>When you etch or trace this rune, choose one language you know. The rune-bearer can speak and understand the chosen language and gains a +1 status bonus to Society checks and to Lore checks related to writing (such as Library Lore and Scribing Lore).</p><p><strong>Invocation</strong> The rune-bearer's voice rings clear and true, allowing them to automatically succeed at any flat check that could disrupt an auditory action (such as the one imposed by the deafened condition) for 1 round. During this time, the bearer can also speak their true mind even if they are currently confused, controlled, or otherwise unable to speak.</p><hr /><p><strong>Level (9th)</strong> The bonus increases to +2.</p><p><strong>Level (17th)</strong> The bonus increases to +3.</p>"
+    },
+    {
+      "id": "runesmithRune:zohk",
+      "name": "Zohk, Rune of Homecoming",
+      "level": 1,
+      "page": 57,
+      "traits": [
+        "arcane",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a creature</p><p>The rune-bearer gains a +15-foot status bonus to its Speeds, but only when its movement would end closer to you than where the creature started its turn.</p><p><strong>Invocation</strong> (teleportation) You call the rune-bearer to your side. You teleport the target to any unoccupied square adjacent to you. If the bearer is unwilling, it must succeed at a Will save to negate the effect.</p>"
+    },
+    {
+      "id": "runesmithRune:av",
+      "name": "Av-, Diacritic Rune of Succession",
+      "level": 5,
+      "page": 57,
+      "traits": [
+        "diacritic",
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a rune</p><p>When the base rune is invoked, you can Invoke a single Rune on a different rune-bearer within 15 feet of the original rune-bearer as a free action.</p><hr /><p>You can have only one copy of av-, diacritic rune of succession applied at a given time, and once you invoke it, you can't etch or trace it again for 10 minutes.</p>"
+    },
+    {
+      "id": "runesmithRune:en",
+      "name": "En-, Diacritic Rune of Expansion",
+      "level": 5,
+      "page": 57,
+      "traits": [
+        "diacritic",
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a rune that deals damage</p><p>When the base rune is invoked, the rune-bearer is affected by it as usual, and each other creature in a 15-foot emanation around the rune-bearer also takes the damage and other effects from the base rune (and can attempt a saving throw if possible). An individual creature can be affected by the rune only once, even if the rune could normally affect more creatures than just the rune-bearer.</p>"
+    },
+    {
+      "id": "runesmithRune:fob",
+      "name": "Fob-, Diacritic Rune of Doubling",
+      "level": 5,
+      "page": 58,
+      "traits": [
+        "diacritic",
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a rune that doesn't deal damage</p><p>When the base rune is invoked, the rune-bearer is affected by it as usual, and you can choose to also be affected by the invocation if possible.</p>"
+    },
+    {
+      "id": "runesmithRune:kit",
+      "name": "Kit-, Diacritic Rune of Mercy",
+      "level": 5,
+      "page": 58,
+      "traits": [
+        "diacritic",
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a rune that deals damage and doesn't have the death or void trait</p><p>When the base rune is invoked, it has the nonlethal trait, but the rune-bearer takes a –1 status penalty to any saving throw.</p>"
+    },
+    {
+      "id": "runesmithRune:per",
+      "name": "Per-, Diacritic Rune of Continuum",
+      "level": 5,
+      "page": 58,
+      "traits": [
+        "diacritic",
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a rune</p><p>After the base rune is invoked, it automatically traces itself on a different target of your choice within 15 feet of the original rune-bearer.</p><hr /><p>You can have only one copy of per-, diacritic rune of continuum applied at a given time, and once you invoke it, you can't etch or trace it again for 10 minutes.</p>"
+    },
+    {
+      "id": "runesmithRune:sun",
+      "name": "Sun-, Diacritic Rune of Preservation",
+      "level": 5,
+      "page": 58,
+      "traits": [
+        "diacritic",
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a rune</p><p>After the base rune is invoked, the base rune automatically traces itself back upon the same target.</p><hr /><p>You can have only one copy of sun-, diacritic rune of preservation applied at a given time, and once you invoke it, you can't Etch or Trace the Rune again for 10 minutes.</p>"
+    },
+    {
+      "id": "runesmithRune:ti",
+      "name": "Ti-, Diacritic Rune of Fundaments",
+      "level": 5,
+      "page": 58,
+      "traits": [
+        "diacritic",
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a rune that deals acid, cold, electricity, or fire damage</p><p>When the base rune is invoked, you can alter the damage its invocation deals, choosing acid, cold, electricity, or fire.</p>"
+    },
+    {
+      "id": "runesmithRune:ur",
+      "name": "Ur-, Diacritic Rune of Intensity",
+      "level": 5,
+      "page": 58,
+      "traits": [
+        "diacritic",
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a rune that deals damage</p><p>When the base rune is invoked, its invocation gains a status bonus to damage equal to 2 plus half your level.</p>"
+    },
+    {
+      "id": "runesmithRune:astillu",
+      "name": "Astillu, Rune of Submersion",
+      "level": 9,
+      "page": 59,
+      "traits": [
+        "magical",
+        "rune",
+        "water"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a creature</p><p>The rune-bearer can breathe underwater and gains a swim Speed  equal to its land Speed or 30 feet, whichever is greater. Its melee Strikes don't take the usual circumstance penalty for passing through water.</p><p><strong>Invocation</strong> The rune's power pushes the bearer forward in a surprising surge of speed. The rune-bearer can Swim up to 60 feet as a free action, and this movement doesn't trigger reactions.</p>"
+    },
+    {
+      "id": "runesmithRune:cruonign",
+      "name": "Cruonign, Rune of Leeching",
+      "level": 9,
+      "page": 59,
+      "traits": [
+        "death",
+        "magical",
+        "rune",
+        "void"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a slashing or piercing weapon</p><p>Strikes with the rune-bearing weapon deal an additional 3 void damage. Whenever a living creature is damaged by one of these Strikes, the rune-bearer gains temporary Hit Points equal to the void damage the target took (after applying resistances and the like). These temporary Hit Points last 1 round.</p><p><strong>Invocation</strong> The rune lashes out in a 30-foot cone from the wielder of the weapon, dealing 4d10 void damage to each creature in the area, with a basic Fortitude save. If any creatures take damage, the wielder regains 12 Hit Points.</p><hr /><p><strong>Level (+2)</strong> The additional void damage increases by 1, the damage of the invocation increases by 1d10, and the healing increases by 3.</p>"
+    },
+    {
+      "id": "runesmithRune:feikris",
+      "name": "Feikris, Rune of Gravity",
+      "level": 9,
+      "page": 59,
+      "traits": [
+        "arcane",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a creature wearing armor</p><p>The rune-bearer gains a +2 status bonus to Athletics checks. They can Disarm, Grapple, Reposition, Shove, or Trip creatures up to two sizes larger than themself, or three sizes larger if the rune-bearer is legendary in Athletics.</p><p><strong>Invocation</strong> All creatures in a 15-foot emanation around the rune-bearer must succeed at a Fortitude save or be pulled 5 feet toward the rune-bearer (or 10 feet on a critical failure).</p><hr /><p><strong>Level (17th)</strong> The status bonus increases to +3.</p>"
+    },
+    {
+      "id": "runesmithRune:germantria",
+      "name": "Germantria, Rune of Partnership",
+      "level": 9,
+      "page": 59,
+      "traits": [
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a creature</p><p>While you are within 1 mile of the rune-bearer, it takes half damage from all effects that deal Hit Point damage, and you take the remainder of the damage. When you take this damage, you don't apply any resistances, weaknesses, or other abilities you have to that damage; you simply take that amount of damage. If either you or the rune-bearer is reduced to 0 Hit Points, the rune fades without being invoked.</p><p><strong>Invocation</strong> (healing) The connection between you and the rune-bearer is severed in a burst of healing energy. Both you and the rune-bearer regain 20 Hit Points.</p><hr /><p><strong>Level (+2)</strong> The amount of Hit Points healed by the invocation increases by 5.</p>"
+    },
+    {
+      "id": "runesmithRune:ichelsu",
+      "name": "Ichelsu, Rune of Observation",
+      "level": 9,
+      "page": 59,
+      "traits": [
+        "occult",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a creature</p><p>The target is affected by see the unseen and gains all-around vision, which prevents it from being flanked.</p><p><strong>Invocation</strong> The eyes of the rune fly outwards, attaching to all creatures in a 20-foot emanation. A creature with an eye attached to it that would be invisible is concealed instead, and one that would be concealed for any other reason is not concealed. This effect lasts for 2 rounds.</p>"
+    },
+    {
+      "id": "runesmithRune:jurroz",
+      "name": "Jurroz, Rune of Dragon Fury",
+      "level": 9,
+      "page": 59,
+      "traits": [
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn onto a creature</p><p>Whenever an enemy Strikes or Steals from the rune-bearer, they become off-guard for 1 round.</p><p><strong>Invocation</strong> As a free action, the rune-bearer can Fly up to 60 feet toward an enemy that has damaged it or stolen from it in the last minute. If it ends this movement adjacent to the enemy, the enemy becomes off-guard until the end of the rune-bearer's next turn. If the rune-bearer doesn't have a fly Speed and ends its movement in the air, it safely floats back to the ground at the end of its next turn.</p>"
+    },
+    {
+      "id": "runesmithRune:kojastri",
+      "name": "Kojastri, Rune of Insulation",
+      "level": 9,
+      "page": 59,
+      "traits": [
+        "arcane",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on armor</p><p>The creature wearing the armor gains resistance 4 to your choice of cold, electricity, or fire, and any creature that touches the rune-bearer or damages it with an unarmed attack or non-reach melee weapon takes 2 damage of the chosen type. The rune has the trait of the energy type chosen.</p><p><strong>Invocation</strong> Any creature that has the armor's wearer engulfed, grabbed, restrained, or swallowed whole takes 8d4 damage of the rune's chosen type with a basic Reflex save against your class DC. On a failure, it also releases the armor's wearer.</p><hr /><p><strong>Level (+2)</strong> The resistance and damage granted by insulation both increase by 1, and the damage dealt by the invocation increases by 2d4.</p>"
+    },
+    {
+      "id": "runesmithRune:oraloq",
+      "name": "Oraloq, Rune of Inarticulateness",
+      "level": 9,
+      "page": 59,
+      "traits": [
+        "magical",
+        "mental",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a creature</p><p>When the rune-bearer attempts a skill check or ability with the linguistic trait or attempts to Cast a Spell that doesn't have the subtle trait, they must succeed a DC 5 flat check, or the action is lost.</p><p><strong>Invocation</strong> The rune-bearer must attempt a Will save as the rune puts a strong mental block on the part of their mind that interprets language. If the rune-bearer fails their save, they take 20 mental damage (or double damage on a critical failure) the first time they use any language, take a linguistic action, or Cast a Spell without the subtle trait. The rune-bearer is aware of this and knows what will trigger the damage. The effect ends once the damage is taken or at the end of the rune-bearer's next turn, whichever comes first.</p><hr /><p><strong>Level (+2)</strong> The damage of the invocation increases by 5.</p>"
+    },
+    {
+      "id": "runesmithRune:piteregrin",
+      "name": "Piteregrin, Rune of Transposition",
+      "level": 9,
+      "page": 60,
+      "traits": [
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn onto a creature</p><p>The rune-bearer can use a single action to swap places with any other willing rune-bearer within 15 feet. (The other rune-bearer can be bearing any rune.) Each creature must have room to appear in its new location or the effect is disrupted. This action has the concentrate and teleportation traits.</p><p><strong>Invocation</strong> (teleportation) The rune grows to an enormous size, swallowing up the rune-bearer and each Large or smaller creature adjacent to them, and then immediately spits them back out. Choose a square within a 15-foot emanation from the rune-bearer's original position for each swallowed creature to reappear. A Large creature doesn't necessarily need to reappear completely within the emanation, as long as one of its squares is. An unwilling creature avoids being teleported if it succeeds at a Will save against your class DC.</p>"
+    },
+    {
+      "id": "runesmithRune:trolistri",
+      "name": "Trolistri, Rune of Forlorn Sorrow",
+      "level": 9,
+      "page": 60,
+      "traits": [
+        "arcane",
+        "emotion",
+        "mental",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn onto a creature</p><p>Enemies within 20 feet of the rune-bearer treat all spaces between them and the rune-bearer as difficult terrain.</p><p><strong>Invocation</strong> Sorrow blots out the capacity for any other action. Each enemy in a 15-foot emanation around the rune-bearer must succeed at a Will saving throw or be slowed 1 for 1 round as it spends the first action of its next turn sobbing (slowed 2 on a critical failure). Regardless of the outcome, the creature is then temporarily immune to the invocation of trolistri, rune of forlorn sorrow for 1 hour.</p>"
+    },
+    {
+      "id": "runesmithRune:ulgatus",
+      "name": "Ulgatus, Rune of Restraint",
+      "level": 9,
+      "page": 60,
+      "traits": [
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on armor</p><p>When the creature wearing the armor would gain or increase the value of their drained, enfeebled, or sickened condition, the rune attempts to prevent the imposition. The bearer attempts a DC 15 flat check. On a success, it doesn't gain or increase the value of that condition, but the rune goes temporarily dormant for 10 minutes. While dormant, the rune can't protect the bearer from conditions but can be invoked.</p><p><strong>Invocation</strong> The rune causes the armor to grow around the creature wearing it, fortifying any vulnerable spots. For 1 minute, the wearer gains resistance 10 to critical hits.</p><hr /><p><strong>Level (17th)</strong> The DC of the flat check decreases to 10 and the resistance to critical hits increases to 20.</p>"
+    },
+    {
+      "id": "runesmithRune:yudici",
+      "name": "Yudici, Rune of Remonstrance",
+      "level": 9,
+      "page": 60,
+      "traits": [
+        "aura",
+        "divine",
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a shield</p><p>While a shield bearing this rune is raised, its bearer emits an aura in a 10-foot emanation that grants their allies a +1 circumstance bonus to AC.</p><p><strong>Invocation</strong> The shield regains 40 Hit Points, and all of the bearer's allies in a 10-foot emanation gain a +1 status bonus to attack rolls and skill checks for 1 round.</p><hr /><p><strong>Level (+3)</strong> The Hit Points restored increases by 10.</p>"
+    },
+    {
+      "id": "runesmithRune:eck",
+      "name": "Eck-, Diacritic Rune of Phantasma",
+      "level": 13,
+      "page": 60,
+      "traits": [
+        "diacritic",
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a rune that deals damage</p><p>The damage dealt on the base rune becomes spirit damage, and each of your enemies adjacent to the rune-bearer takes 1d8 persistent spirit damage.</p><hr /><p><strong>Level (17th)</strong> The persistent spirit damage increases by 1d8.</p>"
+    },
+    {
+      "id": "runesmithRune:inth",
+      "name": "Inth-, Diacritic Rune of Corruption",
+      "level": 13,
+      "page": 60,
+      "traits": [
+        "diacritic",
+        "divine",
+        "rune",
+        "unholy"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a rune</p><p>The base rune gains the unholy trait, as does any damage it deals. If applied to a holy creature, that creature is enfeebled 2 for as long as it bears the rune.</p><p><strong>Invocation</strong> (fire) When the base rune is invoked, it burns away in unholy black fire that lingers on its target. In addition to the base rune's normal effect, the target takes 2d4 persistent fire damage.</p><hr /><p><strong>Level (+2)</strong> The persistent fire damage increases by 2d4.</p>"
+    },
+    {
+      "id": "runesmithRune:nesh",
+      "name": "Nesh-, Diacritic Rune of Contingency",
+      "level": 13,
+      "page": 60,
+      "traits": [
+        "diacritic",
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a rune</p><p>When you draw this rune, choose a trigger that when met will invoke the base rune, using the same restrictions as for the trigger of a Ready action. When the trigger is met, you can Invoke the base Rune as a reaction; you can't invoke any additional runes with that reaction. If you define complicated conditions, as determined by the GM, the trigger might fail.</p><hr /><p>You can have only one nesh-, diacritic rune of contingency applied at a given time, and once you invoke it, you can't etch or trace it again for 10 minutes.</p>"
+    },
+    {
+      "id": "runesmithRune:sar",
+      "name": "Sar-, Diacritic Rune of Righteousness",
+      "level": 13,
+      "page": 61,
+      "traits": [
+        "diacritic",
+        "divine",
+        "holy",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a rune</p><p>The base rune gains the holy trait, as does any damage it deals. If applied to an unholy creature, that creature is enfeebled 2 for as long as it bears the rune.</p><p><strong>Invocation</strong> When the base rune is invoked, it shines with holy light that harshly judges the target for any of its sins. In addition to the base rune's normal effect, the target is drained 1.</p>"
+    },
+    {
+      "id": "runesmithRune:aiuen",
+      "name": "Aiuen, The Elf-Gate Key",
+      "level": 17,
+      "page": 61,
+      "traits": [
+        "arcane",
+        "rune",
+        "teleportation"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a creature</p><p>Once per turn, when the rune-bearer Strides, it can instead teleport a distance equal to its Speed.</p><p><strong>Invocation</strong> You teleport the rune-bearer to a location adjacent to any of your other runes, as long as it is on the same plane. An unwilling target can be teleported a maximum distance of 60 feet, and it avoids being teleported at all if it succeeds at a Will save against your class DC.</p><hr /><p>If you have the ability to cast the sigil cantrip, then you can use aiuen, the elf-gate key's invocation to teleport the rune-bearer to a location adjacent to any of your sigils on the same plane, in addition to any of your runes.</p>"
+    },
+    {
+      "id": "runesmithRune:ochygholl",
+      "name": "Ochygholl, The Poisoned Star",
+      "level": 17,
+      "page": 61,
+      "traits": [
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a creature</p><p>The rune-bearer senses a foreboding shadow overhead and that something terrible is about to happen. This dread is contagious. The rune-bearer becomes doomed 1, and its allies that begin their turn adjacent to the rune-bearer also become doomed 1 for 1 round. Each creature doomed this way takes 10 mental damage the first time each round it attempts an attack roll or skill check.</p><p><strong>Invocation</strong> (fire) The rune calls a meteorite down on the rune-bearer, fulfilling its terrible promise. Each creature in a 10-foot burst centered on a corner in the rune-bearer's space takes 3d10 bludgeoning damage with a basic Reflex save. Then, each creature within a 40-foot burst centered on that same corner takes 8d6 fire damage, also with a basic Reflex save. This invocation has the death trait for doomed creatures.</p>"
+    },
+    {
+      "id": "runesmithRune:rovan",
+      "name": "Rovan, Seal of the Dead Vault",
+      "level": 17,
+      "page": 61,
+      "traits": [
+        "divine",
+        "earth",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on a creature</p><p>The creature takes a –20-foot status penalty to its land Speed and a –40-foot status penalty to all other Speeds as the rune attempts to bind the creature. If a creature's fly Speed is reduced to 0 this way, it can't take the Fly or Arrest a Fall actions.</p><p><strong>Invocation</strong> (incapacitation) The ground in the rune-bearer's space and in a 10-foot emanation becomes difficult terrain permanently, and the rune-bearer must attempt a Fortitude saving throw as the earth around it attempts to surround and imprison it. The rune-bearer is then immune to your rovan, seal of the Dead Vault runes for 24 hours.</p><p><strong>Critical Success</strong> The bearer is unaffected.<br /><strong>Success</strong> The rune-bearer becomes slowed 1 for 1 round.<br /><strong>Failure</strong> The rune-bearer becomes slowed 2 for 1 round.<br /><strong>Critical Failure</strong> The bearer becomes restrained and blinded as it is trapped in a massive, compressed sphere of earth. While restrained, the bearer is also slowed 2. If the bearer is unable to escape the sphere within 3 rounds, it becomes petrified. Over the course of a year, the sphere forms a small hill around it, hiding its buried prisoner. At the top of the hill, a stone with the image of this rune remains. Counteracting the stone frees the prisoner.</p>"
+    },
+    {
+      "id": "runesmithRune:xinsala",
+      "name": "Xinsala, The Well of Virtues",
+      "level": 17,
+      "page": 61,
+      "traits": [
+        "magical",
+        "rune"
+      ],
+      "description": "<p><strong>Usage</strong> drawn on an unoccupied square</p><p>When drawn, it creates a well of glowing energy that occupies the square it's drawn on and creates an aura of swirling, virtuous runes in a 30-foot emanation. While in the aura, you or any of your allies gain a +1 status bonus to AC against magic, a +1 status bonus to saving throws against magic, and resistance 10 to damage from magical effects.</p><p><strong>Invocation</strong> (healing, vitality) The well explodes outward with invigorating force. The well heals any number of creatures in its area for a total of 70 Hit Points divided as you choose, and you and each of your allies in the area gain a +20-foot status bonus to your Speeds and are quickened for 1 round. The extra action from quickened can be used only to Stride or Strike.</p>"
+    }
+  ]
+}

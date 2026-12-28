@@ -1,0 +1,152 @@
+[
+  {
+    "as": "modelled",
+    "reason": "Spells a day, repertoire, muse spells, compositions, signature and granted spells, feat slots, prerequisites and the archetype’s benefits are applied from the class’s data and tables.",
+    "ids": [
+      "class:bard",
+      "classFeature:bard-spellcasting",
+      "classFeature:bard-weapon-expertise",
+      "classFeature:composition-spells",
+      "classFeature:enigma",
+      "classFeature:greater-performers-heart",
+      "classFeature:light-armor-expertise",
+      "classFeature:maestro",
+      "classFeature:magnum-opus",
+      "classFeature:muses",
+      "classFeature:performers-heart",
+      "classFeature:polymath",
+      "classFeature:signature-spells",
+      "classFeature:trickster",
+      "classFeature:warrior",
+      "classFeature:zoophonia",
+      "feat:allegro",
+      "feat:anthemic-performance",
+      "feat:basic-bard-spellcasting",
+      "feat:cantrip-expansion",
+      "feat:counter-perform",
+      "feat:deep-lore",
+      "feat:dirge-of-doom",
+      "feat:discordant-voice",
+      "feat:faceless-trickster",
+      "feat:fatal-aria",
+      "feat:fortissimo-composition",
+      "feat:house-of-imaginary-walls",
+      "feat:hymn-of-healing",
+      "feat:inspirational-focus",
+      "feat:lingering-composition",
+      "feat:loremasters-etude",
+      "feat:ode-to-ouroboros",
+      "feat:perfect-encore",
+      "feat:pied-piping",
+      "feat:rallying-anthem",
+      "feat:song-of-marching",
+      "feat:song-of-strength",
+      "feat:songbirds-call",
+      "feat:soothing-ballad",
+      "feat:soulsight-bard",
+      "feat:symphony-of-the-unfettered-heart",
+      "feat:theatrical-throwdown",
+      "feat:triple-time",
+      "feat:ultimate-polymath",
+      "feat:uplifting-overture",
+      "feat:versatile-performance",
+      "feat:advanced-muses-whispers",
+      "feat:expert-bard-spellcasting",
+      "feat:master-bard-spellcasting",
+      "table:spellcasting-bard",
+      "table:feat-slots-bard",
+      "table:prerequisites-bard"
+    ]
+  },
+  {
+    "as": "prose",
+    "reason": "An activity used in play; its text is what the sheet shows.",
+    "ids": [
+      "feat:accompany",
+      "feat:all-in-my-head",
+      "feat:bestial-snarling",
+      "feat:combat-reading",
+      "feat:courageous-advance",
+      "feat:courageous-assault",
+      "feat:courageous-onslaught",
+      "feat:defensive-coordination",
+      "feat:double-take",
+      "feat:educate-allies",
+      "feat:effortless-concentration",
+      "feat:emotional-push",
+      "feat:in-tune",
+      "feat:infectious-joke",
+      "feat:just-a-flesh-wound",
+      "feat:misdirecting-composition",
+      "feat:musical-summons",
+      "feat:pack-performance",
+      "feat:reflexive-courage",
+      "feat:resounding-finale",
+      "feat:reverberate",
+      "feat:triumphant-inspiration",
+      "feat:true-hypercognition",
+      "feat:vigorous-anthem",
+      "feat:zoophonic-composition"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Changes how a performance or a check is used in play; no number on the sheet changes.",
+    "ids": [
+      "feat:bamboozling-performance",
+      "feat:directed-audience",
+      "feat:ears-of-the-forest",
+      "feat:eternal-composition",
+      "feat:martial-performance",
+      "feat:steady-spellcasting",
+      "feat:symphony-of-the-muse",
+      "feat:zoophonic-communication",
+      "feat:assured-knowledge",
+      "feat:annotate-composition",
+      "feat:earworm",
+      "feat:shared-assault"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Nothing on the character’s numbers; the companion’s Performance rank waits on companion numbers.",
+    "ids": [
+      "feat:chorus-companion"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Keeping the daily spell changes the repertoire, which the player edits in the Spells tab.",
+    "ids": [
+      "feat:eclectic-polymath"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "The book of spells and the daily swap into the repertoire are kept at the table.",
+    "ids": [
+      "feat:esoteric-polymath"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "It widens the book of Esoteric Polymath, which is kept at the table.",
+    "ids": [
+      "feat:impossible-polymath"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "One extra casting a day after the slots run out is counted at the table.",
+    "ids": [
+      "feat:studious-capacity"
+    ]
+  },
+  {
+    "as": "no-numeric-effect",
+    "reason": "Signature marks can be moved in the Spells tab at any time.",
+    "ids": [
+      "feat:versatile-signature"
+    ]
+  }
+]

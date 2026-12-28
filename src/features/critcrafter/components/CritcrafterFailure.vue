@@ -14,14 +14,16 @@ defineEmits(['retry', 'try-another'])
   >
     <q-icon name="error_outline" size="48px" color="secondary" />
     <div class="text-body1 q-my-md">{{ failure.message }}</div>
-    <q-btn v-if="failure.retry" unelevated no-caps color="primary" label="Retry" @click="$emit('retry')" />
-    <q-btn
-      v-if="failure.tryAnother"
-      unelevated
-      no-caps
-      color="primary"
-      :label="failure.state === 'hero-not-found' ? 'Back' : 'Try another id'"
-      @click="$emit('try-another')"
-    />
+    <div class="row q-gutter-sm">
+      <q-btn v-if="failure.retry" unelevated no-caps color="primary" label="Retry" @click="$emit('retry')" />
+      <q-btn
+        v-if="failure.tryAnother"
+        unelevated
+        no-caps
+        color="primary"
+        :label="failure.state === 'hero-not-found' ? 'Back' : 'Try another id'"
+        @click="$emit('try-another')"
+      />
+    </div>
   </div>
 </template>

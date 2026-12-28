@@ -30,7 +30,7 @@ Verify with `file src/assets/photos/10010.jpg` — should report `JPEG image dat
 Standard commands from [README.md](README.md):
 
 - `npm run lint`
-- `npm test` (~30s)
+- `npm test` (large and slow: agents run only the changed product's tests; one full run at the end of a piece of work)
 - `npm run build` → `dist/spa`
 
 Scoped runs, when to run the full suite, and the Firebase socket-stall trap are covered
