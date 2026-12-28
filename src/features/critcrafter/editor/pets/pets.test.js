@@ -102,3 +102,13 @@ test('the level walk skips information-only rows, which stay listed on the card'
   }
   assert.ok(walked.includes('attack:primary'), 'real choices are still steps')
 })
+
+// #1052 (F-pets-09): two takes of Skilled with one skill between them.
+test('a skill taken twice over asks for a different one', () => {
+  setChoice('familiar', 'abilities', ['Skilled', 'Skilled'])
+  setChoice('familiar', 'skill:0', 'Arcana')
+  setChoice('familiar', 'skill:1', 'Arcana')
+  const r = row('familiar', 'skill:1')
+  assert.equal(r.status, 'todo')
+  assert.equal(choiceText(r), 'Arcana · choose a different skill')
+})

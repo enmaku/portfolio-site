@@ -33,6 +33,7 @@ export const choiceText = (r) => {
   if (!r.value) return r.status === 'planned' ? 'Not chosen yet' : 'Not chosen'
   const over = (r.selected?.length ?? 0) - (r.count ?? 0) > 0
   if (over) return `${r.value} · choose ${r.count} of ${r.selected.length}`
+  if (r.clash) return `${r.value} · choose a different skill`
   return r.short ? `${r.value} · choose more` : r.value
 }
 /** How many choice rows of a pet have no answer yet, for the Choices header and its default-open state. */

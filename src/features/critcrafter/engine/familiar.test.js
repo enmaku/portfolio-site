@@ -85,13 +85,44 @@ test('abilities that carry an option ask for it, and the choice is saved', async
   assert.deepEqual(values(s, ['speed', 'speed:climb']), [25, 40])
 })
 
+// #1052 (F-pets-09): one "Skilled" entry, taken more than once, each time for another skill.
+test('the picker has one Skilled entry, which can be taken again', async () => {
+  const s = await witch(5)
+  const found = row(s, 'abilities').options.filter((o) => o.name.startsWith('Skilled'))
+  assert.deepEqual(found.map((o) => [o.id, o.name, o.repeat]), [['familiarAbility:skilled', 'Skilled', true]])
+})
+
 test('Skilled twice takes two different skills', async () => {
   const s = await witch(5)
-  set(s, 'abilities', ['familiarAbility:skilled', 'familiarAbility:skilled#2'])
+  take(s, ['skilled', 'skilled'])
+  assert.deepEqual(row(s, 'abilities').selected, ['Skilled', 'Skilled'])
+  assert.equal(row(s, 'abilities').value, 'Skilled ×2')
+  assert.deepEqual(['skill:0', 'skill:1'].map((c) => row(s, c).label), ['Skilled: skill 1', 'Skilled: skill 2'])
   set(s, 'skill:0', 'arcana')
+  assert.equal(row(s, 'abilities').value, 'Skilled ×2 (Arcana)')
+  assert.equal(row(s, 'skill:1').options.find((o) => o.id === 'arcana').why, 'Already chosen')
   set(s, 'skill:1', 'nature')
   assert.deepEqual(values(s, ['skill:arcana', 'skill:nature', 'skill:religion']), [9, 9, 5])
-  assert.equal(row(s, 'skill:1').options.find((o) => o.id === 'arcana').why, 'Already chosen')
+})
+
+test('the card shows the chosen skills on one Skilled line', async () => {
+  const s = await witch(5)
+  take(s, ['skilled', 'tough', 'skilled'])
+  set(s, 'skill:0', 'arcana')
+  set(s, 'skill:1', 'nature')
+  assert.equal(row(s, 'abilities').value, 'Skilled (Arcana, Nature), Tough')
+  assert.deepEqual(pet(s).abilities.map(([n]) => n).slice(1), ['Skilled (Arcana, Nature)', 'Tough'])
+  // Taken one time fewer: the first take keeps its skill.
+  take(s, ['skilled', 'tough'])
+  assert.equal(row(s, 'abilities').value, 'Skilled (Arcana), Tough')
+})
+
+test('a skill taken a second time leaves that take unanswered', async () => {
+  const s = await witch(5)
+  take(s, ['skilled', 'skilled'])
+  set(s, 'skill:0', 'arcana')
+  set(s, 'skill:1', 'arcana')
+  assert.deepEqual(['skill:0', 'skill:1'].map((c) => [row(s, c).status, !!row(s, c).clash]), [['ok', false], ['todo', true]])
 })
 
 test('an ability says what it lacks', async () => {
@@ -185,4 +216,14 @@ test('Alchemical Familiar uses Intelligence and is a construct; Corgi Mount is S
   assert.equal(row(a, 'abilities').count, 2)
   const c = await at(1, { ancestry: 'Sprite', 'ancestry-1': 'feat:corgi-mount' })
   assert.equal(pet(c).size, 'Small')
+})
+
+// An imported pick the rules don't have is in the list too, so the picker can name it and it can be unticked.
+test('a pick the rules don\'t have stays among the options until it is unticked', async () => {
+  const s = await witch(5)
+  s.apply({ type: 'petRecord', key: 'familiar', record: { key: 'familiar', kind: 'familiar', familiar: { abilities: [{ ability: { id: 'familiarAbility:greater-resistance', name: 'Greater Resistance' } }] } }, label: 'x' })
+  const option = row(s, 'abilities').options.find((o) => o.name === 'Greater Resistance')
+  assert.deepEqual([option?.id, option?.why], ['familiarAbility:greater-resistance', 'Not in the rules here'])
+  take(s, ['greater-resistance', 'skilled'])
+  assert.deepEqual(own(s).abilities.map((a) => a.ability.name), ['Greater Resistance', 'Skilled'])
 })
