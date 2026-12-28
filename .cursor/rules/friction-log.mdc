@@ -10,10 +10,10 @@ Agents keep repeating the same mistakes in this repo. The full, dated record wit
 
 ## Quick rules (detail and reasons in the log)
 
-- **Material icons:** prototypes in a worktree with a symlinked `node_modules` serve no icon fonts
-  (Vite 403), so icon names render as text. Before the first `quasar dev` there, set
-  `viteConf.server.fs = { strict: false }` and `devServer.open: false` in that worktree's
-  `quasar.config.js`, and leave the edit uncommitted. Check every icon name exists in
+- **Material icons:** `quasar.config.js` now lets Vite serve the fonts through a worktree's symlinked
+  `node_modules` (`server.fs.allow`); only a worktree on an older base still needs an uncommitted
+  `viteConf.server.fs = { strict: false }`, or icon names render as text. In any worktree, set
+  `devServer.open: false`, uncommitted, before the first `quasar dev`. Check every icon name exists in
   `node_modules/@quasar/extras/material-icons/icons.json` (`"mat<PascalCaseName>"`): the site loads
   Material **Icons**, not the Material **Symbols** shown on fonts.google.com. A screenshot must show
   glyphs, not words, before the owner sees it. (Entry 1.)
