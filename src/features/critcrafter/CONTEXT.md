@@ -72,7 +72,7 @@ _Avoid_: "Publish" or "unpublish" as user actions; confusing it with the **Pathb
 
 ### Viewer link
 
-The address that shares a **Cloud character**: `/projects/critcrafter/view/<share key>`. Opens the character read-only in the **Desktop editor**, always at its last saved choices and computed with the current **Rules bundle**. A visitor can only save a copy. Carries no **table state** and nothing about the owner's account.
+The address that shares a **Cloud character**: `/projects/critcrafter/view/<share key>`. Opens the character read-only in the **Desktop editor**, always at its last saved choices and computed with the current **Rules bundle**. A visitor can only save a copy. On a phone-width screen the link says it needs a desktop browser. Carries no **table state** and nothing about the owner's account.
 
 _Avoid_: `?c=`; assuming it opens the **Character viewer**.
 
