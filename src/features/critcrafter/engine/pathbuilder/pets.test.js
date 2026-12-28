@@ -85,7 +85,7 @@ test('an eidolon has its type, and the rest is not chosen', () => {
   }
   // Its dedication breaks the rules here, so the type waits under Enter again with it.
   const dedicated = read('summoner-dedication-eidolon')
-  assert.ok(dedicated.importReport.left.some((l) => l.name === 'Beast Eidolon'))
+  assert.equal(dedicated.importReport.left.find((l) => l.name === 'Beast Eidolon').slot, 'class-2')
 })
 
 test('construct companions take the inventor modifications, and other routes keep a card', () => {

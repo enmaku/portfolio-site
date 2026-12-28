@@ -221,7 +221,7 @@
     },
     "pathbuilder-exports/summoner-dedication-eidolon.json": {
       "eidolon-without-source": [
-        "left Beast Eidolon"
+        "left Beast Eidolon@class-2"
       ],
       "feat-level-mismatch": [
         "unplaced Expert Combat Eidolon@4:Class Feat"
