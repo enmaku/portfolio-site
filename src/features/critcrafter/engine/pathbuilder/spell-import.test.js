@@ -51,7 +51,7 @@ test('a prepared caster without a spellbook keeps what is prepared, and the Cler
   const s = read(load('pathbuilder-exports/taraan-skyseeker'))
   const cleric = s.view.casting.find((c) => c.key === 'class:cleric')
   assert.equal(cleric.type, 'prepared')
-  assert.equal(cleric.font, 'Heal font')
+  assert.equal(cleric.font, 'Healing font')
   assert.equal(value(s, 'class:divine-font#divineFont'), 'heal')
   assert.deepEqual(names(cleric.prepared[1]), ['Summon Construct', 'Admonishing Ray', 'Helpful Steps'])
   assert.deepEqual(names(cleric.cantrips).sort(), ['Dancing Lights', 'Detect Magic', 'Divine Lance', 'Forbidding Ward', 'Stabilize', 'Torturous Trauma'].sort())
