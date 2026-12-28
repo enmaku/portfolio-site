@@ -48,6 +48,27 @@ function gearOf(reading, key, entry, kept) {
   return out
 }
 
+// Pathbuilder glues what the pet is to its name: a companion's "<name> - <age> <animal>", or just "<age> <animal>".
+const AGES = ['Young', 'Mature', ...Object.values(INCREDIBLE).map((x) => x.name.replace(/ \(.*\)$/, ''))]
+
+function companionName(entry) {
+  const name = text(entry.name)
+  for (const age of AGES) {
+    const kind = `${age} ${text(entry.animal)}`
+    if (name === kind) return ''
+    if (name.endsWith(` - ${kind}`)) return name.slice(0, -` - ${kind}`.length).trim()
+  }
+  return name
+}
+
+/** A familiar's is "<specific or Familiar> (<name>)", or just the first part. */
+function familiarName(entry) {
+  const name = text(entry.name)
+  const base = text(entry.specific) || 'Familiar'
+  if (name === base || name === 'Familiar') return ''
+  return name.startsWith(`${base} (`) && name.endsWith(')') ? name.slice(base.length + 2, -1).trim() : name
+}
+
 function companion(reading, entry, key, kept) {
   const own = {}
   if (text(entry.animal)) own.animal = refIn('animal', table.rows.map((r) => [r.key, r.name]), text(entry.animal))
@@ -55,7 +76,7 @@ function companion(reading, entry, key, kept) {
   const specs = list(entry.specializations).map(text).filter(Boolean)
   if (specs.length) own.specializations = specs.map((s) => refIn('specialization', named(SPECIALIZATIONS), s))
   const equipment = gearOf(reading, key, entry, kept)
-  return { name: text(entry.name), animalCompanion: own, ...(equipment.length ? { equipment } : {}) }
+  return { name: companionName(entry), animalCompanion: own, ...(equipment.length ? { equipment } : {}) }
 }
 
 function familiar(reading, entry, key, kept) {
@@ -75,9 +96,8 @@ function familiar(reading, entry, key, kept) {
     abilities.push({ ability: found ? { id: found.id, name: found.name } : { id: `familiarAbility:${slug(said)}`, name: said } })
   }
   if (abilities.length) own.abilities = abilities
-  const name = text(entry.name)
   const equipment = gearOf(reading, key, entry, kept)
-  return { name: name === 'Familiar' ? '' : name, familiar: own, ...(equipment.length ? { equipment } : {}) }
+  return { name: familiarName(entry), familiar: own, ...(equipment.length ? { equipment } : {}) }
 }
 
 const MODIFICATION_SLOTS = { 'initial modification': 'initial', 'breakthrough modification': 'breakthrough', 'revolutionary modification': 'revolutionary' }
