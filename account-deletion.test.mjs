@@ -31,12 +31,6 @@ beforeEach(async () => {
 async function seed(uid) {
   await auth.createUser({ uid, email: `${uid}@example.com` })
   const docs = {
-    [`critcrafterOwners/${uid}`]: { count: 1, last: 'c1' },
-    [`critcrafterOwners/${uid}/characters/c1`]: { json: '{}' },
-    [`critcrafterOwners/${uid}/characterMeta/c1`]: { shareKey: `key-${uid}` },
-    [`critcrafterOwners/${uid}/tables/c1`]: { play: '{}' },
-    [`critcrafterShares/key-${uid}`]: { json: '{}' },
-    [`critcrafterShareOwners/key-${uid}`]: { uid, characterId: 'c1' },
     [`timeTrackerInvoiceLinks/link-${uid}`]: { ownerUid: uid, clientId: 'k' },
     // Time Tracker and Game Manager don't always write the owner's own document: what is below it goes all the same.
     [`timeTrackerOwners/${uid}/clients/k`]: { name: 'Client' },
@@ -71,7 +65,7 @@ const of = (all, uid) => Object.fromEntries(Object.entries(all).filter(([path, d
 
 test('nothing of the user is left, and the other user is untouched', async () => {
   const was = await everything()
-  assert.equal(Object.keys(of(was, 'ada')).length, 14)
+  assert.equal(Object.keys(of(was, 'ada')).length, 8)
   await deleteAccount({ db, auth, uid: 'ada' })
   assert.deepEqual(await everything(), of(was, 'ben'))
   assert.deepEqual(await users(), ['ben'])

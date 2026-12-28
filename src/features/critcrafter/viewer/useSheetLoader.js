@@ -27,7 +27,7 @@ export function useSheetLoader() {
     const e = import.meta.env ?? {}
     return {
       fetchImpl: (...args) => fetch(...args),
-      functionUrl: resolveSheetFunctionUrl({ base: e.VITE_CRITCRAFTER_FUNCTIONS_BASE, projectId: e.VITE_FIREBASE_PROJECT_ID }),
+      functionUrl: resolveSheetFunctionUrl({ base: e.VITE_CRITCRAFTER_FUNCTIONS_BASE }),
       getAppCheckToken,
     }
   }

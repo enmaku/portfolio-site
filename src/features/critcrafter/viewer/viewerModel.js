@@ -31,17 +31,16 @@ export function visibleTabs(sheet) {
   return TABS.filter((t) => (t.key !== 'spells' || hasSpells(sheet)) && (t.key !== 'pets' || (PETS_TAB_ENABLED && hasPets(sheet))))
 }
 
-const FUNCTION_NAME = 'critcrafterSheet'
+// The function belongs to CritCrafter's own Firebase project, deployed from enmaku/critcrafter.
+const FUNCTIONS_BASE = 'https://us-central1-critcrafter.cloudfunctions.net'
 
 /**
- * Sheet function URL. `base` (VITE_CRITCRAFTER_FUNCTIONS_BASE) overrides, including for the
- * emulator (`http://127.0.0.1:5001/<project>/us-central1`); else derived from the Firebase project.
- * @param {{ base?: string, projectId?: string }} env
- * @returns {string} Empty when unconfigured.
+ * Sheet function URL. `base` (VITE_CRITCRAFTER_FUNCTIONS_BASE) overrides, for the emulator
+ * (`http://127.0.0.1:5001/<project>/us-central1`).
+ * @param {{ base?: string }} env
+ * @returns {string}
  */
-export function resolveSheetFunctionUrl({ base, projectId } = {}) {
-  const b = String(base ?? '').trim().replace(/\/+$/, '')
-  if (b) return `${b}/${FUNCTION_NAME}`
-  const p = String(projectId ?? '').trim()
-  return p ? `https://us-central1-${p}.cloudfunctions.net/${FUNCTION_NAME}` : ''
+export function resolveSheetFunctionUrl({ base } = {}) {
+  const b = String(base ?? '').trim().replace(/\/+$/, '') || FUNCTIONS_BASE
+  return `${b}/critcrafterSheet`
 }

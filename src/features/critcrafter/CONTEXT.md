@@ -2,9 +2,9 @@
 
 A mobile-first **character viewer** for Pathbuilder 2e characters: a table-play companion for a player who forgot their sheet. The **character viewer** shows a character; it does not create or edit one. Character creation and editing belong to the planned **Desktop editor** (below).
 
-The **Desktop editor** now lives in its own repo, [enmaku/critcrafter](https://github.com/enmaku/critcrafter), at [critcrafter.com](https://critcrafter.com). The terms below that belong to it are kept here because the **sheet function**, `firestore.rules` and account deletion for both are deployed from this repo.
+The **Desktop editor** and the backend (**sheet function**, **rules corpus**, rules) live in [enmaku/critcrafter](https://github.com/enmaku/critcrafter), at [critcrafter.com](https://critcrafter.com), with their own Firebase project. Only the mobile viewer lives here. Terms below that belong to the other repo are kept for reference.
 
-Settled spec: [docs/critcrafter/SPEC.md](../../../docs/critcrafter/SPEC.md); operations: [docs/critcrafter/runbook.md](../../../docs/critcrafter/runbook.md). Say "character", never Strength of Thousands' "hero".
+Settled spec: [docs/critcrafter/SPEC.md](../../../docs/critcrafter/SPEC.md). Say "character", never Strength of Thousands' "hero".
 
 ## Language
 
@@ -102,7 +102,7 @@ The numeric id in `?id=`. Accepted as a bare id or any Pathbuilder URL with `?id
 
 ### Sheet function
 
-`critcrafterSheet`, the Firebase `onRequest` function (an open endpoint by owner decision; App Check is off, `verifyAppCheck` can switch it back on) that turns a **Pathbuilder export** into a **CritCrafter sheet**: derived stats, name resolution against the **rules corpus**, sheet assembly. Plain CommonJS in `functions/critcrafter/`.
+`critcrafterSheet`, the Firebase `onRequest` function (an open endpoint by owner decision; App Check is off, `verifyAppCheck` can switch it back on) that turns a **Pathbuilder export** into a **CritCrafter sheet**: derived stats, name resolution against the **rules corpus**, sheet assembly. Lives in enmaku/critcrafter.
 
 _Avoid_: "The API"; calling it from code that holds the Pathbuilder id.
 
