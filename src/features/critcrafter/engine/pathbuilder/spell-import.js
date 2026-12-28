@@ -458,7 +458,10 @@ function readFocus(reading) {
     if (!reading.view.sheet.focus.spells.some((s) => s.name === spell.name)) reading.spellKept.push({ key: null, name: spell.name, from: 'Focus', kind: 'spell' })
   }
   keepFocus(reading, named)
-  if (listed.length) reading.spellFolded.push({ name: 'Focus Spells', into: 'the focus spells', spells: listed })
+  // Only what a choice grants has moved: the rest is already listed as Unsupported.
+  const left = new Set(reading.spellKept.filter((k) => k.from === 'Focus').map((k) => nameKey(k.name)))
+  const placed = listed.filter((name) => !left.has(nameKey(spellOf(reading, name)?.name || name)))
+  if (placed.length) reading.spellFolded.push({ name: 'Focus Spells', into: 'the focus spells', spells: placed })
 }
 
 /** The `Focus Spells` caster's spells, added to those `focus` names: they have no tradition of their own. */

@@ -194,7 +194,16 @@ test('the Focus Spells pseudo-caster\'s spells are read as focus spells', () => 
   const focus = s.view.sheet.focus.spells.map((x) => x.name)
   const kept = report.kept.filter((k) => k.from === 'Focus').map((k) => k.name)
   for (const name of ['Magic\'s Vessel', 'Loremaster\'s Etude']) assert.ok(focus.includes(name) || kept.includes(name), name)
-  assert.deepEqual(report.folded, [{ name: 'Focus Spells', into: 'the focus spells', spells: ['Magic\'s Vessel', 'Loremaster\'s Etude'] }])
+  // Nothing here grants them, so they are listed as Unsupported and not also as moved.
+  assert.deepEqual(report.folded, [])
   // What nothing here grants goes back to Pathbuilder's own place for a spell without a tradition.
   assert.deepEqual(writePathbuilder(s.view).file.build.focus.Unassigned.General.focusSpells, ['Magic\'s Vessel', 'Loremaster\'s Etude'])
+})
+
+test('the Focus Spells pseudo-caster reports as moved only what a choice really grants', () => {
+  const json = load('pathmuncher/exports/generated/wizard-04')
+  json.build.spellCasters.push({ name: 'Focus Spells', spellcastingType: '', spells: [{ spellLevel: 1, list: ['Earthworks', 'Magic\'s Vessel'] }] })
+  const report = read(json).importReport.spells
+  assert.deepEqual(report.folded, [{ name: 'Focus Spells', into: 'the focus spells', spells: ['Earthworks'] }])
+  assert.deepEqual(report.kept.filter((k) => k.from === 'Focus').map((k) => k.name), ['Magic\'s Vessel'])
 })
