@@ -14,7 +14,9 @@ export function followInnovation(before, after, book) {
   const { items } = after.inventory
   const granted = items.find((it) => it.granted === GRANT)
   const entry = now && book.get(now)
-  if (entry) {
+  // One the character has already is the innovation as it is, so the free one is given up as if there were none.
+  const had = entry && items.some((it) => it !== granted && it.item.id === entry.id)
+  if (entry && !had) {
     const ref = { id: entry.id, name: entry.name }
     if (granted) {
       // The same item with another weapon in it: its runes, name and place stay. How it was held may not fit, so it is put away.
@@ -22,12 +24,10 @@ export function followInnovation(before, after, book) {
       const table = { ...after.table, use: omit(after.table.use, granted.uid), grips: omit(after.table.grips, granted.uid) }
       return withItems(after, items.map((it) => (it === granted ? swapped : it)), table)
     }
-    // One the character has already is the innovation as it is.
-    if (items.some((it) => it.item.id === entry.id)) return after
     return withItems(after, [...items, { uid: newUid(items), item: ref, qty: 1, in: null, granted: GRANT }])
   }
-  // No weapon innovation any more. What was paid for on it (runes, a material) stays, as an item like any other.
-  if (now || !granted) return after
+  // No free weapon any more. What was paid for on it (runes, a material) stays, as an item like any other.
+  if ((now && !had) || !granted) return after
   if (granted.runes || granted.material) return withItems(after, items.map((it) => (it === granted ? omit(it, 'granted') : it)))
   return withItems(after, items.filter((it) => it !== granted).map((it) => (it.in === granted.uid ? { ...it, in: granted.in } : it)))
 }

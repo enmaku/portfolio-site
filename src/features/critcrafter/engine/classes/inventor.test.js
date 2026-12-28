@@ -372,3 +372,22 @@ test('the free weapon sells for nothing, and for half of what was put into it', 
   // A +1 potency rune is 35 gp.
   assert.deepEqual(t.view.character.inventory.money, { pp: 0, gp: 17, sp: 5, cp: 0 })
 })
+test('changing to a weapon already owned gives up the free one rather than making a second', async () => {
+  const s = await inventor('Weapon', 4)
+  give(s, { mine: 'equipment:longsword' })
+  choose(s, { [WEAPON]: 'Adze' })
+  choose(s, { [WEAPON]: 'Longsword' })
+  assert.deepEqual(owned(s), ['Longsword'])
+  assert.ok(!s.view.character.inventory.items[0].granted)
+})
+
+test('changing to a weapon already owned leaves a free one with runes on it as an ordinary item', async () => {
+  const s = await inventor('Weapon', 4)
+  give(s, { mine: 'equipment:longsword' })
+  choose(s, { [WEAPON]: 'Adze' })
+  const free = s.view.character.inventory.items.find((it) => it.granted).uid
+  s.apply({ type: 'etchRune', uid: free, slot: 'potency', value: 1, free: true })
+  choose(s, { [WEAPON]: 'Longsword' })
+  assert.deepEqual(owned(s), ['Longsword', 'Adze'])
+  assert.ok(s.view.character.inventory.items.every((it) => !it.granted))
+})
