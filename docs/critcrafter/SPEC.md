@@ -25,7 +25,7 @@ browser ◀── CritCrafter sheet JSON ──────┘
 browser renders the sheet; the Pinia store adds table state (localStorage, by Pathbuilder id)
 ```
 
-The viewer renders and does no rules lookup or derived-stat math. The only arithmetic it does is recombination of sheet numbers with table state (live AC, hands limit, HP, rests).
+The viewer renders and does no rules lookup or derived-stat math. The only arithmetic it does is recombination of sheet numbers with table state (live AC, hands limit, HP, rests). Comparing two numbers of the sheet to say something, such as the Bulk total against the encumbered limit, is not derived-stat math: the function computes both.
 
 ## Access and routing
 
