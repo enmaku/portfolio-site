@@ -31,7 +31,7 @@ const blank = computed(() => state.slots.every((s) => statusOf(s) === 'todo'))
 function openLevel(l) { if (ro.value) return; // at the first unfinished step; a finished (or blank) level opens at its beginning
   const pets = petRows().filter((x) => x.level === l)
   const s = firstStep(l)
-  const r = pets.find((x) => x.status === 'todo') || (!s && pets[0])
+  const r = pets.find((x) => x.status === 'todo') || (!s && (pets.find((x) => x.kind !== 'info') || pets[0]))
   if (s && (statusOf(s) === 'todo' || !r)) state.picking = s.id
   else if (r) openPet(r)
   else state.picking = slotById('class').id

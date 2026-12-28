@@ -898,6 +898,8 @@ Preset **Fleet Beast** (dex-key): Str +2, Dex +4, Con +3, Int -1, Wis +1, Cha +0
 
 ### 3.6 `summoner-dedication-eidolon` (Fighter 6, Summoner Dedication, Expert Combat Eidolon), rules
 
+**This export is not a legal build** (#1049). Summoner Dedication needs Cha +2 and the character has +0; Expert Combat Eidolon is a level 12 feat, taken here at level 4. So the editor's import gives **no Eidolon card**: it leaves the Dedication out, shows `Beast Eidolon` in the Dedication's "Enter again" row, and lists Expert Combat Eidolon as having no place. The numbers below are what the eidolon rules give the export as sent (the card built from the export, without the editor's prerequisite checks), not what importing it into the editor shows.
+
 `specials`: `Manifest Eidolon` (excluded), `Beast Eidolon`; `feats`: `Summoner Dedication`, `Expert Combat Eidolon`; no spellcasting entry. Fighter, not Summoner, so the **dedication** rules: Perception and saves copy the exported ranks (all expert: `perception 4, fortitude 4, reflex 4, will 4`), unarmed expert (Expert Combat Eidolon), unarmored trained (the character's own `unarmored` is trained, 2). Always remaster (no legacy signal). Level 6 so the key attribute is +4. Beast row (Impossible Magic, ORC): Con +3, Int -1, Wis +1, Cha 0. Title `Eidolon`, subtitle `Beast`.
 
 #### Dedication Beast eidolon, level 6

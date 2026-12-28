@@ -122,8 +122,9 @@ function eidolon(reading, build, kept) {
   const said = list(reading.build.specials).map((s) => text(s).match(/^(?!Manifest )(.+? Eidolon)(?: \(.+\))?$/)?.[1]).find(Boolean)
   if (!said) return null
   if (!build.entries.some((e) => e.entry.id === 'classFeature:eidolon')) {
-    // What gives it was left out: the type waits with it.
-    reading.left.push({ name: said, why: 'Nothing here gives the eidolon' })
+    // What gives it was left out: the type waits with it, in the Dedication's row when that is what was left out.
+    const { slot } = reading.left.find((l) => l.slot && nameKey(l.name) === 'summoner dedication') || {}
+    reading.left.push({ ...(slot && { slot }), name: said, why: 'Nothing here gives the eidolon' })
     return null
   }
   kept.push({ pet: 'eidolon', name: said })

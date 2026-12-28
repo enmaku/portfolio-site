@@ -261,6 +261,18 @@ test('Enter again names the feat and why it was left out, and an empty Accept sa
   assert.equal(emptyAcceptMessage({ id: 'not-left-out', value: null }), null)
 })
 
+test('an unmet Summoner Dedication\'s eidolon is part of its Enter again row, not a row of its own (#1049)', () => {
+  imported(fixture('summoner-dedication-eidolon'))
+  const row = byId('left:class-2')
+  assert.equal(row.pb, 'Summoner Dedication, Beast Eidolon')
+  assert.match(row.why, /Charisma \+2/)
+  assert.equal(inGroup('enter').some((i) => i.title === 'Beast Eidolon'), false)
+  // It can't be accepted away: the row is one to fill in, and the Dedication stays left out.
+  assert.equal(must(row), true)
+  assert.equal(row.done, false)
+  assert.equal(state.slots.find((s) => s.id === 'class-2').value, null)
+})
+
 test('a feat the rules data does not have is kept as Unsupported, not left in Enter again', () => {
   const json = fixture('many-pets-oracle')
   json.build.feats = json.build.feats.map((f) => (f[0] === 'Group Impression' ? ['Phonetic Training Prime', ...f.slice(1)] : f))

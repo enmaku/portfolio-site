@@ -33,6 +33,7 @@ export const choiceText = (r) => {
   if (!r.value) return r.status === 'planned' ? 'Not chosen yet' : 'Not chosen'
   const over = (r.selected?.length ?? 0) - (r.count ?? 0) > 0
   if (over) return `${r.value} · choose ${r.count} of ${r.selected.length}`
+  if (r.clash) return `${r.value} · choose a different skill`
   return r.short ? `${r.value} · choose more` : r.value
 }
 /** How many choice rows of a pet have no answer yet, for the Choices header and its default-open state. */
@@ -45,4 +46,6 @@ export function setChoice(id, key, value) {
   const option = choice.kind === 'name' || choice.kind === 'text' ? value : value === null ? null : Array.isArray(value) ? value.map(idOf) : idOf(value)
   apply({ type: 'pet', pet: id, choice: key, value: option })
 }
+/** The rows the level walk steps through: names, sub-rows and information-only rows are opened from the card (#1051). */
+export const walkRows = (id) => choicesFor(id).filter((r) => r.kind !== 'name' && r.kind !== 'info' && !r.sub)
 export const openChoice = (id, key) => { state.petChoice = { pet: id, key } }

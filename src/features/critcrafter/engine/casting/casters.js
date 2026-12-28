@@ -16,7 +16,6 @@ import { curriculumOf, spellRank, isCantrip } from './spells.js'
 import { bloodlineOf } from './bloodline.js'
 import { archetypeCasters } from './archetype.js'
 import { deityOf } from '../deities.js'
-import { words } from '../text/labels.js'
 import { LEVELS } from '../build/levels.js'
 import { keyAttributeOf } from '../build/boostGroups.js'
 
@@ -144,6 +143,8 @@ export function deitySpells(build, level) {
   return { granted, also: granted.map((s) => s.id) }
 }
 
+const FONT_NAMES = { heal: 'Healing', harm: 'Harmful' }
+
 /** The slots of the divine font: which spells they take and how many there are at a level, or null before a font is chosen. */
 function fontOf(rule, inPlay, level) {
   const chosen = inPlay.find((e) => e.entry.id === rule.feature)?.selected.divineFont
@@ -151,7 +152,7 @@ function fontOf(rule, inPlay, level) {
   const both = inPlay.some((e) => e.entry.id === rule.versatile)
   const fonts = both ? Object.keys(rule.spells) : [chosen]
   const count = Object.entries(rule.slots).findLast(([from]) => level >= Number(from))[1]
-  return { name: `${fonts.map(words).join(' or ')} font`, ids: fonts.map((f) => rule.spells[f]), count, maxRank: rule.maxRank }
+  return { name: `${fonts.map((f) => FONT_NAMES[f]).join(' or ')} font`, ids: fonts.map((f) => rule.spells[f]), count, maxRank: rule.maxRank }
 }
 
 /** A school's curriculum, with what a branch the school gave adds to it (Rooted Wisdom). */
