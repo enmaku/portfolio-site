@@ -5,7 +5,7 @@
 import { computed, ref } from 'vue'
 import { state, startWalk, petName, statusOf } from '../store/index.js'
 import { emptyAcceptMessage } from '../importing/imp.js'
-import { choicesFor, petIds } from '../pets/pets.js'
+import { choicesFor, petIds, walkRows } from '../pets/pets.js'
 import FeatPicker from './FeatPicker.vue'
 import PickerModal from './PickerModal.vue'
 import PetChoiceDialog from '../pets/PetChoiceDialog.vue'
@@ -14,7 +14,7 @@ import UnsupportedPanel from './UnsupportedPanel.vue' // #797
 
 const walk = startWalk() // one history entry, however many steps
 
-const petRows = () => petIds().flatMap((id) => choicesFor(id).filter((r) => r.kind !== 'name' && !r.sub))
+const petRows = () => petIds().flatMap(walkRows)
 const keyOf = (x) => (x.pet ? `pet:${x.pet}:${x.key}` : `slot:${x.id}`)
 const current = computed(() => (state.petChoice ? { pet: state.petChoice.pet, key: state.petChoice.key } : { id: state.picking }))
 // Only the level of the choice being shown.
@@ -23,6 +23,8 @@ const items = computed(() => [...state.slots.filter((s) => s.level === level.val
 const index = computed(() => items.value.findIndex((x) => keyOf(x) === keyOf(current.value)))
 const slot = computed(() => !state.petChoice && state.slots.find((s) => s.id === state.picking))
 const row = computed(() => state.petChoice && choicesFor(state.petChoice.pet).find((r) => r.key === state.petChoice.key))
+// An information-only step has nothing to answer or walk: it only closes (#1051).
+const info = computed(() => row.value?.kind === 'info')
 const panelType = computed(() => (state.petChoice ? PetChoiceDialog : slot.value?.unsupported ? UnsupportedPanel : ['feat', 'pick'].includes(slot.value?.kind) ? FeatPicker : ['spells', 'runes', 'sub', 'details'].includes(slot.value?.kind) ? ChoicePanel : PickerModal))
 const title = computed(() => {
   if (row.value) return `${row.value.level > 1 ? 'Level ' + row.value.level + ' · ' : ''}${petName(row.value.pet)} · ${row.value.label}`
@@ -110,7 +112,7 @@ function fix(f) {
     <q-card class="column no-wrap" style="width:1100px;max-width:96vw;height:760px;max-height:92vh">
       <q-card-section class="row items-center q-pb-xs no-wrap">
         <div class="col" aria-live="polite"><div class="text-h6">{{ title }}</div>
-          <div class="text-caption text-grey-6"><template v-if="index >= 0">{{ index + 1 }} of {{ items.length }} at this level</template><template v-if="planned"> · planned</template></div></div>
+          <div class="text-caption text-grey-6"><template v-if="index >= 0">{{ index + 1 }} of {{ items.length }} at this level</template><template v-if="planned"><template v-if="index >= 0"> · </template>planned</template></div></div>
         <q-btn v-if="panel?.canClear" flat round dense icon="delete" color="negative" aria-label="Clear this choice" class="q-mr-sm" @click="clear"><q-tooltip>Clear this choice</q-tooltip></q-btn>
         <q-btn flat round dense icon="close" aria-label="Close" @click="cancel" />
       </q-card-section>
@@ -118,8 +120,8 @@ function fix(f) {
         <component :is="panelType" v-bind="panelProps" :key="keyOf(current) + ':' + rev + (slot?.unsupported ? ':unsupported' : '')" ref="panel" @accept="accept" @next="step(1)" @fix="fix" @changed="rev++" />
       </div>
       <q-banner v-if="refused" dense rounded class="bg-warning text-black q-mx-md q-mb-sm" role="alert"><template #avatar><q-icon name="warning" /></template>{{ refused }}</q-banner>
-      <q-separator />
-      <q-card-actions class="row no-wrap items-center">
+      <q-separator v-if="!info" />
+      <q-card-actions v-if="!info" class="row no-wrap items-center">
         <div class="col"><q-btn flat no-caps icon="arrow_back" label="Back" :disable="index <= 0" @click="step(-1)" /></div>
         <div class="row no-wrap q-gutter-sm"><q-btn color="primary" no-caps label="Accept" style="min-width:110px" @click="accept" /><q-btn flat no-caps label="Cancel" style="min-width:110px" @click="cancel" /></div>
         <div class="col text-right"><q-btn v-if="last && elsewhere" flat no-caps color="warning" icon-right="warning" :label="unfinished.length === 1 ? `${nameOf(unfinished[0])} unfinished` : `${unfinished.length} choices unfinished`" @click="toFirstUnfinished"><q-tooltip v-if="unfinished.length > 1">{{ unfinished.map(nameOf).join(', ') }}</q-tooltip></q-btn>

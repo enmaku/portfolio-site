@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { loadBundleFromDisk } from '../rules/bundleFromDisk.js'
 import { rules } from '../rules/rules.js'
 import { openPreset } from '../store/index.js'
-import { choicesFor, setChoice, unanswered, rowIcon, rowColor, choiceText, petUnansweredCount, petTodos } from './pets.js'
+import { choicesFor, setChoice, unanswered, rowIcon, rowColor, choiceText, petUnansweredCount, petTodos, walkRows } from './pets.js'
 
 const row = (pet, key) => choicesFor(pet).find((r) => r.key === key)
 
@@ -90,4 +90,15 @@ test('exactly as many daily abilities as fit are answered', () => {
   assert.equal(r.status, 'ok')
   assert.equal(unanswered(r), false)
   assert.equal(choiceText(r), 'Darkvision, Skilled, Cantrip Connection')
+})
+
+// #1051 (F-pets-08): an information-only row is not a step of the level walk.
+test('the level walk skips information-only rows, which stay listed on the card', () => {
+  const listed = choicesFor('eidolon').map((r) => r.key)
+  const walked = walkRows('eidolon').map((r) => r.key)
+  for (const key of ['type', 'evolutions']) {
+    assert.ok(listed.includes(key), `${key} is still listed`)
+    assert.ok(!walked.includes(key), `${key} is not a step`)
+  }
+  assert.ok(walked.includes('attack:primary'), 'real choices are still steps')
 })

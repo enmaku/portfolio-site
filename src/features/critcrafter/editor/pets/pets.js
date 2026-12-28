@@ -45,4 +45,6 @@ export function setChoice(id, key, value) {
   const option = choice.kind === 'name' || choice.kind === 'text' ? value : value === null ? null : Array.isArray(value) ? value.map(idOf) : idOf(value)
   apply({ type: 'pet', pet: id, choice: key, value: option })
 }
+/** The rows the level walk steps through: names, sub-rows and information-only rows are opened from the card (#1051). */
+export const walkRows = (id) => choicesFor(id).filter((r) => r.kind !== 'name' && r.kind !== 'info' && !r.sub)
 export const openChoice = (id, key) => { state.petChoice = { pet: id, key } }
