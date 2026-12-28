@@ -1,9 +1,0 @@
-[
-  {
-    "as": "modelled",
-    "reason": "The plan adds an alchemist feat slot capped at half the level (tables/feat-slots-alchemist.json).",
-    "ids": [
-      "feat:advanced-concoction"
-    ]
-  }
-]
