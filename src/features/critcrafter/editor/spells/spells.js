@@ -142,7 +142,7 @@ export function syncCasters(view) {
     table: { label: c.table.name, cite: c.table.cite, hand: true },
     // `slots` as the table has them, the curriculum's among them; `adj` the custom modifiers.
     slots: Object.fromEntries(Object.entries(c.table.slots).map(([r, n]) => [r, n + (c.table.curriculum[r] || 0)])), adj: { ...c.modifiers }, curriculum: { ...c.table.curriculum },
-    ...(c.font && { font: c.font }), cantripSlots: c.cantripSlots, cantrips: names(c.cantrips), issues: c.issues, used: { ...c.used },
+    ...(c.font && { font: c.font, fontSpells: c.curriculum.map((id) => c.spellbook.find((r) => r.id === id)?.name) }), cantripSlots: c.cantripSlots, cantrips: names(c.cantrips), issues: c.issues, used: { ...c.used },
     // `school`: the spells open to a source though off its list (a curriculum, an archetype's bloodline spells).
     ...(c.type === 'spontaneous' ? { ...known(c), school: c.also } : {
       book: names(c.spellbook), prep: Object.fromEntries(Object.entries(c.prepared).map(([r, list]) => [r, names(list)])), school: [...c.curriculum, ...c.also],
@@ -185,6 +185,15 @@ export function learnRows(w, chosen, { q, showHigh, showBad } = {}) {
 
 export const byKey = (k) => sp.casters.find((c) => c.key === k)
 export const slotCount = (c, r) => (c.slots[r] || 0) + (c.adj[r] || 0)
+/** The line under a rank's name. A divine font's slots are counted apart from the rest, which a modifier changes first. */
+export function rankCaption(c, r) {
+  if (c.type !== 'prepared') return (c.rep[r] || []).length + (c.custom ? '' : '/' + (c.repSize[r] ?? 0)) + ' known'
+  const total = slotCount(c, r)
+  const caption = `${preparedCount(c, r)}/${total} prepared`
+  const font = c.font ? Math.min(c.curriculum[r] || 0, total) : 0
+  if (!font) return caption
+  return `${caption} · ${total - font} ${total - font === 1 ? 'slot' : 'slots'} + ${font} ${c.font} (${c.fontSpells.join(' or ')} only)`
+}
 export const usedAt = (c, r) => (c.engine ? c.used?.[r] : sp.used[`${c.key}:${r}`]) || 0
 export const casterRanks = (c) => [...new Set([...Object.keys(c.slots), ...Object.keys(c.adj)].map(Number))].filter((r) => r in c.slots || slotCount(c, r) > 0).sort((a, b) => a - b)
 export const topRank = (c) => Math.max(0, ...casterRanks(c))

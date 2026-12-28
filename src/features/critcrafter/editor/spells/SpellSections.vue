@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import CritcrafterUsageBoxes from '../../components/CritcrafterUsageBoxes.vue'
 import CasterHead from './CasterHead.vue'
 import GrantedHead from './GrantedHead.vue'
-import { sp, slotCount, usedAt, casterRanks, castSlot, cycleFocus, cycleInnate, removeSpell, toggleSignature, isLocked, rl, isPrepared, cycleCharges, cycleWand, setCharges, setExtra, togglePrepared, removeFromBook, preparedCount, extraPrepared, heightenOptions, unprepareAt, spellbookByRank, isGranted, isSignature, isForToday, cycleExtra, pickDaily, clearDaily, toggleCrossblooded } from './spells.js'
+import { sp, slotCount, usedAt, casterRanks, castSlot, cycleFocus, cycleInnate, removeSpell, toggleSignature, isLocked, rl, rankCaption, isPrepared, cycleCharges, cycleWand, setCharges, setExtra, togglePrepared, removeFromBook, extraPrepared, heightenOptions, unprepareAt, spellbookByRank, isGranted, isSignature, isForToday, cycleExtra, pickDaily, clearDaily, toggleCrossblooded } from './spells.js'
 import { ro } from '../viewerLink/view.js' // #974
 const props = defineProps({ edit: Boolean })
 // Preparing changes the character, so it belongs to play mode and to the owner only: on a read-only character the bolts are a picture.
@@ -50,7 +50,7 @@ import { vRoving } from '../a11y/roving.js'
             <q-item-section v-if="edit && !isGranted(c, 0, n) && !isForToday(c, 0, n)" side><q-btn dense flat round icon="swap_horiz" :aria-label="`Swap ${n}`" @click="open(c.key, 'cantrips', 0, i)"><q-tooltip>Swap</q-tooltip></q-btn></q-item-section><q-item-section v-if="edit && !isGranted(c, 0, n) && !isForToday(c, 0, n)" side><q-btn dense flat round icon="delete" color="negative" :aria-label="`Delete ${n}`" @click="removeSpell(c, 'cantrips', 0, i)"><q-tooltip>Delete</q-tooltip></q-btn></q-item-section></q-item></q-list>
         </q-expansion-item>
         <q-expansion-item v-for="r in casterRanks(c)" :key="r" default-opened dark expand-separator dense header-class="text-weight-medium cc-rank-head ep-hitcard">
-          <template #header="{ expanded }"><q-item-section><HitButton :aria-expanded="expanded">{{ rl(r) }}</HitButton><q-item-label caption>{{ c.type === 'prepared' ? preparedCount(c, r) + '/' + slotCount(c, r) + ' prepared' : (c.rep[r] || []).length + (c.custom ? '' : '/' + (c.repSize[r] ?? 0)) + ' known' }}</q-item-label></q-item-section>
+          <template #header="{ expanded }"><q-item-section><HitButton :aria-expanded="expanded">{{ rl(r) }}</HitButton><q-item-label caption>{{ rankCaption(c, r) }}</q-item-label></q-item-section>
             <q-item-section v-if="!edit" side @click.stop @keyup.stop><CritcrafterUsageBoxes data-play :used="usedAt(c, r)" :max="slotCount(c, r)" label="slots" @cycle="castSlot(c, r)" /></q-item-section></template>
           <q-list v-if="c.type === 'prepared'" :role="edit ? 'list' : 'group'" dense>
             <q-item v-if="heightenOptions(c, r).length" :role="edit ? 'listitem' : 'group'" class="text-caption text-grey-6"><q-item-section>{{ c.fromList ? 'Spells' : 'Spellbook' }}</q-item-section>

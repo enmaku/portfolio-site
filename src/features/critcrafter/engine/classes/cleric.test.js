@@ -33,7 +33,7 @@ test('slots per day with the divine font at the highest rank: 4, 5 from level 5,
     assert.deepEqual(slots(s), table, `level ${level}`)
     assert.equal(source(s).cantripSlots, 5)
   }
-  assert.ok(JSON.stringify(stat(s, `spell-slots:${KEY}:9`)).includes('Heal font slots'))
+  assert.ok(JSON.stringify(stat(s, `spell-slots:${KEY}:9`)).includes('Healing font slots'))
 })
 
 test('no spells are learned by level: the deity’s spells and the font spell are at hand', async () => {
@@ -51,7 +51,7 @@ test('no spells are learned by level: the deity’s spells and the font spell ar
 test('the font’s slots take only its spell', async () => {
   const s = await cleric()
   for (const id of ['bless', 'bane', 'fear']) act(s, 'prepare', { rank: 1, spell: `spell:${id}` })
-  assert.deepEqual(source(s).issues.filter((i) => i.startsWith('Rank 1')), ['Rank 1: 3 slots unprepared', 'Rank 1: 4 of the slots take only Heal (Heal font)'])
+  assert.deepEqual(source(s).issues.filter((i) => i.startsWith('Rank 1')), ['Rank 1: 3 slots unprepared', 'Rank 1: 4 of the slots take only Heal (Healing font)'])
 })
 
 test('the font offered is the deity’s, and Versatile Font takes both', async () => {
