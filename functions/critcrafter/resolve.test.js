@@ -13,7 +13,8 @@ const spell = (name, rank, over = {}) =>
 
 function resolverFor(docs, opts) {
   const store = memoryStore(docs)
-  return { store, resolver: createResolver({ store, ...opts }) }
+  const shared = createResolver({ store, ...opts })
+  return { store, shared, resolver: shared.request() }
 }
 
 test('exact nameKey match wins, ignoring case, punctuation and apostrophes', async () => {
@@ -74,22 +75,41 @@ test('ambiguity: a remaster entry beats a legacy entry of the hinted type', asyn
 
 test('prefetch batches in chunks of at most 30 keys and skips cached names', async () => {
   const names = Array.from({ length: 65 }, (_, i) => `Thing ${i}`)
-  const { resolver, store } = resolverFor(names.map((n) => entry('equipment', n)))
+  const { shared, resolver, store } = resolverFor(names.map((n) => entry('equipment', n)))
   await resolver.prefetch(names.map((name) => ({ name })))
   assert.equal(store.calls.byNameKeys, 3)
-  await resolver.prefetch(names.map((name) => ({ name })))
+  await shared.request().prefetch(names.map((name) => ({ name })))
   assert.equal(store.calls.byNameKeys, 3, 'second prefetch is served from the cache')
   assert.equal(store.calls.byAliases, 0, 'no alias query when every name matched exactly')
 })
 
 test('the cache is bounded', async () => {
   const names = Array.from({ length: 12 }, (_, i) => `Thing ${i}`)
-  const { resolver, store } = resolverFor(names.map((n) => entry('equipment', n)), { cacheMax: 5 })
+  const { shared, resolver, store } = resolverFor(names.map((n) => entry('equipment', n)), { cacheMax: 5 })
   await resolver.prefetch(names.map((name) => ({ name })))
-  assert.ok(resolver.cacheSize() <= 5)
+  assert.ok(shared.cacheSize() <= 5)
   const before = store.calls.byNameKeys
-  await resolver.prefetch([{ name: 'Thing 0' }])
+  await shared.request().prefetch([{ name: 'Thing 0' }])
   assert.ok(store.calls.byNameKeys > before, 'an evicted name is fetched again')
+})
+
+test('a name a request reads from the cache counts as recently used', async () => {
+  const { shared, store } = resolverFor(['A', 'B', 'C'].map((n) => entry('equipment', n)), { cacheMax: 2 })
+  const prefetch = (...names) => shared.request().prefetch(names.map((name) => ({ name })))
+  await prefetch('A')
+  await prefetch('B')
+  await prefetch('A') // from the cache; B is now the oldest
+  await prefetch('C')
+  const before = store.calls.byNameKeys
+  await prefetch('A')
+  assert.equal(store.calls.byNameKeys, before)
+})
+
+test('a request keeps the names it prefetched while other requests evict them from the cache', async () => {
+  const { shared, resolver } = resolverFor(['Alarm', 'B', 'C'].map((n) => entry('spell', n)), { cacheMax: 1 })
+  await resolver.prefetch([{ name: 'Alarm' }])
+  await shared.request().prefetch([{ name: 'B' }, { name: 'C' }])
+  assert.equal(resolver.resolve('Alarm').entry.id, 'spell:alarm')
 })
 
 test('scroll and wand names split into family and spell, with an optional rank', () => {

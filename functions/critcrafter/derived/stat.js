@@ -76,10 +76,51 @@ const MOD_TYPES = {
   'status bonus': 'status',
   'circumstance bonus': 'circumstance',
   'untyped bonus': 'untyped',
+  'potency bonus': 'item',
   untyped: 'untyped',
   item: 'item',
   status: 'status',
   circumstance: 'circumstance',
+}
+
+const ABP_LABEL = 'Automatic Bonus Progression'
+const ATTACK_LINE = 'kineticist impulse attack'
+const isPotency = (bonusType) => String(bonusType).toLowerCase() === 'potency bonus'
+
+/**
+ * Automatic bonus progression is on. Pathbuilder's switch is not in the export: with it on, Perception or the
+ * "Kineticist Impulse Attack" line (written for every class) has a "Potency Bonus". Turned off, both lose it,
+ * while saves and skills keep a stale one.
+ */
+function hasAbp(mods) {
+  return Object.entries(mods || {}).some(
+    ([label, byType]) => ['perception', ATTACK_LINE].includes(label.toLowerCase()) && Object.keys(byType || {}).some(isPotency),
+  )
+}
+
+/**
+ * The typed breakdown lines of one `mods` entry. A potency bonus is an item bonus, so it and the item bonuses
+ * don't stack: only the highest counts. Without ABP it is stale and ignored.
+ */
+function modLines(label, byType, abp, warn) {
+  const out = []
+  for (const [bonusType, amount] of Object.entries(byType)) {
+    const type = MOD_TYPES[String(bonusType).toLowerCase()]
+    if (!type) {
+      warn('mods_unknown_type', `mods[${label}]`, `Unknown bonus type "${bonusType}"`)
+      continue
+    }
+    if (isPotency(bonusType) && !abp) {
+      warn('mods_stale_potency', `mods[${label}]`, `"${bonusType}" left over from automatic bonus progression, which is off`)
+      continue
+    }
+    if (Number.isInteger(amount) && amount !== 0) out.push(line(isPotency(bonusType) ? ABP_LABEL : `${bonusType}`, amount, type))
+  }
+  const potency = out.find((l) => l.label === ABP_LABEL)
+  if (!potency) return out
+  const rivals = out.filter((l) => l.type === 'item' && l.amount > 0)
+  const best = rivals.reduce((a, b) => (b.amount > a.amount ? b : a), potency)
+  return out.filter((l) => l === best || !rivals.includes(l))
 }
 
 /**
@@ -87,25 +128,24 @@ const MOD_TYPES = {
  * breakdown lines and marks the label as consumed; `reportUnused()` warns for the rest.
  */
 function createModsIndex(mods, ctx) {
+  const abp = hasAbp(mods)
   const entries = new Map()
   for (const [label, byType] of Object.entries(mods || {})) {
-    entries.set(String(label).toLowerCase(), { label, byType: byType || {}, used: false })
+    const key = String(label).toLowerCase()
+    let kept = byType || {}
+    // No stat takes the attack line's potency: the attack totals Pathbuilder exports already hold it.
+    if (key === ATTACK_LINE) {
+      kept = Object.fromEntries(Object.entries(kept).filter(([bonusType]) => !isPotency(bonusType)))
+      if (!Object.keys(kept).length) continue
+    }
+    entries.set(key, { label, byType: kept, used: false })
   }
   return {
     linesFor(label) {
       const e = entries.get(String(label).toLowerCase())
       if (!e) return []
       e.used = true
-      const out = []
-      for (const [bonusType, amount] of Object.entries(e.byType)) {
-        const type = MOD_TYPES[String(bonusType).toLowerCase()]
-        if (!type) {
-          ctx.warn('mods_unknown_type', `mods[${e.label}]`, `Unknown bonus type "${bonusType}"`)
-          continue
-        }
-        if (Number.isInteger(amount) && amount !== 0) out.push(line(`${bonusType}`, amount, type))
-      }
-      return out
+      return modLines(e.label, e.byType, abp, ctx.warn)
     },
     reportUnused() {
       for (const e of entries.values()) {
@@ -130,4 +170,7 @@ module.exports = {
   proficiencyLines,
   createContext,
   createModsIndex,
+  ABP_LABEL,
+  hasAbp,
+  modLines,
 }

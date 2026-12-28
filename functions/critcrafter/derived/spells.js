@@ -80,45 +80,67 @@ function deriveCasters(build, ctx) {
   })
 }
 
+// Pathbuilder's placeholder for spells it gives no tradition (all zeros): their spells use the main tradition's numbers.
+const NO_TRADITION = 'Unassigned'
+
+const uniq = (xs) => [...new Set(xs)]
+const cantripsOf = (entries) => uniq(entries.flatMap((x) => x.e.focusCantrips || []))
+const spellsOf = (entries) => uniq(entries.flatMap((x) => x.e.focusSpells || []))
+
+/** The block's spells by tradition. Entries of one tradition share a group only when their numbers are the same. */
+function focusGroups(casting, unassigned, best) {
+  const groups = []
+  for (const entry of casting) {
+    const same = groups.find((g) => g.tradition === entry.tradition && g.bonus === entry.bonus)
+    if (same) same.entries.push(entry)
+    else groups.push({ tradition: entry.tradition, bonus: entry.bonus, entries: [entry] })
+  }
+  groups.find((g) => g.entries.includes(best)).entries.push(...unassigned)
+  return groups.map(({ tradition, entries }) => ({
+    tradition,
+    attack: entries[0].attack,
+    dc: entries[0].dc,
+    cantrips: cantripsOf(entries),
+    spells: spellsOf(entries),
+  }))
+}
+
 /**
- * Focus pool plus one attack and DC from the highest-bonus tradition entry; the others are
- * listed in a warning. Returns null when the character has no focus entries and no pool.
+ * Focus pool, spells, and one attack and DC from the highest-bonus entry that has spells. With spells of more than
+ * one tradition, `groups` gives each its own. Returns null when the character has no focus entries and no pool.
  */
 function deriveFocus(build, ctx) {
+  const level = Number(build.level) || 1
   const entries = []
   for (const [tradition, byAbility] of Object.entries(build.focus || {})) {
-    for (const [abil, e] of Object.entries(byAbility || {})) entries.push({ tradition, abil, e: e || {} })
+    for (const [abil, raw] of Object.entries(byAbility || {})) {
+      const e = raw || {}
+      const abilityBonus = Number(e.abilityBonus) || 0
+      const rank = normaliseRank(e.proficiency)
+      const itemBonus = Number(e.itemBonus) || 0
+      const numbers = spellStats(build, [line(ABILITY_NAMES[abil] || abil, abilityBonus, 'ability')], rank, itemBonus)
+      entries.push({ tradition, abil, e, bonus: abilityBonus + rank + (rank > 0 ? level : 0) + itemBonus, ...numbers })
+    }
   }
   const pool = Number(build.focusPoints) || 0
   if (entries.length === 0 && pool === 0) return null
-  const level = Number(build.level) || 1
-  const bonusOf = ({ e }) =>
-    (Number(e.abilityBonus) || 0) + normaliseRank(e.proficiency) + (normaliseRank(e.proficiency) > 0 ? level : 0) + (Number(e.itemBonus) || 0)
+  const casting = entries.filter((x) => x.tradition !== NO_TRADITION && (cantripsOf([x]).length || spellsOf([x]).length))
   let best = null
-  for (const entry of entries) if (!best || bonusOf(entry) > bonusOf(best)) best = entry
-  let attack = null
-  let dc = null
-  if (best) {
-    const abilityName = ABILITY_NAMES[best.abil] || best.abil
-    ;({ attack, dc } = spellStats(
-      build,
-      [line(abilityName, Number(best.e.abilityBonus) || 0, 'ability')],
-      normaliseRank(best.e.proficiency),
-      Number(best.e.itemBonus) || 0,
-    ))
+  for (const entry of casting.length ? casting : entries) if (!best || entry.bonus > best.bonus) best = entry
+  const focus = {
+    pool,
+    attack: best ? best.attack : null,
+    dc: best ? best.dc : null,
+    cantrips: cantripsOf(entries),
+    spells: spellsOf(entries),
   }
-  if (entries.length > 1) {
-    const others = entries.filter((x) => x !== best).map((x) => `${x.tradition}/${x.abil} (+${bonusOf(x)})`)
+  if (new Set(casting.map((x) => x.tradition)).size > 1) {
+    focus.groups = focusGroups(casting, entries.filter((x) => x.tradition === NO_TRADITION), best)
+  } else if (entries.length > 1) {
+    const others = entries.filter((x) => x !== best).map((x) => `${x.tradition}/${x.abil} (+${x.bonus})`)
     ctx.warn('focus_multiple_traditions', 'spells.focus', `Using ${best.tradition}/${best.abil}; also: ${others.join(', ')}`)
   }
-  const uniq = (xs) => [...new Set(xs)]
-  return {
-    pool,
-    attack,
-    dc,
-    cantrips: uniq(entries.flatMap((x) => x.e.focusCantrips || [])),
-    spells: uniq(entries.flatMap((x) => x.e.focusSpells || [])),
-  }
+  return focus
 }
 
 module.exports = { deriveCasters, deriveFocus, slotKey }

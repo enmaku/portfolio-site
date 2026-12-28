@@ -436,10 +436,26 @@
           "required": ["pool", "attack", "dc", "cantrips", "spells"],
           "properties": {
             "pool": { "type": "integer" },
-            "attack": { "oneOf": [{ "$ref": "#/$defs/stat" }, { "type": "null" }], "description": "From the highest-bonus entry when several traditions exist; a warning lists the others." },
+            "attack": { "oneOf": [{ "$ref": "#/$defs/stat" }, { "type": "null" }], "description": "From the highest-bonus entry that has spells. With several traditions, 'groups' carries each one's own." },
             "dc": { "oneOf": [{ "$ref": "#/$defs/stat" }, { "type": "null" }] },
             "cantrips": { "type": "array", "items": { "$ref": "#/$defs/spellEntry" } },
-            "spells": { "type": "array", "items": { "$ref": "#/$defs/spellEntry" } }
+            "spells": { "type": "array", "items": { "$ref": "#/$defs/spellEntry" } },
+            "groups": {
+              "type": "array",
+              "minItems": 2,
+              "description": "Present only when the focus spells span more than one tradition: show these, each with its own attack and DC, instead of the block-wide attack, dc, cantrips and spells (which still hold everything, for consumers that don't read groups). Entries repeat the block's, with the same keys. A tradition appears twice when two of its entries have different numbers.",
+              "items": {
+                "type": "object",
+                "required": ["tradition", "attack", "dc", "cantrips", "spells"],
+                "properties": {
+                  "tradition": { "type": "string" },
+                  "attack": { "$ref": "#/$defs/stat" },
+                  "dc": { "$ref": "#/$defs/stat" },
+                  "cantrips": { "type": "array", "items": { "$ref": "#/$defs/spellEntry" } },
+                  "spells": { "type": "array", "items": { "$ref": "#/$defs/spellEntry" } }
+                }
+              }
+            }
           }
         },
         "rituals": { "type": "array", "items": { "$ref": "#/$defs/spellEntry" } }

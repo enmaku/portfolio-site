@@ -60,7 +60,8 @@ function deriveSkills(build, ctx) {
       name,
       ability: 'int',
       rank: RANK_LETTERS[rank],
-      bonus: rankedBonus(build, ctx, 'int', rank, [loreName, name]),
+      // Pathbuilder labels a Lore's mods "Lore: <Name>".
+      bonus: rankedBonus(build, ctx, 'int', rank, [...new Set([loreName, name, `Lore: ${loreName}`])]),
       lore: true,
     })
   }

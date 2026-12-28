@@ -8,7 +8,7 @@
 // boosts". `opts` (all optional): `hit(name)` resolves a feat name to a corpus hit for its rules text,
 // `keyer` is the sheet-wide row keyer, `startIndex` is the index the first card will have in `pets[]`
 // (used only in warning paths). Cards are returned unkeyed by order: key is `pets:eidolon#<n>`.
-const { line, stat, normaliseRank } = require('../derived/stat')
+const { line, stat, normaliseRank, hasAbp, modLines, ABP_LABEL } = require('../derived/stat')
 const { recordFor, pickOne, pickN, isObject, ATTRIBUTE_OPTIONS, ATTRIBUTE_IDS } = require('./answers')
 const { nameKey } = require('../nameKey')
 const { abilityModLine, abilityMods, rankLines, featList, specialList, sameName, createBuilderContext, baseCard, speedList } = require('./common')
@@ -72,18 +72,21 @@ function resilientBonus(res) {
   return s.includes('major') ? 3 : s.includes('greater') ? 2 : 1
 }
 
-/** Gear the export shows: worn armor potency and resilient, handwraps potency, the Perception item bonus. */
+/** Gear the export shows: worn armor potency and resilient, handwraps potency, the Perception item (or ABP potency) bonus. */
 function gearOf(build) {
   const worn = (build.armor || []).find((a) => a && a.worn && a.prof !== 'shield')
   const handwraps = (build.weapons || []).find((w) => w && /handwraps of mighty blows/i.test(String(w.name)))
   const perceptionMods = Object.entries(build.mods || {}).find(([label]) => sameName(label, 'Perception'))
-  const itemEntry = perceptionMods && Object.entries(perceptionMods[1] || {}).find(([type]) => /item/i.test(type))
+  // The index of the character's own stats reports anything unreadable, so nothing is warned here.
+  const perceptionItem = perceptionMods
+    ? modLines(perceptionMods[0], perceptionMods[1] || {}, hasAbp(build.mods), () => {}).find((l) => l.type === 'item' && l.amount > 0)
+    : undefined
   const n = (v) => (Number.isInteger(v) && v > 0 ? v : 0)
   return {
     armorPotency: worn ? n(worn.pot) : 0,
     resilient: worn ? resilientBonus(worn.res) : 0,
     handwrapsPotency: handwraps ? n(handwraps.pot) : 0,
-    perceptionItem: itemEntry ? n(itemEntry[1]) : 0,
+    perceptionItem,
   }
 }
 
@@ -270,7 +273,8 @@ function buildCard({ row, legacy, build, level, feats, ctx, number, answers }) {
   }
   const perceptionOf = (p) => {
     const lines = [abilityModLine('wis', p.wis), ...rankLines(ranks.perception, level)]
-    if (gear.perceptionItem) lines.push(line('Item bonus', gear.perceptionItem, 'item'))
+    const item = gear.perceptionItem
+    if (item) lines.push(line(item.label === ABP_LABEL ? ABP_LABEL : 'Item bonus', item.amount, 'item'))
     if (has(evo, 'Ever-Vigilant Senses')) lines.push(line('Ever-Vigilant Senses', 2, 'circumstance'))
     return stat(lines)
   }

@@ -6,6 +6,7 @@ const { syntheticBuild, loadBuild, EXPORT_NAMES } = require('./test/builds')
 const { syntheticCorpus } = require('./test/syntheticCorpus')
 const { assertValidSheet, assertSumInvariant } = require('./test/schemaHelpers')
 const { createResolver } = require('./resolve')
+const { nameKey } = require('./nameKey')
 const { buildSheetFor } = require('./assemble')
 
 const NOW = () => new Date('2026-01-02T03:04:05.000Z')
@@ -224,6 +225,26 @@ test('spells: casters with slots, rank groups, merged duplicates, focus and ritu
   assertValidSheet(sheet)
 })
 
+test('spells: focus spells of two traditions are grouped, each group with its own attack and DC', async () => {
+  const build = syntheticBuild({
+    level: 9,
+    focusPoints: 2,
+    focus: {
+      arcane: { int: { abilityBonus: 4, proficiency: 4, itemBonus: 0, focusCantrips: [], focusSpells: ['Dimensional Assault'] } },
+      occult: { int: { abilityBonus: 4, proficiency: 2, itemBonus: 0, focusCantrips: ['Imaginary Weapon'], focusSpells: [] } },
+    },
+  })
+  const sheet = await sheetFor(build, [spellDoc('Dimensional Assault', 1), spellDoc('Imaginary Weapon', 0)])
+  const { focus } = sheet.spells
+  const [arcane, occult] = focus.groups
+  assert.deepEqual([arcane.tradition, arcane.attack.value, arcane.dc.value], ['arcane', 17, 27])
+  assert.deepEqual([occult.tradition, occult.attack.value, occult.dc.value], ['occult', 15, 25])
+  assert.deepEqual(arcane.spells, focus.spells)
+  assert.deepEqual(arcane.cantrips, [])
+  assert.deepEqual(occult.cantrips, focus.cantrips)
+  assertValidSheet(sheet)
+})
+
 test('no casters, focus or rituals leaves the spells section empty for the viewer to hide', async () => {
   const sheet = await sheetFor(syntheticBuild(), [])
   assert.deepEqual(sheet.spells, { casters: [], focus: null, rituals: [] })
@@ -379,4 +400,37 @@ test('the corpus sha never enters a key', async () => {
   const build = loadBuild('anya')
   const sheet = await sheetFor(build, syntheticCorpus([build]))
   assert.ok(!/key":"[^"]*aaaaaaaa/.test(JSON.stringify(sheet)))
+})
+
+// ---- warm instance --------------------------------------------------------------
+
+// One resolver serves every request of a warm instance (index.js), so its bounded cache must never cost
+// a request a name it needs (#2).
+const warmNames = (prefix) => Array.from({ length: 8 }, (_, i) => `${prefix} ${i}`)
+const warmDocs = [itemDoc('Rope'), ...warmNames('Left').map((n) => itemDoc(n)), ...warmNames('Right').map((n) => itemDoc(n))]
+const warmBuild = (prefix) => syntheticBuild({ equipment: ['Rope', ...warmNames(prefix)].map((n) => [n, 1]) })
+const unmatchedNames = (sheet) => sheet.warnings.filter((w) => w.code === 'name_unmatched')
+// Holds one request's names and the action table, but not two requests' equipment.
+const WARM_CACHE_MAX = new Set(require('./assemble').collectRequests(warmBuild('Left')).map((r) => nameKey(r.name))).size
+
+test('a warm resolver builds the same sheet as a cold one, request after request', async () => {
+  const resolver = createResolver({ store: memoryStore(warmDocs), cacheMax: WARM_CACHE_MAX })
+  for (const prefix of ['Left', 'Right', 'Left']) {
+    const sheet = await buildSheetFor(warmBuild(prefix), { resolver, now: NOW })
+    assert.deepEqual(unmatchedNames(sheet), [])
+    assert.deepEqual(sheet, await sheetFor(warmBuild(prefix), warmDocs))
+  }
+})
+
+test('concurrent requests sharing one resolver do not evict each other\'s names', async () => {
+  const resolver = createResolver({ store: memoryStore(warmDocs), cacheMax: WARM_CACHE_MAX })
+  const prefixes = ['Left', 'Right']
+  const sheets = await Promise.all(prefixes.map((p) => buildSheetFor(warmBuild(p), { resolver, now: NOW })))
+  for (const [i, sheet] of sheets.entries()) assert.deepEqual(sheet, await sheetFor(warmBuild(prefixes[i]), warmDocs))
+})
+
+test('a request with more names than the cache holds still resolves all of them', async () => {
+  const resolver = createResolver({ store: memoryStore(warmDocs), cacheMax: 5 })
+  const sheet = await buildSheetFor(warmBuild('Left'), { resolver, now: NOW })
+  assert.deepEqual(unmatchedNames(sheet), [])
 })

@@ -87,23 +87,57 @@ test('focus: pool, attack and DC from the tradition entry', () => {
   assert.deepEqual(ctx.warnings, [])
 })
 
-test('focus with several traditions uses the highest bonus and warns listing the others', () => {
-  const b = syntheticBuild({
-    level: 3,
-    focusPoints: 1,
-    focus: {
-      arcane: { int: { abilityBonus: 1, proficiency: 2, itemBonus: 0, focusCantrips: [], focusSpells: ['A'] } },
-      divine: { wis: { abilityBonus: 3, proficiency: 2, itemBonus: 1, focusCantrips: [], focusSpells: ['B'] } },
-    },
-  })
+const focusEntry = (abilityBonus, proficiency, focusSpells = [], focusCantrips = [], itemBonus = 0) => ({ abilityBonus, proficiency, itemBonus, focusCantrips, focusSpells })
+
+function focusOf(focus) {
+  const b = syntheticBuild({ level: 3, focusPoints: 1, focus })
   const ctx = createContext(b)
-  const f = deriveFocus(b, ctx)
-  assert.equal(f.attack.value, 3 + 2 + 3 + 1)
-  assert.deepEqual(f.attack.breakdown.map((l) => l.type), ['ability', 'proficiency', 'level', 'item'])
-  assert.deepEqual(f.spells, ['A', 'B'])
-  assert.equal(ctx.warnings.length, 1)
-  assert.equal(ctx.warnings[0].code, 'focus_multiple_traditions')
-  assert.match(ctx.warnings[0].detail, /arcane/)
+  return { f: deriveFocus(b, ctx), ctx }
+}
+
+test('focus with several traditions groups the spells, each group with its own attack and DC', () => {
+  const { f, ctx } = focusOf({
+    arcane: { int: focusEntry(1, 2, ['A']) },
+    divine: { wis: focusEntry(3, 2, ['B'], ['C'], 1) },
+  })
+  assert.deepEqual(
+    f.groups.map((g) => [g.tradition, g.attack.value, g.dc.value, g.cantrips, g.spells]),
+    [['arcane', 1 + 2 + 3, 16, [], ['A']], ['divine', 3 + 2 + 3 + 1, 19, ['C'], ['B']]],
+  )
+  assert.deepEqual(f.groups[1].attack.breakdown.map((l) => l.type), ['ability', 'proficiency', 'level', 'item'])
+  // The block-wide numbers and lists stay, for viewers that don't read groups.
+  assert.equal(f.attack.value, 9)
+  assert.deepEqual([f.cantrips, f.spells], [['C'], ['A', 'B']])
+  assert.deepEqual(ctx.warnings, [])
+})
+
+test('focus with one tradition has no groups', () => {
+  const { f } = focusOf({ divine: { cha: focusEntry(3, 2, ['A']) } })
+  assert.equal('groups' in f, false)
+})
+
+test('a tradition entry with no focus spells makes no group and does not give the block its numbers', () => {
+  const { f, ctx } = focusOf({ arcane: { int: focusEntry(4, 4) }, occult: { cha: focusEntry(3, 2, ['A']) } })
+  assert.equal('groups' in f, false)
+  assert.equal(f.attack.value, 3 + 2 + 3)
+  assert.deepEqual(ctx.warnings.map((w) => w.code), ['focus_multiple_traditions'])
+})
+
+test("Pathbuilder's Unassigned entry is no tradition: its spells use the main tradition", () => {
+  const placeholder = { General: focusEntry(0, 0, ['Spellsurge']) }
+  const one = focusOf({ occult: { cha: focusEntry(4, 4, ['A']) }, Unassigned: placeholder })
+  assert.equal('groups' in one.f, false)
+  assert.equal(one.f.attack.value, 4 + 4 + 3)
+  const two = focusOf({ arcane: { int: focusEntry(1, 2, ['B']) }, occult: { cha: focusEntry(4, 4, ['A']) }, Unassigned: placeholder })
+  assert.deepEqual(two.f.groups.map((g) => [g.tradition, g.spells]), [['arcane', ['B']], ['occult', ['A', 'Spellsurge']]])
+})
+
+test('entries of one tradition share a group only when their numbers are the same', () => {
+  const { f } = focusOf({
+    occult: { cha: focusEntry(4, 4, ['A']), int: focusEntry(1, 2, ['B']) },
+    arcane: { int: focusEntry(1, 2, ['C']), wis: focusEntry(1, 2, ['D']) },
+  })
+  assert.deepEqual(f.groups.map((g) => [g.tradition, g.spells]), [['occult', ['A']], ['occult', ['B']], ['arcane', ['C', 'D']]])
 })
 
 test('no focus entries and no pool gives null', () => {

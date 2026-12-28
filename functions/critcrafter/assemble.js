@@ -4,6 +4,7 @@
 const { deriveStats } = require('./derived')
 const { CORE_SKILLS } = require('./derived/skills')
 const { nameKey } = require('./nameKey')
+const { variantSuffixes } = require('./variants')
 const { buildPets } = require('./pets')
 const { bardingNames } = require('./pets/animalCompanion')
 const {
@@ -398,12 +399,21 @@ function assembleSheet(build, { resolver, corpusSha, now = () => new Date(), pet
   let focus = null
   if (derived.focus) {
     const f = derived.focus
+    const cantrips = new Map(f.cantrips.map((n) => [n, spellEntry('focus', n, resolveSpell(n, 'spells.focus'), 0)]))
+    const spells = new Map(f.spells.map((n) => [n, spellEntry('focus', n, resolveSpell(n, 'spells.focus'))]))
     focus = {
       pool: f.pool,
       attack: f.attack,
       dc: f.dc,
-      cantrips: f.cantrips.map((n) => spellEntry('focus', n, resolveSpell(n, 'spells.focus'), 0)),
-      spells: f.spells.map((n) => spellEntry('focus', n, resolveSpell(n, 'spells.focus'))),
+      cantrips: [...cantrips.values()],
+      spells: [...spells.values()],
+    }
+    if (f.groups) {
+      focus.groups = f.groups.map((g) => ({
+        ...g,
+        cantrips: g.cantrips.map((n) => cantrips.get(n)),
+        spells: g.spells.map((n) => spells.get(n)),
+      }))
     }
   }
   const rituals = arr(build.rituals)
@@ -428,7 +438,8 @@ function assembleSheet(build, { resolver, corpusSha, now = () => new Date(), pet
 }
 
 /** Prefetch everything the assembly needs, then assemble. */
-async function buildSheetFor(build, { resolver, now, petAnswers }) {
+async function buildSheetFor(build, { resolver: shared, now, petAnswers }) {
+  const resolver = shared.request({ suffixes: variantSuffixes(build) })
   await resolver.prefetch(collectRequests(build))
   await resolver.prefetch(collectEmbeddedRequests(build, resolver))
   return assembleSheet(build, { resolver, corpusSha: await resolver.corpusSha(), now, petAnswers })

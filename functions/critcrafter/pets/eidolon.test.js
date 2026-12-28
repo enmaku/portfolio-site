@@ -240,6 +240,15 @@ test('3.7 gear: AC 22 (armor potency), Fort 11 (resilient), Perception 10 (item 
   assertCardValid(card)
 })
 
+test('gear: under automatic bonus progression the Perception potency bonus is the item bonus; stale potency is not', () => {
+  const perception = (mods) => one({ ...gearBuild(), mods }).card.perception
+  const abp = perception({ Perception: { 'Potency Bonus': 1 } })
+  assert.equal(v(abp), 10)
+  assert.ok(abp.breakdown.some((l) => l.label === 'Automatic Bonus Progression' && l.amount === 1))
+  const off = perception({ Fortitude: { 'Potency Bonus': 1 } })
+  assert.equal(v(off), 9)
+})
+
 test('gear: greater resilient is +2 on every save, and Reflex is in the preset', () => {
   const build = gearBuild()
   build.armor[0].res = 'greaterResilient'
